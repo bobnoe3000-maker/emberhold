@@ -1537,7 +1537,9 @@ function buildGreenwood(seed) {
   const o = makeWorld(seed, 'overland', 260, 260, 90), rng = mulberry32(streamSeed(seed, 4460)), B = (t, n = 1) => `greenwood_${t}_${n}`;
   o.name = 'The Greenwood'; o.region = 'greenwood';
   const { entry, hollin, barn, tally, granary, rookstead, ring, stones, clearing, firstbarn } = GREENWOOD;
-  o.patches = [{ g: G.DIRT, f: 0.06, s: 61, th: 0.6 }];   // the leaf litter under the oaks, in drifts
+  // the leaf litter under the oaks, in drifts: open ground the wood grows on (G.SCREE, as the Reach's patches; as DIRT it
+  // was a road's ground, and the scatter kept every tree off a third of the land: 111 trees where the Vale has 779)
+  o.patches = [{ g: G.SCREE, f: 0.06, s: 61, th: 0.6 }];
   // the slow river, north to south through the ford, spreading into fen round it (its meres: the alder carr)
   const river = chaikin([[206, -60], [202, 40], [196, 120], [hollin[0], hollin[1]], [204, 220], [214, 320]], 3);
   o.rivers.push({ w: 7, pts: meander(seed, river, [[hollin[0], hollin[1]]], 4461) });
@@ -1586,12 +1588,12 @@ function buildGreenwood(seed) {
   const clear = (x, y, r) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 34, 18) && !wet(x, y)
     && hypot(x - ring[0], y - ring[1]) > 24;
   const OAKS = TREE_SINGLE.filter((t) => /oak|birch|autumn/.test(t));
-  scatter(o, rng, -60, -60, 320, 320, 5, (x, y) => {
+  scatter(o, rng, -60, -60, 320, 320, 4, (x, y) => {
     const out = Math.max(-x, x - 260, -y, y - 260);
     if (out > 0) return rng() < 0.75 ? pick(rng, TREE_CLUSTER) : null;
     if (!clear(x, y, 14)) return null;
     const glade = fbm(x * 0.035, y * 0.035, o.seed + 81);
-    if (glade < 0.42) return rng() < 0.04 ? pick(rng, ROCKS) : null;                     // a glade: grass and fern, a stone
+    if (glade < 0.38) return rng() < 0.03 ? pick(rng, ROCKS) : null;                     // a glade: grass and fern, a stone
     return rng() < 0.55 ? pick(rng, TREE_CLUSTER) : rng() < 0.8 ? pick(rng, OAKS) : null;
   });
   forestRing(o, rng, 6);

@@ -44,6 +44,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeBuilding } from './buildkit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rockGeom } from '../src/engine/world/props/SmallProps.js';   // (the pass's faceted rock: buildPass)
+import { buildBroadleaf } from '../src/engine/world/props/Trees.js';   // (Rookstead's great oak: buildGreatOak)
 import ENV_LIST from './env.json';
 import TOWN_SETS from './town.json';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -2759,6 +2760,19 @@ function dropEnv(list, made) {
 function sweepSheets() {
   for (const [c, sh] of ourSheets) if (sh.refs <= 0) { sh.texture.dispose(); ourSheets.delete(c); }
 }
+/** Rookstead's great oak (v1.167, world doc §3.8: the great oak where another town has its well; convert.js `greatoak`):
+ * Luminati's own broadleaf, as the wood round it is drawn, but old and huge: a trunk three tiles across, twice the wood's height (the sim walls it
+ * there, town.json greenwood_greatoak_1's footprint), its bark mossed, a broad low dome of leaf cards over the square.
+ * Not our kit's model (buildkit.js greatoak, the bake's card and footprint): its smooth crown read as clay beside the
+ * wood's leaf cards. The crown is kept within the square's frame so the service doors behind it stay half in view
+ * (docs/level-design-rules.md §1.1: tools/capture/visibility.mjs greenwood-town). p: { x, z, h, seed } */
+const GREAT_OAK = { leaves: 'leaves', tint: [0.84, 0.95, 0.78], clusters: [30, 36], crown: 0.21, flat: 1.0, trunk: 0.08, card: 2.2, bark: 'wood_mossbark', inner: 0.42 };   // (round 3, from the game's 30° camera: a crown broad and high hid the shop's door behind it, broad and low the forge's in front of that; a tall trunk, its crown above a man's head out to the forge and narrower than the line to the shop)
+function buildGreatOak(p) {
+  const f = game.world.factory, rng = f.rng('greatoak', p.x, p.z, p.seed), y = game.tileMap.getHeight(p.x, p.z);
+  const { group } = buildBroadleaf(f, rng, 'greatoak', p.h, p.x, y, p.z, rng.range(0, Math.PI * 2), {}, GREAT_OAK);
+  group.name = 'ember:greatoak'; group.userData.dispose = () => { for (const g of group.userData.geometries || []) g.dispose(); };
+  return group;
+}
 async function placeEnv(list, region) {
   dropEnv(envSprites, KIT_MADE); ringPieces.length = 0;
   envSprites = []; KIT_MADE = new Map();
@@ -2777,6 +2791,7 @@ async function placeEnv(list, region) {
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
       // (on the ground round it, not the tile under its middle: the chapel stands in water the converter laid under it)
@@ -3360,6 +3375,9 @@ registerTextureSet((K) => {
       s.each((x, y, i) => { if (N[i] > 0.6) s.set(x, y, K.mixColor(s.get(x, y), '#1a1514', Math.min(0.6, (N[i] - 0.6) * 2.2))); });
       return r;
     } },
+    // (v1.167) Rookstead's turf roofs (world doc §3.8: a clan steading, turf-roofed longhouses; convert.js REGION_LOOK):
+    // Luminati's thatch courses laid in sod, a dark olive in the joints to a dry green-brown on the strands
+    roof_turf: { px: [32, 32], normalScale: 0.7, gen: recolor('roof_thatch', P(['#1b1b12', '#272818', '#33361e', '#404324', '#4c4f2a', '#595a30', '#666337', '#736b3e'])) },   // (round 2: browner, the day's light read it as lawn)
     cinder_earth: { px: [64, 64], normalScale: 0.6, gen: recolor('cracked_earth', P(LIFT(['#121011', '#1b1817', '#25211f', '#302a27', '#3c3530', '#4a413a', '#5a4f46', '#6c5f53']))) },
     cinder_cobble: { px: [64, 64], normalScale: 0.7, gen: recolor('cobblestone', P(LIFT(['#141317', '#1d1c21', '#28262c', '#333038', '#3f3b43', '#4c4750', '#5c5660']))) },
     rust_mud: { px: [64, 64], normalScale: 0.5, gen: recolor('red_sand', P(LIFT(['#200d09', '#33150d', '#481f11', '#5e2a16', '#73361c', '#874424', '#9a5430']))) },

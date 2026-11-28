@@ -129,6 +129,8 @@ function windowOn(g, S, face, u, y, w = 0.12, h = 0.16, opt = {}) {
 const FLOWER = ['#9a3a50', '#c8c0c8', '#b89040', '#7a5098', '#a85a34'], LEAF = ['#2e4420', '#3a5226', '#46602a'];
 const dressMats = new Map(), dressMat = (c) => { if (!dressMats.has(c)) dressMats.set(c, flat(c)); return dressMats.get(c); };
 function dress(mesh) { mesh.userData.dress = true; return mesh; }
+/** dress that the bake frames all the same (envlab.js): what stands over the footprint, a great tree's crown */
+function overhang(mesh) { mesh.userData.dress = mesh.userData.frame = true; return mesh; }
 function flowerBox(g, S, place, face, u, y, w) {
   const r = S.frnd, along = (mesh, du) => { if (face.side === 'z') mesh.position.x += du; else mesh.position.z += du; };
   const trough = dress(new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.035, 0.045), S.m.wood)); place(trough, 0.03); trough.position.y = y;
@@ -2584,17 +2586,20 @@ Object.assign(TYPES, {
 // ── Rookstead's own (v1.167, world doc §3.8; docs/greenwood-plan.md §2): no wall, a ring of standing stones round the
 // steading, the great oak where another town has its well, the moot-stone under it ─────────────────────────────────
 // grey stone, its lichen (sulphur-yellow and grey-green crusts on the weather sides and the tops), moss low down
-const MEN = { base: C3('#6e6c66'), dark: C3('#55534e'), light: C3('#86837b'), lichen: C3('#8a8a52'), crust: C3('#9a9a86'), moss: C3('#4a5530') };
+const MEN = { base: C3('#706e6a'), dark: C3('#575653'), light: C3('#8a8882'), lichen: C3('#8e8c58'), crust: C3('#a2a092'), moss: C3('#4a5530') };
+/** a footprint wider than what's drawn (the bake measures it, nothing draws it: unseen, `bakeOnly`), for a piece the sim walls
+ * inside its footprint (an ellipse, a rect pulled in) that must still wall all of it and a body's width round it */
+function footing(g, w, d) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.01, d), mat(null, '#000000')); m.visible = false; m.userData.bakeOnly = true; m.position.y = 0.005; g.add(m); return m; }
 /** a rough slab of stone: a box of 2 × n × 2 facets, tapered toward the top, its faces jittered and coloured by lean and height */
 function roughStone(r, w, h, d, taper = 0.7, rows = 4, jit = 0.05) {
   const geo = new THREE.BoxGeometry(w, h, d, 2, rows, 2), p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + h / 2) / h, k = 1 - (1 - taper) * t; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); }
+  for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (p.getY(i) + h / 2) / h)), c = Math.abs(p.getX(i)) > w / 2 - 1e-4 && Math.abs(p.getZ(i)) > d / 2 - 1e-4 ? 0.74 : 1, k = c * (1 - (1 - taper) * Math.pow(t, 1.8)); p.setXYZ(i, p.getX(i) * k, p.getY(i) - (t > 0.99 ? h * 0.08 * (Math.abs(p.getX(i)) / (w / 2)) : 0), p.getZ(i) * k); }   // (the corners cut, a stone not a box; the shoulders rounded: the top's edge down)
   const out = faceted(geo, r, jit, (ny, y, q) => {
     const t = (y + h / 2) / h;
     if (t < 0.12 && ny < 0.5) return tint(MEN.moss, 0.85 + q * 0.25);                        // moss at the foot
-    if (ny > 0.55) return tint(q < 0.45 ? MEN.lichen : MEN.crust, 0.88 + q * 0.2);              // the top: lichen
-    if (q > 0.86) return tint(MEN.lichen, 0.85 + q * 0.15);                                    // a crust here and there
-    if (q < 0.12) return tint(MEN.crust, 0.9);
+    if (ny > 0.55) return tint(q < 0.3 ? MEN.lichen : MEN.crust, 0.9 + q * 0.15);               // the top: lichen
+    if (q > 0.93) return tint(MEN.lichen, 0.85 + q * 0.15);                                    // a crust here and there
+    if (q < 0.1) return tint(MEN.crust, 0.9);
     return tint(ny < -0.2 ? MEN.dark : q > 0.5 ? MEN.light : MEN.base, 0.9 + q * 0.12);
   });
   out.translate(0, h / 2, 0); return out;
@@ -2603,13 +2608,16 @@ Object.assign(TYPES, {
   // a standing stone of the ring: a rough slab a man and a half tall, leaning a little, packing stones at its foot (dress:
   // the footprint is the stone's own). Seed 2: a gate stone, two men tall and broader, the clans' ochre ring on its face
   menhir(S, g, r, seed = 1) {
-    const gate = seed === 2, h = gate ? 1.16 : 0.84 + r() * 0.08, w = gate ? 0.26 : 0.2, d = gate ? 0.17 : 0.14;
-    const st = new THREE.Mesh(roughStone(r, w, h, d, gate ? 0.72 : 0.62, gate ? 5 : 4, gate ? 0.05 : 0.045), vmat());
-    st.rotation.set((r() - 0.5) * 0.08, (r() - 0.5) * 0.5, (r() - 0.5) * 0.1 + (gate ? 0 : 0.05)); g.add(st);
-    for (let i = 0; i < 4; i++) { const a = r() * 6.28, k = dress(rockMesh(r, 0.035 + r() * 0.025, 0.5)); k.position.x = Math.cos(a) * w * 0.62; k.position.z = Math.sin(a) * d * 0.75; g.add(k); }
+    const gate = seed === 2, h = gate ? 1.12 : 0.8 + r() * 0.06, w = gate ? 0.36 : 0.3, d = gate ? 0.22 : 0.18;
+    const st = new THREE.Mesh(roughStone(r, w, h, d, gate ? 0.62 : 0.5, gate ? 4 : 3, gate ? 0.07 : 0.065), vmat());
+    // (square to the grid and barely leaning, its packing stones gone, and its footprint a footing round it: the sim walls a
+    // stone 'round', an ellipse 85 % of its footprint, and a stone turned or leaning, or its footprint its own box, stood
+    // past that wall; the pathing audit, docs/pathing-audit.md: Rookstead's ring walked through 211 tiles)
+    st.rotation.set((r() - 0.5) * 0.04, 0, (r() - 0.5) * 0.05); g.add(st);
+    footing(g, w * 1.6, d * 1.75);
     if (gate) {                                                                                       // the ochre ring, daubed on the camera's face
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 4, 12), flat('#a8742a')); ring.position.set(0, h * 0.58, d * 0.5 * 0.86 + 0.012); ring.rotation.x = -0.02; st.add(ring);
-      const dot = box(0.03, 0.03, 0.01, flat('#a8742a'), 0, h * 0.58 - 0.015, d * 0.5 * 0.86 + 0.012); st.add(dot);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.015, 4, 12), flat('#b07a2a')); ring.position.set(0, h * 0.58, d * 0.5 * 0.86 + 0.012); ring.rotation.x = -0.02; st.add(ring);
+      const dot = box(0.034, 0.034, 0.01, flat('#b07a2a'), 0, h * 0.58 - 0.015, d * 0.5 * 0.86 + 0.012); st.add(dot);
     }
   },
   // the moot-stone: a flat-topped rock at a seat's height, its top worn smooth (the chapters are given across it), two low
@@ -2617,14 +2625,15 @@ Object.assign(TYPES, {
   mootstone(S, g, r) {
     const top = new THREE.Mesh(faceted(new THREE.CylinderGeometry(0.17, 0.2, 0.14, 9, 1), r, 0.03, (ny, y, q) => (ny > 0.8 ? tint(MEN.light, 1.02 + q * 0.06) : ny < -0.5 ? MEN.dark : tint(q < 0.3 ? MEN.moss : MEN.base, 0.9 + q * 0.15))), vmat());
     top.scale.set(1.25, 1, 0.9); top.position.y = 0.07; g.add(top);
-    for (const [x, z, s] of [[-0.3, 0.06, 0.06], [0.08, 0.27, 0.055]]) { const k = dress(rockMesh(r, s, 0.6)); k.position.x = x; k.position.z = z; g.add(k); }
+    for (const [x, z, s] of [[-0.3, 0.06, 0.06], [0.08, 0.27, 0.055]]) { const k = dress(rockMesh(r, s, 0.6)); k.position.x = x; k.position.z = z; g.add(k); }   // (below a man's knee: walked past)
+    footing(g, 0.78, 0.6);   // (the sim walls a piece 'rect' 12 % in from each side: the rock's edge inside that)
   },
   // Rookstead's great oak, where another town has its well: the biggest thing in the steading, older than the empire. A
   // trunk as broad as a door, its roots flaring into the ground, five great limbs spreading low and wide, the crown a
   // broad dome high over the square. Only the trunk is its footprint (the sim walls it 'round'); its roots, limbs and
   // crown are dress, so the square's walks go on under it.
   greatoak(S, g, r) {
-    const bark = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }), BK = C3('#3e3329'), BL = C3('#4f4336'), BM = C3('#44502c');
+    const bark = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }), limbBark = flat('#3e3329'), BK = C3('#3e3329'), BL = C3('#4f4336'), BM = C3('#44502c');
     const barkCol = (ny, y, q) => (y < 0.06 && q < 0.5 ? tint(BM, 0.9 + q * 0.2) : tint(q < 0.55 ? BK : BL, 0.86 + q * 0.2));
     const trunkGeo = faceted(new THREE.CylinderGeometry(0.13, 0.16, 0.7, 11, 3), r, 0.035, barkCol); trunkGeo.translate(0, 0.35, 0);
     g.add(new THREE.Mesh(trunkGeo, bark));
@@ -2634,15 +2643,15 @@ Object.assign(TYPES, {
       rt.rotation.set(0, 0, 0); rt.lookAt(rt.position.x * 3, -0.05, rt.position.z * 3); rt.rotateX(Math.PI / 2); g.add(dress(rt)); }
     // the limbs: from the trunk's head, out and up; each a thick then a thinner run, and the crown's lobes along them
     const LEAF = ['#33452a', '#3b4e2e', '#445633'], crown = new THREE.Group(); g.add(crown);
-    const lobe = (x, y, z, s) => { const b = new THREE.Mesh(foliage(new THREE.IcosahedronGeometry(s, 1), r, s * 0.22, LEAF[(r() * 3) | 0], 1.4, 0.5), foliageMat); b.position.set(x, y, z); b.scale.y = 0.72; b.userData.leaf = CROWN_LEAF; crown.add(dress(b)); };
+    const lobe = (x, y, z, s) => { const b = new THREE.Mesh(foliage(new THREE.IcosahedronGeometry(s, 1), r, s * 0.22, LEAF[(r() * 3) | 0], 1.4, 0.5), foliageMat); b.position.set(x, y, z); b.scale.y = 0.72; b.userData.leaf = CROWN_LEAF; crown.add(overhang(b)); };
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * 6.28 + r() * 0.6, R1 = 0.3 + r() * 0.08, y1 = 0.95 + r() * 0.12, R2 = 0.58 + r() * 0.1, y2 = 1.24 + r() * 0.14;
       const p1 = [Math.cos(a) * R1, y1, Math.sin(a) * R1], a2 = a + (r() - 0.5) * 0.5, p2 = [Math.cos(a2) * R2, y2, Math.sin(a2) * R2];
-      dress(limb(g, bark, Math.cos(a) * 0.05, 0.64, Math.sin(a) * 0.05, ...p1, 0.075, 0.05));
-      dress(limb(g, bark, ...p1, ...p2, 0.05, 0.022));
+      overhang(limb(g, limbBark, Math.cos(a) * 0.05, 0.64, Math.sin(a) * 0.05, ...p1, 0.075, 0.05));
+      overhang(limb(g, limbBark, ...p1, ...p2, 0.05, 0.022));
       lobe(p2[0], p2[1] + 0.1, p2[2], 0.28 + r() * 0.05); lobe((p1[0] + p2[0]) / 2, y2 + 0.2, (p1[2] + p2[2]) / 2, 0.3 + r() * 0.05);
     }
-    dress(limb(g, bark, 0, 0.66, 0, (r() - 0.5) * 0.1, 1.2, (r() - 0.5) * 0.1, 0.07, 0.035));     // the leader, up into the crown's middle
+    overhang(limb(g, limbBark, 0, 0.66, 0, (r() - 0.5) * 0.1, 1.2, (r() - 0.5) * 0.1, 0.07, 0.035));     // the leader, up into the crown's middle
     lobe(0, 1.6, 0, 0.46); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + 0.4 + r() * 0.4, d = 0.36 + r() * 0.08; lobe(Math.cos(a) * d, 1.5 + r() * 0.12, Math.sin(a) * d, 0.32 + r() * 0.05); }
   },
 });

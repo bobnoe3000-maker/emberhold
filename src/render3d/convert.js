@@ -199,6 +199,11 @@ const REGION_LOOK = {
   heights: { wall: 'stone_brick', upperWall: '', roof: 'roof_slate' },
   // (v1.150) Tollhaven's grey harbour stone, brick-red render over it on the inns, weathered red tile (world doc §3.7)
   tidemark: { wall: 'stone_brick', upperWall: 'plaster', roof: 'roof_red', roofs: ['roof_red', 'roof_red', 'roof_slate'] },
+  // (v1.167) Rookstead, a clan steading (world doc §3.8): oak framing and wattle, an upper storey of it or of dark boards,
+  // turf on every roof (world.js roof_turf), laid thick and low-pitched as sod is; the shrine and the forge on a stone
+  // footing. (Not log walls: their crossed log ends stand a tile past the corners, where the sim lets the party walk,
+  // docs/pathing-audit.md: Rookstead's houses walked through 30–50 tiles each, Tollhaven's under 12)
+  greenwood: { wall: 'timber_frame', upperWall: 'timber_frame', roof: 'roof_turf', roofThickness: 0.34, pitch: 34, uppers: ['timber_frame', 'timber_frame', 'wood_planks_dark'], stone: 'stone_brick' },
 };
 const TREES = { oak: 'oak', autumn: 'autumn', birch: 'birch', pine: 'pine', dead: 'deadwood', alder: 'oak', willow: 'birch', carr: 'oak' };   // (carr, a living alder thicket, was deadwood: bare trees out on the marsh, against §3.6: the foliage critic, round 3)
 // The biomes (the owner, 2026-10-31: "create assets/tiles in the new engine to cover desert/grassland, and icy/snowy
@@ -207,7 +212,7 @@ const TREES = { oak: 'oak', autumn: 'autumn', birch: 'birch', pine: 'pine', dead
 // a mountain's footprint is raised in, and `env` the level's light (Luminati's arid day; its winter).
 //   grassland: the Vale and the Fens, as before;  desert: the Cinder Reach (dry earth, cracked pans, red sand, scree,
 //   red rock, junipers and the dead);  snow: the Pale Heights (snow, trodden paths, frozen water, snow pines, bare trees).
-/** @type {Record<string, { ground: Record<string, string>, water?: string, turf: (h: number, i: number, j: number) => string, scree?: (i: number, j: number) => string, trees: Record<string, string>, stone: string, mountain: string, wall?: string, env: Record<string, any> }>} */
+/** @type {Record<string, { ground: Record<string, string>, water?: string, turf: (h: number, i: number, j: number) => string, scree?: (i: number, j: number) => string, trees: Record<string, string>, stone: string, mountain: string, wall?: string, env: Record<string, any>, litter?: string, town?: { ground?: Record<string, string>, turf?: (h: number, i: number, j: number) => string } }>} */
 export const BIOMES = {
   grassland: { ground: {}, turf: (h) => (h < 12 ? 'G' : h < 16 ? 'f' : 'g'), trees: {}, stone: '', mountain: 'x', env: {} },
   // the Hollow Vale's: mostly Luminati's dark grass (Emberlit's Vale is olive; its bright grass is a summer's), a little bright
@@ -226,9 +231,34 @@ export const BIOMES = {
   ash: { ground: { '.': 'Q', c: 'V', s: 'J', F: 'Q', G: 'H', m: 'K' }, turf: (h, i, j) => ashTurf(h, i, j), scree: (i, j) => (vnoise(i, j, 'r', 4) < 0.32 ? 'M' : 'Q'),
     trees: { oak: 'deadwood', autumn: 'deadwood', birch: 'deadwood', pine: 'deadwood', juniper: 'deadwood', deadwood: 'deadwood' }, stone: 'basalt', mountain: '&', wall: 'Z',
     env: { climate: 'arid', dust: true } },
+  // (v1.167) the Greenwood (world doc §3.8: old oak wood, glades of grass and fern, leaf litter): Luminati's dark grass in
+  // the glades, the greenwood kit's moss and leaf litter (world.js wood_moss, wood_litter) in broad drifts between, and the
+  // Tithe Road in the empire's cracked flags (tithe_flag) on the overland. In Rookstead (`town`) the glade's grass alone and
+  // the square trodden earth, not the empire's flags; the wood's trees oak, no pines
+  greenwood: { ground: { c: '\u16A6' }, litter: '\u16A2', scree: () => '\u16A2', town: { ground: { c: 'd' }, turf: (h) => (h < 70 ? 'G' : h < 76 ? 'f' : 'g') }, turf: (h, i, j) => woodTurf(h, i, j),
+    trees: { pine: 'oak' }, stone: '', mountain: 'x', env: {} },
 };
 /** the biome a region draws in */
-export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland' };
+export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland', greenwood: 'greenwood' };
+/** the level's cells (Luminati's, two of ours) a road runs over (its line within half its width and a tile), 1 each */
+function roadCells(w, x0, y0, W, D) {
+  const m = new Uint8Array(W * D);
+  for (const r of w.roads || []) for (let k = 0; k + 1 < r.pts.length; k++) {
+    const [ax, ay] = r.pts[k], [bx, by] = r.pts[k + 1], R = r.w / 2 + 1, vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1;
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - x0) / 2)), i1 = Math.min(W - 1, Math.ceil((Math.max(ax, bx) + R - x0) / 2));
+    const j0 = Math.max(0, Math.floor((Math.min(ay, by) - R - y0) / 2)), j1 = Math.min(D - 1, Math.ceil((Math.max(ay, by) + R - y0) / 2));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = x0 + 2 * i + 1, py = y0 + 2 * j + 1, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2));
+      if (Math.hypot(px - ax - t * vx, py - ay - t * vy) <= R) m[j * W + i] = 1;
+    }
+  }
+  return m;
+}
+/** the Greenwood's open ground by tile: drifts of leaf litter and moss between the glades' dark grass (broad patches) */
+function woodTurf(h, i, j) {
+  const t = 0.7 * vnoise(i, j, 'w', 9) + 0.3 * vnoise(i, j, 'v', 3);
+  return t < 0.3 ? '\u16A2' : t < 0.4 ? '\u16A0' : h < 75 ? 'G' : h < 80 ? 'f' : 'g';
+}
 /** smooth value noise in 0..1 over a level's tiles, `cell` tiles a lattice step (presentation: a hash, no sim stream) */
 function vnoise(i, j, s, cell) {
   const x = i / cell, y = j / cell, x0 = Math.floor(x), y0 = Math.floor(y), sm = (t) => t * t * (3 - 2 * t), u = sm(x - x0), v = sm(y - y0);
@@ -248,6 +278,9 @@ const GROUND = [['g', '2'], ['.', '2'], ['c', '2'], ['~', '0'], ['s', '1'], ['F'
 // MARSH_FRONT: the Sunken Chapel's water reaches this far in front of its middle (sim tiles; its porch stands dry past it).
 // KEEP_FACE: Wickham Keep's door face before its middle (sim tiles: buildkit keep's front wall, 0.475 kit units, and the torch's plate).
 const MARSH_FRONT = 5, KEEP_FACE = 4.8;
+// GREAT_OAK_H: Rookstead's great oak, Luminati's units (world.js buildGreatOak): the tallest tree in the land, near twice a
+// house; its crown kept narrow and high so the doors behind it stay in view (visibility.mjs greenwood-town)
+const GREAT_OAK_H = 10;
 // a bridge's deck, Luminati's units across: the sim's walkable deck (outdoor.js 'deck') is the tiles whose middles lie within
 // 3.2 of its line, up to 3 out; at 2.8 (2.8 tiles each side) its rails stood across the outer rows (docs/pathing-audit.md)
 const BRIDGE_W = 3.4;
@@ -330,8 +363,11 @@ function outdoor(w, region) {
   const C = crop(bx0, by0, bx1, by1, w.W / 2, w.H / 2), { x0, y0, W, D } = C;
   const X = (x) => r2((x - x0) / 2), Z = (y) => r2((y - y0) / 2);
   const tm = (x, y) => { const gx = x + w.PAD, gy = y + w.PAD; return gx >= 0 && gy >= 0 && gx < w.GW && gy < w.GH ? w.tmat[gy * w.GW + gx] : 0; };
-  const B = BIOMES[BIOME_OF[region] || 'grassland'];
+  const B0 = BIOMES[BIOME_OF[region] || 'grassland'], B = w.kind !== 'overland' && B0.town ? { ...B0, ...B0.town } : B0;   // (a biome's town: the Greenwood's Rookstead)
   const tiles = grid(W, D, 'g'), heights = grid(W, D, '2');
+  // (a biome's `litter`: the bare ground off the roads on the land, the Greenwood's drifts of leaves; the cells a road's
+  // dirt or track runs over stay its road)
+  const road = B.litter && w.kind === 'overland' ? roadCells(w, x0, y0, W, D) : null;
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const n = new Map();                                       // (by our ground's index: the Fens' bank and the Heights' snow share a tile)
     for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const t = GROUND[tm(x0 + 2 * i + dx, y0 + 2 * j + dy)] ? tm(x0 + 2 * i + dx, y0 + 2 * j + dy) : 0; n.set(t, (n.get(t) || 0) + 1); }
@@ -342,6 +378,7 @@ function outdoor(w, region) {
     if (c === 'g') c = B.turf(hash('g', i, j) % 100, i, j);   // (the open ground: the region's turf, scrub or snow)
     else if ((c === '~' || c === 'o') && B.water) { c = B.water; hh = '1'; }   // (the Heights' water frozen over: ice, at the bank's height)
     else if (c === 'd' && B.scree) c = B.scree(i, j);          // (the Reach's scree patches: red rock and cracked earth)
+    else if (c === '.' && road && !road[j * W + i]) c = B.litter;
     else c = B.ground[c] ?? c;
     tiles[j][i] = c; heights[j][i] = hh;
   }
@@ -486,7 +523,10 @@ function outdoor(w, region) {
       const mid = Math.floor(horiz ? s.y + (f[1] + f[3]) / 2 : s.x + (f[0] + f[2]) / 2) + 0.5;
       add(horiz ? { type: 'fence', x0: X(a), z0: Z(mid), x1: X(b), z1: Z(mid), opts: {} } : { type: 'fence', x0: X(mid), z0: Z(a), x1: X(mid), z1: Z(b), opts: {} });
     }
-    else if (/_(well|lanewell)_\d/.test(id)) add({ type: 'well', x: p.cx, z: p.cz, rotation: 0, opts: { roof: reach ? 'roof_rust' : 'roof_thatch' } });
+    else if (/_(well|lanewell)_\d/.test(id)) add({ type: 'well', x: p.cx, z: p.cz, rotation: 0, opts: { roof: reach ? 'roof_rust' : look.roof === 'roof_turf' ? 'roof_turf' : 'roof_thatch' } });
+    // (v1.167) Rookstead's great oak, where another town has its well: Luminati's own oak, old and huge (world.js
+    // buildGreatOak; the kit's model is the bake's card and the sim's footprint), its trunk on the sim's walled round
+    else if (/_greatoak_\d/.test(id)) sprites.push({ greatoak: { x: p.cx, z: p.cz, h: GREAT_OAK_H, seed: hash(id, s.x) % 997 } });
     else if (/^windmill_/.test(id)) add({ type: 'windmill', x: p.cx, z: p.cz, rotation: 0, opts: { height: 7, roof: 'roof_thatch', seed: 7 } });
     else if (/^lamppost_/.test(id)) add({ type: 'lamppost', x: p.cx, z: p.cz, rotation: 0, opts: { style: 'arm' } });
     else if (/_foodstand_/.test(id)) add({ type: 'marketStall', x: p.cx, z: p.cz, rotation: 0, opts: { cloth: 'cloth_stripe', width: 3, crates: 'right', seed: 2 } });
