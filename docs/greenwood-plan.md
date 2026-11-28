@@ -167,6 +167,23 @@ Every id the steps build against, so the sim, the story, the models and the look
 
   The Heights', regions', coach and world-map tests move with them.
 
+### As built (G2)
+
+- **The wood:** the leaf litter's drifts are open ground (`G.SCREE`, drawn as litter: `convert.js` `BIOMES.greenwood`),
+  not a road's dirt. As dirt they kept every tree off a third of the land: 111 trees where the Vale has 779 pieces. Now
+  about 150 tree pieces on the land itself, most of them five-oak groves, as thick as their footprints pack round the
+  glades and the places kept clear.
+- **Rookstead's houses** are Luminati's own (`outdoor.js` `HOME_ID`): turf roofs and oak framing on a stone footing for
+  the shrine and the forge. The stones, the moot-stone and the great oak are our kit's (`buildkit.js` `menhir`,
+  `mootstone`, `greatoak`). Each sits on an unseen footing that makes its footprint the stone plus a body's width. The
+  oak in 3D is Luminati's own oak builder, tall and narrow-crowned so the doors behind it stay in view.
+- **Measured** (`pathing.mjs`, `visibility.mjs`):
+
+  | Map | Through (drawn solid walked) | Subjects under half in view |
+  |---|---|---|
+  | Rookstead | 879 first build → **318** (Tollhaven 250, Thornwick 344) | 0 of 7 |
+  | The Greenwood | 479 → **286** | 0 of 6 |
+
 ## 5. Balance
 
 The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;
@@ -178,7 +195,7 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 | Step | What | State |
 |---|---|---|
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
-| G2 | The land opens (§4) | building |
+| G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
 | G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 | |
 | G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 | |
 | G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |

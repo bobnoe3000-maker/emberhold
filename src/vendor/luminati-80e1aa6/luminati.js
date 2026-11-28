@@ -9804,8 +9804,8 @@ function il(e, t, n, r, i = .7, a = 4, o = .05) {
 }
 Object.assign(lc, {
 	menhir(e, t, n, r = 1) {
-		let i = r === 2, a = i ? 1.12 : .8 + n() * .06, o = i ? .36 : .3, s = i ? .22 : .18, c = new M(il(n, o, a, s, i ? .62 : .5, i ? 4 : 3, i ? .07 : .065), vc());
-		if (c.rotation.set((n() - .5) * .04, 0, (n() - .5) * .05), t.add(c), rl(t, o * 1.6, s * 1.75), i) {
+		let i = r === 2, a = i ? 1.12 : .8 + n() * .06, o = i ? .36 : .3, s = i ? .22 : .18, c = new M(il(n, o, a, s, i ? .62 : .5, i ? 4 : 3, i ? .055 : .05), vc());
+		if (c.rotation.set((n() - .5) * .04, 0, (n() - .5) * .05), t.add(c), rl(t, o * 2, s * 2.4), i) {
 			let e = new M(new I(.062, .015, 4, 12), uc("#b07a2a"));
 			e.position.set(0, a * .58, s * .5 * .86 + .012), e.rotation.x = -.02, c.add(e);
 			let t = B(.034, .034, .01, uc("#b07a2a"), 0, a * .58 - .015, s * .5 * .86 + .012);
@@ -9834,7 +9834,7 @@ Object.assign(lc, {
 			vertexColors: !0,
 			flatShading: !0
 		}), i = uc("#3e3329"), a = gc("#3e3329"), o = gc("#4f4336"), s = gc("#44502c"), c = (e, t, n) => t < .06 && n < .5 ? xc(s, .9 + n * .2) : xc(n < .55 ? a : o, .86 + n * .2), u = _c(new k(.13, .16, .7, 11, 3), n, .035, c);
-		u.translate(0, .35, 0), t.add(new M(u, r));
+		u.translate(0, .35, 0), t.add(new M(u, r)), rl(t, .44, .44);
 		for (let e = 0; e < 7; e++) {
 			let i = e / 7 * 6.28 + n() * .5, a = .2 + n() * .12, o = new M(_c(new L(.06, a, 5, 1), n, .02, c), r);
 			o.position.set(Math.cos(i) * (.12 + a * .35), .03, Math.sin(i) * (.12 + a * .35)), o.rotation.set(0, 0, 0), o.lookAt(o.position.x * 3, -.05, o.position.z * 3), o.rotateX(Math.PI / 2), t.add(Vs(o));
@@ -34602,7 +34602,7 @@ var o_ = {
 	clusters: [30, 36],
 	crown: .21,
 	flat: 1,
-	trunk: .08,
+	trunk: .06,
 	card: 2.2,
 	bark: "wood_mossbark",
 	inner: .42

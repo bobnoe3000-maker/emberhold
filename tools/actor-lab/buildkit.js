@@ -2609,12 +2609,12 @@ Object.assign(TYPES, {
   // the footprint is the stone's own). Seed 2: a gate stone, two men tall and broader, the clans' ochre ring on its face
   menhir(S, g, r, seed = 1) {
     const gate = seed === 2, h = gate ? 1.12 : 0.8 + r() * 0.06, w = gate ? 0.36 : 0.3, d = gate ? 0.22 : 0.18;
-    const st = new THREE.Mesh(roughStone(r, w, h, d, gate ? 0.62 : 0.5, gate ? 4 : 3, gate ? 0.07 : 0.065), vmat());
+    const st = new THREE.Mesh(roughStone(r, w, h, d, gate ? 0.62 : 0.5, gate ? 4 : 3, gate ? 0.055 : 0.05), vmat());
     // (square to the grid and barely leaning, its packing stones gone, and its footprint a footing round it: the sim walls a
     // stone 'round', an ellipse 85 % of its footprint, and a stone turned or leaning, or its footprint its own box, stood
     // past that wall; the pathing audit, docs/pathing-audit.md: Rookstead's ring walked through 211 tiles)
     st.rotation.set((r() - 0.5) * 0.04, 0, (r() - 0.5) * 0.05); g.add(st);
-    footing(g, w * 1.6, d * 1.75);
+    footing(g, w * 2, d * 2.4);   // (its half-width, the jitter's reach and a body's width inside the sim's ellipse)
     if (gate) {                                                                                       // the ochre ring, daubed on the camera's face
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.015, 4, 12), flat('#b07a2a')); ring.position.set(0, h * 0.58, d * 0.5 * 0.86 + 0.012); ring.rotation.x = -0.02; st.add(ring);
       const dot = box(0.034, 0.034, 0.01, flat('#b07a2a'), 0, h * 0.58 - 0.015, d * 0.5 * 0.86 + 0.012); st.add(dot);
@@ -2637,6 +2637,7 @@ Object.assign(TYPES, {
     const barkCol = (ny, y, q) => (y < 0.06 && q < 0.5 ? tint(BM, 0.9 + q * 0.2) : tint(q < 0.55 ? BK : BL, 0.86 + q * 0.2));
     const trunkGeo = faceted(new THREE.CylinderGeometry(0.13, 0.16, 0.7, 11, 3), r, 0.035, barkCol); trunkGeo.translate(0, 0.35, 0);
     g.add(new THREE.Mesh(trunkGeo, bark));
+    footing(g, 0.44, 0.44);   // (the trunk world.js draws, its flare at a man's knee and a body's width, inside the sim's 'round' wall)
     // the roots: buttresses flaring out over the ground
     for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + r() * 0.5, L = 0.2 + r() * 0.12;
       const rt = new THREE.Mesh(faceted(new THREE.ConeGeometry(0.06, L, 5, 1), r, 0.02, barkCol), bark); rt.position.set(Math.cos(a) * (0.12 + L * 0.35), 0.03, Math.sin(a) * (0.12 + L * 0.35));

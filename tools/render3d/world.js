@@ -2761,12 +2761,12 @@ function sweepSheets() {
   for (const [c, sh] of ourSheets) if (sh.refs <= 0) { sh.texture.dispose(); ourSheets.delete(c); }
 }
 /** Rookstead's great oak (v1.167, world doc §3.8: the great oak where another town has its well; convert.js `greatoak`):
- * Luminati's own broadleaf, as the wood round it is drawn, but old and huge: a trunk three tiles across, twice the wood's height (the sim walls it
+ * Luminati's own broadleaf, as the wood round it is drawn, but old and huge: a trunk two and a half tiles across (inside the sim's wall: buildkit.js greatoak's footing), twice the wood's height (the sim walls it
  * there, town.json greenwood_greatoak_1's footprint), its bark mossed, a broad low dome of leaf cards over the square.
  * Not our kit's model (buildkit.js greatoak, the bake's card and footprint): its smooth crown read as clay beside the
  * wood's leaf cards. The crown is kept within the square's frame so the service doors behind it stay half in view
  * (docs/level-design-rules.md §1.1: tools/capture/visibility.mjs greenwood-town). p: { x, z, h, seed } */
-const GREAT_OAK = { leaves: 'leaves', tint: [0.84, 0.95, 0.78], clusters: [30, 36], crown: 0.21, flat: 1.0, trunk: 0.08, card: 2.2, bark: 'wood_mossbark', inner: 0.42 };   // (round 3, from the game's 30° camera: a crown broad and high hid the shop's door behind it, broad and low the forge's in front of that; a tall trunk, its crown above a man's head out to the forge and narrower than the line to the shop)
+const GREAT_OAK = { leaves: 'leaves', tint: [0.84, 0.95, 0.78], clusters: [30, 36], crown: 0.21, flat: 1.0, trunk: 0.06, card: 2.2, bark: 'wood_mossbark', inner: 0.42 };   // (round 3, from the game's 30° camera: a crown broad and high hid the shop's door behind it, broad and low the forge's in front of that; a tall trunk, its crown above a man's head out to the forge and narrower than the line to the shop)
 function buildGreatOak(p) {
   const f = game.world.factory, rng = f.rng('greatoak', p.x, p.z, p.seed), y = game.tileMap.getHeight(p.x, p.z);
   const { group } = buildBroadleaf(f, rng, 'greatoak', p.h, p.x, y, p.z, rng.range(0, Math.PI * 2), {}, GREAT_OAK);

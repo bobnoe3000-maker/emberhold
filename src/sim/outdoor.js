@@ -209,7 +209,7 @@ function wallOn(o, id, x, y, keep = null) {
 // by two and a half), and the party walked through them (docs/pathing-audit.md). So a home is walled on the tiles whose
 // middles the drawn house covers (homeWalls), and the converter draws the house on exactly those tiles. Not a piece the
 // Reach's overland draws as one of our kit's (REACH_KIT: the Assay Yards' counting house, the Cinderworks' furnace hall).
-const HOME_ID = /^(vale|fens|reach|heights|tidemark)_(temple|tavern|shop|smith|inn|longhousex?|workshopx?|cottagex?|housex?|farmx?)_\d+$/;
+const HOME_ID = /^(vale|fens|reach|heights|tidemark|greenwood)_(temple|tavern|shop|smith|inn|longhousex?|workshopx?|cottagex?|housex?|farmx?)_\d+$/;
 export const HOME = { w: 0.82, d: 0.72, minW: 3, maxW: 8, minD: 2.5, maxD: 6, plinth: 0.1 };
 const clampH = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100;
 /** the tiles a home walls, as their outer edges [x0, y0, x1, y1] in our tiles @param {string} id @param {number} x @param {number} y */
