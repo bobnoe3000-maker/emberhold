@@ -60,7 +60,7 @@ if (show === 'fx') {
   const rowQuery = (id) => FOES ? { foes: id } : BOSSES ? { boss: id } : null;   // (a page a row: its own room)
   // which of a row's moments to shoot: a creature's heavy blow or shot before a plain one; a boss's mechanic first
   const pickOf = (id) => (FOES ? (L) => L.find((q) => q.id === id + ':heavy' || q.id === id + ':shot') || L.find((q) => q.id.startsWith(id + ':'))
-    : BOSSES ? (L) => L.find((q) => q.id === id + ':swarm' || q.id === id + ':call') || L.find((q) => q.id === id + ':heavy')
+    : BOSSES ? (L) => L.find((q) => q.id === id + ':swarm' || q.id === id + ':call' || q.id === id + ':mark') || L.find((q) => q.id === id + ':heavy')
       : (L) => L.find((q) => q.id === id && q.at === 'cast') || L.find((q) => q.id === id));
   const AT = arg('at', '0,150,300,500,800,1200').split(',').map(Number), WAIT = +arg('wait', '40'), CW = 300, CH = 260;
   const open = async (extra) => {

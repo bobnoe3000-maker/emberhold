@@ -1,0 +1,14 @@
+{
+  "id": "moth",
+  "name": "Moth",
+  "role": [
+    "companion"
+  ],
+  "town": "rookstead",
+  "region": "greenwood",
+  "look": "hero_moth",
+  "portrait": "hero_moth",
+  "dialogue": "moth",
+  "knot": "moth_hub",
+  "note": "Grandmother Yew's boy, a hedge-caller's apprentice and the Greenwood's found companion (shaman; world doc v1.82 §3.8). He took the courtesies to Hollin Ford Barn's door-stone, found its seal cut and the loft lamp lit, went up, and the Reeve's Clerk counted him: he lies bound in straw bands among the sheaves in the loft (floor 2's end) and joins once the Clerk falls. Asks leave of the dead and of places before he does anything (his one device, at most once a knot). His own chain is to come."
+}

@@ -20,7 +20,7 @@ import { createDev, DEV_LANDS } from './dev.js';
 import { hash2, mulberry32, streamSeed } from './rng.js';
 import { RANKS, PERKS, TRAIT_PERK, FOUND_PERKS } from './companions.js';
 import { createBattle, BOSSES, GOLD_DROP } from './battle.js';
-import { placeNpcs, placeFound, createTalk, stepFolk, partOf, NPCS } from './npcs.js';
+import { placeNpcs, placeFound, placeAfield, createTalk, stepFolk, partOf, NPCS } from './npcs.js';
 import { placeRoad, createRoad } from './road.js';
 import { createQuests, TRIAL_LEVEL, QS, QUESTS } from './quests.js';
 import { LANDS, landId, SOLMERE } from './regions.js';
@@ -98,8 +98,10 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   // a raid's floor (raid.js): nobody met there (the found, the people at the mouth: a run isn't the story), its gate shut
   // till the run wins the room before it, whatever the slot has opened
   const raidFloor = (w, d) => { if (!raidOn || curScene !== 'dungeon') return w; w.npcs = []; w.raid = true; w.raidTop = raidOn.top; w.gateShut = gateShutOf(w.gates, (id) => raidOn.gates.has(id)); return w; };
-  const buildWorld = (d) => raidFloor(shutGate(placeRoad(placeFound(placeNpcs(curScene === 'dungeon' ? createWorld(levelSeed(d), override, d, curSite) : createOutdoor(baseSeed, curScene, curRegion), isWalkable, oBlock, clock ? partOf(clock.t) : 0),
-    isWalkable, (id) => !!clock && !(NPCS[id].found.after && !(clock.bosses || {})[NPCS[id].found.boss]) && (NPCS[id].visitor ? !(clock.flags || {})[NPCS[id].visitor] : ![...clock.party, ...clock.bench].some((m) => m.id === id))), clock)), d);   // (`after`: only once his boss has fallen, Lucan, v1.154)   // a found companion waits in his hall until he joins, a visitor until he's gone (npcs.js); the dead hold the barrows road (road.js)
+  // (v1.167) someone out on a land once their quest is done (npcs.js `afield`: Nan Ruddock at the Charcoal Clearing)
+  const afieldOk = (id) => { const A = NPCS[id].afield, q = clock && clock.quests && A ? clock.quests[A.after] : null; return !!q && q.st === 3; };   // (quests.js QS.DONE)
+  const buildWorld = (d) => raidFloor(shutGate(placeRoad(placeAfield(placeFound(placeNpcs(curScene === 'dungeon' ? createWorld(levelSeed(d), override, d, curSite) : createOutdoor(baseSeed, curScene, curRegion), isWalkable, oBlock, clock ? partOf(clock.t) : 0),
+    isWalkable, (id) => !!clock && !(NPCS[id].found.after && !(clock.bosses || {})[NPCS[id].found.boss]) && (NPCS[id].visitor ? !(clock.flags || {})[NPCS[id].visitor] : ![...clock.party, ...clock.bench].some((m) => m.id === id))), isWalkable, oBlock, afieldOk), clock)), d);   // (`after`: only once his boss has fallen, Lucan, v1.154)   // a found companion waits in his hall until he joins, a visitor until he's gone (npcs.js); the dead hold the barrows road (road.js)
 
   let world = buildWorld(0);
   const bus = createBus();

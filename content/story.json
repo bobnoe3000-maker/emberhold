@@ -13,14 +13,19 @@
     },
     "tidemark": {
       "title": "Act IV is done",
-      "text": "Lucan Varro was beaten on his own steps, not killed. He read the Kindler's letters, left unopened on his own table, and walked north to the Heights after the vessel, which left with the Kindler days ago. The Pilgrims' Stair, through Solmere, is open. The rest of the Old Provinces comes in a later update."
+      "text": "Lucan Varro was beaten on his own steps, not killed. He read the Kindler's letters, left unopened on his own table, and walked north after the vessel. West of Solmere, the Cult's carts are on the old Tithe Road into the Greenwood, and the road is open. The rest of the Old Provinces comes in a later update."
+    },
+    "greenwood": {
+      "title": "Charcoal and Coin is done",
+      "text": "Moth is home from Hollin Ford Barn, and the carts at the Charcoal Clearing have stopped. A clan short of grain is selling its grandparents to the Cult, and the moot at the Antler Stones will have to hear it. The rest of Act V comes in a later update."
     }
   },
   "leadsTitle": {
     "vale": "Still in the Vale",
     "fens": "Still in the Fens",
     "reach": "Still in the Reach",
-    "tidemark": "Still on the Tidemark"
+    "tidemark": "Still on the Tidemark",
+    "greenwood": "Still in the Greenwood"
   },
   "leads": {
     "brannoc": "Wickham Keep: someone is still chained in the Old Cellars' last hall, where Captain Garrow kept him. Go down and see.",
@@ -54,7 +59,9 @@
     "tidechronicle": "The Tidemark's Chronicle: {n} of {of} letters found, in the Drowned Mole, the Gull Isles and Highmarch. Sister Ilse reads them in Thornwick.",
     "cabin": "The Sister's Cabin is open: the wreck of Aurelle's Grace on her reef, off the east beach below the Lamp Fort. Go up her side at low water.",
     "names": "Josse Wether has something of Maren's he wants seen to: the drowned's names. Ask him at the Quay Chapel, in Tollhaven.",
-    "tideboard": "The Lantern Guild's board, inside the Paid Toll in Tollhaven, has new Tidemark jobs every day."
+    "tideboard": "The Lantern Guild's board, inside the Paid Toll in Tollhaven, has new Tidemark jobs every day.",
+    "clerk": "Hollin Ford Barn, down the track on the ford's east bank: the Reeve's Clerk keeps the Barn's loft, where the tithe-lamp is lit again.",
+    "moth": "Hollin Ford Barn: the Reeve's Clerk is down, and Moth, Grandmother Yew's boy, is still in the loft among the sheaves. Go back in and bring him out."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}."

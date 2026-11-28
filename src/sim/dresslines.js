@@ -17,7 +17,7 @@ export const MAX_RUN = 3;
  * pieces by their trim's `k`, the sim's by their kind. */
 export const BUILT = new Set(['pillar', 'pier', 'post', 'arcade', 'bpost', 'cpilaster', 'kbutt', 'shoring', 'shoringset',
   'bshore', 'shoring_broken', 'bars', 'rail', 'block', 'stairwell', 'channel', 'magma', 'sluice', 'lockgate', 'pile',
-  'niche', 'bniche', 'urnshelf', 'menhir', 'obj:crag:pillar']);
+  'niche', 'bniche', 'urnshelf', 'menhir', 'obj:crag:pillar', 'barn_post', 'bwpost', 'gpost']);   // (barn_post, and the renderer's bwpost and gpost: a tithe barn's oak frame, its walls' and its bays' posts in their rows, v1.167)
 /** the rows a place is made of (§4.2): pews down a nave, two blocks either side of its aisle */
 export const ROWS = new Set(['pew']);
 /** ground cover strewn by its tile's hash (a dune's marram), held to the foliage rules (§3.6), not these */

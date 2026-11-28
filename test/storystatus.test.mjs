@@ -16,7 +16,7 @@ test('a new game: the next chapter is Maudry\'s', () => {
   assert.deepEqual(CHAPTERS, ['ch1_smoke_over_the_vale', 'ch1_the_diggers', 'ch1_ember_in_the_fist', 'ch1_the_standard',
     'ch2_fog_on_the_canal', 'ch2_the_locks', 'ch2_the_sickpools', 'ch2_the_bells', 'ch2_the_rolls', 'ch2_the_last_office',
     'ch3_the_wickham_road', 'ch3_short_shift', 'ch3_paid_by_weight', 'ch3_gone_back_to_work', 'ch3_night_shift', 'ch3_quota',
-    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice']);
+    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice', 'ch5_arrears', 'ch5_charcoal_and_coin']);
   assert.deepEqual(storyStatus(sim.state, status(sim)), { kind: 'next', id: 'ch1_smoke_over_the_vale', giver: 'maudry_fenn', town: 'Thornwick' });
 });
 
@@ -60,7 +60,7 @@ test('Act II: a chapter given in Saltmere says so; every chapter told, the end i
   S.party[0].level = 13;
   assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch2_the_locks', giver: 'dace_pike', town: 'Saltmere' });
   for (const id of CHAPTERS) S.quests[id] = { st: 3, step: 0, n: [] };
-  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'tidemark' }, 'the last chapter told is the Tidemark\'s (v1.154: Act IV to its end)');
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'the last chapter told is the Greenwood\'s (v1.167: Act V\'s first two)');
   // (v1.155) Fog on the Canal done: Dace Pike has Wren's marker to settle ('owed'), whether she's found or not
   S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['toadking', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
   S.bosses = { toadking: 1 }; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['wren', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
@@ -122,11 +122,21 @@ test('Act III (v1.124): after Act II, Ilse in Thornwick sends the company north;
   S.quests.ch4_brine_cross = { st: 3, step: 0, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch4_seventh_voice', level: 41 });
   // (v1.154 step 6) The Seventh Voice, Maren's (Hester's: v1.154, no chapter waits on a companion): from 41; handed in, Act IV is told
   S.party[0].level = 41; const seventh = storyStatus(S, status(sim)); assert.deepEqual([seventh.kind, seventh.id, seventh.giver], ['next', 'ch4_seventh_voice', 'hester_quaile']);
-  S.quests.ch4_seventh_voice = { st: 3, step: 0, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'tidemark' }, 'Act IV is told');
+  S.quests.ch4_seventh_voice = { st: 3, step: 0, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch5_arrears', level: 45 }, 'Act IV is told: Act V waits for 45');
+  // (v1.167, the Greenwood's first band) Grandmother Yew's two in Rookstead: Arrears from 45, Charcoal and Coin from 48; then
+  // Act V is told as far as it goes
+  S.party[0].level = 45; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch5_arrears', giver: 'grandmother_yew', town: 'Rookstead' });
+  S.quests.ch5_arrears = { st: 3, step: 1, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch5_charcoal_and_coin', level: 48 });
+  S.party[0].level = 48; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch5_charcoal_and_coin', giver: 'grandmother_yew', town: 'Rookstead' });
+  S.quests.ch5_charcoal_and_coin = { st: 3, step: 1, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'Act V\'s first two told');
+  S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['clerk']);
+  S.bosses = { reeves_clerk: 1 }; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['moth'], 'the Clerk down: Moth still in the loft');
+  S.party.push({ id: 'moth', cls: 'shaman' }); assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), [], 'Moth with you'); S.party.pop();
   const C = JSON.parse(readFileSync(new URL('../content/story.json', import.meta.url), 'utf8'));
   for (const id of ['foreman', 'tamsin', 'reachboard', 'showingoff', 'reachchronicle', 'ninthvault']) assert.ok(C.leads[id], id);
   assert.ok(C.nextFound);
   assert.ok(C.end.reach.title && C.end.reach.text && C.leadsTitle.reach);
   assert.ok(C.end.tidemark.title && C.end.tidemark.text);
   for (const id of ['harbourmaster', 'maren', 'hesk', 'lampfort', 'brinecross']) assert.ok(C.leads[id], id);
+  assert.ok(C.end.greenwood.title && C.end.greenwood.text && C.leadsTitle.greenwood); for (const id of ['clerk', 'moth']) assert.ok(C.leads[id], id);
 });

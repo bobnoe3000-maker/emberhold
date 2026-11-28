@@ -97,6 +97,10 @@ export const DRESS = {
   // (2026-11-27, docs/greenwood-dungeon.md: the Root Granary's way in) a wood under its canopy, open air: no walls, the
   // trunks and root-banks round each glade are the renderer's (convert.js); mossed boulders and the empire's fallen stone
   greenwood: { rooms: ['storehouse', 'storehouse', 'storehouse'], decor: ['boulder', 'brokenpillar', 'lantern'], obstacles: ['boulder'] },
+  // (v1.167, docs/greenwood-plan.md §4a: Hollin Ford Barn's second floor) a tithe barn's inside: oak posts under a high
+  // roof (barn_posts), the threshing floor's boards, the bays down the sides; the Unpaid laid in rows like sheaves. Its
+  // look the renderer's (convert.js KIT_LOOK.granary)
+  granary:  { rooms: ['storehouse', 'storehouse', 'storehouse'], decor: ['sacks', 'crates', 'lantern'], obstacles: ['pillar'] },
 };
 // An authored room (plans.js), dressed for what it was (the dressing pass: docs/vale-dungeon-dressing.md). Its plan's
 // `dress` names the pieces; each name is a small recipe here, placed by the room's own axes: u along its length, v
@@ -116,6 +120,9 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   'rail', 'cart_tipped', 'shoring_broken',   // (the Cold Seam's mine: docs/dungeon-looks-plan.md item 8)
   'clerk_desk',   // (the quota office's clerks' desks, in rows: item 9)
   'fallen_block',   // (the greenwood's: an ashlar block of the empire's, down in the moss; docs/greenwood-dungeon.md)
+  // (v1.167, Hollin Ford Barn: docs/greenwood-plan.md §4a) the ford's alders and the reeve's waymark; the barn's doors either
+  // side of the way down, its oak posts, the Unpaid bound as sheaves, the threshers' flails, the reeve's desk, the tithe lamp
+  'alder', 'waymark', 'barn_door', 'barn_post', 'sheaf', 'flail', 'tally_desk', 'tithe_lamp',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -137,6 +144,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   lockgate: 16, sluice: 16,
   cart_tipped: 1, clerk_desk: 8,   // (the Cold Seam's goblins' cart on its side; the quota office's desks: a row a wall. Rails no cap: a run is many tiles)
   fallen_block: 4,   // (the greenwood's)
+  alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
 /** what stands out on an authored room's floor, by its place (not the kit's whole list: a gibbet in the stables and the
  *  gate-warden's chapel, a monolith in the legion's vault, said nothing) */
@@ -169,6 +177,11 @@ Object.assign(DRESS, {
 Object.assign(PLAN_OB, { strand: ['boulder'], fortwall: [] });
 Object.assign(DOOR_LIGHT, { strand: 'lantern', fortwall: 'torch' });
 Object.assign(PLAN_THEME, { strand: 'cave', fortwall: 'storehouse' });
+// (v1.167, Hollin Ford Barn) the barn: nothing stands out on its floors but its own posts (barn_posts), its doorways lit by
+// the barn's lanterns
+Object.assign(PLAN_OB, { granary: [] });
+Object.assign(DOOR_LIGHT, { granary: 'lantern' });
+Object.assign(PLAN_THEME, { granary: 'storehouse' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
  * owner, 2026-11-28, of the Gull Isles' gun deck: "dressing should have rules to not repeat and line up the same
  * dressing") a row as a place's things stand in it: the piece in twos and threes at the row's step, a gap two to four
@@ -402,6 +415,25 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'wood_lamps': putAt(-(L - 1), -Wd, 'lantern'); putAt(L * 0.55, Wd, 'lantern'); break;
       case 'ruin_blocks': for (const [u, v, k] of /** @type {[number, number, string][]} */ ([[-0.72, -0.78, 'fallen_block'], [0.66, -0.74, 'brokenpillar'], [-0.6, 0.8, 'fallen_block'], [0.8, 0.62, 'fallen_block']])) putAt(u * L, v * Wd, k); break;
       case 'mossy_boulders': at(2, 7, 'boulder'); break;
+      // ── Hollin Ford Barn (v1.167, docs/greenwood-plan.md §4a; plans.js hollin_ford_barn). The ford's glades: the alders
+      // standing in the carr's water at its back and its ends (tall: never the near edge, where they'd stand between the
+      // camera and the fight), the reeve's waymark against the offshoot's back; `carts` is the Vale's own recipe (two in
+      // the ruts, a load under sacking); `barn_doors` the barn's two great doors either side of the way down, set with the
+      // stairs (createWorld, as the Barrow Door's guardians). `pools` is every plan's (the river's standing water)
+      case 'alders': for (const [u, v] of [[-0.78, -0.86], [0.32, -0.9], [0.86, -0.34], [-0.9, 0.18]]) putAt(u * L, v * Wd, 'alder'); break;
+      case 'waymark': putAt(L * 0.12, -(Wd - 2), 'waymark'); break;
+      case 'barn_doors': break;
+      // the barn inside: its lanterns at the back corners and one by the near wall; its oak posts in two rows down its
+      // length, a third of the way in from each long wall (built: the barn's frame, dresslines.js BUILT); the sheaves in
+      // broken files along the back wall and, low, the near one (§4.6: twos and threes, never a stamped row); the flails
+      // lying where they were dropped, in the thirds; the reeve's desk on the offshoot's back wall; the tithe lamp hung from
+      // the loft's great beam, over the back third on its axis (walked under: FLAT_PROPS)
+      case 'barn_lamps': for (const s of [-1, 1]) putAt(s * (L - 1), -Wd, 'lantern'); putAt(-L * 0.5, Wd, 'lantern'); break;
+      case 'barn_posts': for (const s of [-1, 1]) for (let u = -L * 0.7; u <= L * 0.7 + 0.01; u += 10) putAt(u, s * Wd * 0.6, 'barn_post'); break;
+      case 'sheaves': file(-wall, -L * 0.75, L * 0.75, 3, 'sheaf', ['sacks'], 13); if (r.role !== 'end') file(wall, -L * 0.6 + 2, L * 0.6, 3, 'sheaf', [], 14); break;
+      case 'flails': for (const [u, v] of [[-0.56, -0.5], [0.18, 0.56], [0.64, -0.46]]) putAt(u * L, v * Wd, 'flail'); break;
+      case 'tally_desk': unit(L * 0.55, -Wd + 2, -1, 1, -1, 0, 'tally_desk'); putAt(L * 0.55 - 3, -Wd + 3, 'papers'); break;   // (east of the way in, which comes through its back wall)
+      case 'tithe_lamp': putAt(0, -Wd * 0.45, 'tithe_lamp'); break;
       // ── the Greywater Fens (v1.102, authored): the Toadking's mound, the Canal Locks and Vat Seven, the Drowned Abbey
       case 'boats': for (let u = -L * 0.55, i = 0; u <= L * 0.55 + 0.01 && i < 3; u += 13, i++) putAt(u, -(wall - 1), 'boat'); break;   // (hauled up keel-over at the back wall, three at most)
       case 'reeds': at(4, 5, 'reeds'); break;
@@ -490,6 +522,7 @@ const WATERWAYS = new Set(['canal', 'canal_near', 'drain', 'pond']);
 // Props you walk over (flat on the floor, or underfoot): a dropped cage, a binding circle.
 export const FLAT_PROPS = new Set(['cage', 'circle', 'shaft', 'straw', 'rug', 'scorch', 'cracks', 'coins', 'papers', 'puddle', 'rope', 'net', 'rail']);   // (a wharf's rope coils and nets lie flat on its deck: walked over)   // (the Cold Seam's rails, walked over)
 FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
+FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   const S = siteOf(site), FAM = familyAt(site, depth), kit = dressAt(site, depth), KIT = kit ? DRESS[kit] : null;   // (its furniture below: `human`, `themes`, or its kit)
   const th = theme || themeAt(site, depth) || THEME_KEYS[(seed >>> 0) % THEME_KEYS.length];
@@ -750,6 +783,7 @@ export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   if (world.stairwell && level.descentRoom.dress) {
     const W0 = world.stairwell, dr = level.descentRoom, put = (x, y, kind) => { const c = level.cells.get(K(x, y)); if (c && c.kind === 'floor' && c.room === dr.id && !world.props.has(K(x, y))) { world.props.set(K(x, y), kind); world.stairOwn.add(K(x, y)); } };
     if (dr.dress.includes('guardians')) { put(W0.x0 - 3, W0.y0 + 1, 'guardian'); put(W0.x1 + 2, W0.y0 + 1, 'guardian'); }
+    if (dr.dress.includes('barn_doors')) { put(W0.x0 - 2, W0.y0, 'barn_door'); put(W0.x1 + 1, W0.y0, 'barn_door'); }   // (Hollin Ford Barn: its great doors broken open either side of the ramp down, v1.167)
     if (dr.dress.includes('altar')) { const ax = (W0.x0 + W0.x1) >> 1; put(ax, W0.y0 - 2, 'altar'); put(W0.x0 - 1, W0.y0 - 2, 'candelabra'); put(W0.x1, W0.y0 - 2, 'candelabra'); for (const dx of [-2, 2]) put(ax + dx, W0.y0 - 1, 'cracks'); }
   }
   clearStairs(world);

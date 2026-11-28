@@ -289,6 +289,22 @@ export const QUESTS = {
       { id: 'letters', objectives: [{ type: 'meet', npc: 'lucan', site: 'highmarch', count: 1 }] }],
     rewards: { share: 0.6, lv: 45, gold: 1000 },
   },
+  // (v1.167) Act V, the Greenwood (world doc §3.8, docs/greenwood-plan.md §3, §4a): Grandmother Yew's chapters. Arrears:
+  // down through Hollin Ford into the barn the clans keep shut, the Reeve's Clerk in its loft and Moth out of it. Charcoal
+  // and Coin: the Cult's carts at the Charcoal Clearing (camps.js charcoal_carts), then a word with Nan Ruddock there, who
+  // followed the money out of the Reach (npcs.js `afield`). (To 75, as Act IV's run on.)
+  ch5_arrears: {
+    kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [45, 75], after: ['ch4_seventh_voice'],
+    steps: [{ id: 'barn', objectives: [{ type: 'reach', site: 'hollin_ford_barn', count: 2 }] },
+      { id: 'clerk', objectives: [{ type: 'boss', site: 'hollin_ford_barn', boss: 'reeves_clerk', count: 1 }] }],   // (one who fell before counts: settle)
+    rewards: { share: 0.5, lv: 49, gold: 1040 },   // (the Clerk falls at 50: questfix.test.mjs, within a level)
+  },
+  ch5_charcoal_and_coin: {
+    kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [48, 75], after: ['ch5_arrears'],
+    steps: [{ id: 'carts', objectives: [{ type: 'camp', camp: 'charcoal_carts', count: 1 }] },
+      { id: 'nan', objectives: [{ type: 'meet', npc: 'nan_ruddock', region: 'greenwood', count: 1 }] }],
+    rewards: { share: 0.45, lv: 50, gold: 960 },
+  },
   // (v1.156, docs/tidemark-plan.md step 7) Tollhaven's side work. Mistress Fane, the harbour mage, keeps the ward on the
   // harbour chain: the drowned bosuns' whistles off the Mole foul it, and the Gull Fleet's signal powder would call the
   // drowned. Josse Wether, the Quay Chapel's sexton, keeps the book of names Sister Maren reads out: Maren's own chain,
@@ -603,6 +619,7 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
       if (battle && inSite && owe.some((o) => (o.type === 'waves' && (!o.hall || hallHere(battle.room)) && (!o.floor || floorHere() >= o.floor)) || o.type === 'elites')) return rows;
       const there = owe.find((o) => siteHere(o.site)) || owe.find((o) => regionOf(o) === here) || owe[0], site = there ? there.site : null;
       if (there && regionOf(there) !== here) base = away(regionOf(there));
+      else if (there && there.type === 'meet' && !there.site && NPCS[there.npc] && NPCS[there.npc].afield && NPCS[there.npc].afield.region === here) base = world.kind === 'overland' ? talkTo(there.npc) : world.kind === 'dungeon' ? pick('exit') : pick('road-out');   // (v1.167: someone out on the land: Nan at the Charcoal Clearing)
       else if (there && there.type === 'meet' && !there.site) base = world.kind === 'town' ? talkTo(there.npc) : world.kind === 'dungeon' ? pick('exit') : pick('town');   // (someone in town)
       else if (there && there.type === 'meet' && inSite && NPCS[there.npc] && NPCS[there.npc].found && floorHere() >= NPCS[there.npc].found.depth + 1) base = talkTo(there.npc) || pick('next-room');   // (someone in the dungeon: on their floor)
       else if (there && there.type === 'meet' && inSite) base = pick('stairs-down') || pick('next-room');

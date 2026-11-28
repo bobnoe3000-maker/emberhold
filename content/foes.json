@@ -155,6 +155,23 @@
     },
     "engineer": {
       "a": "a siege engineer with a pot of pitch"
+    },
+    "wolf": {
+      "a": "one of the wood's wolves"
+    },
+    "carter": {
+      "a": "a Redhand carter",
+      "elite": "the carter who drives the lead cart"
+    },
+    "buyer": {
+      "a": "one of the Cult's buyers"
+    },
+    "barnwight": {
+      "a": "a barn-wight",
+      "elite": "a barn-wight still bound in its sheaf"
+    },
+    "tallyman": {
+      "a": "a tallyman in his chains"
     }
   }
 }

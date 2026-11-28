@@ -25,7 +25,7 @@ const SOUL = [120, 255, 150], BILE = [190, 230, 110], MUZZLE = [255, 200, 120], 
 const REDHAND = [255, 92, 70], EMBER = [255, 140, 40];   // (art pass 9) the Company's red; the Cult's ember
 
 // a projectile's colour by its kind (the sim's bolt kinds: battle.js), for its trail, halo, floor glow and burst
-export const BOLT_RGB = { fire: [255, 130, 40], soul: [170, 130, 255], hex: [150, 240, 90], spirit: [120, 235, 215], marsh: [190, 240, 200], bolt: [200, 210, 230], arrow: [235, 225, 200], web: [232, 230, 214], firespit: [255, 110, 30], pitch: [255, 150, 50] };   // (web: v1.58, a spinner's spat silk; pitch: v1.154, an engineer's pot, lit)
+export const BOLT_RGB = { fire: [255, 130, 40], soul: [170, 130, 255], hex: [150, 240, 90], spirit: [120, 235, 215], marsh: [190, 240, 200], bolt: [200, 210, 230], arrow: [235, 225, 200], web: [232, 230, 214], firespit: [255, 110, 30], pitch: [255, 150, 50], tally: [230, 190, 110] };   // (tally: a tallyman's thrown tally-weight, Hollin Ford Barn: a dull brass glint, not a bolt's light)   // (web: v1.58, a spinner's spat silk; pitch: v1.154, an engineer's pot, lit)
 
 // per atlas: effect per attack clip, colours; spark = the colour of the sparks its blows raise
 export const FX_STYLES = {
@@ -117,6 +117,15 @@ export const FX_STYLES = {
   enemy_engineer:    { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 170, 80], heavySpark: [255, 120, 40], burn: true },
   boss_champion:     { col: [255, 215, 130], attack: 'stab', attack2: 'arc', heavy: 'stab', spark: [255, 232, 170], heavySpark: [230, 190, 110], wide: 1.25, quake: true },
   boss_lucan:        { col: [200, 180, 255], attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: HOLY, spark: [220, 205, 255], heavySpark: [255, 225, 160] },
+  // (Hollin Ford Barn, greenwood-plan.md §4a) the wolves' bite; the carters' cudgel in the Company's red; the buyer's casts
+  // in the Cult's ember; the barn-wights' blows in the tithe-lamp's pale straw-gold; the tallymen's throw a dull brass
+  // glint; the Reeve's Clerk's tally-stick in brass, his heavy the mark called (a cast, in his lamp's amber)
+  enemy_wolf:        { col: [235, 225, 205], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [245, 235, 215], heavySpark: [200, 180, 150] },
+  enemy_carter:      { col: REDHAND, attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [255, 200, 160], wide: 1.1 },
+  enemy_buyer:       { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 130, 50] },
+  enemy_barnwight:   { col: [240, 220, 150], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [250, 236, 190], wide: 1.1 },
+  enemy_tallyman:    { col: [230, 190, 110], attack: 'shot', attack2: 'shot', heavy: 'shot', spark: [240, 210, 150] },
+  boss_reeves_clerk: { col: [255, 190, 90], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [255, 215, 150], wide: 1.25 },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },
@@ -137,6 +146,7 @@ export const FX_STYLES = {
   // as the rogue's); each warden in the colours of their bake (tools/actor-lab variants W1–W10)
   hero_brannoc:      { col: [200, 214, 240], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [255, 236, 205], wide: 1.15 },
   hero_tamsin:       { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 130, 50] },   // (v1.53) the Ember out of her hammer
+  hero_moth:         { col: [120, 235, 215], attack: 'cast', attack2: 'cast', heavy: 'cast', spark: [205, 250, 240] },   // (Act V) the hedge-caller's boy, the shaman's spirit teal
   hero_maren:        { col: HOLY, attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [255, 236, 180], wide: 1.2 },   // (v1.150) her quay hook, swung long, in the Sisters' gold
   hero_wren:         { col: [110, 232, 214], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [205, 250, 240], thin: true },
   hero_wren_bow:     { col: [110, 232, 214], spark: [205, 250, 240] },

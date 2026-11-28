@@ -49,6 +49,9 @@ const CASES = [
   // (the Tidemark's Highmarch: the Champion on the bastion, Lucan in his hall, each 4 s into his fight; their sizes)
   { boss: 'champion', site: 'highmarch', depth: 0, hold: 4000 },
   { boss: 'lucan', site: 'highmarch', depth: 1, hold: 4000 },
+  // (the Greenwood's Hollin Ford Barn, v1.167: the Reeve's Clerk's mark from its telling, through its landing 1.5 s on, to
+  // its end 6 s after that)
+  { boss: 'reeves_clerk', site: 'hollin_ford_barn', depth: 1, ev: 'bossMark', at: [0, 700, 1400, 1600, 3000, 7600] },
 ];
 // --warn (the telegraph grammar, docs/combat-fx.md): a foe's first heavy blow, shot or heavy shot in a hall, found by its
 // attack starting (the sim's atkN and atkKind, there on a checkout before the warnings too, so a before lines up)

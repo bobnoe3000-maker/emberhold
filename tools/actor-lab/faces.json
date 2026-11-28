@@ -1256,5 +1256,67 @@
   ],
   "shape": "round",
   "expression": "neutral"
+ },
+ "carter": {
+  "skin": "rose",
+  "hair": "crop",
+  "hairColor": "brown",
+  "brows": "heavy",
+  "eyes": "tired",
+  "iris": "brown",
+  "mouth": "grim",
+  "nose": "broad",
+  "beard": "stubble",
+  "beardColor": "brown",
+  "marks": [
+   "scar_cheek"
+  ],
+  "shape": "thick",
+  "expression": "stern"
+ },
+ "buyer": {
+  "skin": "porcelain",
+  "hair": "crop",
+  "hairColor": "black",
+  "brows": "thin",
+  "eyes": "narrow",
+  "iris": "grey",
+  "mouth": "smirk",
+  "nose": "long",
+  "shape": "thin"
+ },
+ "grandmother_yew": {
+  "skin": "tan",
+  "hair": "long",
+  "hairColor": "white",
+  "brows": "thin",
+  "browColor": "white",
+  "eyes": "narrow",
+  "iris": "green",
+  "mouth": "smile",
+  "nose": "long",
+  "marks": [
+   "wrinkles",
+   "freckles"
+  ],
+  "shape": "thin",
+  "frame": "soft",
+  "expression": "smile"
+ },
+ "moth": {
+  "skin": "fair",
+  "hair": "swept",
+  "hairColor": "straw",
+  "brows": "thin",
+  "eyes": "round",
+  "iris": "grey",
+  "mouth": "smile",
+  "nose": "snub",
+  "marks": [
+   "freckles"
+  ],
+  "shape": "thin",
+  "frame": "soft",
+  "expression": "neutral"
  }
 }

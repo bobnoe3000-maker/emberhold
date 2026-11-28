@@ -98,11 +98,18 @@ export const NPCS = {
   // (v1.154) Lucan Varro, beaten, not killed: on his throne room's steps once he's sat down (`after`: placed only when his
   // boss has fallen, battle.js puts him there the moment he does); a visitor, gone north once he's said his piece
   lucan: { region: 'tidemark', found: { site: 'highmarch', depth: 1, boss: 'lucan', after: true }, visitor: 'lucan_gone', spots: [], knot: 'lucan_hub', flags: ['lucan_gone'] },
+  // (v1.167, the Greenwood: docs/greenwood-plan.md §4a, G3) Grandmother Yew, who gives Act V's chapters, in Rookstead's
+  // square under the great oak (the oak stands where another town has its well: `hub`), as Fane stands in Tollhaven's;
+  // Moth, a hedge-caller's boy, a shaman, held in Hollin Ford Barn's loft by the Reeve's Clerk until he falls, then he joins
+  grandmother_yew: { region: 'greenwood', spots: [['hub', [11, 7]]], knot: 'yew_hub', flags: ['met_yew'], kin: ['moth'] },
+  moth: { region: 'greenwood', found: { site: 'hollin_ford_barn', depth: 1, boss: 'reeves_clerk' }, spots: [], knot: 'moth_hub', flags: ['met_moth'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).
   // (v1.130–v1.131 they stood in a square of Kell's Rest's own.)
-  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
+  // (v1.167, docs/greenwood-plan.md §4a) and once Arrears is done, out at the Greenwood's Charcoal Clearing too (`afield`:
+  // on an overland, where its track comes into the clearing, outside the carts' reach), after the Cult's charcoal money
+  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears' }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
   assay_clerk: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, spots: [], knot: 'clerk_hub', flags: ['met_clerk'] },
 };
 export const PARTS = 4, PART_S = DAY_S / PARTS;                  // dawn · day · dusk · night
@@ -203,6 +210,24 @@ export function placeFound(world, isWalkable, waiting) {
   }
   return world;
 }
+/** (v1.167) someone met out on a land (NPCS `afield`: Nan Ruddock at the Greenwood's Charcoal Clearing once Arrears is
+ * done): on the open tile nearest their place on that land's overland, made solid as the named in a town are, while
+ * `ok(id)` says they're there (core.js: their `after` quest done). world.npcs gets them.
+ * @param {any} world @param {(w: any, x: number, y: number) => boolean} isWalkable @param {(w: any, x: number, y: number) => void} block @param {(id: string) => boolean} ok */
+export function placeAfield(world, isWalkable, block, ok) {
+  if (world.kind !== 'overland') return world;
+  for (const [id, n] of Object.entries(NPCS)) {
+    const A = n.afield; if (!A || A.region !== world.region || !ok(id)) continue;
+    let best = null;
+    for (let d = 0; d <= 6 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d && !best; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+      const q = { x: Math.floor(A.at[0]) + dx + 0.5, y: Math.floor(A.at[1]) + dy + 0.5 };
+      if (isWalkable(world, q.x, q.y)) best = q;
+    }
+    if (best) { (world.npcs ||= []).push({ id, afield: true, x: best.x, y: best.y, px: best.x, py: best.y }); block(world, best.x, best.y); }
+  }
+  return world;
+}
 const pathTo = (world, n, g, isWalkable) => { const path = findPath(n.x, n.y, g.x, g.y, (x, y) => isWalkable(world, x + 0.5, y + 0.5), { maxNodes: 20000 }); return path ? path.slice(1).map(([x, y]) => ({ x, y })) : null; };
 /** townsfolk keep their routine: when the part of the day changes, each walks to that part's spot;
  * between times they stroll, every 4–12 s, to a tile near it (and not while you stand beside them, or
@@ -259,6 +284,7 @@ export function createTalk({ state, bus, getWorld, walkTo, canStand, moreVars = 
     for (const f of NPCS[id].flags) v['flag_' + f] = state.flags[f] || 0;
     if (NPCS[id].found) { v.joined = withParty(id) ? 1 : 0; v.in_party = state.party.some((m) => m.id === id) ? 1 : 0; }
     for (const k of NPCS[id].kin || []) v['with_' + k] = withParty(k) ? 1 : 0;   // (Dagny: is her niece with you?)
+    if (NPCS[id].afield) v.afield = (getWorld().npcs || []).some((n) => n.id === id && n.afield) ? 1 : 0;   // (v1.167: Nan out at the Charcoal Clearing, not at the Yards' gate)
     return { ...v, ...moreVars(id) };
   }
 

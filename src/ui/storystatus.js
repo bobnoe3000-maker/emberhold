@@ -45,6 +45,7 @@ export function openLeads(state, status, region = 'vale') {
   if (region === 'fens') return fensLeads(state, status);
   if (region === 'reach') return reachLeads(state, status);
   if (region === 'tidemark') return tidemarkLeads(state, status);
+  if (region === 'greenwood') return greenwoodLeads(state);
   const out = [], has = (s, k) => (s instanceof Set ? s.has(k) : Array.isArray(s) ? s.includes(k) : !!(s && s[k]));
   const bosses = state.bosses || {}, entered = state.sitesEntered, revealed = state.revealed, company = [...state.party, ...(state.bench || [])];
   if (bosses.redhand_captain && FOUND.brannoc && !company.some((m) => m.id === 'brannoc')) out.push({ id: 'brannoc' });
@@ -111,6 +112,15 @@ function tidemarkLeads(state, status) {
   if (!has(state.revealed, 'sisters_cabin') && found < tide.length) out.push({ id: 'tidechronicle', n: found, of: tide.length });
   if (has(state.revealed, 'sisters_cabin') && !has(state.sitesEntered, 'sisters_cabin')) out.push({ id: 'cabin' });
   out.push({ id: 'tideboard' });
+  return out;
+}
+
+// the Greenwood (world doc v1.82 §3.8; G3, docs/greenwood-plan.md §4a): the Reeve's Clerk in Hollin Ford Barn's loft, then
+// Moth out of it (the rest of the land's leads come with its later steps)
+function greenwoodLeads(state) {
+  const out = [], bosses = state.bosses || {}, company = [...state.party, ...(state.bench || [])];
+  if (!bosses.reeves_clerk) out.push({ id: 'clerk' });
+  else if (FOUND.moth && !company.some((m) => m.id === 'moth')) out.push({ id: 'moth' });
   return out;
 }
 

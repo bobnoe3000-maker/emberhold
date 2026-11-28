@@ -29,6 +29,7 @@ export const PAR = {
   cold_seam: [14, 21], assay_yards: [15, 23], cinderworks: [16, 23],   // (14.0, 15.0, 15.3: re-measured for v1.144's Reach in three, two levels a floor)
   drowned_mole: [11, 16], gull_isles: [10, 15],   // (v1.151, the Tidemark: 10.5, 10.0, re-measured with the heroes' lift past 30)
   highmarch: [12, 17],   // (v1.154: 11.6, pace.mjs three seeds)
+  hollin_ford_barn: [10, 15],   // (v1.167, the Greenwood: 9.5, pace.mjs three seeds)
   // one floor, no boss, and the secrets: pace.mjs walked to their end as the stars do (v1.146: the end room's chest, or the
   // vault), 3 seeds: medians 3.9, 5.0 (the inn, once its cellar hall had its chest), 6.6, 3.9, 7.5 min
   haddow_crypt: [4, 6], shuttered_inn: [5, 8], lamp_fort: [5, 7],   // (v1.151: the Lamp Fort, 4.1)

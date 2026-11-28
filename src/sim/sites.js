@@ -74,6 +74,11 @@ export const SITES = {
   // (v1.154) Highmarch (41–45): the walls under siege, in through the breach, the Seventh's Champion on the great bastion;
   // then the Seventh's Palace, Lucan on his throne (he's beaten, not killed: battle.js `canticle`). Its door is the gate.
   highmarch: { name: 'Highmarch', region: 'tidemark', theme: 'storehouse', themes: ['storehouse', 'crypt'], base: 41, perFloor: 3, floors: 2, span: 5, plan: true, family: 'siege', families: ['siege', 'palace'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 1: 'champion', 2: 'lucan' }, dress: ['ramparts', 'tower'], mix: 0x41a7 },
+  // (v1.167, docs/greenwood-plan.md §4a, G3) the Greenwood, 46–60, bands of five as the Tidemark's. Hollin Ford Barn
+  // (46–50): the ford itself under the alders, the carts' track to the barn's doors (the greenwood kit, its pools), then
+  // the tithe barn inside (the granary kit), the Reeve's Clerk in the loft and Moth held there. Its door south of the ford
+  // by the fen (outdoor.js GREENWOOD.barn)
+  hollin_ford_barn: { name: 'Hollin Ford Barn', region: 'greenwood', theme: 'mire', themes: ['mire', 'storehouse'], base: 46, perFloor: 3, floors: 2, span: 5, plan: true, family: 'ford', families: ['ford', 'barn'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'reeves_clerk' }, dress: ['greenwood', 'granary'], mix: 0x46b4 },
   // (v1.151) the Lamp Fort (38): the Tidemark's side vault (`side`), Old Gannet's coast light on its headland with the
   // Gull Fleet at its door; its lamp room keeps his spare wick, once (`vault`), then seals for SECRET_REST (core.js)
   lamp_fort: { name: 'The Lamp Fort', region: 'tidemark', theme: 'storehouse', base: 38, perFloor: 0, floors: 1, plan: true, family: 'fleet', rooms: [5, 5], layout: 'halls', flat: true, side: true, vault: 'gannets_spare_wick', mix: 0x1a4f },

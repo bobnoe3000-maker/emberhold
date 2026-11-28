@@ -14,8 +14,13 @@ export const PREMIUM_PAST = 30, PREMIUM_STEEP = 1.06;
 // so the contract's three-up room took longer each band to beat the right party (178 s at 33, 236 at 36, 252 at 39, 262 at
 // 42) and at 45 it held (a level-48 room, 300 s, the lowest 34 %). Same-level rooms don't move (the lift reads this curve).
 export const PREMIUM_STEEPER_FROM = 40, PREMIUM_STEEPER = 1.10;
+// (v1.167, the Greenwood) and again past PREMIUM_STEEPEST_FROM: at 1.10 the smoke contract's party (fighter, rogue, cleric in
+// a common kit at level) held a level-51 room 300 s at 48 on three seeds of six (8–12 waves; at 45 a level-48 room held on
+// two of six). At 1.13 a level past 45 it beats them on six of six, in 165–291 s; same-level rooms and every hall's boss
+// don't move (the lift reads this curve)
+export const PREMIUM_STEEPEST_FROM = 45, PREMIUM_STEEPEST = 1.13;
 const STEEP = [1];
-for (let i = 1; i <= 120; i++) STEEP.push(STEEP[i - 1] * (PREMIUM_PAST + i > PREMIUM_STEEPER_FROM ? PREMIUM_STEEPER : PREMIUM_STEEP));
+for (let i = 1; i <= 120; i++) STEEP.push(STEEP[i - 1] * (PREMIUM_PAST + i > PREMIUM_STEEPEST_FROM ? PREMIUM_STEEPEST : PREMIUM_PAST + i > PREMIUM_STEEPER_FROM ? PREMIUM_STEEPER : PREMIUM_STEEP));
 /** @param {number} lv */
 export const premiumOf = (lv) => (1 + PREMIUM * Math.max(0, lv - 3) + PREMIUM_HIGH * Math.min(PREMIUM_HIGH_TO - 18, Math.max(0, lv - 18)))
   * STEEP[Math.min(STEEP.length - 1, Math.max(0, Math.floor(lv) - PREMIUM_PAST))];

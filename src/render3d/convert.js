@@ -133,6 +133,11 @@ export const LEGEND = {
   // among them, the near sills a step darker
   'с': { top: 'count_top', side: 'count_wall', walkable: false }, 'ч': { top: 'count_top', side: 'count_sill', walkable: false },
   'к': { top: 'count_flag', side: 'count_wall', walkable: true }, 'л': { top: 'count_flag_worn', side: 'count_wall', walkable: true },
+  // the tithe barn (Hollin Ford Barn's floor 2, the `granary` kit; docs/greenwood-plan.md §4a): broad oak boards worn pale,
+  // straw strewn on them toward the walls, walls of dark oak weatherboarding on a stone footing, a sill a step darker
+  // (painted by world.js, ours). Armenian letters: clear of every other kit's
+  'ա': { top: 'barn_boards', side: 'barn_wall', walkable: true }, 'բ': { top: 'barn_straw', side: 'barn_wall', walkable: true },
+  'գ': { top: 'tavern_cap', side: 'barn_wall', walkable: false }, 'դ': { top: 'tavern_cap', side: 'barn_sill', walkable: false },
   // the greenwood (docs/greenwood-dungeon.md; the Root Granary's way in, from the owner's two references): the glades' moss
   // and fern with stones in it, leaf litter in drifts, the Tithe Road's cracked flags half swallowed; off the glades the wood's
   // own ground a step up, its banks earth and roots (painted by world.js, ours). Runic letters: clear of every other kit's
@@ -851,6 +856,19 @@ KIT_LOOK.quota = KIT_LOOK.counting;
 // fill, the sun a little through the canopy for the trunks' shadows, warm only at a lamp
 const WOOD_FILL = { sky: [0.8, 0.86, 0.64], ground: [0.44, 0.38, 0.26], lamps: 1.9, sun: 0.3 };   // (round 10: olive and warm earth, not teal)   // (round 3: a fifth up, the wood's edges went to black)
 KIT_LOOK.greenwood = { floor: ['\u16A0', '\u16A2'], road: '\u16A6', wall: '\u16A8', cave: '\u16A8', hour: 17.4, mix: 0, forest: true, fill: WOOD_FILL, arch: 'wood_ashlar', margin: 36, ground: 12.5, backdrop: '#3a4230' };   // (round 10: an olive gloom, not teal)   // (round 3: a margin of 18 units, the wood before the camera to the frame's foot, not the edge's fog)   // (round 2: the gloom a mid moss green, so the far trunks stand dark against it as in the references)
+// (v1.167, docs/greenwood-plan.md §4a) the greenwood's water: Hollin Ford's floor 1, the slow river spread into the glades
+// under the alders, the sim's pools a shin-deep sheet of peat-dark water (world.js WET_LOOKS.ford)
+KIT_LOOK.greenwood.wet = 'ford';
+// (v1.167) the tithe barn (Hollin Ford Barn's floor 2, `granary`): a barn's inside. Its walls stand whole and tall (the
+// crypt's height: a barn is high), dark oak weatherboarding on a stone footing, an oak post every four tiles with its knee
+// braces, the wall plate along the top and the rafters' feet rising off it into the dark of the roof (barnRun); in the
+// bays between the posts hay heaped behind a low board, sheaves stacked, the threshers' tools, the tally slate; a slit in
+// a long wall's middle bay letting in a thin cold light with dust in it. The floor broad oak boards worn pale down its
+// middle, straw strewn toward the walls. The barn's oak posts standing in two rows, the Unpaid bound as sheaves, the
+// flails, the reeve's desk on its dais, the tithe lamp hung from the loft's beam, lanterns on the posts (BARN_3D). Lit as
+// a barn at night by lanterns: a warm low fill, pools of lamp light in each room's middle, dust in the air
+const BARN_FILL = { sky: [0.8, 0.68, 0.54], ground: [0.52, 0.42, 0.32], lamps: 2.2 };
+KIT_LOOK.granary = { floor: ['ա', 'բ'], wall: 'գ', cave: 'գ', hour: 19.8, mix: 0, inside: true, barn: true, pools: true, fill: BARN_FILL, arch: 'barn_wall' };
 const THEME_LOOK = { crypt: KIT_LOOK.gallery, dread: KIT_LOOK.barracks, cave: KIT_LOOK.cellar, nave: KIT_LOOK.nave, cinder: KIT_LOOK.cultcut, chasm: { floor: ['U', 'm'], wall: 'x', hour: 22.8 },
   warren: KIT_LOOK.warren, ember: KIT_LOOK.ember, lava: KIT_LOOK.lava, mire: KIT_LOOK.mound, sluice: KIT_LOOK.locks, poison: KIT_LOOK.vats, water: KIT_LOOK.abbey };
 // (item 11, docs/art-critic-pass-stone.md) a generated floor (no plan, no kit: the Mere Tower, the endless floors to come)
@@ -880,7 +898,8 @@ const AMB_TINT = { pithead: [1.08, 0.97, 0.86], warren: [1.04, 0.96, 0.88], embe
   // (the inn: firelight's warmth in the fill, a lit room's not a cellar's)
   tavern: [1.3, 1.06, 0.84], tavern_cellar: [1.3, 1.06, 0.84],
   seacave: [0.94, 1.0, 1.12], hulk: [1.22, 1.04, 0.86] };
-AMB_TINT.frostkeep = [0.9, 1.0, 1.2];   // (the Praetory's: a cold fill, the torches warm against it)
+AMB_TINT.frostkeep = [0.9, 1.0, 1.2];
+AMB_TINT.granary = [1.26, 1.02, 0.8];   // (the barn's: lamplight's warmth in the fill)   // (the Praetory's: a cold fill, the torches warm against it)
 // (item 8, docs/art-critic-pass-stone.md round 3: the Cold Seam's fill a step up, so its timber, rails and carts read on
 // the rock: at the old tint a shoring set stood black against black)
 Object.assign(AMB_TINT, { pithead: [1.17, 1.05, 0.93], warren: [1.13, 1.04, 0.95] });
@@ -1205,10 +1224,11 @@ const WHOLE_WALLS = new Set(['Æ', 'Ø']);
 // (the Undercroft's brick arcade and its bone room, the crypt's and the ossuary's in fen brick; the counting house's
 // ledger walls: items 6, 9)
 Object.assign(WALL_STYLE, { 'б': 'fencrypt', 'п': 'fenossuary', 'с': 'counting' });
+WALL_STYLE['գ'] = 'barn';   // (v1.167: the tithe barn's, barnRun)
 /** the styles whose back walls stand the crypt's four units, under an arcade (the palace's grander, its own pieces) */
 const ARCADED = new Set(['crypt', 'ossuary', 'palace', 'fencrypt', 'fenossuary', 'counting']);
 /** a stone's near sill, a step darker (the crypt's limestone, the palace's) */
-const SILL_OF = { ':': ';', '*': ';', '|': '?', 'б': 'т', 'п': 'т', 'с': 'ч' };
+const SILL_OF = { ':': ';', '*': ';', '|': '?', 'б': 'т', 'п': 'т', 'с': 'ч', 'գ': 'դ' };
 /** the walls' heights for a building's inside; the back faces, for its frame @returns {{ i: number, j: number, n: 's' | 'e' }[]} */
 function tavernWalls(W, D, heights, open, looks, tiles, only = null) {
   const faces = [];
@@ -1219,7 +1239,7 @@ function tavernWalls(W, D, heights, open, looks, tiles, only = null) {
     if (near && !(s || e)) { heights[j][i] = String(TAV_NEAR); if (SILL_OF[tiles[j][i]] || HALL_SILL[tiles[j][i]]) tiles[j][i] = SILL_OF[tiles[j][i]] || HALL_SILL[tiles[j][i]]; continue; }   // a near wall: a sill (the ossuary's in ashlar: its bones on the outside read as a cliff of skulls, round 4)
     if (!(s || e || open(i + 1, j + 1))) continue;
     const style = WALL_STYLE[tiles[j][i]] || 'tavern', rough = style === 'cellar';   // (the crypt's arcade, the ossuary's bones: by their stone too)
-    heights[j][i] = near ? String(TAV_NEAR) : (ARCADED.has(style) || style === 'curtain' ? CR_BACK.toString(36) : String(TAV_BACK));              // (a wall with the floor on its camera side too stays low: it would stand in front of a fight)   // (the keep's curtain as tall as the crypt's arcade)
+    heights[j][i] = near ? String(TAV_NEAR) : (ARCADED.has(style) || style === 'curtain' || style === 'barn' ? CR_BACK.toString(36) : String(TAV_BACK));              // (a wall with the floor on its camera side too stays low: it would stand in front of a fight)   // (the keep's curtain as tall as the crypt's arcade)
     if (near) { if (ARCADED.has(style)) tiles[j][i] = SILL_OF[tiles[j][i]] || ';'; continue; }
     // (rough: the wall's own stone is the cellar's rubble, so it takes no frame; the frame follows the texture, and a
     // timber run ends at a post where the rubble starts: round 6, "a visible seam")
@@ -1276,7 +1296,8 @@ function tavernDress(faces, arches, open, add, trim, roomAt = () => null, story 
     for (const [a, b] of runs) {
       if (b - a < 2) continue;
       if (style === 'palace') { palaceRun(a, b, { key, s, n, P, add, trim, clearOf, roomAt }); continue; }
-      if (style === 'curtain') { curtainRun(a, b, { key, s, n, P, trim, clearOf }); continue; }   // (the keep's bailey: its parapet, slits and torches)
+      if (style === 'curtain') { curtainRun(a, b, { key, s, n, P, trim, clearOf }); continue; }
+      if (style === 'barn') { barnRun(a, b, { key, s, n, P, add, trim, clearOf, lampBy }); continue; }   // (the tithe barn's, v1.167)   // (the keep's bailey: its parapet, slits and torches)
       if (ARCADED.has(style)) {
         // (the Undercroft's runs the crypt's, in fen brick: each piece marked `fen`, world.js builds it in the reed town's
         // brick and lime; its bays' story its own, the eel-men's traps and nets hung among the shelves)
@@ -1327,7 +1348,7 @@ function tavernDress(faces, arches, open, add, trim, roomAt = () => null, story 
     if (f.n !== 's') continue;
     const i = f.i, j = f.j + 1;                                    // the floor tile south of this face
     if (open(i - 1, j) || open(i - 1, j - 1) || hash('tw', i, j) % 2) continue;   // (a west wall beside it: an inside corner)
-    if (clearOf(i, j) && !ARCADED.has(f.style) && f.style !== 'curtain') trim.push({ k: 'web', x: i, z: j, y: TAV_TOP_Y - 0.25 });   // (and none in a palace: it's kept)   // (the crypt's corner webs read as white X's: round 3)
+    if (clearOf(i, j) && !ARCADED.has(f.style) && f.style !== 'curtain' && f.style !== 'barn') trim.push({ k: 'web', x: i, z: j, y: TAV_TOP_Y - 0.25 });   // (and none in a palace: it's kept)   // (the crypt's corner webs read as white X's: round 3)
   }
 }
 // ── a crypt's back walls (the Haddow Crypt, docs/crypt-dungeon.md): a blind arcade of pale stone. A pier at each end of a
@@ -1336,6 +1357,37 @@ function tavernDress(faces, arches, open, add, trim, roomAt = () => null, story 
 // and a name, a few open on a shroud or a skull), a memorial tablet, a saint in a niche. A long wall's middle bay is a
 // light-well: a barred grate high up, a cold shaft of the day down through it. A candle sconce on every other pier, its
 // light. Every choice a hash of the tile: the same crypt every visit.
+// ── a tithe barn's back walls (v1.167, Hollin Ford Barn's floor 2; docs/greenwood-plan.md §4a): weatherboarding to the
+// crypt's height, the wall plate along its top and the rafters' feet off it every two tiles rising into the roof's dark
+// (`bplate`, world.js); an oak post at each end of a run and every four tiles, knee braces up to the plate (`bwpost`);
+// between them each bay its own thing (BARN_STORY: hay heaped behind a low board, sheaves stacked, the threshers' rakes
+// and forks against the boards, the tally slate), a lantern on the wall's beat (§4.6); a long wall's middle bay a slit
+// in the boards with a thin cold light through it and dust turning in it. Every choice a hash of the wall
+const BARN_STORY = ['haybay', 'sheafstack', 'toolrack', 'haybay', 'slate', 'sheafstack'];
+function barnRun(a, b, { key, s, n, P, add, trim, clearOf, lampBy }) {
+  const [x0, z0] = P(a), [x1, z1] = P(b);
+  trim.push({ k: 'bplate', x0, z0, x1, z1, n, y: CR_TOP_Y - 0.2, seed: hash('bp', key, a) % 997 });
+  trim.push({ k: 'grime', x0, z0, x1, z1, n });
+  const posts = [a, b]; for (let t = a + 4; t <= b - 3; t += 4) posts.push(t);
+  for (const t of posts) { const [x, z] = P(t); if (clearOf(x, z)) trim.push({ k: 'bwpost', x, z, n, end: t === a ? 1 : t === b ? -1 : 0, top: CR_TOP_Y }); }
+  const bays = []; for (let t = a + 2; t <= b - 2; t += 4) bays.push(t);
+  const slit = b - a >= 14 ? bays[(bays.length / 2) | 0] : null, lit = beats(bays.length, `${key}|${a}`, 'bl'), used = [];
+  bays.forEach((t, q) => {
+    const [x, z] = P(t); if (!clearOf(x, z)) return;
+    if (t === slit) {
+      trim.push({ k: 'bslit', x, z, n, y: TAV_FLOOR_Y + 2.6 });
+      add({ type: 'light', x: r2(x + (s ? 0 : 1.2)), z: r2(z + (s ? 1.2 : 0)), dy: 1.0, color: '#b8c4d8', intensity: 2.0, distance: 3.4, flicker: 0, nightOnly: false });
+      add({ type: 'emitter', x: r2(x + (s ? 0 : 1.0)), z: r2(z + (s ? 1.0 : 0)), preset: 'dust', size: [1.2, 3.2, 1.2], dy: 1.8, count: 14 });
+      return;
+    }
+    if (lit[q] && q > 0 && q < bays.length - 1 && !lampBy(x, z)) {
+      const light = add({ type: 'light', x: r2(x + (s ? 0 : 0.7)), z: r2(z + (s ? 0.7 : 0)), dy: 1.6, color: '#ffb064', intensity: 3.0, distance: 6, flicker: 0.12, nightOnly: false });
+      trim.push({ k: 'lantern', x, z, n, y: TAV_FLOOR_Y + 2.6, light });
+    }
+    let kind = storyPick(BARN_STORY, key, t, used); if (kind === 'slate' && lit[q]) kind = 'haybay';   // (a slate under a lantern burned white)
+    trim.push({ k: kind === 'slate' ? 'slate' : kind, x, z, n, y: TAV_FLOOR_Y + (kind === 'slate' ? 1.95 : 0), seed: hash('by', key, t) % 997 });
+  });
+}
 const CRYPT_STORY = ['loculi', 'plaque', 'loculi', 'saint'];
 /** the Undercroft's bays: the priory's shelves of the dead, and between them what the eel-men left hung up down here */
 const FEN_STORY = ['loculi', 'eeltraps', 'plaque', 'loculi', 'nets'];
@@ -2242,7 +2294,7 @@ function woodGround(W, D, tiles, heights, L, x0, y0, look) {
     // (the road on through the wood: sunk in its bank, more of it gone the further from the glades)
     if (onRoad(j)) { const gone = vn(i, j, 2.2, 'wr') + Math.min(0.3, dist[k] * 0.03); if (gone < 0.58) { tiles[j][i] = FLAG; heights[j][i] = '2'; } else if (gone < 0.75) { tiles[j][i] = MOSS; heights[j][i] = '2'; } }
   }
-  return { floor, dist, road, onRoad, ground: look.ground || 99 };
+  return { floor, dist, road, onRoad, ground: look.ground || 99, W, D };
 }
 /** the greenwood's dressing: the trunks, root-banks, boulders and ferns round the glades, the wood past them, the mist, the
  *  shafts of light; the arcade, the granary's door and the falls where a glade's plan names them */
@@ -2390,11 +2442,75 @@ function woodDress(W, D, wood, L, x0, y0, add, trim, arches) {
 const WOOD_LAMP = '#ffb468';
 const WOOD_3D = {
   lantern: (x, z, h, k, { add, trim }) => { const light = add({ type: 'light', x, z: r2(z + 0.4), dy: 1.7, color: WOOD_LAMP, intensity: 4.2, distance: 6.2, flicker: 0.14, nightOnly: false }); trim.push({ k: 'waylamp', x, z, y: 1.0, seed: h % 997, light }); },
-  brazier: (x, z, h, k, ctx) => WOOD_3D.lantern(x, z, h, k, ctx),
+  // (v1.167: a brazier is a stair's or a way in's, either side of it: a low lamp, the post cut to knee height, so the one in
+  // front of a way down never stands between the camera and the room round it: Hollin Ford's Barn Doors, 33 % in view)
+  brazier: (x, z, h, k, { add, trim }) => { const light = add({ type: 'light', x, z: r2(z + 0.4), dy: 0.8, color: WOOD_LAMP, intensity: 3.6, distance: 5.6, flicker: 0.14, nightOnly: false }); trim.push({ k: 'waylamp', x, z, y: 1.0, low: 1, seed: h % 997, light }); },
   fallen_block: (x, z, h, k, { trim }) => trim.push({ k: 'wblock', x, z, y: 1.0, rot: r2((h % 13) * 0.24), seed: h % 997 }),
   brokenpillar: (x, z, h, k, { trim }) => trim.push({ k: 'wpillar', x, z, y: 1.0, seed: h % 997 }),
   boulder: (x, z, h, k, { trim }) => trim.push({ k: 'wboulder', x, z, y: 1.0, s: r2(1.5 + (h % 5) * 0.15), seed: h % 997 }),
+  // ── Hollin Ford (v1.167, docs/greenwood-plan.md §4a; sim/world.js `alders`, `waymark`, `carts`, `barn_doors`) ──
+  // an alder standing in the carr's water: a slim grey-barked trunk (the greenwood's own, `alder`), roots in the shallows,
+  // as tall as what's behind it on the camera's line allows (an alder at a glade's back edge goes up into the gloom)
+  alder: (x, z, h, k, { trim, wood }) => {
+    const r = r2(0.42 + (h % 5) * 0.05), may = woodHeadroom(wood, x, z, r + 0.6);
+    if (may >= 4) trim.push({ k: 'wtrunk', kind: 'straight', alder: 1, x, z, y: 1.0, h: r2(Math.min(11 + (h % 7) * 0.6, may)), r, lean: r2(((h >> 3) % 9 - 4) * 0.015), to: null, far: 1, seed: h % 997 });
+    else trim.push({ k: 'wsnag', alder: 1, x, z, y: 1.0, h: r2(Math.max(1.2, Math.min(2.4, may))), r, to: null, seed: h % 997 });
+    trim.push({ k: 'wroots', x, z, y: 1.0, to: null, seed: (h >> 2) % 997 });
+  },
+  // the reeve's waymark: the empire's milestone for the tithe, a squat column on its plinth, the miles to the Granary cut
+  // round it, its cap mossed, a band of the empire's bronze gone green
+  waymark: (x, z, h, k, { trim }) => trim.push({ k: 'wmark', x, z, y: 1.0, rot: r2((h % 7) * 0.2 - 0.6), seed: h % 997 }),
+  // the Cult's covered carts (`carts`): two wheels, a bed under a hooped tilt of soot-grey canvas with the Cult's ember on
+  // it, the shafts down in the ruts, a load showing at its tail
+  cart: (x, z, h, k, { trim }) => trim.push({ k: 'tiltcart', x, z, y: 1.0, rot: r2(((h % 5) - 2) * 0.22 + (h % 2 ? Math.PI : 0)), seed: h % 997 }),
+  // the barn's great doors (`barn_doors`), either side of the way down: an oak doorpost and its leaf swung back off it,
+  // broken open from inside; the clans' bar snapped on the ground by one
+  barn_door: (x, z, h, k, { trim, sw, X }) => {
+    const side = sw ? (x < X((sw.x0 + sw.x1) / 2) ? -1 : 1) : (h % 2 ? 1 : -1);
+    trim.push({ k: 'barndoor', x, z, y: 1.0, side, bar: side < 0 ? 1 : 0, seed: h % 997 });
+  },
 };
+/** how tall a thing standing on a glade may be (units over the floor) for what's behind it on the camera's line: past its
+ *  own girth along the north-west, the first floor a figure might stand on there, × tan 30° (woodDress's rule, for a
+ *  piece standing in a glade itself) @param {any} wood @param {number} x @param {number} z @param {number} r */
+function woodHeadroom(wood, x, z, r) {
+  const { floor, W, D } = wood, isF = (a, b) => { const i = Math.floor(a), j = Math.floor(b); return i >= 0 && j >= 0 && i < W && j < D && floor[j * W + i] === 1; };
+  for (let t = r; t <= 26; t += 0.5) for (let s2 = -0.6; s2 <= 0.6; s2 += 0.6) if (isF(x - (t - s2) * Math.SQRT1_2, z - (t + s2) * Math.SQRT1_2)) return t * WOOD_TAN - 0.25;
+  return 99;
+}
+// ── the tithe barn's pieces (v1.167, Hollin Ford Barn's floor 2; sim/world.js the granary kit: `sheaves`, `flails`,
+// `barn_posts`, `tally_desk`, `tithe_lamp`, `barn_lamps`, `carts`), into the inside kit's batch (world.js buildTavern):
+//   · a sheaf: one of the Unpaid, laid like a sheaf, a bundle of straw the length of a body bound with three bands of
+//     twine, the ears at its head, lying along the wall it's laid by;
+//   · a flail where a thresher dropped it, the handle and the swingle and the thong between, on the boards;
+//   · the barn's oak posts, square, on stone pads, rising into the roof's dark with their braces;
+//   · the reeve's desk on its dais: a sloped desk, a high stool, the day's ledger open, his candle, the tally sticks in
+//     their rack behind;
+//   · the tithe lamp hung from the loft's beam on its chain, a great iron lantern, lit;
+//   · a lantern on an oak post (the barn's lamps), lit; and the Cult's carts, backed in to unload
+const BARN_LAMP = '#ffb064';
+const BARN_3D = {
+  sheaf: (x, z, h, k, { trim, wall }) => {
+    const along = !wall || wall.side === 'n' ? 0 : Math.PI / 2;
+    trim.push({ k: 'gsheaf', x, z, y: TAV_FLOOR_Y, rot: r2(along + ((h % 7) - 3) * 0.05 + (h % 2 ? Math.PI : 0)), seed: h % 997 });
+  },
+  flail: (x, z, h, k, { trim }) => trim.push({ k: 'gflail', x, z, y: TAV_FLOOR_Y, rot: r2((h % 13) * 0.48), seed: h % 997 }),
+  barn_post: (x, z, h, k, { trim }) => trim.push({ k: 'gpost', x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.3, seed: h % 997 }),   // (round 1: braced and rising into the dark, a row of them read as dead trees: plain, capped at the wall plate's height)
+  tally_desk: (x, z, h, k, { trim, add }) => {
+    trim.push({ k: 'gdesk', x, z: r2(z - 0.25), y: TAV_FLOOR_Y, seed: h % 997 });
+    add({ type: 'light', x, z: r2(z - 0.1), dy: 1.5, color: '#ffbe70', intensity: 1.6, distance: 3.2, flicker: 0.14, nightOnly: false });   // (his candle)
+  },
+  tithe_lamp: (x, z, h, k, { trim, add }) => {
+    const light = add({ type: 'light', x, z, dy: 1.7, color: '#ffa84c', intensity: 7.5, distance: 10, flicker: 0.08, nightOnly: false });
+    trim.push({ k: 'tithelamp', x, z, y: TAV_FLOOR_Y, beam: CR_TOP_Y + 0.6, light });
+  },
+  lantern: (x, z, h, k, { trim, add }) => {
+    const light = add({ type: 'light', x, z: r2(z + 0.3), dy: 1.55, color: BARN_LAMP, intensity: 3.8, distance: 6.5, flicker: 0.12, nightOnly: false });
+    trim.push({ k: 'barnlamp', x, z, y: TAV_FLOOR_Y, light, seed: h % 997 });
+  },
+  cart: (x, z, h, k, { trim }) => trim.push({ k: 'tiltcart', x, z, y: TAV_FLOOR_Y, rot: r2(((h % 5) - 2) * 0.2 + (h % 2 ? Math.PI : 0)), seed: h % 997 }),
+};
+BARN_3D.brazier = BARN_3D.lantern;   // (no open fire in a barn full of straw: a doorway's brazier a lantern on its post)
 // ── the pass (the Pilgrims' Stair, docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13, from the owner's three
 // references: a snowfield with a frozen pool among big blocks of dark rock, ledges over a drop into cloud with a rope
 // bridge across a crevasse, a canyon of brown rock with a frozen river and broken bridges). No walls: behind a ledge
@@ -2697,6 +2813,12 @@ function dungeon(w, o = {}) {
     if (i >= 0 && j >= 0 && i < W && j < D && heights[j][i] === '2') { heights[j][i] = '0'; tiles[j][i] = 'U'; }
   }
   const inside = !!look.inside, faces = inside && !look.pass ? tavernWalls(W, D, heights, open, looks, tiles) : inside ? [] : null;   // (a building's walls stand whole: below)
+  // (the tithe barn, v1.167: its boards bare and worn down the middle of each room, straw strewn on them toward the walls)
+  if (look.barn) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const lk = looks[j * W + i]; if (!lk || !lk.barn || heights[j][i] !== '2') continue;
+    let near = 9; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) if (!open(i + di, j + dj)) near = Math.min(near, Math.max(Math.abs(di), Math.abs(dj)));
+    tiles[j][i] = near <= 1 || (near === 2 && hash('bs', i, j) % 3 === 0) ? lk.floor[1] : lk.floor[0];
+  }
   // (the Vale's stone: the keep's walls stand whole round their own rooms on a floor of ruins, the barrow's back walls a
   // step taller than the ruin's)
   const wholeFaces = !inside && looks.some((l) => l?.whole) ? tavernWalls(W, D, heights, open, looks, tiles, WHOLE_WALLS) : null, barrowy = looks.some((l) => l?.barrow);
@@ -2720,7 +2842,7 @@ function dungeon(w, o = {}) {
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
   // hanging there burned white, §4.6)
   const lamps = /** @type {[number, number][]} */ ([]); for (const [k, kind] of w.props) if (PROP_LIGHT[kind]) { const [x, y] = k.split(',').map(Number); lamps.push([X(x + 0.5), Z(y + 0.5)]); }
-  if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim } }); }
+  if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); if (look.barn && L.plan) for (const r of L.rooms) if (KIT_LOOK[r.kit]?.barn && r.rw * r.rh > 200) add({ type: 'emitter', x: r2((r.cx + 0.5 - x0) / 2), z: r2((r.cy + 0.5 - y0) / 2), preset: 'dust', size: [r2(r.rw * 0.3), 3.2, r2(r.rh * 0.3)], dy: 2.0, count: 22 }); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim } }); }
   // (v1.166) the Seventh Tower's roof (Highmarch's second floor, docs/highmarch-floor2-proposal.md §6): the salt marsh at
   // high water far under the tower, and the drowned fleet riding in it off the roof's south and east parapets, their
   // stern-lanterns lit while Lucan's song holds them (`lit`: hybrid.js puts them out when he sits down)
@@ -2770,7 +2892,8 @@ function dungeon(w, o = {}) {
     // (a counting house's furniture, item 9: the clerks' desks, their lamps, the strongbox)
     if (inside && look.counting && COUNT_3D[kind]) { COUNT_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }
     if (inside && look.ramparts && RAMP_3D[kind]) { RAMP_3D[kind](x, z, h, kind, { add, trim, open }); continue; }
-    if (wood && WOOD_3D[kind]) { WOOD_3D[kind](x, z, h, kind, { add, trim, wood }); continue; }   // (the greenwood's: docs/greenwood-dungeon.md)
+    if (wood && WOOD_3D[kind]) { WOOD_3D[kind](x, z, h, kind, { add, trim, wood, sw: w.stairwell, X }); continue; }
+    if (inside && look.barn && BARN_3D[kind]) { BARN_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }   // (the tithe barn's, v1.167)   // (the greenwood's: docs/greenwood-dungeon.md)
     // (the hulk's way in, a gangway or the Grace's reef ladder, takes the wharf's rope coils and nets: with no drawer of
     // their own there they stood as dark hooded shapes, read as foes: docs/art-critic-pass-tidemark-step7.md)
     if (inside && (look.water || (look === KIT_LOOK.hulk && (kind === 'rope' || kind === 'net'))) && DOCK_3D[kind]) { DOCK_3D[kind](x, z, h, kind, { add, trim, open, edge: edgeOf(open, x, z) }); continue; }

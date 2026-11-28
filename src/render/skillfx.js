@@ -56,6 +56,8 @@ const C = {
   stun: [255, 236, 150], root: [130, 230, 90],
   // (v1.154, Highmarch; docs/art-critic-pass-palace.md) a tower shield's glance, white steel; the Champion's wall in his
   // laurel's gilt and the shields' steel; Lucan's song a pale gold, never the warnings' red (nothing lands where it goes)
+  // (Hollin Ford Barn, v1.167) the Reeve's Clerk's tally: the tithe-lamp's amber, a ledger's ink-brass
+  tally: [255, 176, 70], tallyHot: [255, 232, 180],
   glance: [214, 226, 255], glanceHot: [255, 250, 236], gilt: [255, 206, 110], steel: [190, 210, 240], song: [255, 222, 150], songHot: [255, 246, 220],
 };
 /** how long each moment lasts, s */
@@ -69,7 +71,10 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   boss_forge: 4, boss_arm: 1.3, boss_spoil: 1.5, boss_scales: 0.9, boss_pan: 0.8, boss_vent: 0.7,
   // (Highmarch's, v1.154: a tower shield's glance; the Champion's wall called; Lucan's song begun, broken, sung out; his
   // sitting down)
-  glance: 0.26, boss_wall: 1.2, boss_sing: 1.1, boss_song_broken: 0.9, boss_song_sung: 1.5, boss_spared: 2.6 };
+  glance: 0.26, boss_wall: 1.2, boss_sing: 1.1, boss_song_broken: 0.9, boss_song_sung: 1.5, boss_spared: 2.6,
+  // (Hollin Ford Barn, v1.167: the Reeve's Clerk's mark told on a member (its wind), then held on them (its t), struck off
+  // early by 'bossMark' ended; a tallyman's weight's small mark on the one it struck, for its secs)
+  boss_mark_told: 1.5, boss_mark: 6, tally_mark: 4 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -567,6 +572,42 @@ export function createSkillFX(P) {
       flush(C.dust, 1.1);
     },
     // a vent lets go ('tellLand' vent): slag spurts up out of the floor, a ring of it, gobs thrown up and falling back
+    // ── Hollin Ford Barn's (v1.167) ─────────────────────────────────────────────────────────────────────────────────
+    // the Reeve's Clerk enters a member in his tally ('bossMark' coming): a thread of amber off his tally-stick to the one
+    // with the most life left, and a ring closing on their feet as the mark comes, five notches round it filling one by one
+    boss_mark_told(ctx) {
+      const { t, Cq, Tq, e } = ctx, life = e.life || MORE.boss_mark_told, u = clamp01(t / life);
+      if (t < 0.5 && Math.hypot(Cq.sx - Tq.sx, Cq.sy - Tq.sy) > 6) {
+        const f = 1 - t / 0.5, v0 = clamp01(t / 0.25); over(Cq, 0.8); star(Cq.sx + 8, Cq.sy - 60, 7 + 4 * f, 1.2 * f); flush(C.tallyHot, 1.1);
+        over(Tq, 0.3); for (let i = 0; i <= 28; i++) { const v = (i / 28) * v0; disc(Cq.sx + 8 + (Tq.sx - Cq.sx - 8) * v, Cq.sy - 58 + (Tq.sy - 40 - (Cq.sy - 58)) * v - 18 * Math.sin(v * Math.PI), 0.9, 0.75 * f, 1); }
+        flush(C.tally, 1.1);
+      }
+      under(Tq); const R = 1.9 - 1.05 * ease(u), a = 0.7 + 0.7 * u;   // (round 1: from 0.35 it was lost on the boards for its first half second)
+      ring(Tq, R, a, 1.8); pool(Tq, R * 0.8, 0.18 * u); flush(C.tally, 1.3);
+      under(Tq); const n = Math.min(5, Math.floor(u * 6));
+      for (let i = 0; i < 5; i++) { const th = -Math.PI / 2 + (i / 5) * TAU + t * 0.8, [x0, y0] = on(Tq, R - 0.18, th), [x1, y1] = on(Tq, R + 0.22, th); seg(x0, y0, x1, y1, i < n ? 1.1 : 0.3, i < n ? 1.1 : 0.3, 0.6); }
+      flush(C.tallyHot, 1.1);
+    },
+    // the mark held ('bossMark' landed): a ring at their feet, beating slow, and over their head the tally's gate, four
+    // strokes and the fifth across them, so the marked one is plain to the whole party
+    boss_mark(ctx) {
+      const { t, Tq, e } = ctx, life = e.life || MORE.boss_mark, inn = clamp01(t / 0.2), out = clamp01((life - t) / 0.35), k = inn * out, beat = 0.75 + 0.25 * Math.sin(t * 5.5);
+      if (t < 0.3) { const f = 1 - t / 0.3; under(Tq); ring(Tq, 0.8 + 1.2 * ease(t / 0.3), 1.2 * f, 1.8); flush(C.tallyHot, 1.2); }
+      under(Tq); ring(Tq, 0.82, 1.05 * k * beat, 1.6); ring(Tq, 0.6, 0.45 * k, 1); pool(Tq, 0.7, 0.22 * k); flush(C.tally, 1.1);
+      const x = Tq.sx, y = Tq.sy - 66; over(Tq, 0.9);
+      for (let i = 0; i < 4; i++) seg(x - 6 + i * 4, y - 5, x - 6 + i * 4, y + 5, 1.0 * k, 1.0 * k, 0.5);
+      seg(x - 9, y + 4, x + 9, y - 4, 1.1 * k, 1.1 * k, 0.5);
+      flush(C.tallyHot, 1.1);
+    },
+    // a tallyman's weight strikes home ('combat' tally): a smaller mark on who it struck while it holds, a thin ring and
+    // three notches, dimmer than the Clerk's own (he marks for more)
+    tally_mark(ctx) {
+      const { t, Tq, e } = ctx, life = e.life || MORE.tally_mark, k = clamp01(t / 0.12) * clamp01((life - t) / 0.4);
+      if (t < 0.22) { const f = 1 - t / 0.22; over(Tq, 0.5); star(Tq.sx, Tq.sy - 26, 6 * f + 2, 1.0 * f); flush(C.tallyHot); }
+      under(Tq); ring(Tq, 0.6, 0.6 * k, 1.1);
+      for (let i = 0; i < 3; i++) { const th = -Math.PI / 2 - 0.5 + i * 0.5, [x0, y0] = on(Tq, 0.5, th), [x1, y1] = on(Tq, 0.75, th); seg(x0, y0, x1, y1, 0.8 * k, 0.8 * k, 0.4); }
+      flush(C.tally, 0.9);
+    },
     boss_vent(ctx) {
       const { t, k, Tq, seed } = ctx, s = clamp01(t / 0.12);
       over(Tq, 0.4); column(Tq.sx, Tq.sy, 34 * s * (1 - clamp01((t - 0.25) / 0.45)), 3.5, 1.2 * k); flush(C.slag, 1.1);
@@ -798,6 +839,9 @@ export function createSkillFX(P) {
     moment(e, now) { this.event(e, now); },
     /** a moment ended before its time (Oruth's work, done or spoiled: 'bossAnvil') @param {string} id @param {number} by */
     end(id, by) { for (let i = live.length - 1; i >= 0; i--) if (live[i].e.id === id && live[i].e.by === by) live.splice(i, 1); },
+    /** every moment of these kinds ended, whoever's (a fight over: the Reeve's Clerk's mark has nothing to strike it
+     *  off when the party walks out, v1.167) @param {string[]} ids */
+    endAll(ids) { for (let i = live.length - 1; i >= 0; i--) if (ids.includes(live[i].e.id)) live.splice(i, 1); },
     /** a foe's wind-up cut (battle.js 'interrupt': a stun, a freeze, a knockdown): its warning goes, the blow never comes @param {number} by */
     cut(by) { for (let i = live.length - 1; i >= 0; i--) if (live[i].e.id === 'warn' && live[i].e.by === by) live.splice(i, 1); },
     /** every moment under way and every aura, this frame. units: the figures drawn ({ u, foe, sx, sy, h, key }), for

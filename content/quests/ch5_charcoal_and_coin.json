@@ -1,0 +1,54 @@
+{
+  "id": "ch5_charcoal_and_coin",
+  "kind": "chapter",
+  "title": "Charcoal and Coin",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    48,
+    75
+  ],
+  "after": [
+    "ch5_arrears"
+  ],
+  "summary": "The carts go out of the Charcoal Clearing after dark now, east on the Tithe Road under tied-down sacking, driven by men in iron hats. Grandmother Yew says charcoal never went by night, and wants to know what does.",
+  "steps": [
+    {
+      "id": "carts",
+      "journal": "Take the track south off the Tithe Road, west of Hollin Ford, to the Charcoal Clearing. Beat the Redhand carters and the Cult's buyer at the carts.",
+      "objectives": [
+        {
+          "type": "camp",
+          "camp": "charcoal_carts",
+          "count": 1,
+          "label": "The carts at the Charcoal Clearing"
+        }
+      ]
+    },
+    {
+      "id": "nan",
+      "journal": "Nan Ruddock, who hires out what's left of the Redhand, is up the track from the Charcoal Clearing. Talk to her there.",
+      "objectives": [
+        {
+          "type": "meet",
+          "npc": "nan_ruddock",
+          "region": "greenwood",
+          "count": 1,
+          "label": "A word with Nan Ruddock"
+        }
+      ]
+    }
+  ],
+  "ready": "Nan Ruddock showed you what's under the sacking. Go back to Grandmother Yew in Rookstead and tell her.",
+  "done": "A clan short of grain is selling its grandparents to the Cult a cart at a time, and the Redhand drive the carts.",
+  "rewards": {
+    "share": 0.45,
+    "lv": 50,
+    "gold": 960
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_charcoal_offer",
+    "turnin": "yew_charcoal_turnin"
+  }
+}
