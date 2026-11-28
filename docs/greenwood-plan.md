@@ -184,6 +184,75 @@ Every id the steps build against, so the sim, the story, the models and the look
   | Rookstead | 879 first build → **318** (Tollhaven 250, Thornwick 344) | 0 of 7 |
   | The Greenwood | 479 → **286** | 0 of 6 |
 
+## 4a. What G3 builds: Hollin Ford Barn (46–50)
+
+The Drowned Mole's step (commit 85d5635) is the model, piece for piece.
+
+**The site** (`sites.js`): `hollin_ford_barn`, region `greenwood`, base 46, `perFloor: 3`, two floors, `span: 5`,
+`plan: true`, `band: true`, families `['ford', 'barn']`, `bosses: { 2: 'reeves_clerk' }`, `dress: ['greenwood', 'granary']`.
+Its door on the overland is at `GREENWOOD.barn`, south of the ford by the fen (`outdoor.js` exit `site`, as the
+Tidemark's doors).
+
+**Floor 1, the Ford** (46–48, the `greenwood` kit with the water's pools, open air under the alders):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_ford` | The Ford | entrance | 0 | `tithe_road`, `wood_lamps`, `pools` |
+| `the_alder_carr` | The Alder Carr | room | 0 | `alders`, `pools`, `mossy_boulders` |
+| `the_reeves_waymark` | The Reeve's Waymark | offshoot | 1 | `waymark`, `ruin_blocks`, `chest` |
+| `the_cart_track` | The Cart Track | room | 1 | `carts`, `tithe_road`, `wood_lamps` |
+| `the_barn_doors` | The Barn Doors | descent | 2 | `barn_doors`, `carts`, `stair_down` |
+
+**Floor 2, the Barn** (49–50, the `granary` kit, new: a tithe barn's inside, oak posts and a high roof, the threshing
+floor's boards, the bays down the sides):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_cart_bay` | The Cart Bay | entrance | 3 | `carts`, `barn_lamps`, `stair_up` |
+| `the_threshing_floor` | The Threshing Floor | room | 3 | `sheaves`, `flails`, `barn_posts` |
+| `the_reeves_desk` | The Reeve's Desk | offshoot | 4 | `tally_desk`, `barn_lamps`, `chest` |
+| `the_sheaf_bays` | The Sheaf Bays | room | 4 | `sheaves`, `barn_posts`, `barn_lamps` |
+| `the_loft` | The Loft | end | 4 | `tithe_lamp`, `sheaves`, `barn_posts`; boss `reeves_clerk`; Moth |
+
+New dressing recipes (`sim/world.js`): `pools` on the greenwood kit (the water standing in the glade, walked round),
+`alders`, `waymark`, `carts`, `barn_doors`; and the granary kit's `barn_lamps`, `sheaves` (the Unpaid laid in rows like
+sheaves: bundles the size of a body, bound), `flails`, `barn_posts`, `tally_desk`, `tithe_lamp` (hung from the loft's
+beam, lit). The renderer draws each (`convert.js`, `KIT_LOOK.granary`).
+
+**Foes** (`battle.js` `KINDS`, each `like` an existing kind for its numbers; `foes.json` names):
+
+| kind | What | Like | Notes |
+|---|---|---|---|
+| `wolf` | the wood's wolves | the war-hound | fast melee; the quadruped's trot |
+| `carter` | the Redhand who drive the carts | the Redhand's | melee, an iron kettle hat and a cudgel |
+| `buyer` | the Cult's buyer | the cultist | a caster |
+| `barnwight` | the stirred tithe | the Fallen | undead melee, the ghost look |
+| `tallyman` | an Ashbound clerk in chains | the gunner | ranged, a thrown tally-weight; his hit **marks** the member, who takes 15 % more for 4 s |
+
+Families: `ford` wolf, carter · buyer · elite carter; `barn` barn-wight · tallyman · elite barn-wight.
+
+**The boss** (`BOSSES.reeves_clerk`): the Reeve's Clerk, `like` the tallyman, undead, escort tallyman and barn-wight,
+heirloom `the_clerks_tally`. His mechanic **`mark`**: every 10 s he picks a member (the one with the most HP left), the
+member's ring shows 1.5 s ahead (`bossMark` with `coming`), then the mark holds 6 s and the marked member takes 40 %
+more from every hit. Tuned to the boss contract (lowest HP 30–50 %, `boss.mjs hollin_ford_barn 50`).
+
+**Moth** (`heroes.js` `FOUND.moth`): a shaman, `hero_moth`, trait *Hedge-caller's boy* / *found in Hollin Ford Barn*,
+freed by `reeves_clerk`; found in the loft (`npcs.js`, as Maren).
+
+**The people:** `grandmother_yew` in Rookstead's square under the oak (`npcs.js`, her Ink hub, chapter giver);
+`nan_ruddock` at the Charcoal Clearing once *Arrears* is done.
+
+**The chapters** (`quests.js`, `content/quests`, Ink):
+- `ch5_arrears` (45–48), Grandmother Yew: walk Hollin Ford, go down into the Barn, the Reeve's Clerk falls (Moth found).
+- `ch5_charcoal_and_coin` (48–50), Grandmother Yew: the Charcoal Clearing's carts (a spawn point, `camps.js`
+  `charcoal_carts`: carters and a buyer at the clearing), then Nan Ruddock there.
+
+**Balance:** the contract at 48 (`smoke-test.mjs`, as 33 and 45 were); `roomlv.mjs` at 48 before and after;
+`boss.mjs hollin_ford_barn 50`; `pace.mjs hollin_ford_barn`.
+
+**The art:** the five foes, the Clerk, Grandmother Yew and Moth as figures (models, `cast.json`, faces); the `granary`
+kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and barn doors; critic rounds on the Stage.
+
 ## 5. Balance
 
 The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;
@@ -196,7 +265,7 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 |---|---|---|
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
 | G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
-| G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 | |
+| G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | building |
 | G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 | |
 | G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |
 | G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | |
