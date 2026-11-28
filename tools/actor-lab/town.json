@@ -2454,5 +2454,359 @@
       "nofoot": true,
       "scale": 1.3
     }
+  ],
+  "greenwood": [
+    {
+      "id": "greenwood_tavern_1",
+      "model": "tavern",
+      "build": "tavern",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "faceX": true
+    },
+    {
+      "id": "greenwood_inn_1",
+      "model": "inn",
+      "build": "inn",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_shop_1",
+      "model": "shop",
+      "build": "shop",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_temple_1",
+      "model": "temple",
+      "build": "temple",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_house_1",
+      "model": "house",
+      "build": "house",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 1
+    },
+    {
+      "id": "greenwood_house_2",
+      "model": "house",
+      "build": "house",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 2
+    },
+    {
+      "id": "greenwood_house_3",
+      "model": "house",
+      "build": "house",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 3
+    },
+    {
+      "id": "greenwood_housex_1",
+      "model": "house",
+      "build": "house",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 4,
+      "faceX": true
+    },
+    {
+      "id": "greenwood_housex_2",
+      "model": "house",
+      "build": "house",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 5,
+      "faceX": true
+    },
+    {
+      "id": "greenwood_farm_1",
+      "model": "farm",
+      "build": "farm",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_farmx_1",
+      "model": "farm",
+      "build": "farm",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "seed": 2,
+      "faceX": true
+    },
+    {
+      "id": "greenwood_smith_1",
+      "model": "smith",
+      "build": "smith",
+      "style": "greenwood",
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "faceX": true
+    },
+    {
+      "id": "greenwood_cottage_1",
+      "model": "cottage",
+      "build": "cottage",
+      "style": "greenwood",
+      "seed": 11,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_cottagex_1",
+      "model": "cottage",
+      "build": "cottage",
+      "style": "greenwood",
+      "seed": 13,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "faceX": true
+    },
+    {
+      "id": "greenwood_longhouse_1",
+      "model": "longhouse",
+      "build": "longhouse",
+      "style": "greenwood",
+      "seed": 21,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_longhousex_1",
+      "model": "longhouse",
+      "build": "longhouse",
+      "style": "greenwood",
+      "seed": 22,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "faceX": true
+    },
+    {
+      "id": "greenwood_workshop_1",
+      "model": "workshop",
+      "build": "workshop",
+      "style": "greenwood",
+      "seed": 31,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_workshopx_1",
+      "model": "workshop",
+      "build": "workshop",
+      "style": "greenwood",
+      "seed": 32,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "faceX": true
+    },
+    {
+      "id": "greenwood_foodstand_1",
+      "model": "foodstand",
+      "build": "foodstand",
+      "style": "greenwood",
+      "seed": 81,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_standard_1",
+      "model": "standard",
+      "build": "standard",
+      "style": "greenwood",
+      "seed": 83,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_lanewell_1",
+      "model": "lanewell",
+      "build": "lanewell",
+      "style": "greenwood",
+      "seed": 84,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_menhir_1",
+      "model": "menhir",
+      "build": "menhir",
+      "style": "greenwood",
+      "seed": 1,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_menhir_2",
+      "model": "menhir",
+      "build": "menhir",
+      "style": "greenwood",
+      "seed": 2,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_mootstone_1",
+      "model": "mootstone",
+      "build": "mootstone",
+      "style": "greenwood",
+      "seed": 91,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_greatoak_1",
+      "model": "greatoak",
+      "build": "greatoak",
+      "style": "greenwood",
+      "seed": 93,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    }
   ]
 }

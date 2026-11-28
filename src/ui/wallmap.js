@@ -16,7 +16,7 @@ export const PLACES = {
   // (v1.148: Frosthold and the Glass Keep where the Heights' overland has them, round the Throne that stays)
   frosthold: [479, 574], glass: [705, 475], throne: [600, 522],
   // (v1.150: the Tidemark's where its overland has them: EMBERFALL.tidemark of Tollhaven's gate, Highmarch's, Brine Cross's bridge, Gullwick)
-  tollhaven: [964, 972], highmarch: [850, 876], brine: [769, 1074], gullwick: [982, 1155], rookstead: [330, 830], hollin: [440, 980],
+  tollhaven: [964, 972], highmarch: [850, 876], brine: [769, 1074], gullwick: [982, 1155], rookstead: [280, 896], hollin: [365, 1041],   // (v1.167: the Greenwood's where its overland has them: EMBERFALL.greenwood of Rookstead's stones, Hollin Ford's causeway)
 };
 // the lands in the order they're climbed, bottom to top: each one's band, where its name stands on the map (the progress
 // rail and the words over the fog use these), its town (a coach stop or a place), and whether the game has built it yet
@@ -26,7 +26,7 @@ export const CLIMB = [
   { id: 'fens', name: 'The Greywater Fens', lv: [10, 18], at: [720, 1590], town: 'saltmere', built: true },   // (v1.146: west a little, clear of the rail when the Vale and the Fens are framed together)
   { id: 'reach', name: 'The Cinder Reach', lv: [19, 30], at: [336, 1146], town: 'ashgate', built: true },
   { id: 'tidemark', name: 'The Tidemark', lv: [31, 45], at: [900, 1030], town: 'tollhaven', built: true },   // (v1.150)
-  { id: 'greenwood', name: 'The Greenwood', lv: [46, 60], at: [330, 668], town: 'rookstead', built: false },
+  { id: 'greenwood', name: 'The Greenwood', lv: [46, 60], at: [274, 1000], town: 'rookstead', built: true },   // (v1.167)
   { id: 'heights', name: 'The Pale Heights', lv: [61, 75], at: [600, 300], town: 'frosthold', built: true },   // (v1.148)
 ];
 
@@ -45,6 +45,8 @@ export const EMBERFALL = {
   heights: (x, y) => [375 + 1.5 * x, 424 + 1.5 * y],
   // (v1.150) the Tidemark: 1.5 map units a tile, its square east under the Heights', its coast the map's (draw.mjs COAST)
   tidemark: (x, y) => [700 + 1.5 * x, 816 + 1.5 * y],
+  // (v1.167) the Greenwood: 1.34 map units a tile, its square west of Solmere, under the Heights' and over the Reach's
+  greenwood: (x, y) => [100 + 1.34 * x, 816 + 1.34 * y],
 };
 
 // the game's lands (sim/regions.js) on the wall map: each one's ground, as a polygon that doesn't overlap the others
@@ -57,6 +59,7 @@ export const LAND_AREA = {
   reach: [[130, 1166], [518, 1166], [518, 1556], [130, 1556]],   // (v1.124: the overland's square, round Ashgate)
   heights: [[375, 424], [765, 424], [765, 814], [375, 814]],     // (v1.148: the overland's square, round the crater)
   tidemark: [[700, 816], [1090, 816], [1090, 1206], [700, 1206]],   // (v1.150: the overland's square, Brine Cross to the sea)
+  greenwood: [[100, 816], [448, 816], [448, 1164], [100, 1164]],   // (v1.167: the overland's square, the clan woods)
 };
 // the words on the fog: what's beyond the lands you can walk, and a land not open yet (where its words go on the map)
 export const FOG_WORDS = {

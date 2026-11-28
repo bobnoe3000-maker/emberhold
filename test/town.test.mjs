@@ -19,9 +19,9 @@ const door = (s, faceX) => { const r = rect(s); return faceX ? { x: r[2], y: (r[
 const BUILT = Object.keys(REGIONS).map((r) => [r, r, () => createOutdoor(1, 'town', r)]);
 for (const [name, region, build] of BUILT) {
   const o = build(), entry = (id) => TOWN[region].find((e) => e.id === id);
-  const well = o.structs.find((s) => s.id === `${region}_well_1` || s.id === `${region}_cistern_1`), gate = o.structs.find((s) => s.id === `${region}_gatehousey_1`);
+  const well = o.structs.find((s) => s.id === `${region}_well_1` || s.id === `${region}_cistern_1` || s.id === `${region}_greatoak_1`), gate = o.structs.find((s) => s.id === `${region}_gatehousey_1`);   // (Rookstead's great oak where the well would be: v1.167)
 
-  const way = !!o.waystation;                                   // (M8: a waystation such as Saltmere: the five services, no wall)
+  const way = !!o.waystation || !!o.unwalled;                   // (M8: a waystation such as Saltmere: the five services, no wall; v1.167: Rookstead, its ring of stones)
   test(`${name}: every entrance faces the well, on a face the camera sees`, () => {
     // every town and waystation has the five (v1.95, the owner: "all services in Every town"; Saltmere's inn 2026-10-05, its shop v1.44, its forge v1.95)
     assert.deepEqual(o.services.map((v) => v.kind).sort(), ['inn', 'shop', 'smith', 'tavern', 'temple']);
@@ -79,7 +79,7 @@ for (const [name, region, build] of BUILT) {
 
 test("Thornwick's circuit is timber; the other towns' stone", () => {
   for (const [region, list] of Object.entries(TOWN)) {
-    if (createOutdoor(1, 'town', region).waystation) continue;   // (Saltmere has no wall; its walled pieces stay baked for a preview)
+    { const t = createOutdoor(1, 'town', region); if (t.waystation || t.unwalled) continue; }   // (Saltmere and Rookstead have no wall)
     const build = (n) => list.find((e) => e.id === `${region}_${n}_1`).build;
     assert.deepEqual(['curtain', 'tower', 'gatehousey'].map(build), region === 'vale' ? ['palisade', 'watchtower', 'timbergate'] : ['curtain', 'tower', 'gatehouse']);
   }

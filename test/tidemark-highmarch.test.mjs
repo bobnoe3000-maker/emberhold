@@ -157,7 +157,7 @@ test('The Seventh Voice: Hester\'s, after Brine Cross; the Champion, Lucan, a wo
   assert.deepEqual(Q.steps.map((s) => s.objectives[0]), [
     { type: 'boss', site: 'highmarch', boss: 'champion', count: 1 }, { type: 'boss', site: 'highmarch', boss: 'lucan', count: 1 },
     { type: 'meet', npc: 'lucan', site: 'highmarch', count: 1 }]);
-  assert.equal(LANDS.heights.opens, 'ch4_seventh_voice');
+  assert.equal(LANDS.greenwood.opens, 'ch4_seventh_voice');   // (v1.167: Act IV's end opens the Greenwood; the Heights wait for Act V's)
   assert.deepEqual(NPCS.lucan.found, { site: 'highmarch', depth: 1, boss: 'lucan', after: true }); assert.equal(NPCS.lucan.visitor, 'lucan_gone');
 });
 

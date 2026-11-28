@@ -224,6 +224,11 @@ Object.assign(STYLES, {
   // (v1.150) the Tidemark: Tollhaven's grey harbour stone, brick-red render above it, weathered red tile; the League's sea-green
   tidemark: { ...A_SHAPE, key: 'tidemark', lower: ['ashlar', '#6e7276'], upper: ['plaster', '#93705f'], roof: ['tile', '#6a3a30'],
              wood: '#3c3530', beam: '#2a2522', door: '#2f4a4c', trim: '#22252a', banner: '#2a5e5a', hay: '#8a7c56', signboard: '#3f4448' },  // salt-grey stone, red tile
+  // (v1.167, world doc §3.8) the Greenwood: Rookstead, a clan steading. Dark oak framing over wattle in a dun limewash on a
+  // footing of mossed rubble, turf on the roofs (the thatch's straw laid green-brown, a thick turf ridge), the clans'
+  // ochre banners with a green band (`band`), antlers over the doors (`turf`: the roofs' and the homes' touches below)
+  greenwood: { ...A_SHAPE, key: 'greenwood', lower: ['rubble', '#5a584a'], upper: ['plaster', '#a99d7e'], roof: ['thatch', '#566034'],
+             wood: '#3e3024', beam: '#261c15', door: '#4a3424', trim: '#211a14', banner: '#a8742a', band: '#3c5a2c', hay: '#857646', signboard: '#4c3a28', turf: true },  // oak, wattle, turf
 });
 function kit(style, seed = 1) {
   const s = STYLES[style], g = new THREE.Group();
@@ -264,11 +269,18 @@ function roofOver(S, g, w, d, y0, rise, alongX = true) {
   const r = new THREE.Group(); g.add(r);
   if (!alongX) r.rotation.y = Math.PI / 2;
   const [W, D] = alongX ? [w, d] : [d, w];
-  gable(r, W, D, y0, rise * D / 2, S.m.roof, S.m.upper, S.thatch ? 0.1 : 0.07, S.thatch ? 0.09 : 0.04);
+  gable(r, W, D, y0, rise * D / 2, S.m.roof, S.m.upper, S.thatch || S.turf ? 0.1 : 0.07, S.thatch || S.turf ? 0.09 : 0.04);
+  if (S.turf) turfRidge(r, S, W, y0 + rise * D / 2);
   if (S.thatch) { const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, W + 0.2, 8), S.m.roof); rr.rotation.z = Math.PI / 2; rr.position.y = y0 + rise * D / 2 + 0.01; r.add(rr); }
   if (S.gothic) { for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.14, 4), S.m.trim); f.position.set(sx * W / 2, y0 + rise * D / 2 + 0.06, 0); r.add(f); } }
   if (S.key === 'heights') { snowCap(r, W, D, y0, rise, S.m.upper); g.userData.snowed = true; }   // (pass 14: every roof in the Heights under snow, not only the homes')
   return r;
+}
+// a turf roof's ridge (the Greenwood): the sod laid over the ridge thick and rounded, a shade darker than the slopes
+const turfRidgeMats = new Map();
+function turfRidge(r, S, W, y) {
+  if (!turfRidgeMats.has(S.roof[1])) turfRidgeMats.set(S.roof[1], mat(tex('thatch', '#' + shade(hex(S.roof[1]), 0.8).map((v) => v.toString(16).padStart(2, '0')).join(''), 5)));
+  const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, W + 0.2, 8), turfRidgeMats.get(S.roof[1])); rr.rotation.z = Math.PI / 2; rr.scale.set(0.75, 1, 1); rr.position.y = y + 0.005; r.add(rr);
 }
 // a hipped roof over a w-square, its quarter-turn in the geometry: the bake measures a footprint from each
 // mesh's box, and a rotated mesh's box (pyramid()) comes out √2 too wide
@@ -286,7 +298,7 @@ const TYPES = {
   // a home: ONE storey (the owner, 2026-10-10: "Inns should be 2 story, homes and shops one story"). Its walls are
   // the region's: limewash over oak on a stone plinth in the Vale and the Fens, bare stone in the Reach and the Heights
   house(S, g, r) {
-    const w = 0.72, d = 0.58, h1 = 0.52, framed = S.timber && (S.key === 'vale' || S.key === 'fens');
+    const w = 0.72, d = 0.58, h1 = 0.52, framed = S.timber && (S.key === 'vale' || S.key === 'fens' || S.key === 'greenwood');
     if (framed) box(w + 0.03, 0.1, d + 0.03, S.m.stone, 0, 0, 0, g);              // the stone plinth under the framing
     storeyBlock(S, g, w, d, 0, h1, framed ? S.m.upper : S.m.lower, true, { doorZ: -0.12, timber: framed });
     doorOn(g, S, { side: 'z', wallW: w, wallD: d }, -0.12, 0.17, 0.36, !S.timber);
@@ -1788,21 +1800,40 @@ function regional(S, g, w, d, h, rise, r) {
   } else if (S.key === 'heights') {
     if (!g.userData.snowed) snowCap(g, w, d, h, rise, S.m.lower);                                     // (homeRoof lays its own)
     logStack(g, w / 2 + 0.06, -0.02, 3, 0.36, false);                                                  // split logs under the eaves
+  } else if (S.key === 'greenwood') {
+    antlers(g, w / 2 + 0.012, h + rise * d * 0.17, 0, 'x', 1);                                       // a stag's antlers nailed up on the gable
+    logStack(g, -0.04, -d / 2 - 0.06, 2, 0.3, true);                                                   // oak logs along the back wall
+  }
+}
+// a stag's antlers on a wall (the Greenwood's homes; the clans of the Antlers): the skull's plate, two beams sweeping up
+// and out, three tines each. face 'x' (on a +x wall) or 'z' (+z)
+const BONE = flat('#cdbf9e');
+function antlers(g, x, y, z, face = 'x', k = 1) {
+  const a = new THREE.Group(); a.position.set(x, y, z); a.scale.setScalar(k); if (face === 'x') a.rotation.y = Math.PI / 2; g.add(a);
+  box(0.04, 0.05, 0.02, BONE, 0, -0.025, 0.005, a);
+  for (const s of [-1, 1]) {
+    limb(a, BONE, s * 0.012, 0.01, 0.01, s * 0.07, 0.07, 0.02, 0.008, 0.006);
+    limb(a, BONE, s * 0.07, 0.07, 0.02, s * 0.09, 0.15, 0.015, 0.006, 0.004);
+    for (const [t, dx, dy] of [[0.25, 0.0, 0.05], [0.65, 0.03, 0.06], [1, 0.035, 0.035]]) {
+      const bx = s * (0.012 + 0.058 * Math.min(1, t * 1.4)) + (t === 1 ? s * 0.02 : 0), by = 0.01 + 0.06 * Math.min(1, t * 1.4) + (t === 1 ? 0.08 : 0);
+      limb(a, BONE, bx, by, 0.015, bx + s * dx, by + dy, 0.03, 0.005, 0.003);
+    }
   }
 }
 // a roof in the region's covering: reed thatch in the Fens, else the style's
 function roofFor(S) { return S.key === 'fens' ? REED : S.m.roof; }
 function homeRoof(S, g, w, d, y0, rise, alongX = true) {
   const r = new THREE.Group(); g.add(r); if (!alongX) r.rotation.y = Math.PI / 2;
-  const [W, D] = alongX ? [w, d] : [d, w], thatch = S.key === 'fens';
-  gable(r, W, D, y0, rise * D / 2, roofFor(S), S.key === 'vale' || S.key === 'fens' ? S.m.upper : S.m.lower, thatch ? 0.1 : 0.07, thatch ? 0.08 : 0.04);
+  const [W, D] = alongX ? [w, d] : [d, w], thatch = S.key === 'fens', framed = S.key === 'vale' || S.key === 'fens' || S.key === 'greenwood';
+  gable(r, W, D, y0, rise * D / 2, roofFor(S), framed ? S.m.upper : S.m.lower, thatch || S.turf ? 0.1 : 0.07, thatch || S.turf ? 0.08 : 0.04);
+  if (S.turf) turfRidge(r, S, W, y0 + rise * D / 2);
   if (thatch) { const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, W + 0.18, 8), REED); rr.rotation.z = Math.PI / 2; rr.position.y = y0 + rise * D / 2 + 0.01; r.add(rr); }
   if (S.key === 'heights') { snowCap(r, W, D, y0, rise, S.m.lower); g.userData.snowed = true; }
   return r;
 }
 // the walls of a one-storey home: framed limewash on a plinth (vale, fens), else the region's stone
 function homeWalls(S, g, w, d, h, doorZ) {
-  const framed = S.key === 'vale' || S.key === 'fens';
+  const framed = S.key === 'vale' || S.key === 'fens' || S.key === 'greenwood';
   if (framed) box(w + 0.03, 0.1, d + 0.03, S.m.stone, 0, 0, 0, g);
   storeyBlock(S, g, w, d, 0, h, framed ? S.m.upper : S.m.lower, true, { doorZ, timber: framed });
 }
@@ -1852,6 +1883,13 @@ Object.assign(TYPES, {
     if (S.key === 'fens') { const hull = box(0.34, 0.05, 0.12, S.m.wood, 0, 0.08, 0.02, sh); hull.rotation.x = Math.PI; for (const x of [-0.13, 0.13]) box(0.03, 0.08, 0.03, S.m.beam, x, 0, 0.02, sh); }   // an upturned punt on trestles
     if (S.key === 'reach') { box(0.16, 0.14, 0.14, S.m.stone, 0, 0, 0, sh); const c = box(0.12, 0.02, 0.1, mat(null, '#e0a050'), 0, 0.14, 0, sh); c.userData.glow = true; box(0.1, 0.06, 0.05, S.m.dark, 0.02, 0, 0.14, sh); }   // a forge and an anvil
     if (S.key === 'heights') { const blk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 8), LOGS); blk.position.set(0, 0.05, 0.08); sh.add(blk); logStack(sh, 0, -0.12, 3, 0.3, true); }
+    if (S.key === 'greenwood') {                                                                                    // a hide laced in its frame to dry, a scraping beam
+      const fr = new THREE.Group(); fr.position.set(0, 0, 0.06); fr.rotation.z = -0.12; sh.add(fr);
+      for (const x of [-0.12, 0.12]) box(0.02, 0.3, 0.02, S.m.beam, x, 0, 0, fr);
+      for (const y of [0.06, 0.28]) box(0.28, 0.02, 0.02, S.m.beam, 0, y, 0, fr);
+      box(0.2, 0.18, 0.008, flat('#8a6440'), 0, 0.08, 0.004, fr);
+      const sb = box(0.04, 0.04, 0.26, S.m.wood, 0.02, 0.06, -0.14, sh); sb.rotation.x = 0.25; antlers(g, w / 2 + 0.012, 0.4, -0.1, 'x', 0.8);
+    }
     sign(g, S, w / 2 - 0.08, 0.42, d / 2);
   },
 
@@ -1919,7 +1957,8 @@ Object.assign(TYPES, {
     box(0.022, 0.78, 0.022, S.m.beam, 0, 0.05, 0, g);
     box(0.2, 0.018, 0.018, S.m.beam, 0, 0.78, 0.012, g);
     const cloth = box(0.17, 0.36, 0.008, S.m.banner, 0, 0.42, 0.02, g); void cloth;
-    box(0.17, 0.03, 0.01, S.m.trim, 0, 0.6, 0.025, g); box(0.17, 0.03, 0.01, S.m.trim, 0, 0.47, 0.025, g);
+    const bandM = S.band ? flat(S.band) : S.m.trim;                                                    // (the Greenwood's ochre with the clans' green band)
+    box(0.17, 0.03, 0.01, bandM, 0, 0.6, 0.025, g); box(0.17, 0.03, 0.01, bandM, 0, 0.47, 0.025, g);
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 6), S.m.trim); tip.position.y = 0.86; g.add(tip);
     const tail = box(0.17, 0.05, 0.008, S.m.banner, 0, 0.37, 0.02, g); tail.scale.x = 0.6; tail.position.x = 0.0;
   },
@@ -1937,7 +1976,7 @@ Object.assign(TYPES, {
     for (let i = 0; i < 5; i++) box((w + 0.1) / 10, 0.022, d + 0.15, S.m.trim, -(w + 0.1) / 2 + (w + 0.1) * (i * 2 + 1) / 10, 0.381, 0.03, g).rotation.x = 0.22;   // the awning's stripes
     box(w, 0.13, 0.1, S.m.wood, 0, 0, d / 2 - 0.04, g);                                                      // the counter, to the front
     box(w, 0.02, d - 0.04, S.m.wood, 0, 0.18, -0.04, g);                                                     // the back shelf
-    const FOOD = { vale: ['#8a2a20', '#5a7a30', '#a8804a'], fens: ['#5a6050', '#7a7a6a', '#a8804a'], reach: ['#8a6a40', '#a8804a', '#6a4a3a'], heights: ['#d8c890', '#a8804a', '#7a4a3a'] }[S.key] || ['#8a2a20', '#5a7a30', '#a8804a'];
+    const FOOD = { vale: ['#8a2a20', '#5a7a30', '#a8804a'], fens: ['#5a6050', '#7a7a6a', '#a8804a'], reach: ['#8a6a40', '#a8804a', '#6a4a3a'], heights: ['#d8c890', '#a8804a', '#7a4a3a'], greenwood: ['#6e3a2c', '#8a6a3a', '#7a4a6a'] }[S.key] || ['#8a2a20', '#5a7a30', '#a8804a'];
     for (let i = 0; i < 3; i++) {                                                                            // three baskets on the counter
       const x = -w / 2 + 0.08 + i * 0.13, bk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.04, 8), WICKER); bk.position.set(x, 0.15, d / 2 - 0.04); g.add(bk);
       for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.018, 0), flat(FOOD[i])); f.position.set(x + (r() - 0.5) * 0.05, 0.18 + r() * 0.01, d / 2 - 0.04 + (r() - 0.5) * 0.05); g.add(f); }
@@ -2542,11 +2581,76 @@ Object.assign(TYPES, {
   // a Gull Fleet boat at the Gull Isles' landing, the jetty to her south
   fleetboat(S, g, r) { skiff(g, r, { hull: '#5a6066', strake: '#d0a830', thwart: '#3a3e44', blade: '#d0a830', pennant: '#d8b030' }); },
 });
+// ── Rookstead's own (v1.167, world doc §3.8; docs/greenwood-plan.md §2): no wall, a ring of standing stones round the
+// steading, the great oak where another town has its well, the moot-stone under it ─────────────────────────────────
+// grey stone, its lichen (sulphur-yellow and grey-green crusts on the weather sides and the tops), moss low down
+const MEN = { base: C3('#6e6c66'), dark: C3('#55534e'), light: C3('#86837b'), lichen: C3('#8a8a52'), crust: C3('#9a9a86'), moss: C3('#4a5530') };
+/** a rough slab of stone: a box of 2 × n × 2 facets, tapered toward the top, its faces jittered and coloured by lean and height */
+function roughStone(r, w, h, d, taper = 0.7, rows = 4, jit = 0.05) {
+  const geo = new THREE.BoxGeometry(w, h, d, 2, rows, 2), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + h / 2) / h, k = 1 - (1 - taper) * t; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); }
+  const out = faceted(geo, r, jit, (ny, y, q) => {
+    const t = (y + h / 2) / h;
+    if (t < 0.12 && ny < 0.5) return tint(MEN.moss, 0.85 + q * 0.25);                        // moss at the foot
+    if (ny > 0.55) return tint(q < 0.45 ? MEN.lichen : MEN.crust, 0.88 + q * 0.2);              // the top: lichen
+    if (q > 0.86) return tint(MEN.lichen, 0.85 + q * 0.15);                                    // a crust here and there
+    if (q < 0.12) return tint(MEN.crust, 0.9);
+    return tint(ny < -0.2 ? MEN.dark : q > 0.5 ? MEN.light : MEN.base, 0.9 + q * 0.12);
+  });
+  out.translate(0, h / 2, 0); return out;
+}
+Object.assign(TYPES, {
+  // a standing stone of the ring: a rough slab a man and a half tall, leaning a little, packing stones at its foot (dress:
+  // the footprint is the stone's own). Seed 2: a gate stone, two men tall and broader, the clans' ochre ring on its face
+  menhir(S, g, r, seed = 1) {
+    const gate = seed === 2, h = gate ? 1.16 : 0.84 + r() * 0.08, w = gate ? 0.26 : 0.2, d = gate ? 0.17 : 0.14;
+    const st = new THREE.Mesh(roughStone(r, w, h, d, gate ? 0.72 : 0.62, gate ? 5 : 4, gate ? 0.05 : 0.045), vmat());
+    st.rotation.set((r() - 0.5) * 0.08, (r() - 0.5) * 0.5, (r() - 0.5) * 0.1 + (gate ? 0 : 0.05)); g.add(st);
+    for (let i = 0; i < 4; i++) { const a = r() * 6.28, k = dress(rockMesh(r, 0.035 + r() * 0.025, 0.5)); k.position.x = Math.cos(a) * w * 0.62; k.position.z = Math.sin(a) * d * 0.75; g.add(k); }
+    if (gate) {                                                                                       // the ochre ring, daubed on the camera's face
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 4, 12), flat('#a8742a')); ring.position.set(0, h * 0.58, d * 0.5 * 0.86 + 0.012); ring.rotation.x = -0.02; st.add(ring);
+      const dot = box(0.03, 0.03, 0.01, flat('#a8742a'), 0, h * 0.58 - 0.015, d * 0.5 * 0.86 + 0.012); st.add(dot);
+    }
+  },
+  // the moot-stone: a flat-topped rock at a seat's height, its top worn smooth (the chapters are given across it), two low
+  // stones beside it to sit on (dress)
+  mootstone(S, g, r) {
+    const top = new THREE.Mesh(faceted(new THREE.CylinderGeometry(0.17, 0.2, 0.14, 9, 1), r, 0.03, (ny, y, q) => (ny > 0.8 ? tint(MEN.light, 1.02 + q * 0.06) : ny < -0.5 ? MEN.dark : tint(q < 0.3 ? MEN.moss : MEN.base, 0.9 + q * 0.15))), vmat());
+    top.scale.set(1.25, 1, 0.9); top.position.y = 0.07; g.add(top);
+    for (const [x, z, s] of [[-0.3, 0.06, 0.06], [0.08, 0.27, 0.055]]) { const k = dress(rockMesh(r, s, 0.6)); k.position.x = x; k.position.z = z; g.add(k); }
+  },
+  // Rookstead's great oak, where another town has its well: the biggest thing in the steading, older than the empire. A
+  // trunk as broad as a door, its roots flaring into the ground, five great limbs spreading low and wide, the crown a
+  // broad dome high over the square. Only the trunk is its footprint (the sim walls it 'round'); its roots, limbs and
+  // crown are dress, so the square's walks go on under it.
+  greatoak(S, g, r) {
+    const bark = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }), BK = C3('#3e3329'), BL = C3('#4f4336'), BM = C3('#44502c');
+    const barkCol = (ny, y, q) => (y < 0.06 && q < 0.5 ? tint(BM, 0.9 + q * 0.2) : tint(q < 0.55 ? BK : BL, 0.86 + q * 0.2));
+    const trunkGeo = faceted(new THREE.CylinderGeometry(0.13, 0.16, 0.7, 11, 3), r, 0.035, barkCol); trunkGeo.translate(0, 0.35, 0);
+    g.add(new THREE.Mesh(trunkGeo, bark));
+    // the roots: buttresses flaring out over the ground
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.28 + r() * 0.5, L = 0.2 + r() * 0.12;
+      const rt = new THREE.Mesh(faceted(new THREE.ConeGeometry(0.06, L, 5, 1), r, 0.02, barkCol), bark); rt.position.set(Math.cos(a) * (0.12 + L * 0.35), 0.03, Math.sin(a) * (0.12 + L * 0.35));
+      rt.rotation.set(0, 0, 0); rt.lookAt(rt.position.x * 3, -0.05, rt.position.z * 3); rt.rotateX(Math.PI / 2); g.add(dress(rt)); }
+    // the limbs: from the trunk's head, out and up; each a thick then a thinner run, and the crown's lobes along them
+    const LEAF = ['#33452a', '#3b4e2e', '#445633'], crown = new THREE.Group(); g.add(crown);
+    const lobe = (x, y, z, s) => { const b = new THREE.Mesh(foliage(new THREE.IcosahedronGeometry(s, 1), r, s * 0.22, LEAF[(r() * 3) | 0], 1.4, 0.5), foliageMat); b.position.set(x, y, z); b.scale.y = 0.72; b.userData.leaf = CROWN_LEAF; crown.add(dress(b)); };
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * 6.28 + r() * 0.6, R1 = 0.3 + r() * 0.08, y1 = 0.95 + r() * 0.12, R2 = 0.58 + r() * 0.1, y2 = 1.24 + r() * 0.14;
+      const p1 = [Math.cos(a) * R1, y1, Math.sin(a) * R1], a2 = a + (r() - 0.5) * 0.5, p2 = [Math.cos(a2) * R2, y2, Math.sin(a2) * R2];
+      dress(limb(g, bark, Math.cos(a) * 0.05, 0.64, Math.sin(a) * 0.05, ...p1, 0.075, 0.05));
+      dress(limb(g, bark, ...p1, ...p2, 0.05, 0.022));
+      lobe(p2[0], p2[1] + 0.1, p2[2], 0.28 + r() * 0.05); lobe((p1[0] + p2[0]) / 2, y2 + 0.2, (p1[2] + p2[2]) / 2, 0.3 + r() * 0.05);
+    }
+    dress(limb(g, bark, 0, 0.66, 0, (r() - 0.5) * 0.1, 1.2, (r() - 0.5) * 0.1, 0.07, 0.035));     // the leader, up into the crown's middle
+    lobe(0, 1.6, 0, 0.46); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + 0.4 + r() * 0.4, d = 0.36 + r() * 0.08; lobe(Math.cos(a) * d, 1.5 + r() * 0.12, Math.sin(a) * d, 0.32 + r() * 0.05); }
+  },
+});
 export const BUILD_TYPES = Object.keys(TYPES);
 
 export function makeBuilding(type, style, seed = 1, faceX = false) {
   const { S, g } = kit(style, seed);
-  TYPES[type](S, g, rng(seed));
+  TYPES[type](S, g, rng(seed), seed);
   if (faceX) g.rotation.y = Math.PI / 2;          // door on +x (screen down-right) instead of +z (down-left)
   g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; } });
   return g;

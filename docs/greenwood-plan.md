@@ -1,0 +1,187 @@
+# The Greenwood: plan and build sheet (Act V, 46–60)
+
+*2026-11-28 · **Plan of record**, built step by step (§6). The owner: "Go with your recommendations, start the
+Greenwood". Canon: [emberfall-world.md](./emberfall-world.md) §3.8 (v1.82); design: [emberfall-gdd.md](./emberfall-gdd.md)
+v1.167; the shape and the questions answered: [new-dungeons-plan.md](./new-dungeons-plan.md) (§3, §4.3–4.4, §5, §8). The
+Tidemark's plan ([tidemark-plan.md](./tidemark-plan.md)) is the model.*
+
+## 1. The owner's answers (2026-11-28)
+
+The recommendations, taken whole:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Which land first | **The Greenwood**, in the climb's order; then the Heights' dungeons |
+| 2 | The Glass Keep's door | **The Praetory's second floor**; the "no door" rumour dropped (H1) |
+| 3 | Hollin Ford Barn's first floor | **The ford itself**, on the forest kit with the water's pools (B) |
+| 4 | The Green Warden | **The Root Granary's first floor**, at the Granary Door |
+| 5 | The Stair's boss | **The Cult's rearguard**, with the cornice (H1) |
+| 6 | The Praetory's first floor | **The guard-lamp's fight**, brought down with Brother Cobb's key (H1) |
+| 7 | The Stair's way on | **Steps cut up the rock**: the floor's name and the map read up, not down (H2) |
+
+## 2. The land
+
+- **It opens at Act IV's end** (`ch4_seventh_voice`): Lucan walks north, and the Cult's carts are on the Tithe Road.
+  - The Heights move on to Act V's end (`ch5_paid_in_full`), kept by a company that has already stood in Frosthold.
+    That's the move the Tidemark made for the Heights at Act III.
+  - Until Act V is built, a new company reaches the Heights only once *Paid in Full* is.
+- **The way in is the Tithe Road from Solmere**, the empire's road into the wood, ruled straight through the oaks.
+  - Solmere's crossroads gets a fourth road: "west, the Tithe Road".
+- **Rookstead** is the land's one town (GDD v1.132), and **it has no wall** (canon). It shares the region town's square:
+  - its five services where every town has them;
+  - the great oak where another town has its well;
+  - the moot-stone under the oak;
+  - a ring of standing stones round the steading where another town has its curtain and towers;
+  - the way out east, between two stones taller than the rest, where another town has its gate.
+- **Its five houses** (`outdoor.js` `REGIONS.greenwood`; to the world doc with the town):
+  - *The Antler* (tavern: canon, a mead-hall);
+  - *The Long Hearth* (inn);
+  - *The Horn and Hide* (shop: the clans' horn, hide and salt);
+  - *The Oak Forge* (smith);
+  - *The Hedge Shrine* (temple: the hedge-callers').
+
+  None reuses another canon name (copy-review §8, rule 7).
+- **Hollin Ford is a place, not a town** (as Brine Cross is):
+  - its ford over the slow river, the river spreading into fen round it, alders;
+  - the Barn's door beside it;
+  - no square, no service, no coach stop.
+- **The Guild's coach:** Rookstead, three days from Ashgate and three from Tollhaven.
+
+### The overland (260 × 260, north up; `outdoor.js` `GREENWOOD`)
+
+| id | Where | What |
+|---|---|---|
+| `entry` | [262, 168] | the Tithe Road in from Solmere at the east edge |
+| `hollin` | [198, 168] | Hollin Ford: the ford over the slow river (north to south at x ≈ 198), fen and alders round it |
+| `barn` | [206, 202] | Hollin Ford Barn's door, south of the ford by the fen (G3) |
+| `tally` | [124, 146] | the Tally-House's door, on the Tithe Road (G4) |
+| `thornway` | [40–84, 124–134] | the Tithe Road's last mile, the wood taking it back |
+| `granary` | [30, 122] | the Root Granary's door, under the oldest oak at the road's end (G5) |
+| `rookstead` | [134, 64] | Rookstead's gate stones, on its own track north of the road |
+| `stones` | [70, 40] | the Antler Stones, north-west of Rookstead: the moot (a place, then a spawn point) |
+| `clearing` | [150, 220] | the Charcoal Clearing, south of the road: where the carts are loaded (a place, then a spawn point) |
+| `firstbarn` | [52, 226] | the First Barn, hidden in the wood's south-west (G6) |
+
+- **The ground:** old oak wood, dense; glades of grass and fern; leaf litter. The Tithe Road is cracked imperial flags
+  half swallowed, straight from the east edge to the Granary. There's fen round the ford.
+- **The trees:** the land is a wood. The overland's own rule for a wood (`forestRing`, the trees' clusters) holds
+  thicker here than any other land's, but never on the road, a track, a door's approach or a place.
+
+### The wall map
+
+- `EMBERFALL.greenwood`: 1.34 map units a tile from [100, 816].
+- `LAND_AREA.greenwood` is the overland's square, [100, 816]–[448, 1164]: west of Solmere, under the Heights' square
+  and over the Reach's.
+- Rookstead and Hollin Ford move onto their overland places, and the Tithe Road is drawn ruled straight
+  (`tools/worldmap/draw.mjs`).
+- `CLIMB` marks the land built, and its land tab is drawn (`minimap.mjs`).
+
+## 3. The build sheet: ids
+
+Every id the steps build against, so the sim, the story, the models and the looks meet.
+
+**The land:** `greenwood` (`regions.js` `LANDS`), town `Rookstead`, coach stop `rookstead`. Its town set's style
+`greenwood` (`tools/actor-lab/buildkit.js`):
+- oak and wattle;
+- a turf roof (the thatch's texture, green-brown);
+- the clans' ochre and green.
+
+**The sites** (`sim/sites.js`):
+
+| id | Name | Levels | Floors (plan kits) | Families | Bosses |
+|---|---|---|---|---|---|
+| `hollin_ford_barn` | Hollin Ford Barn | 46–50 | the Ford (`greenwood` + pools); the Barn (`granary`, new) | `ford`, `barn` | floor 2 `reeves_clerk` |
+| `tally_house` | The Tally-House | 51–55 | the Counting-House (`quota`, the counting look); the Abacus Floor (`quota`) | `tally`, `abacus` | floor 2 `the_tally` |
+| `root_granary` | The Root Granary | 56–60 | the Tithe Road (`greenwood`, built); the Root Vault (`rootvault`, new) | `thornway`, `rootvault` | floor 1 `green_warden`, floor 2 `tithe_reeve` |
+| `first_barn` | The First Barn | 60 (secret) | one (`granary`) | `barn` | none: its keepsake |
+
+**Foe kinds** (`battle.js`; their art an actor each, `renderer.js` `ENEMY_ACTOR`):
+- `barnwight`: the stirred tithe. Undead, melee, the ghost look the Fallen have.
+- `tallyman`: an Ashbound clerk in chains, ranged (a thrown tally-weight). He marks a target, and the marked member takes
+  more.
+- `buyer`: the Cult's buyer. A cultist recolour, a caster.
+- `carter`: the Redhand who drive the carts (the Redhand's own, recoloured: an iron kettle hat, a cudgel).
+- `wolf`, `boar`: the quadruped (the dogs' trot).
+- `thornwarden`: the wood's own, the Greenwood's one new silhouette; melee, the elite.
+
+**Families:**
+- `ford`: wolf, carter · buyer · elite carter.
+- `barn`: barn-wight · tallyman · elite barn-wight.
+- `tally`: tallyman, barn-wight · buyer · elite tallyman.
+- `abacus`: tallyman · buyer · elite tallyman.
+- `thornway`: thorn-warden, wolf, boar · elite thorn-warden.
+- `rootvault`: barn-wight, tallyman · elite barn-wight.
+
+**Bosses** (`battle.js` `BOSSES`):
+
+| id | Name | Mechanic | Heirloom |
+|---|---|---|---|
+| `reeves_clerk` | the Reeve's Clerk | `mark`: marks a member, who takes more until the mark runs out | `the_clerks_tally` |
+| `the_tally` | the Tally | `beads`: a clerk out for every bead it moves | `the_last_bead` |
+| `green_warden` | the Green Warden | `roots`: marked ground, then roots; anyone on it is rooted a few seconds (GDD v1.55's root) | `the_warden_s_thorn` |
+| `tithe_reeve` | the Tithe-Reeve | `arrears`: a shield for each soul collected; every cage opened strips one | `paid_in_full` |
+
+**People** (`content/npcs`):
+- `grandmother_yew`: Rookstead's square, under the oak. She gives the chapters.
+- `moth`: found in Hollin Ford Barn's loft, freed by the Clerk. A shaman (`heroes.js`), found as Tamsin and Maren were.
+- `thane_ivo`: at the Antler Stones.
+- `lirien`: at the Antler Stones once Act V is done.
+- `nan_ruddock` (built): at the Charcoal Clearing.
+
+**The story** (`quests.js`, `content/quests`, Ink):
+
+| id | Title | Levels | Giver | Done when |
+|---|---|---|---|---|
+| `ch5_arrears` | Arrears | 45–48 | Grandmother Yew | the Reeve's Clerk falls; Moth found |
+| `ch5_charcoal_and_coin` | Charcoal and Coin | 48–50 | Grandmother Yew | the Charcoal Clearing's carts (on the overland); Nan Ruddock |
+| `ch5_moot_of_antlers` | The Moot of Antlers | 50–53 | Thane Ivo | the moot at the Antler Stones |
+| `ch5_the_tally` | The Tally | 53–55 | Thane Ivo | the Tally falls |
+| `ch5_the_thornway` | The Thornway | 55–57 | Grandmother Yew | the Green Warden falls |
+| `ch5_paid_in_full` | Paid in Full | 57–60 | Grandmother Yew | the Tithe-Reeve; Act V's end; the Heights open |
+
+**The region boss:** `the_unpaid` (`ring.js`), at an hour slot not taken, from 55 once *Paid in Full* is done
+(new-dungeons-plan §6).
+
+## 4. What G2 builds (the land opens)
+
+- `regions.js`:
+  - `LANDS.greenwood` (Rookstead, opened by `ch4_seventh_voice`);
+  - the Heights' `opens` moves to `ch5_paid_in_full` (`kept: 'frosthold'` stays);
+  - `SOLMERE` gains the Greenwood's road.
+- `outdoor.js`:
+  - `GREENWOOD` and `buildGreenwood`: the Tithe Road, the ford, the places, the doors as places (the dungeons come
+    with their steps), the wood;
+  - its exit to Solmere at the east edge;
+  - Rookstead's town scene, the region town with its stone ring and oak.
+- `coach.js`: `rookstead`, its two roads.
+- `core.js`: the land's overland in the scene switch and its `solmere` arrival, wherever the Tidemark's are.
+- **The art:**
+  - the `greenwood` town set (`buildkit.js` style, `town.json`, baked);
+  - the overland's and the town's looks in `convert.js`;
+  - the wall map and the land tab.
+- **The tests:** `test/greenwood-open.test.mjs`:
+  - shut until Act IV's end, then in from Solmere;
+  - Rookstead on the coach;
+  - the town's services and the walk to every door;
+  - the overland's arrivals on open ground.
+
+  The Heights', regions', coach and world-map tests move with them.
+
+## 5. Balance
+
+The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;
+`boss.mjs` on each hall; `pace.mjs` on each site. The curve may want a step at 45, as it had at 30 and 40
+(new-dungeons-plan §9).
+
+## 6. The steps
+
+| Step | What | State |
+|---|---|---|
+| G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
+| G2 | The land opens (§4) | building |
+| G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 | |
+| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 | |
+| G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |
+| G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | |
+| G7 | The Unpaid, the region boss | |
+| G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | |
