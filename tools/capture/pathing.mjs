@@ -44,8 +44,8 @@ const PROBE = (opt('--probe', '') || '').split(';').filter(Boolean).map((q) => q
 const BAND = [0.3, 1.35], BODY = 0.25, STEP = 0.6;
 const town = (region) => ({ scene: 'town', region }), land = (region) => ({ scene: 'overland', region }), floor = (site, f = 0) => ({ scene: 'dungeon', site, floor: f });
 export const MAPS = {
-  'vale-town': town('vale'), 'fens-town': town('fens'), 'reach-town': town('reach'), 'tidemark-town': town('tidemark'), 'heights-town': town('heights'),
-  vale: land('vale'), fens: land('fens'), reach: land('reach'), tidemark: land('tidemark'), heights: land('heights'),
+  'vale-town': town('vale'), 'fens-town': town('fens'), 'reach-town': town('reach'), 'tidemark-town': town('tidemark'), 'greenwood-town': town('greenwood'), 'heights-town': town('heights'),
+  vale: land('vale'), fens: land('fens'), reach: land('reach'), tidemark: land('tidemark'), greenwood: land('greenwood'), heights: land('heights'),
   'barrows-f1': floor('barrows'), 'keep-f1': floor('wickham_keep'), 'chapel-f1': floor('sunken_chapel'), 'pens-f1': floor('proving_pens'),
   'mound-f1': floor('toadking_mound'), 'abbey-f1': floor('drowned_abbey'), 'seam-f1': floor('cold_seam'), 'yards-f1': floor('assay_yards'),
   'works-f1': floor('cinderworks'), 'inn-f1': floor('shuttered_inn'), 'crypt-f1': floor('haddow_crypt'), 'highmarch-f1': floor('highmarch'),

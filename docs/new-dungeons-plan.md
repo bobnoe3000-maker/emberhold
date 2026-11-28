@@ -404,6 +404,8 @@ panel. Not recommended: a floor with no land to stand on is what the prototype a
 
 ## 8. Questions for the owner
 
+**Answered 2026-11-28**: "Go with your recommendations, start the Greenwood". Every recommendation stands; on Q3 the ford (B). The answers and the build sheet: [greenwood-plan.md](./greenwood-plan.md) §1. The Heights' (Q2, Q5–Q7) go to the world doc at H1.
+
 1. **Order:** A (the Greenwood first, the climb's order: recommended), or B (the Pilgrims' Stair first, as said
    before, out of reach at its level until the Greenwood is in)?
 2. **The Glass Keep's door:** the catalogue makes the Glass Keep the Praetory's second floor. The world-map proposal's

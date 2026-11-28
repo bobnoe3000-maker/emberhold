@@ -18,7 +18,7 @@ const standIn = (sim, e) => { const p = sim.state.player; p.x = p.px = (e.x0 + e
 const actIIIDone = (sim) => { for (const id of ['ch2_the_last_office', 'ch3_quota']) sim.state.quests[id] = { st: QS.DONE, step: 0, n: [] }; };
 
 test('the Solmere road: shut until a land beyond is open, then the crossroads up the Sol to the Heights and home again; Frosthold on the coach', () => {
-  assert.equal(LANDS.heights.opens, 'ch4_seventh_voice'); assert.equal(LANDS.heights.town, 'Frosthold'); assert.equal(LANDS.heights.kept, 'frosthold');
+  assert.equal(LANDS.heights.opens, 'ch5_paid_in_full'); assert.equal(LANDS.heights.town, 'Frosthold');   // (v1.167: Act V's end) assert.equal(LANDS.heights.kept, 'frosthold');
   const sim = createSim(11, undefined, { scene: 'overland', region: 'reach' }); sim.tick();
   sim.state.quests.ch2_the_last_office = { st: QS.DONE, step: 0, n: [] };
   const said = [], asked = []; sim.bus.on('landShut', (e) => said.push(e)); sim.bus.on('crossroads', (e) => asked.push(e));

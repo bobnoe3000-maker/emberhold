@@ -28,7 +28,9 @@ const GROUND = { vale: ['#b4b886', '#c9a77a', '#cfc1a2', '#8fa4a6', '#b5a17a', '
   fens: ['#9aa07a', '#b39a78', '#c2b69a', '#6f8478', '#9a8c6a', '#c8b47a', '#7f8a66', '#5f7470', '#8a6a48'],
   reach: ['#8e8a82', '#a07a5e', '#b0a594', '#6e7a80', '#8c7a66', '#b8956a', '#7a746a', '#5e6a70', '#7a5a44'],   // (v1.124: ash, rust and red rock)
   // (v1.150) the Tidemark's: sea-grey grass, the sea itself deeper than any mere, sand by the eleventh (outdoor.js G.SAND)
-  tidemark: ['#a8b088', '#c2a47c', '#c4bcaa', '#7f98a4', '#a89878', '#d2c07e', '#8a9878', '#6f8ea0', '#8a6a48', '#a09a8c', '#e8e8ea', '#e0d2a8'] };
+  tidemark: ['#a8b088', '#c2a47c', '#c4bcaa', '#7f98a4', '#a89878', '#d2c07e', '#8a9878', '#6f8ea0', '#8a6a48', '#a09a8c', '#e8e8ea', '#e0d2a8'],
+  // (v1.167) the Greenwood's: a deep wood's moss green, leaf litter for the dirt and the drifts (G.SCREE), the Tithe Road's grey flags, the ford's brown water
+  greenwood: ['#7f9466', '#8e7a58', '#a8a494', '#6f8478', '#8a7c5e', '#c4b07a', '#6f8060', '#5f746c', '#7a5a40', '#8e7a58', '#e8e8ea', '#d2c49a'] };
 // what a placed piece is, by its id
 const kindOf = (id) => {
   if (/_(temple|tavern|shop|smith|inn|stilttavern|stiltinn)_\d/.test(id)) return 'svc';
@@ -91,6 +93,8 @@ const SCENES = [
   scene('heights', { scene: 'overland', region: 'heights' }, [-6, -36, 266, 278], 'heights'),
   scene('tollhaven', { scene: 'town', region: 'tidemark' }, [-22, -20, 166, 136], 'tidemark'),   // (v1.150)
   scene('tidemark', { scene: 'overland', region: 'tidemark' }, [-6, -36, 266, 278], 'tidemark'),
+  scene('rookstead', { scene: 'town', region: 'greenwood' }, [-22, -20, 166, 136], 'greenwood'),   // (v1.167)
+  scene('greenwood', { scene: 'overland', region: 'greenwood' }, [-6, -36, 266, 278], 'greenwood'),
 ];
 
 // the page: a canvas for the map (ground a tile a pixel-block, then the pieces), an SVG over it for the sheet's words

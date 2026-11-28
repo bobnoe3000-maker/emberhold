@@ -163,7 +163,7 @@ add(peak(200, 1296, 60, 32, true)); add(`<path d="M188,1238 q12,-13 24,0" fill="
 for (let i = 0; i < 3; i++) add(`<path d="M${203 + i * 4},${1228 - i * 6} q${8 + i * 3},-10 0,-${18 + i * 6} q-${8 + i * 3},-10 0,-${18 + i * 4}" fill="none" stroke="${INK2}" stroke-width="1" opacity="${0.5 - i * 0.12}"/>`);
 range([[205, 1858], [280, 1846], [360, 1850], [440, 1866]], 11, 22, 13);                      // the Vale's north range (the Scrag Warren; v1.143 the Vale at the foot)
 range([[930, 820], [985, 800], [1015, 840]], 5, 24, 13);                                      // the Highmarch fells
-scatter([[170, 650], [330, 628], [365, 650], [362, 836], [560, 846], [520, 1060], [330, 1090], [170, 1060], [150, 860]], 230, 17, (x, y) => tree(x, y, rr(7, 10)));   // the Greenwood (v1.143: up under the Heights, west)
+scatter([[120, 832], [300, 826], [450, 836], [540, 900], [530, 1060], [450, 1150], [300, 1156], [120, 1150]], 230, 17, (x, y) => tree(x, y, rr(7, 10)));   // the Greenwood (v1.143: up under the Heights, west)
 scatter([[420, 1960], [510, 1960], [530, 2090], [470, 2130], [410, 2060]], 22, 18, (x, y) => tree(x, y, rr(6, 8)));                      // the Vale's woods
 scatter([[200, 470], [330, 470], [380, 580], [240, 620]], 26, 17, (x, y) => pine(x, y, rr(8, 11)));                                      // pines under the Heights
 scatter([[830, 470], [960, 480], [990, 610], [850, 620]], 24, 17, (x, y) => pine(x, y, rr(8, 11)));
@@ -174,7 +174,9 @@ scatter([[700, 980], [900, 950], [950, 1100], [760, 1130]], 12, 34, (x, y) => hi
 
 // ── the imperial roads, ruled straight from Solmere, with their dead beacon-towers ──────────────────────────────────
 const SOL = [600, 1150];
-const ROADS = [[SOL, PLACES.saltmere, PLACES.greyholt, PLACES.thornwick], [SOL, PLACES.ashgate], [SOL, PLACES.brine, PLACES.highmarch, PLACES.tollhaven], [SOL, PLACES.hollin, PLACES.rookstead], [SOL, [600, 728]], [PLACES.ashgate, PLACES.kells_rest], [PLACES.tollhaven, PLACES.gullwick], [PLACES.greyholt, PLACES.ashgate]];   // (v1.143: the roads climb with the lands)
+// (v1.167) the Greenwood's Tithe Road ruled straight from its east edge over Hollin Ford to the Root Granary, Rookstead's track off it (outdoor.js GREENWOOD)
+const GW = (x, y) => EMBERFALL.greenwood(x, y);
+const ROADS = [[SOL, PLACES.saltmere, PLACES.greyholt, PLACES.thornwick], [SOL, PLACES.ashgate], [SOL, PLACES.brine, PLACES.highmarch, PLACES.tollhaven], [SOL, GW(262, 168), PLACES.hollin, GW(30, 122)], [GW(156, 156), PLACES.rookstead], [SOL, [600, 728]], [PLACES.ashgate, PLACES.kells_rest], [PLACES.tollhaven, PLACES.gullwick], [PLACES.greyholt, PLACES.ashgate]];   // (v1.143: the roads climb with the lands)
 for (const r of ROADS) {
   add(`<path d="${pathOf(r, false)}" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="9 6" opacity="0.8"/>`);
   for (let i = 0; i < r.length - 1; i++) {                      // a beacon-tower each long stretch
@@ -212,7 +214,7 @@ add(`<path d="${pathOf(ragged([[652, 620], [672, 642], [690, 656], [714, 680]], 
 // ── the old province lines, faint and dotted (the Guild's guess at where one ends) ────────────────────────────────
 const BORDERS = [[[160, 610], [350, 622], [375, 640], [372, 820], [600, 826], [768, 818], [770, 640], [860, 640], [1040, 630]],   // the Heights' foot (v1.143: the lands climb; v1.148 down the Sol to the Hospice, as the overland runs)
   [[600, 826], [585, 900], [565, 1000], [545, 1090]],                                                       // the Greenwood | the Tidemark
-  [[160, 1110], [300, 1100], [460, 1118], [530, 1100]],                                                      // the Greenwood | the Reach
+  [[120, 1168], [300, 1162], [460, 1172], [530, 1150]],                                                      // the Greenwood | the Reach (v1.167: under its square)
   [[690, 1200], [800, 1300], [1040, 1340]],                                                                  // the Tidemark's foot
   [[515, 1170], [520, 1360], [518, 1556]],                                                                   // the Reach | Solmere and the Fens
   [[160, 1556], [330, 1560], [518, 1556], [700, 1540], [1040, 1530]],                                        // the Reach's and the Tidemark's foot
@@ -224,7 +226,7 @@ const halo = `paint-order="stroke" stroke="${PAPER}" stroke-width="5" stroke-lin
 const label = (x, y, txt, size, o = {}) => add(`<text x="${x}" y="${y}" font-family="${o.sc ? 'Fell SC' : o.it ? 'Fell It' : 'Fell'}" font-size="${size}" fill="${o.fill || INK}" text-anchor="${o.anchor || 'middle'}" letter-spacing="${o.ls || 0}" ${o.halo === false ? '' : halo}${o.rot ? ` transform="rotate(${o.rot} ${x} ${y})"` : ''}${o.op ? ` opacity="${o.op}"` : ''}>${txt}</text>`);
 // the regions: spaced capitals, and the band under each in red, in whoever's hand added it later
 // (v1.143) a land a band, climbing the map: the lowest at its foot, the highest at its head
-const REG = [[300, 1770, ['THE HOLLOW VALE'], '1 – 9'], [720, 1590, ['THE GREYWATER', 'FENS'], '10 – 18'], [336, 1146, ['THE CINDER REACH'], '19 – 30'], [862, 1012, ['THE TIDEMARK'], '31 – 45'], [330, 668, ['THE GREENWOOD'], '46 – 60'], [600, 300, ['THE PALE HEIGHTS'], '61 – 75']];
+const REG = [[300, 1770, ['THE HOLLOW VALE'], '1 – 9'], [720, 1590, ['THE GREYWATER', 'FENS'], '10 – 18'], [336, 1146, ['THE CINDER REACH'], '19 – 30'], [862, 1012, ['THE TIDEMARK'], '31 – 45'], [274, 960, ['THE GREENWOOD'], '46 – 60'], [600, 300, ['THE PALE HEIGHTS'], '61 – 75']];
 for (const [x, y, lines, lv] of REG) { lines.forEach((l, i) => label(x, y + i * 30, l, 28, { sc: true, ls: 4 })); label(x, y + (lines.length - 1) * 30 + 26, `levels ${lv}`, 20, { it: true, fill: RED }); }
 label(522, 1652, 'EMBERFALL', 20, { sc: true, ls: 6, op: 0.8 }); label(522, 1674, 'the Vale and the Fens', 15, { it: true, op: 0.8 });   // (v1.146: on the line between the two, above them; it stood in the Fens once they moved down)
 label(600, 1250, 'SOLMERE', 32, { sc: true, ls: 8 }); label(600, 1276, 'the dead capital · the Bowl', 17, { it: true }); label(600, 1296, 'the Great Beacon', 17, { it: true });

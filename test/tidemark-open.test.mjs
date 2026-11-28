@@ -17,7 +17,7 @@ const done = (sim, ...ids) => { for (const id of ids) sim.state.quests[id] = { s
 
 test('the Tidemark: shut until Act III is done, then through Solmere from the Reach and back; Tollhaven on the coach', () => {
   assert.equal(LANDS.tidemark.opens, 'ch3_quota'); assert.equal(LANDS.tidemark.town, 'Tollhaven');
-  assert.deepEqual(SOLMERE.map((r) => r.land), ['reach', 'tidemark', 'heights']);
+  assert.deepEqual(SOLMERE.map((r) => r.land), ['reach', 'tidemark', 'greenwood', 'heights']);
   const sim = createSim(13, undefined, { scene: 'overland', region: 'reach' }); sim.tick(); done(sim, 'ch2_the_last_office');
   const asked = []; sim.bus.on('crossroads', (e) => asked.push(e));
   const east = sim.world.exits.find((e) => e.to === 'solmere');
@@ -36,12 +36,13 @@ test('the Tidemark: shut until Act III is done, then through Solmere from the Re
   assert.equal(COACH.tollhaven.land, 'tidemark'); assert.equal(townOf('tidemark'), 'tollhaven'); assert.equal(days('ashgate', 'tollhaven'), 3); assert.equal(days('thornwick', 'tollhaven'), 5);
 });
 
-test('the Heights open at Act IV\'s end, and stay open to a company that has stood in Frosthold', () => {
+test('the Greenwood opens at Act IV\'s end and the Heights at Act V\'s (v1.167), and they stay open to a company that has stood in Frosthold', () => {
   const sim = createSim(4, undefined, { scene: 'overland', region: 'reach' }); sim.tick(); done(sim, 'ch2_the_last_office', 'ch3_quota');
   assert.ok(sim.landOpen('tidemark')); assert.ok(!sim.landOpen('heights'));
   sim.state.reached.add('frosthold'); assert.ok(sim.landOpen('heights'), 'kept');
   const b = createSim(4, undefined, { scene: 'overland', region: 'reach' }); b.tick(); done(b, 'ch2_the_last_office', 'ch3_quota', 'ch4_seventh_voice');
-  assert.ok(b.landOpen('heights'), 'Act IV done');
+  assert.ok(b.landOpen('greenwood'), 'Act IV done: the Greenwood'); assert.ok(!b.landOpen('heights'), 'not yet the Heights');
+  done(b, 'ch5_paid_in_full'); assert.ok(b.landOpen('heights'), 'Act V done');
 });
 
 test('the overland: the places on open ground, the sea and its sand, the town gate into Tollhaven and out again', () => {

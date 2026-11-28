@@ -209,7 +209,7 @@ function wallOn(o, id, x, y, keep = null) {
 // by two and a half), and the party walked through them (docs/pathing-audit.md). So a home is walled on the tiles whose
 // middles the drawn house covers (homeWalls), and the converter draws the house on exactly those tiles. Not a piece the
 // Reach's overland draws as one of our kit's (REACH_KIT: the Assay Yards' counting house, the Cinderworks' furnace hall).
-const HOME_ID = /^(vale|fens|reach|heights|tidemark)_(temple|tavern|shop|smith|inn|longhousex?|workshopx?|cottagex?|housex?|farmx?)_\d+$/;
+const HOME_ID = /^(vale|fens|reach|heights|tidemark|greenwood)_(temple|tavern|shop|smith|inn|longhousex?|workshopx?|cottagex?|housex?|farmx?)_\d+$/;
 export const HOME = { w: 0.82, d: 0.72, minW: 3, maxW: 8, minD: 2.5, maxD: 6, plinth: 0.1 };
 const clampH = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = (v) => Math.round(v * 100) / 100;
 /** the tiles a home walls, as their outer edges [x0, y0, x1, y1] in our tiles @param {string} id @param {number} x @param {number} y */
@@ -483,6 +483,7 @@ export const REGIONS = {
   reach:   { name: 'Ashgate',   tavern: 'The Slag & Bellows', inn: "Deepdelver's Rest", shop: 'The Ashgate Exchange', smith: 'The Ashgate Forge',       temple: 'Shrine of the Last Flame' },
   heights: { name: 'Frosthold', tavern: 'The Frozen Flagon',  inn: "Pilgrims' Hall",    shop: 'Frosthold Outfitters', smith: 'Ironpeak Smithy',         temple: 'The Monastery Chapel' },
   tidemark: { name: 'Tollhaven', tavern: 'The Paid Toll',     inn: 'The Chain Locker',  shop: 'The Bonded Stores',    smith: 'The Quay Forge',          temple: 'The Quay Chapel' },   // (v1.150; world doc §3.7)
+  greenwood: { name: 'Rookstead', tavern: 'The Antler',       inn: 'The Long Hearth',   shop: 'The Horn and Hide',    smith: 'The Oak Forge',           temple: 'The Hedge Shrine' },   // (v1.167; world doc §3.8, docs/greenwood-plan.md)
 };
 // The square is the home screen, and its plaques are its menu: each service's sign hangs at a set height (tiles over
 // the ground), the same in every town, not at its roof's top. A roof that changes (art critic pass 14: the shop and
@@ -524,18 +525,32 @@ function buildTown(seed, region) {
   ];
   const PLAQUE = { shop: [8, 5] };                         // the shop's plaque down on its own roof: off the temple's door behind it and the HUD's buttons
   for (const [kind, id, [x, y]] of svc) { const [px, py] = PLAQUE[kind] || [0, 0]; put(o, id, x, y); o.services.push({ kind, id, x, y, name: info[kind] }); o.labels.push({ x: x + px, y: y + py, id, text: info[kind], service: kind, top: SIGN_TOP[kind] }); }
-  put(o, B('well'), M[0], M[1]);
+  // (v1.167, world doc §3.8) Rookstead has no wall: a ring of standing stones round the steading, and the great oak where
+  // another town has its well, the moot-stone under it (the clans' moot, where the chapters are given)
+  const RING = R === 'greenwood';
+  if (RING) { o.unwalled = true; put(o, B('greatoak'), M[0], M[1], 'round', 0.2); put(o, B('mootstone'), M[0] + 5, M[1] + 2); }
+  else put(o, B('well'), M[0], M[1]);
   for (const [x, y] of [[41, 57], [60, 50], [80, 64], [61, 80]]) putProp(o, 'brazier', x, y);
-  for (const [id, x, y] of [['barrel', 84, 60], ['barrel', 85, 62], ['crate_A_big', 57, 75], ['sack', 58, 77], ['bucket_water', M[0] + 4, M[1] + 2]]) put(o, id, x, y, 'rect', 0);
+  for (const [id, x, y] of [['barrel', 84, 60], ['barrel', 85, 62], ['crate_A_big', 57, 75], ['sack', 58, 77], ...(RING ? [] : [['bucket_water', M[0] + 4, M[1] + 2]])]) put(o, id, x, y, 'rect', 0);
   o.hub = { x: 58, y: 58, r: 32, focus: { x: 60, y: 60 } };   // the square from the temple's forecourt to the high street's mouth
   o.lead = { x0: 113, y0: GY - 12, x1: 160, y1: GY + 12, x: WX1, y: GY, k: 0.5 };   // on the approach road the camera leads halfway to the gate (renderer.js)
 
   // the circuit: towers at the corners and mid-runs, the curtain (a palisade in Thornwick) between, the gate over the high street
-  const towers = [[WX0, WY0], [61, WY0], [WX1, WY0], [WX0, 58], [WX1, 40], [WX0, WY1], [61, WY1], [WX1, WY1]];
-  putWall(o, B('curtain'), true, WY0, WX0, WX1); putWall(o, B('curtain'), true, WY1, WX0, WX1); putWall(o, B('curtainy'), false, WX0, WY0, WY1);
-  putWall(o, B('curtainy'), false, WX1, WY0, GY - 7); putWall(o, B('curtainy'), false, WX1, GY + 7, WY1);
-  for (const [x, y] of towers) put(o, B('tower'), x, y, 'round', 0.1);
-  putGate(o, B('gatehousey'), WX1, GY);
+  if (RING) {
+    // the stone ring where the curtain would run: a stone every nine or ten tiles round the circuit's line, a gap in it
+    // wherever a stone would stand on a road, and the way out east between two stones taller than the rest (the gate)
+    const rr = mulberry32(streamSeed(seed, 4418)), stones = [];
+    for (let x = WX0; x <= WX1; x += 10) stones.push([x, WY0], [x, WY1]);
+    for (let y = WY0 + 10; y < WY1; y += 10) stones.push([WX0, y], [WX1, y]);
+    for (const [x, y] of stones) { if (x === WX1 && Math.abs(y - GY) < 10) continue; const jx = x + (rr() - 0.5) * 3, jy = y + (rr() - 0.5) * 3; if (fits(o, B('menhir'), jx, jy, 0)) put(o, B('menhir'), jx, jy, 'round', 0.15); }
+    put(o, B('menhir', 2), WX1, GY - 6, 'round', 0.15); put(o, B('menhir', 2), WX1, GY + 6, 'round', 0.15);
+  } else {
+    const towers = [[WX0, WY0], [61, WY0], [WX1, WY0], [WX0, 58], [WX1, 40], [WX0, WY1], [61, WY1], [WX1, WY1]];
+    putWall(o, B('curtain'), true, WY0, WX0, WX1); putWall(o, B('curtain'), true, WY1, WX0, WX1); putWall(o, B('curtainy'), false, WX0, WY0, WY1);
+    putWall(o, B('curtainy'), false, WX1, WY0, GY - 7); putWall(o, B('curtainy'), false, WX1, GY + 7, WY1);
+    for (const [x, y] of towers) put(o, B('tower'), x, y, 'round', 0.1);
+    putGate(o, B('gatehousey'), WX1, GY);
+  }
 
   // houses: a row along the high street's north side, the quarters at the back (north and west), low gardens in front.
   // Every home is one storey (2026-10-10, the owner: "Inns should be 2 story, homes and shops one story"), and the
@@ -1508,6 +1523,92 @@ function buildTidemark(seed) {
   shore(o);
   return o;
 }
+// ── THE GREENWOOD (world doc §3.8, v1.82; GDD v1.167; docs/greenwood-plan.md §2) — the clan woods west of Solmere ────
+// 260 × 260, north up. The Tithe Road in from Solmere at the east edge, ruled straight west through the oaks: over the
+// slow river at Hollin Ford (a place: its causeway, its fen and alders, the barn the clans keep shut south-east of it),
+// past the Tally-House's door, and on as the Thornway, its last mile the wood is taking back, to the Root Granary under
+// the oldest oak. Rookstead north of the road on its own track, unwalled in its ring of stones; the Antler Stones north-
+// west of it; the Charcoal Clearing south of the road, where the carts are loaded; the First Barn hidden in the south-
+// west. A wood everywhere else, thick, with glades: never on a road, a track, a place or the view in front of one.
+// The dungeons' doors come with their steps (G3–G6): their places are named now.
+export const GREENWOOD = { entry: [262, 168], hollin: [198, 168], barn: [218, 204], tally: [124, 148], granary: [30, 122], rookstead: [134, 60],
+  ring: [116, 60], stones: [70, 40], clearing: [150, 216], firstbarn: [52, 226] };
+function buildGreenwood(seed) {
+  const o = makeWorld(seed, 'overland', 260, 260, 90), rng = mulberry32(streamSeed(seed, 4460)), B = (t, n = 1) => `greenwood_${t}_${n}`;
+  o.name = 'The Greenwood'; o.region = 'greenwood';
+  const { entry, hollin, barn, tally, granary, rookstead, ring, stones, clearing, firstbarn } = GREENWOOD;
+  // the leaf litter under the oaks, in drifts: open ground the wood grows on (G.SCREE, as the Reach's patches; as DIRT it
+  // was a road's ground, and the scatter kept every tree off a third of the land: 111 trees where the Vale has 779)
+  o.patches = [{ g: G.SCREE, f: 0.06, s: 61, th: 0.6 }];
+  // the slow river, north to south through the ford, spreading into fen round it (its meres: the alder carr)
+  const river = chaikin([[206, -60], [202, 40], [196, 120], [hollin[0], hollin[1]], [204, 220], [214, 320]], 3);
+  o.rivers.push({ w: 7, pts: meander(seed, river, [[hollin[0], hollin[1]]], 4461) });
+  for (const [cx, cy, rx, ry] of [[184, 190, 9, 6], [216, 146, 8, 5], [184, 144, 7, 5], [226, 186, 6, 4]]) o.pools.push({ cx, cy, rx, ry });
+  // the Tithe Road ruled straight (its two halves one line), the Thornway its last mile; Rookstead's track, the stones' and
+  // the clearing's paths, the barn's
+  const at = (x) => [x, hollin[1] + ((granary[1] - hollin[1]) * (hollin[0] - x)) / (hollin[0] - granary[0])];   // (a point on the road's line at x)
+  const THORN = at(84);
+  const ROADS = [
+    { w: 6, surface: 'cobble', pts: [[275, entry[1]], [hollin[0] + 10, hollin[1]]] },                                     // the Tithe Road in from Solmere
+    { w: 6, surface: 'cobble', pts: [[hollin[0] - 10, hollin[1]], at(150), THORN] },                                      // on west past the Tally-House
+    { w: 4, surface: 'track', pts: [THORN, at(56), [granary[0] + 7, granary[1]]] },                                       // the Thornway, half swallowed
+    { w: 4, surface: 'dirt', pts: [at(156), [154, 120], [150, 88], [rookstead[0] + 14, rookstead[1] + 6], [rookstead[0] + 6, rookstead[1]]] },   // north to Rookstead's stones
+    { w: 3, surface: 'track', pts: [[ring[0] - 8, ring[1] - 16], [96, 42], [stones[0] + 8, stones[1] + 2]] },             // out the steading's back to the Antler Stones
+    { w: 3, surface: 'track', pts: [at(172), [166, 186], [clearing[0] + 6, clearing[1] - 6]] },                          // south to the Charcoal Clearing
+    { w: 3, surface: 'track', pts: [[hollin[0] + 14, hollin[1]], [222, 182], [barn[0], barn[1] - 6]] },                   // the ford's east bank down to the barn
+  ].map((r) => ({ ...r, pts: fillet(r.pts, Math.max(8, r.w * 2)) }));
+  joinRoads(o, ROADS);
+  o.roads.push(...ROADS);
+  o.roads.push({ w: 5, surface: 'deck', pts: [[hollin[0] - 11, hollin[1]], [hollin[0] + 11, hollin[1]]] });   // the ford's causeway: planks on piles over the shallows
+  o.aprons.push({ x: hollin[0] + 14, y: hollin[1], r: 6 }, { x: clearing[0], y: clearing[1], r: 9 }, { x: stones[0], y: stones[1], r: 9 });
+  o.fields.push({ x0: 96, y0: 82, x1: 120, y1: 98, axis: 'x' }, { x0: 140, y0: 34, x1: 160, y1: 52, axis: 'y' });   // the steading's strips, cut out of the wood
+  finalizeGround(o);
+  // Hollin Ford: the houses on its west bank (world doc §3.8's waystation: its tavern, store, hayloft, shrine, smithy)
+  for (const [id, x, y] of [[B('longhouse'), hollin[0] - 20, hollin[1] - 11], [B('cottage'), hollin[0] - 20, hollin[1] + 11], [B('workshop'), hollin[0] - 31, hollin[1] - 10],
+    [B('cottagex'), hollin[0] - 32, hollin[1] + 12]]) put(o, id, x, y);
+  // Rookstead from outside: its ring of stones round the longhouses and the great oak, the way in east between the two
+  // tall stones (the town scene's own gate); the Antler Stones' circle on its rise; the clearing's carts and its kilns
+  for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; if (Math.abs(a) < 0.3 || Math.abs(a - Math.PI * 2) < 0.3) continue; const x = ring[0] + cos(a) * 18, y = ring[1] + sin(a) * 15; if (fits(o, B('menhir'), x, y, 0)) put(o, B('menhir'), x, y, 'round', 0.15); }
+  put(o, B('menhir', 2), ring[0] + 18, ring[1] - 5, 'round', 0.15); put(o, B('menhir', 2), ring[0] + 18, ring[1] + 5, 'round', 0.15);
+  for (const [id, x, y] of [[B('longhouse'), ring[0] - 6, ring[1] - 6], [B('longhousex'), ring[0] + 4, ring[1] + 7], [B('cottage'), ring[0] - 9, ring[1] + 6]]) put(o, id, x, y);
+  put(o, B('greatoak'), ring[0] + 5, ring[1] - 4, 'round', 0.2);
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.2, x = stones[0] + cos(a) * 7, y = stones[1] + sin(a) * 6; if (fits(o, B('menhir'), x, y, 0)) put(o, B('menhir'), x, y, 'round', 0.15); }
+  for (const [id, x, y] of [['cart_90', clearing[0] - 5, clearing[1] - 2], ['cart_0', clearing[0] + 4, clearing[1] + 3], ['woodpile_0', clearing[0] + 7, clearing[1] - 5], ['sack', clearing[0] - 2, clearing[1] + 4]])
+    put(o, id, x, y, 'rect', 0.1);
+  o.labels.push({ x: rookstead[0], y: rookstead[1], id: B('menhir', 2), text: 'Rookstead' }, { x: hollin[0] - 4, y: hollin[1] - 4, text: 'Hollin Ford' },
+    { x: stones[0], y: stones[1] - 2, text: 'The Antler Stones' }, { x: clearing[0], y: clearing[1] - 3, text: 'The Charcoal Clearing' },
+    { x: tally[0], y: tally[1] - 4, text: 'The Tally-House' }, { x: 66, y: at(66)[1] - 5, text: 'The Thornway' },
+    { x: granary[0] + 2, y: granary[1] - 5, text: 'The Root Granary' }, { x: barn[0], y: barn[1] - 4, text: 'Hollin Ford Barn' });
+
+  // THE WOOD (its own stream): oak and birch, thick, the groves' clusters most of it; glades by a slow noise; nothing on a
+  // road, a place, the river's water or the view in front of a place; past the edges, all wood
+  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tally, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN];
+  const sights = [[rookstead[0] + 10, rookstead[1]], [hollin[0] + 14, hollin[1]], barn, tally, granary, stones, clearing];
+  const wet = (x, y) => { const g = groundAt(o, x, y).g; return g === G.POOL || g === G.WATER || g === G.BANK || g === G.MARSH; };
+  const clear = (x, y, r) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 34, 18) && !wet(x, y)
+    && hypot(x - ring[0], y - ring[1]) > 24;
+  const OAKS = TREE_SINGLE.filter((t) => /oak|birch|autumn/.test(t));
+  scatter(o, rng, -60, -60, 320, 320, 4, (x, y) => {
+    const out = Math.max(-x, x - 260, -y, y - 260);
+    if (out > 0) return rng() < 0.75 ? pick(rng, TREE_CLUSTER) : null;
+    if (!clear(x, y, 14)) return null;
+    const glade = fbm(x * 0.035, y * 0.035, o.seed + 81);
+    if (glade < 0.38) return rng() < 0.03 ? pick(rng, ROCKS) : null;                     // a glade: grass and fern, a stone
+    return rng() < 0.55 ? pick(rng, TREE_CLUSTER) : rng() < 0.8 ? pick(rng, OAKS) : null;
+  });
+  forestRing(o, rng, 6);
+  undergrowth(o, -10, -10, 270, 270, 4, (x, y) => keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < 10) || groundAt(o, x, y).g === G.POOL ? -1 : fbm(x * 0.07, y * 0.07, o.seed + 83) > 0.5 ? 0.5 : 0.15,
+    { low: ['ug_fern', 'ug_fern', 'ug_grass_1', 'ug_plant', 'ug_clover'], solid: ['ug_bush', 'rock_F'], foot: ['ug_fern', 'ug_mushroom', 'ug_mushroom'] });
+
+  // Rookstead's way in, between its tall stones (the town scene's east gate); the Tithe Road east, into Solmere (a crossroads)
+  o.exits.push({ x0: rookstead[0] - 8, y0: rookstead[1] - 4, x1: rookstead[0] - 1, y1: rookstead[1] + 4, to: 'town', arrive: 'overland' });
+  o.exits.push({ x0: 263, y0: entry[1] - 9, x1: 271, y1: entry[1] + 9, to: 'solmere' });
+  o.arrivals = { default: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, rookstead: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, solmere: { x: 255.5, y: entry[1] + 0.5 },
+    hollin_ford: { x: hollin[0] - 14.5, y: hollin[1] + 0.5 } };
+  o.spawn = o.arrivals.default;
+  return o;
+}
+
 // (dungeon-looks-plan item 7, docs/strand-dungeon.md; the owner, 2026-11-27: "Tidemark needs to be more beachy") the shore
 // worked: fishing huts on the sand by Gullwick and down the east beach, boats drawn up above the tide, nets drying on their
 // poles. A fixed list, no draw (no stream moves); each stands only where its whole footprint is open sand, clear of a
@@ -1555,6 +1656,7 @@ export function createOutdoor(seed, kind, region = 'vale') {
   if (kind === 'overland' && region === 'reach') return dressCamps(buildReach(seed), 'reach');
   if (kind === 'overland' && region === 'heights') return dressCamps(buildHeights(seed), 'heights');
   if (kind === 'overland' && region === 'tidemark') return dressCamps(buildTidemark(seed), 'tidemark');   // (v1.150)
+  if (kind === 'overland' && region === 'greenwood') return dressCamps(buildGreenwood(seed), 'greenwood');   // (v1.167)
   return kind === 'town' ? buildTown(seed, region) : dressCamps(buildOverland(seed), 'vale');
 }
 // a land's spawn points dressed (camps.js, GDD §10.3): each piece on its tile, solid (the fire, the dead cow, the burrow…)

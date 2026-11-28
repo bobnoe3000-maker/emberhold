@@ -22,6 +22,7 @@ export const MAPS = {
   'vale-town': { scene: 'town', region: 'vale' }, 'fens-town': { scene: 'town', region: 'fens' },
   vale: { scene: 'overland', region: 'vale' }, fens: { scene: 'overland', region: 'fens' }, reach: { scene: 'overland', region: 'reach' }, heights: { scene: 'overland', region: 'heights' },
   tidemark: { scene: 'overland', region: 'tidemark' }, 'tidemark-town': { scene: 'town', region: 'tidemark' },
+  greenwood: { scene: 'overland', region: 'greenwood' }, 'greenwood-town': { scene: 'town', region: 'greenwood' },   // (v1.167)
   'barrows-f1': { scene: 'dungeon', site: 'barrows', floor: 0 }, 'barrows-f2': { scene: 'dungeon', site: 'barrows', floor: 1 },
   'keep-f1': { scene: 'dungeon', site: 'wickham_keep', floor: 0 }, 'keep-f2': { scene: 'dungeon', site: 'wickham_keep', floor: 1 },
   'chapel-f1': { scene: 'dungeon', site: 'sunken_chapel', floor: 0 }, 'chapel-f2': { scene: 'dungeon', site: 'sunken_chapel', floor: 1 },

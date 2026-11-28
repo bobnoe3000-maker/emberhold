@@ -1,5 +1,5 @@
 import { J as e, Jn as t, Lt as n, M as r, U as i, Un as a, Y as o, bt as s, g as c, gr as l, hr as u, lt as d, or as f } from "./three.core-DkXkf3F-.js";
-import { G as p } from "./SmallProps-Bqz-IwTc.js";
+import { G as p } from "./SmallProps-DG2RiYdt.js";
 import { i as m } from "./Palette-D7TB3xJk.js";
 import { a as h, i as g, l as _, r as v, s as y } from "./math-Du_SWpiD.js";
 import { r as b } from "./ThawField-DplV_Ahd.js";

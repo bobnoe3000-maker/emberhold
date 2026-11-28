@@ -1,0 +1,24 @@
+{
+ "scene": "greenwood",
+ "region": "greenwood",
+ "px": 4,
+ "x0": -6,
+ "y0": -36,
+ "w": 272,
+ "h": 314,
+ "seed": 20260807,
+ "pins": [
+  {
+   "kind": "town",
+   "id": "greenwood",
+   "x": 129.5,
+   "y": 60
+  },
+  {
+   "kind": "land",
+   "id": "solmere",
+   "x": 267,
+   "y": 168
+  }
+ ]
+}

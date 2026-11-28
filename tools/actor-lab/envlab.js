@@ -160,8 +160,11 @@ window.bakeEnv = async (name, o = {}) => {
   cam.position.set(50 * Math.cos(pr) * Math.sin(yw), 50 * Math.sin(pr), 50 * Math.cos(pr) * Math.cos(yw)); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-  const minY = Math.max(-below, box.min.y);
-  for (const X of [box.min.x, box.max.x]) for (const Y of [minY, box.max.y]) for (const Z of [box.min.z, box.max.z]) {
+  // (a `frame` mesh, dress too, is framed but never footprinted: Rookstead's great oak, its crown over the square and only
+  // its trunk walled, buildkit.js greatoak)
+  const fb = box.clone(); root.traverse((m) => { if (m.isMesh && m.userData.frame) fb.expandByObject(m); });
+  const minY = Math.max(-below, fb.min.y);
+  for (const X of [fb.min.x, fb.max.x]) for (const Y of [minY, fb.max.y]) for (const Z of [fb.min.z, fb.max.z]) {
     const vs = [new THREE.Vector3(X, Y, Z)];
     if (o.shadow !== false) vs.push(new THREE.Vector3(X, 0, Z).addScaledVector(SUN, -Y / SUN.y));
     for (const v of vs) { const sx = v.dot(right) * ppu, sy = v.dot(up) * ppu;

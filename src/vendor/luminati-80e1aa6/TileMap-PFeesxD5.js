@@ -81,7 +81,58 @@ function S(e) {
 	}
 	return a !== void 0 && (c.gpuType = a), c;
 }
-function C(e, t) {
+function C(e, t = 1e-4) {
+	t = Math.max(t, 2 ** -52);
+	let n = {}, r = e.getIndex(), i = e.getAttribute("position"), a = r ? r.count : i.count, o = 0, s = Object.keys(e.attributes), c = {}, l = {}, u = [], d = [
+		"getX",
+		"getY",
+		"getZ",
+		"getW"
+	], f = [
+		"setX",
+		"setY",
+		"setZ",
+		"setW"
+	];
+	for (let t = 0, n = s.length; t < n; t++) {
+		let n = s[t], r = e.attributes[n];
+		c[n] = new r.constructor(new r.array.constructor(r.count * r.itemSize), r.itemSize, r.normalized);
+		let i = e.morphAttributes[n];
+		i && (l[n] || (l[n] = []), i.forEach((e, t) => {
+			let r = new e.array.constructor(e.count * e.itemSize);
+			l[n][t] = new e.constructor(r, e.itemSize, e.normalized);
+		}));
+	}
+	let p = t * .5, m = 10 ** Math.log10(1 / t), h = p * m;
+	for (let t = 0; t < a; t++) {
+		let i = r ? r.getX(t) : t, a = "";
+		for (let t = 0, n = s.length; t < n; t++) {
+			let n = s[t], r = e.getAttribute(n), o = r.itemSize;
+			for (let e = 0; e < o; e++) a += `${Math.trunc(r[d[e]](i) * m + h)},`;
+		}
+		if (a in n) u.push(n[a]);
+		else {
+			for (let t = 0, n = s.length; t < n; t++) {
+				let n = s[t], r = e.getAttribute(n), a = e.morphAttributes[n], u = r.itemSize, p = c[n], m = l[n];
+				for (let e = 0; e < u; e++) {
+					let t = d[e], n = f[e];
+					if (p[n](o, r[t](i)), a) for (let e = 0, r = a.length; e < r; e++) m[e][n](o, a[e][t](i));
+				}
+			}
+			n[a] = o, u.push(o), o++;
+		}
+	}
+	let g = e.clone();
+	for (let t in e.attributes) {
+		let e = c[t];
+		if (g.setAttribute(t, new e.constructor(e.array.slice(0, o * e.itemSize), e.itemSize, e.normalized)), t in l) for (let e = 0; e < l[t].length; e++) {
+			let n = l[t][e];
+			g.morphAttributes[t][e] = new n.constructor(n.array.slice(0, o * n.itemSize), n.itemSize, n.normalized);
+		}
+	}
+	return g.setIndex(u), g;
+}
+function w(e, t) {
 	if (t === 0) return console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles."), e;
 	if (t === 2 || t === 1) {
 		let n = e.getIndex();
@@ -99,7 +150,7 @@ function C(e, t) {
 	}
 	return console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", t), e;
 }
-function w(e, t = Math.PI / 3) {
+function T(e, t = Math.PI / 3) {
 	let n = e.index ? e.toNonIndexed() : e, r = n.attributes.position, a = r.count, o;
 	if (r.isBufferAttribute === !0 && r.itemSize === 3 && r.normalized === !1) o = r.array;
 	else {
@@ -156,17 +207,17 @@ function w(e, t = Math.PI / 3) {
 }
 //#endregion
 //#region src/engine/utils/steps.js
-function T(e) {
+function E(e) {
 	let t = e.next();
 	for (; !t.done;) t = e.next();
 	return t.value;
 }
 //#endregion
 //#region src/engine/world/SpatialSplit.js
-function E(e, t) {
-	return T(D(e, t));
+function D(e, t) {
+	return E(O(e, t));
 }
-function* D(e, { x: t, z: n, weight: r = () => 1, maxWeight: i = Infinity, maxExtent: a = Infinity, minWeight: o = 0 }) {
+function* O(e, { x: t, z: n, weight: r = () => 1, maxWeight: i = Infinity, maxExtent: a = Infinity, minWeight: o = 0 }) {
 	if (!e.length) return [];
 	let s = e.length, c = new Float64Array(s), l = new Float64Array(s), u = new Float64Array(s);
 	for (let i = 0; i < s; i++) c[i] = t(e[i]), l[i] = n(e[i]), u[i] = Math.max(0, r(e[i]) || 0);
@@ -184,7 +235,7 @@ function* D(e, { x: t, z: n, weight: r = () => 1, maxWeight: i = Infinity, maxEx
 			f.push(e);
 			continue;
 		}
-		let h = O(e, r - n >= d - s ? c : l), g = 0, _ = 1;
+		let h = k(e, r - n >= d - s ? c : l), g = 0, _ = 1;
 		for (let e = 0; e < h.length - 1 && (g += u[h[e]], _ = e + 1, !(g >= t / 2)); e++);
 		p.push(h.slice(_), h.slice(0, _)), yield;
 	}
@@ -192,7 +243,7 @@ function* D(e, { x: t, z: n, weight: r = () => 1, maxWeight: i = Infinity, maxEx
 	for (let t of f) m.push(Array.from(Int32Array.from(t).sort(), (t) => e[t])), yield;
 	return m;
 }
-function O(e, t) {
+function k(e, t) {
 	let n = e.length, r = Int32Array.from(e), i = new Float64Array(n);
 	for (let a = 0; a < n; a++) {
 		let n = t[r[a]];
@@ -221,7 +272,7 @@ function O(e, t) {
 	}
 	return Array.from(r);
 }
-function k(e, t) {
+function A(e, t) {
 	let n = /* @__PURE__ */ new Map(), r = [];
 	for (let i of e) {
 		let e = t(i);
@@ -235,7 +286,7 @@ function k(e, t) {
 	for (let e of n.values()) r.push(...e);
 	return r;
 }
-function A(e, t, n, r) {
+function ee(e, t, n, r) {
 	let i = r.filter((t) => e.getAttribute(t)), a = [], o = 0, s = null;
 	for (let r = 0; r < t.length; r++) {
 		let c = n[r] ?? null;
@@ -249,7 +300,7 @@ function A(e, t, n, r) {
 	}
 	return a;
 }
-var ee = class {
+var j = class {
 	constructor() {
 		this._byTag = /* @__PURE__ */ new Map(), this._hidden = /* @__PURE__ */ new Set();
 	}
@@ -309,10 +360,10 @@ var ee = class {
 		this._byTag.clear(), this._hidden.clear();
 	}
 };
-function j(e) {
+function M(e) {
 	return e ? (e.index ? e.index.count : e.attributes.position?.count ?? 0) / 3 : 0;
 }
-function M(e, { pad: t = 0, only: n = null } = {}) {
+function N(e, { pad: t = 0, only: n = null } = {}) {
 	e.updateWorldMatrix(!0, !1);
 	let r;
 	e.isInstancedMesh ? (e.boundingBox || e.computeBoundingBox(), r = e.boundingBox) : (e.geometry.boundingBox || e.geometry.computeBoundingBox(), r = e.geometry.boundingBox);
@@ -323,7 +374,7 @@ function M(e, { pad: t = 0, only: n = null } = {}) {
 }
 //#endregion
 //#region src/engine/world/TileMap.js
-var N = 4, P = u / N, F = 1, I = 4, L = .35, R = .4, z = 1e-4, te = 311573446, B = 2, ne = 16, V = 256, H = {
+var P = 4, F = u / P, I = 1, L = 4, R = .35, z = .4, B = 1e-4, te = 311573446, V = 2, H = 16, ne = 256, U = {
 	N: {
 		key: "N",
 		dx: 0,
@@ -364,12 +415,12 @@ var N = 4, P = u / N, F = 1, I = 4, L = .35, R = .4, z = 1e-4, te = 311573446, B
 		rz: 1,
 		idx: 3
 	}
-}, U = [
+}, W = [
 	"N",
 	"E",
 	"S",
 	"W"
-], W = {
+], G = {
 	N: "S",
 	S: "N",
 	E: "W",
@@ -389,12 +440,12 @@ var N = 4, P = u / N, F = 1, I = 4, L = .35, R = .4, z = 1e-4, te = 311573446, B
 	"scorched",
 	"ash",
 	"basalt"
-]), G = /* @__PURE__ */ new Set([
+]), K = /* @__PURE__ */ new Set([
 	"grass",
 	"grass_dark",
 	"grass_flowers",
 	"dry_grass"
-]), K = /* @__PURE__ */ new Set([
+]), ie = /* @__PURE__ */ new Set([
 	"dirt",
 	"dirt_path",
 	"cobblestone",
@@ -414,38 +465,38 @@ var N = 4, P = u / N, F = 1, I = 4, L = .35, R = .4, z = 1e-4, te = 311573446, B
 	dry_grass: 2,
 	grass_flowers: 1
 };
-function ie({ organic: e = [], grass: t = [], receivers: n = [], priority: r = {} }) {
+function ae({ organic: e = [], grass: t = [], receivers: n = [], priority: r = {} }) {
 	for (let t of e) re.add(t);
-	for (let e of t) G.add(e);
-	for (let e of n) K.add(e);
+	for (let e of t) K.add(e);
+	for (let e of n) ie.add(e);
 	Object.assign(q, r);
 }
-var ae = [], oe = [];
-for (let e = 0; e < 8; e++) ae.push(Math.cos(e * Math.PI / 4)), oe.push(Math.sin(e * Math.PI / 4));
-var se = [
+var oe = [], se = [];
+for (let e = 0; e < 8; e++) oe.push(Math.cos(e * Math.PI / 4)), se.push(Math.sin(e * Math.PI / 4));
+var ce = [
 	.22,
 	.45,
 	.8,
 	1.25
-], ce = 1.75, J = 8, le = [], ue = [];
-for (let e = 0; e < J; e++) le.push(Math.cos(e * Math.PI * 2 / J)), ue.push(Math.sin(e * Math.PI * 2 / J));
+], le = 1.75, J = 8, ue = [], de = [];
+for (let e = 0; e < J; e++) ue.push(Math.cos(e * Math.PI * 2 / J)), de.push(Math.sin(e * Math.PI * 2 / J));
 var Y = 64, X = 48, Z = {
 	stripA: 1,
 	stripB: 9,
 	brim: 17,
 	skirt: 22,
 	corner: 33
-}, de = 10, fe = 6, Q = 6 / 16, $ = 3 / 16, pe = 7 / 16, me = 1 / 16, he = "\nuniform vec2 lmUnits;\nuniform float lmVarSeed;\nfloat lmVHash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat lmVNoise(vec2 p) {\n  vec2 i = floor(p);\n  vec2 f = fract(p);\n  vec2 u = f * f * (3.0 - 2.0 * f);\n  return mix(mix(lmVHash(i), lmVHash(i + vec2(1.0, 0.0)), u.x), mix(lmVHash(i + vec2(0.0, 1.0)), lmVHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nvec2 lmVApply(vec2 d, float r, float fl) {\n  d.x = fl > 0.5 ? -d.x : d.x;\n  return r < 0.5 ? d : r < 1.5 ? vec2(-d.y, d.x) : r < 2.5 ? -d : vec2(d.y, -d.x);\n}\nvec2 lmVariedUv(vec2 uv, out mat2 A) {\n  vec2 w = vec2(uv.x * lmUnits.x, -uv.y * lmUnits.y);\n  vec2 pw = (floor(w * 16.0) + 0.5) / 16.0;\n  vec2 o = vec2(lmVNoise(pw * 1.35 + lmVarSeed), lmVNoise(pw * 1.35 - lmVarSeed + 41.3)) - 0.5;\n  o += (vec2(lmVNoise(pw * 4.1 + 7.7), lmVNoise(pw * 4.1 - 3.1)) - 0.5) * 0.35;\n  vec2 cell = floor(pw + o * 0.95);\n  float h = lmVHash(cell + vec2(lmVarSeed * 0.37, 11.7));\n  float r = floor(h * 4.0);\n  float fl = step(0.5, fract(h * 7.31));\n  vec2 c = cell + 0.5;\n  vec2 w2 = c + lmVApply(w - c, r, fl);\n  vec2 eu = lmVApply(vec2(1.0, 0.0), r, fl);\n  vec2 ev = lmVApply(vec2(0.0, -1.0), r, fl);\n  A = mat2(vec2(eu.x, -eu.y), vec2(ev.x, -ev.y));\n  return vec2(w2.x / lmUnits.x, -w2.y / lmUnits.y);\n}\n", ge = "\n#ifdef USE_MAP\n  mat2 lmA;\n  vec2 lmUv = lmVariedUv( vMapUv, lmA );\n  vec2 lmGx = lmA * dFdx( vMapUv );\n  vec2 lmGy = lmA * dFdy( vMapUv );\n  vec4 sampledDiffuseColor = textureGrad( map, lmUv, lmGx, lmGy );\n  diffuseColor *= sampledDiffuseColor;\n#endif\n", _e = "\n#if defined( USE_NORMALMAP_TANGENTSPACE ) && defined( USE_MAP )\n  vec3 mapN = textureGrad( normalMap, lmUv, lmGx, lmGy ).xyz * 2.0 - 1.0;\n  mapN.xy = transpose( lmA ) * mapN.xy;\n  mapN.xy *= normalScale;\n  normal = normalize( tbn * mapN );\n#elif defined( USE_NORMALMAP_TANGENTSPACE )\n  vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;\n  mapN.xy *= normalScale;\n  normal = normalize( tbn * mapN );\n#endif\n", ve = "\n#ifdef USE_ALPHAMAP\n  vec4 lmDecalMask = texture2D( alphaMap, vAlphaMapUv );\n  diffuseColor.a *= lmDecalMask.g;\n  diffuseColor.rgb *= lmDecalMask.r * ( 255.0 / 170.0 );\n#endif\n", ye = "\nuniform float uLmBounce;\nuniform vec3 uSunColor;\nuniform vec3 uSunDirection;\n", be = "\n#include <lights_fragment_maps>\n{\n  vec3 lmWN = inverseTransformDirection( normalize( vNormal ), viewMatrix );\n  float lmSide = clamp( 1.0 - abs( lmWN.y ), 0.0, 1.0 );\n  irradiance += uSunColor * ( max( uSunDirection.y, 0.0 ) * 0.44 * uLmBounce * lmSide );\n}\n";
-function xe(e, t) {
+}, fe = 10, pe = 6, Q = 6 / 16, $ = 3 / 16, me = 7 / 16, he = 1 / 16, ge = "\nuniform vec2 lmUnits;\nuniform float lmVarSeed;\nfloat lmVHash(vec2 p) {\n  vec3 p3 = fract(vec3(p.xyx) * 0.1031);\n  p3 += dot(p3, p3.yzx + 33.33);\n  return fract((p3.x + p3.y) * p3.z);\n}\nfloat lmVNoise(vec2 p) {\n  vec2 i = floor(p);\n  vec2 f = fract(p);\n  vec2 u = f * f * (3.0 - 2.0 * f);\n  return mix(mix(lmVHash(i), lmVHash(i + vec2(1.0, 0.0)), u.x), mix(lmVHash(i + vec2(0.0, 1.0)), lmVHash(i + vec2(1.0, 1.0)), u.x), u.y);\n}\nvec2 lmVApply(vec2 d, float r, float fl) {\n  d.x = fl > 0.5 ? -d.x : d.x;\n  return r < 0.5 ? d : r < 1.5 ? vec2(-d.y, d.x) : r < 2.5 ? -d : vec2(d.y, -d.x);\n}\nvec2 lmVariedUv(vec2 uv, out mat2 A) {\n  vec2 w = vec2(uv.x * lmUnits.x, -uv.y * lmUnits.y);\n  vec2 pw = (floor(w * 16.0) + 0.5) / 16.0;\n  vec2 o = vec2(lmVNoise(pw * 1.35 + lmVarSeed), lmVNoise(pw * 1.35 - lmVarSeed + 41.3)) - 0.5;\n  o += (vec2(lmVNoise(pw * 4.1 + 7.7), lmVNoise(pw * 4.1 - 3.1)) - 0.5) * 0.35;\n  vec2 cell = floor(pw + o * 0.95);\n  float h = lmVHash(cell + vec2(lmVarSeed * 0.37, 11.7));\n  float r = floor(h * 4.0);\n  float fl = step(0.5, fract(h * 7.31));\n  vec2 c = cell + 0.5;\n  vec2 w2 = c + lmVApply(w - c, r, fl);\n  vec2 eu = lmVApply(vec2(1.0, 0.0), r, fl);\n  vec2 ev = lmVApply(vec2(0.0, -1.0), r, fl);\n  A = mat2(vec2(eu.x, -eu.y), vec2(ev.x, -ev.y));\n  return vec2(w2.x / lmUnits.x, -w2.y / lmUnits.y);\n}\n", _e = "\n#ifdef USE_MAP\n  mat2 lmA;\n  vec2 lmUv = lmVariedUv( vMapUv, lmA );\n  vec2 lmGx = lmA * dFdx( vMapUv );\n  vec2 lmGy = lmA * dFdy( vMapUv );\n  vec4 sampledDiffuseColor = textureGrad( map, lmUv, lmGx, lmGy );\n  diffuseColor *= sampledDiffuseColor;\n#endif\n", ve = "\n#if defined( USE_NORMALMAP_TANGENTSPACE ) && defined( USE_MAP )\n  vec3 mapN = textureGrad( normalMap, lmUv, lmGx, lmGy ).xyz * 2.0 - 1.0;\n  mapN.xy = transpose( lmA ) * mapN.xy;\n  mapN.xy *= normalScale;\n  normal = normalize( tbn * mapN );\n#elif defined( USE_NORMALMAP_TANGENTSPACE )\n  vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;\n  mapN.xy *= normalScale;\n  normal = normalize( tbn * mapN );\n#endif\n", ye = "\n#ifdef USE_ALPHAMAP\n  vec4 lmDecalMask = texture2D( alphaMap, vAlphaMapUv );\n  diffuseColor.a *= lmDecalMask.g;\n  diffuseColor.rgb *= lmDecalMask.r * ( 255.0 / 170.0 );\n#endif\n", be = "\nuniform float uLmBounce;\nuniform vec3 uSunColor;\nuniform vec3 uSunDirection;\n", xe = "\n#include <lights_fragment_maps>\n{\n  vec3 lmWN = inverseTransformDirection( normalize( vNormal ), viewMatrix );\n  float lmSide = clamp( 1.0 - abs( lmWN.y ), 0.0, 1.0 );\n  irradiance += uSunColor * ( max( uSunDirection.y, 0.0 ) * 0.44 * uLmBounce * lmSide );\n}\n";
+function Se(e, t) {
 	return .0015 + .0025 * (q[e] ?? 0) + 5e-4 * t;
 }
-function Se(e) {
+function Ce(e) {
 	if (!e) return 0;
 	let t = e.charCodeAt(0);
 	return t >= 48 && t <= 57 ? t - 48 : t >= 97 && t <= 122 ? t - 87 : t >= 65 && t <= 90 ? t - 55 : 0;
 }
-function Ce(e, t, n, r, i) {
-	let a = Se(n), o = !!t.water;
+function we(e, t, n, r, i) {
+	let a = Ce(n), o = !!t.water;
 	return {
 		char: e,
 		type: t,
@@ -455,16 +506,16 @@ function Ce(e, t, n, r, i) {
 		i: r,
 		j: i,
 		water: o,
-		stairs: y(H, t.stairs) ? t.stairs : null,
+		stairs: y(U, t.stairs) ? t.stairs : null,
 		blocked: !1,
 		waterSurface: null,
 		waterSource: null
 	};
 }
-function we(e, t, n) {
+function Te(e, t, n) {
 	return e === "N" ? 1 - n : e === "S" ? n : e === "E" ? t : 1 - t;
 }
-var Te = class {
+var Ee = class {
 	constructor(e = !1) {
 		this.pos = [], this.nrm = [], this.uv = [], this.uv1 = e ? [] : null, this.col = [], this.idx = [], this.count = 0;
 	}
@@ -483,7 +534,7 @@ var Te = class {
 		return t.setAttribute("position", new e(this.pos, 3)), t.setAttribute("normal", new e(this.nrm, 3)), t.setAttribute("uv", new e(this.uv, 2)), this.uv1 && t.setAttribute("uv1", new e(this.uv1, 2)), t.setAttribute("color", new e(this.col, 3)), t.setIndex(this.count > 65535 ? new n(this.idx, 1) : new s(this.idx, 1)), t.computeBoundingBox(), t.computeBoundingSphere(), t;
 	}
 };
-function Ee(e = 1) {
+function De(e = 1) {
 	let t = new b(Y, X, [
 		0,
 		0,
@@ -523,8 +574,8 @@ function Ee(e = 1) {
 		}
 	}
 	let a = Z.corner;
-	for (let i = 0; i < fe; i++) {
-		let o = i * de + 1, s = 3.4 + r(i, 7, 41) * 2;
+	for (let i = 0; i < pe; i++) {
+		let o = i * fe + 1, s = 3.4 + r(i, 7, 41) * 2;
 		for (let t = 0; t < 8; t++) for (let r = 0; r < 8; r++) {
 			let c = Math.atan2(t + .5, r + .5), l = (f(Math.floor(c * 6), i, e + 43) - .5) * 2.2, u = Math.hypot(r + .5, t + .5), d = s + l;
 			u < d && n(o + r, a + t, u > d - 1 ? 136 : 170);
@@ -540,7 +591,7 @@ function Ee(e = 1) {
 	]) for (let n = 0; n < Y; n++) t.set(n, e - 1, t.get(n, e));
 	return t;
 }
-var De = class {
+var Oe = class {
 	constructor(e, n = {}) {
 		let { textures: r, seed: i = e?.name == null ? te : m(String(e.name)), baseDepth: a = 2, chunkSize: o = 32, uvVariation: s = !0, fringes: c = !0, overhangs: l = !0, aoStrength: d = 1.1, tintStrength: f = 1, sideVariation: p = !1, wallBounce: h = 1, deferBuild: g = !1 } = n;
 		if (!r) throw Error("TileMap: opts.textures (TextureLibrary) is required");
@@ -571,11 +622,11 @@ var De = class {
 					continue;
 				}
 				if (a.void) continue;
-				let o = Ce(i, a, n[r], r, e), s = o.h;
+				let o = we(i, a, n[r], r, e), s = o.h;
 				this._tiles[e * this.width + r] = o, x = Math.min(x, s), S = Math.max(S, s + (o.stairs ? u : 0));
 			}
 		}
-		Number.isFinite(x) || (x = 0, S = 0), this.minHeight = x, this.maxHeight = S, this.baseY = x - a, this.waterLevel = e.waterLevel ?? R;
+		Number.isFinite(x) || (x = 0, S = 0), this.minHeight = x, this.maxHeight = S, this.baseY = x - a, this.waterLevel = e.waterLevel ?? z;
 		for (let e of this._tiles) {
 			if (!e || !e.water) continue;
 			let t = this._computeWaterSurface(e, this.waterLevel);
@@ -637,18 +688,18 @@ var De = class {
 			level: t,
 			source: "global"
 		} : {
-			level: e.h + L,
+			level: e.h + R,
 			source: "auto"
 		};
 	}
 	_stairRamp(e, t, n) {
-		let r = we(e.stairs, t, n);
-		return d(e.h + P * .5 + r * u, e.h, e.h + u);
+		let r = Te(e.stairs, t, n);
+		return d(e.h + F * .5 + r * u, e.h, e.h + u);
 	}
 	_topAt(e, t, n) {
 		if (!e.stairs) return e.h;
-		let r = Math.min(3, Math.floor(we(e.stairs, t, n) * N));
-		return e.h + (r + 1) * P;
+		let r = Math.min(3, Math.floor(Te(e.stairs, t, n) * P));
+		return e.h + (r + 1) * F;
 	}
 	_surface(e, t) {
 		let n = Math.floor(e), r = Math.floor(t), i = this.tileAt(n, r);
@@ -689,7 +740,7 @@ var De = class {
 		}
 		let s = ++o.stamp, c = o.scratch;
 		c.length = 0;
-		let l = Math.max(0, Math.floor((e - o.ox) / B)), u = Math.min(o.nx - 1, Math.floor((n - o.ox) / B)), d = Math.max(0, Math.floor((t - o.oz) / B)), f = Math.min(o.nz - 1, Math.floor((r - o.oz) / B));
+		let l = Math.max(0, Math.floor((e - o.ox) / V)), u = Math.min(o.nx - 1, Math.floor((n - o.ox) / V)), d = Math.max(0, Math.floor((t - o.oz) / V)), f = Math.min(o.nz - 1, Math.floor((r - o.oz) / V));
 		for (let e = d; e <= f; e++) for (let t = l; t <= u; t++) {
 			let n = o.cells[e * o.nx + t];
 			n && this._collectIndices(o, n, s, c);
@@ -706,10 +757,10 @@ var De = class {
 	}
 	_colliderGrid() {
 		let e = this.colliders;
-		if (e.length < ne) return null;
+		if (e.length < H) return null;
 		let t = this._cgrid;
 		if (t && !this._cgridDirty && t.count === e.length) return t;
-		let n = Math.max(1, Math.ceil((this.width + 32) / B)), r = Math.max(1, Math.ceil((this.depth + 32) / B));
+		let n = Math.max(1, Math.ceil((this.width + 32) / V)), r = Math.max(1, Math.ceil((this.depth + 32) / V));
 		t = {
 			ox: -16,
 			oz: -16,
@@ -727,8 +778,8 @@ var De = class {
 			if (!a) continue;
 			let o, s, c, l;
 			a.type === "circle" ? (o = a.x - a.r, s = a.x + a.r, c = a.z - a.r, l = a.z + a.r) : (o = a.minX, s = a.maxX, c = a.minZ, l = a.maxZ);
-			let u = Math.floor((o - -16) / B), d = Math.floor((s - -16) / B), f = Math.floor((c - -16) / B), p = Math.floor((l - -16) / B);
-			if (a.dynamic || !(Number.isFinite(u) && Number.isFinite(d) && Number.isFinite(f) && Number.isFinite(p)) || u < 0 || f < 0 || d >= n || p >= r || (d - u + 1) * (p - f + 1) > V) {
+			let u = Math.floor((o - -16) / V), d = Math.floor((s - -16) / V), f = Math.floor((c - -16) / V), p = Math.floor((l - -16) / V);
+			if (a.dynamic || !(Number.isFinite(u) && Number.isFinite(d) && Number.isFinite(f) && Number.isFinite(p)) || u < 0 || f < 0 || d >= n || p >= r || (d - u + 1) * (p - f + 1) > ne) {
 				t.always.push(i);
 				continue;
 			}
@@ -740,7 +791,7 @@ var De = class {
 		return this._cgrid = t, this._cgridDirty = !1, t;
 	}
 	_nextPush(e, t, n, r, i) {
-		let a = Infinity, o = Math.max(0, Math.floor((t - r - e.ox) / B)), s = Math.min(e.nx - 1, Math.floor((t + r - e.ox) / B)), c = Math.max(0, Math.floor((n - r - e.oz) / B)), l = Math.min(e.nz - 1, Math.floor((n + r - e.oz) / B));
+		let a = Infinity, o = Math.max(0, Math.floor((t - r - e.ox) / V)), s = Math.min(e.nx - 1, Math.floor((t + r - e.ox) / V)), c = Math.max(0, Math.floor((n - r - e.oz) / V)), l = Math.min(e.nz - 1, Math.floor((n + r - e.oz) / V));
 		for (let u = c; u <= l; u++) for (let c = o; c <= s; c++) {
 			let o = e.cells[u * e.nx + c];
 			o && (a = this._firstPush(o, t, n, r, i, a));
@@ -781,7 +832,7 @@ var De = class {
 	_pointInCollider(e, t) {
 		let n = this.colliders, r = this._colliderGrid();
 		if (r) {
-			let n = Math.floor((e - r.ox) / B), i = Math.floor((t - r.oz) / B), a = n >= 0 && i >= 0 && n < r.nx && i < r.nz ? r.cells[i * r.nx + n] : null;
+			let n = Math.floor((e - r.ox) / V), i = Math.floor((t - r.oz) / V), a = n >= 0 && i >= 0 && n < r.nx && i < r.nz ? r.cells[i * r.nx + n] : null;
 			return !!a && this._pointInList(e, t, a) || this._pointInList(e, t, r.always);
 		}
 		for (let r = 0; r < n.length; r++) {
@@ -818,7 +869,7 @@ var De = class {
 		let a = this._standHeight(e, t, r, i);
 		if (a !== a) return !1;
 		for (let r = 0; r < J; r++) {
-			let o = this._standHeight(e + le[r] * n, t + ue[r] * n, a, i);
+			let o = this._standHeight(e + ue[r] * n, t + de[r] * n, a, i);
 			if (o !== o) return !1;
 		}
 		return !0;
@@ -892,8 +943,8 @@ var De = class {
 		let i = n ? this.textures.meta(t).units : null, a = this.seed % 997 * .731 + 3.17, s = this._bounceUniform;
 		e.onBeforeCompile = (e) => {
 			e.uniforms.uLmBounce = s, e.uniforms.uSunColor = v.uSunColor, e.uniforms.uSunDirection = v.uSunDirection;
-			let t = e.fragmentShader.replace("#include <common>", `#include <common>\n${ye}${n ? he : ""}`).replace("#include <lights_fragment_maps>", be);
-			n && (e.uniforms.lmUnits = { value: new o(i[0], i[1]) }, e.uniforms.lmVarSeed = { value: a }, t = t.replace("#include <map_fragment>", ge).replace("#include <normal_fragment_maps>", _e)), r && (t = t.replace("#include <alphamap_fragment>", ve)), e.fragmentShader = t;
+			let t = e.fragmentShader.replace("#include <common>", `#include <common>\n${be}${n ? ge : ""}`).replace("#include <lights_fragment_maps>", xe);
+			n && (e.uniforms.lmUnits = { value: new o(i[0], i[1]) }, e.uniforms.lmVarSeed = { value: a }, t = t.replace("#include <map_fragment>", _e).replace("#include <normal_fragment_maps>", ve)), r && (t = t.replace("#include <alphamap_fragment>", ye)), e.fragmentShader = t;
 		}, e.customProgramCacheKey = () => `luminati-tilemap${n ? "-var" : ""}${r ? "-decal" : ""}`;
 	}
 	get wallBounce() {
@@ -940,10 +991,10 @@ var De = class {
 		let r = 0;
 		for (let i = 0; i < 8; i++) {
 			let a = 0;
-			for (let r = 0; r < se.length; r++) {
-				let o = se[r], s = this._surface(e + ae[i] * o, t + oe[i] * o) - n;
+			for (let r = 0; r < ce.length; r++) {
+				let o = ce[r], s = this._surface(e + oe[i] * o, t + se[i] * o) - n;
 				if (s > .02) {
-					let e = s / Math.sqrt(o * o + s * s) * (1 - o / ce);
+					let e = s / Math.sqrt(o * o + s * s) * (1 - o / le);
 					e > a && (a = e);
 				}
 			}
@@ -966,7 +1017,7 @@ var De = class {
 	}
 	_builder(e, t, n = !1) {
 		let r = this.options.chunkSize, i = `${Math.floor(t.i / r)},${Math.floor(t.j / r)}`, a = `${e}@${i}`, o = this._builders.get(a);
-		return o || (o = new Te(n), o.key = e, o.chunk = i, this._builders.set(a, o)), o;
+		return o || (o = new Ee(n), o.key = e, o.chunk = i, this._builders.set(a, o)), o;
 	}
 	_terrainMaterial(e, t = !1) {
 		let n = `terrain:${e}${t ? ":var" : ""}`, r = this._materials.get(n);
@@ -979,7 +1030,7 @@ var De = class {
 	}
 	_maskTex() {
 		if (!this._maskTexture) {
-			this._maskPixels = Ee(this.seed + 9001);
+			this._maskPixels = De(this.seed + 9001);
 			let e = this._maskPixels.toTexture({
 				wrap: "repeat",
 				mipmaps: !1,
@@ -1006,7 +1057,7 @@ var De = class {
 		}), a && (r.normalMap = a, r.normalScale = new o(s, s)), r.name = `TileMap:decal:${e}${t ? ":var" : ""}`, this._patchMaterial(r, e, t, !0), this._materials.set(n, r), r;
 	}
 	_build() {
-		T(this.buildSteps());
+		E(this.buildSteps());
 	}
 	*buildSteps() {
 		let e = this.width;
@@ -1022,10 +1073,10 @@ var De = class {
 	}
 	_emitTile(e) {
 		e.stairs ? this._emitStairs(e) : this._emitTop(e);
-		for (let t of U) this._emitSides(e, H[t]);
+		for (let t of W) this._emitSides(e, U[t]);
 	}
 	_flushBuilders() {
-		return T(this._flushBuilderSteps());
+		return E(this._flushBuilderSteps());
 	}
 	*_flushBuilderSteps() {
 		let e = [];
@@ -1039,7 +1090,7 @@ var De = class {
 		return this.object.updateMatrixWorld(!0), this._builders.clear(), e;
 	}
 	consolidateChunks(e = {}) {
-		return T(this.consolidateChunkSteps(e));
+		return E(this.consolidateChunkSteps(e));
 	}
 	*consolidateChunkSteps({ maxTriangles: e = 48e3, maxExtent: t = Infinity, minTriangles: n = 0 } = {}) {
 		let i = this.options.chunkSize, a = /* @__PURE__ */ new Map();
@@ -1051,10 +1102,10 @@ var De = class {
 		let o = this.object.children.length, s = (e) => e.userData.chunk.split(",").map((e) => (Number(e) + .5) * i);
 		for (let i of a.values()) {
 			if (i.length < 2) continue;
-			let a = E(i, {
+			let a = D(i, {
 				x: (e) => s(e)[0],
 				z: (e) => s(e)[1],
-				weight: (e) => j(e.geometry),
+				weight: (e) => M(e.geometry),
 				maxWeight: e,
 				maxExtent: t,
 				minWeight: n
@@ -1080,20 +1131,20 @@ var De = class {
 	}
 	updateTiles(e, t, { rebase: n = !0 } = {}) {
 		let r = this.width, i = this.depth, a = e?.tiles ?? [];
-		if (a.length !== i || a.reduce((e, t) => Math.max(e, t.length), 0) !== r || (e.waterLevel ?? R) !== this.waterLevel) return null;
+		if (a.length !== i || a.reduce((e, t) => Math.max(e, t.length), 0) !== r || (e.waterLevel ?? z) !== this.waterLevel) return null;
 		let o = Math.max(0, Math.floor(t.minI)), s = Math.min(r - 1, Math.floor(t.maxI)), c = Math.max(0, Math.floor(t.minJ)), l = Math.min(i - 1, Math.floor(t.maxJ));
 		if (s < o || l < c) return [];
 		let d = e.legend ?? {}, f = e.heights ?? [], p = /* @__PURE__ */ new Map();
 		for (let e = c; e <= l; e++) for (let t = o; t <= s; t++) {
 			let n = a[e][t] ?? " ", i = d[n];
-			p.set(e * r + t, i && !i.void ? Ce(n, i, (f[e] ?? "")[t], t, e) : null);
+			p.set(e * r + t, i && !i.void ? we(n, i, (f[e] ?? "")[t], t, e) : null);
 		}
 		let m = Infinity, h = -Infinity;
 		for (let e = 0; e < this._tiles.length; e++) {
 			let t = p.has(e) ? p.get(e) : this._tiles[e];
 			t && (m = Math.min(m, t.h), h = Math.max(h, t.h + (t.stairs ? u : 0)));
 		}
-		if (!Number.isFinite(m) || !n && m < this.baseY + this.options.baseDepth - z) return null;
+		if (!Number.isFinite(m) || !n && m < this.baseY + this.options.baseDepth - B) return null;
 		this.map = e;
 		for (let [e, t] of p) if (this._tiles[e] = t, t && t.water) {
 			let e = this._computeWaterSurface(t, this.waterLevel);
@@ -1101,7 +1152,7 @@ var De = class {
 		}
 		this.minHeight = m, this.maxHeight = h;
 		let g = this.options.chunkSize, _ = m - this.options.baseDepth;
-		if (n && Math.abs(_ - this.baseY) > z) {
+		if (n && Math.abs(_ - this.baseY) > B) {
 			this.baseY = _;
 			let e = [];
 			for (let t = 0; t * g < i; t++) for (let n = 0; n * g < r; n++) e.push(`${n},${t}`);
@@ -1162,13 +1213,13 @@ var De = class {
 		let t = e.type.top;
 		if (!t) return;
 		let n = this.textures.meta(t).units, r = this._builder(`${e.type.uvVariation === !1 ? "topX" : "top"}:${t}`, e), i = this._tmpUV, a = r.count, o = e.water ? .4 : 1;
-		for (let t = 0; t <= I; t++) for (let a = 0; a <= I; a++) {
-			let s = e.i + a / I, c = e.j + t / I;
+		for (let t = 0; t <= L; t++) for (let a = 0; a <= L; a++) {
+			let s = e.i + a / L, c = e.j + t / L;
 			this._topUV(e, s, c, n, i);
 			let l = this._aoTop(s, c, e.h), u = this._tint(s, c, o), d = e.water ? 0 : this._wetness(s, c, e.h) * .2;
 			r.v(s, e.h, c, 0, 1, 0, i.u, i.v, u[0] * l ** 1.08 * (1 - d * 1.1), u[1] * l * (1 - d), u[2] * l ** .9 * (1 - d * .6));
 		}
-		for (let e = 0; e < I; e++) for (let t = 0; t < I; t++) {
+		for (let e = 0; e < L; e++) for (let t = 0; t < L; t++) {
 			let n = a + e * 5 + t;
 			r.quad(n, n + 5, n + 5 + 1, n + 1);
 		}
@@ -1177,33 +1228,33 @@ var De = class {
 		let t = e.type.top;
 		if (!t) return;
 		let n = e.stairs;
-		H[n];
+		U[n];
 		let r = this.textures.meta(t).units, i = e.type.riser || t, a = this.textures.meta(i).units, o = this._builder(`top:${t}`, e), s = this._builder(`side:${i}`, e), c = this._tmpUV;
-		for (let t = 0; t < N; t++) {
-			let i = e.h + (t + 1) * P, l = t / N, u = (t + 1) / N, d = 0, f = 1, p = 0, m = 1;
+		for (let t = 0; t < P; t++) {
+			let i = e.h + (t + 1) * F, l = t / P, u = (t + 1) / P, d = 0, f = 1, p = 0, m = 1;
 			n === "N" ? (p = 1 - u, m = 1 - l) : n === "S" ? (p = l, m = u) : n === "E" ? (d = l, f = u) : (d = 1 - u, f = 1 - l);
-			let h = n === "N" || n === "S" ? I : 1, g = n === "N" || n === "S" ? 1 : I, v = o.count;
+			let h = n === "N" || n === "S" ? L : 1, g = n === "N" || n === "S" ? 1 : L, v = o.count;
 			for (let a = 0; a <= g; a++) for (let s = 0; s <= h; s++) {
 				let u = e.i + _(d, f, s / h), v = e.j + _(p, m, a / g);
 				this._topUV(e, u, v, r, c);
-				let y = we(n, u - e.i, v - e.j), b = Math.abs(y - l) < 1e-4, x = this._aoTop(u, v, i);
+				let y = Te(n, u - e.i, v - e.j), b = Math.abs(y - l) < 1e-4, x = this._aoTop(u, v, i);
 				!b && t < 3 && (x *= .68);
 				let S = b ? 1.22 : 1;
-				Oe(o, u, i, v, 0, 1, 0, c.u, c.v, x * S);
+				ke(o, u, i, v, 0, 1, 0, c.u, c.v, x * S);
 			}
 			let y = h + 1;
 			for (let e = 0; e < g; e++) for (let t = 0; t < h; t++) {
 				let n = v + e * y + t;
 				o.quadN(n, n + y, n + y + 1, n + 1, 0, 1, 0);
 			}
-			let b = H[W[n]], x = e.h + t * P, S = e.i + .5, C = e.j + .5;
+			let b = U[G[n]], x = e.h + t * F, S = e.i + .5, C = e.j + .5;
 			n === "N" ? C = e.j + 1 - l : n === "S" ? C = e.j + l : S = n === "E" ? e.i + l : e.i + 1 - l;
 			let w = S - b.rx * .5, T = C - b.rz * .5, E = s.count;
-			for (let e = 0; e <= I; e++) {
-				let t = e / I, n = w + b.rx * t, r = T + b.rz * t, o = (n * b.rx + r * b.rz) / a[0];
-				Oe(s, n, x, r, b.nx, 0, b.nz, o, x / a[1], .5), Oe(s, n, i, r, b.nx, 0, b.nz, o, i / a[1], .9);
+			for (let e = 0; e <= L; e++) {
+				let t = e / L, n = w + b.rx * t, r = T + b.rz * t, o = (n * b.rx + r * b.rz) / a[0];
+				ke(s, n, x, r, b.nx, 0, b.nz, o, x / a[1], .5), ke(s, n, i, r, b.nx, 0, b.nz, o, i / a[1], .9);
 			}
-			for (let e = 0; e < I; e++) {
+			for (let e = 0; e < L; e++) {
 				let t = E + e * 2;
 				s.quadN(t, t + 2, t + 3, t + 1, b.nx, 0, b.nz);
 			}
@@ -1211,7 +1262,7 @@ var De = class {
 	}
 	_edgeProfile(e, t, n) {
 		if (!e) return n[0] = n[1] = n[2] = n[3] = this.baseY, n;
-		if (!e.stairs || W[e.stairs] === t) return n[0] = n[1] = n[2] = n[3] = e.h, n;
+		if (!e.stairs || G[e.stairs] === t) return n[0] = n[1] = n[2] = n[3] = e.h, n;
 		for (let r = 0; r < 4; r++) {
 			let i = (r + .5) / 4, a, o;
 			t === "N" ? (a = i, o = .001) : t === "S" ? (a = i, o = .999) : t === "E" ? (a = .999, o = i) : (a = .001, o = i), n[r] = this._topAt(e, a, o);
@@ -1224,7 +1275,7 @@ var De = class {
 			0,
 			0,
 			0
-		]), i = this._edgeProfile(n, W[t.key], this._ep1 ||= [
+		]), i = this._edgeProfile(n, G[t.key], this._ep1 ||= [
 			0,
 			0,
 			0,
@@ -1232,9 +1283,9 @@ var De = class {
 		]), a = !n, o = 0;
 		for (; o < 4;) {
 			let s = o + 1;
-			for (; s < 4 && Math.abs(r[s] - r[o]) < z && Math.abs(i[s] - i[o]) < z;) s++;
+			for (; s < 4 && Math.abs(r[s] - r[o]) < B && Math.abs(i[s] - i[o]) < B;) s++;
 			let c = r[o], l = i[o];
-			c > l + z && this._emitFace(e, t, o / 4, s / 4, l, c, a, n && n.water ? n.waterSurface : null), o = s;
+			c > l + B && this._emitFace(e, t, o / 4, s / 4, l, c, a, n && n.water ? n.waterSurface : null), o = s;
 		}
 	}
 	_edgePoint(e, t, n) {
@@ -1259,21 +1310,21 @@ var De = class {
 	_emitFace(e, t, n, r, i, a, o, s = null) {
 		let c = e.type, l = c.lip || null, u = c.side || l || c.top;
 		if (!u) return;
-		let d = l ? Math.max(i, a - F) : a, f = G.has(c.top) && !e.stairs && c.overhang !== !1, p = this.options.overhangs && f && l && a - i >= .24 && Math.abs(a - e.h) < z, m = p ? a : null;
-		s !== null && (s < i || s > a + .2) && (s = null), l && this._faceBand(e, t, n, r, d, a, l, !0, a, i, o, m, s), d > i + z && this._faceBand(e, t, n, r, i, d, u, !1, a, i, o, m, s), p && this._emitOverhang(e, t, n, r, a, a - i);
+		let d = l ? Math.max(i, a - I) : a, f = K.has(c.top) && !e.stairs && c.overhang !== !1, p = this.options.overhangs && f && l && a - i >= .24 && Math.abs(a - e.h) < B, m = p ? a : null;
+		s !== null && (s < i || s > a + .2) && (s = null), l && this._faceBand(e, t, n, r, d, a, l, !0, a, i, o, m, s), d > i + B && this._faceBand(e, t, n, r, i, d, u, !1, a, i, o, m, s), p && this._emitOverhang(e, t, n, r, a, a - i);
 	}
 	_faceBand(e, t, n, r, i, a, o, s, c, l, u, d, m = null) {
 		let h = this.textures.meta(o), g = h.units, v = this._builder(`side:${o}`, e), y = [i];
-		for (let e = Math.floor(i / .5 + 1 - z) * .5; e < a - z; e += .5) e > i + z && y.push(e);
-		if (d !== null && d - .25 > i + z && d - .25 < a - z && !y.some((e) => Math.abs(e - (d - .25)) < z) && y.push(d - .25), m !== null) for (let e of [m, m + .14]) e > i + z && e < a - z && !y.some((t) => Math.abs(t - e) < z) && y.push(e);
+		for (let e = Math.floor(i / .5 + 1 - B) * .5; e < a - B; e += .5) e > i + B && y.push(e);
+		if (d !== null && d - .25 > i + B && d - .25 < a - B && !y.some((e) => Math.abs(e - (d - .25)) < B) && y.push(d - .25), m !== null) for (let e of [m, m + .14]) e > i + B && e < a - B && !y.some((t) => Math.abs(t - e) < B) && y.push(e);
 		y.push(a), y.sort((e, t) => e - t);
 		let b = 0;
 		this.options.sideVariation && (b = Math.floor(f(e.i * 4 + t.idx, e.j, this.seed + 303) * h.px[0]) / h.px[0]);
-		let x = this._edgePoint(e, t, n), S = x.x, C = x.z, w = this._edgePoint(e, t, r), T = w.x, E = w.z, D = S * t.rx + C * t.rz, O = T * t.rx + E * t.rz, k = D <= O ? S : T, A = D <= O ? C : E, ee = D <= O ? T : S, j = D <= O ? E : C, M = Math.max(1, Math.round((r - n) * I)), N = v.count;
+		let x = this._edgePoint(e, t, n), S = x.x, C = x.z, w = this._edgePoint(e, t, r), T = w.x, E = w.z, D = S * t.rx + C * t.rz, O = T * t.rx + E * t.rz, k = D <= O ? S : T, A = D <= O ? C : E, ee = D <= O ? T : S, j = D <= O ? E : C, M = Math.max(1, Math.round((r - n) * L)), N = v.count;
 		for (let e = 0; e <= M; e++) {
 			let n = e / M, r = _(k, ee, n), i = _(A, j, n), a = (r * t.rx + i * t.rz) / g[0] + b;
 			for (let e = 0; e < y.length; e++) {
-				let n = y[e], o = s ? (n - c) / g[1] + 1 : n / g[1], f = this._aoWall(r, n, i, t, l, u, d), h = this._sideTint(r, n, i, c, d !== null), _ = m === null ? 0 : n <= m + z ? .3 : .3 * (1 - p(m, m + .14, n));
+				let n = y[e], o = s ? (n - c) / g[1] + 1 : n / g[1], f = this._aoWall(r, n, i, t, l, u, d), h = this._sideTint(r, n, i, c, d !== null), _ = m === null ? 0 : n <= m + B ? .3 : .3 * (1 - p(m, m + .14, n));
 				v.v(r, n, i, t.nx, 0, t.nz, a, o, h[0] * f ** 1.06 * (1 - _), h[1] * f * (1 - _ * .9), h[2] * f ** .92 * (1 - _ * .6));
 			}
 		}
@@ -1290,11 +1341,11 @@ var De = class {
 	_emitOverhang(e, t, n, r, i, a) {
 		let o = e.type.top, s = this.textures.meta(o).units, c = e.type.uvVariation === !1 ? "X" : "", l = this._builder(`brim${c}:${o}`, e, !0), u = this._tmpUV, d = +(t.dx === 0), f = t.dx === 0 ? 0 : 1, p = n === 0 && this._convexEnd(e, t, -1, i), m = r === 1 && this._convexEnd(e, t, 1, i), h = $, g = this._edgePoint(e, t, n), v = g.x, y = g.z;
 		g = this._edgePoint(e, t, r);
-		let b = g.x, x = g.z, S = v - (p ? d * h : 0), C = y - (p ? f * h : 0), w = b + (m ? d * h : 0), T = x + (m ? f * h : 0), E = t.dx === 0 ? S : v, D = t.dx === 0 ? C : y, O = t.dx === 0 ? w : b, k = t.dx === 0 ? T : x, A = Math.max(1, Math.round(Math.hypot(O - E, k - D) * I)), ee = 1 - (Z.brim - me * 16) / X, j = 1 - (Z.brim + $ * 16) / X, M = l.count;
+		let b = g.x, x = g.z, S = v - (p ? d * h : 0), C = y - (p ? f * h : 0), w = b + (m ? d * h : 0), T = x + (m ? f * h : 0), E = t.dx === 0 ? S : v, D = t.dx === 0 ? C : y, O = t.dx === 0 ? w : b, k = t.dx === 0 ? T : x, A = Math.max(1, Math.round(Math.hypot(O - E, k - D) * L)), ee = 1 - (Z.brim - he * 16) / X, j = 1 - (Z.brim + $ * 16) / X, M = l.count;
 		for (let n = 0; n <= A; n++) {
 			let r = n / A, a = _(E, O, r), o = _(D, k, r), c = a * d + o * f, p = this._tint(a, o);
 			for (let n = 0; n < 2; n++) {
-				let r = n ? $ : -me, d = a + t.nx * r, f = o + t.nz * r;
+				let r = n ? $ : -he, d = a + t.nx * r, f = o + t.nz * r;
 				this._topUV(e, d, f, s, u), l.v(d, i + 6e-4 * (t.idx + 1), f, 0, 1, 0, u.u, u.v, p[0], p[1], p[2], c / 4, n ? j : ee);
 			}
 		}
@@ -1302,26 +1353,26 @@ var De = class {
 			let t = M + e * 2;
 			l.quadN(t, t + 1, t + 3, t + 2, 0, 1, 0);
 		}
-		let N = Math.min(pe, a * .72), P = t.nx * $, F = t.nz * $, L = S * t.rx + C * t.rz, R = w * t.rx + T * t.rz, z = (L <= R ? S : w) + P, te = (L <= R ? C : T) + F, B = (L <= R ? w : S) + P, ne = (L <= R ? T : C) + F, V = Math.max(1, Math.round(Math.hypot(B - z, ne - te) * I));
+		let N = Math.min(me, a * .72), P = t.nx * $, F = t.nz * $, I = S * t.rx + C * t.rz, R = w * t.rx + T * t.rz, z = (I <= R ? S : w) + P, B = (I <= R ? C : T) + F, te = (I <= R ? w : S) + P, V = (I <= R ? T : C) + F, H = Math.max(1, Math.round(Math.hypot(te - z, V - B) * L));
 		l = this._builder(`skirt:${o}`, e, !0), M = l.count;
-		for (let e = 0; e <= V; e++) {
-			let n = e / V, r = _(z, B, n), a = _(te, ne, n), o = (r * t.rx + a * t.rz) / s[0], c = (r - P) * d + (a - F) * f, u = this._tint(r, a);
+		for (let e = 0; e <= H; e++) {
+			let n = e / H, r = _(z, te, n), a = _(B, V, n), o = (r * t.rx + a * t.rz) / s[0], c = (r - P) * d + (a - F) * f, u = this._tint(r, a);
 			for (let e = 0; e < 2; e++) {
 				let n = e ? i : i - N, d = 1 - (Z.skirt + (e ? 0 : N * 16)) / X, f = e ? 1 : .82;
 				l.v(r, n, a, t.nx, 0, t.nz, o, -n / s[1], u[0] * f, u[1] * f, u[2] * f, c / 4, d);
 			}
 		}
-		for (let e = 0; e < V; e++) {
+		for (let e = 0; e < H; e++) {
 			let n = M + e * 2;
 			l.quadN(n, n + 2, n + 3, n + 1, t.nx, 0, t.nz);
 		}
 	}
 	_isGrassSource(e, t) {
-		if (!e || e.stairs || e.water || e.type.fringe === !1 || Math.abs(e.h - t.h) > z) return !1;
+		if (!e || e.stairs || e.water || e.type.fringe === !1 || Math.abs(e.h - t.h) > B) return !1;
 		let n = e.type.top;
-		if (!G.has(n)) return !1;
+		if (!K.has(n)) return !1;
 		let r = t.type.top;
-		return K.has(r) ? !0 : G.has(r) && (q[n] ?? 0) > (q[r] ?? 0);
+		return ie.has(r) ? !0 : K.has(r) && (q[n] ?? 0) > (q[r] ?? 0);
 	}
 	_emitFringes() {
 		this.forEachTile((e, t, n) => this._emitFringesAt(e, t, n));
@@ -1329,26 +1380,26 @@ var De = class {
 	_emitFringesAt(e, t, n) {
 		let r = this._tmpUV;
 		{
-			if (n.stairs || n.water || n.type.fringe === !1 || !K.has(n.type.top) && !G.has(n.type.top)) return;
+			if (n.stairs || n.water || n.type.fringe === !1 || !ie.has(n.type.top) && !K.has(n.type.top)) return;
 			let i = [];
-			for (let r of U) {
-				let a = H[r], o = this.tileAt(e + a.dx, t + a.dz);
+			for (let r of W) {
+				let a = U[r], o = this.tileAt(e + a.dx, t + a.dz);
 				i.push(this._isGrassSource(o, n) ? o : null);
 			}
 			for (let a = 0; a < 4; a++) {
 				let o = i[a];
 				if (!o) continue;
-				let s = H[U[a]], c = o.type.top, l = this.textures.meta(c).units, u = this._builder(`fringe${o.type.uvVariation === !1 ? "X" : ""}:${c}`, n, !0), d = +(s.dx === 0), p = s.dx === 0 ? 0 : 1, m = f(e + s.idx * 7, t, this.seed + 404) < .5 ? Z.stripA : Z.stripB, h = n.h + xe(c, s.idx), g = this._edgePoint(n, s, 0), _ = g.x, v = g.z, y = u.count;
-				for (let e = 0; e <= I; e++) {
-					let t = e / I;
+				let s = U[W[a]], c = o.type.top, l = this.textures.meta(c).units, u = this._builder(`fringe${o.type.uvVariation === !1 ? "X" : ""}:${c}`, n, !0), d = +(s.dx === 0), p = s.dx === 0 ? 0 : 1, m = f(e + s.idx * 7, t, this.seed + 404) < .5 ? Z.stripA : Z.stripB, h = n.h + Se(c, s.idx), g = this._edgePoint(n, s, 0), _ = g.x, v = g.z, y = u.count;
+				for (let e = 0; e <= L; e++) {
+					let t = e / L;
 					for (let e = 0; e < 2; e++) {
-						let i = e ? Q : -me, a = _ + d * t - s.nx * i, c = v + p * t - s.nz * i;
+						let i = e ? Q : -he, a = _ + d * t - s.nx * i, c = v + p * t - s.nz * i;
 						this._topUV(o, a, c, l, r);
 						let f = a * d + c * p, g = this._aoTop(a, c, n.h), y = this._tint(a, c), b = 1 - (m + i * 16) / X;
 						u.v(a, h, c, 0, 1, 0, r.u, r.v, y[0] * g ** 1.08, y[1] * g, y[2] * g ** .9, f / 4, b);
 					}
 				}
-				for (let e = 0; e < I; e++) {
+				for (let e = 0; e < L; e++) {
 					let t = y + e * 2;
 					u.quadN(t, t + 1, t + 3, t + 2, 0, 1, 0);
 				}
@@ -1384,7 +1435,7 @@ var De = class {
 				if (i[l] || i[u]) continue;
 				let d = this.tileAt(e + s, t + c);
 				if (!this._isGrassSource(d, n)) continue;
-				let p = d.type.top, m = this.textures.meta(p).units, h = this._builder(`fringe${d.type.uvVariation === !1 ? "X" : ""}:${p}`, n, !0), g = e + +(s > 0), _ = t + +(c > 0), v = Math.floor(f(e, t, this.seed + 505 + o) * fe) * de + 1, y = n.h + xe(p, 4), b = h.count;
+				let p = d.type.top, m = this.textures.meta(p).units, h = this._builder(`fringe${d.type.uvVariation === !1 ? "X" : ""}:${p}`, n, !0), g = e + +(s > 0), _ = t + +(c > 0), v = Math.floor(f(e, t, this.seed + 505 + o) * pe) * fe + 1, y = n.h + Se(p, 4), b = h.count;
 				for (let e = 0; e < 2; e++) for (let t = 0; t < 2; t++) {
 					let i = t * Q, a = e * Q, o = g - s * i, l = _ - c * a;
 					this._topUV(d, o, l, m, r);
@@ -1414,8 +1465,8 @@ var De = class {
 		this._materials.clear(), this._maskTexture?.dispose(), this._maskTexture = null, this.object.removeFromParent(), this.object.clear();
 	}
 };
-function Oe(e, t, n, r, i, a, o, s, c, l) {
+function ke(e, t, n, r, i, a, o, s, c, l) {
 	return e.v(t, n, r, i, a, o, s, c, l ** 1.06, l, l ** .92);
 }
 //#endregion
-export { k as a, A as c, x as d, w as f, M as i, j as l, ie as n, E as o, C as p, ee as r, D as s, De as t, T as u };
+export { A as a, ee as c, x as d, C as f, N as i, M as l, w as m, ae as n, D as o, T as p, j as r, O as s, Oe as t, E as u };
