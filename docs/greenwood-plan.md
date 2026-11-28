@@ -288,6 +288,9 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
   head) and struck off (`bossMark` ended, or the room left: `battle` off); a tallyman's weight (`tally`: a thin dull
   streak, a small burst) and its small mark (`tally_mark`, from `combat` `tally`). The banner's line:
   `bossLine.mark`.
+- **The visibility rule** (`visibility.mjs`): the Barn Doors stood 33 % in view, hidden by the lamp post the stairs' brazier
+  became in front of the way down (a waymark lamp a man's height). A greenwood `brazier` is now a low lamp, its post cut to
+  knee height: 100 % in view; `hfb-f1`, `hfb-f2`, `greenwood-town`, `greenwood` and `granary-f1` have no subject under half.
 - **Captured:** the Stage's cast sheet in the Threshing Floor and the wolves in the Alder Carr; the Clerk's mark and the
   five foes' blows (`stage.mjs --show fx`); every room of both floors and each new piece close up (`rig.mjs`). `npm run
   check` passes.
@@ -361,7 +364,7 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 |---|---|---|
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
 | G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
-| G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | building |
+| G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | **Done** (2026-11-28) |
 | G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 | |
 | G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |
 | G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | |

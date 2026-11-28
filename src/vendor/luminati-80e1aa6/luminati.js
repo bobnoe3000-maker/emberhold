@@ -26603,7 +26603,7 @@ function Zh(e) {
 				[1, 0]
 			]);
 		} else if (h.k === "waylamp") {
-			let t = h.y;
+			let t = h.y, n = +!!h.low, r = t - n;
 			e.tinted([
 				.95,
 				.95,
@@ -26611,11 +26611,11 @@ function Zh(e) {
 			], () => {
 				e.box("wood_ashlar", [
 					.36,
-					1.9,
+					1.9 - n,
 					.36
 				], { at: [
 					h.x,
-					t + .95,
+					t + (1.9 - n) / 2,
 					h.z
 				] }), e.box("wood_ashlar", [
 					.5,
@@ -26623,7 +26623,7 @@ function Zh(e) {
 					.5
 				], { at: [
 					h.x,
-					t + 1.95,
+					r + 1.95,
 					h.z
 				] }), e.box("wood_ashlar", [
 					.56,
@@ -26645,7 +26645,7 @@ function Zh(e) {
 					.6
 				], { at: [
 					h.x,
-					t + 1.82,
+					r + 1.82,
 					h.z + .36
 				] }), e.box("wood_verdigris", [
 					.26,
@@ -26653,7 +26653,7 @@ function Zh(e) {
 					.26
 				], { at: [
 					h.x,
-					t + 1.6,
+					r + 1.6,
 					h.z + .6
 				] }), e.box("wood_verdigris", [
 					.28,
@@ -26661,10 +26661,10 @@ function Zh(e) {
 					.28
 				], { at: [
 					h.x,
-					t + 1.24,
+					r + 1.24,
 					h.z + .6
 				] });
-				for (let [n, r] of [
+				for (let [t, n] of [
 					[-1, -1],
 					[1, -1],
 					[-1, 1],
@@ -26674,9 +26674,9 @@ function Zh(e) {
 					.36,
 					.03
 				], { at: [
-					h.x + n * .11,
-					t + 1.42,
-					h.z + .6 + r * .11
+					h.x + t * .11,
+					r + 1.42,
+					h.z + .6 + n * .11
 				] });
 				e.box("wood_verdigris", [
 					.02,
@@ -26684,7 +26684,7 @@ function Zh(e) {
 					.02
 				], { at: [
 					h.x,
-					t + 1.72,
+					r + 1.72,
 					h.z + .6
 				] });
 			}), e.box(Mh, [
@@ -26693,7 +26693,7 @@ function Zh(e) {
 				.18
 			], { at: [
 				h.x,
-				t + 1.42,
+				r + 1.42,
 				h.z + .6
 			] }), Th ||= (() => {
 				let e = document.createElement("canvas");
@@ -26709,7 +26709,7 @@ function Zh(e) {
 			})();
 			{
 				let e = new pe(Th);
-				e.position.set(h.x, t + 1.42, h.z + .6), e.scale.setScalar(1.6), s.push(e);
+				e.position.set(h.x, r + 1.42, h.z + .6), e.scale.setScalar(1.6), s.push(e);
 			}
 		} else if (h.k === "bplate" || h.k === "bwpost" || h.k === "bslit" || h.k === "haybay" || h.k === "sheafstack" || h.k === "toolrack") {
 			let t = nv(h.seed || 7);

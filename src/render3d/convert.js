@@ -2442,7 +2442,9 @@ function woodDress(W, D, wood, L, x0, y0, add, trim, arches) {
 const WOOD_LAMP = '#ffb468';
 const WOOD_3D = {
   lantern: (x, z, h, k, { add, trim }) => { const light = add({ type: 'light', x, z: r2(z + 0.4), dy: 1.7, color: WOOD_LAMP, intensity: 4.2, distance: 6.2, flicker: 0.14, nightOnly: false }); trim.push({ k: 'waylamp', x, z, y: 1.0, seed: h % 997, light }); },
-  brazier: (x, z, h, k, ctx) => WOOD_3D.lantern(x, z, h, k, ctx),
+  // (v1.167: a brazier is a stair's or a way in's, either side of it: a low lamp, the post cut to knee height, so the one in
+  // front of a way down never stands between the camera and the room round it: Hollin Ford's Barn Doors, 33 % in view)
+  brazier: (x, z, h, k, { add, trim }) => { const light = add({ type: 'light', x, z: r2(z + 0.4), dy: 0.8, color: WOOD_LAMP, intensity: 3.6, distance: 5.6, flicker: 0.14, nightOnly: false }); trim.push({ k: 'waylamp', x, z, y: 1.0, low: 1, seed: h % 997, light }); },
   fallen_block: (x, z, h, k, { trim }) => trim.push({ k: 'wblock', x, z, y: 1.0, rot: r2((h % 13) * 0.24), seed: h % 997 }),
   brokenpillar: (x, z, h, k, { trim }) => trim.push({ k: 'wpillar', x, z, y: 1.0, seed: h % 997 }),
   boulder: (x, z, h, k, { trim }) => trim.push({ k: 'wboulder', x, z, y: 1.0, s: r2(1.5 + (h % 5) * 0.15), seed: h % 997 }),

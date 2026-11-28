@@ -1174,8 +1174,10 @@ function buildTavern(pieces) {
       const pr = p.w * 1.5; b.quad(woodPoolMat, [[p.x - pr, p.y + 0.03, p.z - pr * 0.75], [p.x - pr, p.y + 0.03, p.z + pr * 0.75], [p.x + pr, p.y + 0.03, p.z + pr * 0.75], [p.x + pr, p.y + 0.03, p.z - pr * 0.75]], [[0, 0], [0, 1], [1, 1], [1, 0]]);
     } else if (p.k === 'waylamp') {
       // a waymark of the Tithe Road: a squared stone post, a bronze arm off its head, the lamp hung from it lit
-      const y = p.y;
-      b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [0.36, 1.9, 0.36], { at: [p.x, y + 0.95, p.z] }); b.box('wood_ashlar', [0.5, 0.16, 0.5], { at: [p.x, y + 1.95, p.z] }); b.box('wood_ashlar', [0.56, 0.22, 0.56], { at: [p.x, y + 0.11, p.z] }); });
+      // (`low`, v1.167: a stair's lamps either side of its way down, the post cut to knee height and the lamp on it: at a
+      // man's height the one before the way down stood between the camera and the room, Hollin Ford's Barn Doors)
+      const y0 = p.y, L = p.low ? 1.0 : 0, y = y0 - L;
+      b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [0.36, 1.9 - L, 0.36], { at: [p.x, y0 + (1.9 - L) / 2, p.z] }); b.box('wood_ashlar', [0.5, 0.16, 0.5], { at: [p.x, y + 1.95, p.z] }); b.box('wood_ashlar', [0.56, 0.22, 0.56], { at: [p.x, y0 + 0.11, p.z] }); });
       b.tinted([1, 1, 1], () => { b.box('wood_verdigris', [0.07, 0.07, 0.6], { at: [p.x, y + 1.82, p.z + 0.36] }); b.box('wood_verdigris', [0.26, 0.04, 0.26], { at: [p.x, y + 1.6, p.z + 0.6] }); b.box('wood_verdigris', [0.28, 0.05, 0.28], { at: [p.x, y + 1.24, p.z + 0.6] }); for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('wood_verdigris', [0.03, 0.36, 0.03], { at: [p.x + ex * 0.11, y + 1.42, p.z + 0.6 + ez * 0.11] }); b.box('wood_verdigris', [0.02, 0.2, 0.02], { at: [p.x, y + 1.72, p.z + 0.6] }); });
       b.box(tavernGlass, [0.18, 0.3, 0.18], { at: [p.x, y + 1.42, p.z + 0.6] });
       dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
