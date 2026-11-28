@@ -297,7 +297,7 @@ export const QUESTS = {
     kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [45, 75], after: ['ch4_seventh_voice'],
     steps: [{ id: 'barn', objectives: [{ type: 'reach', site: 'hollin_ford_barn', count: 2 }] },
       { id: 'clerk', objectives: [{ type: 'boss', site: 'hollin_ford_barn', boss: 'reeves_clerk', count: 1 }] }],   // (one who fell before counts: settle)
-    rewards: { share: 0.5, lv: 48, gold: 1040 },
+    rewards: { share: 0.5, lv: 49, gold: 1040 },   // (the Clerk falls at 50: questfix.test.mjs, within a level)
   },
   ch5_charcoal_and_coin: {
     kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [48, 75], after: ['ch5_arrears'],

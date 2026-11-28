@@ -53,13 +53,13 @@ The recommendations, taken whole:
 |---|---|---|
 | `entry` | [262, 168] | the Tithe Road in from Solmere at the east edge |
 | `hollin` | [198, 168] | Hollin Ford: the ford over the slow river (north to south at x ≈ 198), fen and alders round it |
-| `barn` | [206, 202] | Hollin Ford Barn's door, south of the ford by the fen (G3) |
-| `tally` | [124, 146] | the Tally-House's door, on the Tithe Road (G4) |
+| `barn` | [218, 204] | Hollin Ford Barn's door, south of the ford by the fen (G3) |
+| `tally` | [124, 148] | the Tally-House's door, on the Tithe Road (G4) |
 | `thornway` | [40–84, 124–134] | the Tithe Road's last mile, the wood taking it back |
 | `granary` | [30, 122] | the Root Granary's door, under the oldest oak at the road's end (G5) |
-| `rookstead` | [134, 64] | Rookstead's gate stones, on its own track north of the road |
+| `rookstead` | [134, 60] | Rookstead's gate stones, on its own track north of the road |
 | `stones` | [70, 40] | the Antler Stones, north-west of Rookstead: the moot (a place, then a spawn point) |
-| `clearing` | [150, 220] | the Charcoal Clearing, south of the road: where the carts are loaded (a place, then a spawn point) |
+| `clearing` | [150, 216] | the Charcoal Clearing, south of the road: where the carts are loaded (a place, then a spawn point) |
 | `firstbarn` | [52, 226] | the First Barn, hidden in the wood's south-west (G6) |
 
 - **The ground:** old oak wood, dense; glades of grass and fern; leaf litter. The Tithe Road is cracked imperial flags
@@ -274,6 +274,41 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
   the Cult's carts on the Tithe Road, not up the Pilgrims' Stair (shut until Act V's end since G2).
 - **The Journal** (`story.json`): the leads `clerk` and `moth`, `leadsTitle.greenwood`, and `end.greenwood`.
   **The site's words:** `content/sites/hollin_ford_barn.json`.
+
+### The sim as built (G3)
+
+- **The site and its door** (`sites.js`, `outdoor.js`): as above; the door an exit at `GREENWOOD.barn` ([218, 204] as
+  G2 built it), the way back out `arrivals.hollin_ford_barn`, up the track.
+- **The plan** (`plans.js hollin_ford_barn`): the Mole's two floors' shapes room for room; levels 46–48, 49–50.
+- **The dressing** (`world.js`): the `granary` kit (`DRESS`, `PLAN_OB` none, its doorways' lanterns, theme
+  `storehouse`). The prop kinds the renderer draws: `alder`, `waymark`, `cart` (the Vale's own `carts` recipe, kept),
+  `barn_door` (two, either side of the stairwell's top corners, set with the stairs as the Barrow Door's guardians),
+  `barn_post` (two rows, built: `dresslines.js BUILT`), `sheaf` (broken files at the back wall and, low, the near one),
+  `flail` and `tithe_lamp` (both walked over: `FLAT_PROPS`; the lamp hangs from the loft's beam over its back third),
+  `tally_desk` (a 3 × 2 footprint at the offshoot's back wall). `barn_lamps` are `lantern`s; `pools` is every plan's.
+  `dress-audit.mjs`: 0 over a cap, 0 faults (`--clear`), 0 runs (`--lines`).
+- **Foes** (`battle.js`): `wolf` (the war-hound's), `carter` (the brute's), `buyer` (the acolyte's), `barnwight` (the
+  drowned's, with the body of a family's only melee: HP 46, ATK 8.3), `tallyman` (the gunner's, bolt `tally`; a hit marks
+  +15 % taken for 4 s). Families `ford` and `barn` as §3.
+- **The Reeve's Clerk** (`mark`): told 1.5 s ahead on whoever has the most HP left, marked 6 s at +40 %, every 10 s, and
+  he shoots at whom he's marked (a Shield Wall still turns him). Events: `bossMark { id, by, tid, x, y, coming, wind }`,
+  `{ …, landed, t, k }`, `{ …, ended }`; a tallyman's `combat { t: 'tally', id, x, y, secs }`.
+  `boss.mjs hollin_ford_barn 50`, 12 seeds: won 12 of 12 in 100–112 s, lowest 60–70 % (median 64 %), one down in one
+  fight. His blow (`BOSS_TUNE` 1.35) sits short of where his fights fold (1.44: two wipes in twelve). A 30–50 % median
+  isn't reachable by his numbers (the hall boss pass found the same): a fight holds or folds. With a shaman healing, 2
+  of 6 won, as the Champion (2/6) and Hesk (2/3) go.
+- **Pace** (`pace.mjs`, 3 seeds, with the step): 9.3, 9.9, 9.4 min, median 9.4 (9.5 before the step), no wipes; par 10/15.
+- **The contract at 48** (`smoke-test.mjs`) needed **a step at 45**, as 30 and 40 did (`premium.js` `PREMIUM_STEEPEST`
+  1.13 a level past 45, 1.10 before). At 1.10 the contract's own party (fighter, rogue, cleric in a common kit at level)
+  held a level-51 room 300 s at 48 on three seeds of six (8–12 waves; at 45 a level-48 room held on two of six), and the
+  smoke contract failed on its seed. With the step it beats them on six of six in 165–291 s. Same-level fights don't move
+  (the lift reads the curve): the right party holds a level-48 room 14–15 waves on six seeds before and after, a lone
+  hero is down in 11–17 s, the Clerk's fights are as above. `roomlv.mjs` (tavern hires), nine seeds, a level-51 room at
+  48: before beaten on six in 141–297 s, after on seven in 180–293 s; same level 14–15 waves both.
+- **The people and chapters**: `moth` (shaman, `hero_moth`, perks Deep Drinker and Field Medic); `grandmother_yew`
+  (`npc_grandmother_yew`) at Rookstead's hub as Fane stands; `nan_ruddock` `afield` at [166, 193], up the clearing's
+  track outside the carts' arena once *Arrears* is done (`npcs.js placeAfield`; Ink reads `afield`). *Arrears* pays at
+  49 (the Clerk falls at 50). The camp `charcoal_carts`: carters and a buyer at 48, family `ford`.
 
 ## 5. Balance
 
