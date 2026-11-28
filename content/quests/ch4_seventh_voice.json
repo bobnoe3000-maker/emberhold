@@ -54,7 +54,7 @@
     }
   ],
   "ready": "Lucan read the Kindler's letters and walked north after him. Go back to Hester Quaile at the Paid Toll in Tollhaven.",
-  "done": "Lucan walked north after the vessel, which left with the Kindler days ago. The Pilgrims' Stair is open. Act IV is done.",
+  "done": "Lucan walked north after the vessel. The Cult's carts are on the Tithe Road, west of Solmere. Act IV is done.",
   "rewards": {
     "share": 0.6,
     "lv": 45,

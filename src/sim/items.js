@@ -209,6 +209,7 @@ export const HEIRLOOMS = {
   oruths_last_commission: { base: 'amulet', name: "Oruth's Last Commission", flav: 'Ordered three hundred years ago. Delivered.', aff: ['atk', 'def', 'hp'] },   // (Oruth, v1.126)
   the_berths_book: { base: 'charm', name: "The Berths' Book", flav: 'Every ship that came in. None that left.', aff: ['def', 'hp', 'hpr'] },   // (the Harbourmaster, v1.150)
   the_laurel: { base: 'amulet', name: 'The Laurel', flav: 'Gilt, for the day in the capital. He polished it every night.', aff: ['def', 'hp', 'atk'] },   // (the Seventh's Champion, v1.154)
+  the_clerks_tally: { base: 'charm', name: "The Clerk's Tally", flav: 'A notch for every soul owed. Yours is on the end, not yet cut.', aff: ['crit', 'mp', 'def'] },   // (the Reeve's Clerk, v1.167)
   the_chapel_box: { base: 'charm', name: 'The Box from the Chapel', flav: 'Inside the lid, in her hand: never open it.', aff: ['mp', 'crit', 'mpr'] },   // (Lucan, v1.154)
   the_letter_of_marque: { base: 'charm', name: 'The Letter of Marque', flav: 'Signed Lucanus. Paid in advance.', aff: ['crit', 'atk', 'hp'] },   // (Admiral Hesk, v1.151)
   the_graces_manifest: { base: 'amulet', name: "The Grace's Manifest", flav: 'Twenty children and a box. She crossed out the box.', aff: ['hp', 'def', 'hpr'] },   // (the Sister's Cabin, v1.156)

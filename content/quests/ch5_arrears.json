@@ -1,0 +1,54 @@
+{
+  "id": "ch5_arrears",
+  "kind": "chapter",
+  "title": "Arrears",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    45,
+    75
+  ],
+  "after": [
+    "ch4_seventh_voice"
+  ],
+  "summary": "Grandmother Yew's boy, Moth, took bread and salt to the door-stone of Hollin Ford Barn three nights ago and hasn't come back. The clans sealed that barn the night of the Fall, with their grandparents inside. Its loft lamp is lit again.",
+  "steps": [
+    {
+      "id": "barn",
+      "journal": "Go east on the Tithe Road to Hollin Ford, down the track on its east bank, and into the Hollin Ford Barn dungeon. Go through the Barn Doors to its second floor.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "hollin_ford_barn",
+          "count": 2,
+          "label": "Into the Barn at Hollin Ford"
+        }
+      ]
+    },
+    {
+      "id": "clerk",
+      "journal": "The Reeve's Clerk keeps the Barn's loft, under the lit tithe-lamp. Beat him. When he marks one of you, every blow on them lands harder until the mark fades.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "hollin_ford_barn",
+          "boss": "reeves_clerk",
+          "count": 1,
+          "label": "The Reeve's Clerk"
+        }
+      ]
+    }
+  ],
+  "ready": "The Reeve's Clerk is down. Take Moth home to Grandmother Yew, under the great oak in Rookstead.",
+  "done": "Moth is home. The bays at Hollin Ford Barn were short: someone has been carting the clans' grandparents out.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 48,
+    "gold": 1040
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_arrears_offer",
+    "turnin": "yew_arrears_turnin"
+  }
+}

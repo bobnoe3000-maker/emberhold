@@ -1268,6 +1268,196 @@ export const PROPS = {
   },
   // the sexton's coat (the hips' space): plain black broadcloth to below the knee, its edges dull black braid, no gilt
   sextoncoat: () => coatSkirts({ name: 'Sexton_Coat', cloth: 0x1c1a1c, gold: 0x2e2a28, metal: 0.1, len: 0.62 }),
+
+  // ── the Greenwood's people and Hollin Ford Barn's foes (world doc v1.82 §3.8; docs/greenwood-plan.md §3, §4a) ──
+  // a Redhand carter's cudgel: a club of knotted oak, thick at the head, an iron band round it and a few nail heads
+  cudgel: () => {
+    const g = new THREE.Group(); g.name = 'Cudgel';
+    const oak = mat(0x5a4430, 0, 0.85), dark = mat(0x3a2a1c, 0, 0.9), iron = mat(0x55585c, 0.8, 0.45);
+    const club = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.045, 0.95, 8), oak); club.position.y = 0.4; club.name = 'Cudgel_Club'; g.add(club);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.24, 8), dark); grip.position.y = -0.02; g.add(grip);
+    for (const [y, a] of [[0.52, 0.4], [0.68, 2.1], [0.36, 4.0]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), oak); k.position.set(Math.cos(a) * 0.075, y, Math.sin(a) * 0.075); g.add(k); }   // (the knots)
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.103, 0.1, 0.07, 10), iron); band.position.y = 0.74; g.add(band);
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, n = new THREE.Mesh(new THREE.SphereGeometry(0.022, 5, 4), iron); n.position.set(Math.cos(a) * 0.1, 0.83, Math.sin(a) * 0.1); g.add(n); }
+    return g;
+  },
+  // a carter's coil of rope, worn over the left shoulder and across him to the right hip (the chest's space): the carts'
+  // lashing, a hank hanging at the hip
+  ropecoil: () => {
+    const g = new THREE.Group(); g.name = 'Rope_Coil';
+    const rope = mat(0xa08a58, 0, 0.95), rope2 = mat(0x7a6640, 0, 0.95);
+    const curve = new THREE.CatmullRomCurve3([[-0.3, 0.28, 0.0], [-0.16, 0.12, 0.42], [0.1, -0.18, 0.46], [0.36, -0.46, 0.26], [0.4, -0.5, -0.12], [0.12, -0.18, -0.44], [-0.22, 0.18, -0.36]].map((p) => new THREE.Vector3(...p)), true);
+    for (const [r, m, d] of [[0.04, rope, 0], [0.034, rope2, 0.05]]) { const t = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, r, 6, true), m); t.position.y = -d; t.name = 'Rope_Coil_Rope'; g.add(t); }
+    for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.1 - k * 0.012, 0.022, 5, 12), k % 2 ? rope2 : rope); l.position.set(0.42, -0.6 - k * 0.03, 0.16); l.rotation.y = 1.2; g.add(l); }   // (the hank at the hip)
+    return g;
+  },
+  // a Cult buyer's purse (the hips' space): a fat leather purse at the right hip, tied with a cord, coins showing at its
+  // mouth; and the clan tags it bought, a bunch of wooden tallies on a ring at the left
+  buyerpurse: () => {
+    const g = new THREE.Group(); g.name = 'Buyer_Purse';
+    const leather = mat(0x4a3424, 0, 0.85), cord = mat(0x8a2a1e, 0, 0.8), gold = mat(0xd8a848, 0.9, 0.3), wood = mat(0xb08a5a, 0, 0.85), iron = mat(0x4a4644, 0.8, 0.5);
+    const bag = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), leather); bag.scale.set(0.9, 1.15, 0.9); bag.position.set(-0.4, 0.02, 0.18); bag.name = 'Buyer_Purse_Bag'; g.add(bag);
+    const neck = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 5, 10), cord); neck.rotation.x = Math.PI / 2; neck.position.set(-0.4, 0.15, 0.18); g.add(neck);
+    for (const [x, z] of [[-0.42, 0.2], [-0.38, 0.16], [-0.4, 0.13]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.012, 10), gold); c.position.set(x, 0.2, z); c.rotation.x = 0.4; g.add(c); }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 4, 10), iron); ring.position.set(0.38, 0.08, 0.2); ring.rotation.y = 0.9; g.add(ring);
+    for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.015), wood); t.position.set(0.38 + (k - 1.5) * 0.03, -0.02, 0.21 + (k % 2) * 0.01); t.rotation.z = (k - 1.5) * 0.15; g.add(t); }
+    return g;
+  },
+  // a Cult buyer's rod: a short black rod, a brass ferrule, the Cult's ember held in a brass claw at its head (a caster's:
+  // carried head up)
+  buyerrod: () => {
+    const g = new THREE.Group(); g.name = 'Buyer_Rod'; g.userData.hang = 'up';
+    const wood = mat(0x1e1a1a, 0, 0.8), brass = mat(0xc89a48, 0.85, 0.35), ember = new THREE.MeshStandardMaterial({ color: 0xffa050, emissive: 0xd04a10, emissiveIntensity: 1.4, roughness: 0.3 });
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 7), wood); rod.position.y = 0.3; g.add(rod);
+    const fer = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 8), brass); fer.position.y = 0.78; g.add(fer);
+    for (let k = 0; k < 3; k++) { const a = k * 2.094, c = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.18, 4), brass); c.position.set(Math.cos(a) * 0.06, 0.88, Math.sin(a) * 0.06); c.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); g.add(c); }
+    const e = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 1), ember); e.position.y = 0.9; e.name = 'Buyer_Rod_Ember'; e.userData.glow = 0xff8030; g.add(e);
+    return g;
+  },
+  // a barn-wight's binding (the chest's space): the tithe laid like a sheaf. Straw bound round its back and sides in a
+  // sheaf's bundle, two bands of twine round it, the ears of it standing up behind the shoulders; open in front, so the
+  // ribs show through the gap
+  sheafbind: () => {
+    const g = new THREE.Group(); g.name = 'Sheaf_Bind';
+    const straw = mat(0xc8b070, 0, 0.95), straw2 = mat(0x9a8250, 0, 0.95), twine = mat(0x5a3e24, 0, 0.9), ear = mat(0xd8c080, 0, 0.9);
+    for (let k = 0; k < 30; k++) {
+      const a = Math.PI * 0.62 + (k / 29) * Math.PI * 1.76, h = ((k * 7) % 11) / 11, len = 0.62 + 0.14 * h, r = 0.31 + 0.03 * ((k * 5) % 3);
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, len, 0.035), k % 3 ? straw : straw2); s.position.set(Math.cos(a) * r, 0.0 - (len - 0.62) / 2 + 0.06, Math.sin(a) * r); s.rotation.y = -a; s.rotation.z = (h - 0.5) * 0.12; s.name = 'Sheaf_Bind_Straw'; g.add(s);
+    }
+    for (const y of [0.18, -0.16]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.03, 5, 20, Math.PI * 1.8), twine); b.rotation.set(Math.PI / 2, 0, Math.PI * 0.6); b.position.y = y; b.name = 'Sheaf_Bind_Twine'; g.add(b); }
+    for (let k = 0; k < 9; k++) { const a = Math.PI * 1.15 + (k / 8) * Math.PI * 0.7, e = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.26, 4), k % 2 ? ear : straw); e.position.set(Math.cos(a) * 0.26, 0.48 + (k % 3) * 0.03, Math.sin(a) * 0.26); e.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); e.name = 'Sheaf_Bind_Ear'; g.add(e); }   // (the ears behind the shoulders)
+    return g;
+  },
+  // and the sheaf's foot (the hips' space): the straw hanging from the waist to the knees round the back and sides, bound
+  // at the waist with twine
+  sheafskirt: () => {
+    const g = new THREE.Group(); g.name = 'Sheaf_Skirt';
+    const straw = mat(0xc8b070, 0, 0.95), straw2 = mat(0x9a8250, 0, 0.95), twine = mat(0x5a3e24, 0, 0.9);
+    for (let k = 0; k < 24; k++) {
+      const a = Math.PI * 0.7 + (k / 23) * Math.PI * 1.6, h = ((k * 5) % 9) / 9, len = 0.42 + 0.16 * h;
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.06, len, 0.03), k % 3 ? straw : straw2); s.position.set(Math.cos(a) * 0.36, 0.14 - len / 2, Math.sin(a) * 0.33); s.rotation.y = -a; s.rotation.x = 0.08 * Math.sin(a); s.name = 'Sheaf_Skirt_Straw'; g.add(s);
+    }
+    const b = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.03, 5, 20), twine); b.rotation.x = Math.PI / 2; b.scale.z = 0.92; b.position.y = 0.12; g.add(b);
+    return g;
+  },
+  // a tallyman's tally-weight, thrown on its chain (hanging, +y down): three iron links, then a bell-shaped iron weight
+  // with a brass ring at its shoulder and the empire's tally stamped in it
+  tallyweight: () => {
+    const g = new THREE.Group(); g.name = 'Tally_Weight'; g.userData.hang = true; g.scale.setScalar(1.35);   // (round 1: at 1× it was lost under the hand)
+    const iron = mat(0x4a4846, 0.8, 0.5), brass = mat(0xc89a48, 0.85, 0.35);
+    for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 4, 8), iron); l.scale.y = 1.5; l.position.y = 0.06 + k * 0.1; if (k % 2) l.rotation.y = Math.PI / 2; g.add(l); }
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.15, 0.24, 10), iron); w.position.y = 0.48; w.name = 'Tally_Weight_Iron'; g.add(w);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), iron); cap.rotation.x = Math.PI; cap.position.y = 0.36; g.add(cap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 5, 12), brass); ring.rotation.x = Math.PI / 2; ring.position.y = 0.4; g.add(ring);
+    return g;
+  },
+  // a bundle of notched tally-sticks at the left hip (the hips' space), tied with a thong
+  tallysticks: () => {
+    const g = new THREE.Group(); g.name = 'Tally_Sticks';
+    const wood = mat(0xb8986a, 0, 0.85), notch = mat(0x3a2a1a, 0, 0.9), thong = mat(0x4a3022, 0, 0.9);
+    for (let k = 0; k < 4; k++) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.04), wood); s.position.set(0.4 + (k % 2) * 0.04, -0.02 + (k >> 1) * 0.03, 0.12 + (k >> 1) * 0.045); s.rotation.z = 0.25; g.add(s);
+      for (let n = 0; n < 4; n++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.012, 0.01), notch); c.position.set(0.4 + (k % 2) * 0.04 - (n - 1.5) * 0.025, -0.02 + (k >> 1) * 0.03 + (n - 1.5) * 0.08, 0.142 + (k >> 1) * 0.045); c.rotation.z = 0.25; g.add(c); }
+    }
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 4, 10), thong); t.rotation.set(Math.PI / 2, 0, 0.25); t.position.set(0.42, 0.0, 0.14); g.add(t);
+    return g;
+  },
+  // a tally-clerk's cap (the head bone's space, on a skull): the empire's scriveners' flat black cap, lappets over the ears
+  clerkcap: () => {
+    // (round 1: a tall crown and lappets over the ears read as a black helmet over the skull at 56 px: a close skullcap)
+    const g = new THREE.Group(); g.name = 'Clerk_Cap'; g.scale.setScalar(0.84); g.position.y = 0.1;
+    const felt = mat(0x1c1a1e, 0, 0.9), band = mat(0x7a6a42, 0.3, 0.7);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), felt); crown.scale.y = 0.42; crown.position.set(0, 0.98, -0.06); g.add(crown);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.61, 0.07, 16), band); b.position.set(0, 0.99, -0.06); g.add(b);
+    g.traverse((o) => { if (o.isMesh) o.name = 'Clerk_Cap'; });
+    return g;
+  },
+  // the tallyman's chains (the chest's space): an iron collar, a chain from it down his front to a padlock at the belt,
+  // where the ledger was locked to him
+  clerkchain: () => {
+    const g = new THREE.Group(); g.name = 'Clerk_Chain';
+    const iron = mat(0x55524e, 0.8, 0.5), rust = mat(0x7a4a2a, 0.4, 0.75);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 6, 14), iron); collar.rotation.x = Math.PI / 2 - 0.2; collar.position.set(0, 0.22, 0.02); collar.name = 'Clerk_Chain_Collar'; g.add(collar);
+    const curve = new THREE.CatmullRomCurve3([[0, 0.18, 0.24], [0.03, 0.0, 0.36], [0.0, -0.22, 0.38], [-0.04, -0.42, 0.34]].map((p) => new THREE.Vector3(...p)));
+    const n = 9, at = new THREE.Vector3(), t = new THREE.Vector3();
+    for (let i = 0; i <= n; i++) { curve.getPointAt(i / n, at); curve.getTangentAt(i / n, t); const l = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.016, 4, 8), i % 3 === 1 ? rust : iron); l.scale.x = 1.5; l.position.copy(at); l.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), t); if (i % 2) l.rotateX(Math.PI / 2); g.add(l); }
+    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.05), iron); lock.position.set(-0.04, -0.52, 0.34); g.add(lock);
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.014, 4, 8, Math.PI), iron); sh.position.set(-0.04, -0.46, 0.34); g.add(sh);
+    return g;
+  },
+  // the Reeve's Clerk's tally-stick, his staff: a long squared rod of hazel cut with the arrears' notches, brass-shod,
+  // an iron hook at its head with a tally-weight hung on it
+  tallystick: () => {
+    const g = new THREE.Group(); g.name = 'Tally_Stick';
+    const wood = mat(0xa8865a, 0, 0.85), notch = mat(0x2e2014, 0, 0.9), brass = mat(0xc89a48, 0.85, 0.35), iron = mat(0x4a4846, 0.8, 0.5);
+    const rod = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.9, 0.075), wood); rod.position.y = 0.5; rod.name = 'Tally_Stick_Rod'; g.add(rod);
+    for (let k = 0; k < 14; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(k % 5 === 4 ? 0.09 : 0.08, 0.016, 0.082), notch); c.position.y = 0.4 + k * 0.075; g.add(c); }
+    const shoe = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 4), brass); shoe.rotation.x = Math.PI; shoe.position.y = -0.5; g.add(shoe);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.11), brass); head.position.y = 1.47; g.add(head);
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 5, 10, Math.PI * 1.2), iron); hook.position.set(0.1, 1.52, 0); g.add(hook);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.15, 8), iron); w.position.set(0.19, 1.3, 0); w.name = 'Tally_Stick_Weight'; g.add(w);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 4), iron); cord.position.set(0.19, 1.43, 0); g.add(cord);
+    return g;
+  },
+  // the Reeve's Clerk's ledger: the arrears, a great book bound in black, iron corners and clasp, a chain off its spine
+  // to his wrist
+  clerkledger: () => {
+    const g = book({ name: 'Clerk_Ledger', w: 0.6, h: 0.5, t: 0.24, cover: 0x22201c, edge: 0x6a6660, pages: 0xcfc2a0, clasp: 0x6a6660, corners: true }); g.scale.setScalar(0.8);
+    const iron = mat(0x4a4846, 0.8, 0.5);
+    for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 4, 8), iron); l.scale.y = 1.5; l.position.set(0, 0.0 - k * 0.1, -0.3); if (k % 2) l.rotation.y = Math.PI / 2; g.add(l); }
+    return g;
+  },
+  // the Reeve's Clerk's chain of office (the chest's space): iron links over the shoulders and down the breast, three
+  // brass tally-weights hung off it, an iron collar under
+  reevechain: () => {
+    const g = new THREE.Group(); g.name = 'Reeve_Chain';
+    const iron = mat(0x5a5652, 0.8, 0.45), dark = mat(0x34302c, 0.8, 0.5), brass = mat(0xd0a048, 0.85, 0.32);
+    const curve = new THREE.CatmullRomCurve3([[-0.34, 0.25, -0.06], [-0.3, 0.17, 0.22], [-0.17, 0.0, 0.42], [0, -0.1, 0.46], [0.17, 0.0, 0.42], [0.3, 0.17, 0.22], [0.34, 0.25, -0.06], [0, 0.3, -0.3]].map((p) => new THREE.Vector3(...p)), true);
+    const n = 28, at = new THREE.Vector3(), t = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { curve.getPointAt(i / n, at); curve.getTangentAt(i / n, t); const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.05), i % 2 ? dark : iron); l.position.copy(at); l.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), t); l.name = 'Reeve_Chain_Link'; g.add(l); }
+    for (const [x, y, z] of [[-0.14, -0.08, 0.44], [0, -0.22, 0.48], [0.14, -0.08, 0.44]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.06, 0.1, 8), brass); w.position.set(x, y, z); w.name = 'Reeve_Chain_Weight'; g.add(w); }
+    return g;
+  },
+  // Grandmother Yew's staff: a gnarled stave of yew, red-brown, a sprig of its own dark needles and red berries bound at
+  // its head, a hedge-caller's charms hung off it (bone, a red bead); carried upright
+  yewstaff: () => {
+    const g = new THREE.Group(); g.name = 'Yew_Staff'; g.userData.hang = 'up';
+    const wood = mat(0x6a3a26, 0, 0.85), needle = mat(0x2e4a28, 0, 0.9), berry = mat(0xc0281e, 0.1, 0.45), bone = mat(0xe2d6bc, 0, 0.7), cord = mat(0x6a4a30, 0, 0.9);
+    const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector3(Math.sin(t * 7) * 0.035, -0.62 + t * 1.78, Math.cos(t * 5) * 0.03)); }
+    const shaft = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.06, 7, false), wood); shaft.name = 'Yew_Staff_Shaft'; g.add(shaft);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), wood); knob.position.set(0.02, 1.17, 0.01); g.add(knob);
+    for (let k = 0; k < 7; k++) { const a = k * 0.9, s = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.26, 4), needle); s.scale.z = 0.35; s.position.set(Math.cos(a) * 0.07, 1.08 + (k % 3) * 0.04, Math.sin(a) * 0.07); s.rotation.set(Math.sin(a) * 0.9, a, -Math.cos(a) * 0.9); s.name = 'Yew_Staff_Sprig'; g.add(s); }
+    for (const [x, y, z] of [[0.08, 1.04, 0.05], [-0.05, 1.08, 0.08], [0.02, 1.0, -0.08], [0.1, 1.12, -0.03]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 5), berry); b.position.set(x, y, z); g.add(b); }
+    for (const [a, len] of [[0.4, 0.2], [2.6, 0.26], [4.4, 0.16]]) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, len, 4), cord); c.position.set(Math.cos(a) * 0.07, 0.94 - len / 2, Math.sin(a) * 0.07); g.add(c);
+      const o = new THREE.Mesh(a > 4 ? new THREE.SphereGeometry(0.035, 6, 5) : new THREE.CylinderGeometry(0.022, 0.022, 0.12, 5), a > 4 ? berry : bone); o.position.set(Math.cos(a) * 0.07, 0.94 - len - 0.04, Math.sin(a) * 0.07); g.add(o);
+    }
+    return g;
+  },
+  // Grandmother Yew's shawl (the chest's space): moss-green wool over the shoulders, its point down her back, fringed
+  yewshawl: () => {
+    const g = new THREE.Group(); g.name = 'Yew_Shawl';
+    const wool = new THREE.MeshStandardMaterial({ color: 0x4a5a34, roughness: 0.95, side: THREE.DoubleSide }), dark = mat(0x2e3a20, 0, 0.95);
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.5, 0.4, 18, 1, true, Math.PI * 0.72, Math.PI * 1.56), wool); drape.position.set(0, 0.06, -0.02); drape.name = 'Yew_Shawl_Wool'; g.add(drape);
+    const point = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.42, 3, 1, true), wool); point.rotation.x = Math.PI; point.scale.z = 0.2; point.position.set(0, -0.32, -0.42); point.name = 'Yew_Shawl_Wool'; g.add(point);
+    for (let k = 0; k < 16; k++) { const a = Math.PI * 0.8 + (k / 15) * Math.PI * 1.4, f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.01), dark); f.position.set(Math.cos(a) * 0.5, -0.19, Math.sin(a) * 0.5 - 0.02); f.rotation.y = -a; g.add(f); }
+    return g;
+  },
+  // Moth's wand: a slim hazel stick, its bark pale-ringed, a pair of moth's wings (grey-brown, an eye on each) bound at
+  // its tip with a red thread, a bead below (a hedge-caller's boy's: carried head up)
+  hazelwand: () => {
+    const g = new THREE.Group(); g.name = 'Hazel_Wand'; g.userData.hang = 'up';
+    const wood = mat(0x8a6a44, 0, 0.85), ring = mat(0xc8b48a, 0, 0.85), wing = new THREE.MeshStandardMaterial({ color: 0xb8a888, roughness: 0.9, side: THREE.DoubleSide }), eye = mat(0x3a2a20, 0, 0.8), thread = mat(0xb0302a, 0, 0.7);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.95, 7), wood); stick.position.y = 0.26; g.add(stick);
+    for (const y of [0.1, 0.32, 0.52]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 7), ring); r.position.y = y; g.add(r); }
+    for (const s of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.CircleGeometry(0.15, 10), wing); w.scale.set(1.3, 0.9, 1); w.position.set(s * 0.15, 0.8, 0); w.rotation.set(0, s * 0.35, s * 0.35); w.name = 'Hazel_Wand_Wing'; g.add(w);
+      const e = new THREE.Mesh(new THREE.CircleGeometry(0.04, 8), eye); e.position.set(s * 0.17, 0.81, 0.012 * s); e.rotation.copy(w.rotation); g.add(e);
+    }
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 4, 8), thread); tie.rotation.x = Math.PI / 2; tie.position.y = 0.76; g.add(tie);
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.035, 7, 5), thread); bead.position.set(0.04, 0.66, 0.02); g.add(bead);
+    return g;
+  },
 };
 
 // a long coat's skirts (the hips' space): broadcloth from the waist down, open at the front for the legs, its edges and

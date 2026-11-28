@@ -253,6 +253,28 @@ freed by `reeves_clerk`; found in the loft (`npcs.js`, as Maren).
 **The art:** the five foes, the Clerk, Grandmother Yew and Moth as figures (models, `cast.json`, faces); the `granary`
 kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and barn doors; critic rounds on the Stage.
 
+### The story as built (G3)
+
+- **Grandmother Yew** (`content/npcs/grandmother_yew.json`, `yew.ink`, hub `yew_hub`, flag `met_yew`, reads `with_moth`):
+  "Grandmother" is the steading's word for her, not kinship. She tells time in grandmothers, never years ("twelve
+  grandmothers back" for the Fall), her one device. Knots `yew_arrears_offer` / `_active` / `_turnin`,
+  `yew_charcoal_offer` / `_active` / `_turnin`, and three about the wood (the barns, the hedge-callers, Rookstead).
+- **Moth** (`moth.json`, `moth.ink`, hub `moth_hub`, flag `met_moth`): Yew's apprentice, not her grandson. He took the
+  courtesies (bread and salt) to the Barn's door-stone, found the clans' seal cut and the loft lamp lit, and went up.
+  The Clerk's count was short, so he counted Moth, who lies bound in straw bands at the end of a row of sheaves. He asks
+  leave of the dead and of places before he does anything ("By your leave"), his device.
+- ***Arrears*** (steps `barn`, `clerk`): the Barn's bays have gaps in their rows and drag marks to the doors.
+  ***Charcoal and Coin*** (steps `carts`, `nan`): Nan Ruddock lifts the sacking. Under it, a cartload of the grandparents.
+  The buyer's coin comes in coal-red wax with a thumbprint, the robes' wax she paid Garrow's men from. She won't drive
+  for a contract whose bill lies about its load: the first hint of the Redhand's turn at the Stair (Act VI). Yew takes
+  it in: a clan short of grain is selling its grandparents, and the moot at the Antler Stones must hear it (G4).
+- **Nan Ruddock** (`kellsrest.ink` `nan_clearing`): canon's Garrow's quartermaster, unchanged. Her Greenwood knots are
+  chosen by `afield` (1 out on the land) when the sim binds it, else by the Reeve's Clerk having fallen.
+- **The hand-off from Act IV:** Hester's last turn-in, *The Seventh Voice*'s done line and its end card now point west to
+  the Cult's carts on the Tithe Road, not up the Pilgrims' Stair (shut until Act V's end since G2).
+- **The Journal** (`story.json`): the leads `clerk` and `moth`, `leadsTitle.greenwood`, and `end.greenwood`.
+  **The site's words:** `content/sites/hollin_ford_barn.json`.
+
 ## 5. Balance
 
 The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;

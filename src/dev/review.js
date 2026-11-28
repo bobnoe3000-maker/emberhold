@@ -19,6 +19,7 @@ const CAST = [
   ['party', 'hero_wren', 'Wren'],   // (M8, Act II: the Fens' found companion)
   ['party', 'hero_tamsin', 'Tamsin'],   // (v1.124, Act III: the Reach's found companion)
   ['party', 'hero_maren', 'Maren'],   // (v1.150, Act IV: the Tidemark's found companion)
+  ['party', 'hero_moth', 'Moth'],   // (Act V: the Greenwood's found companion, greenwood-plan.md §3)
   ['party', 'hero_wren_bow', 'Wren bow'], ['party', 'hero_wren_longbow', 'Wren long'], ['party', 'hero_wren_xbow', 'Wren xbow'], ['party', 'hero_wren_hxbow', 'Wren hxbow'],   // (her ranged looks)
   ['town', 'npc_maudry', 'Maudry'], ['town', 'npc_osric', 'Osric'], ['town', 'npc_ilse', 'Ilse'], ['town', 'npc_wendel', 'Wendel'], ['town', 'npc_bess', 'Bess'],
   ['town', 'npc_col', 'Col'], ['town', 'npc_jory', 'Jory'], ['town', 'npc_nell', 'Nell'], ['town', 'npc_hedda', 'Hedda'],
@@ -28,7 +29,8 @@ const CAST = [
   ['town', 'npc_nan_ruddock', 'Nan Ruddock'], ['town', 'npc_clerk', 'Assay clerk'],   // (Kell's Rest's, reach-plan.md the build sheet)
   ['town', 'npc_hester_quaile', 'Hester Quaile'],   // (Tollhaven's, tidemark-plan.md the build sheet)
   ['town', 'npc_old_gannet', 'Old Gannet'],   // (the Lamp Fort's gate, tidemark-plan.md step 4's build sheet)
-  ['town', 'npc_lucan', 'Lucan Varro'],   // (on his throne room's steps, Highmarch's floor 2, tidemark-plan.md step 6's build sheet)
+  ['town', 'npc_lucan', 'Lucan Varro'],
+  ['town', 'npc_grandmother_yew', 'Grandmother Yew'],   // (Rookstead's, under the oak: greenwood-plan.md §3)   // (on his throne room's steps, Highmarch's floor 2, tidemark-plan.md step 6's build sheet)
   ['town', 'npc_tobin', 'Tobin'], ['town', 'npc_ned', 'Ned'], ['town', 'npc_hester', 'Hester'],   // (v1.48: by the Vale's dungeons' ways in)
 ];
 

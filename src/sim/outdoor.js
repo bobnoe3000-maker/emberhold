@@ -1603,8 +1603,12 @@ function buildGreenwood(seed) {
   // Rookstead's way in, between its tall stones (the town scene's east gate); the Tithe Road east, into Solmere (a crossroads)
   o.exits.push({ x0: rookstead[0] - 8, y0: rookstead[1] - 4, x1: rookstead[0] - 1, y1: rookstead[1] + 4, to: 'town', arrive: 'overland' });
   o.exits.push({ x0: 263, y0: entry[1] - 9, x1: 271, y1: entry[1] + 9, to: 'solmere' });
+  // Hollin Ford Barn's door (G3, docs/greenwood-plan.md §4a): the barn's own doors at the foot of the ford's east-bank
+  // track, as the Tidemark's dungeons' doors are exits to their site
+  o.exits.push({ x0: barn[0] - 2.5, y0: barn[1] - 2, x1: barn[0] + 2.5, y1: barn[1] + 1.5, to: 'dungeon', site: 'hollin_ford_barn' });
   o.arrivals = { default: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, rookstead: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, solmere: { x: 255.5, y: entry[1] + 0.5 },
-    hollin_ford: { x: hollin[0] - 14.5, y: hollin[1] + 0.5 } };
+    hollin_ford: { x: hollin[0] - 14.5, y: hollin[1] + 0.5 },
+    hollin_ford_barn: { x: barn[0] + 0.5, y: barn[1] - 7.5 } };   // (back up the track, off the door)
   o.spawn = o.arrivals.default;
   return o;
 }

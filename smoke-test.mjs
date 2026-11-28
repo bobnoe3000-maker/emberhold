@@ -246,7 +246,15 @@ console.log('the right party holds same-level rooms (L42, L45):', rightHighOk, r
 const bandHigh = [42, 45].map((lv) => [roomVisit({ lv, secs: 120 }), roomVisit({ classes: FRC, lv, rl: lv + 3 })]);
 const bandHighOk = bandHigh.every(([solo, up]) => solo.defeated && solo.waves <= 2 && up.defeated);
 console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L42, L45):', bandHighOk, bandHigh.flat().map(show).join(', '));
-const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk;
+// (v1.167) the Greenwood's first band, Hollin Ford Barn (46–50): the contract at 48 (docs/greenwood-plan.md §4a; 51–60 as
+// their bands are built)
+const right48 = [20260807, 777].map((seed) => roomVisit({ seed, classes: FRC, lv: 48 }));
+const right48Ok = right48.every((v) => v.waves >= 10 && !v.fallenEarly);
+console.log('the right party holds same-level rooms (L48):', right48Ok, right48.map(show).join(', '));
+const solo48 = roomVisit({ lv: 48, secs: 120 }), up48 = roomVisit({ classes: FRC, lv: 48, rl: 51 });
+const band48Ok = solo48.defeated && solo48.waves <= 2 && up48.defeated;
+console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L48):', band48Ok, [solo48, up48].map(show).join(', '));
+const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok;
 const rl = createSim(20260807, undefined, { scene: 'dungeon' }).world, rlv = [...rl.roomLevels.values()];
 // (2026-11-02, the Vale authored: plans.js) the Old Barrows' first floor: the Cutting and the Breach at 1, the Robbed Tomb
 // (the offshoot) and the hall a level up, at 2; the entrance safe

@@ -139,6 +139,13 @@ export const CAMPS = [
   { id: 'tide_siege', region: 'tidemark', kind: 'camp', name: 'The siege lines', x: 65.5, y: 72.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 43,
     family: 'siege', band: ['engineer', 'legionary', 'engineer'], elite: 0.3, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
     dress: [['brazier', -4.2, -2.6], ['brazier', 4.4, -2.8], ['cart', 4.6, 2.4], ['spoil', -4.4, 2.6], ['crates', 0.4, 4.4]] },
+  // (v1.167, docs/greenwood-plan.md §4a) the Greenwood's first: the Charcoal Clearing south of the Tithe Road (outdoor.js
+  // GREENWOOD.clearing), where the Cult's carts are loaded with the clans' charcoal, its carters (the Redhand who drive
+  // them) and a buyer at their fire among the carts and the kilns' woodpile (Hollin Ford Barn's band: level 48). Charcoal
+  // and Coin's camp (quests.js), Nan Ruddock up its track once Arrears is done (npcs.js `afield`)
+  { id: 'charcoal_carts', region: 'greenwood', kind: 'camp', name: 'The Charcoal Clearing', x: 150.5, y: 216.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 48,
+    family: 'ford', band: ['carter', 'buyer', 'carter'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    dress: [['cookfire', 0, 0], ['sacks', -1.6, 3.8], ['crates', 4.6, -1.4], ['barrels', -4.4, 1.6]] },
   // ── a STAND (v1.151 step 5, docs/tidemark-plan.md's build sheet): a held position, not a spawn point. Up only while its
   // chapter is in hand and its flag isn't set; its waves come in from `from` (an offset: the road east), a room's wave at
   // its level a step tougher each time, an elite every fourth, until `waves` have fallen; `allies` (classes) stand with the

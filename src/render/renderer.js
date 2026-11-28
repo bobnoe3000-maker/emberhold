@@ -76,7 +76,12 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   legionary: 'enemy_legionary', engineer: 'enemy_engineer', champion: 'boss_champion', lucan: 'boss_lucan',
   // (v1.157, the Tidemark's region boss: tools/actor-lab variant TB5) the Grace's master, her drowned captain, a man's size
   // as the Tidemark's bosses are baked (73 px), not the Kingstone's giant's
-  the_grace: 'boss_grace' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  the_grace: 'boss_grace',
+  // (Hollin Ford Barn, docs/greenwood-plan.md §3, §4a; tools/actor-lab variants GW1–GW5, GWB1) the wood's wolves (built in
+  // code on the hound's bones), the Redhand carters (a kettle hat, a cudgel, the carts' rope), the Cult's buyers (hooded,
+  // a purse, the ember rod), the barn-wights (the tithe bound in straw, drawn half seen: GHOSTLY), the tallymen (Ashbound
+  // clerks in chains, a tally-weight on its chain) and the Reeve's Clerk (the ledger, the tally-stick)
+  wolf: 'enemy_wolf', carter: 'enemy_carter', buyer: 'enemy_buyer', barnwight: 'enemy_barnwight', tallyman: 'enemy_tallyman', reeves_clerk: 'boss_reeves_clerk' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5 });   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
@@ -90,7 +95,10 @@ const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine:
 const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 /** how much larger than its model a foe is drawn @param {any} e @param {any} [atl] his atlas @param {any} [w] the world */
 const bigOf = (e, atl, w) => BIG[e.kind] || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
-const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster']));   // (they rise from the ground and shamble)
+const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk']));   // (they rise from the ground and shamble)
+// (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
+// the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
+const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });
 // walk-cycle length in tiles (one full loop of the baked walk clip): frames advance with
 // distance, so this sets the stride — hero/companion run (Running_A), skeleton shamble
 const STRIDE = { hero: 4.5, skel: 3.2, walk: 2.2 };   // tiles a cycle, from the baked feet: the party's run ~50 px of screen travel, the Ashbound's shuffle ~36 px;
@@ -254,12 +262,12 @@ export function createRenderer(canvas, sim, input) {
   function boltSprite(kind) {
     if (bolts[kind]) return bolts[kind];
     const w = 7, h = 7, sp = { w, h, ax: 3, ay: 3, mask: new Uint8Array(w * h), alb: new Uint8Array(w * h * 3), nrm: new Uint8Array(w * h * 3), emi: new Uint8Array(w * h) };
-    const col = kind === 'fire' ? [255, 170, 80] : kind === 'soul' ? [190, 150, 255] : kind === 'hex' ? [160, 235, 110] : kind === 'spirit' ? [150, 235, 215] : kind === 'marsh' ? [200, 240, 205] : kind === 'web' ? [232, 230, 214] : kind === 'firespit' ? [255, 120, 40] : [210, 210, 220], glow = kind === 'fire' || kind === 'firespit' ? 5 : kind === 'soul' ? 2 : kind === 'hex' ? 1 : kind === 'spirit' ? 8 : kind === 'marsh' ? 10 : 0;
+    const col = kind === 'tally' ? [196, 168, 112] : kind === 'fire' ? [255, 170, 80] : kind === 'soul' ? [190, 150, 255] : kind === 'hex' ? [160, 235, 110] : kind === 'spirit' ? [150, 235, 215] : kind === 'marsh' ? [200, 240, 205] : kind === 'web' ? [232, 230, 214] : kind === 'firespit' ? [255, 120, 40] : [210, 210, 220], glow = kind === 'fire' || kind === 'firespit' ? 5 : kind === 'soul' ? 2 : kind === 'hex' ? 1 : kind === 'spirit' ? 8 : kind === 'marsh' ? 10 : 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       // a round orb, a hot core in a coloured rim (a 2.9 radius took the whole 5 × 5 square and read as a square tile at
       // any zoom: art critic pass 16, the effects' strips)
-      const d = Math.hypot(x - 3, y - 3); if (d > (kind === 'bolt' ? 1.6 : 2.5)) continue;
-      const j = y * w + x, hot = kind !== 'bolt' && d < 1.2, c = hot ? [col[0] + (255 - col[0]) * 0.6, col[1] + (255 - col[1]) * 0.6, col[2] + (255 - col[2]) * 0.6] : col;
+      const d = Math.hypot(x - 3, y - 3); if (d > (kind === 'bolt' ? 1.6 : kind === 'tally' ? 2.1 : 2.5)) continue;
+      const j = y * w + x, hot = kind !== 'bolt' && kind !== 'tally' && d < 1.2, c = hot ? [col[0] + (255 - col[0]) * 0.6, col[1] + (255 - col[1]) * 0.6, col[2] + (255 - col[2]) * 0.6] : col;
       sp.mask[j] = 1; sp.alb.set(c, j * 3); sp.nrm.set([127, 160, 250], j * 3); sp.emi[j] = d < (kind === 'fire' ? 2.6 : 1.8) ? glow : 0;   // (fire: the whole orb burns, lava-hot; with ember at its core it read a dull tan at night)
     }
     return (bolts[kind] = sp);
@@ -572,14 +580,14 @@ export function createRenderer(canvas, sim, input) {
     t.push(bx, by); if (t.length > 14) t.splice(0, 2);
     const P = proj(bx, by), pts = [];
     for (let k = 0; k < t.length; k += 2) { const q = proj(t[k], t[k + 1]); pts.push({ sx: q.sx, sy: q.sy - 18 }); }
-    fx.trail(pts, BOLT_RGB[kind] || BOLT_RGB.bolt, P.key, P.sy, P.h, kind === 'arrow');
+    fx.trail(pts, BOLT_RGB[kind] || BOLT_RGB.bolt, P.key, P.sy, P.h, kind === 'arrow' || kind === 'tally');   // (a tally-weight's flight a thin streak, an iron thing, not a bolt of light)
     if (b.skill === 'firebolt') sfx.fireHead(pts, P.key, P.sy, P.h, clock());   // (the Firebolt's own head: skillfx.js)
     nextBolts.add(b);
   }
   function boltsLand(now) {                                     // a bolt gone since the last frame has landed: burst where it was
     for (const b of liveBolts) if (!nextBolts.has(b)) {
       const t = trails.get(b); if (!t || !t.length) continue;
-      const small = b.kind === 'arrow' || b.kind === 'bolt';
+      const small = b.kind === 'arrow' || b.kind === 'bolt' || b.kind === 'tally';
       fx.burst(t[t.length - 2], t[t.length - 1], BOLT_RGB[b.kind] || BOLT_RGB.bolt, { now, size: small ? 0.55 : 1, ember: b.kind === 'fire' });
       if (b.kind === 'fire' && b.skill !== 'firebolt') blast(t[t.length - 2], t[t.length - 1], now, 0.3, 0.9);   // (a Firebolt's own: its 'skill' event)
     }
@@ -853,7 +861,7 @@ export function createRenderer(canvas, sim, input) {
       const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2,
         spawnP: e.spawn > 0 && undead ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
       const fade = dead ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
-      draws.push({ d: exi + eyi, fx: ex, fy: ey, h: ez * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !undead && e.spawn > 0 ? e.spawn / 0.5 : 0 }, team: dead ? 0 : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined });   // (the living walk in out of the dark: a fade, not a rise)
+      draws.push({ d: exi + eyi, fx: ex, fy: ey, h: ez * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !undead && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead ? 0 : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined });   // (the living walk in out of the dark: a fade, not a rise)
     }
     // bolts in flight: small glowing sprites, a little above the ground
     for (const b of sim.world.projectiles || []) {
@@ -862,7 +870,7 @@ export function createRenderer(canvas, sim, input) {
       let sp;
       if (b.kind === 'arrow') { const vx = b.tgt.x - b.sx, vy = b.tgt.y - b.sy, a = Math.atan2((vx + vy) * HH, (vx - vy) * HW); sp = arrowSprite(((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16); }
       else sp = boltSprite(b.kind);
-      draws.push({ d: bx + by + 0.2, sp, fx: ox + bp.sx, fy: oy + bp.sy - 18, h: bz * ZH + 18, k: bx + by + 1.5, lift: 18, glow: b.kind !== 'arrow' && b.kind !== 'bolt' });   // (lift, glow: hybrid.js stands it in Luminati's world, lit by its own light)
+      draws.push({ d: bx + by + 0.2, sp, fx: ox + bp.sx, fy: oy + bp.sy - 18, h: bz * ZH + 18, k: bx + by + 1.5, lift: 18, glow: b.kind !== 'arrow' && b.kind !== 'bolt' && b.kind !== 'tally' });   // (lift, glow: hybrid.js stands it in Luminati's world, lit by its own light)
     }
     if (globalThis.__trace) globalThis.__trace.push({ t: now, ox, oy, rx: lastCam.rx, ry: lastCam.ry, ix, iy, mv: p.moving,   // dev: motion trace (per rendered frame)
       party: draws.filter((d) => d.team === 1 && d.a).map((d) => [d.fx, d.fy, d.a.frame, d.a.dir]),
@@ -1154,6 +1162,7 @@ export function createRenderer(canvas, sim, input) {
     else if (c.t === 'warded') addFloat(c.x, c.y, 'warded', '#8fc8ff', 10);
     else if (c.t === 'wardBreak') moment('ward_break', { by: c.id, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true });   // a ward spent: it shatters (skillfx.js)
     else if (c.t === 'hex') addFloat(c.x, c.y, 'hexed', '#b8e070', 11, 20);
+    else if (c.t === 'tally') moment('tally_mark', { by: null, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true, life: c.secs || undefined });   // (v1.167: a tallyman's weight marks who it struck)
     else if (c.t === 'freed') fx.beam(c.x, c.y, SOUL_FREE, { now: clock(), life: 1.4 });   // a bound foe laid down by its lamp's breaking: its soul goes up
     else if (c.t === 'lifeline') addFloat(c.x, c.y, 'Lifeline', '#f0e0a0', 12, 24);
   });
@@ -1211,6 +1220,13 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossFled', ({ id }) => { banner = { text: `${bossName(id)} runs`, sub: 'out by the back stair, and gone', until: clock() + 2600 }; });
   sim.bus.on('bossVents', ({ id }) => { banner = { text: `${bossName(id)} opens the vents`, sub: bossLine.vents[1], until: clock() + 1800, small: true }; });
   sim.bus.on('bossMud', (e) => { moment('boss_mud', e); jolt('stamp', e.x, e.y); });
+  // (Hollin Ford Barn, v1.167) the Reeve's Clerk's mark (battle.js 'bossMark'): told on its member for its wind, held on
+  // them for its t, struck off early when it runs out or he falls; a tallyman's weight's own small mark ('combat' tally)
+  sim.bus.on('bossMark', (e) => {
+    if (e.coming) moment('boss_mark_told', e, { ally: true, life: e.wind || undefined });
+    else if (e.landed) { sfx.end('boss_mark_told', e.by); moment('boss_mark', e, { ally: true, life: e.t || undefined }); banner = { text: `${bossName(e.id)} ${bossLine.mark[0]}`, sub: bossLine.mark[1], until: clock() + 1800, small: true }; }
+    else if (e.ended) sfx.end('boss_mark', e.by);
+  });
   sim.bus.on('bossFlood', (e) => { if (e.level > 0) { moment('boss_bells', e); jolt('bell', e.x ?? sim.state.player.x, e.y ?? sim.state.player.y); } });
   sim.bus.on('levelUp', (l) => {
     const i = sim.state.party.findIndex((q) => q.id === l.id), m = sim.state.party[i]; if (!m) return;   // (one on the bench isn't drawn)
@@ -1241,7 +1257,8 @@ export function createRenderer(canvas, sim, input) {
     tide: ['calls the tide in', 'the drowned mend in the water: keep to the middle'],
     boarding: ['calls away boarders', 'stand where a grapple lands and cut its line'],
     shieldwall: ['calls his wall', 'shields turn blows from the front: go round, or knock one down'],   // (the Seventh's Champion, v1.154)
-    canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'] };   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'],
+    mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'] };   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');

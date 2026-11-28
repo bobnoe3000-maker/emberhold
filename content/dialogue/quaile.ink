@@ -222,7 +222,8 @@ You tell Hester about Highmarch: the Champion on his bastion, Lucan sitting down
 "And the crate went north with this Kindler days before you got there." She taps the slate. "Freight paid at Tollhaven. I said I'd find out what I was paid for. I was paid to watch the sea while it went up the road."
 "The League will vote it a victory at the next table: the bridge held, the coast is quiet, and nobody's being crowned in the capital this year. Then they'll argue about who pays for the dinner."
 { with_maren == 1: Maren straightens the boathook. "I told him he had a good voice. I left out the part about the harbour." }
-"If you're going after them, it's west over the bridge to Solmere, and north up the Sol from there to the Heights. The bridge takes a silver penny going west. Yours is waived. I've put it on Highmarch's account."
+"The road after them goes west over the bridge to Solmere. The bridge takes a silver penny going west. Yours is waived. I've put it on Highmarch's account."
+"My factor in Solmere writes that the Cult has carts on the old Tithe Road, west out of the city into the Greenwood. Empty going in, heavy coming out, and nobody tolls them. I'd want to know what they carry before I climbed anything."
 -> quaile_topics
 
 // after Low Water: Old Gannet's light, and the Gull Fleet at his door (gannet.ink has The Keeper's Light)

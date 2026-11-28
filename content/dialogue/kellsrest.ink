@@ -4,6 +4,12 @@
 // through him: a word with him is Paid by Weight's first step (quests.js `meet`; s_ is read before this conversation
 // counts). Entry knots: nan_hub, clerk_hub. Bound in by src/story/adapter.js from the sim (sim/npcs.js varsFor; core.js
 // boss_<id>; quests.js q_ / s_). Effects: met_nan, met_clerk.
+// (v1.82, Act V; docs/greenwood-plan.md §4a) Once Arrears is done Nan is also out in the Greenwood, up the track from the
+// Charcoal Clearing (npcs.js `afield`): what's left of the Redhand drive the Cult's carts, on the contract she took over
+// with the rest of Garrow's debts. A word with her once the carts are beaten is Charcoal and Coin's second step
+// (quests.js `meet`; q_ / s_ read before this conversation counts): she lifts the sacking off a cart. Her device is the
+// contract ("Nothing personal. It's in the contract."). Entry nan_hub → nan_clearing. Which Nan is talking: `afield` 1
+// out on the land, 0 at the Yards' gate, when the sim binds it; unbound (−1), the Reeve's Clerk fallen stands in for it.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -18,9 +24,14 @@ VAR boss_weighmaster = 0
 VAR boss_morrow_vane = 0
 VAR q_ch3_paid_by_weight = -1
 VAR s_ch3_paid_by_weight = 0
+VAR boss_reeves_clerk = 0
+VAR afield = -1
+VAR q_ch5_charcoal_and_coin = -1
+VAR s_ch5_charcoal_and_coin = 0
 
 // ── Nan Ruddock, at the yard gate ──
 == nan_hub ==
+{ afield == 1 || (afield == -1 && boss_reeves_clerk == 1): -> nan_clearing }
 { flag_met_nan == 0: -> nan_first_meet }
 { boss_weighmaster == 1: -> nan_after }
 {&Nan Ruddock is leaning on the gatepost, cleaning her nails with a knife she clearly uses for other things.|"Still here? So am I. The Assay pays by the day."|Nan is counting her men on the wall. The number she gets doesn't please her, but it doesn't surprise her either.}
@@ -52,6 +63,47 @@ A broad woman in a red sash sits on an upturned crate by the yard gate, with a l
     -> nan_topics
 + [We'll be going in.]
     "Then you'll be going past my lads. Nothing personal." She picks up the crossbow. Not toward you. Not yet.
+    -> END
+
+// ── (v1.82, Act V) Nan at the Charcoal Clearing: Charcoal and Coin (content/quests/ch5_charcoal_and_coin.json) ──
+// (no knot here opens on a line with effects: the meet counts as the talk opens, so the sim's variables come back with the
+// chapter ready, and replaying a first line would send the talk through nan_clearing again, to nan_charcoal_after)
+== nan_clearing ==
+{ q_ch5_charcoal_and_coin == 1 && s_ch5_charcoal_and_coin >= 1: -> nan_charcoal_sacking }
+{ q_ch5_charcoal_and_coin >= 2: -> nan_charcoal_after }
+-> nan_charcoal_before
+
+== nan_charcoal_before ==
+{ flag_met_nan == 0: A broad woman in a red sash stands at the side of the track with a crossbow over her shoulder, watching her carters tie the sacking down in the clearing below. | Nan Ruddock stands at the side of the track with a crossbow over her shoulder, watching her carters tie the sacking down in the clearing below. }
+{ flag_met_nan == 0: "Ruddock. Nan. I was Garrow's quartermaster. I had the Assay's gate in the Reach, until the Assay ran short of anyone to pay us. Now I've the carts." | "The Yards. I remember you. I remember everyone who walks past my lads. It saves time later." } # flag: set met_nan
+"The carts go out at dark, east on the Tithe Road to Solmere. Nobody looks under the sacking. My lads see to that. Nothing personal. It's in the contract."
+{ q_ch5_charcoal_and_coin == 1: "You've come to look. I can see it on you. I'm paid to see them loaded, not to stand in front of them. My lads are paid to stand in front of them." }
+-> nan_clearing_topics
+
+== nan_charcoal_sacking ==
+Nan Ruddock is standing at the side of the track with a crossbow over her shoulder. She looks down at her carters on the ground in the clearing, then at the buyer, then at you.
+"I talk to a company before my lads fight it. You came in from the wrong side and didn't give me the chance. I don't apologise after, and I'm not starting today." # flag: set met_nan
+"The contract's the buyer's. Carts and carters, the Clearing to Solmere, a load of charcoal a cart, paid on the day. A load I write off, I look at first. Garrow taught me that. It was the one useful thing he did."
+She walks down to the carts with you, takes hold of the sacking on the nearest one, and pulls it back.
+Under it, in rows, bound in straw bands like sheaves, lie the dead: old men and old women in clan wool gone grey, laid head to foot as they were laid in the barns, their hands folded.
+Nan looks at them for a long moment. "Charcoal," she says.
+"The buyer pays a clan in coin, a cart at a time. The clan opens its barn. My lads drive. The bill says charcoal so the gate at Solmere never has to read anything else."
+"A bill that lies about its load breaks the contract, and I don't drive for a broken one." She lets the sacking fall. "Tell the old woman under the oak. And tell her whose coin it is. It comes sealed in coal-red wax, with a thumbprint in it. I paid Garrow's lads out of that wax for years."
+-> nan_clearing_topics
+
+== nan_charcoal_after ==
+{&Nan Ruddock is sitting on the shaft of an empty cart with the crossbow across her knees.|"Still here. My lads are owed to the month's end. I'm thinking about who pays it."|Nan is watching the road east, where the carts went.}
+-> nan_clearing_topics
+
+== nan_clearing_topics ==
++ { q_ch5_charcoal_and_coin >= 2 } [Who sold them?]
+    "A clan short of grain. Which one is for the clans to say, at their moot. I know the buyer met a man here at dusk with a cart, and the cart was full."
+    -> nan_clearing_topics
++ [Why the Cult's carts?]
+    "Garrow's contract with the robes came to me when he went down, with the rest of his debts. The Cult always has work. It's never once been short of carts."
+    -> nan_clearing_topics
++ [We'll be going.]
+    "If you're going east on the road, go by day. Not all the carters are mine."
     -> END
 
 // ── Davy Pruett, the Assay's clerk ──

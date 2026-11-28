@@ -9713,5 +9713,645 @@
    }
   ],
   "height": 1.1
+ },
+ {
+  "id": "GW1",
+  "cls": "Creature",
+  "label": "Wolf \u00b7 Hollin Ford (the wood's grey wolves: a grizzled coat, a dark saddle, a heavy ruff, the brush hung low, amber eyes; creatures.js wolf, the dogs' trot)",
+  "creature": {
+   "kind": "wolf"
+  },
+  "height": 0.66
+ },
+ {
+  "id": "GW2",
+  "cls": "Greenwood",
+  "label": "Redhand carter \u00b7 Hollin Ford (the Company's men who drive the Cult's carts: its red gone to a drover's rust under a leather jerkin, an iron kettle hat, a knotted cudgel, the carts' rope over his shoulder)",
+  "model": "Rogue",
+  "show": [],
+  "hold": {
+   "handslot.r": "cudgel"
+  },
+  "wear": {
+   "head": "kettle",
+   "chest": "ropecoil"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#7a3020",
+     "#2e0e08"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#5a4028",
+     "#241a10"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#4a3a28",
+     "#18120a"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a2a1e",
+     "#120c08"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#3a3028",
+     "#141008"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#4a3424",
+     "#1a120a"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#4a3424",
+     "#1a120a"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#5a4028",
+     "#241a10"
+    ]
+   }
+  ],
+  "face": "carter"
+ },
+ {
+  "id": "GW3",
+  "cls": "Greenwood",
+  "label": "Cult buyer \u00b7 Hollin Ford (the Cinder Cult's man who buys the clans' dead a cart at a time: hooded in charcoal over an ember-red coat, a fat purse and the tallies he bought, a rod with the Cult's ember; a caster)",
+  "model": "Rogue_Hooded",
+  "show": [
+   "Rogue_Cape"
+  ],
+  "hold": {
+   "handslot.r": "buyerrod"
+  },
+  "wear": {
+   "hips": "buyerpurse"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#7a2a1a",
+     "#2a0a06"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#2e2a2c",
+     "#0e0c0c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#3a3234",
+     "#121010"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#2a2224",
+     "#0c0a0a"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#2a2224",
+     "#0c0a0a"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#c8642a",
+     "#4a1a08"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#3a2a20",
+     "#140e0a"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#3a3234",
+     "#121010"
+    ]
+   }
+  ],
+  "face": "buyer",
+  "pose": [
+   "Spellcasting",
+   0.4
+  ]
+ },
+ {
+  "id": "GW4",
+  "cls": "Greenwood",
+  "label": "Barn-wight \u00b7 Hollin Ford Barn (the stirred tithe: one of the clans' dead the empire laid in the barn like a sheaf, bound in straw and twine; the ghost's pale bone, the tithe-lamp's light in its eyes; drawn half seen, as the Fallen are)",
+  "model": "Skeleton_Minion",
+  "hide": [
+   "Skeleton_Minion_Cloak"
+  ],
+  "wear": {
+   "chest": "sheafbind",
+   "hips": "sheafskirt"
+  },
+  "eyes": "0xf0d890",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#dfe4dc",
+     "#56605c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#8a8470",
+     "#2a281e"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#3a3830",
+     "#121210"
+    ]
+   }
+  ],
+  "height": 1.0
+ },
+ {
+  "id": "GW5",
+  "cls": "Greenwood",
+  "label": "Tallyman \u00b7 Hollin Ford Barn (an Ashbound clerk of the tithe in chains: a scrivener's black cap and ink-black gown, an iron collar and its chain, shackles, a bundle of tally-sticks; the tally-weight he throws on its chain)",
+  "model": "Skeleton_Mage",
+  "hold": {
+   "handslot.r": "tallyweight"
+  },
+  "wear": {
+   "head": "clerkcap",
+   "chest": "clerkchain",
+   "hips": "tallysticks",
+   "lowerarm.l": "shackle"
+  },
+  "hide": [
+   "Skeleton_Mage_Hat"
+  ],
+  "eyes": "0xffb050",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8ccb0",
+     "#4e4636"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#5a5244",
+     "#1c1a14"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#4a4438",
+     "#161410"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#6a5a3a",
+     "#221a0e"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#3a3634",
+     "#121010"
+    ]
+   }
+  ],
+  "height": 1.0
+ },
+ {
+  "id": "GWB1",
+  "cls": "Boss",
+  "label": "The Reeve's Clerk \u00b7 Hollin Ford Barn's loft (the Tithe-Reeve's clerk, bound to the arrears: the tallymen's kind grown grand, a black gown edged in tarnished brass, the reeve's iron chain hung with brass tally-weights, the ledger chained to his wrist, the tally-stick he strikes with; the tithe-lamp's amber in his eyes)",
+  "model": "Skeleton_Mage",
+  "hold": {
+   "handslot.r": "tallystick",
+   "handslot.l": "clerkledger"
+  },
+  "wear": {
+   "head": "clerkcap",
+   "chest": "reevechain",
+   "lowerarm.l": "shackle",
+   "lowerarm.r": "shackle"
+  },
+  "hide": [
+   "Skeleton_Mage_Hat"
+  ],
+  "eyes": "0xffa838",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8ccb0",
+     "#4e4636"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#1e1c22",
+     "#08080a"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2a2628",
+     "#0c0a0a"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#b08a40",
+     "#3a2a10"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#2a2628",
+     "#0c0a0a"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#1e1c22",
+     "#08080a"
+    ]
+   }
+  ],
+  "height": 1.08,
+  "frame": {
+   "scale": {
+    "chest": 1.1
+   }
+  }
+ },
+ {
+  "id": "N36",
+  "cls": "NPC",
+  "label": "Grandmother Yew \u00b7 Rookstead, under the oak: the eldest hedge-caller (very old, small and bent, a moss-green shawl over undyed wool, strings of bone and red beads, her yew staff with its sprig and charms)",
+  "model": "Mage",
+  "show": [],
+  "hold": {
+   "handslot.r": "yewstaff"
+  },
+  "wear": {
+   "chest": [
+    "yewshawl",
+    "beads"
+   ]
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#8a7e62",
+     "#2e281a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#6e624a",
+     "#241e14"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#4a5a34",
+     "#162010"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#6a5a40",
+     "#201a10"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#5a4a34",
+     "#1a140c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#4a5a34",
+     "#162010"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a2e22",
+     "#120e08"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#4a3a2c",
+     "#18120c"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#4a3a2c",
+     "#18120c"
+    ]
+   }
+  ],
+  "face": "grandmother_yew",
+  "height": 0.78,
+  "frame": {
+   "reach": {
+    "lowerleg": 0.82,
+    "foot": 0.85
+   },
+   "bend": {
+    "spine": [
+     0.35,
+     0,
+     0
+    ],
+    "chest": [
+     0.15,
+     0,
+     0
+    ],
+    "head": [
+     -0.38,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "id": "CP5",
+  "cls": "Companion",
+  "label": "Moth \u00b7 a hedge-caller's boy, the Greenwood's found companion, a shaman (slight and young: undyed wool and a moth-grey cape, a hide jerkin, a fang charm, his hazel wand with a moth's wings bound at its tip)",
+  "model": "Mage",
+  "show": [
+   "Mage_Cape"
+  ],
+  "hold": {
+   "handslot.r": "hazelwand"
+  },
+  "wear": {
+   "hips": "charm"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#9a8e72",
+     "#342e20"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#7a6a50",
+     "#262016"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#6a5034",
+     "#22160c"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#cfc3a4",
+     "#5a5040"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#8a8478",
+     "#2e2c26"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#8a8478",
+     "#2e2c26"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#4a3a2a",
+     "#18120a"
+    ]
+   }
+  ],
+  "face": "moth",
+  "height": 0.88
  }
 ]

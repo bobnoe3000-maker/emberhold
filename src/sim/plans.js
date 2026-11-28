@@ -694,6 +694,50 @@ export const PLANS = {
     ] },
   ] },
 
+  // ── Hollin Ford Barn (46–50; the Greenwood, GDD v1.167, docs/greenwood-plan.md §4a, G3): the clans' tithe barn by the
+  //    slow river, kept shut. Floor 1 the ford itself and the carts' track to the barn under the alders (the greenwood kit,
+  //    open air, the river's water standing in the glades: `pools`), floor 2 the barn inside (the `granary` kit: oak posts
+  //    under a high roof, the threshing floor's boards, the bays down the sides, the Unpaid laid in rows like sheaves). A
+  //    band of five, as the Tidemark's: floor 1 at 46–48, floor 2 at 49–50 (`step` 3). The Cult's carters and buyers at
+  //    the ford; the stirred tithe and the Ashbound clerks in the barn; the Reeve's Clerk in the loft, and Moth.
+  //    The Mole's floors' shapes, room for room (the band of five's proven template).
+  hollin_ford_barn: { site: 'hollin_ford_barn', name: 'Hollin Ford Barn', kind: 'wood', base: 46, step: 3, floors: [
+    { name: 'The Ford', spaces: [
+      { id: 'the_ford', name: 'The Ford', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'greenwood',
+        dress: ['tithe_road', 'wood_lamps', 'pools'], note: 'Where the Tithe Road comes down off the causeway into the shallows. The way back is up onto the planks.' },
+      { id: 'the_alder_carr', name: 'The Alder Carr', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'ford',
+        dress: ['alders', 'pools', 'mossy_boulders'], note: 'The river spread out under the alders, black water between the roots. The wolves drink here.' },
+      { id: 'the_reeves_waymark', name: 'The Reeve\'s Waymark', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'ford',
+        dress: ['waymark', 'ruin_blocks', 'chest'], note: 'The empire\'s milestone for the tithe, the miles to the Granary cut in it, the moss in the numbers.' },
+      { id: 'the_cart_track', name: 'The Cart Track', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'ford',
+        dress: ['carts', 'tithe_road', 'wood_lamps'], note: 'The ruts the Cult\'s carts have cut down to the barn, two carts left in them, their loads under sacking.' },
+      { id: 'the_barn_doors', name: 'The Barn Doors', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'greenwood', foes: 'ford',
+        dress: ['barn_doors', 'carts', 'stair_down'], note: 'The barn\'s great doors, barred from outside by the clans and broken open from inside. The way in is down the ramp.' },
+    ], halls: [
+      { from: 'the_ford', to: 'the_alder_carr', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_alder_carr', to: 'the_reeves_waymark', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_alder_carr', to: 'the_cart_track', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_alder_carr', to: 'the_barn_doors', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+    { name: 'The Barn', spaces: [
+      { id: 'the_cart_bay', name: 'The Cart Bay', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 3, kit: 'granary',
+        dress: ['carts', 'barn_lamps', 'stair_up'], note: 'Inside the doors, where the carts were backed in to be unloaded. The ramp up to the doors is the way out.' },
+      { id: 'the_threshing_floor', name: 'The Threshing Floor', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 3, kit: 'granary', foes: 'barn',
+        dress: ['sheaves', 'flails', 'barn_posts'], note: 'The boards worn pale down the middle of the barn, the flails left where the threshers dropped them. What is bound in the sheaves is not grain.' },
+      { id: 'the_reeves_desk', name: 'The Reeve\'s Desk', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 4, kit: 'granary', foes: 'barn',
+        dress: ['tally_desk', 'barn_lamps', 'chest'], note: 'The reeve\'s desk on its platform, the tally sticks in their rack, every notch a soul owed.' },
+      { id: 'the_sheaf_bays', name: 'The Sheaf Bays', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 4, kit: 'granary', foes: 'barn',
+        dress: ['sheaves', 'barn_posts', 'barn_lamps'], note: 'The bays down the barn\'s side, stacked to the beams. Some of the sheaves are moving.' },
+      { id: 'the_loft', name: 'The Loft', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 4, kit: 'granary', foes: 'barn', boss: 'reeves_clerk',
+        dress: ['tithe_lamp', 'sheaves', 'barn_posts'], note: 'Up under the roof, the tithe lamp hung from the great beam and lit. The Reeve\'s Clerk keeps the count here, and keeps the hedge-caller\'s boy who stopped it.' },
+    ], halls: [
+      { from: 'the_cart_bay', to: 'the_threshing_floor', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_threshing_floor', to: 'the_reeves_desk', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_threshing_floor', to: 'the_sheaf_bays', x: 110, y: 8, w: 10, h: 10 },
+      { from: 'the_sheaf_bays', to: 'the_loft', x: 132, y: 34, w: 10, h: 10 },
+    ] },
+  ] },
+
   // ── The Lamp Fort (38; the Tidemark's side vault, GDD v1.151): Old Gannet's coast light on its headland, a fort on the
   //    ramparts kit with the Gull Fleet at its door. One floor; Gannet at the gate; his spare wick in the lamp room's
   //    chest (sites.js `vault`: the keepsake, once), then it seals (`side`, core.js).

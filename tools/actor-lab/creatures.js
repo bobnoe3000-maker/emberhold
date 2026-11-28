@@ -851,6 +851,83 @@ function warhound(o = {}) {
   return { root: root3, clips: dogClips(R, { drop: 0.32 }) };
 }
 
+// ── the Greenwood's wolf (greenwood-plan.md §3, §4a: the wood's wolves, "the quadruped's trot, as the war-hound") ──────
+// A grey timber wolf of the oak wood (world doc §3.8): long in the leg and narrow through the chest as the cinder hound is,
+// but a wild dog and nothing burning: a grizzled coat, a darker saddle down the back, buff on the flanks and the legs,
+// cream at the throat and the belly; a deep ruff round the neck and shoulders that makes its front heavy, the hackles
+// raised along the spine; a broad skull, the ears up and pricked, a long muzzle pale under, the eyes amber and catching
+// the lamps; the brush hung low behind. On the hound's bones (the quadruped's) and the dogs' trot (dogClips). Where the
+// war-hound reads as a pale block with a saddle and the cinder hound as a black lope lit along its seams, this reads as a
+// shaggy grey front tapering to a low brush.
+function wolf(o = {}) {
+  const R = new Rig(o.seed || 97);
+  const coat = new THREE.Color(o.coat || '#7c766c'), saddle = new THREE.Color(o.saddle || '#3e3a34'), buff = new THREE.Color(o.buff || '#a08664'), cream = new THREE.Color(o.cream || '#d2c6ae');
+  // (the saddle along the top, the buff down the flanks, the cream under: by the surface's facing)
+  const coatC = (p, n) => (n.y > 0.62 ? mixC(saddle, coat, (1 - n.y) * 1.6) : n.y < -0.4 ? cream : n.y < 0.05 ? mixC(buff, coat, (n.y + 0.4) * 1.6) : coat);
+  const legC = (p, n) => (p.y < 0.12 ? mixC(buff, cream, 0.3) : buff), nose = new THREE.Color('#141210'), maw = new THREE.Color('#4a1c1c'), tooth = new THREE.Color('#e4dcc6');
+  const eye = new THREE.Color(o.eyes || '#f0b040'), earIn = new THREE.Color('#5a4a3e'), claw = new THREE.Color('#2a2420');
+  const root = R.bone('root', null, V(0, 0.5, 0)), pelvis = R.bone('pelvis', root, V(0, 0.52, -0.28)), chest = R.bone('chest', root, V(0, 0.55, 0.22));
+  const neck = R.bone('neck', chest, V(0, 0.62, 0.36)), head = R.bone('head', neck, V(0, 0.74, 0.47)); R.bone('jaw', head, V(0, 0.68, 0.54));
+  // (the brush hangs: its bones go down and back from the croup, not out level as the hound's)
+  let tp = pelvis; const tail = [V(0, 0.47, -0.44), V(0, 0.37, -0.52), V(0, 0.26, -0.56)];
+  tail.forEach((p, i) => { tp = R.bone(`tail${i + 1}`, tp, p); });
+  for (const s of [1, -1]) {
+    const sh = R.bone(`armU${s}`, chest, V(0.115 * s, 0.5, 0.25)), el = R.bone(`armL${s}`, sh, V(0.115 * s, 0.27, 0.24)); R.bone(`paw${s}`, el, V(0.115 * s, 0.045, 0.27));
+    const hip = R.bone(`legU${s}`, pelvis, V(0.12 * s, 0.5, -0.3)), kn = R.bone(`legL${s}`, hip, V(0.12 * s, 0.3, -0.24)); R.bone(`foot${s}`, kn, V(0.12 * s, 0.1, -0.37));
+  }
+  // the body: a deep narrow chest, the loin a little tucked, lean haunches
+  const cy = (z) => 0.53 + 0.035 * Math.max(0, z) - 0.02 * Math.max(0, -z - 0.1);
+  const prof = [[-0.41, 0], [-0.39, 0.075], [-0.33, 0.115], [-0.2, 0.12], [-0.06, 0.112], [0.08, 0.14], [0.2, 0.16], [0.3, 0.14], [0.36, 0.09], [0.39, 0]];
+  const along = (z, pts) => { for (let i = 0; i < pts.length - 1; i++) { const [z0, a] = pts[i], [z1, b] = pts[i + 1]; if (z <= z1) { const k = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); return k < 0.5 ? [[a, 1 - k], [b, k]] : [[b, k], [a, 1 - k]]; } } return [[pts[pts.length - 1][1], 1]]; };
+  const bodyW = R.skin((p) => along(p.z, [[-0.3, 'pelvis'], [-0.12, 'pelvis'], [0.0, 'root'], [0.1, 'root'], [0.2, 'chest'], [0.32, 'chest']]));
+  R.part(hull(prof, 24, cy, 1.22), bodyW, coatC);
+  // the ruff: shaggy shards of fur round the neck and over the shoulders, standing off the hull (the wolf's front heavy)
+  for (let i = 0; i < 22; i++) {
+    const h = hash3(i, 2, 5, 13), h2 = hash3(i, 9, 1, 13), a = (i / 22) * Math.PI * 2, z = 0.22 + 0.12 * h2, r = 0.12 + 0.03 * h;
+    const at = V(Math.cos(a) * r * 1.05, cy(z) + 0.03 + Math.sin(a) * r * 1.1, z + 0.02);
+    if (Math.sin(a) < -0.7) continue;   // (none under the brisket: the forelegs come down there)
+    R.part(new THREE.IcosahedronGeometry(0.05 + 0.025 * h, 0).scale(1, 1.5, 0.8).rotateZ(a - Math.PI / 2).translate(at.x, at.y, at.z), z > 0.26 ? 'chest' : bodyW, Math.sin(a) > 0.5 ? saddle : coat);
+  }
+  // the hackles: soft tufts along the spine from the nape to the croup, darker
+  for (let i = 0; i < 9; i++) { const z = 0.3 - i * 0.075, h = hash3(i, 4, 7, 13), at = V((h - 0.5) * 0.03, cy(z) + 0.11 + (z > 0.12 ? 0.035 : 0), z), len = 0.07 + 0.03 * h - i * 0.004;
+    R.part(new THREE.ConeGeometry(0.035, len, 5).rotateX(-0.9).translate(at.x, at.y + len * 0.3, at.z - len * 0.2), z > 0.2 ? 'chest' : bodyW, saddle); }
+  // the neck and head: a broad skull, a long muzzle, the ears pricked
+  R.part(limb(V(0, 0.6, 0.3), V(0, 0.72, 0.45), 0.085, 0.07, 9), 'neck', coatC);
+  R.part(blob(V(0, 0.75, 0.48), [0.085, 0.075, 0.085], [10, 8]), 'head', coatC);
+  R.part(blob(V(0, 0.755, 0.42), [0.07, 0.065, 0.05], [8, 6]), 'head', coatC);                                 // (the cheeks' ruff)
+  R.part(limb(V(0, 0.735, 0.52), V(0, 0.7, 0.67), 0.05, 0.027, 8), 'head', (p, n) => (n.y < -0.1 ? cream : coat));   // the muzzle, pale under
+  R.part(blob(V(0, 0.705, 0.675), [0.02, 0.016, 0.015], [6, 4]), 'head', nose);
+  for (const s of [1, -1]) {
+    R.part(blob(V(0.042 * s, 0.77, 0.545), [0.016, 0.01, 0.011], [6, 4]), 'head', eye, true);                  // the eyes, amber, catching the light
+    R.part(new THREE.ConeGeometry(0.038, 0.11, 4).rotateX(-0.25).rotateZ(-0.22 * s).translate(0.05 * s, 0.84, 0.46), 'head', coatC);   // the ears, up and pricked
+    R.part(new THREE.ConeGeometry(0.022, 0.07, 4).rotateX(-0.25).rotateZ(-0.22 * s).translate(0.05 * s, 0.835, 0.472), 'head', earIn);
+    R.part(limb(V(0.022 * s, 0.69, 0.64), V(0.022 * s, 0.67, 0.643), 0.007, 0.002, 3), 'head', tooth);
+  }
+  R.part(blob(V(0, 0.665, 0.57), [0.03, 0.015, 0.075], [8, 5]), 'jaw', cream);
+  R.part(blob(V(0, 0.68, 0.58), [0.022, 0.008, 0.06], [8, 4]), 'jaw', maw);
+  for (const s of [1, -1]) R.part(limb(V(0.02 * s, 0.67, 0.62), V(0.02 * s, 0.69, 0.623), 0.006, 0.002, 3), 'jaw', tooth);
+  // the brush: thick, hung low behind, its tip dark
+  const tl = [V(0, 0.54, -0.38), ...tail], tb = ['pelvis', 'tail1', 'tail2'];
+  for (let i = 0; i < tl.length - 1; i++) R.part(limb(tl[i], tl[i + 1], 0.04 + i * 0.012, 0.05 + i * 0.012, 7), tb[i], coat);
+  R.part(blob(V(0, 0.33, -0.54), [0.05, 0.1, 0.055], [8, 6], 0.35), 'tail2', coat);
+  R.part(blob(tail[2], [0.04, 0.05, 0.04], [6, 5]), 'tail3', saddle);
+  // the legs: long and lean, buff, the paws a little darker
+  for (const s of [1, -1]) {
+    R.part(blob(V(0.115 * s, 0.44, 0.25), [0.055, 0.1, 0.075], [8, 6]), `armU${s}`, coatC);
+    R.part(limb(V(0.115 * s, 0.52, 0.25), V(0.115 * s, 0.27, 0.24), 0.048, 0.03), `armU${s}`, legC);
+    R.part(limb(V(0.115 * s, 0.27, 0.24), V(0.115 * s, 0.045, 0.27), 0.027, 0.022), `armL${s}`, legC);
+    R.part(blob(V(0.115 * s, 0.03, 0.29), [0.03, 0.022, 0.045], [6, 4]), `paw${s}`, legC);
+    for (const d of [-1, 1]) R.part(limb(V(0.115 * s + d * 0.012, 0.012, 0.32), V(0.115 * s + d * 0.013, 0.002, 0.335), 0.005, 0.002, 3), `paw${s}`, claw);
+    R.part(blob(V(0.105 * s, 0.45, -0.28), [0.058, 0.11, 0.088], [8, 6]), `legU${s}`, coatC);
+    R.part(limb(V(0.12 * s, 0.44, -0.28), V(0.12 * s, 0.3, -0.24), 0.045, 0.03), `legU${s}`, coatC);
+    R.part(limb(V(0.12 * s, 0.3, -0.24), V(0.12 * s, 0.1, -0.37), 0.028, 0.022), `legL${s}`, legC);
+    R.part(limb(V(0.12 * s, 0.1, -0.37), V(0.12 * s, 0.02, -0.32), 0.022, 0.02), `foot${s}`, legC);
+    R.part(blob(V(0.12 * s, 0.02, -0.29), [0.028, 0.02, 0.042], [6, 4]), `foot${s}`, legC);
+  }
+  const root3 = R.mesh(o.eyes || '#f0b040', 1.0);
+  return { root: root3, clips: dogClips(R, { drop: 0.34 }) };
+}
+
 // ── Furnace Nine (the Reach's region boss: reach-plan.md, the build sheet) ───────────────────────────────────────────
 // The furnace that learned to feed itself, walked out of the Magma Vault: a squat iron furnace-body on stubby legs, its
 // grated mouth lit, its stack for a head (two slots of fire in it for eyes), smoke over the stack, molten seams down the
@@ -1578,7 +1655,7 @@ const gulper = (o = {}) => toad({ ...o, gulper: true });
 // the bosses: the rat and the spider grown into kings and queens (their own colours, their own parts: king(), queen())
 const ratking = (o = {}) => rat({ fur: '#3a342e', belly: '#5a5048', furTop: '#544c44', eyes: '#ff3818', seed: 17, ...o, king: true });
 const spiderqueen = (o = {}) => spider({ body: '#1e1622', band: '#6a4864', mark: '#e2d8c2', eyes: '#78c038', seed: 37, ...o, queen: true });
-const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, furnace, pilgrim };
+const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, furnace, pilgrim };
 export const CREATURE_KINDS = Object.keys(KINDS);
 
 // ── the humanoids on KayKit's rig (the owner, 2026-11-10: "goblin and other humanoids NPCs should use the same rigging,
