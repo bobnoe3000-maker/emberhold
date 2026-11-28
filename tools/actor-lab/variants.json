@@ -9824,14 +9824,13 @@
   "id": "GW3",
   "cls": "Greenwood",
   "label": "Cult buyer \u00b7 Hollin Ford (the Cinder Cult's man who buys the clans' dead a cart at a time: hooded in charcoal over an ember-red coat, a fat purse and the tallies he bought, a rod with the Cult's ember; a caster)",
-  "model": "Rogue_Hooded",
-  "show": [
-   "Rogue_Cape"
-  ],
+  "model": "Rogue",
+  "show": [],
   "hold": {
    "handslot.r": "buyerrod"
   },
   "wear": {
+   "head": "buyerhood",
    "hips": "buyerpurse"
   },
   "swatches": [
@@ -9841,8 +9840,8 @@
      1
     ],
     "to": [
-     "#7a2a1a",
-     "#2a0a06"
+     "#a8442a",
+     "#3a120a"
     ]
    },
    {
@@ -9851,8 +9850,8 @@
      1
     ],
     "to": [
-     "#2e2a2c",
-     "#0e0c0c"
+     "#5a5052",
+     "#1c1818"
     ]
    },
    {
@@ -9861,8 +9860,8 @@
      1
     ],
     "to": [
-     "#3a3234",
-     "#121010"
+     "#6a5e5c",
+     "#221c1c"
     ]
    },
    {
@@ -9871,8 +9870,8 @@
      2
     ],
     "to": [
-     "#2a2224",
-     "#0c0a0a"
+     "#3a3032",
+     "#121010"
     ]
    },
    {
@@ -9881,8 +9880,8 @@
      2
     ],
     "to": [
-     "#2a2224",
-     "#0c0a0a"
+     "#3a3032",
+     "#121010"
     ]
    },
    {
@@ -9891,8 +9890,8 @@
      0
     ],
     "to": [
-     "#c8642a",
-     "#4a1a08"
+     "#e07a34",
+     "#5a200a"
     ]
    },
    {
@@ -9901,8 +9900,8 @@
      0
     ],
     "to": [
-     "#3a2a20",
-     "#140e0a"
+     "#4a3a2c",
+     "#18120c"
     ]
    },
    {
@@ -9911,8 +9910,58 @@
      0
     ],
     "to": [
-     "#3a3234",
-     "#121010"
+     "#6a5e5c",
+     "#221c1c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#5e5456",
+     "#1e1a1a"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#5e5456",
+     "#1e1a1a"
+    ]
+   },
+   {
+    "tile": [
+     4,
+     0
+    ],
+    "to": [
+     "#5e5456",
+     "#1e1a1a"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#5e5456",
+     "#1e1a1a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     0
+    ],
+    "to": [
+     "#5e5456",
+     "#1e1a1a"
     ]
    }
   ],

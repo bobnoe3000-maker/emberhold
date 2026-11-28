@@ -1275,12 +1275,15 @@
   "expression": "stern"
  },
  "buyer": {
-  "skull": "own",
   "skin": "porcelain",
+  "hair": "crop",
+  "hairColor": "black",
   "brows": "thin",
   "eyes": "narrow",
   "iris": "grey",
-  "mouth": "smirk"
+  "mouth": "smirk",
+  "nose": "long",
+  "shape": "thin"
  },
  "grandmother_yew": {
   "skin": "tan",

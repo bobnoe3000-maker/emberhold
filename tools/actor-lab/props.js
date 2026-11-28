@@ -1303,6 +1303,12 @@ export const PROPS = {
     for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.13, 0.015), wood); t.position.set(0.38 + (k - 1.5) * 0.03, -0.02, 0.21 + (k % 2) * 0.01); t.rotation.z = (k - 1.5) * 0.15; g.add(t); }
     return g;
   },
+  // a Cult buyer's hood (the head bone's space): the Cult's charcoal gone ash-grey on the road, an ember-red lining at its
+  // opening (round 1: the hooded rogue's own hood took no repaint and read as a black blob at 56 px)
+  buyerhood: () => {
+    const g = hoodShell({ name: 'Buyer_Hood', cloth: 0x5c5250, shade: 0x8a2e1a, open: 0.7, rz: 0.72, tip: 0.45 });
+    return g;
+  },
   // a Cult buyer's rod: a short black rod, a brass ferrule, the Cult's ember held in a brass claw at its head (a caster's:
   // carried head up)
   buyerrod: () => {
@@ -1365,7 +1371,7 @@ export const PROPS = {
   // a tally-clerk's cap (the head bone's space, on a skull): the empire's scriveners' flat black cap, lappets over the ears
   clerkcap: () => {
     // (round 1: a tall crown and lappets over the ears read as a black helmet over the skull at 56 px: a close skullcap)
-    const g = new THREE.Group(); g.name = 'Clerk_Cap'; g.scale.setScalar(0.84); g.position.y = 0.1;
+    const g = new THREE.Group(); g.name = 'Clerk_Cap'; g.scale.setScalar(0.72); g.position.y = 0.2;
     const felt = mat(0x1c1a1e, 0, 0.9), band = mat(0x7a6a42, 0.3, 0.7);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), felt); crown.scale.y = 0.42; crown.position.set(0, 0.98, -0.06); g.add(crown);
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.61, 0.07, 16), band); b.position.set(0, 0.99, -0.06); g.add(b);

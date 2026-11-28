@@ -1250,7 +1250,7 @@ function buildTavern(pieces) {
       const H = p.top - p.y, R = woodRnd(p.seed);
       b.tinted([0.62, 0.6, 0.56], () => b.box('tavern_wall', [0.66, 0.24, 0.66], { at: [p.x, p.y + 0.12, p.z] }));
       b.tinted([OAK[0] * 1.1, OAK[1] * 1.1, OAK[2] * 1.1], () => b.box('furniture_wood', [0.4, H, 0.4], { at: [p.x, p.y + H / 2, p.z], rot: [0, (R(1) - 0.5) * 0.1, 0] }));
-      b.tinted([0.36, 0.27, 0.2], () => { for (const [dx, dz] of [[1, 0], [-1, 0]]) b.box('furniture_wood', [0.16, 1.6, 0.16], { at: [p.x + dx * 0.55, p.top - 1.0, p.z + dz * 0.55], rot: [dz * 0.75, 0, -dx * 0.75] }); });
+      b.tinted(OAK_LIT, () => b.box('furniture_wood', [0.56, 0.2, 0.56], { at: [p.x, p.top - 0.1, p.z] }));   // (its cap: round 1, braced up into the dark, the posts read as dead trees)
     } else if (p.k === 'gdesk') {
       // the reeve's desk on its dais (`tally_desk`): a plank dais, a sloped writing desk on it, a high stool, the day's
       // ledger open, his candle; behind it the tally sticks in their rack, every notch a soul owed
@@ -1301,7 +1301,7 @@ function buildTavern(pieces) {
       // one of the Cult's carts (Hollin Ford, the barn's cart bay): a plank bed on two big wheels, its shafts down on the
       // ground, a tilt of soot-grey canvas over hoops with the Cult's ember daubed on it, a load showing at its tail
       const R = woodRnd(p.seed);
-      b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
+      b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]); b.pushMatrix(new THREE.Matrix4().makeScale(1.3, 1.3, 1.3));   // (round 1: at a man's size it read as a crate)
       b.tinted([1.1, 0.92, 0.74], () => { b.box('furniture_wood', [2.3, 0.16, 1.24], { at: [0, 0.66, 0] }); for (const sg of [-1, 1]) b.box('wood_planks', [2.3, 0.34, 0.06], { at: [0, 0.9, sg * 0.6] }); b.box('wood_planks', [0.06, 0.34, 1.2], { at: [-1.13, 0.9, 0] }); });
       b.tinted([0.95, 0.78, 0.6], () => { for (const sg of [-1, 1]) b.box('furniture_wood', [1.9, 0.1, 0.1], { at: [1.95, 0.36, sg * 0.42], rot: [0, 0, -0.32] }); });   // the shafts, down
       b.tinted([0.62, 0.5, 0.38], () => { for (const sg of [-1, 1]) {
@@ -1310,17 +1310,17 @@ function buildTavern(pieces) {
       b.tinted([0.32, 0.3, 0.3], () => { for (const sg of [-1, 1]) b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.14 }, { y: 0.16, r: 0.14 }, { y: 0.161, r: 0 }], { segments: 8, at: [-0.15, 0.56, sg * 0.7 - (sg < 0 ? 0.16 : 0)], rot: [Math.PI / 2, 0, 0] }); });
       // the tilt: canvas laid in strips round the hoops, a half-round over the bed
       const TR = 0.64, cy = 1.02;
-      b.tinted([0.46, 0.43, 0.4], () => { for (let k = 0; k < 9; k++) { const a = (k + 0.5) / 9 * Math.PI, y = cy + Math.sin(a) * TR, zz = Math.cos(a) * TR; b.box('linen', [1.9, 0.05, 0.24], { at: [0.1, y, zz], rot: [a - Math.PI / 2, 0, 0] }); } });
+      b.tinted([0.78, 0.74, 0.68], () => { for (let k = 0; k < 9; k++) { const a = (k + 0.5) / 9 * Math.PI, y = cy + Math.sin(a) * TR, zz = Math.cos(a) * TR; b.box('linen', [1.9, 0.05, 0.24], { at: [0.1, y, zz], rot: [a - Math.PI / 2, 0, 0] }); } });
       b.tinted([0.3, 0.22, 0.16], () => { for (const x of [-0.8, 0.1, 1.0]) for (let k = 0; k < 9; k++) { const a = (k + 0.5) / 9 * Math.PI; b.box('furniture_wood', [0.06, 0.06, 0.25], { at: [x, cy + Math.sin(a) * (TR + 0.03), Math.cos(a) * (TR + 0.03)], rot: [a - Math.PI / 2, 0, 0] }); } });   // the hoops
       b.tinted([1.6, 0.55, 0.2], () => { for (const sg of [-1, 1]) b.lathe('cloth_red', [{ y: 0, r: 0 }, { y: 0.001, r: 0.2 }, { y: 0.02, r: 0.2 }, { y: 0.021, r: 0 }], { segments: 10, at: [0.15, cy + 0.3, sg * (TR * 0.85)], rot: [sg * (Math.PI / 2 - 0.5), 0, 0] }); });   // the Cult's ember, daubed
       b.tinted([0.95, 0.88, 0.72], () => { for (let k = 0; k < 2; k++) b.lathe('barn_sheaf', [{ y: 0, r: 0.16 }, { y: 0.4, r: 0.18 }, { y: 0.55, r: 0.24 }, { y: 0.62, r: 0.06 }], { segments: 8, at: [-1.05, 0.98 + k * 0.12, -0.2 + k * 0.38 + R(k) * 0.05], rot: [0, 0, Math.PI / 2 + 0.15] }); });   // (what's under the tilt, at its tail)
-      b.pop();
+      b.pop(); b.pop();
     } else if (p.k === 'barndoor') {
       // one of the barn's great doors (`barn_doors`), either side of the way down: a tall oak doorpost, its leaf hung off it
       // swung back into the barn's dark, broken open from inside; ledged and braced, iron strap hinges; by one of them the
       // clans' bar, snapped in two on the ground
       const y = p.y, side = p.side || 1, A = 1.05, dx = side * Math.cos(A), dz = -Math.sin(A);
-      b.tinted(OAK, () => { b.box('furniture_wood', [0.42, 3.5, 0.42], { at: [p.x, y + 1.75, p.z] }); b.box('furniture_wood', [0.6, 0.3, 0.5], { at: [p.x - side * 0.1, y + 3.4, p.z] }); });
+      b.tinted([0.78, 0.72, 0.62], () => { b.box('bark', [0.48, 3.7, 0.48], { at: [p.x, y + 1.85, p.z] }); b.box('bark', [1.4, 0.4, 0.5], { at: [p.x - side * 0.5, y + 3.6, p.z] }); });   // (round 1: in the furniture's oak the posts read as red brick; the lintel's ends over the way down)
       b.tinted([0.62, 0.6, 0.56], () => b.box('tavern_wall', [0.66, 0.26, 0.66], { at: [p.x, y + 0.13, p.z] }));
       b.push([p.x + dx * 0.24, y, p.z + dz * 0.24], [0, Math.atan2(-dz, dx), 0]);
       b.tinted([0.95, 0.78, 0.6], () => b.box('barn_wall', [2.1, 3.0, 0.12], { at: [1.05, 1.55, 0] }));
@@ -1332,11 +1332,13 @@ function buildTavern(pieces) {
       // the reeve's waymark: the empire's milestone for the tithe, a squat column on a square plinth, the miles to the
       // Granary cut round it, its cap mossed, a band of bronze gone green
       const y = p.y;
-      b.push([p.x, y, p.z], [0, p.rot || 0, 0]);
-      b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [1.0, 0.3, 1.0], { at: [0, 0.15, 0] }); b.lathe('wood_ashlar', [{ y: 0, r: 0.4 }, { y: 0.1, r: 0.36 }, { y: 1.5, r: 0.33 }, { y: 1.58, r: 0.4 }, { y: 1.72, r: 0.4 }, { y: 1.74, r: 0 }], { segments: 12, at: [0, 0.3, 0] }); });
-      b.tinted([1, 1, 1], () => b.lathe('wood_verdigris', [{ y: 0, r: 0.35 }, { y: 0.12, r: 0.35 }], { segments: 12, at: [0, 1.36, 0] }));
-      b.tinted([0.95, 1.05, 0.85], () => b.lathe('wood_moss', [{ y: 0, r: 0.42 }, { y: 0.1, r: 0.32 }, { y: 0.16, r: 0 }], { segments: 10, at: [0, 2.03, 0] }));
-      b.tinted([0.3, 0.3, 0.3], () => { for (let k = 0; k < 4; k++) b.box('wood_ashlar', [0.05, 0.36, 0.03], { at: [-0.16 + k * 0.08, 1.0, 0.345] }); b.box('wood_ashlar', [0.42, 0.05, 0.03], { at: [-0.04, 1.0, 0.35], rot: [0, 0, 0.5] }); for (let k = 0; k < 2; k++) b.box('wood_ashlar', [0.05, 0.26, 0.03], { at: [-0.06 + k * 0.1, 0.6, 0.35] }); });   // (the miles, cut as the empire's tallies)
+      b.push([p.x, y, p.z], [0, p.rot || 0, 0], [1.45, 1.45, 1.45]);   // (round 2: at a man's height it was lost in the glade's shaft of light: half again)
+      // (round 1: turned as a lathe its stone took the ashlar sheet's warm corner and read as an orange bale: dressed square,
+      // its corners chamfered, as the waymarks' lamp posts are)
+      b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [1.0, 0.3, 1.0], { at: [0, 0.15, 0] }); b.box('wood_ashlar', [0.62, 1.45, 0.62], { at: [0, 1.02, 0] }); b.box('wood_ashlar', [0.5, 1.45, 0.5], { at: [0, 1.02, 0], rot: [0, Math.PI / 4, 0] }); b.box('wood_ashlar', [0.76, 0.2, 0.76], { at: [0, 1.82, 0] }); });
+      b.tinted([1, 1, 1], () => b.box('wood_verdigris', [0.66, 0.1, 0.66], { at: [0, 1.42, 0] }));
+      b.tinted([0.95, 1.05, 0.85], () => b.box('wood_moss', [0.7, 0.08, 0.7], { at: [0, 1.96, 0] }));
+      b.tinted([0.3, 0.3, 0.3], () => { for (let k = 0; k < 4; k++) b.box('wood_ashlar', [0.05, 0.36, 0.03], { at: [-0.16 + k * 0.08, 1.0, 0.32] }); b.box('wood_ashlar', [0.42, 0.05, 0.03], { at: [-0.04, 1.0, 0.325], rot: [0, 0, 0.5] }); for (let k = 0; k < 2; k++) b.box('wood_ashlar', [0.05, 0.26, 0.03], { at: [-0.06 + k * 0.1, 0.6, 0.325] }); });   // (the miles, cut as the empire's tallies)
       b.pop();
     } else if (p.k === 'wblock') {
       // a block of the empire's ashlar down in the moss, tilted where it fell, moss on its top, a chip of it beside
@@ -2731,7 +2733,8 @@ const WET_LOOKS = {
 // line where the floor meets them; its deep the coast's sea, which coastAir sets after wetAir in skyFor)
 // (v1.167, Hollin Ford's floor 1: convert.js KIT_LOOK.greenwood `wet`) the slow river spread into the glades under the
 // alders: peat-dark water, brown-black, the moss showing through at its edges, a pale line where it meets the bank
-WET_LOOKS.ford = { tint: '#2e3a22', alpha: 0.64, self: 0.12, rip: 0.26, rough: 0.3, scum: '#4e5e2a', scumAmt: 0.35, sky: '#8a9a7a', line: '#b8c8a0', deep: ['#24281a', '#1e2216', '#181c12', '#12160e'] };
+WET_LOOKS.ford = { tint: '#16201e', alpha: 0.8, self: 0.1, rip: 0.3, rough: 0.26, scum: '#4e5e2a', scumAmt: 0.25, sky: '#a4b4b4', line: '#d4e4cc',   // (round 1: a green tint over the moss vanished into it: black water, a pale rim)
+ deep: ['#24281a', '#1e2216', '#181c12', '#12160e'] };
 WET_LOOKS.sea = { tint: '#2c5e62', alpha: 0.58, self: 0.15, rip: 0.32, rough: 0.3, scum: '#4a5a34', scumAmt: 0, sky: '#9fb4c4', line: '#d2e2e2', deep: COAST_SEA };
 const wetMats = []; let wetT = 0;
 function buildShallows(sh) {

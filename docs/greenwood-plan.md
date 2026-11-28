@@ -253,6 +253,45 @@ freed by `reeves_clerk`; found in the loft (`npcs.js`, as Maren).
 **The art:** the five foes, the Clerk, Grandmother Yew and Moth as figures (models, `cast.json`, faces); the `granary`
 kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and barn doors; critic rounds on the Stage.
 
+### Art as built (G3)
+
+- **The figures** (`tools/actor-lab/variants.json`, `bake.json`, `faces.json`, `props.js`; baked, `models.mjs`):
+  | Actor | Variant | What reads at play's size |
+  |---|---|---|
+  | `enemy_wolf` | GW1 (`creatures.js` `wolf`, the hound's bones and the dogs' trot) | a grizzled grey coat, a dark saddle, a heavy ruff, the brush hung low, amber eyes |
+  | `enemy_carter` | GW2 (the Rogue in the Redhand's red gone rust) | the iron kettle hat, a knotted cudgel, the carts' rope over his shoulder |
+  | `enemy_buyer` | GW3 (the Rogue, a hood of our own: the hooded model's took no repaint and read as a black blob) | an ash-grey hood over an ember-red coat, a fat purse and the clan tallies, the ember rod; casts |
+  | `enemy_barnwight` | GW4 (the Skeleton Minion) | the tithe bound round it in straw and twine, pale bone, the tithe-lamp's gold in its eyes; drawn half seen (`renderer.js` `GHOSTLY`, 0.32), its ring kept |
+  | `enemy_tallyman` | GW5 (the Skeleton Mage) | a scrivener's skullcap, an ink-grey gown, an iron collar and chain, tally-sticks at the hip; throws a tally-weight on its chain (`Throw`) |
+  | `boss_reeves_clerk` | GWB1 (73 px, drawn 1.5× indoors as bosses are) | a black gown in tarnished brass, the reeve's chain hung with brass weights, the ledger chained to his wrist, the notched tally-stick he strikes with |
+  | `npc_grandmother_yew` | N36 (`.face.png`, `.fig.png`) | small and bent, a moss-green shawl, bone and red beads, a yew staff with its sprig and berries |
+  | `hero_moth` | CP5 (`.face.png`, `.fig.png`, as Maren's) | a slight straw-haired boy in undyed wool and a moth-grey cape, a hazel wand with a moth's wings bound at its tip |
+- **The `granary` kit** (`convert.js` `KIT_LOOK.granary`, `barnRun`, `BARN_3D`; `world.js` textures `barn_boards`,
+  `barn_straw`, `barn_wall`, `barn_sill`, `barn_sheaf` and the pieces): walls of dark oak weatherboarding standing to the
+  crypt's height, an oak post every four tiles, the wall plate and the rafters' feet rising off it into the roof's dark;
+  in the bays hay behind a low board, stacked sheaves, the threshers' tools, a slate, a lantern on the wall's beat, and a
+  long wall's middle bay a slit of night with dust in it. Broad boards worn pale down each room, straw strewn toward the
+  walls. A warm low fill (`BARN_FILL`, `AMB_TINT.granary`), lamp pools at each room's middle and dust over it. The sim's
+  pieces: `sheaf` (the Unpaid, a body-length bundle bound at ankle, waist and neck, lying along its wall), `flail`,
+  `barn_post` (square oak on a stone pad, capped at the plate's height: braced up into the dark, a row of them read as
+  dead trees), `tally_desk` (a dais, the sloped desk and stool, the ledger and candle, the tally rack), `tithe_lamp` (a
+  great iron lantern on its chain from a stub of the loft's beam, lit), `lantern`/`brazier` (a lantern on an oak post:
+  no open fire in a barn), `cart`.
+- **The greenwood kit's new pieces** (`WOOD_3D`): `alder` (the greenwood's trunk in grey bark, as tall as the camera rule
+  lets it, `woodHeadroom`), `waymark` (the empire's milestone, its miles cut as tallies, half again a man's height),
+  `cart` (the Cult's covered cart: two wheels, a hooped grey tilt with the ember daubed on it; `cart` stays the Vale's
+  debris cart on every other kit), `barn_door` (an oak doorpost and lintel, its ledged leaf swung back into the dark, the
+  clans' bar snapped by one). The pools: `KIT_LOOK.greenwood.wet = 'ford'` (`world.js` `WET_LOOKS.ford`), black
+  water with a pale rim over the moss (a green tint vanished into it).
+- **The effects** (`skillfx.js`): the Clerk's mark told (`boss_mark_told`: an amber thread off his stick and a ring closing
+  on the member's feet, five notches filling), held (`boss_mark`: a slow-beating ring and the tally's gate over their
+  head) and struck off (`bossMark` ended, or the room left: `battle` off); a tallyman's weight (`tally`: a thin dull
+  streak, a small burst) and its small mark (`tally_mark`, from `combat` `tally`). The banner's line:
+  `bossLine.mark`.
+- **Captured:** the Stage's cast sheet in the Threshing Floor and the wolves in the Alder Carr; the Clerk's mark and the
+  five foes' blows (`stage.mjs --show fx`); every room of both floors and each new piece close up (`rig.mjs`). `npm run
+  check` passes.
+
 ### The story as built (G3)
 
 - **Grandmother Yew** (`content/npcs/grandmother_yew.json`, `yew.ink`, hub `yew_hub`, flag `met_yew`, reads `with_moth`):

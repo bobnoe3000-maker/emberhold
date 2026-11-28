@@ -1227,6 +1227,7 @@ export function createRenderer(canvas, sim, input) {
     else if (e.landed) { sfx.end('boss_mark_told', e.by); moment('boss_mark', e, { ally: true, life: e.t || undefined }); banner = { text: `${bossName(e.id)} ${bossLine.mark[0]}`, sub: bossLine.mark[1], until: clock() + 1800, small: true }; }
     else if (e.ended) sfx.end('boss_mark', e.by);
   });
+  sim.bus.on('battle', (b) => { if (!b.on) sfx.endAll(['boss_mark_told', 'boss_mark', 'tally_mark']); });   // (nothing strikes the mark off when the party walks out of the room)
   sim.bus.on('bossFlood', (e) => { if (e.level > 0) { moment('boss_bells', e); jolt('bell', e.x ?? sim.state.player.x, e.y ?? sim.state.player.y); } });
   sim.bus.on('levelUp', (l) => {
     const i = sim.state.party.findIndex((q) => q.id === l.id), m = sim.state.party[i]; if (!m) return;   // (one on the bench isn't drawn)

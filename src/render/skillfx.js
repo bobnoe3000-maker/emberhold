@@ -582,8 +582,8 @@ export function createSkillFX(P) {
         over(Tq, 0.3); for (let i = 0; i <= 28; i++) { const v = (i / 28) * v0; disc(Cq.sx + 8 + (Tq.sx - Cq.sx - 8) * v, Cq.sy - 58 + (Tq.sy - 40 - (Cq.sy - 58)) * v - 18 * Math.sin(v * Math.PI), 0.9, 0.75 * f, 1); }
         flush(C.tally, 1.1);
       }
-      under(Tq); const R = 1.9 - 1.05 * ease(u), a = 0.35 + 0.75 * u;
-      ring(Tq, R, a, 1.4); flush(C.tally, 1.1);
+      under(Tq); const R = 1.9 - 1.05 * ease(u), a = 0.7 + 0.7 * u;   // (round 1: from 0.35 it was lost on the boards for its first half second)
+      ring(Tq, R, a, 1.8); pool(Tq, R * 0.8, 0.18 * u); flush(C.tally, 1.3);
       under(Tq); const n = Math.min(5, Math.floor(u * 6));
       for (let i = 0; i < 5; i++) { const th = -Math.PI / 2 + (i / 5) * TAU + t * 0.8, [x0, y0] = on(Tq, R - 0.18, th), [x1, y1] = on(Tq, R + 0.22, th); seg(x0, y0, x1, y1, i < n ? 1.1 : 0.3, i < n ? 1.1 : 0.3, 0.6); }
       flush(C.tallyHot, 1.1);
@@ -839,6 +839,9 @@ export function createSkillFX(P) {
     moment(e, now) { this.event(e, now); },
     /** a moment ended before its time (Oruth's work, done or spoiled: 'bossAnvil') @param {string} id @param {number} by */
     end(id, by) { for (let i = live.length - 1; i >= 0; i--) if (live[i].e.id === id && live[i].e.by === by) live.splice(i, 1); },
+    /** every moment of these kinds ended, whoever's (a fight over: the Reeve's Clerk's mark has nothing to strike it
+     *  off when the party walks out, v1.167) @param {string[]} ids */
+    endAll(ids) { for (let i = live.length - 1; i >= 0; i--) if (ids.includes(live[i].e.id)) live.splice(i, 1); },
     /** a foe's wind-up cut (battle.js 'interrupt': a stun, a freeze, a knockdown): its warning goes, the blow never comes @param {number} by */
     cut(by) { for (let i = live.length - 1; i >= 0; i--) if (live[i].e.id === 'warn' && live[i].e.by === by) live.splice(i, 1); },
     /** every moment under way and every aura, this frame. units: the figures drawn ({ u, foe, sx, sy, h, key }), for

@@ -1348,7 +1348,7 @@ function tavernDress(faces, arches, open, add, trim, roomAt = () => null, story 
     if (f.n !== 's') continue;
     const i = f.i, j = f.j + 1;                                    // the floor tile south of this face
     if (open(i - 1, j) || open(i - 1, j - 1) || hash('tw', i, j) % 2) continue;   // (a west wall beside it: an inside corner)
-    if (clearOf(i, j) && !ARCADED.has(f.style) && f.style !== 'curtain') trim.push({ k: 'web', x: i, z: j, y: TAV_TOP_Y - 0.25 });   // (and none in a palace: it's kept)   // (the crypt's corner webs read as white X's: round 3)
+    if (clearOf(i, j) && !ARCADED.has(f.style) && f.style !== 'curtain' && f.style !== 'barn') trim.push({ k: 'web', x: i, z: j, y: TAV_TOP_Y - 0.25 });   // (and none in a palace: it's kept)   // (the crypt's corner webs read as white X's: round 3)
   }
 }
 // ── a crypt's back walls (the Haddow Crypt, docs/crypt-dungeon.md): a blind arcade of pale stone. A pier at each end of a
@@ -2493,7 +2493,7 @@ const BARN_3D = {
     trim.push({ k: 'gsheaf', x, z, y: TAV_FLOOR_Y, rot: r2(along + ((h % 7) - 3) * 0.05 + (h % 2 ? Math.PI : 0)), seed: h % 997 });
   },
   flail: (x, z, h, k, { trim }) => trim.push({ k: 'gflail', x, z, y: TAV_FLOOR_Y, rot: r2((h % 13) * 0.48), seed: h % 997 }),
-  barn_post: (x, z, h, k, { trim }) => trim.push({ k: 'gpost', x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 1.2, seed: h % 997 }),
+  barn_post: (x, z, h, k, { trim }) => trim.push({ k: 'gpost', x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.3, seed: h % 997 }),   // (round 1: braced and rising into the dark, a row of them read as dead trees: plain, capped at the wall plate's height)
   tally_desk: (x, z, h, k, { trim, add }) => {
     trim.push({ k: 'gdesk', x, z: r2(z - 0.25), y: TAV_FLOOR_Y, seed: h % 997 });
     add({ type: 'light', x, z: r2(z - 0.1), dy: 1.5, color: '#ffbe70', intensity: 1.6, distance: 3.2, flicker: 0.14, nightOnly: false });   // (his candle)

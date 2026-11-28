@@ -15181,6 +15181,14 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}
 		return e;
 	},
+	buyerhood: () => Cl({
+		name: "Buyer_Hood",
+		cloth: 6050384,
+		shade: 9055770,
+		open: .7,
+		rz: .72,
+		tip: .45
+	}),
 	buyerrod: () => {
 		let e = new A();
 		e.name = "Buyer_Rod", e.userData.hang = "up";
@@ -15261,7 +15269,7 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	},
 	clerkcap: () => {
 		let e = new A();
-		e.name = "Clerk_Cap", e.scale.setScalar(.84), e.position.y = .1;
+		e.name = "Clerk_Cap", e.scale.setScalar(.72), e.position.y = .2;
 		let t = V(1841694, 0, .9), n = V(8022594, .3, .7), r = new M(new j(.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		r.scale.y = .42, r.position.set(0, .98, -.06), e.add(r);
 		let i = new M(new k(.61, .61, .07, 16), n);
@@ -27115,28 +27123,15 @@ function Zh(e) {
 					(n(1) - .5) * .1,
 					0
 				]
-			})), e.tinted([
-				.36,
-				.27,
-				.2
-			], () => {
-				for (let [t, n] of [[1, 0], [-1, 0]]) e.box("furniture_wood", [
-					.16,
-					1.6,
-					.16
-				], {
-					at: [
-						h.x + t * .55,
-						h.top - 1,
-						h.z + n * .55
-					],
-					rot: [
-						n * .75,
-						0,
-						-t * .75
-					]
-				});
-			});
+			})), e.tinted(ih, () => e.box("furniture_wood", [
+				.56,
+				.2,
+				.56
+			], { at: [
+				h.x,
+				h.top - .1,
+				h.z
+			] }));
 		} else if (h.k === "gdesk") {
 			let t = nv(h.seed), n = h.y;
 			e.tinted([
@@ -27522,7 +27517,7 @@ function Zh(e) {
 				0,
 				h.rot || 0,
 				0
-			]), e.tinted([
+			]), e.pushMatrix(new rt().makeScale(1.3, 1.3, 1.3)), e.tinted([
 				1.1,
 				.92,
 				.74
@@ -27648,9 +27643,9 @@ function Zh(e) {
 			});
 			let n = .64, r = 1.02;
 			e.tinted([
-				.46,
-				.43,
-				.4
+				.78,
+				.74,
+				.68
 			], () => {
 				for (let t = 0; t < 9; t++) {
 					let i = (t + .5) / 9 * Math.PI, a = r + Math.sin(i) * n, o = Math.cos(i) * n;
@@ -27769,25 +27764,29 @@ function Zh(e) {
 						Math.PI / 2 + .15
 					]
 				});
-			}), e.pop();
+			}), e.pop(), e.pop();
 		} else if (h.k === "barndoor") {
 			let t = h.y, n = h.side || 1, r = 1.05, i = n * Math.cos(r), a = -Math.sin(r);
-			e.tinted(rh, () => {
-				e.box("furniture_wood", [
-					.42,
-					3.5,
-					.42
+			e.tinted([
+				.78,
+				.72,
+				.62
+			], () => {
+				e.box("bark", [
+					.48,
+					3.7,
+					.48
 				], { at: [
 					h.x,
-					t + 1.75,
+					t + 1.85,
 					h.z
-				] }), e.box("furniture_wood", [
-					.6,
-					.3,
+				] }), e.box("bark", [
+					1.4,
+					.4,
 					.5
 				], { at: [
-					h.x - n * .1,
-					t + 3.4,
+					h.x - n * .5,
+					t + 3.6,
 					h.z
 				] });
 			}), e.tinted([
@@ -27924,6 +27923,10 @@ function Zh(e) {
 				0,
 				h.rot || 0,
 				0
+			], [
+				1.45,
+				1.45,
+				1.45
 			]), e.tinted([
 				.95,
 				.95,
@@ -27937,81 +27940,63 @@ function Zh(e) {
 					0,
 					.15,
 					0
-				] }), e.lathe("wood_ashlar", [
-					{
-						y: 0,
-						r: .4
-					},
-					{
-						y: .1,
-						r: .36
-					},
-					{
-						y: 1.5,
-						r: .33
-					},
-					{
-						y: 1.58,
-						r: .4
-					},
-					{
-						y: 1.72,
-						r: .4
-					},
-					{
-						y: 1.74,
-						r: 0
-					}
+				] }), e.box("wood_ashlar", [
+					.62,
+					1.45,
+					.62
+				], { at: [
+					0,
+					1.02,
+					0
+				] }), e.box("wood_ashlar", [
+					.5,
+					1.45,
+					.5
 				], {
-					segments: 12,
 					at: [
 						0,
-						.3,
+						1.02,
+						0
+					],
+					rot: [
+						0,
+						Math.PI / 4,
 						0
 					]
-				});
+				}), e.box("wood_ashlar", [
+					.76,
+					.2,
+					.76
+				], { at: [
+					0,
+					1.82,
+					0
+				] });
 			}), e.tinted([
 				1,
 				1,
 				1
-			], () => e.lathe("wood_verdigris", [{
-				y: 0,
-				r: .35
-			}, {
-				y: .12,
-				r: .35
-			}], {
-				segments: 12,
-				at: [
-					0,
-					1.36,
-					0
-				]
-			})), e.tinted([
+			], () => e.box("wood_verdigris", [
+				.66,
+				.1,
+				.66
+			], { at: [
+				0,
+				1.42,
+				0
+			] })), e.tinted([
 				.95,
 				1.05,
 				.85
-			], () => e.lathe("wood_moss", [
-				{
-					y: 0,
-					r: .42
-				},
-				{
-					y: .1,
-					r: .32
-				},
-				{
-					y: .16,
-					r: 0
-				}
-			], {
-				segments: 10,
-				at: [
-					0,
-					2.03,
-					0
-				]
-			})), e.tinted([
+			], () => e.box("wood_moss", [
+				.7,
+				.08,
+				.7
+			], { at: [
+				0,
+				1.96,
+				0
+			] })), e.tinted([
 				.3,
 				.3,
 				.3
@@ -28023,7 +28008,7 @@ function Zh(e) {
 				], { at: [
 					-.16 + t * .08,
 					1,
-					.345
+					.32
 				] });
 				e.box("wood_ashlar", [
 					.42,
@@ -28033,7 +28018,7 @@ function Zh(e) {
 					at: [
 						-.04,
 						1,
-						.35
+						.325
 					],
 					rot: [
 						0,
@@ -28048,7 +28033,7 @@ function Zh(e) {
 				], { at: [
 					-.06 + t * .1,
 					.6,
-					.35
+					.325
 				] });
 			}), e.pop();
 		} else if (h.k === "wblock") {
@@ -36035,15 +36020,15 @@ var Jg = .075, Yg = 24, Xg = {
 	}
 };
 Xg.ford = {
-	tint: "#2e3a22",
-	alpha: .64,
-	self: .12,
-	rip: .26,
-	rough: .3,
+	tint: "#16201e",
+	alpha: .8,
+	self: .1,
+	rip: .3,
+	rough: .26,
 	scum: "#4e5e2a",
-	scumAmt: .35,
-	sky: "#8a9a7a",
-	line: "#b8c8a0",
+	scumAmt: .25,
+	sky: "#a4b4b4",
+	line: "#d4e4cc",
 	deep: [
 		"#24281a",
 		"#1e2216",
