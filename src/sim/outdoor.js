@@ -1579,7 +1579,7 @@ function buildGreenwood(seed) {
   // structure (the greenwood town set's, buildkit.js `tithebarn`), blocked, not entered (the way in is the track: `barn`)
   // (its footprint [-12.2, -5, 12.38, 8.5], long along x, the great doors on its east gable: the camera sees a piece's +x
   // and +y faces only, so they face east, past the fen pools from the track's mouth, the porch south)
-  put(o, B('tithebarn'), tithebarn[0], tithebarn[1]);
+  put(o, B('tithebarn'), tithebarn[0], tithebarn[1], 'rect', 0);   // (walled to its whole footprint: drawn in 3D to it, pathing.mjs greenwood had 104 tiles walked through its eaves at 0.12)
   // (G4, docs/greenwood-plan.md §4c) the Tally-House, the empire's counting-house, just north of the Tithe Road, its door
   // and portico on +y onto the road (footprint [-6.9, -6.9, 6.9, 7.5]); the dungeon's door at the portico (`tally`), as
   // the Seventh Tower's is its own
