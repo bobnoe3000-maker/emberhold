@@ -2807,6 +2807,34 @@
         0.97,
         0.92
       ]
+    },
+    {
+      "id": "greenwood_tithebarn_1",
+      "model": "tithebarn",
+      "build": "tithebarn",
+      "style": "greenwood",
+      "seed": 95,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
+    },
+    {
+      "id": "greenwood_tallyhouse_1",
+      "model": "tallyhouse",
+      "build": "tallyhouse",
+      "style": "greenwood",
+      "seed": 97,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ]
     }
   ]
 }

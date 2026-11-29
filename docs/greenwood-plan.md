@@ -352,6 +352,115 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
   track outside the carts' arena once *Arrears* is done (`npcs.js placeAfield`; Ink reads `afield`). *Arrears* pays at
   49 (the Clerk falls at 50). The camp `charcoal_carts`: carters and a buyer at 48, family `ford`.
 
+## 4b. The barn on the land (G3b; the owner, 2026-11-29: "Arrears quest.. says go to barn, there is no barn building on the overland and the dungeon is the forest map, which i like. How to make this consistent" → "Ok go ahead")
+
+- **The barn stands on the overland:** the empire's tithe barn (`buildkit.js` `tithebarn`, the greenwood town set's
+  `greenwood_tithebarn_1`), long and high-roofed, its great doors shut under the clans' seal, past the fen south of the
+  ford at about [222, 214]. It's seen from the road and not entered: the fen and the carr stand between. The
+  "Hollin Ford Barn" label goes on it.
+- **The way in moves** to where the cart track leaves the Tithe Road on the ford's east bank, about [208, 178], marked
+  by the reeve's waymark stone and the cart ruts: the track into the alders is floor 1.
+- **Floor 1 ends at the barn's front:** the Barn Doors room draws the barn's gable end at its back, the great doors open
+  where the stair arch stood; the way on goes through them. **The Ford** room gets the river's shallows.
+- **The words:** *Arrears*' journal and Grandmother Yew's directions say: cross at Hollin Ford, take the cart track
+  south through the alder carr to the barn doors.
+
+## 4c. What G4 builds: the Tally-House (51–55)
+
+**The site:** `tally_house`, base 51, `perFloor: 3`, two floors, `span: 5`, `band: true`, families `['tally', 'abacus']`,
+`bosses: { 2: 'the_tally' }`. Its door on the Tithe Road at `GREENWOOD.tally`: the empire's counting-house, stone, its
+door on the road (a building on the overland, `greenwood_tallyhouse_1`, the door its own as the Seventh Tower's is).
+
+**Floor 1, the Counting-House** (51–53, the `quota` kit with the counting look):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_tally_gate` | The Tally Gate | entrance | 0 | `ledgers`, `lanterns`, `stair_up` |
+| `the_counting_hall` | The Counting Hall | room | 0 | `desks`, `ledgers`, `tally_racks` |
+| `the_ledger_store` | The Ledger Store | offshoot | 1 | `ledgers`, `tally_racks`, `chest` |
+| `the_scriveners_room` | The Scriveners' Room | room | 1 | `desks`, `lanterns` |
+| `the_bead_stair` | The Bead Stair | descent | 2 | `ledgers`, `stair_down` |
+
+**Floor 2, the Abacus Floor** (54–55, the `quota` kit, the abacus's pieces):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_stair_foot` | The Stair Foot | entrance | 3 | `lanterns`, `stair_up` |
+| `the_bead_rows` | The Bead Rows | room | 3 | `abacus_rails`, `bead_heaps` |
+| `the_clerks_benches` | The Clerks' Benches | room | 4 | `desks`, `ledgers`, `abacus_rails` |
+| `the_reckoning_chest` | The Reckoning Chest | offshoot | 4 | `bead_heaps`, `chest` |
+| `the_great_frame` | The Great Frame | end | 4 | `great_frame`, `abacus_rails`; boss `the_tally` |
+
+Props: `tally_rack`, `abacus_rail` (a rail of stone beads the size of fists along a wall), `bead_heap`, `great_frame`
+(the hall's abacus, wall-high, its beads moving: the set piece).
+
+**Foes:** families `tally` (tallyman, barn-wight · buyer · elite tallyman) and `abacus` (tallyman · buyer · elite
+tallyman). No new kinds.
+
+**The boss** `the_tally`: the count itself, kept by the great frame and the clerk chained to it (an Ashbound reckoner,
+`like` the Reeve's Clerk, bigger). Mechanic **`beads`**: every 9 s a bead slides on the great frame (told 1.5 s:
+`bossBeads` with `coming`), and a tallyman steps out of the frame's foot for it, at most 4 alive. Heirloom
+`the_last_bead`. Tuned to the boss contract.
+
+**People and chapters:**
+- `thane_ivo` at the Antler Stones (`GREENWOOD.stones`), the Antlers' thane, who "would burn the Tally-House with the
+  tallymen in it".
+- `ch5_moot_of_antlers` (50–53), Grandmother Yew → Thane Ivo: go to the Antler Stones; the moot is broken up by the
+  Cult's carters and thorn-wardens (a stand at the Stones, `antler_moot`, as Brine Cross is); then talk to Ivo.
+- `ch5_the_tally` (53–55), Thane Ivo: the Tally falls.
+- Contract at 51 and 54.
+
+## 4d. What G5 builds: the Root Granary (56–60) and Act V's end
+
+**The site:** `root_granary` un-parked: base 56, `perFloor: 3`, two floors, `span: 5`, `band: true`, families
+`['thornway', 'rootvault']`, `bosses: { 1: 'green_warden', 2: 'tithe_reeve' }`. Its door under the oldest oak at the
+Tithe Road's end (`GREENWOOD.granary`).
+
+**Floor 1, the Tithe Road** (56–58): the prototype made a band floor, as new-dungeons-plan §4.3 has it: the Great Oaks'
+foes thorn-wardens and wolves; the Falls a level up; **the Granary Door** `descent`, with **the Green Warden**.
+
+**Floor 2, the Root Vault** (59–60), a new `rootvault` kit (the crypt kit's vault and arcade, oak roots through its walls
+and floor, root curtains, earth falls):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `under_the_oak` | Under the Oak | entrance | 3 | `roots`, `lanterns`, `stair_up` |
+| `the_sheaf_rows` | The Sheaf Rows | room | 3 | `sheaves`, `roots`, `barn_lamps` |
+| `the_reeves_desk_vault` | The Reeve's Desk | offshoot | 4 | `tally_desk`, `ledgers`, `chest` |
+| `the_root_arcade` | The Root Arcade | room | 3 | `roots`, `root_curtains` |
+| `the_lamp_hall` | The Lamp Hall | end | 4 | `great_lamp`, `soul_cages`, `roots`; boss `tithe_reeve` |
+
+**New kinds:** `thornwarden` (the wood's own: a figure of bark and thorn, melee, the elite), `boar` (the quadruped).
+Families `thornway` (thorn-warden, wolf, boar · elite thorn-warden) and `rootvault` (barn-wight, tallyman · elite
+barn-wight).
+
+**The bosses:**
+- `green_warden` (floor 1): **`roots`**, every 8 s three rings on members' ground (told 1.6 s, `bossRoots`), then anyone
+  in one is rooted 2.5 s (GDD v1.55's root status). Heirloom `the_wardens_thorn`.
+- `tithe_reeve` (floor 2): **`arrears`**, four soul-cages round the hall's edge, a shield on him for each one shut (each
+  cuts the damage he takes by 20 %); a member standing at a cage 2 s opens it (`bossCage`) and a shield goes. Beaten, his
+  light goes out and the company breaks the great lamp: `ch5_paid_in_full` done, **Act V's end**, the Heights open.
+  Heirloom `paid_in_full`.
+
+**People and chapters:** `ch5_the_thornway` (55–57, Grandmother Yew: the Green Warden falls); `ch5_paid_in_full`
+(57–60, Grandmother Yew: the Tithe-Reeve falls; Act V's end card). Contract at 57 and 60.
+
+## 4e. What G6 and G7 build: the First Barn, the side work, the Unpaid
+
+- **The Greenwood's Chronicle set** (`lore.js`, as the Tidemark's): eight fragments `frag_green_*`, two a floor in the
+  three band dungeons' floors (chest, shrine or boss), the set opening **the First Barn**.
+- **The First Barn** (`first_barn`, secret, 60): one floor on the `granary` kit, the oldest and plainest barn, where the
+  first tithe was taken and a hedge-caller is buried; no boss; its keepsake (`the_first_tally`... its name the story's).
+  Its door hidden in the wood's south-west (`GREENWOOD.firstbarn`), shown once the set is whole.
+- **Side work:** Rookstead's board jobs (as the other towns'); **Lirien** at the Antler Stones once Act V is done; Moth's
+  companion quests (as Maren's three).
+- **Spawn points** (`camps.js`), four, one a band: `gw_wolves` (46, north of the ford), `charcoal_carts` (48, built),
+  `gw_boars` (52, the glades west of the Tally-House), `gw_thorns` (57, on the Thornway).
+- **The Unpaid** (`ring.js`, region boss): from 55 once *Paid in Full* is done, its window at :15 (not taken), at the
+  Charcoal Clearing. The Root Granary's host as one, a great figure of bound sheaves; beaten, not killed: it lies down.
+  Tells as the other rings' (rows of the dead rise in lanes; a sweep of the reeve's hook); heirloom `the_unpaids_due`
+  (name the story's). `regionboss.mjs --boss the_unpaid` at 55.
+
 ## 5. Balance
 
 The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;
@@ -365,7 +474,7 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
 | G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
 | G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | **Done** (2026-11-28) |
-| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 | |
+| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 (§4c) | building |
 | G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |
 | G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | |
 | G7 | The Unpaid, the region boss | |

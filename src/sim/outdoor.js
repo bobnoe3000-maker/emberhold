@@ -1531,19 +1531,22 @@ function buildTidemark(seed) {
 // west of it; the Charcoal Clearing south of the road, where the carts are loaded; the First Barn hidden in the south-
 // west. A wood everywhere else, thick, with glades: never on a road, a track, a place or the view in front of one.
 // The dungeons' doors come with their steps (G3–G6): their places are named now.
-export const GREENWOOD = { entry: [262, 168], hollin: [198, 168], barn: [218, 204], tally: [124, 148], granary: [30, 122], rookstead: [134, 60],
+// (G3b, docs/greenwood-plan.md §4b; the owner, 2026-11-29) `barn` is Hollin Ford Barn's way in: where the cart track leaves
+// the Tithe Road on the ford's east bank (the track into the alders is its first floor); `tithebarn` the barn itself, the
+// empire's tithe barn standing past the fen south of the ford, seen from the road and never entered (a structure, blocked)
+export const GREENWOOD = { entry: [262, 168], hollin: [198, 168], barn: [208, 178], tithebarn: [222, 214], tally: [124, 148], granary: [30, 122], rookstead: [134, 60],
   ring: [116, 60], stones: [70, 40], clearing: [150, 216], firstbarn: [52, 226] };
 function buildGreenwood(seed) {
   const o = makeWorld(seed, 'overland', 260, 260, 90), rng = mulberry32(streamSeed(seed, 4460)), B = (t, n = 1) => `greenwood_${t}_${n}`;
   o.name = 'The Greenwood'; o.region = 'greenwood';
-  const { entry, hollin, barn, tally, granary, rookstead, ring, stones, clearing, firstbarn } = GREENWOOD;
+  const { entry, hollin, barn, tithebarn, tally, granary, rookstead, ring, stones, clearing, firstbarn } = GREENWOOD;
   // the leaf litter under the oaks, in drifts: open ground the wood grows on (G.SCREE, as the Reach's patches; as DIRT it
   // was a road's ground, and the scatter kept every tree off a third of the land: 111 trees where the Vale has 779)
   o.patches = [{ g: G.SCREE, f: 0.06, s: 61, th: 0.6 }];
   // the slow river, north to south through the ford, spreading into fen round it (its meres: the alder carr)
   const river = chaikin([[206, -60], [202, 40], [196, 120], [hollin[0], hollin[1]], [204, 220], [214, 320]], 3);
   o.rivers.push({ w: 7, pts: meander(seed, river, [[hollin[0], hollin[1]]], 4461) });
-  for (const [cx, cy, rx, ry] of [[184, 190, 9, 6], [216, 146, 8, 5], [184, 144, 7, 5], [226, 186, 6, 4]]) o.pools.push({ cx, cy, rx, ry });
+  for (const [cx, cy, rx, ry] of [[184, 190, 9, 6], [216, 146, 8, 5], [184, 144, 7, 5], [226, 186, 6, 4], [213, 199, 6, 4]]) o.pools.push({ cx, cy, rx, ry });   // (G3b: the last the fen between the track's end and the barn)
   // the Tithe Road ruled straight (its two halves one line), the Thornway its last mile; Rookstead's track, the stones' and
   // the clearing's paths, the barn's
   const at = (x) => [x, hollin[1] + ((granary[1] - hollin[1]) * (hollin[0] - x)) / (hollin[0] - granary[0])];   // (a point on the road's line at x)
@@ -1555,7 +1558,7 @@ function buildGreenwood(seed) {
     { w: 4, surface: 'dirt', pts: [at(156), [154, 120], [150, 88], [rookstead[0] + 14, rookstead[1] + 6], [rookstead[0] + 6, rookstead[1]]] },   // north to Rookstead's stones
     { w: 3, surface: 'track', pts: [[ring[0] - 8, ring[1] - 16], [96, 42], [stones[0] + 8, stones[1] + 2]] },             // out the steading's back to the Antler Stones
     { w: 3, surface: 'track', pts: [at(172), [166, 186], [clearing[0] + 6, clearing[1] - 6]] },                          // south to the Charcoal Clearing
-    { w: 3, surface: 'track', pts: [[hollin[0] + 14, hollin[1]], [222, 182], [barn[0], barn[1] - 6]] },                   // the ford's east bank down to the barn
+    { w: 3, surface: 'track', pts: [[barn[0] + 1, hollin[1] + 2], [barn[0], barn[1] + 2]] },                               // (G3b) the cart track off the road on the ford's east bank, to the alders: the Barn's way in
   ].map((r) => ({ ...r, pts: fillet(r.pts, Math.max(8, r.w * 2)) }));
   joinRoads(o, ROADS);
   o.roads.push(...ROADS);
@@ -1572,18 +1575,21 @@ function buildGreenwood(seed) {
   put(o, B('menhir', 2), ring[0] + 18, ring[1] - 5, 'round', 0.15); put(o, B('menhir', 2), ring[0] + 18, ring[1] + 5, 'round', 0.15);
   for (const [id, x, y] of [[B('longhouse'), ring[0] - 6, ring[1] - 6], [B('longhousex'), ring[0] + 4, ring[1] + 7], [B('cottage'), ring[0] - 9, ring[1] + 6]]) put(o, id, x, y);
   put(o, B('greatoak'), ring[0] + 5, ring[1] - 4, 'round', 0.2);
+  // (G3b, docs/greenwood-plan.md §4b) the empire's tithe barn past the fen, its great doors shut under the clans' seal: a
+  // structure (the greenwood town set's, buildkit.js `tithebarn`), blocked, not entered (the way in is the track: `barn`)
+  put(o, B('tithebarn'), tithebarn[0], tithebarn[1]);
   for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.2, x = stones[0] + cos(a) * 7, y = stones[1] + sin(a) * 6; if (fits(o, B('menhir'), x, y, 0)) put(o, B('menhir'), x, y, 'round', 0.15); }
   for (const [id, x, y] of [['cart_90', clearing[0] - 5, clearing[1] - 2], ['cart_0', clearing[0] + 4, clearing[1] + 3], ['woodpile_0', clearing[0] + 7, clearing[1] - 5], ['sack', clearing[0] - 2, clearing[1] + 4]])
     put(o, id, x, y, 'rect', 0.1);
   o.labels.push({ x: rookstead[0], y: rookstead[1], id: B('menhir', 2), text: 'Rookstead' }, { x: hollin[0] - 4, y: hollin[1] - 4, text: 'Hollin Ford' },
     { x: stones[0], y: stones[1] - 2, text: 'The Antler Stones' }, { x: clearing[0], y: clearing[1] - 3, text: 'The Charcoal Clearing' },
     { x: tally[0], y: tally[1] - 4, text: 'The Tally-House' }, { x: 66, y: at(66)[1] - 5, text: 'The Thornway' },
-    { x: granary[0] + 2, y: granary[1] - 5, text: 'The Root Granary' }, { x: barn[0], y: barn[1] - 4, text: 'Hollin Ford Barn' });
+    { x: granary[0] + 2, y: granary[1] - 5, text: 'The Root Granary' }, { x: tithebarn[0], y: tithebarn[1] - 5, id: B('tithebarn'), text: 'Hollin Ford Barn' });
 
   // THE WOOD (its own stream): oak and birch, thick, the groves' clusters most of it; glades by a slow noise; nothing on a
   // road, a place, the river's water or the view in front of a place; past the edges, all wood
-  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tally, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN];
-  const sights = [[rookstead[0] + 10, rookstead[1]], [hollin[0] + 14, hollin[1]], barn, tally, granary, stones, clearing];
+  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN];
+  const sights = [[rookstead[0] + 10, rookstead[1]], [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, granary, stones, clearing];
   const wet = (x, y) => { const g = groundAt(o, x, y).g; return g === G.POOL || g === G.WATER || g === G.BANK || g === G.MARSH; };
   const clear = (x, y, r) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 34, 18) && !wet(x, y)
     && hypot(x - ring[0], y - ring[1]) > 24;
@@ -1603,12 +1609,13 @@ function buildGreenwood(seed) {
   // Rookstead's way in, between its tall stones (the town scene's east gate); the Tithe Road east, into Solmere (a crossroads)
   o.exits.push({ x0: rookstead[0] - 8, y0: rookstead[1] - 4, x1: rookstead[0] - 1, y1: rookstead[1] + 4, to: 'town', arrive: 'overland' });
   o.exits.push({ x0: 263, y0: entry[1] - 9, x1: 271, y1: entry[1] + 9, to: 'solmere' });
-  // Hollin Ford Barn's door (G3, docs/greenwood-plan.md §4a): the barn's own doors at the foot of the ford's east-bank
-  // track, as the Tidemark's dungeons' doors are exits to their site
-  o.exits.push({ x0: barn[0] - 2.5, y0: barn[1] - 2, x1: barn[0] + 2.5, y1: barn[1] + 1.5, to: 'dungeon', site: 'hollin_ford_barn' });
+  // Hollin Ford Barn's way in (G3; moved by G3b, docs/greenwood-plan.md §4b): the cart track's mouth off the Tithe Road on
+  // the ford's east bank, where the ruts go in under the alders (floor 1 is the track to the barn's doors), as the
+  // Tidemark's dungeons' doors are exits to their site
+  o.exits.push({ x0: barn[0] - 2.5, y0: barn[1] - 1.5, x1: barn[0] + 2.5, y1: barn[1] + 2, to: 'dungeon', site: 'hollin_ford_barn' });
   o.arrivals = { default: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, rookstead: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, solmere: { x: 255.5, y: entry[1] + 0.5 },
     hollin_ford: { x: hollin[0] - 14.5, y: hollin[1] + 0.5 },
-    hollin_ford_barn: { x: barn[0] + 0.5, y: barn[1] - 7.5 } };   // (back up the track, off the door)
+    hollin_ford_barn: { x: barn[0] + 0.5, y: barn[1] - 4.5 } };   // (back up the track toward the road, off the way in)
   o.spawn = o.arrivals.default;
   return o;
 }
