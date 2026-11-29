@@ -2720,6 +2720,21 @@ Object.assign(TYPES, {
       const n = dress(new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + r() * 0.02, 0), dressMat(LEAF[(r() * 3) | 0]))); n.scale.y = 0.8; n.position.set(x, 0.03, sd * (D / 2 + 0.04)); g.add(n); }
     { const s = dress(box(0.08, 0.01, 0.06, slates, 0.6, 0, D / 2 + 0.12, g)); s.rotation.y = 0.5; }
   },
+  // The Unpaid's rows (G7, docs/greenwood-plan.md §4e): at the Charcoal Clearing while its window is open, the dead the
+  // carts brought laid out in rows on the trodden earth, each bound like a sheaf at ankle, waist and neck, the ears at their
+  // heads; gaps in the rows where some have already got up (`nofoot`: drawn only, over the clearing's own ground)
+  sheafrows(S, g, r) {
+    const straw = mat(tex('thatch', '#b09a5a', 81)), straw2 = mat(tex('thatch', '#8a7848', 83)), twine = mat(null, '#4a3220'), earth = mat(tex('rubble', '#3a3026', 85));
+    box(1.5, 0.006, 0.9, earth, 0, 0, 0, g);   // (the trodden earth under them: what the bake frames)
+    for (let row = 0; row < 4; row++) for (let k = 0; k < 6; k++) {
+      if (r() < 0.22) continue;                                              // (one that has got up)
+      const x = -0.6 + k * 0.24 + (r() - 0.5) * 0.03, z = -0.33 + row * 0.22 + (r() - 0.5) * 0.03, sh = new THREE.Group(); sh.position.set(x, 0.035, z); sh.rotation.y = Math.PI / 2 + (r() - 0.5) * 0.12; g.add(sh);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.26, 8), r() < 0.5 ? straw : straw2); body.rotation.z = Math.PI / 2; sh.add(body);
+      const ears = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 8), straw); ears.rotation.z = -Math.PI / 2; ears.position.x = 0.16; sh.add(ears);
+      for (const bx of [-0.09, 0.0, 0.08]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.041, 0.012, 8), twine); b.rotation.z = Math.PI / 2; b.position.x = bx; sh.add(b); }
+      sh.traverse((o) => { if (o.isMesh) dress(o); });
+    }
+  },
   // The Tally-House (G4, docs/greenwood-plan.md §4c): the empire's counting-house on the Tithe Road, its door the
   // dungeon's. Two storeys of the empire's pale dressed stone under a cornice, a hipped roof of stone slates; small windows,
   // barred, dark but one lamp in the upper (the Cult's clerks at the count); a portico of two square piers before the door

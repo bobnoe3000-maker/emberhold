@@ -48,7 +48,7 @@ export const MAPS = {
   vale: land('vale'), fens: land('fens'), reach: land('reach'), tidemark: land('tidemark'), greenwood: land('greenwood'), heights: land('heights'),
   'barrows-f1': floor('barrows'), 'keep-f1': floor('wickham_keep'), 'chapel-f1': floor('sunken_chapel'), 'pens-f1': floor('proving_pens'),
   'mound-f1': floor('toadking_mound'), 'abbey-f1': floor('drowned_abbey'), 'seam-f1': floor('cold_seam'), 'yards-f1': floor('assay_yards'),
-  'works-f1': floor('cinderworks'), 'inn-f1': floor('shuttered_inn'), 'crypt-f1': floor('haddow_crypt'), 'highmarch-f1': floor('highmarch'), 'granary-f1': floor('root_granary'), 'hfb-f1': floor('hollin_ford_barn'), 'hfb-f2': floor('hollin_ford_barn', 1),
+  'works-f1': floor('cinderworks'), 'inn-f1': floor('shuttered_inn'), 'crypt-f1': floor('haddow_crypt'), 'highmarch-f1': floor('highmarch'), 'granary-f1': floor('root_granary'), 'hfb-f1': floor('hollin_ford_barn'), 'hfb-f2': floor('hollin_ford_barn', 1), 'tally-f1': floor('tally_house'), 'tally-f2': floor('tally_house', 1), 'granary-f2': floor('root_granary', 1), 'firstbarn-f1': floor('first_barn'),
 };
 const GROUPS = { towns: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'town'), overlands: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'overland'), dungeons: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'dungeon') };
 const want = args.filter((a) => !a.startsWith('--'));

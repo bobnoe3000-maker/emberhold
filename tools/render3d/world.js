@@ -4107,6 +4107,11 @@ registerTextureSet((K) => {
     barn_straw: { px: [64, 64], normalScale: 0.9, gen: (s) => barnBoards(s, K, P(['#24190f', '#5a4330', '#6c5340', '#7a604a', '#876c54', '#94785e', '#a28568']), P(['#6e5626', '#8a7034', '#a48a44', '#b89c50', '#caae5e', '#dabe70'])) },
     barn_wall: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#140e0a', '#2a1e15', '#3a2a1e', '#463324', '#523c2a', '#5e4630', '#6a5038', '#765a40'])) },   // (oak weathered dark, a warm mid on the boards' lit edges)
     barn_sill: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#100b08', '#221812', '#2e2219', '#38291e', '#423024', '#4c382a', '#563f30', '#604736'])) },
+    // (G6: the First Barn's: the same boards and weatherboarding gone black with age, the straw grey)
+    barn_old_boards: { px: [64, 64], normalScale: 0.85, gen: (s) => barnBoards(s, K, P(['#120c08', '#2a2018', '#33281e', '#3c3024', '#45382a', '#4e4030', '#584836', '#62503c']), null) },
+    barn_old_straw: { px: [64, 64], normalScale: 0.9, gen: (s) => barnBoards(s, K, P(['#120c08', '#2a2018', '#33281e', '#3c3024', '#45382a', '#4e4030', '#584836']), P(['#4a4436', '#5a5444', '#6a6250', '#7a7058', '#8a7e62'])) },
+    barn_old_wall: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#0c0806', '#1a130e', '#241a13', '#2c2118', '#34281c', '#3c2e20', '#443424', '#4c3a28'])) },
+    barn_old_sill: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#0a0604', '#161009', '#1e1610', '#261c14', '#2e2218', '#34271c', '#3a2c20', '#40301f'])) },
     barn_sheaf: { px: [32, 32], normalScale: 0.9, gen: (s) => barnSheaf(s, K, P(['#5e4a22', '#7a6230', '#94783c', '#aa8e48', '#bea256', '#d0b466', '#ddc478'])) },
     // ── the Root Vault (G5, convert.js KIT_LOOK.rootvault): the crypt's slabs heaved and broken by the oak's roots, dark
     // earth between them and over them, the roots' threads across it
@@ -4707,6 +4712,8 @@ const SONG = [255, 222, 150], SONG_HOT = [255, 246, 222], SONG_INK = [44, 32, 12
 // (v1.147) the First Pilgrim's gaze: the Ember's orange, hotter than the warnings' red; his sigil a deep red
 /** the Grace's broadside's lane: the sea's cold grey-blue, its fill a paler foam (not the Pilgrim's orange sight) */
 const SHOT_LANE = [120, 150, 176], SHOT_EDGE = [214, 232, 240];
+// (G7, the Unpaid's rows: the dead rising in lanes, straw-gold over the warnings' red)
+const ROWS = [240, 206, 120], ROWS_HOT = [255, 240, 196];
 const GAZE = [255, 150, 50], SIGIL = [235, 36, 28], SIGIL_HOT = [255, 92, 60], GAZE_EYE = 4.3, GAZE_FWD = 0.45;   // (the eye's height over his feet and how far before them, units: round G2, measured on his model in the gaze's frames, drawn ×1.5)
 // a beam: a cylinder from his eye to the lane's far end, additive, unlit, pooled
 let BEAM_GEO = null, gazeFlare = 0; const beamPool = [];
@@ -5546,6 +5553,18 @@ const api = {
         placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : SHOT_LANE, (0.12 + 0.12 * t.p) * out);
         placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.45, hot ? WARN_HOT : SHOT_EDGE, (0.3 + 0.4 * t.p) * out);
         broadsides.push(t);
+        continue;
+      }
+      // (G7) the Unpaid's rows (battle.js 'gaze' rows: a lane the dead rise in): the lane's edge dark, its floor the warnings'
+      // red under a straw-gold wash, and down it the row they'll rise in, mounds of straw-gold welling up one after another
+      // from its foot as it winds, all of them flaring white as they stand
+      if (t.kind === 'gaze' && t.rows) {
+        const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r, n = Math.max(3, Math.round(t.r / 1.3));
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : WARN, (0.12 + 0.12 * t.p) * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.6, hot ? ROWS_HOT : ROWS, (0.22 + 0.3 * t.p) * out);
+        for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, rise = clamp01(t.p * 1.4 - u * 0.6); if (rise <= 0 && !hot) continue;
+          placeGround(groundMesh('disc', nk.disc++), t.x + (tx - t.x) * u, t.z + (tz - t.z) * u, t.w * (0.2 + 0.25 * rise), hot ? ROWS_HOT : ROWS, (hot ? 0.9 * t.hit : 0.3 + 0.4 * rise) * out); }
         continue;
       }
       if (t.kind === 'gaze') {

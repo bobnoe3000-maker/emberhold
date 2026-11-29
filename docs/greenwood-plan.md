@@ -365,6 +365,38 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
 - **The words:** *Arrears*' journal and Grandmother Yew's directions say: cross at Hollin Ford, take the cart track
   south through the alder carr to the barn doors.
 
+### Art as built (G3b)
+
+- **The barn on the land** (`buildkit.js` `tithebarn`, town.json `greenwood_tithebarn_1`, baked into `town-greenwood`;
+  footprint [-12.2, -5, 12.38, 8.5]): 23 tiles long, its ridge higher than any house in the wood. Weathered oak
+  weatherboarding (a new texture kind, `weather`: horizontal lapped boards) on a tall footing of the empire's stone, an
+  oak post at every bay, a steep roof of the empire's stone slates gone green along their courses (not the clans' turf).
+  A wagon porch (a midstrey) off its long south face, its doors barred. The great doors are in its east gable, shut, with
+  the clans' bar across them in iron staples, their ochre ring and green band, a red wax seal on a cord, and a stag's
+  antlers over them. A lantern either side of the doors (dress: the footprint stays the barn's). It stands in 3D as the
+  set's other pieces do (world.js `kitPiece`). At dusk it was a black block, so the converter now puts a warm light by
+  its doors at night (`convert.js`, `greenwood_tithebarn_1`).
+- **The Barn Doors** (`convert.js` `barnGable`, world.js `bgable`): the barn's gable end stands in the down arch's place,
+  12 units across, weatherboarded on a stone footing. It has corner posts, a tie beam, bargeboards and a course of slates
+  going back into the gloom. The sim's two `barn_door`s are its doorway, dark inside with the barn's lamps far in, and
+  their inner edge glows the way down's violet (GDD §3.1, as an arch's). Each plank stands as high as what lies behind it
+  on the camera's line allows (`woodHeadroom` plus a body's height). Where the hall to the Alder Carr runs in behind its
+  west end, the boarding is broken down to a stub. With the stairs at the room's back (the sim's `stair_back`) the solid
+  gable ships. The fallback, the open cruck frame over a skirt of boards, is only drawn when there's room floor behind
+  the way down.
+- **The Ford** (`convert.js` `fordRiver`): the slow river crosses the glade north to south, 5 units wide and meandering.
+  It's the wet look's peat-dark sheet over the Tithe Road's flags (a ford: walked through), and for six units into the
+  wood it's cut through the bank at the glade's level, until the mist closes over it. The wood keeps off it. Renderer
+  only. Round 1 sank it as the channels' deep water, which drew blue boxes (Luminati's water): it's the shallow sheet now.
+- **The overland's doors lit:** the Tally-House's portico gets its night light too (G4).
+- **Found on the way:** every greenwood floor (Hollin Ford's floor 1, the Root Granary's) built its whole dressing twice.
+  The wood's trim was pushed as a sprite twice (`convert.js`, the `!inside && trim` branch), so 176 trunks drew where 88
+  stand. Each piece is built once now. With the duplicates gone, the no-lined-up rule (§4.6) saw runs they had hidden:
+  ferns and the banks' lips along a straight glade edge. Their jitter is a unit now, and `unline` thins any run left
+  (`dresslines.js` `lineRuns`).
+- **Measured:** `visibility.mjs hfb-f1 hfb-f2 greenwood greenwood-town`: 0 of 33 subjects under half in view (the
+  gable and the barn in). `dress-audit --lines` / `test/dresslines.test.mjs`: no runs.
+
 ### The story as built (G3b)
 
 - *Arrears*' step `barn` (`content/quests/ch5_arrears.json`): "Go east on the Tithe Road and cross at Hollin Ford. The
@@ -432,6 +464,43 @@ tallyman). No new kinds.
   Cult's carters and thorn-wardens (a stand at the Stones, `antler_moot`, as Brine Cross is); then talk to Ivo.
 - `ch5_the_tally` (53–55), Thane Ivo: the Tally falls.
 - Contract at 51 and 54.
+
+### Art as built (G4)
+
+- **The counting look on both floors** (`KIT_LOOK.quota`, the Assay's counting house): pale dressed stone under its
+  cornice, ledger presses and tally boards between the pilasters, the clerks' desks chained to the floor. The pilasters'
+  lamps go on the wall's beat now (`beats`), not every other pier: on the Abacus Floor's long walls the old rule set four
+  in a row (§4.6). A bay where the sim's own piece stands against the wall is left bare (`WALL_HELD`), so the rails and
+  the frame aren't hidden behind a bookcase.
+- **The pieces** (`COUNT_3D`, world.js `ctrack`, `cabacus`, `cbeads`, `cframe`):
+  - `tally_rack`: an oak rack of notched sticks on three shelves, bundles hung under them, one sealed in red wax.
+  - `abacus_rail`: two iron rods on oak brackets, nine stone beads the size of fists on each, slid into their counts.
+  - `bead_heap`: beads fallen off a rail, with its broken rod.
+  - `great_frame`: the hall's abacus, the set piece. It's under the cornice, five units wide (wider than its 7 × 3
+    footprint along the wall; the bays either side are left bare for it): oak uprights on stone plinths, six iron rails
+    of beads, and the empire's tally cut in its beam. A dark lamplit way at its foot is the tallymen's door. **Its beads
+    move** (world.js `stepAbacus`, an instanced mesh): one slides every 2.4–4.6 s, and one each time the Tally moves a
+    bead (`bossBeads` landed; hybrid.js hands the count). Round 1: ten beads to a rail at 0.19 under the face's light
+    read as a wall of white stone, so it's nine at 0.15 now, a greyer stone and a dimmer light.
+- **The Tally** (`boss_the_tally`, variant GWB2, 73 px): the Reeve's Clerk's kind grown grand. A tall reckoner's cap with
+  a stone bead at its crown, a collar with the great chain to the frame down his back, a string of stone beads over his
+  breast, and the frame's iron pointer-rod; the ledger in his other hand. (`props.js` `reckoncap`, `beadchain`,
+  `reckonrod`.)
+- **Thane Ivo** (`npc_thane_ivo`, N37, `.face.png`, `.fig.png`): a big auburn-bearded man (face `thane_ivo`) in a
+  deerskin hood with the stag's antlers standing off it (`antlerhood`), the moot-horn at his hip (`moothorn`), the
+  Barbarian's great axe, and the clans' ochre and green. Round 1: an ochre band round the hood's edge stood off him as a
+  hoop round his shoulders; it's gone.
+- **The effects** (`skillfx.js`): `boss_beads_told` (an amber thread up the frame from its foot to the rail, a tick of
+  light there, and the foot's way ringed, closing as the bead comes) and `boss_beads` (a clack of light where it lands, a
+  ring thrown out at the foot, a puff of the frame's dust when a tallyman steps out). The banner's line is `bossLine.beads`.
+- **The moot's stand** (`renderer.js` `STAND_LINES`): each stand has its own banners now. Brine Cross keeps its own; the
+  Antler Stones' held banner is Thane Ivo's horn and the carters and wardens going back into the trees (the story
+  agent's lines).
+- **The building on the land** (`buildkit.js` `tallyhouse`, `greenwood_tallyhouse_1`, footprint [-6.9, -6.9, 6.9, 7.5]):
+  two storeys of the empire's pale dressed stone under a cornice and a hipped slate roof, quoins, small barred windows
+  (dark but one lamp in the upper: the Cult's clerks at the count), soot over the lower windows' heads. Its portico has
+  two square piers and a frieze carved as an abacus rail of beads, with the tally's gate cut in a panel over the door.
+  The door faces the road (+y).
 
 ### The story as built (G4)
 
@@ -516,6 +585,46 @@ barn-wight).
 **People and chapters:** `ch5_the_thornway` (55–57, Grandmother Yew: the Green Warden falls); `ch5_paid_in_full`
 (57–60, Grandmother Yew: the Tithe-Reeve falls; Act V's end card). Contract at 57 and 60.
 
+### Art as built (G5)
+
+- **The `rootvault` kit** (`KIT_LOOK.rootvault`; legend `ӛ` `ӝ`, world.js `root_earth`): the crypt's vault and arcade.
+  Its slabs are heaved up by the roots, with the earth showing through them toward the walls (a pass by the distance to
+  the wall). Its walls are the crypt's ashlar under the arcade (`rootcrypt`, cryptRun), and `rootRun` adds the oldest
+  oak's roots through the arcade: out of the wall high up, down a pier and over the plinth into the floor (`vwroot`),
+  one every 2.5 tiles on the wall's beat, and on a long wall an earth fall where the vault has given (`vfall`). The fill
+  is warm and low (`ROOT_FILL`, `AMB_TINT.rootvault`). Round 1 drew the roots in the bark's own dark, and they were lost
+  on the crypt's stone: they're an oak root's pale grey-brown now, half again as thick. The falls in the wood's moss read
+  as glowing green mounds, so they're in the vault's own earth now.
+- **The pieces** (`ROOT_3D`, which is the barn's `BARN_3D` plus these four):
+  - `root`: a great root heaved up out of the floor in an arch and down again, rootlets off it, the slabs it broke tipped.
+  - `root_curtain`: roots hanging from the vault between the arches to the floor, earth caught in them.
+  - `great_lamp`: the tithe-lamp, twice a man's height, hung on four chains from the vault, its glass gold, a ring of iron
+    spikes round its crown, its own light and halo. It's a sprite of its own, lit or broken: when the Tithe-Reeve falls
+    (sim `lampBroken`, `state.lampsBroken` holds `great_lamp`), hybrid.js hands it out broken: the glass dark, its shards
+    and the spilled oil on the slabs under it, no halo. A floor converted after it broke has no light from it either
+    (`o.lampsOut`). Until the party leaves the room, the light of the moment it broke still stands.
+  - `soul_cage`: an iron gibbet-cage on its post and foot, a body bound as a sheaf inside, and the faint gold of whoever
+    is in it.
+- **The figures** (variants GW6, GW7, GWB3, GWB4; baked, `models.mjs`):
+  - `enemy_boar` (`creatures.js` `boar`, on the hound's bones and the dogs' trot): a dark bristled hump, a crest of long
+    bristles down the spine, white tusks low in front, a small eye catching the light. Round 1: half its flank tufts
+    grizzled read as a piebald's patches, so only one in four is now.
+  - `enemy_thornwarden`: canon's reeves' door-warden, Ashbound, the wood grown over him. A legion's helm half swallowed in
+    bark with briar thorns standing out of it and a sprig of leaves where the plume was (`thornhelm`); bark plates over
+    the cuirass with moss and ivy (`barkplate`); his spear gone to a briar stem (`thornspear`); the wood's green in his
+    eyes. The elite ("gone to holly") is the same figure, marked by its ring.
+  - `boss_green_warden`: the thorn-warden under two great branches like a stag's, leafed and hung with mistletoe
+    (`wardencrown`), a mantle of moss and fern to the knee (`mossmantle`). Round 1: in a bright moss it read as a green
+    dress, so it's darker and shorter now.
+  - `boss_tithe_reeve`: the empire's collector bound to his ledger. A broad black hat with the tithe's seal (`reevehat`),
+    a long purple-black coat edged in tarnished gold (`reevecoat`), the reeve's chain, the great ledger chained to his
+    wrist (`greatledger`), and the reeve's hook (`reevehook`).
+- **The effects** (`skillfx.js`): `boss_roots_told` (each ring the sim marks, `bossRoots` coming `rings`, in the wood's
+  green, its rim thickening and thorny shoots pricking up round it) and `boss_roots` (the roots burst up out of each ring
+  as it lands, the ring flaring). `boss_cage` (a cage opened, `bossCage` `opened`: its bars spring out, a soul goes up in
+  the great lamp's gold, and a ring round the Tithe-Reeve breaks). Teague's `bossCage` keeps its own banner. The banner
+  lines are `bossLine.roots` and `arrears`.
+
 ### The story as built (G5)
 
 - ***The Thornway*** (`yew_thornway_offer` / `_active` / `_turnin`; step `warden`): thorn-wardens are the reeves'
@@ -574,6 +683,29 @@ barn-wight).
   Charcoal Clearing. The Root Granary's host as one, a great figure of bound sheaves; beaten, not killed: it lies down.
   Tells as the other rings' (rows of the dead rise in lanes; a sweep of the reeve's hook); heirloom `the_unpaids_due`
   (name the story's). `regionboss.mjs --boss the_unpaid` at 55.
+
+### Art as built (G6, G7)
+
+- **The First Barn** (`KIT_LOOK.firstbarn`, `SITE_KIT.first_barn`; legend `ե` `զ` `է` `ը`, world.js `barn_old_*`): the
+  granary kit older and plainer. Its boards and weatherboarding have gone black and the straw grey. Its walls are the
+  inn's height (`oldbarn`: you stoop under its loft), with the plate low. It has no slit of night and no slates; its bays
+  hold hay, the first year's sheaves and the threshers' tools, with a lantern on every third. Its light is dimmer and
+  later.
+- **Lirien** (`npc_lirien`, N38, `.face.png`, `.fig.png`): tall and slight, an elf's pointed ears (the face kit's
+  `ears: 'pointed'`), long hair gone silver-grey, a travel-worn grey-green coat over pale wool, nothing in her hands.
+- **The Unpaid** (`boss_unpaid`, GWB5; drawn `BIG` 1.9 on its land): the Root Granary's host as one great figure of the
+  dead bound as sheaves. Straw over its bones, bound in twine at chest and waist (the barn-wights' `sheafbind`,
+  `sheafskirt`), more bundled on its upper arms (`sheafarm`), a sheaf's ears standing up round its skull like a crown
+  (`sheafhead`), and the reeve's hook in its hand.
+  - **Its stance** (convert.js `UNPAID_ROWS`, town.json `greenwood_sheafrows`, `nofoot`): while its window is open, the
+    dead the carts brought lie in rows north of the Charcoal Clearing's carts, bound at ankle, waist and neck, with gaps
+    where some have got up (shown only in the window, `ring: 'the_unpaid'`, as the Grace's ship is).
+  - **Its rows** (world.js, battle.js `gaze` with `rows`; hybrid.js hands `rows`): a lane with the warnings' red floor
+    and dark edge, a straw-gold wash down it, and mounds of straw-gold welling up one after another from its foot as it
+    winds, all flaring white as they stand. Its hook is the shared `sweep`.
+  - **Captured** with `tools/capture/unpaid.mjs` (new, in AGENTS.md): it stands, it fights, and the rows run from their
+    telling to their landing.
+- **The spawn points** (`gw_wolves`, `gw_boars`, `gw_thorns`) stand in the camps' own dressing; they needed nothing new.
 
 ### The story as built (G6, G7)
 

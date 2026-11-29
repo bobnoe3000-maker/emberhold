@@ -113,7 +113,7 @@ function tellsOf(sim, origin) {
       p: Math.max(0, Math.min(1, (T - t.from) / Math.max(0.05, t.at - t.from))), hit: t.done ? Math.max(0, 1 - (T - t.at) / 0.6) : 0, w: t.lane ? t.lane / 2 : 0,   // (w: a lane's width, the First Pilgrim's gaze, v1.147)
       // (v1.157) the Grace's broadside, a gaze from the sea: its own look in world.js (sea), keyed for its shot, and how long
       // since it landed (land: the cannonade and the shot skipping up the lane)
-      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}) };
+      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}), ...(t.rows ? { rows: 1 } : {}) };   // (rows: the Unpaid's, G7)
   });
 }
 /** the region boss whose window is open here (or whose fight is on), for its set piece (the Grace's ship off the beach):

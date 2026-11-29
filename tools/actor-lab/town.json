@@ -2835,6 +2835,21 @@
         0.97,
         0.92
       ]
+    },
+    {
+      "id": "greenwood_sheafrows",
+      "model": "sheafrows",
+      "build": "sheafrows",
+      "style": "greenwood",
+      "seed": 99,
+      "gain": 0.66,
+      "desat": 0.1,
+      "tint": [
+        1.0,
+        0.97,
+        0.92
+      ],
+      "nofoot": true
     }
   ]
 }
