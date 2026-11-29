@@ -19,8 +19,14 @@ export const PREMIUM_STEEPER_FROM = 40, PREMIUM_STEEPER = 1.10;
 // two of six). At 1.13 a level past 45 it beats them on six of six, in 165–291 s; same-level rooms and every hall's boss
 // don't move (the lift reads this curve)
 export const PREMIUM_STEEPEST_FROM = 45, PREMIUM_STEEPEST = 1.13;
+// (G4, docs/greenwood-plan.md §4c as built) and once more past PREMIUM_WOOD_FROM: at 1.13 the contract's three-up room beat
+// the right party at 51–60 on 4–5 seeds of six (it held 11–12 waves on the rest; the smoke seed's level-57 room at 54 by
+// 296 s of 300, its level-63 room at 60 not at all). The gap three up is 1.13³ ≈ 1.44 a stat at every level past 48,
+// but the straight-line parts under the compounding (the foes' scale, the heroes' own growth) close it a little each
+// level, and the band's margin was gone. At PREMIUM_WOOD a level past 50: below
+export const PREMIUM_WOOD_FROM = 50, PREMIUM_WOOD = 1.19;
 const STEEP = [1];
-for (let i = 1; i <= 120; i++) STEEP.push(STEEP[i - 1] * (PREMIUM_PAST + i > PREMIUM_STEEPEST_FROM ? PREMIUM_STEEPEST : PREMIUM_PAST + i > PREMIUM_STEEPER_FROM ? PREMIUM_STEEPER : PREMIUM_STEEP));
+for (let i = 1; i <= 120; i++) STEEP.push(STEEP[i - 1] * (PREMIUM_PAST + i > PREMIUM_WOOD_FROM ? PREMIUM_WOOD : PREMIUM_PAST + i > PREMIUM_STEEPEST_FROM ? PREMIUM_STEEPEST : PREMIUM_PAST + i > PREMIUM_STEEPER_FROM ? PREMIUM_STEEPER : PREMIUM_STEEP));
 /** @param {number} lv */
 export const premiumOf = (lv) => (1 + PREMIUM * Math.max(0, lv - 3) + PREMIUM_HIGH * Math.min(PREMIUM_HIGH_TO - 18, Math.max(0, lv - 18)))
   * STEEP[Math.min(STEEP.length - 1, Math.max(0, Math.floor(lv) - PREMIUM_PAST))];

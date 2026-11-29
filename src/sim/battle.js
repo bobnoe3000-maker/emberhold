@@ -256,6 +256,13 @@ Object.assign(ENEMIES, {
   barnwight: { ...ENEMIES.drowned, hp: 46, atk: 8.3, def: 5, xp: 12 },
   tallyman:  { ...ENEMIES.gunner, bolt: 'tally', tally: true },
 });
+// (G4–G5, docs/greenwood-plan.md §3, §4c–§4d) the wood's own: the thorn-warden, the reeves' door-wardens, Ashbound and
+// grown over by the wood (undead, canon: every family's undead() says so), the Greenwood's one new silhouette (melee, the elite: the warrior's body, a brute's blow), with the Cult's carters at the Antler Stones'
+// moot (camps.js antler_moot) and on the Thornway; the boar, the quadruped (the war-hound's trot, a heavier body and blow)
+Object.assign(ENEMIES, {
+  thornwarden: { ...ENEMIES.warrior, atk: ENEMIES.brute.atk, xp: 15 },
+  boar:        { ...ENEMIES.warhound, hp: 48, atk: 9.0, def: 4, interval: 1.2, speed: 3.9, xp: 13 },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -325,6 +332,17 @@ export const FAMILIES = {
   // its buyers casting; the barn: the stirred tithe and the Ashbound clerks counting it
   ford: { melee: ['wolf', 'carter'], ranged: ['buyer', 'buyer'], elite: 'carter', undead: () => false },
   barn: { melee: ['barnwight', 'barnwight'], ranged: ['tallyman', 'tallyman'], elite: 'barnwight', undead: () => true },
+  // (G4, §4c) the Tally-House: its Ashbound clerks in chains and the stirred tithe in the counting-house, the Cult's buyers
+  // with them; the Abacus Floor's clerks and buyers (the sheet's: a tallyman in a melee slot is still his own ranged self)
+  tally: { melee: ['tallyman', 'barnwight'], ranged: ['buyer', 'buyer'], elite: 'tallyman', undead: (k) => k !== 'buyer' },
+  abacus: { melee: ['tallyman', 'tallyman'], ranged: ['buyer', 'buyer'], elite: 'tallyman', undead: (k) => k !== 'buyer' },
+  // (G4) the Antler Stones' moot broken up (camps.js antler_moot, a stand): the Cult's carters and the thorn-wardens, buyers
+  // casting behind them
+  moot: { melee: ['carter', 'thornwarden'], ranged: ['buyer', 'buyer'], elite: 'thornwarden', undead: (k) => k === 'thornwarden' },
+  // (G5, §4d) the Root Granary: the Thornway's wood (the thorn-wardens, the wolves, the boars), then the Root Vault (the
+  // stirred tithe and the clerks counting it)
+  thornway: { melee: ['thornwarden', 'wolf'], ranged: ['boar', 'wolf'], elite: 'thornwarden', undead: (k) => k === 'thornwarden' },
+  rootvault: { melee: ['barnwight', 'barnwight'], ranged: ['tallyman', 'tallyman'], elite: 'barnwight', undead: () => true },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -392,10 +410,14 @@ export const GOLD_DROP = 0.35;
 //           true, t: MARK_T, k: MARK_K }) for MARK_T s, taking MARK_K more from every blow, and struck off ('bossMark' { …,
 //           ended: true }) when it runs out or he falls. His tallymen's own hits mark for less (TALLY_K, TALLY_T s: 'combat'
 //           { t: 'tally', id, x, y, secs })
+//   beads   (the Tally, G4) every BEAD_S s a bead slides on the great frame: told BEAD_WARN s first ('bossBeads' { id, by, x,
+//           y, coming: true, wind, n }), then a tallyman steps out of the frame's foot for it ('bossBeads' { id, by, x, y,
+//           landed: true, tid, n }: tid null when BEAD_MAX of his are already up; n the beads moved so far). x, y the frame's
+//           foot (world.js great_frame), else where he stands
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -409,6 +431,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   robed_stranger: [1.05, 1.18], standard: [1.05, 1.33], toadking: [1.05, 1.72], vatwarden: [1.05, 1.6], drowned_choir: [1.0, 1.3],
   abbess_below: [1.05, 1.96], foreman: [1.05, 1.48], weighmaster: [1.05, 1.45], oruth: [1.05, 1.24], stoker: [1.05, 1.54],
   harbourmaster: [1.05, 1.6], hesk: [1.05, 1.45], champion: [1.02, 1.0], lucan: [1.05, 1.27],
+  the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
@@ -447,6 +470,7 @@ export const BOSSES = {
   hesk: { name: 'Admiral Hesk', like: 'mate', hp: 22, atk: 2.4, def: 1.8, speed: 2.8, xp: 15, gold: 40, mech: 'boarding', escort: ['corsair', 'gunner'], heirloom: 'the_letter_of_marque' },   // (v1.151, the Gull Isles' great cabin)
   champion: { name: "The Seventh's Champion", like: 'legionary', hp: 20, atk: 2.7, def: 1.8, speed: 2.5, xp: 15, gold: 42, mech: 'shieldwall', escort: ['legionary', 'engineer'], heirloom: 'the_laurel' },
   lucan: { name: 'Lucan Varro', like: 'cantor', hp: 64, atk: 3.6, def: 2.2, speed: 2.6, xp: 16, gold: 48, mech: 'canticle', escort: ['legionary', 'cantor'], once: true, heirloom: 'the_chapel_box' },
+  the_tally: { name: 'The Tally', like: 'tallyman', hp: 84, atk: 1.8, def: 2.1, speed: 2.4, xp: 16, gold: 46, mech: 'beads', escort: ['tallyman', 'buyer'], undead: true, heirloom: 'the_last_bead' },   // (G4, the Tally-House's great frame: the Clerk's like, bigger)
   reeves_clerk: { name: "The Reeve's Clerk", like: 'tallyman', hp: 72, atk: 2.2, def: 2.0, speed: 2.6, xp: 15, gold: 44, mech: 'mark', escort: ['tallyman', 'barnwight'], undead: true, heirloom: 'the_clerks_tally' },   // (v1.167, Hollin Ford Barn's loft)
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
@@ -464,6 +488,7 @@ export const STAND_STEP = 0.08, STAND_ELITE = 4, STAND_MORE = 2;   // (v1.152, a
 export const SHIELD_K = 0.6, SHIELD_LOCK = 0.45, LOCK_R = 2.4, SHIELD_FRONT = 0.5, PITCH_R = 1.3, PITCH_T = 5, PITCH_MAX = 3;   // (v1.154: the legionaries' tower shields, the engineers' pitch)
 export const WALL_S = 15, WALL_FIRST = 3, WALL_N = 3, WALL_T = 9, WALL_OUT = 2.4, WALL_GAP = 1.6, WALL_K = 0.5;   // (v1.154: the Champion's wall)
 export const CANT_S = 16, CANT_FIRST = 6, CANT_T = 5, CANT_R = 7, CANT_BREAK = 0.06, CANT_N = 3, SPARE_AT = 0.1;   // (v1.154: Lucan's Canticle)
+export const BEAD_S = 9, BEAD_WARN = 1.5, BEAD_MAX = 4;   // (G4: the Tally's beads)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
 /** what more a member takes while marked (v1.167): the Clerk's mark (MARK_K), a tallyman's (TALLY_K), at the sim's time
  *  @param {any} m @param {number} t */
@@ -812,7 +837,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
-    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; }
+    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; }
     w.enemies.push(u);
     return u;
   }
@@ -2472,6 +2497,21 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const t = { id: ++battle.tellN, kind, x, y, r, from: state.t, at: state.t + wind, hurt, by: e.id };
     battle.tells.push(t); bus.emit('tell', { id: t.id, kind, x, y, r, dir: null, arc: null, wind });
   }
+  /** the great frame's foot in the fight's room (G4: world.js `great_frame`, its anchor on the back wall, a step and a half
+   *  toward the room's middle), found once a fight; where the boss stands when the room has none @param {any} w @param {any} e */
+  function frameFoot(w, e) {
+    if (battle.frame === undefined) {
+      battle.frame = null;
+      const r = w.level && w.level.rooms ? w.level.rooms.find((q) => q.id === battle.room) : null;
+      if (r) for (const [k, v] of w.props || []) {
+        if (v !== 'great_frame') continue;
+        const c = w.level.cells.get(k); if (!c || c.room !== battle.room) continue;
+        const [x, y] = k.split(',').map(Number), dx = r.cx - x, dy = r.cy - y, d = hypot(dx, dy) || 1;
+        battle.frame = [x + 0.5 + (dx / d) * 2.5, y + 0.5 + (dy / d) * 2.5]; break;
+      }
+    }
+    return battle.frame || [e.x, e.y];
+  }
   /** the Clerk's mark struck off (its time out, or he fell) @param {any} e the Clerk */
   function markOff(e) {
     const m = state.party.find((q) => q.id === e.markOn); if (m) m.clerkUntil = 0;
@@ -2655,6 +2695,19 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
           m.clerkUntil = state.t + MARK_T; e.markOn = m.id; e.markEnd = state.t + MARK_T; e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
           bus.emit('bossMark', { id: e.boss, by: e.id, tid: m.id, x: m.x, y: m.y, landed: true, t: MARK_T, k: MARK_K });
         }
+      }
+    } else if (B.mech === 'beads' && battle) {
+      // the Tally's count (G4): a bead told BEAD_WARN s before it slides, then one of his clerks out of the frame's foot
+      e.beadT += dt;
+      const [fx, fy] = frameFoot(w, e);
+      if (!e.beadTold && e.beadT >= BEAD_S - BEAD_WARN) { e.beadTold = true; bus.emit('bossBeads', { id: e.boss, by: e.id, x: fx, y: fy, coming: true, wind: BEAD_WARN, n: e.beads }); }
+      if (e.beadT >= BEAD_S) {
+        e.beadT = 0; e.beadTold = false; e.beads++;
+        const up = (w.enemies || []).filter((o) => o.bead === e.id && o.hp > 0 && !o.dead).length;
+        let u = null;
+        if (up < BEAD_MAX) { const [x, y] = onFloor(w, fx, fy, e.x, e.y); u = foe(w, 'tallyman', e.lvl, x, y, tough, false, F); u.bead = e.id; }
+        e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+        bus.emit('bossBeads', { id: e.boss, by: e.id, x: fx, y: fy, landed: true, tid: u ? u.id : null, n: e.beads });
       }
     } else if (B.mech === 'vents' && battle && (e.ventsT += dt) >= VENTS_S) {
       // the floor glows where the slag will vent: under each of the company, and VENTS_MORE more about the hall

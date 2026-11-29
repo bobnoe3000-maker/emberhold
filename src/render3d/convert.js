@@ -563,6 +563,11 @@ function outdoor(w, region) {
       // night with its own light, so the way in reads at dusk and the ground before it is lit
       if (id === 'vale_keep_1' && region === 'vale' && !w.hub)
         for (const sx of [-1, 1]) add({ type: 'wallTorch', x: X(s.x + sx * 2), z: Z(s.y + KEEP_FACE), rotation: 0, dy: 1.7, opts: { embers: true } });
+      // (G3b, G4: docs/greenwood-plan.md §4b, §4c) the tithe barn's lamps by its great doors on its east gable (buildkit
+      // tithebarn: 11.5 tiles out from its middle), kept lit by the clans who watch their seal, and the Tally-House's
+      // portico lamps (its face 4.5 tiles out, the portico 3 past it): at dusk each stood a black block in the wood
+      if (id === 'greenwood_tithebarn_1') add({ type: 'light', x: X(s.x + 13), z: Z(s.y), dy: 2.2, color: '#ffb064', intensity: 3.2, distance: 7, flicker: 0.12, nightOnly: true });
+      if (id === 'greenwood_tallyhouse_1') add({ type: 'light', x: X(s.x), z: Z(s.y + 7), dy: 2.0, color: '#ffc488', intensity: 2.8, distance: 6.5, flicker: 0.08, nightOnly: true });
       if (id === 'chapelruin_0' && region === 'vale') {
         const f = p.f, i0 = Math.ceil((s.x + f[0] - x0) / 2 - 0.5), i1 = Math.floor((s.x + f[2] - x0) / 2 - 0.5), j0 = Math.ceil((s.y + f[1] - y0) / 2 - 0.5), j1 = Math.floor((s.y + MARSH_FRONT - y0) / 2 - 0.5);
         for (let j = Math.max(0, j0); j <= Math.min(D - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(W - 1, i1); i++) { tiles[j][i] = 'o'; heights[j][i] = '0'; }
@@ -2499,27 +2504,29 @@ function barnGable(w, L, arches, x0, y0, wood) {
 function fordRiver(w, wood, wet, { x0, y0, W, D, X, Z, tiles, heights }) {
   const r = w.level.rooms.find((q) => q.part === 'the_ford'); if (!r) return;
   const RX0 = (r.x0 - x0) / 2, RX1 = (r.x1 + 1 - x0) / 2, RZ0 = (r.y0 - y0) / 2, RZ1 = (r.y1 + 1 - y0) / 2;
-  const mid = RX0 + (RX1 - RX0) * 0.42, cx = (z) => mid + 1.4 * Math.sin(z * 0.38 + 1.3), hw = (z) => 1.7 + 0.35 * Math.sin(z * 0.9 + 0.4);
+  const mid = RX0 + (RX1 - RX0) * 0.45, cx = (z) => mid + 1.6 * Math.sin(z * 0.3 + 1.3), hw = (z) => 2.6 + 0.5 * Math.sin(z * 0.7 + 0.4);   // (round 1: 3.4 across read as a puddle's strip, not a river)
   const inBand = (i, j) => Math.abs(i + 0.5 - cx(j + 0.5)) < hw(j + 0.5);
   const inRoom = (i, j) => i + 0.5 > RX0 && i + 0.5 < RX1 && j + 0.5 > RZ0 && j + 0.5 < RZ1;
   const near = (i, j) => { for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (/[\^v<>\u16AA-\u16AD]/.test(tiles[j + dj]?.[i + di] || '')) return true; return false; };   // (the greenwood's steps are its runes by now)
-  const water = new Set();
+  const water = new Set(), out = new Set(), [MOSS] = KIT_LOOK.greenwood.floor;
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     if (!inBand(i, j) || near(i, j)) continue;
     if (heights[j][i] === '2' && inRoom(i, j)) water.add(j * W + i);
-    else if (heights[j][i] === '3' && wood.dist[j * W + i] <= 9 && (j + 0.5 < RZ0 + 0.5 || j + 0.5 > RZ1 - 0.5)) { tiles[j][i] = 'γ'; heights[j][i] = '0'; }
+    // (out past the glade the river cut down through the bank to the glade's level, the water on it for six units into the
+    // wood: its mist closes over it. Round 1, sunk as the channels' deep water, it stood as blue boxes: Luminati's water)
+    else if (heights[j][i] === '3' && wood.dist[j * W + i] <= 6 && (j + 0.5 < RZ0 + 0.5 || j + 0.5 > RZ1 - 0.5)) { tiles[j][i] = MOSS; heights[j][i] = '2'; water.add(j * W + i); out.add(j * W + i); }
   }
   if (!water.size) return;
   const cells = w.level.cells, pools = w.pools || new Set();
   const wetSim = (tx, ty) => water.has(Math.floor((ty - y0) / 2) * W + Math.floor((tx - x0) / 2)) || pools.has(`${tx},${ty}`);
-  const dry = (tx, ty) => { const c = cells.get(`${tx},${ty}`); return !!c && c.kind === 'floor' && !wetSim(tx, ty); };
   const CORNERS = [[[-1, 0], [0, -1], [-1, -1]], [[1, 0], [0, -1], [1, -1]], [[1, 0], [0, 1], [1, 1]], [[-1, 0], [0, 1], [-1, 1]]];
   const sh = wet.sheets.find((q) => q.look === 'ford') || (wet.sheets.push({ look: 'ford', cells: [] }), wet.sheets[wet.sheets.length - 1]);
   for (const k of water) {
     const i = k % W, j = (k - i) / W;
     for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-      const tx = x0 + 2 * i + dx, ty = y0 + 2 * j + dy, c = cells.get(`${tx},${ty}`); if (!c || c.kind !== 'floor' || pools.has(`${tx},${ty}`)) continue;
-      let f = 1; CORNERS.forEach((cs, q) => { if (cs.some(([ex, ey]) => dry(tx + ex, ty + ey))) f |= 2 << q; });
+      const tx = x0 + 2 * i + dx, ty = y0 + 2 * j + dy, c = cells.get(`${tx},${ty}`);
+      if (!out.has(k) && (!c || c.kind !== 'floor' || pools.has(`${tx},${ty}`))) continue;
+      let f = 1; CORNERS.forEach((cs, q) => { if (cs.some(([ex, ey]) => !wetSim(tx + ex, ty + ey))) f |= 2 << q; });
       sh.cells.push(X(tx + 0.5), Z(ty + 0.5), f, 0);
     }
   }

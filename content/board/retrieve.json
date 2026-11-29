@@ -45,5 +45,21 @@
     "journal": "Go into {site} and open {n} of its chests.",
     "ready": "Hand it in at the Lantern Guild's board, inside the Slag & Bellows in Ashgate.",
     "done": "Wynn weighed what came up. On which scales, he wouldn't say."
+  },
+  "greenwood": {
+    "titles": ["What the Bays Kept", "Lids Up", "Carried Out", "Under the Straw"],
+    "hooks": [
+      { "by": "The Horn and Hide", "text": "\"Whatever's in the chests in {site}, bring it up and I'll trade you salt for it. Good salt. Clan salt.\"" },
+      { "by": "Grandmother Yew", "text": "\"The reeves kept chests in {site}. Open {n} of them. If there's anything of ours in them, bring it home.\"" },
+      { "by": "The Oak Forge", "text": "\"There's old iron in the reeves' chests in {site}. Old iron's better iron. Bring it and I'll prove it.\"" },
+      { "by": "The Lantern Guild", "text": "\"Recovery job. The Guild takes its cut of what comes up, and you keep your boots and your fingers.\"" },
+      { "by": "The Hedge Shrine", "text": "\"Open the chests in {site} politely. Knock first. Yes, they're chests. Knock anyway.\"" },
+      { "by": "The Long Hearth", "text": "\"Bring up what's in the chests in {site} and sell it in Rookstead. Then sleep here. I'll know if you sleep anywhere else.\"" }
+    ],
+    "brief": { "one": "Open a chest in {site}", "many": "Open {n} chests in {site}" },
+    "label": "Chests opened in {site}",
+    "journal": "Go into {site} and open {n} of its chests.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
+    "done": "The Horn and Hide weighed what came up in clan salt, and called it fair."
   }
 }

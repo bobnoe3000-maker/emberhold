@@ -1,0 +1,41 @@
+{
+  "id": "moth_the_charms",
+  "kind": "errand",
+  "title": "The Charms",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    52,
+    75
+  ],
+  "after": [
+    "moth_bread_and_salt"
+  ],
+  "summary": "When the reeves took someone at a barn door, the tallymen took the charm their family had tied on them, and filed it. Moth wants the charms home. Grandmother Yew thinks they're in the Tally-House.",
+  "steps": [
+    {
+      "id": "chests",
+      "journal": "Open two chests anywhere in the Tally-House, on any floor. The Ledger Store, on the first floor, is where the tallymen most likely filed the charms.",
+      "objectives": [
+        {
+          "type": "loot",
+          "site": "tally_house",
+          "count": 2,
+          "label": "Chests opened in the Tally-House"
+        }
+      ]
+    }
+  ],
+  "ready": "A sack of the clans' charms, each on a clerk's tag. Take them to Grandmother Yew under the oak in Rookstead.",
+  "done": "The charms hang on the great oak, each where its family can find it. One of them is Moth's own family's: Sloe's.",
+  "rewards": {
+    "share": 0.4,
+    "lv": 54,
+    "gold": 900
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_charms_offer",
+    "turnin": "yew_charms_turnin"
+  }
+}

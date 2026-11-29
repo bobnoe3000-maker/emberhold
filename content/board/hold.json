@@ -45,5 +45,21 @@
     "journal": "Go into {site} and hold {n} waves there, in any rooms.",
     "ready": "Hand it in at the Lantern Guild's board, inside the Slag & Bellows in Ashgate.",
     "done": "Ashgate slept a little better. The moot argued about whether it had."
+  },
+  "greenwood": {
+    "titles": ["Thin Them Out", "Stand in the Wood", "Hold the Bays", "Thin the Rows"],
+    "hooks": [
+      { "by": "Thane Ivo, for the moot", "text": "\"Go into {site} and stand your ground until they stop coming. Then come back and tell me about it. Briefly.\"" },
+      { "by": "Grandmother Yew", "text": "\"There are more of them up and walking in {site} than ought to be. Put some down. They'd thank you, if they could.\"" },
+      { "by": "The Antler", "text": "\"Fewer of them in {site}, more of you in here. That's the Antler's whole trade, put plainly.\"" },
+      { "by": "The Lantern Guild", "text": "\"Standing job, Rookstead rate: go in, hold the room, come back with leaves in your hair. The Guild pays by the wave.\"" },
+      { "by": "The burners", "text": "\"The carts on the Tithe Road go by in the dark again. Make {site} quieter, and maybe the road will be.\"" },
+      { "by": "The Hedge Shrine", "text": "\"Hold a while in {site}. The ones you put down there go free, and somebody ought to see them off.\"" }
+    ],
+    "brief": { "one": "Hold a wave in {site}", "many": "Hold {n} waves in {site}" },
+    "label": "Waves held in {site}",
+    "journal": "Go into {site} and hold {n} waves there, in any rooms.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
+    "done": "The wood was quiet for a night. Thane Ivo said he couldn't sleep for it."
   }
 }

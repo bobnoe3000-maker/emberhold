@@ -165,6 +165,159 @@ Yew says nothing for a while. A hen walks over her foot, and she lets it.
 "Half the wood is short of grain this winter. It'll be one clan, or two. The moot will have to hear it, at the Antler Stones, and Thane Ivo will have to call it. No thane ever wants that moot."
 -> yew_topics
 
+// ── Act V, chapter 3: The Moot of Antlers (content/quests/ch5_moot_of_antlers.json): hers to give, Thane Ivo's to take
+// in at the Antler Stones (ivo.ink ivo_moot_turnin), once the stand there (camps.js antler_moot) is held ──
+== yew_moot_offer ==
+"Ivo's called the moot. It sits at the Antler Stones, north-west of here through the oaks. Every thane in the wood comes and sits on their own clan's stone, and someone will have to stand up and say whose barn it was."
+"No one will want to. A moot is mostly men saying what their grandfathers said, in their grandfathers' voices, until someone stands up and says the true thing because they can't bear the noise any longer."
+"Go and sit with them. A moot behaves better with a guest watching. And a guest with a sword is the one kind the Cult won't have counted on."
++ [We'll go to the moot. #mark: quest]
+    "Out past the gate stones and north-west through the oaks. Ivo will be on the tall stone with the antlers cut in it, trying to look as if he meant to call it." # quest: accept ch5_moot_of_antlers
+    -> yew_topics
++ [Not yet.]
+    "Then it sits without you, and I'll hear how it went from six thanes, six ways."
+    -> yew_topics
+
+== yew_moot_active ==
+"North-west through the oaks to the Antler Stones. Sit with the moot. Keep your back to a stone, and watch the trees."
+-> yew_topics
+
+// ── Act V, chapter 5: The Thornway (content/quests/ch5_the_thornway.json): the Tithe Road's last mile, the Green Warden ──
+== yew_thornway_offer ==
+{ with_moth == 1: Moth sits down on a root, which means he wants to hear this. }
+"Ivo's had his count stopped. The Tally-House didn't keep it for itself, though. It sent it on west, to the Tithe-Reeve, and the Reeve's still collecting."
+"The Tithe Road doesn't stop at the Tally-House. It runs on west until the oaks close over it, and the last mile of it we call the Thornway. At its end, under the oldest oak in the wood, is the Root Granary: the empire's biggest barn, dug in under the roots. The Reeve sits in it with his ledger and his great lamp."
+"The thorn-wardens keep the Thornway. The reeves set them at the granary doors to let the carts in and nothing else, and the wood's had them so long it's grown through them. The one at the Granary Door is the oldest. We call it the Green Warden, when we have to call it anything."
++ [We'll open the Granary Door. #mark: quest]
+    "West on the road until it stops being a road. Where the Warden looks, the ground goes green, and then the roots come up and hold whoever's on it. Don't be on it." # quest: accept ch5_the_thornway
+    { boss_green_warden == 1: "You've been to the door already? Then it's open, and you've seen the light under it. Come and tell me." }
+    -> yew_topics
++ [Not yet.]
+    "Then fetch me some water from the well before you go. No. We haven't got a well. Go on, then."
+    -> yew_topics
+
+== yew_thornway_active ==
+"West on the Tithe Road to its end, the Thornway, and the Green Warden in the Granary Door. Step off the green."
+-> yew_topics
+
+== yew_thornway_turnin ==
+You tell Yew about the Thornway: the road's last mile under the oaks, the wardens stepping out of the trees, the Green Warden grown into the doorway, and the Granary Door standing open behind it, steps going down between the roots, and light at the bottom. # quest: turnin ch5_the_thornway
+"Light at the bottom. Then his lamp's lit, the great one. Every little lamp in every barn loft was lit off that one, once."
+"A tithe-lamp doesn't light itself, and the Guest has been out twelve grandmothers. Something lit it. I'd like to know what, almost as much as I'd like it out."
+{ with_moth == 1: Moth hasn't said anything. He's looking west, down the road, the way he looked at the barn loft's lamp from the causeway. }
+-> yew_topics
+
+// ── Act V, chapter 6: Paid in Full (content/quests/ch5_paid_in_full.json): the Tithe-Reeve, the great lamp, Act V's end ──
+== yew_paid_offer ==
+"The Tithe-Reeve. When I was small, my grandmother told me he'd come for me if I didn't eat my crusts. I ate them. It seems he came anyway, only very late."
+"He sits under the oldest oak with the great lamp lit and his ledger open, and every soul the wood didn't pay him is in it as owing. He's collecting. The ones he's taken this month from the steadings at the wood's edge, he keeps in cages round his lamp, where he can see them while he counts."
+"Open the cages. Put him down. Break the lamp. Then the grandparents can lie down, and we can carry them home."
++ [We'll go down to the Reeve. #mark: quest]
+    "Down through the Granary Door. The Root Vault, the empire called it. His hall's at the far end, under the lamp. Open his cages first. Whatever he's holding is holding him up." # quest: accept ch5_paid_in_full
+    { boss_tithe_reeve == 1: "You've put him down already? Then come and tell me so. I'd like to hear it said." }
+    -> yew_topics
++ [Not yet.]
+    "Then I'll sit up tonight. Someone in the wood should be awake while he counts."
+    -> yew_topics
+
+== yew_paid_active ==
+"Down through the Granary Door to the Root Vault, and the Lamp Hall at its end. Open his cages. Put him down. Break the lamp."
+-> yew_topics
+
+== yew_paid_turnin ==
+{ with_moth == 1: Moth sits down at Yew's feet among the roots without being told to, which he has never done. }
+You tell her about the Root Vault: the rows of grandparents under the roots, the Tithe-Reeve at his ledger under the great lamp, the cages opened one by one, and his light going out. The lamp broke like old iron. In every row, all the way down the vault, the grandparents lay down. # quest: turnin ch5_paid_in_full
+"Lay down." She puts her hand flat on the oak's root, the way you'd put it on a sleeping dog. "All of them."
+You show her what lit the lamp: a spark in a Cult buyer's purse, coal-red wax still on the string. The Reeve had taken it off the buyer, with the buyer's coin, and entered the buyer in his ledger as owing.
+"So the Cult came for our grandparents with carts, and the Reeve was so glad to see carts after so long that he loaded them himself. Then he collected the man who'd brought them." She almost laughs. "He never could tell one kind of payment from another."
+"Some carts got out before you. Nan Ruddock says three, Ivo says five. East to Solmere and north from there, up the frozen Sol to the Heights, to whatever the Cult means to light. It isn't enough to keep anything lit for long. Grandparents burn slow, and there weren't many on those carts. That's not nothing. It isn't everything."
+"The clans will carry them home now, every barn, a row at a time. It'll take until spring."
+{ with_moth == 1: "Go north, if you're going. Take the boy. He's had enough of barns." Moth looks up. "By your leave, Grandmother." "You've had it since you could walk. Go on." }
+{ with_moth == 0: "Go north, if you're going. Moth will want to go with you. Let him. He's had enough of barns." }
+-> yew_topics
+
+// ── Moth's chain, The Courtesies (content/quests/moth_*.json): hers to give and take in, as Josse gives Maren's ──
+== yew_bread_offer ==
+"My boy left the courtesies half done at Hollin Ford. The bread on the stone, and the words never said, because he went up the ladder to look first. That's how you get counted."
+"There are still rows in that barn, the ones nobody carted. They've had the Clerk counting at them every night and nobody saying the words. Go back in, stand in the barn while they're said, and keep the wights off whoever's saying them."
+{ with_moth == 1: "Moth will say them. He's been saying them under his breath since you brought him home." }
+{ with_moth == 0: "Moth will walk in after you and say them. He's quiet. You won't notice him until the wights do." }
++ [We'll go back to the barn. #mark: quest]
+    "Down the cart track and in at the doors. Say them in the bays, and stand there while the rows settle. They don't like to be hurried." # quest: accept moth_bread_and_salt
+    -> yew_topics
++ [Not yet.]
+    "Then the bread sits on the stone another night. The crows will have opinions."
+    -> yew_topics
+
+== yew_bread_active ==
+"Hollin Ford Barn, inside, in the bays. Stand while the words are said. Keep the wights off."
+-> yew_topics
+
+== yew_bread_turnin ==
+You tell Yew about the barn: the words said in the bays, short ones, meant for people in a hurry, and the rows lying quieter after, the way a room goes quiet when the right person's come in. # quest: turnin moth_bread_and_salt
+"And the bread on the door-stone?"
+"Gone."
+"Then it was taken. Good." She nods at the barn's direction as if it could see her. "That's all the courtesies are. You set it out. Someone takes it. Everyone's been polite."
+-> yew_topics
+
+== yew_charms_offer ==
+"When the reeves took someone at a barn door, the tallymen took their charm off them first. Beads, a bit of bone, a knotted cord: whatever their family tied on them. A charm can't be tithed, so the clerks filed it."
+"Moth wants them back. So do I. They'll be in the Tally-House, I'd guess, in whatever room the tallymen keep the things they can't count."
++ [We'll bring them back. #mark: quest]
+    "West on the Tithe Road to the Tally-House. Open their chests. Bring me every charm you find, and I'll hang them on the oak, each where its family can find it." # quest: accept moth_the_charms
+    -> yew_topics
++ [Not yet.]
+    "Then they hang in a clerk's drawer a while longer. They've hung in worse."
+    -> yew_topics
+
+== yew_charms_active ==
+"The Tally-House. Its chests. The charms the tallymen took, filed. Bring them home."
+-> yew_topics
+
+== yew_charms_turnin ==
+You tip the sack out on the roots: bead strings, bone, a hundred knotted cords, each tied to a wooden tag with a barn and a row on it in a clerk's round hand. # quest: turnin moth_the_charms
+Yew hangs them on the oak's low branches one at a time, and talks to each one while she does it.
+{ with_moth == 1: Moth stops at one: three sloe-stones on a grey cord. Its tag says *Root Granary, row nine*. "Sloe," he says. "That's ours. My great-great-grandmother." }
+{ with_moth == 0: She stops at one: three sloe-stones on a grey cord. Its tag says *Root Granary, row nine*. "Sloe's. Moth's great-great-grandmother, he'd say." }
+"Twelve grandmothers back, that one, and the boy stops at two greats. He says the rest are implied."
+"Row nine, the tag says. Clerks are never wrong about rows. They're only wrong about everything else."
+-> yew_topics
+
+== yew_leave_offer ==
+{ with_moth == 1: Moth is turning Sloe's cord over in his fingers. He's been doing it for days. }
+"Moth wants to take Sloe her cord. He wants to find her in row nine and ask her leave, properly, before anyone carries her anywhere."
+"Go down into the Root Vault, and stand in the rows while he looks. The wights won't let him look in peace, and he won't hurry it. He's never hurried anything in his life but a ladder."
++ [We'll take him to row nine. #mark: quest]
+    "Through the Granary Door and down. The rows are past the stair. He'll know her when he finds her. Don't ask him how." # quest: accept moth_by_your_leave
+    -> yew_topics
++ [Not yet.]
+    "Then he'll go on turning that cord over until it's worn through. Don't leave it too long."
+    -> yew_topics
+
+== yew_leave_active ==
+"The Root Vault. The Sheaf Rows. Row nine. Stand while he looks."
+-> yew_topics
+
+== yew_leave_turnin ==
+{ with_moth == 1: Moth sits down on the roots, and for once he doesn't ask the oak's leave first. }
+You tell Yew about the Sheaf Rows: row nine, and a small sheaf near its end with a sloe-stone still knotted at the neck of its bands. Moth sat down beside it and asked its leave, and waited, and when nothing said no he tied the cord on beside the bead. Then he asked another thing, and waited again, and untied it.
+"He asked her could he give it to you." Yew holds out the cord: three sloe-stones, grey with handling. "She didn't say no. Take it, before he asks the oak as well." # quest: turnin moth_by_your_leave
+-> yew_topics
+
+// ── the First Barn, once the Greenwood's Chronicle is whole (lore.js, frag_greenwood_count; the site, sites.js first_barn) ──
+== yew_first_barn ==
+"Ilse's pages have found it, then. The First Barn. Down in the wood's south-west, under the brambles, low and plain. The clans walk round it and don't say why."
+"The first tithe was taken at its door. A caller stood in that door and gave the reeve bread and salt, the first one of us who did. They split the first tally between them, and she kept the short half."
+"She asked to be buried under the threshold, so every reeve who came after would have to step over her. They did, a long time. If you go in, step over her too. Not on her. She'll know the difference."
+-> yew_topics
+
+// ── the Unpaid (ring.js the_unpaid): the Greenwood's region boss, at the Charcoal Clearing, once Paid in Full is done ──
+== yew_unpaid ==
+"The grandparents no clan could carry home yet are laid out at the Charcoal Clearing. The burners are seeing to them slowly, the way burners do."
+"At a quarter past the hour, the hour the reeves' carts were due, they get up, all together, like one great sheaf walking, and go out to meet the carts. Put it down, and it lies down again. It doesn't hold it against you."
+"The Sisters' books call it the Unpaid. Go and stand in its way, if you like. Somebody ought to be there when it comes looking."
+-> yew_topics
+
 // ── about the wood ──
 == yew_grandparents ==
 "A tithe is a tenth. The empire took a tenth of the wood's grain, and when the grain ran short, a tenth of its people. The reeves did the taking at the barns."

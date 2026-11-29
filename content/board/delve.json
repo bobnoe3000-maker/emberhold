@@ -48,5 +48,22 @@
     "ready": "Hand it in at the Lantern Guild's board, inside the Slag & Bellows in Ashgate.",
     "done": "The Guild's map of the place got a little longer, and a little blacker.",
     "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
+  },
+  "greenwood": {
+    "titles": ["Under the Roots", "How Far Down", "Below the Bays", "Mind the Ladder"],
+    "hooks": [
+      { "by": "Grandmother Yew", "text": "\"Go down {site} as far as the floor named, and tell me what's there. I'm too old for stairs. I was too old for them as a girl.\"" },
+      { "by": "The Lantern Guild", "text": "\"Survey job: get down to the floor named in {site} and come back to say so. The Guild keeps the map.\"" },
+      { "by": "The Oak Forge", "text": "\"The deeper the barn, the older the nails. Go down {site} to the floor named and bring me one. I collect them.\"" },
+      { "by": "The Long Hearth", "text": "\"My guests argue every night about how deep {site} goes. Go and settle it. I'd like an early night.\"" },
+      { "by": "The Horn and Hide", "text": "\"I'll sell you a lamp for going down {site}. Come back and tell me how far it lasted, and I'll sell you a better one.\"" },
+      { "by": "The burners", "text": "\"Something under {site} hums at night. You can feel it through a kiln wall. Go down and find where.\"" }
+    ],
+    "brief": { "one": "Reach the {floor} floor of {site}", "many": "Reach the {floor} floor of {site}" },
+    "label": "Floor reached in {site}",
+    "journal": "Go into {site} and get down to its {floor} floor.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
+    "done": "The Guild's map of the wood got a little deeper, and a little more crowded with roots.",
+    "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
   }
 }

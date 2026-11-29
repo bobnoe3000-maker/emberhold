@@ -155,6 +155,12 @@ export const CAMPS = [
   { id: 'brine_cross', region: 'tidemark', kind: 'stand', name: 'The east barricade', x: 72, y: 172, reach: 8, arena: 12, level: 40,
     family: 'drowned_fleet', band: ['sailor', 'drowned', 'sailor'], elite: 0, respawn: RESPAWN, posts: [[7, -2], [8, 0.4], [7, 2.6]], face: [-10, 0],
     stand: { waves: 8, quest: 'ch4_brine_cross', flag: 'brine_held', from: [10, 0], allies: ['fighter', 'rogue', 'cleric'] } },
+  // (G4, docs/greenwood-plan.md §4c) the Antler Stones: the clans' moot, broken up by the Cult's carters and the
+  // thorn-wardens coming up the track from the east (family `moot`, battle.js), the Antlers holding the stones with the
+  // company (a fighter, a rogue and a healer: rivals.js makeCompany's balanced three); The Moot of Antlers' stand, then Thane Ivo up the track
+  { id: 'antler_moot', region: 'greenwood', kind: 'stand', name: 'The Antler Stones', x: 70.5, y: 40.5, reach: 8, arena: 12, level: 51,
+    family: 'moot', band: ['carter', 'thornwarden', 'carter'], elite: 0, respawn: RESPAWN, posts: [[7, -2], [8, 0.4], [7, 2.6]], face: [-10, 0],
+    stand: { waves: 8, quest: 'ch5_moot_of_antlers', flag: 'moot_held', from: [10, 0], allies: ['fighter', 'rogue', 'cleric'] } },
 ];
 export const CAMP_BY = Object.fromEntries(CAMPS.map((c) => [c.id, c]));
 /** a land's spawn points @param {string} region */

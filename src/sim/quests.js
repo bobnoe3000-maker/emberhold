@@ -305,6 +305,21 @@ export const QUESTS = {
       { id: 'nan', objectives: [{ type: 'meet', npc: 'nan_ruddock', region: 'greenwood', count: 1 }] }],
     rewards: { share: 0.45, lv: 50, gold: 960 },
   },
+  // (G4, docs/greenwood-plan.md §4c) The Moot of Antlers: Grandmother Yew sends the company to the Antler Stones, where the
+  // clans' moot is broken up by the Cult's carters and the thorn-wardens (camps.js antler_moot, a stand, the Antlers beside
+  // the company); Thane Ivo takes it in there (npcs.js `afield`). The Tally: Ivo's, the Tally-House on the Tithe Road, down
+  // to its Abacus Floor and the Tally on his great frame
+  ch5_moot_of_antlers: {
+    kind: 'chapter', giver: 'grandmother_yew', turnin: 'thane_ivo', region: 'greenwood', level: [50, 75], after: ['ch5_charcoal_and_coin'],
+    steps: [{ id: 'moot', objectives: [{ type: 'camp', camp: 'antler_moot', count: 1 }] }],
+    rewards: { share: 0.45, lv: 51, gold: 1080 },
+  },
+  ch5_the_tally: {
+    kind: 'chapter', giver: 'thane_ivo', region: 'greenwood', level: [53, 75], after: ['ch5_moot_of_antlers'],
+    steps: [{ id: 'house', objectives: [{ type: 'reach', site: 'tally_house', count: 2 }] },
+      { id: 'tally', objectives: [{ type: 'boss', site: 'tally_house', boss: 'the_tally', count: 1 }] }],   // (one who fell before counts: settle)
+    rewards: { share: 0.5, lv: 55, gold: 1160 },   // (the Tally falls at 55)
+  },
   // (v1.156, docs/tidemark-plan.md step 7) Tollhaven's side work. Mistress Fane, the harbour mage, keeps the ward on the
   // harbour chain: the drowned bosuns' whistles off the Mole foul it, and the Gull Fleet's signal powder would call the
   // drowned. Josse Wether, the Quay Chapel's sexton, keeps the book of names Sister Maren reads out: Maren's own chain,

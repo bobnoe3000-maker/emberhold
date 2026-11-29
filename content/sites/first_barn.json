@@ -1,0 +1,10 @@
+{
+  "id": "first_barn",
+  "region": "greenwood",
+  "name": "The First Barn",
+  "levels": "60",
+  "floors": 1,
+  "hidden": true,
+  "summary": "The first barn the empire raised in the wood: low and plain, under brambles in the wood's south-west. The first tithe was taken at its door, and a hedge-caller lies under the threshold. Its vault, once opened, shuts for a while.",
+  "shut": "A low turf roof under the brambles, in the wood's south-west. The clans walk round it, and don't say why."
+}

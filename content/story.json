@@ -16,8 +16,8 @@
       "text": "Lucan Varro was beaten on his own steps, not killed. He read the Kindler's letters, left unopened on his own table, and walked north after the vessel. West of Solmere, the Cult's carts are on the old Tithe Road into the Greenwood, and the road is open. The rest of the Old Provinces comes in a later update."
     },
     "greenwood": {
-      "title": "Charcoal and Coin is done",
-      "text": "Moth is home from Hollin Ford Barn, and the carts at the Charcoal Clearing have stopped. A clan short of grain is selling its grandparents to the Cult, and the moot at the Antler Stones will have to hear it. The rest of Act V comes in a later update."
+      "title": "Act V is done",
+      "text": "The Tithe-Reeve's light is out and the great lamp under the oldest oak is broken. The Unpaid lay down in their rows, and the clans are carrying their grandparents home. A few carts got out first, north from Solmere up the frozen Sol. The Pale Heights are open."
     }
   },
   "leadsTitle": {
@@ -61,7 +61,16 @@
     "names": "Josse Wether has something of Maren's he wants seen to: the drowned's names. Ask him at the Quay Chapel, in Tollhaven.",
     "tideboard": "The Lantern Guild's board, inside the Paid Toll in Tollhaven, has new Tidemark jobs every day.",
     "clerk": "Hollin Ford Barn: cross at the ford and take the cart track south off the east bank, through the alder carr to the barn doors. The Reeve's Clerk keeps the loft.",
-    "moth": "Hollin Ford Barn: the Reeve's Clerk is down, and Moth, Grandmother Yew's boy, is still in the barn's loft among the sheaves. Back down the cart track, and bring him out."
+    "moth": "Hollin Ford Barn: the Reeve's Clerk is down, and Moth, Grandmother Yew's boy, is still in the barn's loft among the sheaves. Back down the cart track, and bring him out.",
+    "moot": "The Antler Stones, north-west of Rookstead through the oaks: the clans' moot is sitting, and Thane Ivo wants you by the stones before anything comes out of the trees.",
+    "thetally": "The Tally-House, the stone house on the Tithe Road west of Rookstead's track: the Tally keeps the wood's count at the great frame on its second floor.",
+    "greenwarden": "The Root Granary, at the Tithe Road's end under the oldest oak: the Green Warden stands in the Granary Door, at the end of the Thornway.",
+    "tithereeve": "The Root Granary: the Green Warden is down. Down through the Granary Door, the Tithe-Reeve keeps his great lamp lit in the Root Vault's Lamp Hall.",
+    "greenchronicle": "The Greenwood's Chronicle: {n} of {of} pieces found, in Hollin Ford Barn, the Tally-House and the Root Granary. Sister Ilse reads them in Thornwick.",
+    "firstbarn": "The First Barn is open: low and plain under the brambles, in the wood's south-west. Step over the threshold, not on it.",
+    "courtesies": "Grandmother Yew has something of Moth's she wants seen to: the courtesies to the grandparents. Ask her under the oak in Rookstead.",
+    "greenboard": "The Lantern Guild's board, inside the Antler in Rookstead, has new Greenwood jobs every day.",
+    "lirien": "Someone is sitting at the Antler Stones who wasn't there before: an elf, waiting to see the barns open. Go and tell her they are."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}."

@@ -1,0 +1,42 @@
+{
+  "id": "ch5_the_thornway",
+  "kind": "chapter",
+  "title": "The Thornway",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    55,
+    75
+  ],
+  "after": [
+    "ch5_the_tally"
+  ],
+  "summary": "The Tally-House sent its count west to the Tithe-Reeve, in the Root Granary under the oldest oak at the Tithe Road's end. The road's last mile is the Thornway, and the thorn-wardens keep it. Grandmother Yew wants the door open.",
+  "steps": [
+    {
+      "id": "warden",
+      "journal": "Go west to the Tithe Road's end, into the Root Granary dungeon. Beat the Green Warden at the Granary Door. Step off ground it marks, or the roots hold you.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "root_granary",
+          "boss": "green_warden",
+          "count": 1,
+          "label": "The Green Warden"
+        }
+      ]
+    }
+  ],
+  "ready": "The Green Warden is down and the Granary Door stands open. Go back to Grandmother Yew under the oak in Rookstead.",
+  "done": "The Granary Door is open under the oldest oak, and there's light at the bottom of its steps: the Reeve's great lamp.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 57,
+    "gold": 1160
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_thornway_offer",
+    "turnin": "yew_thornway_turnin"
+  }
+}

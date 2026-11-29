@@ -1,0 +1,42 @@
+{
+  "id": "moth_bread_and_salt",
+  "kind": "errand",
+  "title": "Bread and Salt",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    48,
+    75
+  ],
+  "after": [
+    "ch5_arrears"
+  ],
+  "summary": "Moth left bread and salt on Hollin Ford Barn's door-stone and went up the ladder before he'd said the words. The rows nobody carted still lie in the bays. Grandmother Yew wants the courtesies finished, properly.",
+  "steps": [
+    {
+      "id": "bays",
+      "journal": "Win five waves inside the barn at Hollin Ford, on the dungeon's second floor, while the courtesies are said to the rows that are left.",
+      "objectives": [
+        {
+          "type": "waves",
+          "site": "hollin_ford_barn",
+          "count": 5,
+          "floor": 2,
+          "label": "Waves won inside the barn"
+        }
+      ]
+    }
+  ],
+  "ready": "The courtesies are said in the barn's bays. Go back to Grandmother Yew under the oak in Rookstead.",
+  "done": "The bread on the door-stone was gone when you came out. Yew says that means it was taken, and that's all a courtesy is.",
+  "rewards": {
+    "share": 0.35,
+    "lv": 49,
+    "gold": 820
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_bread_offer",
+    "turnin": "yew_bread_turnin"
+  }
+}

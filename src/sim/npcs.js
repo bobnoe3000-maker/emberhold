@@ -103,6 +103,10 @@ export const NPCS = {
   // Moth, a hedge-caller's boy, a shaman, held in Hollin Ford Barn's loft by the Reeve's Clerk until he falls, then he joins
   grandmother_yew: { region: 'greenwood', spots: [['hub', [11, 7]]], knot: 'yew_hub', flags: ['met_yew'], kin: ['moth'] },
   moth: { region: 'greenwood', found: { site: 'hollin_ford_barn', depth: 1, boss: 'reeves_clerk' }, spots: [], knot: 'moth_hub', flags: ['met_moth'] },
+  // (G4, docs/greenwood-plan.md §4c) Thane Ivo of the Antlers, out on the land at the Antler Stones (GREENWOOD.stones) once
+  // Charcoal and Coin is done and the moot is called (`afield`: up the track east of the stones, outside the moot's stand,
+  // camps.js antler_moot); takes in The Moot of Antlers, gives The Tally
+  thane_ivo: { region: 'greenwood', afield: { region: 'greenwood', at: [86, 42], after: 'ch5_charcoal_and_coin' }, spots: [], knot: 'ivo_hub', flags: ['met_ivo'], kin: ['moth'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).
@@ -153,7 +157,7 @@ export function placeNpcs(world, isWalkable, block, part = 0) {
   if (world.kind !== 'town') return world;
   const taken = Object.values(world.arrivals || {}).map((q) => ({ x: q.x, y: q.y }));   // (nobody stands where you arrive: the hero came in on top of Col)
   for (const [id, n] of Object.entries(NPCS)) {                  // (the named first: their tiles go solid before townsfolk look for theirs)
-    if (n.region !== world.region || n.folk || n.found) continue;
+    if (n.region !== world.region || n.folk || n.found || !n.spots.length) continue;   // (G4: one met only out on the land, `afield`, has no spot in town)
     const spot = spotTile(world, n.spots[0], isWalkable, taken);
     if (spot) { world.npcs.push({ id, x: spot.x, y: spot.y, px: spot.x, py: spot.y }); block(world, spot.x, spot.y); taken.push(spot); }
   }

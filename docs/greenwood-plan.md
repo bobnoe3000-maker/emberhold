@@ -365,6 +365,17 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
 - **The words:** *Arrears*' journal and Grandmother Yew's directions say: cross at Hollin Ford, take the cart track
   south through the alder carr to the barn doors.
 
+### The story as built (G3b)
+
+- *Arrears*' step `barn` (`content/quests/ch5_arrears.json`): "Go east on the Tithe Road and cross at Hollin Ford. The
+  dungeon is the cart track south off the east bank: through the alder carr to the barn doors, and in." Label "Inside the
+  barn at Hollin Ford".
+- Yew (`yew.ink`): the offer says the barn stands past the fen, seen from the road and not reached from it; the accept
+  and `yew_arrears_active` give the way (the reeve's waymark on the east bank, the cart track, the ruts through the carr
+  to the doors); her greet and turn-in say "the cart track", not "the ford". The Journal's leads `clerk` and `moth` and
+  the site's summary say the same. Moth's lines (the door-stone, the lamp seen from the causeway) already fit.
+- Canon: world doc v1.83 §3.8, the Hollin Ford Barn bullet.
+
 ## 4c. What G4 builds: the Tally-House (51–55)
 
 **The site:** `tally_house`, base 51, `perFloor: 3`, two floors, `span: 5`, `band: true`, families `['tally', 'abacus']`,
@@ -410,6 +421,20 @@ tallyman). No new kinds.
 - `ch5_the_tally` (53–55), Thane Ivo: the Tally falls.
 - Contract at 51 and 54.
 
+### The story as built (G4)
+
+- **Thane Ivo** (`content/npcs/thane_ivo.json`, `ivo.ink`, hub `ivo_hub`, flag `met_ivo`, reads `with_moth`): thane of the
+  Antlers, Rookstead's clan, who keep the Stones. Short, blunt, asks you things; says what he'd burn and doesn't (his one
+  device). Knots `ivo_moot_wait` (while the moot sits), `ivo_moot_turnin`, `ivo_tally_offer` / `_active` / `_turnin`, and
+  three about the wood (the Antlers, the moot, the thorn-wardens).
+- ***The Moot of Antlers*** (Yew's `yew_moot_offer` / `_active`, Ivo's turn-in; step `moot`, the stand `antler_moot`,
+  flag `moot_held`): the carters and thorn-wardens come up the east track to count the moot; the Stones held, Ivo blows
+  the moot-horn, and **the Otters' thane** (Hollin Ford's clan) stands up and says it was his barn: two winters short,
+  "only waiting anyway". The moot sentences him to carry them all home himself.
+- ***The Tally*** (Ivo's; steps `house`, `tally`): the great frame's plate sends the count west to the Tithe-Reeve. The
+  Tally's heirloom **The Last Bead**: *"The last soul on the count. It was still sliding when the frame stopped."*
+- **The site's words:** `content/sites/tally_house.json`. The Journal's leads `moot`, `thetally`.
+
 ## 4d. What G5 builds: the Root Granary (56–60) and Act V's end
 
 **The site:** `root_granary` un-parked: base 56, `perFloor: 3`, two floors, `span: 5`, `band: true`, families
@@ -445,6 +470,21 @@ barn-wight).
 **People and chapters:** `ch5_the_thornway` (55–57, Grandmother Yew: the Green Warden falls); `ch5_paid_in_full`
 (57–60, Grandmother Yew: the Tithe-Reeve falls; Act V's end card). Contract at 57 and 60.
 
+### The story as built (G5)
+
+- ***The Thornway*** (`yew_thornway_offer` / `_active` / `_turnin`; step `warden`): thorn-wardens are the reeves'
+  door-wardens, Ashbound set at the granary doors to "admit the reeve, and the carts to the works", the wood grown
+  through them; the Green Warden is the oldest, and let the Cult's carts in because they were carts. Heirloom **The
+  Warden's Thorn**: *"Broken off the Warden at the Granary Door. It's still putting out leaves."*
+- ***Paid in Full*** (`yew_paid_offer` / `_active` / `_turnin`; steps `vault`, `reeve`): the Reeve lit the great lamp with
+  a spark taken off a Cult buyer, entered the buyer as owing, and loaded the Cult's carts himself. His cages hold the
+  living he collected. A few carts got out north first: too few to keep a flame. Heirloom **Quittance** (id
+  `paid_in_full`; the name is the chapter's): *"The Reeve's last page, every line struck through. The wood owes
+  nothing."* The end card `story.json` `end.greenwood`, "Act V is done", ends "The Pale Heights are open."
+- **Moth** follows it by its bosses (`boss_the_tally`, `boss_green_warden`, `boss_tithe_reeve`), and after it asks to go
+  north (`moth_after`). His great-great-grandmother Sloe is in the Root Granary; Yew counts her twelve grandmothers back.
+- **The site's words:** `content/sites/root_granary.json` (56–60, two floors). Leads `greenwarden`, `tithereeve`.
+
 ## 4e. What G6 and G7 build: the First Barn, the side work, the Unpaid
 
 - **The Greenwood's Chronicle set** (`lore.js`, as the Tidemark's): eight fragments `frag_green_*`, two a floor in the
@@ -460,6 +500,27 @@ barn-wight).
   Charcoal Clearing. The Root Granary's host as one, a great figure of bound sheaves; beaten, not killed: it lies down.
   Tells as the other rings' (rows of the dead rise in lanes; a sweep of the reeve's hook); heirloom `the_unpaids_due`
   (name the story's). `regionboss.mjs --boss the_unpaid` at 55.
+
+### The story as built (G6, G7)
+
+- **The Chronicle** (`content/lore/frag_green_*.json`, set `greenwood`; Ilse's `ilse_read_green`): 1 `ford_tally` (Hollin
+  Ford Barn f1, chest), 2 `clerks_rule` (f2, the Clerk), 3 `in_kind` (the Tally-House f1, chest), 4 `callers_words` (f1,
+  shrine), 5 `one_bead` (f2, the Tally), 6 `wardens_order` (the Root Granary f1, the Green Warden), 7 `new_column` (f2,
+  chest), 8 `little_ones` (f2, the Tithe-Reeve): the canon last, *"Hide the little ones in the hay. The carts take what
+  is counted."* Lead `greenchronicle`.
+- **The First Barn** (`content/sites/first_barn.json`): a hedge-caller gave the first reeve bread and salt, they split
+  the first tally, and she's under the threshold. Keepsake **The Clans' Half** (proposed id `the_clans_half` for
+  `the_first_tally`): *"The short half of the first tally. The empire kept the long one."* Yew's `yew_first_barn`,
+  Lirien's `lirien_first_barn`; lead `firstbarn`.
+- **Moth's chain, *The Courtesies*** (Yew's): `moth_bread_and_salt` (step `bays`), `moth_the_charms` (`chests`),
+  `moth_by_your_leave` (`rows`), the last paying **Sloe's Cord** (`sloes_cord`): *"Moth asked her leave to give it you.
+  Nothing said no."* Lead `courtesies`.
+- **Lirien** (`lirien.json`, `lirien.ink`, hub `lirien_hub`, flag `met_lirien`): Teasel of the Antlers, every seventy
+  years. Lead `lirien`.
+- **Rookstead's board:** a `greenwood` block in each `content/board/*.json` (handed in at the Antler). Lead `greenboard`.
+- **The Unpaid:** the grandparents laid out at the Charcoal Clearing get up at a quarter past the hour, when the reeves'
+  carts were due. Heirloom **Harvest Home** (proposed id `harvest_home` for `the_unpaids_due`): *"Counted, at last, and
+  let go."* Yew's `yew_unpaid`. Canon: world doc v1.83 §3.8, §7, §10.2.
 
 ## 5. Balance
 

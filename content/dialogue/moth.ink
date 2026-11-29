@@ -6,7 +6,10 @@
 // places before he does anything ("By your leave"; copy-review §8, at most once a knot). Entry: moth_hub: in the loft
 // while he lies there, and from his party card once he's with you. Bound in by src/story/adapter.js from the sim
 // (sim/npcs.js varsFor: joined 0 / 1, in_party 0 / 1; core.js: boss_<id> 0 / 1). Effects: flags: met_moth;
-// `# companion: join` (heroes.js: only once the Reeve's Clerk has fallen). His own chain is to come.
+// `# companion: join` (heroes.js: only once the Reeve's Clerk has fallen). (v1.83) His chain, The Courtesies (bread and
+// salt at Hollin Ford Barn, the charms from the Tally-House, Sloe in the Root Granary's row nine), is Grandmother Yew's
+// to give and take in (yew.ink: no companion gives a quest); he follows Act V by its bosses (boss_<id>), and his
+// great-great-grandmother Sloe is in the Root Granary (he stops at two greats; Yew says twelve grandmothers).
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -19,6 +22,9 @@ VAR flag_met_moth = 0
 VAR joined = 0
 VAR in_party = 0
 VAR boss_reeves_clerk = 0
+VAR boss_the_tally = 0
+VAR boss_green_warden = 0
+VAR boss_tithe_reeve = 0
 
 == moth_hub ==
 { joined == 0 && boss_reeves_clerk == 0: -> moth_held_early }
@@ -71,6 +77,12 @@ At the end of a row of sheaves under the lamp lies one smaller than the rest, an
 // ── with you ──
 == moth_greet ==
 {&Moth is walking beside you, saying something under his breath to each tree as he passes it.|"I'm listening. Grandmother says I listen better than I talk. She means it as a complaint."|Moth stops to put back a stone your boot kicked, and runs to catch up.}
+// (one line at most, Act V as it stands: the first that holds)
+{
+- boss_tithe_reeve == 1: "They're all lying down now, every row. I keep wanting to go back and check. Grandmother says that's most of being a caller: going back to check."
+- boss_green_warden == 1: "My great-great-grandmother's down there, under the oak, Grandmother says. In the rows by the lamp. I'm trying not to think about the lamp."
+- boss_the_tally == 1: "The beads have stopped. I didn't like the sound of them. I liked the quiet less, at first. I'm getting used to it."
+}
 -> moth_topics
 
 == moth_greet_fallen ==
@@ -83,6 +95,7 @@ Moth keeps looking back along the road for {fallen_name}.
 + [What did the Clerk want with you?] -> moth_clerk
 + [Tell me about Grandmother Yew.] -> moth_yew
 + [Why Moth?] -> moth_name
++ { boss_tithe_reeve == 1 } [What happens to them now?] -> moth_after
 + [That's all.] -> moth_bye
 
 == moth_leave ==
@@ -104,6 +117,11 @@ Moth keeps looking back along the road for {fallen_name}.
 == moth_name ==
 "When I was small I'd go to any lamp. Out of bed and across the steading to whoever had a light. Grandmother said I was a moth, and it stuck."
 "Then I saw the lamp in the barn loft from the causeway. I'm trying not to think about that."
+-> moth_topics
+
+== moth_after ==
+"We carry them home. Every clan, every barn, a row at a time. Two to a pole, with the bundle slung between, and you talk to them the whole way so they know where they're going."
+"Grandmother says a few carts got out first, north to the Heights. I'd like to go after them." He stops. "By your leave. I mean, if you'll have me. I've been asking trees so long I forget how to ask people."
 -> moth_topics
 
 == moth_bye ==

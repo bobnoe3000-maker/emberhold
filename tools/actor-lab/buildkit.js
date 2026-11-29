@@ -2670,8 +2670,8 @@ Object.assign(TYPES, {
   // it (their ochre ring and green band, a wax seal hung off the bar), a stag's antlers over them. Long along x
   tithebarn(S, g, r) {
     const L = 2.3, D = 0.86, H = 0.66, FT = 0.16, rise = 0.7;
-    const boards = mat(tex('weather', '#3e2e22', 61)), post = mat(null, '#2a1f17'), stoneM = mat(tex('ashlar', '#77736a', 63)), stoneDk = mat(null, '#4a4740');
-    const slates = mat(tex('slate', '#4e5040', 65)), moss = mat(tex('thatch', '#3e4c2a', 67)), iron = mat(null, '#2c2a2a');
+    const boards = mat(tex('weather', '#5e4a38', 61)), post = mat(null, '#36291e'), stoneM = mat(tex('ashlar', '#77736a', 63)), stoneDk = mat(null, '#4a4740');
+    const slates = mat(tex('slate', '#5c5e4c', 65)), moss = mat(tex('thatch', '#3e4c2a', 67)), iron = mat(null, '#2c2a2a');
     box(L + 0.05, FT, D + 0.05, stoneM, 0, 0, 0, g); box(L + 0.09, 0.03, D + 0.09, stoneDk, 0, FT - 0.03, 0, g);   // the footing, its weathered top course
     box(L, H - FT, D, boards, 0, FT, 0, g);
     // the posts at every bay (each a bay's width, 0.38) and the corner posts, on the long faces and the gable ends
@@ -2690,7 +2690,7 @@ Object.assign(TYPES, {
     // the gable ends' boards up into the peak, vertical there; a little owl hole under each ridge
     for (const sx of [-1, 1]) { const oh = box(0.05, 0.05, 0.01, mat(null, '#0e0b09'), sx * (L / 2 + 0.006), H + rise * 0.6, 0, g); oh.rotation.y = Math.PI / 2; }
     // the great doors in the east gable end (+x): two leaves, ledged, iron strap hinges; the bar across in its staples
-    const DW = 0.5, DH = 0.6, gx = L / 2 + 0.016, doorM = mat(tex('planks', '#4a3626', 69));
+    const DW = 0.5, DH = 0.6, gx = L / 2 + 0.016, doorM = mat(tex('planks', '#6a5038', 69));
     box(0.03, DH + 0.06, DW + 0.08, post, gx - 0.004, 0, 0, g);                                                    // the frame
     for (const sd of [-1, 1]) {
       box(0.022, DH, DW / 2 - 0.006, doorM, gx + 0.006, 0, sd * (DW / 4 + 0.003), g);
@@ -2705,6 +2705,8 @@ Object.assign(TYPES, {
       box(0.01, 0.08, 0.008, flat('#5a4630'), gx + 0.064, DH * 0.48 - 0.08, 0.02, g);
       const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 10), flat('#7a1e16')); wax.rotation.z = Math.PI / 2; wax.position.set(gx + 0.066, DH * 0.48 - 0.13, 0.02); g.add(wax); }
     antlers(g, gx + 0.01, DH + 0.08, 0, 'x', 1.6);
+    // a lamp either side of the great doors, kept lit by the clans who watch the seal (the barn read as a black block at dusk)
+    { const lg = new THREE.Group(); lg.position.set(gx + 0.02, 0, 0); lg.rotation.y = Math.PI / 2; g.add(lg); lantern(lg, S, -DW / 2 - 0.12, 0.46, 0.04); lantern(lg, S, DW / 2 + 0.12, 0.46, 0.04); lg.traverse((o) => { if (o.isMesh) dress(o); }); }   // (dress: the footprint stays the barn's)
     // the wagon porch (a midstrey) off the long south face: its own boards on the footing, a steep cross-gable, its doors shut
     const po = new THREE.Group(); po.position.set(-0.22, 0, D / 2); g.add(po);
     const PW = 0.56, PD = 0.3;

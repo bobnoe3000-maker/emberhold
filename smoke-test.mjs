@@ -254,7 +254,14 @@ console.log('the right party holds same-level rooms (L48):', right48Ok, right48.
 const solo48 = roomVisit({ lv: 48, secs: 120 }), up48 = roomVisit({ classes: FRC, lv: 48, rl: 51 });
 const band48Ok = solo48.defeated && solo48.waves <= 2 && up48.defeated;
 console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L48):', band48Ok, [solo48, up48].map(show).join(', '));
-const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok;
+// (G4) the Tally-House (51–55): the contract at 51 and 54 (docs/greenwood-plan.md §4c)
+const right5154 = [51, 54].flatMap((lv) => [20260807, 777].map((seed) => roomVisit({ seed, classes: FRC, lv })));
+const right5154Ok = right5154.every((v) => v.waves >= 10 && !v.fallenEarly);
+console.log('the right party holds same-level rooms (L51, L54):', right5154Ok, right5154.map(show).join(', '));
+const band5154 = [51, 54].map((lv) => [roomVisit({ lv, secs: 120 }), roomVisit({ classes: FRC, lv, rl: lv + 3 })]);
+const band5154Ok = band5154.every(([solo, up]) => solo.defeated && solo.waves <= 2 && up.defeated);
+console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L51, L54):', band5154Ok, band5154.flat().map(show).join(', '));
+const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok && right5154Ok && band5154Ok;
 const rl = createSim(20260807, undefined, { scene: 'dungeon' }).world, rlv = [...rl.roomLevels.values()];
 // (2026-11-02, the Vale authored: plans.js) the Old Barrows' first floor: the Cutting and the Breach at 1, the Robbed Tomb
 // (the offshoot) and the hall a level up, at 2; the entrance safe

@@ -738,6 +738,49 @@ export const PLANS = {
     ] },
   ] },
 
+  // ── The Tally-House (51–55; the Greenwood, docs/greenwood-plan.md §4c, G4): the empire's counting-house on the Tithe
+  //    Road, where the clans' tithe was reckoned against the rolls. Floor 1 the counting-house (the quota kit, the counting
+  //    look: the clerks' desks, the ledgers, the racks of tally sticks), floor 2 the Abacus Floor under it (the same kit, its
+  //    rails of stone beads along the walls and the great frame in its last hall). A band of five, as Hollin Ford Barn: floor
+  //    1 at 51–53, floor 2 at 54–55 (`step` 3). The Ashbound clerks in chains, the stirred tithe and the Cult's buyers; the
+  //    Tally on its frame. The Mole's floors' shapes, room for room.
+  tally_house: { site: 'tally_house', name: 'The Tally-House', kind: 'yards', base: 51, step: 3, floors: [
+    { name: 'The Counting-House', spaces: [
+      { id: 'the_tally_gate', name: 'The Tally Gate', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'quota',
+        dress: ['ledgers', 'lanterns', 'stair_up'], note: 'Inside the portico, where the carts were stopped and the load was counted against the roll. The way back out is the door to the road.' },
+      { id: 'the_counting_hall', name: 'The Counting Hall', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'quota', foes: 'tally',
+        dress: ['desks', 'ledgers', 'tally_racks'], note: 'The long hall of the counting, the desks in their places. The clerks are still at them.' },
+      { id: 'the_ledger_store', name: 'The Ledger Store', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'quota', foes: 'tally',
+        dress: ['ledgers', 'tally_racks', 'chest'], note: 'The rolls of every clan, by steading and by year, and the tally sticks split to match them.' },
+      { id: 'the_scriveners_room', name: 'The Scriveners\' Room', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 1, kit: 'quota', foes: 'tally',
+        dress: ['desks', 'lanterns'], note: 'Where the fair copies were made for the capital. The ink is dry and the pens are still moving.' },
+      { id: 'the_bead_stair', name: 'The Bead Stair', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'quota', foes: 'tally',
+        dress: ['ledgers', 'stair_down'], note: 'The stair down to the abacus floor. You can hear the beads from the top step.' },
+    ], halls: [
+      { from: 'the_tally_gate', to: 'the_counting_hall', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_counting_hall', to: 'the_ledger_store', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_counting_hall', to: 'the_scriveners_room', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_counting_hall', to: 'the_bead_stair', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+    { name: 'The Abacus Floor', spaces: [
+      { id: 'the_stair_foot', name: 'The Stair Foot', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 3, kit: 'quota',
+        dress: ['lanterns', 'stair_up'], note: 'The foot of the bead stair. The way back up to the counting-house is behind you.' },
+      { id: 'the_bead_rows', name: 'The Bead Rows', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 3, kit: 'quota', foes: 'abacus',
+        dress: ['abacus_rails', 'bead_heaps'], note: 'Rails of stone beads the size of fists down the walls, a bead for every soul. Some have been moved.' },
+      { id: 'the_reckoning_chest', name: 'The Reckoning Chest', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 4, kit: 'quota', foes: 'abacus',
+        dress: ['bead_heaps', 'chest'], note: 'Where the beads that came off the rails were heaped, and the chest the reckoning was paid into.' },
+      { id: 'the_clerks_benches', name: 'The Clerks\' Benches', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 4, kit: 'quota', foes: 'abacus',
+        dress: ['desks', 'ledgers', 'abacus_rails'], note: 'The benches of the clerks who kept the beads, chained where they sat.' },
+      { id: 'the_great_frame', name: 'The Great Frame', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 4, kit: 'quota', foes: 'abacus', boss: 'the_tally',
+        dress: ['great_frame', 'abacus_rails'], note: 'The hall\'s abacus, wall-high, the count of the whole wood on it. Its beads move on their own. The Tally keeps it.' },
+    ], halls: [
+      { from: 'the_stair_foot', to: 'the_bead_rows', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_bead_rows', to: 'the_reckoning_chest', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_bead_rows', to: 'the_clerks_benches', x: 110, y: 8, w: 10, h: 10 },
+      { from: 'the_clerks_benches', to: 'the_great_frame', x: 132, y: 34, w: 10, h: 10 },
+    ] },
+  ] },
+
   // ── The Lamp Fort (38; the Tidemark's side vault, GDD v1.151): Old Gannet's coast light on its headland, a fort on the
   //    ramparts kit with the Gull Fleet at its door. One floor; Gannet at the gate; his spare wick in the lamp room's
   //    chest (sites.js `vault`: the keepsake, once), then it seals (`side`, core.js).

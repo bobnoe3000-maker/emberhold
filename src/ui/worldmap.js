@@ -373,6 +373,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     furnace_nine: { place: 'the Vault’s mouth', verb: 'burns', title: 'The Vault’s mouth', sub: 'The Cinder Reach · Furnace Nine burns the first 15 minutes after every half hour', ground: 'its ground', where: 'In the Cinder Reach, up the track north of the Cinderworks.' },
     first_pilgrim: { place: 'the Lip', verb: 'stands', title: 'The Lip', sub: 'The Pale Heights · the First Pilgrim stands the first 15 minutes after every half hour', ground: 'his ground', where: 'In the Pale Heights, at the head of the Pilgrims’ Stair.' },   // (v1.147)
     the_grace: { place: 'the wreckers’ beach', verb: 'stands in', title: 'The wreckers’ beach', sub: 'The Tidemark · the Grace stands in the first 15 minutes of every hour', ground: 'the beach', where: 'In the Tidemark, south-west of Gullwick.' },   // (v1.157)
+    the_unpaid: { place: 'the Charcoal Clearing', verb: 'walks', title: 'The Charcoal Clearing', sub: 'The Greenwood · the Unpaid walks from a quarter past every hour, for 15 minutes', ground: 'the clearing', where: 'In the Greenwood, south of the Tithe Road, west of Hollin Ford.' },   // (v1.168, docs/greenwood-plan.md §4e)
   };
   // a boss's pin: lit while it stands (a window open, not yet stood in), warm when it's about to
   function ringPin(/** @type {number} */ x, /** @type {number} */ y, /** @type {typeof RING} */ G = RING) {

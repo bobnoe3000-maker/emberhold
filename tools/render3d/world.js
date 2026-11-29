@@ -1366,11 +1366,11 @@ function buildTavern(pieces) {
       cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' });
       b.box(cryptDark, [DOOR * 2, DH + 2.6, 0.1], { at: [p.x, y + DH / 2 - 1.3, zf - 1.6] });
       for (const sg of [-1, 1]) b.box(cryptDark, [0.1, DH + 2.6, 1.6], { at: [p.x + sg * DOOR, y + DH / 2 - 1.3, zf - 0.8] });
-      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(p.glow || '#a274ff').multiplyScalar(1.7), fog: false });
+      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(p.glow || '#a274ff').multiplyScalar(1.7), fog: false }); own.push(gm);
       for (const sg of [-1, 1]) b.box(gm, [0.09, DH - 0.25, 0.09], { at: [p.x + sg * (DOOR - 0.27), y + 0.2 + (DH - 0.25) / 2, zf + 0.3] });
       b.box(gm, [DOOR * 2 - 0.45, 0.09, 0.09], { at: [p.x, y + DH - 0.05, zf + 0.3] });
       // the clans' ochre ring daubed over the doors, where the boards stand to take it
-      if (p.solid && (p.prof[Math.round(HW / 0.5)] ?? 0) > DH + 1.4) b.tinted([1.7, 1.05, 0.35], () => b.lathe('cloth_red', [{ y: 0, r: 0.24 }, { y: 0.001, r: 0.38 }, { y: 0.03, r: 0.38 }, { y: 0.031, r: 0.24 }], { segments: 16, at: [p.x, y + DH + 0.95, zf + 0.02], rot: [Math.PI / 2, 0, 0] }));
+      if (p.solid && (p.prof[Math.round(HW / 0.5)] ?? 0) > DH + 1.4) b.tinted([1.05, 0.66, 0.24], () => b.lathe('linen', [{ y: 0, r: 0.24 }, { y: 0.001, r: 0.38 }, { y: 0.03, r: 0.38 }, { y: 0.031, r: 0.24 }], { segments: 16, at: [p.x, y + DH + 0.95, zf + 0.02], rot: [Math.PI / 2, 0, 0] }));
     } else if (p.k === 'wmark') {
       // the reeve's waymark: the empire's milestone for the tithe, a squat column on a square plinth, the miles to the
       // Granary cut round it, its cap mossed, a band of bronze gone green

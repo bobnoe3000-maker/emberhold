@@ -79,6 +79,10 @@ export const SITES = {
   // the tithe barn inside (the granary kit), the Reeve's Clerk in the loft and Moth held there. Its door south of the ford
   // by the fen (outdoor.js GREENWOOD.barn)
   hollin_ford_barn: { name: 'Hollin Ford Barn', region: 'greenwood', theme: 'mire', themes: ['mire', 'storehouse'], base: 46, perFloor: 3, floors: 2, span: 5, plan: true, family: 'ford', families: ['ford', 'barn'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'reeves_clerk' }, dress: ['greenwood', 'granary'], mix: 0x46b4 },
+  // (G4, docs/greenwood-plan.md §4c) the Tally-House (51–55): the empire's counting-house on the Tithe Road, where the tithe
+  // was reckoned (the quota kit with the counting look), then the Abacus Floor below, the Tally on its great frame. Its
+  // door at the portico, on the road (outdoor.js GREENWOOD.tally)
+  tally_house: { name: 'The Tally-House', region: 'greenwood', theme: 'storehouse', themes: ['storehouse', 'storehouse'], base: 51, perFloor: 3, floors: 2, span: 5, plan: true, family: 'tally', families: ['tally', 'abacus'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'the_tally' }, dress: ['quota', 'quota'], mix: 0x51a7 },
   // (v1.151) the Lamp Fort (38): the Tidemark's side vault (`side`), Old Gannet's coast light on its headland with the
   // Gull Fleet at its door; its lamp room keeps his spare wick, once (`vault`), then seals for SECRET_REST (core.js)
   lamp_fort: { name: 'The Lamp Fort', region: 'tidemark', theme: 'storehouse', base: 38, perFloor: 0, floors: 1, plan: true, family: 'fleet', rooms: [5, 5], layout: 'halls', flat: true, side: true, vault: 'gannets_spare_wick', mix: 0x1a4f },

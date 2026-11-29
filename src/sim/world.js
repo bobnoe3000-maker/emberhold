@@ -123,6 +123,9 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // (v1.167, Hollin Ford Barn: docs/greenwood-plan.md §4a) the ford's alders and the reeve's waymark; the barn's doors either
   // side of the way down, its oak posts, the Unpaid bound as sheaves, the threshers' flails, the reeve's desk, the tithe lamp
   'alder', 'waymark', 'barn_door', 'barn_post', 'sheaf', 'flail', 'tally_desk', 'tithe_lamp',
+  // (G4, the Tally-House: docs/greenwood-plan.md §4c) the racks of tally sticks; the Abacus Floor's rails of stone beads
+  // along its walls, the heaps of beads off them, and its last hall's great frame
+  'tally_rack', 'abacus_rail', 'bead_heap', 'great_frame',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -145,6 +148,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   cart_tipped: 1, clerk_desk: 8,   // (the Cold Seam's goblins' cart on its side; the quota office's desks: a row a wall. Rails no cap: a run is many tiles)
   fallen_block: 4,   // (the greenwood's)
   alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
+  tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
 /** what stands out on an authored room's floor, by its place (not the kit's whole list: a gibbet in the stables and the
  *  gate-warden's chapel, a monolith in the legion's vault, said nothing) */
@@ -434,6 +438,15 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'flails': for (const [u, v] of [[-0.56, -0.5], [0.18, 0.56], [0.64, -0.46]]) putAt(u * L, v * Wd, 'flail'); break;
       case 'tally_desk': unit(L * 0.55, -Wd + 2, -1, 1, -1, 0, 'tally_desk'); putAt(L * 0.55 - 3, -Wd + 3, 'papers'); break;   // (east of the way in, which comes through its back wall)
       case 'tithe_lamp': putAt(0, -Wd * 0.45, 'tithe_lamp'); break;
+      // ── the Tally-House (G4, docs/greenwood-plan.md §4c; plans.js tally_house): the quota kit's counting look. The racks of
+      // tally sticks at the back wall, either side of its middle; the Abacus Floor's rails of stone beads on the back wall
+      // in its thirds (three at most, each at its own step: never a stamped row, §4.6), only at its ends where the great
+      // frame stands; the heaps of beads that came off them at the edges; the great frame on the last hall's back wall, its
+      // west third, wall-high (a footprint seven by three: the Tally's tallymen step out at its foot, battle.js `beads`)
+      case 'tally_racks': for (const u of [-0.8, -0.42, 0.36]) if (count('tally_rack') < 2) putAt(u * L, -wall, 'tally_rack'); break;   // (two: the first that's clear of the doorways of three places)
+      case 'abacus_rails': for (const u of has('great_frame') ? [-0.86, 0.64] : [-0.64, -0.08, 0.5]) putAt(u * L, -wall, 'abacus_rail'); break;
+      case 'bead_heaps': at(2, 6, 'bead_heap'); break;
+      case 'great_frame': if (!unit(-L * 0.45, -Wd + 2, -3, 3, -1, 1, 'great_frame')) unit(L * 0.45, -Wd + 2, -3, 3, -1, 1, 'great_frame'); break;   // (the back wall's west third: its middle is the doorway in)
       // ── the Greywater Fens (v1.102, authored): the Toadking's mound, the Canal Locks and Vat Seven, the Drowned Abbey
       case 'boats': for (let u = -L * 0.55, i = 0; u <= L * 0.55 + 0.01 && i < 3; u += 13, i++) putAt(u, -(wall - 1), 'boat'); break;   // (hauled up keel-over at the back wall, three at most)
       case 'reeds': at(4, 5, 'reeds'); break;
