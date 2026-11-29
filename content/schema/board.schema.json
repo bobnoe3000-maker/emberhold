@@ -21,6 +21,7 @@
     "ordinals": { "type": "array", "minItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 12 } },
     "fens": { "$ref": "#/definitions/words", "description": "Saltmere's board (M8): the same template in the Fens' voice; {site} takes the job's site's name (sim board.js picks it)" },
     "reach": { "$ref": "#/definitions/words", "description": "Ashgate's board (v1.54): the same template in the Reach's voice; {site} as the Fens'" },
+    "tidemark": { "$ref": "#/definitions/words", "description": "Tollhaven's board (v1.156, world doc §3.7): the same template in the Tidemark's voice, handed in at the Paid Toll; {site} as the Fens'" },
     "greenwood": { "$ref": "#/definitions/words", "description": "Rookstead's board (world doc v1.83, docs/greenwood-plan.md §4e): the same template in the Greenwood's voice, handed in at the Antler; {site} as the Fens'" }
   },
   "definitions": {

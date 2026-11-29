@@ -171,7 +171,15 @@
       "elite": "a barn-wight still bound in its sheaf"
     },
     "tallyman": {
-      "a": "a tallyman in his chains"
+      "a": "a tallyman in his chains",
+      "elite": "the tallyman who holds the book"
+    },
+    "thornwarden": {
+      "a": "a thorn-warden",
+      "elite": "a thorn-warden gone to holly"
+    },
+    "boar": {
+      "a": "a wild boar"
     }
   }
 }

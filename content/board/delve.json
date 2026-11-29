@@ -65,5 +65,22 @@
     "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
     "done": "The Guild's map of the wood got a little deeper, and a little more crowded with roots.",
     "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
+  },
+  "tidemark": {
+    "titles": ["Sound the Depth", "Further Down", "Below the Waterline", "How Deep She Goes"],
+    "hooks": [
+      { "by": "Old Gannet, the Lamp Fort", "text": "\"Go down {site} to the floor named and come back. Then tell me what you saw. I've only ever seen it from above.\"" },
+      { "by": "The Lantern Guild", "text": "\"Survey job: get down to the floor named in {site} and come back to say so. The Guild keeps the map.\"" },
+      { "by": "Hester Quaile, for the League", "text": "\"The League wants a chart of {site}, floor by floor. Charting is a penny a fathom. I'm told you'll want more.\"" },
+      { "by": "The Chain Locker", "text": "\"My lodgers argue all night about how far down {site} goes. Go and settle it. I'd like the rooms quiet.\"" },
+      { "by": "The Bonded Stores", "text": "\"I'll sell you rope for {site}. Come back and tell me how much you needed, and I'll sell you that much next time.\"" },
+      { "by": "Mistress Fane, harbour mage", "text": "\"The tide reaches further into {site} than the charts say. Go down to the floor named and see where the water stops.\"" }
+    ],
+    "brief": { "one": "Reach the {floor} floor of {site}", "many": "Reach the {floor} floor of {site}" },
+    "label": "Floor reached in {site}",
+    "journal": "Go into {site} and get down to its {floor} floor.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Paid Toll in Tollhaven.",
+    "done": "The League's chart of the coast got a little deeper, and a little wetter.",
+    "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
   }
 }

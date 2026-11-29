@@ -84,6 +84,14 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   wolf: 'enemy_wolf', carter: 'enemy_carter', buyer: 'enemy_buyer', barnwight: 'enemy_barnwight', tallyman: 'enemy_tallyman', reeves_clerk: 'boss_reeves_clerk' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
+/** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
+ *  whether souls go up then: Brine Cross's drowned laid down) */
+const STAND_LINES = /** @type {Record<string, { first?: string[], wave?: string, held: string[], after: string, souls?: boolean }>} */ ({
+  brine_cross: { first: ['Hold the east barricade', 'the drowned march on the bridge · hold eight waves'], wave: 'another crew comes up the road, in step',
+    held: ['Old Gannet breaks his lamp', '“Sixty years. Somebody might have said.”'], after: 'The drowned lie down in the road', souls: true },
+  // (v1.167, Greenwood G4: the moot at the Antler Stones, camps.js antler_moot)
+  antler_moot: { held: ['Thane Ivo blows the moot-horn', '“Back to your stones. We\'re not finished.”'], after: 'The carters and the wardens go back into the trees' },
+});
 const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5 });   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
 // every other boss drawn twice its size (the owner, 2026-11-28: "The Grace should be 2x taller or bigger so its an obvious
 // boss. Same for all, at least 2x"): baked a third taller than a man (73 px), drawn 2.6 men, twice anything in its hall;
@@ -1237,17 +1245,25 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('loot', (l) => { if (!l.salvaged) fx.beam(l.x, l.y, LOOT_RGB[l.item.r] || LOOT_RGB.common, { now: clock() }); });   // a drop: a column of light where it fell
   sim.bus.on('wave', (w) => {
     // (v1.152) a stand's waves (camps.js `stand`: Brine Cross): its first the stand's own banner, each after under its wave's number
-    if (w.of && !w.cleared && w.wave === 1) { banner = { text: 'Hold the east barricade', sub: 'the drowned march on the bridge · hold eight waves', until: clock() + 3200 }; return; }
-    banner = { text: w.cleared ? `Wave ${w.wave} cleared` : w.of ? `Wave ${w.wave} of ${w.of}` : `Wave ${w.wave}`, sub: w.of && !w.cleared ? 'another crew comes up the road, in step' : undefined, until: clock() + (w.cleared ? 1600 : 1300), small: true };
+    // (each stand's own lines: STAND_LINES; one with none of its own, its waves' numbers alone)
+    const SL = STAND_LINES[w.camp];
+    if (w.of && !w.cleared && w.wave === 1 && SL?.first) { banner = { text: SL.first[0], sub: SL.first[1], until: clock() + 3200 }; return; }
+    banner = { text: w.cleared ? `Wave ${w.wave} cleared` : w.of ? `Wave ${w.wave} of ${w.of}` : `Wave ${w.wave}`, sub: w.of && !w.cleared ? SL?.wave : undefined, until: clock() + (w.cleared ? 1600 : 1300), small: true };
   });
   // (v1.152) Brine Cross held: Old Gannet breaks his lamp on the barricade, the drowned lie down (battle.js standHeld)
+  // (Greenwood G4, docs/greenwood-plan.md §4c: the Antler Stones' moot held, Thane Ivo's horn; the story agent's lines)
   sim.bus.on('standHeld', (e) => {
-    banner = { text: 'Old Gannet breaks his lamp', sub: '“Sixty years. Somebody might have said.”', until: clock() + 4200 };
-    fx.rise(e.x, e.y, { now: clock(), life: 3.2, col: SOUL_FREE });
-    bannerNext = { text: 'The drowned lie down in the road', for: 3000, small: true };
+    const SL = STAND_LINES[e.id] || STAND_LINES.brine_cross;
+    banner = { text: SL.held[0], sub: SL.held[1], until: clock() + 4200 };
+    if (SL.souls) fx.rise(e.x, e.y, { now: clock(), life: 3.2, col: SOUL_FREE });
+    bannerNext = { text: SL.after, for: 3000, small: true };
   });
   // bosses (battle.js): who stands in the hall, what it does, and its fall
-  const bossLine = { call: ['calls his men to him', 'he stands behind them until they fall'], kindle: ['kindles the dead', 'the last one down gets back up'], line: ['holds the line', 'the dead near it take half: knock it down first'], swarm: ['drums', 'while he drums, more come out of the tunnels: put him down'],
+  const bossLine = {
+    // (the Greenwood's, greenwood-plan.md §4c, §4d: the Tally's beads, the Green Warden's roots, the Tithe-Reeve's arrears)
+    beads: ['moves a bead', 'every bead it moves brings a tallyman out of the frame: put it down fast'],
+    roots: ['puts down roots', 'the ground it marks goes green: step off it or the roots hold you'],
+    arrears: ['collects', 'a shield for every soul he holds: stand at a cage to open it'], call: ['calls his men to him', 'he stands behind them until they fall'], kindle: ['kindles the dead', 'the last one down gets back up'], line: ['holds the line', 'the dead near it take half: knock it down first'], swarm: ['drums', 'while he drums, more come out of the tunnels: put him down'],
     mud: ['stamps', 'mud comes up round your feet: step out of it'], cage: ['carries a lit cage', 'while his cage burns he mends: break it first'],
     vespers: ['sings', 'while a cantor sings, the drowned mend: silence them'], bells: ['rings the bells', 'the water comes in from the walls: keep to the middle'],
     issue: ['issues arms', 'the most broken of his ranks stands up whole: put him down first'], sluice: ['opens the sluice', 'the vat runs across the floor: step out of it'],

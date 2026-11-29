@@ -65,5 +65,22 @@
     "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
     "done": "A hall in the wood stood empty for a night. The burners said the light was dimmer.",
     "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
+  },
+  "tidemark": {
+    "titles": ["Hold the Hall", "The Far Cabin", "At the Stairhead", "Last Room Standing"],
+    "hooks": [
+      { "by": "Hester Quaile, for the League", "text": "\"Find the hall in {site} and hold it. The League would go itself, but the League is mostly chairs.\"" },
+      { "by": "Old Gannet, the Lamp Fort", "text": "\"The halls in {site} are where the lamps hang. Stand under one a while. I know what that's like. It's long.\"" },
+      { "by": "The Lantern Guild", "text": "\"Hall job: find the hall, stand in it, don't leave until the count's done. The Guild pays by the wave.\"" },
+      { "by": "Mistress Fane, harbour mage", "text": "\"The hall in {site} floods last. So that's where they gather. So hold it, and they'll come to you.\"" },
+      { "by": "The Paid Toll", "text": "\"Hold a hall in {site}, then come and tell it here. Tell it well and the drink's free. Tell it badly and there's a toll.\"" },
+      { "by": "Josse Wether, the Quay Chapel", "text": "\"Hold a hall in {site} long enough for the ones there to lie down. Then Maren can say them, and I can write them down.\"" }
+    ],
+    "brief": { "one": "Hold a wave in a hall of {site}, {floor} floor on", "many": "Hold {n} waves in a hall of {site}, {floor} floor on" },
+    "label": "Waves held in a hall of {site}",
+    "journal": "Go to the {floor} floor of {site} or deeper, find its hall (at the stairs, or the last room), and hold {n} waves there.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Paid Toll in Tollhaven.",
+    "done": "A hall on the coast stood empty for a tide. Hester said she'd believe it when it stood empty for two.",
+    "ordinals": ["first", "second", "third", "fourth", "fifth", "sixth"]
   }
 }

@@ -61,5 +61,21 @@
     "journal": "Go into {site} and hold {n} waves there, in any rooms.",
     "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
     "done": "The wood was quiet for a night. Thane Ivo said he couldn't sleep for it."
+  },
+  "tidemark": {
+    "titles": ["Hold Fast", "Clear the Decks", "Stand to the Tide", "Keep Them Off"],
+    "hooks": [
+      { "by": "Hester Quaile, for the League", "text": "\"Go into {site} and hold. The League pays by the fight, and the fight's toll-free. That's the only thing on this coast that is.\"" },
+      { "by": "Josse Wether, the Quay Chapel", "text": "\"Every one of them you put down in {site} goes free. Hold a while. Then bring me what you can of their names. N, A, M, E, S.\"" },
+      { "by": "The Paid Toll", "text": "\"Fewer of them in {site}, more of you in here, paying. That's the Paid Toll's whole trade.\"" },
+      { "by": "The Lantern Guild", "text": "\"Standing job, Tollhaven rate: go in, hold the room, come back with salt in your boots. The Guild pays by the wave.\"" },
+      { "by": "Gullwick's net-menders", "text": "\"The boats won't put out while {site} is busy. Make it quieter, and we'll have fish to sell you.\"" },
+      { "by": "Mistress Fane, harbour mage", "text": "\"Spring tide this week, so they'll come thick in {site}. So stand and thin them. The chain ward wants a quiet night.\"" }
+    ],
+    "brief": { "one": "Hold a wave in {site}", "many": "Hold {n} waves in {site}" },
+    "label": "Waves held in {site}",
+    "journal": "Go into {site} and hold {n} waves there, in any rooms.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Paid Toll in Tollhaven.",
+    "done": "The quays were quiet for a night. The watch went back to counting boats."
   }
 }
