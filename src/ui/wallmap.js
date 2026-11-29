@@ -24,9 +24,9 @@ export const PLACES = {
 export const CLIMB = [
   { id: 'vale', name: 'The Hollow Vale', lv: [1, 9], at: [300, 1770], town: 'thornwick', built: true },
   { id: 'fens', name: 'The Greywater Fens', lv: [10, 18], at: [720, 1590], town: 'saltmere', built: true },   // (v1.146: west a little, clear of the rail when the Vale and the Fens are framed together)
-  { id: 'reach', name: 'The Cinder Reach', lv: [19, 30], at: [336, 1146], town: 'ashgate', built: true },
+  { id: 'reach', name: 'The Cinder Reach', lv: [19, 30], at: [336, 1200], town: 'ashgate', built: true },   // (v1.168: inside its own land, under the Greenwood's)
   { id: 'tidemark', name: 'The Tidemark', lv: [31, 45], at: [900, 1030], town: 'tollhaven', built: true },   // (v1.150)
-  { id: 'greenwood', name: 'The Greenwood', lv: [46, 60], at: [274, 1000], town: 'rookstead', built: true },   // (v1.167)
+  { id: 'greenwood', name: 'The Greenwood', lv: [46, 60], at: [360, 972], town: 'rookstead', built: true },   // (v1.167; v1.168 its name moved off Rookstead's and the Root Granary's)
   { id: 'heights', name: 'The Pale Heights', lv: [61, 75], at: [600, 300], town: 'frosthold', built: true },   // (v1.148)
 ];
 
@@ -65,9 +65,10 @@ export const LAND_AREA = {
 export const FOG_WORDS = {
   // (v1.146 critic: smaller, and each clear of the others and of the open lands' names; the Fens' among their reeds,
   // east of Saltmere's name)
-  beyond: { at: [810, 1380], lines: ['Solmere and the Greenwood', 'the Guild’s roads beyond aren’t open yet'] },
+  beyond: { at: [810, 1380], lines: ['Solmere', 'the Guild’s roads beyond aren’t open yet'] },   // (v1.168: the Greenwood a land of its own now)
   fens: { at: [810, 1745], lines: ['The Greywater Fens', 'the canal road is shut'] },
   reach: { at: [320, 1440], lines: ['The Cinder Reach', 'the Wickham road north is shut'] },
   heights: { at: [570, 690], lines: ['The Pale Heights', 'the Solmere road is shut'] },   // (v1.148)
   tidemark: { at: [900, 1060], lines: ['The Tidemark', 'the road to Brine Cross is shut'] },   // (v1.150)
+  greenwood: { at: [250, 1078], lines: ['The Greenwood', 'the Tithe Road is shut'] },   // (v1.168)
 };

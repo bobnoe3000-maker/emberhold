@@ -79,6 +79,10 @@ export const SITES = {
   // the tithe barn inside (the granary kit), the Reeve's Clerk in the loft and Moth held there. Its door south of the ford
   // by the fen (outdoor.js GREENWOOD.barn)
   hollin_ford_barn: { name: 'Hollin Ford Barn', region: 'greenwood', theme: 'mire', themes: ['mire', 'storehouse'], base: 46, perFloor: 3, floors: 2, span: 5, plan: true, family: 'ford', families: ['ford', 'barn'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'reeves_clerk' }, dress: ['greenwood', 'granary'], mix: 0x46b4 },
+  // (G4, docs/greenwood-plan.md §4c) the Tally-House (51–55): the empire's counting-house on the Tithe Road, where the tithe
+  // was reckoned (the quota kit with the counting look), then the Abacus Floor below, the Tally on its great frame. Its
+  // door at the portico, on the road (outdoor.js GREENWOOD.tally)
+  tally_house: { name: 'The Tally-House', region: 'greenwood', theme: 'storehouse', themes: ['storehouse', 'storehouse'], base: 51, perFloor: 3, floors: 2, span: 5, plan: true, family: 'tally', families: ['tally', 'abacus'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'the_tally' }, dress: ['quota', 'quota'], mix: 0x51a7 },
   // (v1.151) the Lamp Fort (38): the Tidemark's side vault (`side`), Old Gannet's coast light on its headland with the
   // Gull Fleet at its door; its lamp room keeps his spare wick, once (`vault`), then seals for SECRET_REST (core.js)
   lamp_fort: { name: 'The Lamp Fort', region: 'tidemark', theme: 'storehouse', base: 38, perFloor: 0, floors: 1, plan: true, family: 'fleet', rooms: [5, 5], layout: 'halls', flat: true, side: true, vault: 'gannets_spare_wick', mix: 0x1a4f },
@@ -123,11 +127,15 @@ export const SITES = {
   praetory: { name: 'The Praetory', region: 'heights', theme: 'dread', base: 70, perFloor: 0, floors: 1, plan: true, family: 'siege', rooms: [5, 5], layout: 'halls', flat: true, parked: true, dress: ['frostkeep'], mix: 0x9a70 },
   scrag_warren: { name: 'The Scrag Warren', region: 'reach', theme: 'warren', base: 2, perFloor: 1, floors: 2, family: 'goblin', rooms: [6, 6], parked: true, mix: 0x6b1d },
   // (2026-11-27, docs/dungeon-looks-plan.md item 12, the owner's two references; docs/greenwood-dungeon.md) the Root
-  // Granary's way in under the great oaks (world doc §3.8; dungeon-catalog.md §4.5, 56–60): the greenwood kit, open air
-  // under the canopy, the empire's ruins in the moss. Parked, a prototype on a land not built yet (regions.js has no
-  // Greenwood: its region is the wall map's id, and the stair up comes out on the Vale as any land the sim doesn't
-  // know); its foes the Ashbound for now (the tithe's dead were Ashbound, §3.8), no story, no boss
-  root_granary: { name: 'The Root Granary', region: 'greenwood', theme: 'mire', base: 56, perFloor: 0, floors: 1, plan: true, family: 'ashbound', rooms: [5, 5], layout: 'halls', flat: true, parked: true, mix: 0x6a77 },
+  // Granary's way in under the great oaks, a prototype on the greenwood kit; (G5, docs/greenwood-plan.md §4d) un-parked as
+  // the Greenwood's last band (56–60): floor 1 the Tithe Road's end under the oaks, the Thornway's wood (the prototype's
+  // glades made a band floor), the Green Warden in the Granary Door; floor 2 the Root Vault (the `rootvault` kit), the
+  // Tithe-Reeve under his great lamp, his soul-cages round the hall. Its door under the oldest oak (GREENWOOD.granary)
+  root_granary: { name: 'The Root Granary', region: 'greenwood', theme: 'mire', themes: ['mire', 'crypt'], base: 56, perFloor: 3, floors: 2, span: 5, plan: true, family: 'thornway', families: ['thornway', 'rootvault'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 1: 'green_warden', 2: 'tithe_reeve' }, dress: ['greenwood', 'rootvault'], mix: 0x6a77 },
+  // (G6, docs/greenwood-plan.md §4e) the First Barn (60): the Greenwood's secret, the oldest and plainest barn, where the
+  // first tithe was taken and a hedge-caller lies under the threshold; found by the Greenwood's Chronicle set (lore.js
+  // SET_REVEALS); no boss, its vault the clans' half of the first tally. Its door in the wood's south-west (GREENWOOD.firstbarn)
+  first_barn: { name: 'The First Barn', region: 'greenwood', theme: 'storehouse', base: 60, perFloor: 0, floors: 1, plan: true, family: 'barn', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_clans_half', dress: ['granary'], mix: 0xf1b4 },
 };
 export const SITE_IDS = Object.keys(SITES);
 

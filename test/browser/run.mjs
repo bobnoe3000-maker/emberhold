@@ -40,7 +40,7 @@ const CI = !!process.env.CI, GL = ['--use-gl=angle', '--use-angle=swiftshader', 
 // 30 s default, and a step that's fine on a quiet runner times out (2026-10-10, six of twelve runs: the creation screens'
 // taps, the art review's page load). On CI every wait is patient (SLOW× the explicit ones, PATIENT for the defaults);
 // a real failure still fails, only later.
-const SLOW = CI ? 3 : 1, PATIENT = 30000 * SLOW;
+const SLOW = Number(process.env.SLOW) || (CI ? 3 : 1), PATIENT = 30000 * SLOW;   // (SLOW=3: CI's patience without its WebKit, on a slow machine)
 function patient(b) {
   if (!b) return b;
   const ctx = b.newContext.bind(b);
@@ -717,7 +717,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const frags = await p.evaluate(() => globalThis.__sim.state.fragments);
     await p.locator('#journalBtn').tap(); await p.locator('#journal .tabs button', { hasText: 'Chronicle' }).tap();
     const text = await p.locator('#journal .frag').first().innerText().catch(() => ''), missing = await p.locator('#journal .frag.missing').count();
-    check('chronicle: its chest gives Standing Order 14, and the Chronicle shows it (and the Vale\'s nine still missing, the Fens\' ten, the Reach\'s twelve and the Tidemark\'s twelve), no page errors', frags.length === 1 && /Standing Order 14/.test(text) && /Third Legion/.test(text) && missing === 43 && errs.length === 0, `${text.split('\n')[0]} · missing ${missing}` + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    check('chronicle: its chest gives Standing Order 14, and the Chronicle shows it (and the Vale\'s nine still missing, the Fens\' ten, the Reach\'s twelve, the Tidemark\'s twelve and the Greenwood\'s eight), no page errors', frags.length === 1 && /Standing Order 14/.test(text) && /Third Legion/.test(text) && missing === 51 && errs.length === 0, `${text.split('\n')[0]} · missing ${missing}` + (errs.length ? ' · ' + errs.join(' | ') : ''));
     await ctx.close(); await b.close();
   }
 }

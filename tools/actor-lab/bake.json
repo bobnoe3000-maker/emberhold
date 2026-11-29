@@ -8867,6 +8867,510 @@
           "fps": 5
         }
       ]
+    },
+    {
+      "out": "enemy_boar",
+      "variant": "GW6",
+      "glow": 0,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 12,
+          "fps": 3
+        },
+        {
+          "key": "walk",
+          "clip": "Walk",
+          "frames": 10,
+          "fps": 14
+        },
+        {
+          "key": "attack",
+          "clip": "Attack",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "Attack2",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Heavy",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 7
+        },
+        {
+          "key": "hit",
+          "clip": "Hit",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        }
+      ],
+      "gain": 0.9,
+      "grade": {
+        "desat": 0.15,
+        "contrast": 1.15
+      }
+    },
+    {
+      "out": "enemy_thornwarden",
+      "variant": "GW7",
+      "glow": 3,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_D_Skeletons",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "1H_Melee_Attack_Slice_Diagonal",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "1H_Melee_Attack_Chop",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "2H_Melee_Attack_Chop",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 5,
+          "to": 0.8
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_C_Skeletons",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Spawn_Ground_Skeletons",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.25,
+        "contrast": 1.1
+      }
+    },
+    {
+      "out": "boss_the_tally",
+      "variant": "GWB2",
+      "glow": 3,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_D_Skeletons",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "1H_Melee_Attack_Chop",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "1H_Melee_Attack_Slice_Diagonal",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Spellcast_Summon",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 5,
+          "to": 0.5
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_C_Skeletons",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Spawn_Ground_Skeletons",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "px": 73,
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.2,
+        "contrast": 1.12
+      }
+    },
+    {
+      "out": "boss_green_warden",
+      "variant": "GWB3",
+      "glow": 3,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_D_Skeletons",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "1H_Melee_Attack_Chop",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "1H_Melee_Attack_Slice_Diagonal",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Spellcast_Summon",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 5,
+          "to": 0.5
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_C_Skeletons",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Spawn_Ground_Skeletons",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "px": 73,
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.2,
+        "contrast": 1.12
+      }
+    },
+    {
+      "out": "boss_tithe_reeve",
+      "variant": "GWB4",
+      "glow": 3,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_D_Skeletons",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "1H_Melee_Attack_Chop",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "1H_Melee_Attack_Slice_Diagonal",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Spellcast_Summon",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 5,
+          "to": 0.5
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_C_Skeletons",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Spawn_Ground_Skeletons",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "px": 73,
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.2,
+        "contrast": 1.12
+      }
+    },
+    {
+      "out": "boss_unpaid",
+      "variant": "GWB5",
+      "glow": 3,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_D_Skeletons",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "1H_Melee_Attack_Chop",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "1H_Melee_Attack_Slice_Diagonal",
+          "frames": 7,
+          "fps": 16,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Spellcast_Summon",
+          "frames": 10,
+          "fps": 13,
+          "once": true,
+          "impact": 5,
+          "to": 0.5
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 14,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_C_Skeletons",
+          "frames": 8,
+          "fps": 12,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Spawn_Ground_Skeletons",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "px": 73,
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.2,
+        "contrast": 1.12
+      }
+    },
+    {
+      "out": "npc_thane_ivo",
+      "portrait": true,
+      "figure": {
+        "pose": [
+          "Idle",
+          0.4
+        ]
+      },
+      "variant": "N37",
+      "glow": 0,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_B",
+          "frames": 10,
+          "fps": 10
+        },
+        {
+          "key": "fidget",
+          "clip": "Interact",
+          "frames": 10,
+          "fps": 8,
+          "once": true
+        },
+        {
+          "key": "look",
+          "clip": "Use_Item",
+          "frames": 8,
+          "fps": 7,
+          "once": true,
+          "to": 0.7
+        }
+      ]
+    },
+    {
+      "out": "npc_lirien",
+      "portrait": true,
+      "figure": {
+        "pose": [
+          "Idle",
+          0.5
+        ]
+      },
+      "variant": "N38",
+      "glow": 0,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_B",
+          "frames": 10,
+          "fps": 10
+        },
+        {
+          "key": "fidget",
+          "clip": "Interact",
+          "frames": 10,
+          "fps": 8,
+          "once": true
+        },
+        {
+          "key": "look",
+          "clip": "Use_Item",
+          "frames": 8,
+          "fps": 7,
+          "once": true,
+          "to": 0.7
+        }
+      ]
     }
   ]
 }

@@ -10,5 +10,5 @@
   "portrait": "npc_grandmother_yew",
   "dialogue": "yew",
   "knot": "yew_hub",
-  "note": "Rookstead's eldest hedge-caller (world doc v1.82 §3.8), who sits under the great oak by the moot-stone. 'Grandmother' is what the steading calls her, not what she is to most of it. She tells time in grandmothers, not years (her one device: copy-review §8, at most once a knot). Act V's giver: Arrears (Hollin Ford Barn, her boy Moth in its loft) and Charcoal and Coin (the carts at the Charcoal Clearing), then the Thornway and Paid in Full (G5). Reads with_moth (npcs.js kin)."
+  "note": "Rookstead's eldest hedge-caller (world doc v1.82 §3.8), who sits under the great oak by the moot-stone. 'Grandmother' is what the steading calls her, not what she is to most of it. She tells time in grandmothers, not years (her one device: copy-review §8, at most once a knot). Act V's giver: Arrears (Hollin Ford Barn, her boy Moth in its loft) and Charcoal and Coin (the carts at the Charcoal Clearing), The Moot of Antlers (hers to give, Thane Ivo's to take in), then the Thornway and Paid in Full, Act V's end; and Moth's chain, The Courtesies. Reads with_moth (npcs.js kin), boss_<id> and frag_greenwood_count (the First Barn, once the set is whole)."
 }

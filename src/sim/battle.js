@@ -256,6 +256,13 @@ Object.assign(ENEMIES, {
   barnwight: { ...ENEMIES.drowned, hp: 46, atk: 8.3, def: 5, xp: 12 },
   tallyman:  { ...ENEMIES.gunner, bolt: 'tally', tally: true },
 });
+// (G4–G5, docs/greenwood-plan.md §3, §4c–§4d) the wood's own: the thorn-warden, the reeves' door-wardens, Ashbound and
+// grown over by the wood (undead, canon: every family's undead() says so), the Greenwood's one new silhouette (melee, the elite: the warrior's body, a brute's blow), with the Cult's carters at the Antler Stones'
+// moot (camps.js antler_moot) and on the Thornway; the boar, the quadruped (the war-hound's trot, a heavier body and blow)
+Object.assign(ENEMIES, {
+  thornwarden: { ...ENEMIES.warrior, atk: ENEMIES.brute.atk, xp: 15 },
+  boar:        { ...ENEMIES.warhound, hp: 48, atk: 9.0, def: 4, interval: 1.2, speed: 3.9, xp: 13 },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -325,6 +332,17 @@ export const FAMILIES = {
   // its buyers casting; the barn: the stirred tithe and the Ashbound clerks counting it
   ford: { melee: ['wolf', 'carter'], ranged: ['buyer', 'buyer'], elite: 'carter', undead: () => false },
   barn: { melee: ['barnwight', 'barnwight'], ranged: ['tallyman', 'tallyman'], elite: 'barnwight', undead: () => true },
+  // (G4, §4c) the Tally-House: its Ashbound clerks in chains and the stirred tithe in the counting-house, the Cult's buyers
+  // with them; the Abacus Floor's clerks and buyers (the sheet's: a tallyman in a melee slot is still his own ranged self)
+  tally: { melee: ['tallyman', 'barnwight'], ranged: ['buyer', 'buyer'], elite: 'tallyman', undead: (k) => k !== 'buyer' },
+  abacus: { melee: ['tallyman', 'tallyman'], ranged: ['buyer', 'buyer'], elite: 'tallyman', undead: (k) => k !== 'buyer' },
+  // (G4) the Antler Stones' moot broken up (camps.js antler_moot, a stand): the Cult's carters and the thorn-wardens, buyers
+  // casting behind them
+  moot: { melee: ['carter', 'thornwarden'], ranged: ['buyer', 'buyer'], elite: 'thornwarden', undead: (k) => k === 'thornwarden' },
+  // (G5, §4d) the Root Granary: the Thornway's wood (the thorn-wardens, the wolves, the boars), then the Root Vault (the
+  // stirred tithe and the clerks counting it)
+  thornway: { melee: ['thornwarden', 'wolf'], ranged: ['boar', 'wolf'], elite: 'thornwarden', undead: (k) => k === 'thornwarden' },
+  rootvault: { melee: ['barnwight', 'barnwight'], ranged: ['tallyman', 'tallyman'], elite: 'barnwight', undead: () => true },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -392,10 +410,24 @@ export const GOLD_DROP = 0.35;
 //           true, t: MARK_T, k: MARK_K }) for MARK_T s, taking MARK_K more from every blow, and struck off ('bossMark' { …,
 //           ended: true }) when it runs out or he falls. His tallymen's own hits mark for less (TALLY_K, TALLY_T s: 'combat'
 //           { t: 'tally', id, x, y, secs })
+//   beads   (the Tally, G4) every BEAD_S s a bead slides on the great frame: told BEAD_WARN s first ('bossBeads' { id, by, x,
+//           y, coming: true, wind, n }), then a tallyman steps out of the frame's foot for it ('bossBeads' { id, by, x, y,
+//           landed: true, tid, n }: tid null when BEAD_MAX of his are already up; n the beads moved so far). x, y the frame's
+//           foot (world.js great_frame), else where he stands
+//   roots   (the Green Warden, G5) every ROOTS_S s three rings of marked ground (ROOTS_R across) on the company's feet
+//           (made up to three about the hall), told ROOTS_WIND s ('tell' kind 'roots'; 'bossRoots' { id, by, x, y, coming:
+//           true, wind, rings: [{ x, y, r }] }), then anyone still in one is rooted ROOTS_T s, feet held, blows still struck
+//           ('bossRoots' { id, by, x, y, landed: true, tids }). The AI steps out of the rings it's seen, as of any tell
+//   arrears (the Tithe-Reeve, G5) four soul-cages round the hall's edge (world.js soul_cage; else four of its edge cells),
+//           a shield on him for each one shut: each cuts what he takes by ARREARS_K. A member standing within CAGE_AT of
+//           a shut cage CAGE_OPEN s opens it, and a shield goes ('bossCage' { id: 'tithe_reeve', by, x, y, opened: true,
+//           left }); at the fight's start 'bossCage' { id, by, x, y, cages: [{ x, y }], left } says where they stand. One of
+//           the company (the rogue, else a companion who isn't the healer) goes to open them while any is shut. His fall
+//           puts out the great lamp (lamps.js great_lamp: the lamp breaks, the tithe freed)
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -409,6 +441,8 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   robed_stranger: [1.05, 1.18], standard: [1.05, 1.33], toadking: [1.05, 1.72], vatwarden: [1.05, 1.6], drowned_choir: [1.0, 1.3],
   abbess_below: [1.05, 1.96], foreman: [1.05, 1.48], weighmaster: [1.05, 1.45], oruth: [1.05, 1.24], stoker: [1.05, 1.54],
   harbourmaster: [1.05, 1.6], hesk: [1.05, 1.45], champion: [1.02, 1.0], lucan: [1.05, 1.27],
+  green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
+  the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
@@ -439,6 +473,9 @@ export const BOSSES = {
   // (v1.157) the Grace's master (ring.js GRACE): the Tidemark's region boss, a man's size among the companies, his ship's
   // broadside and her boarders the rest of it (ringTick)
   the_grace: { name: 'The Grace', like: 'bosun', hp: 210, atk: 2.0, def: 1.3, speed: 1.0, xp: 0, gold: 0, mech: 'ring', escort: [], range: 3.6, body: 1.1, event: true },
+  // (G7) the Unpaid (ring.js UNPAID): the Greenwood's region boss, the Root Granary's tithe bound into one great figure of
+  // sheaves at the Charcoal Clearing; its rows rise in lanes (ringTells)
+  the_unpaid: { name: 'The Unpaid', like: 'golem', hp: 230, atk: 3.0, def: 1.5, speed: 1.1, xp: 0, gold: 0, mech: 'ring', escort: [], range: 5.5, body: 2.4, event: true },
   first_pilgrim: { name: 'The First Pilgrim', like: 'golem', hp: 280, atk: 3.9, def: 1.5, speed: 1.1, xp: 0, gold: 0, mech: 'ring', escort: [], range: 5.5, body: 2.4, event: true },   // (v1.147: the Heights' region boss, ring.js PILGRIM; v1.150 hp 115 → 215, atk 1.6 → 3.0: ×1.87, party.js liftOf(75), what the heroes gained at his level)
   // (v1.126, the build sheet: docs/reach-plan.md) the Reach's other four
   weighmaster: { name: 'The Weighmaster', like: 'brute', hp: 21, atk: 2.2, def: 1.7, speed: 2.8, xp: 13, gold: 32, mech: 'scales', escort: ['assay_guard', 'assay_xbow'], heirloom: 'short_weight' },
@@ -447,6 +484,9 @@ export const BOSSES = {
   hesk: { name: 'Admiral Hesk', like: 'mate', hp: 22, atk: 2.4, def: 1.8, speed: 2.8, xp: 15, gold: 40, mech: 'boarding', escort: ['corsair', 'gunner'], heirloom: 'the_letter_of_marque' },   // (v1.151, the Gull Isles' great cabin)
   champion: { name: "The Seventh's Champion", like: 'legionary', hp: 20, atk: 2.7, def: 1.8, speed: 2.5, xp: 15, gold: 42, mech: 'shieldwall', escort: ['legionary', 'engineer'], heirloom: 'the_laurel' },
   lucan: { name: 'Lucan Varro', like: 'cantor', hp: 64, atk: 3.6, def: 2.2, speed: 2.6, xp: 16, gold: 48, mech: 'canticle', escort: ['legionary', 'cantor'], once: true, heirloom: 'the_chapel_box' },
+  green_warden: { name: 'The Green Warden', like: 'thornwarden', hp: 42, atk: 2.3, def: 1.8, speed: 2.5, xp: 16, gold: 46, mech: 'roots', escort: ['thornwarden', 'wolf'], undead: true, heirloom: 'the_wardens_thorn' },   // (G5, the Root Granary's Granary Door)
+  tithe_reeve: { name: 'The Tithe-Reeve', like: 'barnwight', hp: 75, atk: 2.4, def: 1.9, speed: 2.5, xp: 17, gold: 50, mech: 'arrears', escort: ['barnwight', 'tallyman'], undead: true, heirloom: 'paid_in_full' },   // (G5, the Root Vault's Lamp Hall: Act V's end)
+  the_tally: { name: 'The Tally', like: 'tallyman', hp: 84, atk: 1.8, def: 2.1, speed: 2.4, xp: 16, gold: 46, mech: 'beads', escort: ['tallyman', 'buyer'], undead: true, heirloom: 'the_last_bead' },   // (G4, the Tally-House's great frame: the Clerk's like, bigger)
   reeves_clerk: { name: "The Reeve's Clerk", like: 'tallyman', hp: 72, atk: 2.2, def: 2.0, speed: 2.6, xp: 15, gold: 44, mech: 'mark', escort: ['tallyman', 'barnwight'], undead: true, heirloom: 'the_clerks_tally' },   // (v1.167, Hollin Ford Barn's loft)
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
@@ -464,6 +504,9 @@ export const STAND_STEP = 0.08, STAND_ELITE = 4, STAND_MORE = 2;   // (v1.152, a
 export const SHIELD_K = 0.6, SHIELD_LOCK = 0.45, LOCK_R = 2.4, SHIELD_FRONT = 0.5, PITCH_R = 1.3, PITCH_T = 5, PITCH_MAX = 3;   // (v1.154: the legionaries' tower shields, the engineers' pitch)
 export const WALL_S = 15, WALL_FIRST = 3, WALL_N = 3, WALL_T = 9, WALL_OUT = 2.4, WALL_GAP = 1.6, WALL_K = 0.5;   // (v1.154: the Champion's wall)
 export const CANT_S = 16, CANT_FIRST = 6, CANT_T = 5, CANT_R = 7, CANT_BREAK = 0.06, CANT_N = 3, SPARE_AT = 0.1;   // (v1.154: Lucan's Canticle)
+export const BEAD_S = 9, BEAD_WARN = 1.5, BEAD_MAX = 4;   // (G4: the Tally's beads)
+export const ROOTS_S = 8, ROOTS_WIND = 1.6, ROOTS_T = 2.5, ROOTS_R = 1.8, ROOTS_N = 3;   // (G5: the Green Warden's roots)
+export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G5: the Tithe-Reeve's soul-cages)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
 /** what more a member takes while marked (v1.167): the Clerk's mark (MARK_K), a tallyman's (TALLY_K), at the sim's time
  *  @param {any} m @param {number} t */
@@ -812,7 +855,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
-    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; }
+    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; }
     w.enemies.push(u);
     return u;
   }
@@ -843,7 +886,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const gw = x1 - x0 + 1, gh = y1 - y0 + 1, walk = new Uint8Array(gw * gh);
     for (const [x, y] of cells) if (isWalkable(w, x + 0.5, y + 0.5)) walk[(y - y0) * gw + (x - x0)] = 1;
     pending = [];
-    for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; }   // a new room visit (v1.167: no mark carried in)
+    for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; m.rooted = 0; }   // a new room visit (v1.167: no mark carried in; G5: no roots)
     const hall = w.level.descentRoom && w.level.descentRoom.id === room, bid = hall ? bossAt(w.site, w.depth || 0) : sideBoss(w, room);   // (a side room's own: Teague's cell)
     battle = { room, t0: state.t, lastBlow: null, level: (w.roomLevels && w.roomLevels.get(room)) || 1 + (w.depth || 0), wave: 0, lull: 1.2, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),
       tide: 0, boss: bid && (modeOf(null, raidRun()).bossHome || !bossGone(state, bid)) ? bid : null, hallBoss: bid || null, bossUp: false, quiet: false, lastSlain: null,
@@ -1025,7 +1068,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       ring: { cfg: RG, cx, cy, R: opts.camp ? opts.camp.arena : Math.min(g.x1 - g.x0 + 1, g.y1 - g.y0 + 1) / 2, t: 0, secs: Math.max(60, opts.secs || RG.window), boss: 0, base: 0,
         coming: opts.companies.slice(0, RG.maxParties - 1).map((c, i) => ({ at: RG.arrive[i], id: c.id, members: c.members, in: false })),
         companies: [], all: [...state.party], part: new Map(), parties: 1, over: null, rest: 0, tellN: 0,
-        stampT: 4, sweepT: 7, stonesT: 16, slamT: 2.5, gazeT: RG.gaze ? RG.gaze.first : 1e9, broadT: RG.broadside ? RG.broadside.first : 1e9, boardT: RG.boarders ? RG.boarders.first : 1e9, markT: 0, mark: null, stonesAt: [...RG.stones.at], cracked: false } };
+        stampT: 4, sweepT: 7, stonesT: 16, slamT: 2.5, gazeT: RG.gaze ? RG.gaze.first : 1e9, rowsT: RG.rows ? RG.rows.first : 1e9, broadT: RG.broadside ? RG.broadside.first : 1e9, boardT: RG.boarders ? RG.boarders.first : 1e9, markT: 0, mark: null, stonesAt: [...RG.stones.at], cracked: false } };
     w.enemies = []; w.projectiles = []; w.allies = [];
     rng = mulberry32(streamSeed(seed ^ Math.imul((opts.salt || 0) + 1, 0x9e3779b1), 0x41b6));   // (the Ring's own draws: its window's salt)
     const R = battle.ring, k = foe(w, RG.kind, RG.level, cx, cy, premiumOf(RG.level), false, FAMILIES[RG.family], BOSSES[RG.id]);
@@ -1119,7 +1162,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function ringTells(w, k, dt) {
     const R = battle.ring, T = state.t, live = R.all.filter(alive);
     if (!R.cracked && k.hp < k.maxHp * RC().cracked) { R.cracked = true; bus.emit('ring', { t: 'cracked' }); }
-    const push = (t) => { t.id = ++R.tellN; t.from = T; battle.tells.push(t); bus.emit('tell', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: t.dir ?? null, arc: t.arc ?? null, lane: t.lane ?? null, wind: t.at - T, ...(t.sea ? { sea: true } : {}) }); };   // (sea: the Grace's broadside, from the ship, v1.157)
+    const push = (t) => { t.id = ++R.tellN; t.from = T; battle.tells.push(t); bus.emit('tell', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: t.dir ?? null, arc: t.arc ?? null, lane: t.lane ?? null, wind: t.at - T, ...(t.sea ? { sea: true } : {}), ...(t.rows ? { rows: true } : {}) }); };   // (sea: the Grace's broadside, from the ship, v1.157; rows: the Unpaid's, G7)
     // (one wind-up at a time: it faces the tell it winds and stands still for it, kingTurn; the swing lands with it)
     const wind = (t, x, y) => { push(t); k.act = t.at - T; k.windDir = atan2(y - k.y, x - k.x); t.swing = t.kind === 'sweep' ? 'b' : t.kind === 'gaze' ? 'cast' : 'heavy'; if (t.kind !== 'slam') k.hold = t.at - T; };   // (it plants its feet for a stamp or a sweep; a slam it throws on the move)
     if (!live.length) return;
@@ -1164,6 +1207,17 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const shots = aim.slice(0, BS.n).map((m) => posOf(m));
       for (const a of shots) push({ kind: 'gaze', sea: true, x: ox, y: oy, r: BS.len, dir: atan2(a.y - oy, a.x - ox), lane: BS.lane, at: T + BS.wind, hurt: BS.hurt });
       bus.emit('ring', { t: 'broadside', n: shots.length });
+    }
+    // (G7) the Unpaid's rows (ring.js UNPAID): the dead rising in lanes across the clearing, all along one line of the
+    // ground (a draw), each through one of the companies (up to `n`, the stream's shuffle), told as the rest are
+    const RW = RC().rows;
+    if (RW && (R.rowsT -= dt) <= 0 && k.act <= 0) {
+      R.rowsT = R.cracked ? RW.crackedEvery : RW.every;
+      const dir = rng() * Math.PI, ux = cos(dir), uy = sin(dir);
+      const aim = live.slice(); for (let i = aim.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [aim[i], aim[j]] = [aim[j], aim[i]]; }
+      const rows = aim.slice(0, RW.n).map((m) => posOf(m));
+      rows.forEach((a, i) => { const t = { kind: 'gaze', rows: true, x: a.x - ux * RW.len / 2, y: a.y - uy * RW.len / 2, r: RW.len, dir, lane: RW.lane, at: T + RW.wind, hurt: RW.hurt }; if (i === 0) wind(t, a.x, a.y); else push(t); });
+      bus.emit('ring', { t: 'rows', n: rows.length });
     }
     // her boarders: a boat's worth of her crew up out of the surf at the arena's seaward edge, never more than `max` up
     const BD = RC().boarders;
@@ -1229,9 +1283,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         const m = state.party[i]; if (!alive(m)) continue;
         const a = i ? m : state.player; if (!inTell(t, a.x, a.y)) continue;
         hit++;
+        if (t.root) { m.rooted = Math.max(m.rooted || 0, t.root); (t.tids ||= []).push(m.id); continue; }   // (G5: the Green Warden's roots hold the feet, no harm)
         applyHit(by, m, { dmg: Math.max(1, Math.round(statsFor(m).maxHp * t.hurt)), crit: false, raw: true }, true, w, true);
       }
       bus.emit('tellLand', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: null, arc: null, hit });
+      if (t.root) { const e = (w.enemies || []).find((o) => o.id === t.by); bus.emit('bossRoots', { id: e ? e.boss : 'green_warden', by: t.by, x: t.x, y: t.y, landed: true, tids: t.tids || [] }); }
     }
     battle.tells = battle.tells.filter((t) => !t.done || T - t.at < 0.6);
   }
@@ -1334,6 +1390,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     let dmg = r.dmg;
     { const k = mode().dmg; if (k !== 1) dmg = Math.max(1, Math.round(dmg * k)); }   // (a bout: blows between companies land at BOUT.dmg)
     if (!isParty && battle && guardedHalf(tgt, w)) dmg = Math.max(1, Math.ceil(dmg / 2));   // Garrow's men stand / the Standard holds the line
+    if (!isParty && tgt.shields > 0) dmg = Math.max(1, Math.round(dmg * Math.max(0, 1 - ARREARS_K * tgt.shields)));   // (G5: the Tithe-Reeve's soul-cages, a shield each shut)
     if (!isParty && battle && !r.raw && !r.dot) { const k = shieldK(tgt, att.src || att, w); if (k < 1) { dmg = Math.max(1, Math.round(dmg * k)); bus.emit('combat', { t: 'glance', x: tgt.x, y: tgt.y, id: tgt.id }); } }   // (v1.154: a tower shield; the Champion's wall)
     // (the Kingstone's hits, r.raw: a share of max HP as it stands, GDD §19 v1.106; the guards' shares don't thin it: the
     // second hit unhealed came in at a third, its 70 % undone. A ward still soaks it; Lifeline still saves.)
@@ -2289,6 +2346,19 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
    *  hero's when you let go RING.heroReact @param {any} m @param {number} i */
   const idHash = (id) => { const t = String(id); let h = 7; for (let k = 0; k < t.length; k++) h = Math.imul(h ^ t.charCodeAt(k), 2654435761); return h >>> 0; };
   const reactOf = (m, i) => { const G = RC(); return i === 0 && !m.ally ? G.heroReact : G.react[0] + (idHash(m.id) % 1000) / 1000 * (G.react[1] - G.react[0]); };
+  /** the Tithe-Reeve's soul-cages (G5): while one is shut and he stands, one of the company (the rogue, else the first
+   *  standing companion who isn't the healer) goes to the nearest and stands at it till it opens; true while it's at that
+   *  @param {any} m @param {any} w @param {number} dt @param {any} F */
+  function cageRun(m, w, dt, F) {
+    const shut = battle.cages.filter((c) => !c.open), boss = (w.enemies || []).find((o) => o.boss && o.shields !== undefined && BOSSES[o.boss] && BOSSES[o.boss].mech === 'arrears' && o.hp > 0 && !o.dead);
+    if (!shut.length || !boss) return false;
+    const crew = state.party.slice(1).filter(alive), opener = crew.find((q) => q.cls === 'rogue') || crew.find((q) => q.cls !== 'cleric' && q.cls !== 'shaman');
+    if (opener !== m) return false;
+    let c = shut[0], cd = Infinity; for (const q of shut) { const d = hypot(q.sx - m.x, q.sy - m.y); if (d < cd) { cd = d; c = q; } }
+    if (hypot(c.x - m.x, c.y - m.y) <= CAGE_AT - 0.3) { m.moving = false; return true; }
+    chase(m, c.sx, c.sy, F.speed, dt, w);
+    return true;
+  }
   function memberTurn(m, i, foes, w, dt, L, LU, focus) {
     if (!alive(m)) return;
     if (i > 0 && leadCtl && m === steered() && steerLead(m, w, dt)) return;   // (your hero Downed: the one you steer)
@@ -2307,6 +2377,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const keepOut = (move) => (tells ? (gx, gy) => { if (tellAt(battle, gx, gy, seen)) { m.moving = false; return; } move(gx, gy); } : move);
     const hz = hazardAt(battle, mx, my) || (tell ? 'tell' : null);
     let F = hz && hz !== 'tell' ? { ...F0, speed: F0.speed * HAZARD.slow } : F0;   // (the ground hazard: half speed in it)
+    if (!battle.bout && m.rooted > 0) F = { ...F, speed: 0 };     // (G5: rooted, the Green Warden's: the feet held, the blows still struck)
+    if (!battle.bout && battle.cages && i > 0 && cageRun(m, w, dt, F)) return;   // (G5: the Tithe-Reeve's soul-cages: one of the company goes to open them)
     if (battle.bout) {                                            // (a bout: slowed and rooted as a foe is; the other side's Smoke Step loses it, its Shield Wall turns it)
       const k = m.rooted > 0 ? 0 : memberSlow(m); if (k < 1) F = { ...F, speed: F.speed * k };
       const seen = foes.filter((o) => !(o.buff && o.buff.smoke > 0)); if (seen.length) foes = seen;
@@ -2471,6 +2543,21 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
     const t = { id: ++battle.tellN, kind, x, y, r, from: state.t, at: state.t + wind, hurt, by: e.id };
     battle.tells.push(t); bus.emit('tell', { id: t.id, kind, x, y, r, dir: null, arc: null, wind });
+  }
+  /** the great frame's foot in the fight's room (G4: world.js `great_frame`, its anchor on the back wall, a step and a half
+   *  toward the room's middle), found once a fight; where the boss stands when the room has none @param {any} w @param {any} e */
+  function frameFoot(w, e) {
+    if (battle.frame === undefined) {
+      battle.frame = null;
+      const r = w.level && w.level.rooms ? w.level.rooms.find((q) => q.id === battle.room) : null;
+      if (r) for (const [k, v] of w.props || []) {
+        if (v !== 'great_frame') continue;
+        const c = w.level.cells.get(k); if (!c || c.room !== battle.room) continue;
+        const [x, y] = k.split(',').map(Number), dx = r.cx - x, dy = r.cy - y, d = hypot(dx, dy) || 1;
+        battle.frame = [x + 0.5 + (dx / d) * 2.5, y + 0.5 + (dy / d) * 2.5]; break;
+      }
+    }
+    return battle.frame || [e.x, e.y];
   }
   /** the Clerk's mark struck off (its time out, or he fell) @param {any} e the Clerk */
   function markOff(e) {
@@ -2656,6 +2743,51 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
           bus.emit('bossMark', { id: e.boss, by: e.id, tid: m.id, x: m.x, y: m.y, landed: true, t: MARK_T, k: MARK_K });
         }
       }
+    } else if (B.mech === 'beads' && battle) {
+      // the Tally's count (G4): a bead told BEAD_WARN s before it slides, then one of his clerks out of the frame's foot
+      e.beadT += dt;
+      const [fx, fy] = frameFoot(w, e);
+      if (!e.beadTold && e.beadT >= BEAD_S - BEAD_WARN) { e.beadTold = true; bus.emit('bossBeads', { id: e.boss, by: e.id, x: fx, y: fy, coming: true, wind: BEAD_WARN, n: e.beads }); }
+      if (e.beadT >= BEAD_S) {
+        e.beadT = 0; e.beadTold = false; e.beads++;
+        const up = (w.enemies || []).filter((o) => o.bead === e.id && o.hp > 0 && !o.dead).length;
+        let u = null;
+        if (up < BEAD_MAX) { const [x, y] = onFloor(w, fx, fy, e.x, e.y); u = foe(w, 'tallyman', e.lvl, x, y, tough, false, F); u.bead = e.id; }
+        e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+        bus.emit('bossBeads', { id: e.boss, by: e.id, x: fx, y: fy, landed: true, tid: u ? u.id : null, n: e.beads });
+      }
+    } else if (B.mech === 'roots' && battle && (e.rootsT += dt) >= ROOTS_S) {
+      // the Warden's roots (G5): rings of marked ground on the company's feet, made up to ROOTS_N about the hall, told
+      // ROOTS_WIND s; then whoever's still in one is rooted ROOTS_T s (roomTells)
+      e.rootsT = 0;
+      const at = state.party.map((m, i) => (alive(m) ? (i ? [m.x, m.y] : [state.player.x, state.player.y]) : null)).filter(Boolean).slice(0, ROOTS_N), cells = battle.cells || [];
+      for (let i = at.length; i < ROOTS_N && cells.length; i++) { const c = cells[Math.floor(rng() * cells.length)]; at.push([c[0] + 0.5, c[1] + 0.5]); }
+      if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
+      const rings = [];
+      for (const [x, y] of at) {
+        const t = { id: ++battle.tellN, kind: 'roots', x, y, r: ROOTS_R, from: state.t, at: state.t + ROOTS_WIND, hurt: 0, root: ROOTS_T, by: e.id };
+        battle.tells.push(t); bus.emit('tell', { id: t.id, kind: 'roots', x, y, r: ROOTS_R, dir: null, arc: null, wind: ROOTS_WIND }); rings.push({ x, y, r: ROOTS_R });
+      }
+      e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+      bus.emit('bossRoots', { id: e.boss, by: e.id, x: e.x, y: e.y, coming: true, wind: ROOTS_WIND, rings });
+    } else if (B.mech === 'arrears' && battle) {
+      // the Tithe-Reeve's arrears (G5): a shield for each soul-cage shut; one of the company standing at a cage CAGE_OPEN s
+      // opens it
+      if (!battle.cages) {
+        battle.cages = [];
+        for (const [k, v] of w.props || []) { if (v !== 'soul_cage') continue; const c = w.level && w.level.cells.get(k); if (!c || c.room !== battle.room) continue; const [x, y] = k.split(',').map(Number); battle.cages.push({ x: x + 0.5, y: y + 0.5 }); }
+        if (!battle.cages.length) { const edge = [...edgeDistances(battle.cells || [])].filter(([, d]) => d === 2).map(([k]) => k.split(',').map(Number)); for (let i = 0; i < CAGES_N && edge.length; i++) { const c = edge[Math.floor((i + 0.5) * edge.length / CAGES_N)]; battle.cages.push({ x: c[0] + 0.5, y: c[1] + 0.5 }); } }
+        battle.cages = battle.cages.slice(0, CAGES_N);
+        for (const c of battle.cages) { c.open = false; c.held = 0; const [sx, sy] = onFloor(w, c.x, c.y, e.x, e.y); const d = hypot(sx - c.x, sy - c.y); c.sx = sx; c.sy = sy; if (d < 0.6) { c.sx = c.x; c.sy = c.y; } }
+        bus.emit('bossCage', { id: e.boss, by: e.id, x: e.x, y: e.y, cages: battle.cages.map((c) => ({ x: c.x, y: c.y })), left: battle.cages.length });
+      }
+      for (const c of battle.cages) {
+        if (c.open) continue;
+        const near = state.party.some((m, i) => { if (!alive(m)) return false; const a = i ? m : state.player; return hypot(a.x - c.x, a.y - c.y) <= CAGE_AT; });
+        c.held = near ? c.held + dt : 0;
+        if (c.held >= CAGE_OPEN) { c.open = true; const left = battle.cages.filter((q) => !q.open).length; bus.emit('bossCage', { id: e.boss, by: e.id, x: c.x, y: c.y, opened: true, left }); }
+      }
+      e.shields = battle.cages.filter((c) => !c.open).length;
     } else if (B.mech === 'vents' && battle && (e.ventsT += dt) >= VENTS_S) {
       // the floor glows where the slag will vent: under each of the company, and VENTS_MORE more about the hall
       e.ventsT = 0;
@@ -2831,6 +2963,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       bodies = [...(alive(H) ? [{ x: p.x, y: p.y, src: H }] : []), ...state.party.slice(1).filter(alive), ...(battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0))];   // (the Downed take up no room)
       const focus = focusId && foes.find((e) => e.id === focusId);
       // party AI (in a bout the rival company's too, through the same turn: memberTurn, below)
+      if (!battle.bout) for (const m of state.party) if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt);   // (G5: the Green Warden's roots run out; a bout's are statusTick's)
       state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, foes, w, dt, p, H, focus); });
       if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, foes, w, dt, lead, lead, null)); }
       if (battle.allies) { const lead = battle.allies.find(alive); if (lead) battle.allies.forEach((m, i) => { if (alive(m)) memberTurn(m, i + 1, foes, w, dt, lead, lead, null); }); }   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
@@ -2906,7 +3039,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     get focusId() { return focusId; },
     /** the ground hazard's pull on the party at (x, y): HAZARD.slow in one, else 1 (core.js: the hero you steer) */
     slowAt(x, y) {
-      const b = battle && battle.bout, H = hero(), k = b && H ? (b.call > 0 || b.over || held(H) || H.rooted > 0 ? 0 : memberSlow(H)) : 1;   // (a bout: held, rooted or slowed as a rival is)
+      const b = battle && battle.bout, H = hero(), k = b && H ? (b.call > 0 || b.over || held(H) || H.rooted > 0 ? 0 : memberSlow(H)) : battle && H && H.rooted > 0 ? 0 : 1;   // (a bout: held, rooted or slowed as a rival is; G5: the Green Warden's roots hold the hero's feet)
       return battle && hazardAt(battle, x, y) ? HAZARD.slow * k : k;
     },
     reset() { if (battle && battle.bout) endBout(); if (battle && battle.ring) endRing('left'); const was = !!battle; if (battle && battle.tower) towerOut(); battle = null; focusId = 0; pending = []; leadCtl = null; calmT = 0; if (was) downedOut(true); else standOrphans(); placeCompanions(); },   // travel mid-fight = walking out (no fight: nobody left Downed, standOrphans)

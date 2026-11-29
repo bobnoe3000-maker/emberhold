@@ -1,0 +1,14 @@
+{
+  "id": "lirien",
+  "name": "Lirien",
+  "role": [
+    "townsfolk"
+  ],
+  "town": "rookstead",
+  "region": "greenwood",
+  "look": "npc_lirien",
+  "portrait": "npc_lirien",
+  "dialogue": "lirien",
+  "knot": "lirien_hub",
+  "note": "An elf who has come to the Greenwood every seventy years since the Fall to see whether the barns are open yet (world doc v1.83 §3.8). A clan girl she knew, Teasel of the Antlers, went into the Root Granary in the last tithe before the dark, and Lirien told her she'd see her out. Sits at the Antler Stones once Act V is done (Paid in Full), on the stone nobody's using. Asks after people from her last visit as if they'd still be here, and takes the answer calmly (her one device, at most once a knot). Gives nothing; she's come to see. Reads with_moth (npcs.js kin) and frag_greenwood_count."
+}

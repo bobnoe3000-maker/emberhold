@@ -34,7 +34,7 @@ test('its window is the half hour: open from :30 for 15 minutes, its id ending :
   assert.equal(windowAt(at(14, 10), FURNACE).soon, false);
   assert.equal(windowAt(at(14, 5)).id, '2026-11-16T14');   // (the Kingstone's, as it was)
   assert.equal(windowAt(at(14, 5)).open, true); assert.equal(windowAt(at(14, 5), FURNACE).open, false, 'never both at once');
-  assert.ok(isWindowId(ID) && isWindowId('2026-11-16T14') && !isWindowId('2026-11-16T14:15'));
+  assert.ok(isWindowId(ID) && isWindowId('2026-11-16T14') && !isWindowId('2026-11-16T14:45'));   // (':15' the Unpaid's since G7)
   assert.equal(ringForId(ID), FURNACE); assert.equal(ringForId('2026-11-16T14'), RING);
   assert.equal(ringByCamp('reach_mouth'), FURNACE); assert.equal(ringByCamp('fens_stones'), RING); assert.equal(ringByCamp('reach_den'), null);
   assert.deepEqual(Object.keys(RINGS).slice(0, 2), ['kingstone', 'furnace_nine']);

@@ -1,0 +1,54 @@
+{
+  "id": "ch5_the_tally",
+  "kind": "chapter",
+  "title": "The Tally",
+  "giver": "thane_ivo",
+  "region": "greenwood",
+  "level": [
+    53,
+    75
+  ],
+  "after": [
+    "ch5_moot_of_antlers"
+  ],
+  "summary": "The thorn-wardens came to the moot counting heads. The wood's count is kept in the Tally-House on the Tithe Road, the empire's stone counting-house, and the burners hear its beads moving at night. Thane Ivo wants it stopped.",
+  "steps": [
+    {
+      "id": "house",
+      "journal": "Go west on the Tithe Road to the Tally-House dungeon, the stone house with its door on the road. Go in, and down the Bead Stair to the Abacus Floor.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "tally_house",
+          "count": 2,
+          "label": "Down to the Tally-House's Abacus Floor"
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "journal": "The Tally keeps the count at the great frame. Beat it. Every bead it moves brings a tallyman out of the frame's foot, so don't let it count for long.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "tally_house",
+          "boss": "the_tally",
+          "count": 1,
+          "label": "The Tally"
+        }
+      ]
+    }
+  ],
+  "ready": "The Tally is down and every bead in the house has stopped. Go back to Thane Ivo at the Antler Stones.",
+  "done": "The count has stopped. The Tally-House sent it west, to the Tithe-Reeve at the Root Granary, where the Tithe Road ends.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 55,
+    "gold": 1160
+  },
+  "dialogue": {
+    "file": "ivo",
+    "offer": "ivo_tally_offer",
+    "turnin": "ivo_tally_turnin"
+  }
+}

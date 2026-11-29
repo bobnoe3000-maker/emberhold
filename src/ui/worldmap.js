@@ -335,7 +335,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     cut.append(coast ? el2('path', { d: 'M' + coast.map((p) => p.join(',')).join('L') + 'Z', fill: '#000', stroke: '#000', 'stroke-width': 56, 'stroke-linejoin': 'round' }) : el2('path', { d: lands || 'M0,0Z', fill: '#000' }));
     soft.append(cut); mask.append(el2('rect', { width: WALL.w, height: WALL.h, fill: '#fff' }), soft); defs.append(clip, feather, mask); svg.append(defs);
     svg.append(el2('rect', { width: WALL.w, height: WALL.h, fill: 'rgba(36,28,40,0.62)', mask: 'url(#wmFog)' }));
-    const words = [FOG_WORDS.beyond, ...['fens', 'reach', 'heights'].filter((r) => !opened.includes(r)).map((r) => FOG_WORDS[r])];
+    const words = [FOG_WORDS.beyond, ...CLIMB.map((L) => L.id).filter((r) => FOG_WORDS[r] && !opened.includes(r)).map((r) => FOG_WORDS[r])];   // (v1.168: every land not open; the Tidemark's and the Greenwood's never showed)
     for (const w of words) w.lines.forEach((line, i) => {
       const t = document.createElementNS(NS, 'text'); t.setAttribute('x', String(w.at[0])); t.setAttribute('y', String(w.at[1] + i * 34)); t.setAttribute('text-anchor', 'middle');
       t.setAttribute('font-family', 'Georgia, serif'); t.setAttribute('font-style', 'italic'); t.setAttribute('font-size', i === 0 ? '30' : '24'); t.setAttribute('fill', '#f0e2c4');
@@ -373,6 +373,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     furnace_nine: { place: 'the Vault’s mouth', verb: 'burns', title: 'The Vault’s mouth', sub: 'The Cinder Reach · Furnace Nine burns the first 15 minutes after every half hour', ground: 'its ground', where: 'In the Cinder Reach, up the track north of the Cinderworks.' },
     first_pilgrim: { place: 'the Lip', verb: 'stands', title: 'The Lip', sub: 'The Pale Heights · the First Pilgrim stands the first 15 minutes after every half hour', ground: 'his ground', where: 'In the Pale Heights, at the head of the Pilgrims’ Stair.' },   // (v1.147)
     the_grace: { place: 'the wreckers’ beach', verb: 'stands in', title: 'The wreckers’ beach', sub: 'The Tidemark · the Grace stands in the first 15 minutes of every hour', ground: 'the beach', where: 'In the Tidemark, south-west of Gullwick.' },   // (v1.157)
+    the_unpaid: { place: 'the Charcoal Clearing', verb: 'walks', title: 'The Charcoal Clearing', sub: 'The Greenwood · the Unpaid walks from a quarter past every hour, for 15 minutes', ground: 'the clearing', where: 'In the Greenwood, south of the Tithe Road, west of Hollin Ford.' },   // (v1.168, docs/greenwood-plan.md §4e)
   };
   // a boss's pin: lit while it stands (a window open, not yet stood in), warm when it's about to
   function ringPin(/** @type {number} */ x, /** @type {number} */ y, /** @type {typeof RING} */ G = RING) {

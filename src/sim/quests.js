@@ -305,6 +305,53 @@ export const QUESTS = {
       { id: 'nan', objectives: [{ type: 'meet', npc: 'nan_ruddock', region: 'greenwood', count: 1 }] }],
     rewards: { share: 0.45, lv: 50, gold: 960 },
   },
+  // (G4, docs/greenwood-plan.md §4c) The Moot of Antlers: Grandmother Yew sends the company to the Antler Stones, where the
+  // clans' moot is broken up by the Cult's carters and the thorn-wardens (camps.js antler_moot, a stand, the Antlers beside
+  // the company); Thane Ivo takes it in there (npcs.js `afield`). The Tally: Ivo's, the Tally-House on the Tithe Road, down
+  // to its Abacus Floor and the Tally on his great frame
+  ch5_moot_of_antlers: {
+    kind: 'chapter', giver: 'grandmother_yew', turnin: 'thane_ivo', region: 'greenwood', level: [50, 75], after: ['ch5_charcoal_and_coin'],
+    steps: [{ id: 'moot', objectives: [{ type: 'camp', camp: 'antler_moot', count: 1 }] }],
+    rewards: { share: 0.45, lv: 51, gold: 1080 },
+  },
+  ch5_the_tally: {
+    kind: 'chapter', giver: 'thane_ivo', region: 'greenwood', level: [53, 75], after: ['ch5_moot_of_antlers'],
+    steps: [{ id: 'house', objectives: [{ type: 'reach', site: 'tally_house', count: 2 }] },
+      { id: 'tally', objectives: [{ type: 'boss', site: 'tally_house', boss: 'the_tally', count: 1 }] }],   // (one who fell before counts: settle)
+    rewards: { share: 0.5, lv: 55, gold: 1160 },   // (the Tally falls at 55)
+  },
+  // (G5, docs/greenwood-plan.md §4d) The Thornway: Yew's, the Tithe Road's last mile to the Root Granary and the Green
+  // Warden in its door. Paid in Full, Act V's end: down into the Root Vault, the Tithe-Reeve under his great lamp; handed in,
+  // the Heights open (regions.js LANDS.heights.opens)
+  ch5_the_thornway: {
+    kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [55, 75], after: ['ch5_the_tally'],
+    steps: [{ id: 'warden', objectives: [{ type: 'boss', site: 'root_granary', boss: 'green_warden', count: 1 }] }],
+    rewards: { share: 0.5, lv: 57, gold: 1160 },   // (the Warden falls at 58)
+  },
+  ch5_paid_in_full: {
+    kind: 'chapter', giver: 'grandmother_yew', region: 'greenwood', level: [57, 75], after: ['ch5_the_thornway'],
+    steps: [{ id: 'vault', objectives: [{ type: 'reach', site: 'root_granary', count: 2 }] },
+      { id: 'reeve', objectives: [{ type: 'boss', site: 'root_granary', boss: 'tithe_reeve', count: 1 }] }],
+    rewards: { share: 0.6, lv: 60, gold: 1300 },
+  },
+  // (G6, §4e) Moth's chain, The Courtesies: Grandmother Yew's to give and take in (v1.155: no companion gives a quest), as
+  // Josse Wether does Maren's. The barn's bays held while Moth says the courtesies; two chests out of the Tally-House for
+  // the clans' charms; the Root Vault's rows held, and Sloe's Cord at the end
+  moth_bread_and_salt: {
+    kind: 'errand', giver: 'grandmother_yew', region: 'greenwood', level: [48, 75], after: ['ch5_arrears'],
+    steps: [{ id: 'bays', objectives: [{ type: 'waves', site: 'hollin_ford_barn', count: 5, floor: 2 }] }],
+    rewards: { share: 0.35, lv: 49, gold: 820 },
+  },
+  moth_the_charms: {
+    kind: 'errand', giver: 'grandmother_yew', region: 'greenwood', level: [52, 75], after: ['moth_bread_and_salt'],
+    steps: [{ id: 'chests', objectives: [{ type: 'loot', site: 'tally_house', count: 2 }] }],
+    rewards: { share: 0.4, lv: 52, gold: 900 },   // (a chest quest names no floor: done at the house's first, 51)
+  },
+  moth_by_your_leave: {
+    kind: 'errand', giver: 'grandmother_yew', region: 'greenwood', level: [57, 75], after: ['moth_the_charms', 'ch5_the_thornway'],
+    steps: [{ id: 'rows', objectives: [{ type: 'waves', site: 'root_granary', count: 5, floor: 2 }] }],
+    rewards: { share: 0.45, lv: 59, gold: 1000, item: 'sloes_cord' },
+  },
   // (v1.156, docs/tidemark-plan.md step 7) Tollhaven's side work. Mistress Fane, the harbour mage, keeps the ward on the
   // harbour chain: the drowned bosuns' whistles off the Mole foul it, and the Gull Fleet's signal powder would call the
   // drowned. Josse Wether, the Quay Chapel's sexton, keeps the book of names Sister Maren reads out: Maren's own chain,

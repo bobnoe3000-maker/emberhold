@@ -5,6 +5,8 @@
 // vale_first_page: q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done; the Vale's fragments,
 // sim/lore.js: frag_<id> 0 / 1 and frag_vale_count). She reads the set in order (world doc §7). (v1.74) And the
 // Tidemark's twelve, the Lady Aurelle's letters to Livia (frag_tide_*, frag_tidemark_count), in ilse_read_tide.
+// (v1.83) And the Greenwood's eight, the tithe from the clans' side (frag_green_*, frag_greenwood_count), in
+// ilse_read_green; the last one found opens the First Barn (lore.js SET_REVEALS).
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -72,6 +74,15 @@ VAR frag_tide_the_chapel = 0
 VAR frag_tide_the_voices = 0
 VAR frag_tide_the_box = 0
 VAR frag_tide_take_the_grace = 0
+VAR frag_greenwood_count = 0
+VAR frag_green_ford_tally = 0
+VAR frag_green_clerks_rule = 0
+VAR frag_green_in_kind = 0
+VAR frag_green_callers_words = 0
+VAR frag_green_one_bead = 0
+VAR frag_green_wardens_order = 0
+VAR frag_green_new_column = 0
+VAR frag_green_little_ones = 0
 VAR count_lamps = 0
 VAR count_souls = 0
 
@@ -140,6 +151,7 @@ A Grey Sister sits on the Shrine's step with a writing board on her knees, copyi
 + { frag_fens_count > 0 } [Read me what we found in the Fens.] -> ilse_read_fens
 + { frag_reach_count > 0 } [Read me what we found in the Reach.] -> ilse_read_reach
 + { frag_tidemark_count > 0 } [Read me the letters from the Tidemark.] -> ilse_read_tide
++ { frag_greenwood_count > 0 } [Read me what we found in the Greenwood.] -> ilse_read_green
 + { count_souls > 0 } [You keep a count?] -> ilse_count
 + [What are you writing?] -> ilse_writing
 + [What should I look for?] -> ilse_look
@@ -414,6 +426,51 @@ Ilse takes it in both hands, tilts it to the light, and reads it twice without m
     "At low water there's a way up her side. Bring me her manifest, if it's there. I'd like those twenty written down somewhere that isn't a roll."
 - else:
     "There are gaps. The Mole, the Isles, Highmarch. Her sister kept every letter, by the look of it, and the sea had the rest."
+}
+-> ilse_topics
+
+// ── the Greenwood set (world doc v1.83 §7): tally-sticks, the Tithe-Reeve's diary, the callers' words ──
+== ilse_read_green ==
+{ frag_green_ford_tally == 1:
+    "A clan tally-stick from Hollin Ford, the short half. Grain, nine carts. Souls, none that year. The reeve's man kept the long half."
+    "The words are cut along it with a knife. The clans don't write, our books say. They do, it seems, when they want a receipt."
+}
+{ frag_green_clerks_rule == 1:
+    "The Clerk's rule, inside the cover of his book. Count them in at the door, count them every night, and if the count is short, make it up from the nearest. The Throne is never short."
+    "That's how a short count gets made up. It wasn't cruelty, I think. I'd almost prefer it had been."
+}
+{ frag_green_in_kind == 1:
+    "The first page of a diary, the Tithe-Reeve's own. The clans gave him bread and salt at every barn door, and he entered it as a tithe in kind. A hedge-caller asked him not to."
+    "I'd like to say I don't recognise the type. I was trained by it."
+}
+{ frag_green_callers_words == 1:
+    "What the hedge-callers said over the carts, taken down by a scrivener though they asked him not to. Go on ahead. Leave the door on the latch."
+    Ilse stops writing. "My order took the Unbinding from them the same way, under the oak at Rookstead. We wrote it down because they asked us not to. I'm beginning to see a pattern, and I don't care for where I'm standing in it."
+}
+{ frag_green_one_bead == 1:
+    "The great frame's rule, off its brass plate. One bead, one soul owed. A bead that won't go over is arrears, and the reeve collects."
+    "Collects. A good clerk's word. It doesn't say from whom, which I suspect is why they chose it."
+}
+{ frag_green_wardens_order == 1:
+    "A warden's standing order. Admit the reeve, and the carts to the works, and nothing else until the carts come."
+    "Until the carts come. Then the Cult's carts came, and the Warden let them in. It was doing as it was told, as everything in this Chronicle was."
+}
+{ frag_green_new_column == 1:
+    "The Tithe-Reeve's last page. The lamp went dark at the second watch. The carts are late. He's ruled a new column, and headed it arrears."
+    "The second watch. Every set in this Chronicle has that hour in it somewhere. I've stopped being surprised by it, and started being tired."
+}
+{ frag_green_little_ones == 1:
+    "The last of them, and it isn't the Reeve's. A clan tally-stick: hide the little ones in the hay. The carts take what is counted."
+    "He kept it to mark his place, and entered it as a soul owed. I'd like to think whoever cut it was never found. I'm going to think it, whatever the ledger says."
+}
+{
+- frag_greenwood_count == 8:
+    Ilse lays the eight from the Greenwood under the rest of the Chronicle, and looks down the whole of it for a while.
+    "Orders from the Vale, prayers from the Fens, accounts from the Reach, letters from the coast. These are receipts, and both halves of them."
+    "The first of the wood's tithe was taken at a barn in its south-west, the oldest and plainest of them. The clans call it the First Barn, when they have to call it anything."
+    "Grandmother Yew will know where. She won't want to say, so ask her nicely, and bring me back anything with a notch in it."
+- else:
+    "There are gaps. Hollin Ford, the Tally-House, the Root Granary. The clans kept no papers. What's here, the empire kept for them, which is its own kind of joke."
 }
 -> ilse_topics
 

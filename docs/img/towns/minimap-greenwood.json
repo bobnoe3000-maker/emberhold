@@ -23,8 +23,26 @@
   {
    "kind": "site",
    "id": "hollin_ford_barn",
-   "x": 218,
-   "y": 203.8
+   "x": 208,
+   "y": 178.3
+  },
+  {
+   "kind": "site",
+   "id": "tally_house",
+   "x": 124,
+   "y": 142.7
+  },
+  {
+   "kind": "site",
+   "id": "root_granary",
+   "x": 29.8,
+   "y": 122
+  },
+  {
+   "kind": "site",
+   "id": "first_barn",
+   "x": 52,
+   "y": 226
   }
  ]
 }

@@ -30,7 +30,10 @@ export const MAPS = {
   'mound-f1': { scene: 'dungeon', site: 'toadking_mound', floor: 0 }, 'mound-f2': { scene: 'dungeon', site: 'toadking_mound', floor: 1 }, 'locks-f1': { scene: 'dungeon', site: 'canal_locks', floor: 0 }, 'locks-f2': { scene: 'dungeon', site: 'canal_locks', floor: 1 }, 'abbey-f1': { scene: 'dungeon', site: 'drowned_abbey', floor: 0 }, 'abbey-f2': { scene: 'dungeon', site: 'drowned_abbey', floor: 1 },
   // (the Tidemark's coast floors: docs/strand-dungeon.md)
   'isles-f1': { scene: 'dungeon', site: 'gull_isles', floor: 0 }, 'highmarch-f1': { scene: 'dungeon', site: 'highmarch', floor: 0 }, 'highmarch-f2': { scene: 'dungeon', site: 'highmarch', floor: 1 }, 'lampfort-f1': { scene: 'dungeon', site: 'lamp_fort', floor: 0 }, 'cabin-f1': { scene: 'dungeon', site: 'sisters_cabin', floor: 0 }, 'hfb-f1': { scene: 'dungeon', site: 'hollin_ford_barn', floor: 0 }, 'hfb-f2': { scene: 'dungeon', site: 'hollin_ford_barn', floor: 1 },
-  'granary-f1': { scene: 'dungeon', site: 'root_granary', floor: 0 },   // (the greenwood prototype, parked: docs/greenwood-dungeon.md)
+  'granary-f1': { scene: 'dungeon', site: 'root_granary', floor: 0 },
+  // (the rest of the Greenwood, docs/greenwood-plan.md §4c–§4e: the Tally-House's two floors, the Root Vault, the First Barn)
+  'tally-f1': { scene: 'dungeon', site: 'tally_house', floor: 0 }, 'tally-f2': { scene: 'dungeon', site: 'tally_house', floor: 1 },
+  'granary-f2': { scene: 'dungeon', site: 'root_granary', floor: 1 }, 'firstbarn-f1': { scene: 'dungeon', site: 'first_barn', floor: 0 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)
 Object.assign(MAPS, { 'seam-f1': { scene: 'dungeon', site: 'cold_seam', floor: 0 }, 'seam-f2': { scene: 'dungeon', site: 'cold_seam', floor: 1 }, 'assay-f2': { scene: 'dungeon', site: 'assay_yards', floor: 1 }, 'undercroft': { scene: 'dungeon', site: 'reedholm_undercroft', floor: 0 } });

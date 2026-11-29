@@ -590,7 +590,29 @@ function skull(b, p, u, y, s, v) {
 }
 let countGlass = null;   // (the counting house's cool lamp glass: buildTavern clamp)
 let fleetWater = null, fleetHaze = null;   // (the Seventh Tower's sea and its haze: buildTavern 'fleetsea')
-let barnSlit = null;   // (the tithe barn's slit of night between the boards, v1.167)
+let barnSlit = null, greatGlass = null;   // (greatGlass: the Root Vault's great tithe-lamp, G5)
+// (G4, the Tally-House's great frame: convert.js COUNT_3D great_frame) its beads, live: each rail's left count and the bead
+// sliding over to it. Every few seconds one slides on its own (the count never stops), and one each time the Tally moves a
+// bead (hybrid.js hands the count, 'bossBeads' landed). Only a frame in the scene steps (a level set aside keeps its own)
+/** @type {any[]} */ const abacusLive = [];
+const ABACUS_SLIDE = 0.45, _abM = new THREE.Matrix4();
+/** lay a frame's beads for this moment; dt its step, beads the Tally's count (null: none) */
+function stepAbacus(L, dt, beads) {
+  L.clock += dt;
+  const slide = () => { const free = L.rails.map((r, k) => k).filter((k) => L.rails[k].from < 0); if (!free.length) return; const k = free[Math.floor(((Math.imul(L.seed + Math.floor(L.clock * 7), 0x9e3779b1) >>> 0) % 1000) / 1000 * free.length)]; const r = L.rails[k]; if (r.left >= L.NB) { r.left = 0; return; } r.from = r.left; r.t = 0; };
+  if (beads != null && beads !== L.seen) { if (L.seen >= 0) slide(); L.seen = beads; }
+  if ((L.next -= dt) <= 0) { slide(); L.next = 2.4 + ((Math.imul(L.seed + Math.floor(L.clock * 3), 0x85ebca6b) >>> 0) % 1000) / 1000 * 2.2; }
+  const step = (2 * L.HW) / (L.NB + 3), at = L.at;
+  L.rails.forEach((r, k) => {
+    if (r.from >= 0) { r.t += dt / ABACUS_SLIDE; if (r.t >= 1) { r.left = r.from + 1; r.from = -1; } }
+    for (let q = 0; q < L.NB; q++) {
+      const home = q < r.left ? -L.HW + q * step : L.HW - (L.NB - 1 - q) * step;
+      let lx = home; if (q === r.from) { const e = r.t * r.t * (3 - 2 * r.t); lx = (L.HW - (L.NB - 1 - q) * step) + ((-L.HW + q * step) - (L.HW - (L.NB - 1 - q) * step)) * e; }
+      const [x, , z] = at(lx, 0, 0.02); _abM.makeTranslation(x, r.y, z); L.inst.setMatrixAt(k * L.NB + q, _abM);
+    }
+  });
+  L.inst.instanceMatrix.needsUpdate = true;
+}   // (the tithe barn's slit of night between the boards, v1.167)
 let tavernGlass = null, tavernWeb = null, tavernWebFill = null, tavernEmber = null, tavernNight = null, tavernNightHi = null, tavernStar = null, tavernGrime = null;
 // the Seventh's Palace's cloth (docs/art-critic-pass-palace.md), tints on its pale weave: the household's blue (a march
 // kingdom's, gold on it), then the legions' in the hall of banners, every one the empire raised and some it never did:
@@ -1330,6 +1352,116 @@ function buildTavern(pieces) {
       b.tinted([0.36, 0.34, 0.34], () => { for (const yy of [0.5, 2.6]) b.box('metal', [0.9, 0.08, 0.04], { at: [0.45, yy, 0.15] }); });
       b.pop();
       if (p.bar) b.tinted(OAK_LIT, () => { b.box('furniture_wood', [1.4, 0.2, 0.2], { at: [p.x - side * 1.2, y + 0.1, p.z + 0.9], rot: [0, 0.4, 0] }); b.box('furniture_wood', [1.0, 0.2, 0.2], { at: [p.x - side * 0.6, y + 0.1, p.z + 1.7], rot: [0, -0.8, 0.05] }); });
+    } else if (p.k === 'bgable') {
+      // the barn's gable end over the way down (G3b, docs/greenwood-plan.md §4b; convert.js barnGable): weatherboarding on
+      // a footing of the empire's stone, oak corner posts and the tie beam at the eaves, the bargeboards up to the peak and a
+      // course of the barn's mossed slates going back off them into the gloom; the great doors' opening (the sim's two
+      // `barn_door`, posts and leaves, are its doorway) dark, the barn's lamps far in, its inner edge the way down's violet.
+      // Each plank stands as high as `prof` lets it (what's behind on the camera's line): past that broken off, ragged.
+      // `solid` 0 (room floor behind the way down): the boarding only a skirt, the oak cruck frame standing over the doors
+      const R = woodRnd(p.seed || 9), y = p.y, zf = p.z - 0.12, HW = p.w / 2, E = 3.4, RG = 5.9, DOOR = 1.75, DH = 3.6, slope = Math.atan2(RG - E, HW + 0.3);
+      const shape = (u) => E + (RG - E) * (1 - Math.min(1, Math.abs(u) / HW));
+      b.tinted([0.62, 0.6, 0.56], () => { for (const sg of [-1, 1]) b.box('wood_ashlar', [HW - DOOR, 0.5, 0.5], { at: [p.x + sg * (DOOR + (HW - DOOR) / 2), y + 0.25, zf - 0.12] }); });
+      p.prof.forEach((lim0, k) => {
+        const u = -HW + k * 0.5, lim = p.solid ? lim0 : Math.min(lim0, 1.3), want = shape(u), cut = lim < want, top = cut ? Math.max(0.7, lim - R(k + 3) * 0.45) : want;
+        const bot = Math.abs(u) < DOOR ? DH + 0.3 : 0.5; if (top <= bot + 0.05 || k === 0 || k === p.prof.length - 1) return;
+        b.tinted([0.92 + R(k) * 0.12, 0.88 + R(k) * 0.1, 0.84], () => b.box('barn_wall', [0.52, top - bot, 0.22], { at: [p.x + u, y + (top + bot) / 2, zf - 0.11] }));
+        if (!cut && top > E + 0.05) {                                                  // the bargeboard and the slates going back off it
+          const s = u < 0 ? 1 : -1;
+          b.tinted(OAK, () => b.box('furniture_wood', [0.56, 0.2, 0.12], { at: [p.x + u, y + top + 0.08, zf + 0.06], rot: [0, 0, s * slope] }));
+          b.tinted([0.6, 0.68, 0.52], () => b.box('roof_slate', [0.56, 0.1, 1.5], { at: [p.x + u, y + top + 0.16, zf - 0.7], rot: [0, 0, s * slope] }));
+        }
+      });
+      // the frame: corner posts, the posts either side of the doors' bays, the tie beam at the eaves where it may run
+      b.tinted(OAK, () => {
+        for (const u of [-HW + 0.3, -3.7, 3.7, HW - 0.3]) { const lim = p.prof[Math.round((u + HW) / 0.5)] ?? 0, h = Math.min(E, p.solid ? lim : 1.3); if (h > 0.8) b.box('furniture_wood', [0.36, h - 0.5, 0.34], { at: [p.x + u, y + 0.5 + (h - 0.5) / 2, zf + 0.04] }); }
+        const ok = p.prof.map((l) => (p.solid ? l : 0) >= E + 0.2); const a0 = ok.indexOf(true), a1 = ok.lastIndexOf(true);
+        if (a0 >= 0 && a1 > a0) b.box('furniture_wood', [(a1 - a0) * 0.5 + 0.3, 0.3, 0.3], { at: [p.x - HW + ((a0 + a1) / 2) * 0.5, y + E, zf + 0.04] });
+        b.box('furniture_wood', [DOOR * 2 + 0.5, 0.34, 0.34], { at: [p.x, y + DH + 0.17, zf + 0.06] });   // (the doors' lintel)
+      });
+      if (!p.solid) for (const sg of [-1, 1]) {                                        // the cruck blades, from the ground by the doors to the peak
+        const pts = [[sg * (DOOR + 1.1), 0], [sg * (DOOR + 1.0), 2.2], [sg * (DOOR + 0.5), 4.0], [sg * 0.9, 5.4], [0, 5.9]];
+        b.tinted([0.82, 0.74, 0.62], () => { for (let q = 0; q + 1 < pts.length; q++) b.tube('bark', [p.x + pts[q][0], y + pts[q][1], zf], [p.x + pts[q + 1][0], y + pts[q + 1][1], zf], 0.26 - q * 0.03, 0.23 - q * 0.03, { segments: 7 }); });
+        b.tinted(OAK, () => b.box('furniture_wood', [DOOR * 2 + 2.4, 0.24, 0.24], { at: [p.x, y + 4.0, zf], rot: [0, 0, 0] }));
+      }
+      // the dark in the doors, and their edge in the way down's light (as an arch's band: GDD §3.1)
+      cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' });
+      b.box(cryptDark, [DOOR * 2, DH + 2.6, 0.1], { at: [p.x, y + DH / 2 - 1.3, zf - 1.6] });
+      for (const sg of [-1, 1]) b.box(cryptDark, [0.1, DH + 2.6, 1.6], { at: [p.x + sg * DOOR, y + DH / 2 - 1.3, zf - 0.8] });
+      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(p.glow || '#a274ff').multiplyScalar(1.7), fog: false }); own.push(gm);
+      for (const sg of [-1, 1]) b.box(gm, [0.09, DH - 0.25, 0.09], { at: [p.x + sg * (DOOR - 0.27), y + 0.2 + (DH - 0.25) / 2, zf + 0.3] });
+      b.box(gm, [DOOR * 2 - 0.45, 0.09, 0.09], { at: [p.x, y + DH - 0.05, zf + 0.3] });
+      // the clans' ochre ring daubed over the doors, where the boards stand to take it
+      if (p.solid && (p.prof[Math.round(HW / 0.5)] ?? 0) > DH + 1.4) b.tinted([1.05, 0.66, 0.24], () => b.lathe('linen', [{ y: 0, r: 0.24 }, { y: 0.001, r: 0.38 }, { y: 0.03, r: 0.38 }, { y: 0.031, r: 0.24 }], { segments: 16, at: [p.x, y + DH + 0.95, zf + 0.02], rot: [Math.PI / 2, 0, 0] }));
+    } else if (p.k === 'vroot' || p.k === 'vwroot' || p.k === 'vfall' || p.k === 'vcurtain' || p.k === 'greatlamp' || p.k === 'soulcage') {
+      // ── the Root Vault's (G5, docs/greenwood-plan.md §4d; convert.js ROOT_3D, rootRun) ─────────────────────────────────
+      const R = woodRnd(p.seed || 5), BARK = [1.45, 1.22, 0.98], EARTH = [1.1, 1.0, 0.92];   // (round 2: the falls in the wood's moss read as a green glowing mound: the vault's own earth)   // (round 1: in the bark's own dark the roots were lost on the crypt's stone: an oak root's pale grey-brown)
+      const root = (pts, r0, r1, seg = 6) => { for (let q = 0; q + 1 < pts.length; q++) { const t0 = q / (pts.length - 1), t1 = (q + 1) / (pts.length - 1); b.tube('bark', pts[q], pts[q + 1], r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, { segments: seg }); } };
+      if (p.k === 'vroot') {
+        // a great root heaved up out of the floor in an arch and back down, rootlets off it, the slabs it broke tipped
+        b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
+        const L2 = 1.6 + R(1) * 0.8, Hh = 0.55 + R(2) * 0.35, pts = []; for (let q = 0; q <= 6; q++) { const t = q / 6; pts.push([-L2 + 2 * L2 * t, -0.15 + Hh * Math.sin(Math.PI * t) + (R(q + 3) - 0.5) * 0.12, (R(q + 9) - 0.5) * 0.3]); }
+        b.tinted(BARK, () => { root(pts, 0.36, 0.24, 8); for (let q = 1; q < 6; q += 2) { const a = pts[q], sg = R(q + 20) < 0.5 ? -1 : 1; root([a, [a[0] + 0.3, a[1] - 0.15, a[2] + sg * 0.5], [a[0] + 0.45, -0.05, a[2] + sg * 0.9]], 0.08, 0.03, 5); } });
+        b.tinted([0.92, 0.88, 0.8], () => { for (const sg of [-1, 1]) b.box('crypt_flag', [0.9, 0.12, 0.7], { at: [sg * (L2 * 0.4), 0.12, sg * 0.45], rot: [sg * 0.35, R(5), sg * 0.2] }); });
+        b.tinted(EARTH, () => b.lathe('root_earth', [{ y: 0, r: L2 * 0.7 }, { y: 0.08, r: L2 * 0.55 }, { y: 0.12, r: 0 }], { segments: 9, at: [0, 0, 0], scale: [1, 1, 0.55] }));   // (the earth heaved up with it)
+        b.pop();
+      } else if (p.k === 'vwroot') {
+        // a root come through the arcade: out of the wall high up, down the face and over the plinth into the floor, a
+        // second thinner one beside it, the stone cracked round where it came through
+        const top = (p.top || TOP) - 0.6 - R(1) * 1.0, u0 = (R(2) - 0.5) * 0.6;
+        const pts = [on(p, u0, top, 0.05), on(p, u0 + 0.15, top - 0.8, 0.22), on(p, u0 - 0.1, FL + 1.2, 0.18), on(p, u0 + 0.05, FL + 0.35, 0.3), on(p, u0 + 0.2, FL + 0.02, 0.85)];
+        b.tinted(BARK, () => { root(pts, 0.3, 0.17, 7); const q2 = pts.map((v, i) => [v[0] + (p.n === 'z' ? 0.35 + i * 0.03 : 0), v[1] - (i ? 0 : 0.4), v[2] + (p.n === 'z' ? 0 : 0.35 + i * 0.03)]); root(q2, 0.14, 0.07, 5); });
+        b.tinted([0.22, 0.18, 0.15], () => b.box('crypt_wall', sz(p, 0.7, 0.5, 0.03), { at: on(p, u0, top, 0.01) }));   // (the stone broken where it came through)
+      } else if (p.k === 'vfall') {
+        // an earth fall: where the vault has given, a cone of earth down the wall and spread over the floor, roots through
+        // it, a broken slab of the vault on it
+        b.tinted(EARTH, () => { b.lathe('root_earth', [{ y: 0, r: 1.8 }, { y: 0.45, r: 1.2 }, { y: 1.0, r: 0.5 }, { y: 1.3, r: 0 }], { segments: 10, at: on(p, 0, FL - 0.05, 0.6), scale: p.n === 'z' ? [1.2, 1, 0.8] : [0.8, 1, 1.2] }); b.box('crypt_wall', sz(p, 1.5, 2.6, 0.2), { at: on(p, 0, FL + 1.3, 0.12) }); });
+        b.tinted(BARK, () => { for (let q = 0; q < 3; q++) root([on(p, -0.6 + q * 0.6, (p.top || TOP) - 0.3, 0.1), on(p, -0.4 + q * 0.5, FL + 1.6, 0.5), on(p, -0.5 + q * 0.6, FL + 0.4, 1.3 + q * 0.2)], 0.08, 0.04, 5); });
+        b.tinted([0.92, 0.88, 0.8], () => b.box('crypt_flag', sz(p, 1.0, 0.14, 0.8), { at: on(p, 0.4, FL + 0.55, 1.0), rot: p.n === 'z' ? [0.4, 0.3, 0.2] : [0.2, 0.3, 0.4] }));
+      } else if (p.k === 'vcurtain') {
+        // a root curtain hung between the arches: roots down through the vault to the floor, thin, swaying a little,
+        // earth caught in them
+        b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
+        const top = (p.top || TOP) - p.y;
+        b.tinted(BARK, () => { for (let q = 0; q < 16; q++) { const u = -1.4 + q * 0.19 + (R(q) - 0.5) * 0.1, len = top * (0.55 + R(q + 30) * 0.45), w2 = (R(q + 60) - 0.5) * 0.3, pts = [[u, top, 0], [u + w2 * 0.5, top - len * 0.4, 0.05 + R(q + 5) * 0.1], [u + w2, top - len, 0.08 + R(q + 7) * 0.15]]; root(pts, 0.07, 0.02, 4); } });
+        b.tinted(EARTH, () => { for (let q = 0; q < 5; q++) b.lathe('root_earth', [{ y: -0.12, r: 0 }, { y: 0, r: 0.12 }, { y: 0.1, r: 0 }], { segments: 6, at: [-1.1 + q * 0.55, top * (0.55 + R(q + 90) * 0.3), 0.1] }); });
+        b.pop();
+      } else if (p.k === 'greatlamp') {
+        // the great tithe-lamp: an iron lantern twice a man's height hung on four chains from the vault, its glass lit gold,
+        // a ring of iron spikes round its crown, the tithe's tally cut round its cap
+        const top = p.top || TOP + 0.8, ly = FL + 2.6;
+        b.tinted(TAV_IRON, () => {
+          for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) b.tube('metal', [p.x + dx * 0.55, ly + 1.0, p.z + dz * 0.55], [p.x + dx * 1.6, top, p.z + dz * 1.6], 0.035, 0.035, { segments: 4 });
+          b.lathe('metal', [{ y: 0, r: 0.75 }, { y: 0.1, r: 0.78 }, { y: 0.45, r: 0.3 }, { y: 0.6, r: 0.12 }, { y: 0.66, r: 0 }], { segments: 10, at: [p.x, ly + 0.8, p.z] });
+          b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.15, r: 0.6 }, { y: 0.24, r: 0.62 }, { y: 0.26, r: 0 }], { segments: 10, at: [p.x, ly - 0.95, p.z] });
+          for (let k2 = 0; k2 < 8; k2++) { const a = (k2 / 8) * Math.PI * 2; b.box('metal', [0.07, 1.8, 0.07], { at: [p.x + Math.cos(a) * 0.6, ly - 0.05, p.z + Math.sin(a) * 0.6] }); b.tube('metal', [p.x + Math.cos(a) * 0.74, ly + 0.9, p.z + Math.sin(a) * 0.74], [p.x + Math.cos(a) * 0.95, ly + 1.15, p.z + Math.sin(a) * 0.95], 0.04, 0.005, { segments: 4 }); }
+        });
+        // (broken, `lit` false: its glass dark and starred, the shards and the spilled oil on the slabs under it, no halo)
+        greatGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc458').multiplyScalar(2.2), fog: false });
+        if (p.lit === false) {
+          b.tinted([0.16, 0.14, 0.13], () => b.lathe('metal', [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] }));
+          b.tinted([1.4, 1.3, 1.0], () => { for (let k2 = 0; k2 < 12; k2++) { const a = k2 * 2.4, d = 0.4 + (k2 % 4) * 0.35; b.box('linen', [0.18, 0.02, 0.1], { at: [p.x + Math.cos(a) * d, FL + 0.02, p.z + Math.sin(a) * d], rot: [0, a, 0] }); } });
+          b.tinted([0.1, 0.08, 0.06], () => b.lathe('metal', [{ y: 0, r: 1.3 }, { y: 0.01, r: 0 }], { segments: 12, at: [p.x, FL + 0.005, p.z], scale: [1, 1, 0.7] }));
+        } else {
+        b.lathe(greatGlass, [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] });
+        dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+        { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(5.5); hs.name = 'ember:greatlamp:halo'; loose.push(hs); }
+        }
+      } else {
+        // a soul-cage: an iron gibbet-cage on its post and foot, its bars in a hoop at the top, a sheaf bound inside it
+        b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
+        b.tinted([0.62, 0.6, 0.56], () => b.box('crypt_flag', [1.1, 0.2, 1.1], { at: [0, 0.1, 0] }));
+        b.tinted(TAV_IRON, () => {
+          b.box('metal', [0.12, 3.0, 0.12], { at: [-0.62, 1.5, -0.3] }); b.box('metal', [0.8, 0.1, 0.1], { at: [-0.25, 2.95, -0.3] });   // the post and its arm
+          const cy = 1.25, H2 = 1.8; for (let k2 = 0; k2 < 10; k2++) { const a = (k2 / 10) * Math.PI * 2; b.box('metal', [0.04, H2, 0.04], { at: [Math.cos(a) * 0.42, cy, Math.sin(a) * 0.42] }); }
+          for (const y of [cy - H2 / 2, cy, cy + H2 / 2]) b.lathe('metal', [{ y: -0.03, r: 0.44 }, { y: 0.03, r: 0.44 }], { segments: 10, at: [0, y, 0] });
+          b.lathe('metal', [{ y: 0, r: 0.44 }, { y: 0.3, r: 0.2 }, { y: 0.38, r: 0 }], { segments: 10, at: [0, cy + H2 / 2, 0] });
+          b.box('metal', [0.04, 0.6, 0.04], { at: [0, cy + H2 / 2 + 0.6, 0] });
+        });
+        b.tinted([0.95 + R(1) * 0.1, 0.88, 0.72], () => b.lathe('barn_sheaf', [{ y: 0, r: 0.12 }, { y: 0.2, r: 0.24 }, { y: 0.9, r: 0.28 }, { y: 1.3, r: 0.2 }, { y: 1.5, r: 0.27 }, { y: 1.62, r: 0.08 }], { segments: 9, at: [0, 0.4, 0] }));
+        b.tinted([0.4, 0.28, 0.18], () => { for (const y of [0.7, 1.2, 1.7]) b.lathe('furniture_wood', [{ y: -0.03, r: 0.29 }, { y: 0.03, r: 0.29 }], { segments: 9, at: [0, y, 0] }); });
+        b.pop();
+      }
     } else if (p.k === 'wmark') {
       // the reeve's waymark: the empire's milestone for the tithe, a squat column on a square plinth, the miles to the
       // Granary cut round it, its cap mossed, a band of bronze gone green
@@ -2157,6 +2289,56 @@ function buildTavern(pieces) {
       b.tinted([0.62, 0.46, 0.34], () => { b.box('furniture_wood', [1.2, 0.62, 0.72], { at: at(0, FL + 0.31, 0), rot: ry }); b.box('furniture_wood', [1.2, 0.16, 0.66], { at: at(0, FL + 0.7, 0), rot: ry }); });
       b.tinted([0.32, 0.31, 0.32], () => { for (const lx of [-0.45, 0, 0.45]) b.box('metal', [0.08, 0.82, 0.76], { at: at(lx, FL + 0.4, 0), rot: ry }); b.box('metal', [1.24, 0.06, 0.76], { at: at(0, FL + 0.6, 0), rot: ry }); });
       b.tinted([1.5, 1.15, 0.5], () => b.box('metal', [0.16, 0.18, 0.06], { at: at(0, FL + 0.52, 0.4), rot: ry }));   // (its padlock, brass: the iron's material tinted, no draw of its own)
+    } else if (p.k === 'ctrack' || p.k === 'cabacus' || p.k === 'cbeads' || p.k === 'cframe') {
+      // ── the Tally-House's (G4, docs/greenwood-plan.md §4c; convert.js COUNT_3D): each in its own frame, its back to the
+      // wall (local −z), turned by p.rot
+      const c = Math.cos(p.rot || 0), sn = Math.sin(p.rot || 0), at = (lx, y, lz) => [p.x + lx * c + lz * sn, y, p.z - lx * sn + lz * c], ry = (a = 0) => [0, (p.rot || 0) + a, 0];
+      const R = woodRnd(p.seed || 3), bead = (x, y, z, r, tint) => b.tinted(tint, () => b.lathe('count_top', [{ y: -r, r: 0 }, { y: -r * 0.7, r: r * 0.72 }, { y: 0, r }, { y: r * 0.7, r: r * 0.72 }, { y: r, r: 0 }], { segments: 7, at: [x, y, z], rot: [0, 0, Math.PI / 2] }));
+      const STONE = [1.0, 0.98, 0.94], STONE_DK = [0.62, 0.6, 0.58];
+      if (p.k === 'ctrack') {
+        // a rack of tally sticks: an oak frame against the wall, three shelves, the sticks stood in them, each notched; bundles
+        // of them tied and hung under the shelves, one sealed in red wax
+        b.tinted(OAK, () => { for (const sg of [-1, 1]) b.box('furniture_wood', [0.12, 2.3, 0.5], { at: at(sg * 0.95, FL + 1.15, 0), rot: ry() }); for (const y of [0.35, 1.05, 1.75, 2.3]) b.box('furniture_wood', [2.0, 0.08, 0.5], { at: at(0, FL + y, 0), rot: ry() }); b.box('furniture_wood', [2.0, 2.2, 0.04], { at: at(0, FL + 1.15, -0.24), rot: ry() }); });
+        for (const y of [0.39, 1.09, 1.79]) for (let k = 0; k < 13; k++) { const h2 = 0.42 + R(k + y * 10) * 0.2; b.tinted([1.15 - R(k) * 0.25, 0.96 - R(k) * 0.2, 0.7], () => b.box('furniture_wood', [0.045, h2, 0.045], { at: at(-0.82 + k * 0.135, FL + y + h2 / 2, -0.05 + R(k + 7) * 0.1), rot: [0, (p.rot || 0), (R(k + 30) - 0.5) * 0.12] })); }
+        b.tinted([0.3, 0.22, 0.16], () => { for (const y of [0.55, 1.25, 1.95]) for (let k = 0; k < 13; k += 4) b.box('furniture_wood', [0.05, 0.012, 0.05], { at: at(-0.82 + k * 0.135, FL + y, 0.0), rot: ry() }); });   // (a notch here and there, dark)
+        for (const [lx, y] of [[-0.5, 1.0], [0.3, 1.7], [0.6, 0.98]]) { b.tinted([1.05, 0.88, 0.62], () => b.box('furniture_wood', [0.18, 0.4, 0.14], { at: at(lx, FL + y - 0.25, 0.12), rot: ry() })); b.tinted([0.4, 0.28, 0.18], () => b.box('furniture_wood', [0.2, 0.04, 0.16], { at: at(lx, FL + y - 0.16, 0.12), rot: ry() })); }
+        b.tinted([1.6, 0.5, 0.36], () => b.box('cloth_red', [0.1, 0.1, 0.03], { at: at(0.6, FL + 0.78, 0.2), rot: ry() }));   // (its seal)
+      } else if (p.k === 'cabacus') {
+        // an abacus rail: two iron rods along the wall on oak brackets at its ends and its middle, stone beads the size of
+        // fists strung on them, slid into their counts
+        const L2 = 2.3;
+        b.tinted(OAK, () => { for (const lx of [-L2, 0, L2]) b.box('furniture_wood', [0.18, 1.5, 0.36], { at: at(lx, FL + 0.95, -0.04), rot: ry() }); b.box('furniture_wood', [L2 * 2 + 0.3, 0.12, 0.36], { at: at(0, FL + 1.75, -0.04), rot: ry() }); });
+        for (const y of [0.75, 1.35]) {
+          b.tinted(TAV_IRON, () => b.box('metal', [L2 * 2, 0.04, 0.04], { at: at(0, FL + y, 0.06), rot: ry() }));
+          const n = 9, left = 2 + Math.floor(R(y * 10) * 5);
+          for (let k = 0; k < n; k++) { const lx = k < left ? -L2 + 0.24 + k * 0.33 : L2 - 0.24 - (n - 1 - k) * 0.33; if (Math.abs(lx) < 0.2) continue; const [bx, , bz] = at(lx, 0, 0.06); bead(bx, FL + y, bz, 0.15, k % 4 === 3 ? STONE_DK : STONE); }
+        }
+      } else if (p.k === 'cbeads') {
+        // a heap of beads come off a broken rail onto the flags, the rod's broken end in it
+        for (let k = 0; k < 16; k++) { const a = R(k) * Math.PI * 2, d = Math.sqrt(R(k + 20)) * 0.8, hh = Math.max(0, 0.5 - d * 0.5); const [bx, , bz] = at(Math.cos(a) * d, 0, Math.sin(a) * d * 0.8); bead(bx, FL + 0.15 + hh * (0.6 + R(k + 40) * 0.4), bz, 0.15, k % 5 === 2 ? STONE_DK : STONE); }
+        b.tinted(TAV_IRON, () => b.box('metal', [1.3, 0.04, 0.04], { at: at(0.3, FL + 0.18, 0.4), rot: ry(0.4) }));
+      } else {
+        // the great frame: the count's own abacus, wall-high. Two great oak uprights on stone plinths, a beam across the top
+        // under the cornice, the sill a stone step; seven iron rails between, their beads (built live: stepAbacus); at its
+        // foot a low way in its sill, dark, the tallymen's door; the empire's tally cut in the beam
+        const HW2 = 2.5, top = p.top || TOP - 0.25;   // (round 2: wider than its footprint along the wall, the bays either side left bare for it: at 1.85 it stood a bookcase's size)
+        b.tinted([1.0, 1.0, 0.98], () => { for (const sg of [-1, 1]) b.box('count_top', [0.62, 0.4, 0.66], { at: at(sg * HW2, FL + 0.2, 0), rot: ry() }); b.box('count_wall', [HW2 * 2 + 0.5, 0.3, 0.7], { at: at(0, FL + 0.15, 0.02), rot: ry() }); });
+        b.tinted([OAK[0] * 0.9, OAK[1] * 0.9, OAK[2] * 0.9], () => { for (const sg of [-1, 1]) b.box('furniture_wood', [0.42, top - FL - 0.4, 0.46], { at: at(sg * HW2, (FL + 0.4 + top) / 2, 0), rot: ry() }); b.box('furniture_wood', [HW2 * 2 + 0.7, 0.42, 0.56], { at: at(0, top - 0.1, 0), rot: ry() }); b.box('furniture_wood', [HW2 * 2, 0.2, 0.36], { at: at(0, FL + 0.95, 0), rot: ry() }); });
+        b.tinted([0.2, 0.18, 0.16], () => { for (let k = 0; k < 4; k++) b.box('furniture_wood', [0.05, 0.26, 0.02], { at: at(-0.2 + k * 0.1, top - 0.1, 0.29), rot: ry() }); b.box('furniture_wood', [0.5, 0.05, 0.02], { at: at(-0.05, top - 0.1, 0.3), rot: [0, p.rot || 0, 0.45] }); });   // (the tally cut in the beam)
+        const rails = [], RN = 6, y0 = FL + 1.4, y1 = top - 0.6;
+        for (let k = 0; k < RN; k++) { const y = y0 + (y1 - y0) * (k / (RN - 1)); rails.push(y); b.tinted(TAV_IRON, () => b.box('metal', [HW2 * 2 - 0.3, 0.05, 0.05], { at: at(0, y, 0.02), rot: ry() })); }
+        // the way at its foot: a dark low arch in the sill between the uprights, lamplit from inside
+        cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' });
+        b.box(cryptDark, [1.2, 0.8, 0.05], { at: at(0, FL + 0.5, 0.36), rot: ry() });
+        b.tinted([1.0, 1.0, 0.98], () => { for (const sg of [-1, 1]) b.box('count_top', [0.14, 0.9, 0.12], { at: at(sg * 0.66, FL + 0.45, 0.38), rot: ry() }); b.box('count_top', [1.5, 0.14, 0.14], { at: at(0, FL + 0.92, 0.38), rot: ry() }); });
+        // the beads, built live
+        const NB = 9, geo = new THREE.SphereGeometry(0.15, 9, 7), mat = new THREE.MeshStandardMaterial({ color: '#8e887c', roughness: 0.8, metalness: 0 });   // (round 1: ten to a rail at 0.19 a wall of white stone under the face's light) own.push(mat, geo);
+        const inst = new THREE.InstancedMesh(geo, mat, RN * NB); inst.castShadow = true; inst.receiveShadow = true; inst.frustumCulled = false; inst.name = 'ember:abacus';
+        const dk = new THREE.Color('#5a5650'), lt = new THREE.Color('#aaa498');
+        for (let k = 0; k < RN * NB; k++) inst.setColorAt(k, (k % NB) % 5 === 4 ? dk : lt);
+        const live = { inst, geo, rails: rails.map((y, k) => ({ y, left: 1 + Math.floor(R(k + 50) * 6), from: -1, t: 0 })), NB, HW: HW2 - 0.35, at, seen: -1, next: 1.5 + R(9) * 2, clock: 0, seed: p.seed || 1 };
+        abacusLive.push(live); stepAbacus(live, 0, null); loose.push(inst);
+      }
     } else if (p.k === 'furn') {
       const r = f[p.type](p.x, FL, p.z, p.opts || {}), o = r.object || r.group;
       if (!o) continue;
@@ -2958,6 +3140,7 @@ async function placeEnv(list, region) {
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
     if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
@@ -3924,7 +4107,25 @@ registerTextureSet((K) => {
     barn_straw: { px: [64, 64], normalScale: 0.9, gen: (s) => barnBoards(s, K, P(['#24190f', '#5a4330', '#6c5340', '#7a604a', '#876c54', '#94785e', '#a28568']), P(['#6e5626', '#8a7034', '#a48a44', '#b89c50', '#caae5e', '#dabe70'])) },
     barn_wall: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#140e0a', '#2a1e15', '#3a2a1e', '#463324', '#523c2a', '#5e4630', '#6a5038', '#765a40'])) },   // (oak weathered dark, a warm mid on the boards' lit edges)
     barn_sill: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#100b08', '#221812', '#2e2219', '#38291e', '#423024', '#4c382a', '#563f30', '#604736'])) },
+    // (G6: the First Barn's: the same boards and weatherboarding gone black with age, the straw grey)
+    barn_old_boards: { px: [64, 64], normalScale: 0.85, gen: (s) => barnBoards(s, K, P(['#120c08', '#2a2018', '#33281e', '#3c3024', '#45382a', '#4e4030', '#584836', '#62503c']), null) },
+    barn_old_straw: { px: [64, 64], normalScale: 0.9, gen: (s) => barnBoards(s, K, P(['#120c08', '#2a2018', '#33281e', '#3c3024', '#45382a', '#4e4030', '#584836']), P(['#4a4436', '#5a5444', '#6a6250', '#7a7058', '#8a7e62'])) },
+    barn_old_wall: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#0c0806', '#1a130e', '#241a13', '#2c2118', '#34281c', '#3c2e20', '#443424', '#4c3a28'])) },
+    barn_old_sill: { px: [48, 48], normalScale: 0.9, gen: (s) => barnWall(s, K, P(['#0a0604', '#161009', '#1e1610', '#261c14', '#2e2218', '#34271c', '#3a2c20', '#40301f'])) },
     barn_sheaf: { px: [32, 32], normalScale: 0.9, gen: (s) => barnSheaf(s, K, P(['#5e4a22', '#7a6230', '#94783c', '#aa8e48', '#bea256', '#d0b466', '#ddc478'])) },
+    // ── the Root Vault (G5, convert.js KIT_LOOK.rootvault): the crypt's slabs heaved and broken by the oak's roots, dark
+    // earth between them and over them, the roots' threads across it
+    root_earth: { px: [64, 64], normalScale: 0.8, gen: (s) => {
+      const N = K.field(s.w, s.h, 5, 5, 1451, { oct: 3 }), E = P(['#1e160e', '#2a1f14', '#35281a', '#403020', '#4a3826']), F = P(['#3a332a', '#5a5146', '#6a6052', '#776c5c']), Rt = P(['#2a1c12', '#4a3626', '#5e4632']);
+      s.each((x, y, i) => {
+        const bx = Math.floor(x / 21), by = Math.floor(y / 16), slab = K.hash2(bx, by, 1453) > 0.55, lx = x % 21, ly = y % 16, edge = lx === 0 || ly === 0;
+        if (slab && !edge) { const t = 0.45 + (K.hash2(bx, by, 1455) - 0.5) * 0.4 + (N[i] - 0.5) * 0.3; s.set(x, y, at(F, Math.max(0, Math.min(1, t)))); s.hf[i] = 0.6; }
+        else { s.set(x, y, at(E, Math.max(0, Math.min(1, 0.4 + (N[i] - 0.5) * 0.9)))); s.hf[i] = 0.3 + N[i] * 0.2; }
+      });
+      for (let q = 0; q < 7; q++) { let x = K.hash2(q, 1, 1457) * s.w, y = K.hash2(q, 2, 1459) * s.h, a = K.hash2(q, 3, 1461) * Math.PI * 2;
+        for (let u = 0; u < 40; u++) { a += (K.hash2(q, u, 1463) - 0.5) * 0.6; x += Math.cos(a); y += Math.sin(a); const xi = ((Math.round(x) % s.w) + s.w) % s.w, yi = ((Math.round(y) % s.h) + s.h) % s.h; s.set(xi, yi, at(Rt, 0.3 + K.hash2(q, u, 1465) * 0.7)); s.hf[yi * s.w + xi] = 0.85; } }
+      return { normal: 1.4 };
+    } },
     // the banks' faces: dark earth, roots across it, the moss's lip along the top
     wood_bank: { px: [32, 32], normalScale: 0.8, gen: (s) => {
       const N = K.field(s.w, s.h, 4, 4, 1281, { oct: 3 }), EARTH = P(['#1a140e', '#231b12', '#2c2217', '#352a1c']), ROOT = P(['#4a3a28', '#5a4832']);
@@ -4511,6 +4712,8 @@ const SONG = [255, 222, 150], SONG_HOT = [255, 246, 222], SONG_INK = [44, 32, 12
 // (v1.147) the First Pilgrim's gaze: the Ember's orange, hotter than the warnings' red; his sigil a deep red
 /** the Grace's broadside's lane: the sea's cold grey-blue, its fill a paler foam (not the Pilgrim's orange sight) */
 const SHOT_LANE = [120, 150, 176], SHOT_EDGE = [214, 232, 240];
+// (G7, the Unpaid's rows: the dead rising in lanes, straw-gold over the warnings' red)
+const ROWS = [240, 206, 120], ROWS_HOT = [255, 240, 196];
 const GAZE = [255, 150, 50], SIGIL = [235, 36, 28], SIGIL_HOT = [255, 92, 60], GAZE_EYE = 4.3, GAZE_FWD = 0.45;   // (the eye's height over his feet and how far before them, units: round G2, measured on his model in the gaze's frames, drawn ×1.5)
 // a beam: a cylinder from his eye to the lane's far end, additive, unlit, pooled
 let BEAM_GEO = null, gazeFlare = 0; const beamPool = [];
@@ -5352,6 +5555,18 @@ const api = {
         broadsides.push(t);
         continue;
       }
+      // (G7) the Unpaid's rows (battle.js 'gaze' rows: a lane the dead rise in): the lane's edge dark, its floor the warnings'
+      // red under a straw-gold wash, and down it the row they'll rise in, mounds of straw-gold welling up one after another
+      // from its foot as it winds, all of them flaring white as they stand
+      if (t.kind === 'gaze' && t.rows) {
+        const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r, n = Math.max(3, Math.round(t.r / 1.3));
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : WARN, (0.12 + 0.12 * t.p) * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.6, hot ? ROWS_HOT : ROWS, (0.22 + 0.3 * t.p) * out);
+        for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, rise = clamp01(t.p * 1.4 - u * 0.6); if (rise <= 0 && !hot) continue;
+          placeGround(groundMesh('disc', nk.disc++), t.x + (tx - t.x) * u, t.z + (tz - t.z) * u, t.w * (0.2 + 0.25 * rise), hot ? ROWS_HOT : ROWS, (hot ? 0.9 * t.hit : 0.3 + 0.4 * rise) * out); }
+        continue;
+      }
       if (t.kind === 'gaze') {
         const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r;
         placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
@@ -5456,6 +5671,7 @@ const api = {
     }
     for (let i = nb; i < beastPool.length; i++) if (beastPool[i]?.visible) beastPool[i].visible = false;
     frameAmbient = f.ambient || null;
+    for (let i = abacusLive.length - 1; i >= 0; i--) { const L = abacusLive[i]; let o = L.inst; while (o.parent) o = o.parent; if (o !== game.engine.scene) { if (abacusLive.length > 6) abacusLive.splice(i, 1); continue; } stepAbacus(L, Math.min(0.1, f.dt || 0), f.beads ?? null); }   // (the Tally-House's great frame, G4: only one in the scene steps; a level set aside keeps its own, up to six kept)
     if (woodFallTex) woodFallTex.offset.y = (woodFallTex.offset.y + Math.max(0, Math.min(0.1, f.dt || 0)) * 1.1) % 1;   // (the greenwood's falls, running)
     // our art kept standing (env, props) faces the camera: turned each frame as the figures are. Turned once, when it was
     // placed, it kept the camera's angle before the camera was set, and the props read as thin leaning strips

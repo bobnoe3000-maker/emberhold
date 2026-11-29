@@ -206,7 +206,25 @@ test('(v1.167) past 45 the premium compounds PREMIUM_STEEPEST a level, so a room
   assert.deepEqual([PREMIUM_STEEPEST_FROM, PREMIUM_STEEPEST], [45, 1.13]);
   const line = (L) => 1 + 0.05 * (L - 3) + 0.06 * 4;   // (premium.js's straight line past 22, under the compounding)
   assert.ok(Math.abs((premiumOf(45) / line(45)) / (premiumOf(44) / line(44)) - PREMIUM_STEEPER) < 1e-9, '45 as it was');
-  for (const L of [46, 48, 51]) assert.ok(Math.abs((premiumOf(L) / line(L)) / (premiumOf(L - 1) / line(L - 1)) - PREMIUM_STEEPEST) < 1e-9, `${L}`);
-  assert.ok(premiumOf(51) / premiumOf(48) > 1.4, 'three up past 45: more than 40 % a stat');
+  for (const L of [46, 48, 50]) assert.ok(Math.abs((premiumOf(L) / line(L)) / (premiumOf(L - 1) / line(L - 1)) - PREMIUM_STEEPEST) < 1e-9, `${L}`);
+  assert.ok(premiumOf(50) / premiumOf(47) > 1.4, 'three up past 45: more than 40 % a stat');   // (past 50 steeper still: test/tally-house.test.mjs)
   for (const L of [46, 48, 50, 60]) assert.ok(Math.abs(liftOf(L) / premiumOf(L) - liftOf(45) / premiumOf(45)) < 1e-9, `${L}: the heroes lifted in step`);
+});
+
+test('(G3b) the barn on the land: the way in at the cart track\'s mouth off the Tithe Road, the barn itself past the fen, labelled, never a door', () => {
+  const { barn, tithebarn, hollin } = GREENWOOD;
+  for (const seed of [1, 7, 31]) {
+    const o = createSim(seed, undefined, { scene: 'overland', region: 'greenwood' }).world;
+    const door = o.exits.find((e) => e.site === 'hollin_ford_barn');
+    assert.ok(Math.abs((door.y0 + door.y1) / 2 - hollin[1]) < 14 && Math.abs((door.x0 + door.x1) / 2 - barn[0]) < 2, 'the way in by the road on the ford\'s east bank');
+    assert.ok((door.x0 + door.x1) / 2 > hollin[0] + 4, 'east of the river');
+    assert.ok(!o.exits.some((e) => Math.hypot((e.x0 + e.x1) / 2 - tithebarn[0], (e.y0 + e.y1) / 2 - tithebarn[1]) < 8), 'the barn itself is not a door');
+    const label = o.labels.find((l) => l.text === 'Hollin Ford Barn');
+    assert.ok(label && Math.hypot(label.x - tithebarn[0], label.y - tithebarn[1]) < 8, 'its label on the barn');
+    assert.ok(Math.hypot(tithebarn[0] - barn[0], tithebarn[1] - barn[1]) > 20, 'the barn stands off past the fen');
+    const back = o.arrivals.hollin_ford_barn; assert.ok(isWalkable(o, back.x, back.y) && back.y < door.y0, 'back out onto the track, toward the road');
+    // the barn's piece, once its art is baked (envfoot.js): placed and walled, as a building is
+    const s = o.structs.find((q) => q.id === 'greenwood_tithebarn_1');
+    if (s) { let shut = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (!isWalkable(o, s.x + dx, s.y + dy)) shut++; assert.ok(shut >= 10, `blocked (${shut} of 25)`); }
+  }
 });

@@ -31,6 +31,7 @@ const CAST = [
   ['town', 'npc_old_gannet', 'Old Gannet'],   // (the Lamp Fort's gate, tidemark-plan.md step 4's build sheet)
   ['town', 'npc_lucan', 'Lucan Varro'],
   ['town', 'npc_grandmother_yew', 'Grandmother Yew'],   // (Rookstead's, under the oak: greenwood-plan.md §3)   // (on his throne room's steps, Highmarch's floor 2, tidemark-plan.md step 6's build sheet)
+  ['town', 'npc_thane_ivo', 'Thane Ivo'], ['town', 'npc_lirien', 'Lirien'],   // (the Antler Stones', greenwood-plan.md §4c, §4e)
   ['town', 'npc_tobin', 'Tobin'], ['town', 'npc_ned', 'Ned'], ['town', 'npc_hester', 'Hester'],   // (v1.48: by the Vale's dungeons' ways in)
 ];
 

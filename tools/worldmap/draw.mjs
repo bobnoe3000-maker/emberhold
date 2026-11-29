@@ -19,7 +19,7 @@ const { PLACES, EMBERFALL } = await import(pathToFileURL(join(ROOT, 'src', 'ui',
 const { createOutdoor } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'outdoor.js')).href);
 const { SITES: GAME_SITES } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'sites.js')).href);
 const EMBER = [];
-for (const r of ['vale', 'fens', 'reach']) for (const e of createOutdoor(1, 'overland', r).exits) {   // (v1.143: the Reach's too)
+for (const r of ['vale', 'fens', 'reach', 'greenwood']) for (const e of createOutdoor(1, 'overland', r).exits) {   // (v1.143: the Reach's too; v1.168 the Greenwood's)
   if (e.to !== 'dungeon' || !GAME_SITES[e.site] || GAME_SITES[e.site].hidden || e.site === 'mere_tower') continue;   // (the Tower stands in Solmere's Mere: Wenna's punt goes there)
   const [x, y] = EMBERFALL[r]((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2);
   EMBER.push({ id: e.site, x: Math.round(x), y: Math.round(y), name: GAME_SITES[e.site].name.replace(/^The /, 'the '), ruin: ['barrows', 'sunken_chapel', 'drowned_abbey', 'haddow_crypt'].includes(e.site) });
@@ -157,13 +157,13 @@ const HEIGHTS_C = [600, 520];
 for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, rad = rr(78, 92); const x = HEIGHTS_C[0] + Math.cos(a) * rad * 1.25, y = HEIGHTS_C[1] + Math.sin(a) * rad * 0.8; if (Math.sin(a) > 0.55 && Math.abs(Math.cos(a)) < 0.3) continue; add(peak(x, y + 10, rr(26, 40), rr(14, 20))); }   // the crater's rim, open to the south (the Pilgrims' Stair)
 range([[240, 390], [310, 350], [380, 345], [430, 368]], 9, 44, 21); range([[770, 368], [830, 345], [900, 350], [960, 400]], 9, 44, 21);   // the Pale Heights (the name between them)
 range([[230, 470], [300, 440]], 5, 32, 17); range([[900, 450], [970, 480]], 5, 32, 17);
-range([[200, 1236], [270, 1214], [340, 1222], [440, 1238]], 12, 30, 16, true);                 // the Cinder Reach: black hills (v1.143: under the Mere)
+range([[250, 1256], [320, 1252], [380, 1258], [450, 1270]], 10, 28, 16, true);                 // the Cinder Reach: black hills (v1.143: under the Mere; v1.168 down off its top edge, the Reach's name over them inside its own land, not in the Greenwood's)
 range([[220, 1500], [300, 1520], [420, 1528]], 9, 24, 14, true);
 add(peak(200, 1296, 60, 32, true)); add(`<path d="M188,1238 q12,-13 24,0" fill="none" stroke="${INK}" stroke-width="1.4"/>`);   // Kell's dead volcano, and its smoke
 for (let i = 0; i < 3; i++) add(`<path d="M${203 + i * 4},${1228 - i * 6} q${8 + i * 3},-10 0,-${18 + i * 6} q-${8 + i * 3},-10 0,-${18 + i * 4}" fill="none" stroke="${INK2}" stroke-width="1" opacity="${0.5 - i * 0.12}"/>`);
 range([[205, 1858], [280, 1846], [360, 1850], [440, 1866]], 11, 22, 13);                      // the Vale's north range (the Scrag Warren; v1.143 the Vale at the foot)
 range([[930, 820], [985, 800], [1015, 840]], 5, 24, 13);                                      // the Highmarch fells
-scatter([[120, 832], [300, 826], [450, 836], [540, 900], [530, 1060], [450, 1150], [300, 1156], [120, 1150]], 230, 17, (x, y) => tree(x, y, rr(7, 10)));   // the Greenwood (v1.143: up under the Heights, west)
+scatter([[120, 832], [300, 826], [440, 836], [446, 900], [446, 1060], [436, 1108], [300, 1114], [120, 1110]], 190, 17, (x, y) => tree(x, y, rr(7, 10)));   // the Greenwood (v1.143: up under the Heights, west; v1.168 inside its land, LAND_AREA.greenwood, so the fog doesn't cut its trees, and clear of the Reach's name)
 scatter([[420, 1960], [510, 1960], [530, 2090], [470, 2130], [410, 2060]], 22, 18, (x, y) => tree(x, y, rr(6, 8)));                      // the Vale's woods
 scatter([[200, 470], [330, 470], [380, 580], [240, 620]], 26, 17, (x, y) => pine(x, y, rr(8, 11)));                                      // pines under the Heights
 scatter([[830, 470], [960, 480], [990, 610], [850, 620]], 24, 17, (x, y) => pine(x, y, rr(8, 11)));
@@ -206,8 +206,7 @@ add(`<path d="M${HEIGHTS_C[0] - 10},${HEIGHTS_C[1] + 8} v-12 l4,-6 l3,4 l3,-8 l3
 for (const k of ['thornwick', 'ashgate', 'tollhaven', 'rookstead', 'frosthold']) add(hub(...PLACES[k]));
 for (const k of ['greyholt', 'saltmere', 'reedholm', 'kells_rest', 'highmarch', 'brine', 'gullwick', 'hollin']) add(town(...PLACES[k]));
 const SITES = [...EMBER.map((e) => [e.x, e.y, e.ruin ? 'ruin' : 'site']),
-  [705, 475, 'ruin'], [696, 580, 'site'], [1104, 884, 'site'], [1012, 1204, 'ruin'], [1060, 1038, 'site'],   // (v1.150: the Gull Isles off the harbour, the Mole past Gullwick's ferry, the Lamp Fort on its headland, as the overland has them)
-  [470, 760, 'ruin'], [230, 960, 'site'], [500, 880, 'ruin']];
+  [705, 475, 'ruin'], [696, 580, 'site'], [1104, 884, 'site'], [1012, 1204, 'ruin'], [1060, 1038, 'site']];   // (v1.150: the Gull Isles off the harbour, the Mole past Gullwick's ferry, the Lamp Fort on its headland, as the overland has them; v1.168: the Greenwood's from its overland, EMBER)
 for (const [x, y, k] of SITES) add(k === 'ruin' ? ruin(x, y) : site(x, y));
 add(`<path d="${pathOf(ragged([[652, 620], [672, 642], [690, 656], [714, 680]], false, 0.6, 3), false)}" fill="none" stroke="${INK}" stroke-width="2.6"/>`);   // the Soulcracks (v1.148: south-east of the Lip, as the overland has them)
 
@@ -226,7 +225,7 @@ const halo = `paint-order="stroke" stroke="${PAPER}" stroke-width="5" stroke-lin
 const label = (x, y, txt, size, o = {}) => add(`<text x="${x}" y="${y}" font-family="${o.sc ? 'Fell SC' : o.it ? 'Fell It' : 'Fell'}" font-size="${size}" fill="${o.fill || INK}" text-anchor="${o.anchor || 'middle'}" letter-spacing="${o.ls || 0}" ${o.halo === false ? '' : halo}${o.rot ? ` transform="rotate(${o.rot} ${x} ${y})"` : ''}${o.op ? ` opacity="${o.op}"` : ''}>${txt}</text>`);
 // the regions: spaced capitals, and the band under each in red, in whoever's hand added it later
 // (v1.143) a land a band, climbing the map: the lowest at its foot, the highest at its head
-const REG = [[300, 1770, ['THE HOLLOW VALE'], '1 – 9'], [720, 1590, ['THE GREYWATER', 'FENS'], '10 – 18'], [336, 1146, ['THE CINDER REACH'], '19 – 30'], [862, 1012, ['THE TIDEMARK'], '31 – 45'], [274, 960, ['THE GREENWOOD'], '46 – 60'], [600, 300, ['THE PALE HEIGHTS'], '61 – 75']];
+const REG = [[300, 1770, ['THE HOLLOW VALE'], '1 – 9'], [720, 1590, ['THE GREYWATER', 'FENS'], '10 – 18'], [336, 1192, ['THE CINDER REACH'], '19 – 30'], [862, 1012, ['THE TIDEMARK'], '31 – 45'], [360, 962, ['THE GREENWOOD'], '46 – 60'], [600, 300, ['THE PALE HEIGHTS'], '61 – 75']];
 for (const [x, y, lines, lv] of REG) { lines.forEach((l, i) => label(x, y + i * 30, l, 28, { sc: true, ls: 4 })); label(x, y + (lines.length - 1) * 30 + 26, `levels ${lv}`, 20, { it: true, fill: RED }); }
 label(522, 1652, 'EMBERFALL', 20, { sc: true, ls: 6, op: 0.8 }); label(522, 1674, 'the Vale and the Fens', 15, { it: true, op: 0.8 });   // (v1.146: on the line between the two, above them; it stood in the Fens once they moved down)
 label(600, 1250, 'SOLMERE', 32, { sc: true, ls: 8 }); label(600, 1276, 'the dead capital · the Bowl', 17, { it: true }); label(600, 1296, 'the Great Beacon', 17, { it: true });
@@ -236,10 +235,10 @@ const T = [['thornwick', 'Thornwick', 0, 28], ['greyholt', 'Greyholt', 44, 6], [
   ['frosthold', 'Frosthold', 0, 28], ['glass', 'the Glass Keep', 0, -14], ['tollhaven', 'Tollhaven', 30, -22], ['highmarch', 'Highmarch', 0, -16], ['brine', 'Brine Cross', 0, 26], ['gullwick', 'Gullwick', -48, 6],
   ['rookstead', 'Rookstead', 0, 28], ['hollin', 'Hollin Ford', 0, -14]];
 for (const [k, n, dx, dy] of T) { const [x, y] = PLACES[k]; label(x + dx, y + dy, n, ['thornwick', 'ashgate', 'tollhaven', 'rookstead', 'frosthold'].includes(k) ? 25 : 20); }
-const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36 };
-const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14 };   // (above its mark: the Vale's river runs under it)
+const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36, root_granary: 52 };   // (v1.168: the Granary's name off the coast, east of its mark)
+const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14, root_granary: 6 };   // (above its mark: the Vale's river runs under it)
 const S = [...EMBER.map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),
-  [742, 664, 'the Soulcracks'], [696, 602, 'the Praetory'], [652, 742, 'the Frozen Hospice'], [1104, 866, 'the Gull Isles'], [1030, 1230, 'the Drowned Mole'], [1078, 1064, 'the Lamp Fort'], [470, 784, 'the Tally-House'], [230, 984, 'the Root Granary'], [500, 904, 'the First Barn?']];
+  [742, 664, 'the Soulcracks'], [696, 602, 'the Praetory'], [652, 742, 'the Frozen Hospice'], [1104, 866, 'the Gull Isles'], [1030, 1230, 'the Drowned Mole'], [1078, 1064, 'the Lamp Fort']];
 for (const [x, y, n] of S) label(x, y, n, 17, { it: true });
 label(70, 1300, 'THE GREY SEA', 28, { sc: true, ls: 12, rot: -90, halo: false, op: 0.75 });
 label(1135, 1450, 'THE NARROW SEA', 28, { sc: true, ls: 12, rot: 90, halo: false, op: 0.75 });

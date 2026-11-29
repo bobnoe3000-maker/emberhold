@@ -1,0 +1,44 @@
+{
+  "id": "moth_by_your_leave",
+  "kind": "errand",
+  "title": "By Your Leave",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    57,
+    75
+  ],
+  "after": [
+    "moth_the_charms",
+    "ch5_the_thornway"
+  ],
+  "summary": "Sloe's charm came home with a clerk's tag on it: Root Granary, row nine. Moth wants to find her there, give her back her cord and ask her leave, before anyone carries her anywhere.",
+  "steps": [
+    {
+      "id": "rows",
+      "journal": "Win five waves on the Root Granary's second floor, the Root Vault, while Moth looks for Sloe in the Sheaf Rows.",
+      "objectives": [
+        {
+          "type": "waves",
+          "site": "root_granary",
+          "count": 5,
+          "floor": 2,
+          "label": "Waves won in the Root Vault"
+        }
+      ]
+    }
+  ],
+  "ready": "Moth found Sloe in row nine and asked her leave. Go back to Grandmother Yew under the oak in Rookstead.",
+  "done": "Moth asked Sloe if he could give her cord to you. Nothing said no, so Yew gave it to you.",
+  "rewards": {
+    "share": 0.45,
+    "lv": 59,
+    "gold": 1000,
+    "item": "sloes_cord"
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_leave_offer",
+    "turnin": "yew_leave_turnin"
+  }
+}

@@ -107,8 +107,23 @@ export const GRACE = {
   boarders: { every: 20, crackedEvery: 15, n: 2, max: 4, kind: 'sailor', first: 12 },
   heirloom: 'until_recalled',
 };
+// The Unpaid (G7, docs/greenwood-plan.md §4e): the Greenwood's, at a quarter past the hour, the one slot no other land's
+// takes (the Kingstone's and the Grace's the top, Furnace Nine's and the First Pilgrim's half past: a window is the first
+// quarter hour from its offset, so the four quarters never overlap), from 55 once Paid in Full is done (`after`). The Root
+// Granary's tithe as one: a great figure of bound sheaves that stands up out of the carts' loads at the Charcoal Clearing
+// (camps.js charcoal_carts) and, beaten, lies down. Its blows are the Kingstone's shapes (the reeve's hook where the nearest
+// stands, a stamp, a sweep of the hook, the sheaves coming down), and its own: **the rows**, the dead rising in lanes across
+// the clearing, each through one of the companies, all along one line of the ground (`rows`), told as the rest are.
+export const UNPAID = {
+  ...RING, id: 'the_unpaid', name: 'The Unpaid', kind: 'the_unpaid', family: 'rootvault', offset: 900,
+  region: 'greenwood', camp: 'charcoal_carts', level: 55, minLevel: 55,
+  after: 'ch5_paid_in_full',   // (it stands up once the Tithe-Reeve's account is closed: the story's)
+  hpStep: [1, 1.85, 2.6, 3.3, 4.6],   // (the Grace's)
+  rows: { every: 11, crackedEvery: 8, wind: 2.0, len: 34, lane: 2.0, n: 3, hurt: 0.6, first: 6 },
+  heirloom: 'harvest_home',
+};
 /** every region boss, by id @type {Record<string, typeof RING>} */
-export const RINGS = { kingstone: RING, furnace_nine: FURNACE, first_pilgrim: PILGRIM, the_grace: GRACE };
+export const RINGS = { kingstone: RING, furnace_nine: FURNACE, first_pilgrim: PILGRIM, the_grace: GRACE, the_unpaid: UNPAID };
 /** the region boss whose ground is this spawn point, if any @param {string} campId */
 export const ringByCamp = (campId) => Object.values(RINGS).find((R) => R.camp === campId) || null;
 const two = (n) => String(n).padStart(2, '0');
@@ -119,7 +134,7 @@ const suffixOf = (R) => (R.offset || /** @type {any} */ (R).tag ? ':' + two(Math
 export const ringForId = (id) => Object.values(RINGS).find((R) => (suffixOf(R) ? id.endsWith(suffixOf(R)) : !id.includes(':'))) || RING;   // (':30p' doesn't end ':30': the Pilgrim's is never Furnace Nine's)
 
 /** a window's id, the hour it opens: 'YYYY-MM-DDTHH' @param {any} id */
-export const isWindowId = (id) => typeof id === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}(:30p?|:00g)?$/.test(id);   // (':30': Furnace Nine's; ':30p': the First Pilgrim's; ':00g': the Grace's)
+export const isWindowId = (id) => typeof id === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}(:30p?|:00g|:15)?$/.test(id);   // (':30': Furnace Nine's; ':30p': the First Pilgrim's; ':00g': the Grace's; ':15': the Unpaid's, G7)
 
 /** @param {any} state */
 export function ringOf(state) {

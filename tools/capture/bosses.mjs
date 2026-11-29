@@ -52,6 +52,12 @@ const CASES = [
   // (the Greenwood's Hollin Ford Barn, v1.167: the Reeve's Clerk's mark from its telling, through its landing 1.5 s on, to
   // its end 6 s after that)
   { boss: 'reeves_clerk', site: 'hollin_ford_barn', depth: 1, ev: 'bossMark', at: [0, 700, 1400, 1600, 3000, 7600] },
+  // (v1.168, the rest of the Greenwood: the Tally's bead from its telling through the tallyman stepping out of the frame,
+  // the Green Warden's rings from their marking through the roots holding, the Tithe-Reeve 4 s into his fight, his cages
+  // round the hall)
+  { boss: 'the_tally', site: 'tally_house', depth: 1, ev: 'bossBeads', at: [0, 700, 1400, 1600, 2200, 3000] },
+  { boss: 'green_warden', site: 'root_granary', depth: 0, ev: 'bossRoots', at: [0, 800, 1500, 1700, 2600, 4000] },
+  { boss: 'tithe_reeve', site: 'root_granary', depth: 1, hold: 4000 },
 ];
 // --warn (the telegraph grammar, docs/combat-fx.md): a foe's first heavy blow, shot or heavy shot in a hall, found by its
 // attack starting (the sim's atkN and atkKind, there on a checkout before the warnings too, so a before lines up)

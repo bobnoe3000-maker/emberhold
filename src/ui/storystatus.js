@@ -23,7 +23,7 @@ import { NPCS } from '../sim/npcs.js';
 export const CHAPTERS = Object.keys(QUESTS).filter((id) => QUESTS[id].kind === 'chapter');
 
 /** @param {any} state @param {(id: string) => number} status the sim's quest status (quests.js)
- * @returns {{ kind: 'next' | 'level' | 'end', id?: string, giver?: string, town?: string, level?: number, region?: string, found?: boolean, at?: string } | null}
+ * @returns {{ kind: 'next' | 'level' | 'end', id?: string, giver?: string, town?: string, level?: number, region?: string, found?: boolean, at?: string, place?: string } | null}
  * (found: the giver is a found companion, Dagny for Quota (v1.154; Tamsin's before), talked to from her card rather than in a town: content/story.json `nextFound`) */
 export function storyStatus(state, status) {
   for (const id of CHAPTERS) {
@@ -31,7 +31,7 @@ export function storyStatus(state, status) {
     if (st === QS.DONE) continue;
     if (st === QS.ACTIVE || st === QS.READY) return null;
     const d = QUESTS[id];
-    if (st === QS.AVAILABLE) { const N = NPCS[d.giver]; return { kind: 'next', id, giver: d.giver, town: LANDS[(N || d).region || 'vale'].town, ...(N && N.found && FOUND[d.giver] ? { found: true } : N && N.found ? { at: N.found.site } : {}) }; }   // (at: a giver met at a site, not a companion: Gannet at the Lamp Fort's gate, v1.151)
+    if (st === QS.AVAILABLE) { const N = NPCS[d.giver]; return { kind: 'next', id, giver: d.giver, town: LANDS[(N || d).region || 'vale'].town, ...(N && N.found && FOUND[d.giver] ? { found: true } : N && N.found ? { at: N.found.site } : N && N.afield && N.afield.place ? { place: N.afield.place } : {}) }; }   // (place: a giver who stands out on the land, Thane Ivo at the Antler Stones, v1.168)   // (at: a giver met at a site, not a companion: Gannet at the Lamp Fort's gate, v1.151)
     if ((d.after || []).every((a) => status(a) === QS.DONE)) return { kind: 'level', id, level: d.level[0] };
     return null;
   }
@@ -45,7 +45,7 @@ export function openLeads(state, status, region = 'vale') {
   if (region === 'fens') return fensLeads(state, status);
   if (region === 'reach') return reachLeads(state, status);
   if (region === 'tidemark') return tidemarkLeads(state, status);
-  if (region === 'greenwood') return greenwoodLeads(state);
+  if (region === 'greenwood') return greenwoodLeads(state, status);
   const out = [], has = (s, k) => (s instanceof Set ? s.has(k) : Array.isArray(s) ? s.includes(k) : !!(s && s[k]));
   const bosses = state.bosses || {}, entered = state.sitesEntered, revealed = state.revealed, company = [...state.party, ...(state.bench || [])];
   if (bosses.redhand_captain && FOUND.brannoc && !company.some((m) => m.id === 'brannoc')) out.push({ id: 'brannoc' });
@@ -115,12 +115,25 @@ function tidemarkLeads(state, status) {
   return out;
 }
 
-// the Greenwood (world doc v1.82 §3.8; G3, docs/greenwood-plan.md §4a): the Reeve's Clerk in Hollin Ford Barn's loft, then
-// Moth out of it (the rest of the land's leads come with its later steps)
-function greenwoodLeads(state) {
-  const out = [], bosses = state.bosses || {}, company = [...state.party, ...(state.bench || [])];
+// the Greenwood (world doc v1.82 §3.8; G3–G7, docs/greenwood-plan.md §4a–§4e): the Reeve's Clerk in Hollin Ford Barn's
+// loft, then Moth out of it; the moot at the Antler Stones while it's in hand, then the Tally, the Green Warden and the
+// Tithe-Reeve each in turn; Yew's errands of Moth's on offer while he's with you; the Greenwood's Chronicle and the First
+// Barn it finds; Rookstead's board; Lirien at the Stones once Act V is done
+function greenwoodLeads(state, status) {
+  const out = [], bosses = state.bosses || {}, company = [...state.party, ...(state.bench || [])], flags = state.flags || {};
   if (!bosses.reeves_clerk) out.push({ id: 'clerk' });
   else if (FOUND.moth && !company.some((m) => m.id === 'moth')) out.push({ id: 'moth' });
+  if (status('ch5_moot_of_antlers') === QS.ACTIVE) out.push({ id: 'moot' });
+  if (status('ch5_moot_of_antlers') === QS.DONE && !bosses.the_tally) out.push({ id: 'thetally' });
+  else if (bosses.the_tally && !bosses.green_warden) out.push({ id: 'greenwarden' });
+  else if (bosses.green_warden && !bosses.tithe_reeve) out.push({ id: 'tithereeve' });
+  if (company.some((m) => m.id === 'moth') && status('moth_bread_and_salt') === QS.AVAILABLE) out.push({ id: 'courtesies' });
+  const has = (x, k) => (x instanceof Set ? x.has(k) : Array.isArray(x) ? x.includes(k) : !!(x && x[k]));
+  const green = SETS.greenwood || [], found = green.filter((f) => has(state.fragments, f)).length;
+  if (found > 0 && found < green.length && !has(state.revealed, 'first_barn')) out.push({ id: 'greenchronicle', n: found, of: green.length });
+  if (has(state.revealed, 'first_barn') && !has(state.sitesEntered, 'first_barn')) out.push({ id: 'firstbarn' });
+  if (status('ch5_paid_in_full') === QS.DONE && !flags.met_lirien) out.push({ id: 'lirien' });
+  out.push({ id: 'greenboard' });
   return out;
 }
 

@@ -38,9 +38,9 @@ const kindOf = (id) => {
   if (/_(curtainy?|wall)_\d/.test(id)) return 'wall';
   if (/_tower_\d/.test(id)) return 'tower';
   if (/_gatehousey?_\d/.test(id)) return 'gate';
-  if (/_(housex?|stilt|cottagex?|longhousex?|workshopx?)_\d|_farmx?_\d|^windmill_/.test(id)) return 'house';   // (the town set, art critic pass 14: every home, and the Vale's mill)
-  if (/^(oak|autumn|birch|grove|pine|dead|alder|willow|carr)_/.test(id)) return 'tree';
-  if (/^(rock_|mountain)/.test(id)) return 'rock';
+  if (/_(housex?|stilt|cottagex?|longhousex?|workshopx?|tithebarn|tallyhouse)_\d|_farmx?_\d|^windmill_/.test(id)) return 'house';   // (v1.168: the Greenwood's tithe barn and Tally-House)   // (the town set, art critic pass 14: every home, and the Vale's mill)
+  if (/^(oak|autumn|birch|grove|pine|dead|alder|willow|carr)_|_greatoak_\d/.test(id)) return 'tree';
+  if (/^(rock_|mountain)|_(menhir|mootstone)_\d/.test(id)) return 'rock';   // (v1.168: the Greenwood's standing stones)
   if (/^fence_/.test(id)) return 'fence';
   if (/^bridge_|_landing_|_ferrystage_|_punt_/.test(id)) return 'deck';
   if (/^(watermill|chapelruin|ruin|mine|lumbermill|warren|milestone|wagon|stairs)|_(keep|boathall|lockhall|vats|abbey|priory)_\d/.test(id)) return 'site';
@@ -71,8 +71,8 @@ const glyphOf = (id) => {
   if (/^pine_/.test(id)) return 'pine';
   if (/^dead_/.test(id)) return 'dead';
   if (/^grove_/.test(id)) return 'grove';
-  if (/^(oak|autumn|birch|alder|carr|willow)_/.test(id)) return 'tree';
-  if (/^rock_/.test(id)) return 'rock';
+  if (/^(oak|autumn|birch|alder|carr|willow)_|_greatoak_\d/.test(id)) return 'tree';
+  if (/^rock_|_(menhir|mootstone)_\d/.test(id)) return 'rock';
   if (/^(fence|drywall)_/.test(id)) return 'fence';
   const k = kindOf(id); return k && k !== 'tree' && k !== 'rock' && k !== 'fence' ? k : null;
 };

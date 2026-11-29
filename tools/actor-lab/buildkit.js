@@ -69,6 +69,12 @@ function tex(kind, base, seed = 1, alt) {
     for (let y = 0; y < S; y += 8) { let X = ((y / 8) % 2) * 4; for (; X < S; X += 8) rect(shade(b, 0.8 + r() * 0.3), X, y, 7, 7); rect(a2, 0, y + 7, S, 1); }
   } else if (kind === 'palisade') {
     for (let X = 0; X < S; X += 10) { rect(shade(b, 0.85 + r() * 0.2), X, 0, 9, S); rect(shade(b, 1.12), X + 1, 0, 2, S); rect(a2, X + 9, 0, 1, S); }
+  } else if (kind === 'weather') {                                           // weatherboarding: horizontal boards, each lapped over the one below
+    for (let y = 0; y < S; y += 8) {
+      let X = -r() * 30;
+      while (X < S) { const w = 22 + r() * 26, k = 0.8 + r() * 0.3; rect(shade(b, k), X, y, w, 8); rect(shade(b, k * 1.18), X, y, w, 1); rect(a2, X + w - 1, y, 1, 8); X += w; }
+      rect(shade(b, 0.5), 0, y + 7, S, 1);                                   // the lap's shadow
+    }
   }
   const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; texCache.set(key, t);
@@ -2654,6 +2660,120 @@ Object.assign(TYPES, {
     }
     overhang(limb(g, limbBark, 0, 0.66, 0, (r() - 0.5) * 0.1, 1.2, (r() - 0.5) * 0.1, 0.07, 0.035));     // the leader, up into the crown's middle
     lobe(0, 1.6, 0, 0.46); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + 0.4 + r() * 0.4, d = 0.36 + r() * 0.08; lobe(Math.cos(a) * d, 1.5 + r() * 0.12, Math.sin(a) * d, 0.32 + r() * 0.05); }
+  },
+  // ── the empire's own in the Greenwood (docs/greenwood-plan.md §4b, §4c) ─────────────────────────────────────────────
+  // Hollin Ford Barn (G3b; the owner, 2026-11-29: "there is no barn building on the overland"): the empire's tithe barn,
+  // longer and higher than any house in the wood, read from the road. Dark oak weatherboarding on a tall footing of the
+  // empire's stone (the floor-2 barn's inside, `granary`, from without), an oak post at every bay; a steep roof of stone
+  // slates gone green with moss (the empire's, not the clans' turf); a wagon porch (a midstrey) off its long south side and
+  // the great doors in its east gable end, both shut: a heavy bar across the great doors in iron staples, the clans' seal on
+  // it (their ochre ring and green band, a wax seal hung off the bar), a stag's antlers over them. Long along x
+  tithebarn(S, g, r) {
+    const L = 2.3, D = 0.86, H = 0.66, FT = 0.16, rise = 0.7;
+    const boards = mat(tex('weather', '#5e4a38', 61)), post = mat(null, '#36291e'), stoneM = mat(tex('ashlar', '#77736a', 63)), stoneDk = mat(null, '#4a4740');
+    const slates = mat(tex('slate', '#5c5e4c', 65)), moss = mat(tex('thatch', '#3e4c2a', 67)), iron = mat(null, '#2c2a2a');
+    box(L + 0.05, FT, D + 0.05, stoneM, 0, 0, 0, g); box(L + 0.09, 0.03, D + 0.09, stoneDk, 0, FT - 0.03, 0, g);   // the footing, its weathered top course
+    box(L, H - FT, D, boards, 0, FT, 0, g);
+    // the posts at every bay (each a bay's width, 0.38) and the corner posts, on the long faces and the gable ends
+    for (let k = 0, n = Math.round(L / 0.38); k <= n; k++) for (const sz of [-1, 1]) box(0.045, H - FT, 0.03, post, -L / 2 + (L * k) / n, FT, sz * (D / 2 + 0.012), g);
+    for (const sx of [-1, 1]) for (const u of [-D / 2, 0, D / 2]) { if (sx > 0 && u === 0) continue; box(0.03, H - FT, 0.045, post, sx * (L / 2 + 0.012), FT, u, g); }
+    for (const sz of [-1, 1]) box(L + 0.03, 0.04, 0.035, post, 0, H - 0.04, sz * (D / 2 + 0.014), g);              // the wall plate
+    // the roof: steep, the slates over the gable ends' boards; a dark ridge, moss in the slates (patches over the lower courses)
+    const rf = new THREE.Group(); g.add(rf);
+    gable(rf, L, D, H, rise, slates, boards, 0.07, 0.05);
+    { const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, L + 0.14, 6), stoneDk); rr.rotation.z = Math.PI / 2; rr.position.y = H + rise * (D / 2) / (D / 2 + 0.07) + 0.01; rf.add(rr); }
+    const slope = Math.atan2(rise, D / 2 + 0.07);
+    for (let k = 0; k < 22; k++) {                                                                                 // moss along the slates' courses, thickest low down
+      const u = -L / 2 + 0.12 + r() * (L - 0.24), t = 0.35 + Math.sqrt(r()) * 0.62, sz2 = r() < 0.6 ? 1 : -1, w = 0.14 + r() * 0.42;
+      const pm = box(w, 0.01, 0.03 + r() * 0.05, moss, u, 0, 0, rf); pm.rotation.x = sz2 * slope; pm.position.set(u, H + rise * (1 - t) + 0.01, sz2 * (D / 2 + 0.07) * t);
+    }
+    // the gable ends' boards up into the peak, vertical there; a little owl hole under each ridge
+    for (const sx of [-1, 1]) { const oh = box(0.05, 0.05, 0.01, mat(null, '#0e0b09'), sx * (L / 2 + 0.006), H + rise * 0.6, 0, g); oh.rotation.y = Math.PI / 2; }
+    // the great doors in the east gable end (+x): two leaves, ledged, iron strap hinges; the bar across in its staples
+    const DW = 0.5, DH = 0.6, gx = L / 2 + 0.016, doorM = mat(tex('planks', '#6a5038', 69));
+    box(0.03, DH + 0.06, DW + 0.08, post, gx - 0.004, 0, 0, g);                                                    // the frame
+    for (const sd of [-1, 1]) {
+      box(0.022, DH, DW / 2 - 0.006, doorM, gx + 0.006, 0, sd * (DW / 4 + 0.003), g);
+      for (const y of [0.1, DH / 2, DH - 0.1]) box(0.03, 0.025, DW / 2 - 0.03, post, gx + 0.012, y - 0.0125, sd * (DW / 4 + 0.003), g);   // the ledges
+      for (const y of [0.14, DH - 0.14]) box(0.034, 0.018, DW * 0.3, iron, gx + 0.016, y, sd * (DW / 2 - DW * 0.15), g);            // the strap hinges
+    }
+    box(0.04, 0.05, DW + 0.22, mat(null, '#3a2a1c'), gx + 0.04, DH * 0.48, 0, g);                                   // the clans' bar
+    for (const sd of [-1, 1]) box(0.05, 0.08, 0.025, iron, gx + 0.03, DH * 0.48 - 0.015, sd * (DW / 2 + 0.06), g);   // its staples
+    // the clans' seal on the bar: their ochre ring and the green band under it, a red wax seal hung off the bar on a cord
+    { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 5, 14), flat('#b07a2a')); ring.rotation.y = Math.PI / 2; ring.position.set(gx + 0.03, DH * 0.48 + 0.16, 0); g.add(ring);
+      box(0.012, 0.03, DW * 0.9, flat('#3c5a2c'), gx + 0.03, DH * 0.48 + 0.04, 0, g);
+      box(0.01, 0.08, 0.008, flat('#5a4630'), gx + 0.064, DH * 0.48 - 0.08, 0.02, g);
+      const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 10), flat('#7a1e16')); wax.rotation.z = Math.PI / 2; wax.position.set(gx + 0.066, DH * 0.48 - 0.13, 0.02); g.add(wax); }
+    antlers(g, gx + 0.01, DH + 0.08, 0, 'x', 1.6);
+    // a lamp either side of the great doors, kept lit by the clans who watch the seal (the barn read as a black block at dusk)
+    { const lg = new THREE.Group(); lg.position.set(gx + 0.02, 0, 0); lg.rotation.y = Math.PI / 2; g.add(lg); lantern(lg, S, -DW / 2 - 0.12, 0.46, 0.04); lantern(lg, S, DW / 2 + 0.12, 0.46, 0.04); lg.traverse((o) => { if (o.isMesh) dress(o); }); }   // (dress: the footprint stays the barn's)
+    // the wagon porch (a midstrey) off the long south face: its own boards on the footing, a steep cross-gable, its doors shut
+    const po = new THREE.Group(); po.position.set(-0.22, 0, D / 2); g.add(po);
+    const PW = 0.56, PD = 0.3;
+    box(PW + 0.04, FT, PD + 0.02, stoneM, 0, 0, PD / 2, po); box(PW, H - FT, PD, boards, 0, FT, PD / 2, po);
+    for (const sx of [-1, 1]) box(0.045, H - FT, 0.03, post, sx * PW / 2, FT, PD + 0.012, po);
+    { const pr = new THREE.Group(); pr.rotation.y = Math.PI / 2; pr.position.z = PD / 2 + 0.02; po.add(pr); gable(pr, PD + 0.1, PW, H, rise * 0.95, slates, boards, 0.05, 0.04); }
+    for (const sd of [-1, 1]) { box(PW / 2 - 0.05, H - FT - 0.06, 0.02, doorM, sd * (PW / 4 - 0.01), FT, PD + 0.016, po); box(PW / 2 - 0.07, 0.025, 0.03, post, sd * (PW / 4 - 0.01), FT + 0.2, PD + 0.022, po); }
+    box(PW * 0.85, 0.04, 0.035, mat(null, '#3a2a1c'), 0, FT + 0.24, PD + 0.04, po);                               // its bar too
+    // nettles and dock round its foot, a fallen slate, a rotted hurdle by the porch (dress: the footprint stays the barn's)
+    for (let k = 0; k < 10; k++) { const t = r(), sd = r() < 0.6 ? 1 : -1, x = -L / 2 + 0.1 + t * (L - 0.2); if (Math.abs(x + 0.22) < 0.34 && sd > 0) continue;
+      const n = dress(new THREE.Mesh(new THREE.IcosahedronGeometry(0.035 + r() * 0.02, 0), dressMat(LEAF[(r() * 3) | 0]))); n.scale.y = 0.8; n.position.set(x, 0.03, sd * (D / 2 + 0.04)); g.add(n); }
+    { const s = dress(box(0.08, 0.01, 0.06, slates, 0.6, 0, D / 2 + 0.12, g)); s.rotation.y = 0.5; }
+  },
+  // The Unpaid's rows (G7, docs/greenwood-plan.md §4e): at the Charcoal Clearing while its window is open, the dead the
+  // carts brought laid out in rows on the trodden earth, each bound like a sheaf at ankle, waist and neck, the ears at their
+  // heads; gaps in the rows where some have already got up (`nofoot`: drawn only, over the clearing's own ground)
+  sheafrows(S, g, r) {
+    const straw = mat(tex('thatch', '#b09a5a', 81)), straw2 = mat(tex('thatch', '#8a7848', 83)), twine = mat(null, '#4a3220'), earth = mat(tex('rubble', '#3a3026', 85));
+    box(1.5, 0.006, 0.9, earth, 0, 0, 0, g);   // (the trodden earth under them: what the bake frames)
+    for (let row = 0; row < 4; row++) for (let k = 0; k < 6; k++) {
+      if (r() < 0.22) continue;                                              // (one that has got up)
+      const x = -0.6 + k * 0.24 + (r() - 0.5) * 0.03, z = -0.33 + row * 0.22 + (r() - 0.5) * 0.03, sh = new THREE.Group(); sh.position.set(x, 0.035, z); sh.rotation.y = Math.PI / 2 + (r() - 0.5) * 0.12; g.add(sh);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.26, 8), r() < 0.5 ? straw : straw2); body.rotation.z = Math.PI / 2; sh.add(body);
+      const ears = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 8), straw); ears.rotation.z = -Math.PI / 2; ears.position.x = 0.16; sh.add(ears);
+      for (const bx of [-0.09, 0.0, 0.08]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.041, 0.012, 8), twine); b.rotation.z = Math.PI / 2; b.position.x = bx; sh.add(b); }
+      sh.traverse((o) => { if (o.isMesh) dress(o); });
+    }
+  },
+  // The Tally-House (G4, docs/greenwood-plan.md §4c): the empire's counting-house on the Tithe Road, its door the
+  // dungeon's. Two storeys of the empire's pale dressed stone under a cornice, a hipped roof of stone slates; small windows,
+  // barred, dark but one lamp in the upper (the Cult's clerks at the count); a portico of two square piers before the door
+  // on the road (+z), a stone frieze over it carved as the abacus's rail of beads, and the tally's gate cut in the panel
+  // over the door (four strokes and the fifth across them). Soot over the lower windows' heads (the clans have tried it)
+  tallyhouse(S, g, r) {
+    const w = 1.2, d = 0.9, h1 = 0.56, h2 = 0.48, H = h1 + h2;
+    const pale = mat(tex('ashlar', '#9c968a', 71)), paleDk = mat(null, '#6e6a62'), slates = mat(tex('slate', '#4a4c50', 73)), iron = mat(null, '#24222a'), soot = mat(null, '#2a2624');
+    box(w + 0.08, 0.08, d + 0.08, paleDk, 0, 0, 0, g);                                                            // the plinth
+    box(w, H, d, pale, 0, 0, 0, g);
+    box(w + 0.05, 0.04, d + 0.05, paleDk, 0, h1 - 0.02, 0, g);                                                     // the string course
+    box(w + 0.1, 0.06, d + 0.1, pale, 0, H, 0, g); box(w + 0.13, 0.025, d + 0.13, paleDk, 0, H + 0.06, 0, g);      // the cornice
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.06, H, 0.06, pale, x * (w / 2 + 0.01), 0, z * (d / 2 + 0.01), g);   // quoins
+    hipRoof(g, w + 0.1, H + 0.085, 0.42, slates, 0.04);
+    chimney(g, S, -w / 2 + 0.16, -d / 4, H + 0.06, 0.4);
+    // the windows: small, deep, barred; dark but one upper lamp, a clerk at the count
+    const fz = { side: 'z', wallW: w, wallD: d }, fx = { side: 'x', wallW: w, wallD: d };
+    const win = (face, u, y, lit) => {
+      windowOn(g, S, face, u, y, 0.09, 0.15, { lit });
+      for (const k of [-1, 0, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.16, 0.012), iron); if (face.side === 'z') b.position.set(u + k * 0.03, y, d / 2 + 0.03); else b.position.set(w / 2 + 0.03, y, u + k * 0.03); g.add(b); }
+    };
+    for (const u of [-0.42, 0.42]) { win(fz, u, h1 * 0.55, false); const s2 = box(0.14, 0.09, 0.006, soot, u, h1 * 0.55 + 0.09, d / 2 + 0.004, g); void s2; }
+    for (const u of [-0.42, -0.14, 0.14, 0.42]) win(fz, u, h1 + h2 * 0.5, u === 0.14);
+    for (const u of [-0.25, 0.2]) { win(fx, u, h1 * 0.55, false); box(0.006, 0.09, 0.14, soot, w / 2 + 0.004, h1 * 0.55 + 0.09, u, g); }
+    for (const u of [-0.25, 0.2]) win(fx, u, h1 + h2 * 0.5, false);
+    // the door under its portico: two square piers on bases, an architrave, the frieze of the abacus's beads along it
+    doorOn(g, S, fz, 0, 0.24, 0.44, true);
+    const po = new THREE.Group(); po.position.set(0, 0, d / 2); g.add(po);
+    for (const sx of [-1, 1]) { box(0.1, 0.05, 0.1, paleDk, sx * 0.24, 0, 0.2, po); box(0.075, 0.52, 0.075, pale, sx * 0.24, 0.05, 0.2, po); box(0.1, 0.04, 0.1, paleDk, sx * 0.24, 0.57, 0.2, po); }
+    box(0.62, 0.1, 0.28, pale, 0, 0.61, 0.11, po); box(0.66, 0.025, 0.3, paleDk, 0, 0.71, 0.11, po);
+    box(0.54, 0.012, 0.012, iron, 0, 0.66, 0.255, po);                                                             // the frieze's rail
+    for (let k = 0; k < 9; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), paleDk); b.scale.x = 0.8; b.position.set(-0.24 + k * 0.06 + (k > 5 ? 0.02 : 0), 0.66, 0.255); po.add(b); }   // the beads, three slid along
+    box(0.4, 0.04, 0.24, paleDk, 0, 0, 0.18, po);                                                                  // the step
+    // the tally's gate cut in a panel over the door, between the windows: four strokes and the fifth across
+    const pan = box(0.2, 0.14, 0.012, paleDk, 0, h1 + h2 * 0.5 - 0.07, d / 2 + 0.006, g); void pan;
+    for (let k = 0; k < 4; k++) box(0.012, 0.1, 0.006, iron, -0.05 + k * 0.033, h1 + h2 * 0.5 - 0.05, d / 2 + 0.014, g);
+    { const x5 = box(0.15, 0.012, 0.006, iron, 0, h1 + h2 * 0.5 + 0.0, d / 2 + 0.016, g); x5.rotation.z = 0.5; }
+    // the empire's lamps either side of the portico, cold
+    lantern(g, S, -0.34, 0.42, d / 2 + 0.04); lantern(g, S, 0.34, 0.42, d / 2 + 0.04);
   },
 });
 export const BUILD_TYPES = Object.keys(TYPES);

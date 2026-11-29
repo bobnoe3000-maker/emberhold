@@ -928,6 +928,71 @@ function wolf(o = {}) {
   return { root: root3, clips: dogClips(R, { drop: 0.34 }) };
 }
 
+// ── the Greenwood's boar (greenwood-plan.md §3, §4d: the Thornway's, "the quadruped") ────────────────────────────────────
+// A wild boar of the oak wood: all its weight in front, a great wedge of a head and shoulders on short thick legs, the
+// hindquarters narrow and low; a coat of coarse bristle near black, grizzled at the tips, a crest of long bristles standing
+// up from the nape down the spine; a long flat-ended snout with its pale disc, the tusks curving up out of the lip pale and
+// long enough to read at play's size; small eyes, small pricked ears, a thin tail with a tuft. On the hound's bones (the
+// quadruped's) and the dogs' trot (dogClips): where the wolf reads as a grey ruff tapering to a low brush, this reads as a
+// dark hump with a ridge of bristle and two white tusks low in front.
+function boar(o = {}) {
+  const R = new Rig(o.seed || 109);
+  const coat = new THREE.Color(o.coat || '#3a2e26'), tip = new THREE.Color('#6e6052'), under = new THREE.Color('#2a221c'), legC = new THREE.Color('#2e2620');
+  const coatC = (p, n) => (n.y > 0.55 ? mixC(coat, tip, (n.y - 0.55) * 1.6) : n.y < -0.35 ? under : coat);
+  const snout = new THREE.Color('#5e4a40'), disc = new THREE.Color('#9a7a6a'), tusk = new THREE.Color('#ece2c8'), eye = new THREE.Color('#e0a040'), hoof = new THREE.Color('#1a1614');
+  const root = R.bone('root', null, V(0, 0.44, 0)), pelvis = R.bone('pelvis', root, V(0, 0.44, -0.24)), chest = R.bone('chest', root, V(0, 0.48, 0.18));
+  const neck = R.bone('neck', chest, V(0, 0.5, 0.3)), head = R.bone('head', neck, V(0, 0.48, 0.4)); R.bone('jaw', head, V(0, 0.4, 0.48));
+  let tp = pelvis; const tail = [V(0, 0.48, -0.38), V(0, 0.42, -0.42), V(0, 0.34, -0.43)];
+  tail.forEach((p, i) => { tp = R.bone(`tail${i + 1}`, tp, p); });
+  for (const s of [1, -1]) {
+    const sh = R.bone(`armU${s}`, chest, V(0.13 * s, 0.4, 0.2)), el = R.bone(`armL${s}`, sh, V(0.13 * s, 0.2, 0.2)); R.bone(`paw${s}`, el, V(0.13 * s, 0.04, 0.22));
+    const hip = R.bone(`legU${s}`, pelvis, V(0.1 * s, 0.4, -0.26)), kn = R.bone(`legL${s}`, hip, V(0.1 * s, 0.24, -0.22)); R.bone(`foot${s}`, kn, V(0.1 * s, 0.08, -0.3));
+  }
+  // the body: a deep humped front, the loin falling away to a narrow low rump
+  const cy = (z) => 0.46 + 0.06 * Math.max(0, z + 0.05) - 0.03 * Math.max(0, -z - 0.15);
+  const prof = [[-0.38, 0], [-0.36, 0.07], [-0.3, 0.115], [-0.18, 0.13], [-0.04, 0.15], [0.08, 0.18], [0.18, 0.2], [0.27, 0.185], [0.33, 0.13], [0.36, 0]];
+  const along = (z, pts) => { for (let i = 0; i < pts.length - 1; i++) { const [z0, a] = pts[i], [z1, b] = pts[i + 1]; if (z <= z1) { const k = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); return k < 0.5 ? [[a, 1 - k], [b, k]] : [[b, k], [a, 1 - k]]; } } return [[pts[pts.length - 1][1], 1]]; };
+  const bodyW = R.skin((p) => along(p.z, [[-0.28, 'pelvis'], [-0.1, 'pelvis'], [0.0, 'root'], [0.08, 'root'], [0.18, 'chest'], [0.3, 'chest']]));
+  R.part(hull(prof, 24, cy, 1.25), bodyW, coatC);
+  // the crest: long bristles standing up from the nape down the spine, highest over the shoulders, grizzled at the tips
+  for (let i = 0; i < 12; i++) {
+    const z = 0.3 - i * 0.055, h = hash3(i, 3, 11, 17), len = (0.12 - Math.abs(z - 0.16) * 0.22) * (0.8 + 0.4 * h), at = V((h - 0.5) * 0.025, cy(z) + 0.165 + (z > 0.05 ? 0.03 : 0), z);
+    R.part(new THREE.ConeGeometry(0.028, len, 4).rotateX(-0.5).translate(at.x, at.y + len * 0.4, at.z - len * 0.15), z > 0.18 ? 'chest' : bodyW, i % 3 ? coat : tip);
+  }
+  // the coat's shag along the flanks: coarse tufts standing off the hull
+  for (let i = 0; i < 16; i++) { const h = hash3(i, 5, 2, 17), h2 = hash3(i, 8, 4, 17), z = -0.25 + h * 0.5, sd = i % 2 ? 1 : -1, a = 0.7 + 0.8 * h2, r = 0.15 + 0.03 * (z > 0 ? 1 : 0);
+    R.part(new THREE.IcosahedronGeometry(0.035 + 0.012 * h2, 0).scale(0.8, 1.4, 1).rotateZ(-a * sd).translate(Math.sin(a) * r * sd, cy(z) + Math.cos(a) * r * 1.1, z), bodyW, h > 0.75 ? tip : coat); }   // (round 1: half of them grizzled read as a piebald's patches)
+  // the head: a great wedge from the shoulders down to the snout, the snout's pale disc, the tusks up out of the lip
+  R.part(limb(V(0, 0.5, 0.26), V(0, 0.46, 0.4), 0.13, 0.11, 10), 'neck', coatC);
+  R.part(blob(V(0, 0.47, 0.42), [0.1, 0.1, 0.1], [10, 8]), 'head', coatC);
+  R.part(limb(V(0, 0.45, 0.46), V(0, 0.38, 0.64), 0.075, 0.045, 8), 'head', (p, n) => (p.z > 0.56 ? snout : coatC(p, n)));
+  R.part(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 10).rotateX(Math.PI / 2 - 0.3).translate(0, 0.375, 0.65), 'head', disc);   // the disc
+  for (const s of [1, -1]) {
+    R.part(blob(V(0.055 * s, 0.5, 0.5), [0.012, 0.01, 0.01], [6, 4]), 'head', eye, true);                          // the eyes, small
+    R.part(new THREE.ConeGeometry(0.03, 0.08, 4).rotateX(-0.6).rotateZ(-0.5 * s).translate(0.07 * s, 0.56, 0.38), 'head', coatC);   // the ears, small and up
+    const t0 = V(0.04 * s, 0.37, 0.58), t1 = V(0.075 * s, 0.43, 0.6), t2 = V(0.07 * s, 0.48, 0.55);
+    R.part(limb(t0, t1, 0.016, 0.011, 5), 'jaw', tusk); R.part(limb(t1, t2, 0.011, 0.002, 4), 'jaw', tusk);           // the tusks, curving up and back
+  }
+  R.part(blob(V(0, 0.36, 0.55), [0.05, 0.025, 0.07], [8, 5]), 'jaw', coatC);
+  // the tail: thin, hanging, a tuft at its end
+  R.part(limb(V(0, 0.48, -0.36), tail[1], 0.014, 0.01, 4), 'tail1', coat); R.part(limb(tail[1], tail[2], 0.01, 0.008, 4), 'tail2', coat);
+  R.part(blob(tail[2], [0.02, 0.04, 0.02], [5, 4]), 'tail3', under);
+  // the legs: short and thick in front, the hocks low, small dark hooves
+  for (const s of [1, -1]) {
+    R.part(blob(V(0.13 * s, 0.36, 0.2), [0.07, 0.11, 0.09], [8, 6]), `armU${s}`, coatC);
+    R.part(limb(V(0.13 * s, 0.4, 0.2), V(0.13 * s, 0.2, 0.2), 0.055, 0.04), `armU${s}`, coatC);
+    R.part(limb(V(0.13 * s, 0.2, 0.2), V(0.13 * s, 0.04, 0.22), 0.035, 0.03), `armL${s}`, legC);
+    R.part(blob(V(0.13 * s, 0.025, 0.23), [0.034, 0.025, 0.04], [6, 4]), `paw${s}`, hoof);
+    R.part(blob(V(0.1 * s, 0.36, -0.25), [0.06, 0.1, 0.08], [8, 6]), `legU${s}`, coatC);
+    R.part(limb(V(0.1 * s, 0.38, -0.26), V(0.1 * s, 0.24, -0.22), 0.045, 0.032), `legU${s}`, coatC);
+    R.part(limb(V(0.1 * s, 0.24, -0.22), V(0.1 * s, 0.08, -0.3), 0.03, 0.025), `legL${s}`, legC);
+    R.part(limb(V(0.1 * s, 0.08, -0.3), V(0.1 * s, 0.02, -0.27), 0.025, 0.022), `foot${s}`, legC);
+    R.part(blob(V(0.1 * s, 0.02, -0.26), [0.03, 0.02, 0.036], [6, 4]), `foot${s}`, hoof);
+  }
+  const root3 = R.mesh('#e0a040', 0.8);
+  return { root: root3, clips: dogClips(R, { drop: 0.3 }) };
+}
+
 // ── Furnace Nine (the Reach's region boss: reach-plan.md, the build sheet) ───────────────────────────────────────────
 // The furnace that learned to feed itself, walked out of the Magma Vault: a squat iron furnace-body on stubby legs, its
 // grated mouth lit, its stack for a head (two slots of fire in it for eyes), smoke over the stack, molten seams down the
@@ -1655,7 +1720,7 @@ const gulper = (o = {}) => toad({ ...o, gulper: true });
 // the bosses: the rat and the spider grown into kings and queens (their own colours, their own parts: king(), queen())
 const ratking = (o = {}) => rat({ fur: '#3a342e', belly: '#5a5048', furTop: '#544c44', eyes: '#ff3818', seed: 17, ...o, king: true });
 const spiderqueen = (o = {}) => spider({ body: '#1e1622', band: '#6a4864', mark: '#e2d8c2', eyes: '#78c038', seed: 37, ...o, queen: true });
-const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, furnace, pilgrim };
+const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim };
 export const CREATURE_KINDS = Object.keys(KINDS);
 
 // ── the humanoids on KayKit's rig (the owner, 2026-11-10: "goblin and other humanoids NPCs should use the same rigging,

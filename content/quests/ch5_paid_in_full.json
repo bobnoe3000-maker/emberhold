@@ -1,0 +1,54 @@
+{
+  "id": "ch5_paid_in_full",
+  "kind": "chapter",
+  "title": "Paid in Full",
+  "giver": "grandmother_yew",
+  "region": "greenwood",
+  "level": [
+    57,
+    75
+  ],
+  "after": [
+    "ch5_the_thornway"
+  ],
+  "summary": "The Tithe-Reeve sits under the oldest oak with his great lamp lit, collecting what the wood owes him, and he takes the living to make up the count. Grandmother Yew wants the lamp broken and the grandparents let go.",
+  "steps": [
+    {
+      "id": "vault",
+      "journal": "Go into the Root Granary dungeon and down through the Granary Door to its second floor, the Root Vault.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "root_granary",
+          "count": 2,
+          "label": "Down to the Root Granary's Root Vault"
+        }
+      ]
+    },
+    {
+      "id": "reeve",
+      "journal": "The Tithe-Reeve keeps the Lamp Hall. Stand at the cages round its edge to open them: each one opened takes a shield off him. Then beat him.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "root_granary",
+          "boss": "tithe_reeve",
+          "count": 1,
+          "label": "The Tithe-Reeve"
+        }
+      ]
+    }
+  ],
+  "ready": "The Tithe-Reeve's light is out and his great lamp is broken. Go back to Grandmother Yew under the oak in Rookstead.",
+  "done": "The Unpaid lay down in their rows, and the clans are carrying their grandparents home. The Pale Heights are open.",
+  "rewards": {
+    "share": 0.6,
+    "lv": 60,
+    "gold": 1300
+  },
+  "dialogue": {
+    "file": "yew",
+    "offer": "yew_paid_offer",
+    "turnin": "yew_paid_turnin"
+  }
+}

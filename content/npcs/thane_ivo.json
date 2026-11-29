@@ -1,0 +1,14 @@
+{
+  "id": "thane_ivo",
+  "name": "Thane Ivo",
+  "role": [
+    "giver"
+  ],
+  "town": "rookstead",
+  "region": "greenwood",
+  "look": "npc_thane_ivo",
+  "portrait": "npc_thane_ivo",
+  "dialogue": "ivo",
+  "knot": "ivo_hub",
+  "note": "Thane of the Antlers, the clan of Rookstead's steading (world doc v1.83 §3.8). A big man in a deerskin with the antlers left on its hood, who sits on the tallest of the Antler Stones when the moot sits and would rather be hitting something. He says what he'd burn, then doesn't (his one device, at most once a knot: copy-review §8); Yew talks him down, and he lets her. Out on the land at the Antler Stones (GREENWOOD.stones), not in the town. Takes in The Moot of Antlers (Yew's; the stand at the Stones, camps.js antler_moot) and gives and takes in The Tally (the Tally-House). Reads with_moth (npcs.js kin)."
+}

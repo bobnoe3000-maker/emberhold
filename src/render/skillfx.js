@@ -58,6 +58,8 @@ const C = {
   // laurel's gilt and the shields' steel; Lucan's song a pale gold, never the warnings' red (nothing lands where it goes)
   // (Hollin Ford Barn, v1.167) the Reeve's Clerk's tally: the tithe-lamp's amber, a ledger's ink-brass
   tally: [255, 176, 70], tallyHot: [255, 232, 180],
+  // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
+  rootHot: [210, 255, 170], bark: [120, 90, 50], tithe: [255, 206, 110], titheHot: [255, 244, 210],
   glance: [214, 226, 255], glanceHot: [255, 250, 236], gilt: [255, 206, 110], steel: [190, 210, 240], song: [255, 222, 150], songHot: [255, 246, 220],
 };
 /** how long each moment lasts, s */
@@ -74,7 +76,10 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   glance: 0.26, boss_wall: 1.2, boss_sing: 1.1, boss_song_broken: 0.9, boss_song_sung: 1.5, boss_spared: 2.6,
   // (Hollin Ford Barn, v1.167: the Reeve's Clerk's mark told on a member (its wind), then held on them (its t), struck off
   // early by 'bossMark' ended; a tallyman's weight's small mark on the one it struck, for its secs)
-  boss_mark_told: 1.5, boss_mark: 6, tally_mark: 4 };
+  boss_mark_told: 1.5, boss_mark: 6, tally_mark: 4,
+  // (the rest of the Greenwood, §4c–§4d: the Tally's bead told and moved, the Green Warden's roots told and taken, the
+  // Tithe-Reeve's cage opened)
+  boss_beads_told: 1.5, boss_beads: 1.0, boss_roots_told: 1.6, boss_roots: 1.1, boss_cage: 1.3 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -598,6 +603,50 @@ export function createSkillFX(P) {
       for (let i = 0; i < 4; i++) seg(x - 6 + i * 4, y - 5, x - 6 + i * 4, y + 5, 1.0 * k, 1.0 * k, 0.5);
       seg(x - 9, y + 4, x + 9, y - 4, 1.1 * k, 1.1 * k, 0.5);
       flush(C.tallyHot, 1.1);
+    },
+    // ── the Tally-House's (G4) ──────────────────────────────────────────────────────────────────────────────────────
+    // the Tally calls a bead ('bossBeads' coming, at the great frame's foot): a thread of amber up the frame from its foot
+    // to the rail the bead will slide on, a tick of light there, and the foot's dark way ringed, the ring closing as the
+    // bead comes (where the tallyman will step out)
+    boss_beads_told(ctx) {
+      const { t, Tq, e, seed } = ctx, life = e.life || MORE.boss_beads_told, u = clamp01(t / life), rail = 70 + (seed % 5) * 12;
+      over(Tq, 0.6); const up = clamp01(t / 0.35); seg(Tq.sx, Tq.sy - 10, Tq.sx, Tq.sy - 10 - rail * up, 1.2 * (1 - u * 0.5), 0.8, 0.8); flush(C.tally, 1.1);
+      if (t > 0.3) { over(Tq, 0.7); star(Tq.sx + 10 * Math.sin(t * 3), Tq.sy - 10 - rail, 5 + 3 * Math.sin(t * 9), 1.1); flush(C.tallyHot, 1.2); }
+      under(Tq); const R = 1.5 - 0.8 * ease(u); ring(Tq, R, 0.6 + 0.7 * u, 1.6); pool(Tq, R * 0.7, 0.2 * u); flush(C.tally, 1.2);
+    },
+    // the bead moves ('bossBeads' landed): a clack of light where it lands on the frame, and at the foot a puff of the frame's
+    // dust and a ring thrown out as a tallyman steps out of the dark way (none comes when four are up: the ring alone)
+    boss_beads(ctx) {
+      const { t, Tq, e, seed } = ctx, rail = 70 + (seed % 5) * 12;
+      if (t < 0.25) { const f = 1 - t / 0.25; over(Tq, 0.7); star(Tq.sx - 14, Tq.sy - 10 - rail, 9 * f + 3, 1.3 * f); flush(C.tallyHot, 1.3); }
+      under(Tq); const u = ease(clamp01(t / 0.5)); ring(Tq, 0.5 + 1.6 * u, 1.1 * (1 - u), 1.8); flush(C.tally, 1.2);
+      if (e.landedTid != null) { over(Tq, 0.4); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + seed, d = 6 + 22 * u; disc(Tq.sx + Math.cos(a) * d, Tq.sy - 4 + Math.sin(a) * d * 0.5 - 10 * u, 2.4 * (1 - u) + 0.5, 0.5 * (1 - u), 1); } flush(C.dust, 1.0); }
+    },
+    // ── the Root Granary's (G5) ─────────────────────────────────────────────────────────────────────────────────────
+    // the Green Warden marks the ground ('bossRoots' coming): a ring of the wood's green on each marked place (e.reached, else
+    // where it lands), its rim thickening and thorny shoots pricking up round it as the roots come
+    boss_roots_told(ctx) {
+      const { t, e, R, Tq } = ctx, life = e.life || MORE.boss_roots_told, u = clamp01(t / life), at = R.length ? R : [Tq], r0 = e.r || 1.4;
+      for (const q of at) {
+        under(q); ring(q, r0, 0.5 + 0.8 * u, 1.4 + u); pool(q, r0 * 0.9, 0.12 + 0.18 * u); flush(C.root, 1.1);
+        under(q); const n = Math.floor(u * 8); for (let i = 0; i < n; i++) { const th = (i / 8) * TAU + 0.3, [x0, y0] = on(q, r0 - 0.1, th); seg(x0, y0, x0, y0 - 5 - 4 * u, 0.9, 0.9, 0.5); } flush(C.rootHot, 1.0);
+      }
+    },
+    // the roots take ('bossRoots' landed): out of each ring the roots burst up and close, a knot of them, the ring flaring
+    boss_roots(ctx) {
+      const { t, e, R, Tq, seed } = ctx, at = R.length ? R : [Tq], r0 = e.r || 1.4, u = ease(clamp01(t / 0.3)), k = clamp01((MORE.boss_roots - t) / 0.5);
+      for (const [j, q] of at.entries()) {
+        under(q); ring(q, r0 * (1 + 0.15 * u), 1.4 * k, 2); flush(C.rootHot, 1.2);
+        over(q, 0.4); for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + seed + j, [x0, y0] = on(q, r0 * (0.4 + 0.5 * ((i * 3) % 5) / 5), th), h = 14 + 10 * ((i * 7) % 4) / 4; seg(x0, y0, x0 + Math.cos(th) * 3, y0 - h * u, 1.6 * k, 0.6 * k, 0.6); } flush(C.root, 1.1);
+      }
+    },
+    // a soul-cage opened ('bossCage' at it): the cage's bars spring out, a soul goes up out of it in the great lamp's gold,
+    // and over the Tithe-Reeve a shield of his breaks (a ring round him flashing and falling apart)
+    boss_cage(ctx) {
+      const { t, Tq, Cq, seed } = ctx, u = ease(clamp01(t / 0.4)), k = clamp01((MORE.boss_cage - t) / 0.5);
+      over(Tq, 0.5); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + seed, d = 6 + 16 * u; seg(Tq.sx + Math.cos(a) * 5, Tq.sy - 14 + Math.sin(a) * 4, Tq.sx + Math.cos(a) * d, Tq.sy - 14 + Math.sin(a) * d * 0.6, 1.0 * k, 0.4 * k, 0.6); } flush(C.tithe, 1.1);
+      over(Tq, 0.8); column(Tq.sx, Tq.sy - 10, 60 * u, 3.0, 1.2 * k); star(Tq.sx, Tq.sy - 10 - 60 * u, 6 * k + 2, 1.2 * k); flush(C.titheHot, 1.2);
+      if (Cq && Math.hypot(Cq.sx - Tq.sx, Cq.sy - Tq.sy) > 4) { under(Cq); ring(Cq, 1.1 + 0.6 * u, 1.3 * k, 1.8); flush(C.tithe, 1.2); over(Cq, 0.6); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, d = 18 + 14 * u; disc(Cq.sx + Math.cos(a) * d, Cq.sy - 40 + Math.sin(a) * d * 0.5 + 8 * u, 2.2 * k, 0.8 * k, 1); } flush(C.titheHot, 1.1); }
     },
     // a tallyman's weight strikes home ('combat' tally): a smaller mark on who it struck while it holds, a thin ring and
     // three notches, dimmer than the Clerk's own (he marks for more)

@@ -103,13 +103,20 @@ export const NPCS = {
   // Moth, a hedge-caller's boy, a shaman, held in Hollin Ford Barn's loft by the Reeve's Clerk until he falls, then he joins
   grandmother_yew: { region: 'greenwood', spots: [['hub', [11, 7]]], knot: 'yew_hub', flags: ['met_yew'], kin: ['moth'] },
   moth: { region: 'greenwood', found: { site: 'hollin_ford_barn', depth: 1, boss: 'reeves_clerk' }, spots: [], knot: 'moth_hub', flags: ['met_moth'] },
+  // (G4, docs/greenwood-plan.md §4c) Thane Ivo of the Antlers, out on the land at the Antler Stones (GREENWOOD.stones) once
+  // Charcoal and Coin is done and the moot is called (`afield`: up the track east of the stones, outside the moot's stand,
+  // camps.js antler_moot); takes in The Moot of Antlers, gives The Tally
+  thane_ivo: { region: 'greenwood', afield: { region: 'greenwood', at: [86, 42], after: 'ch5_charcoal_and_coin', place: 'the Antler Stones' }, spots: [], knot: 'ivo_hub', flags: ['met_ivo'], kin: ['moth'] },
+  // (G6, §4e) Lirien, an elf of the old Accord, waiting at the Antler Stones to see the barns opened, once Act V is done
+  // (`afield` after Paid in Full)
+  lirien: { region: 'greenwood', afield: { region: 'greenwood', at: [80, 33], after: 'ch5_paid_in_full', place: 'the Antler Stones' }, spots: [], knot: 'lirien_hub', flags: ['met_lirien'], kin: ['moth'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).
   // (v1.130–v1.131 they stood in a square of Kell's Rest's own.)
   // (v1.167, docs/greenwood-plan.md §4a) and once Arrears is done, out at the Greenwood's Charcoal Clearing too (`afield`:
   // on an overland, where its track comes into the clearing, outside the carts' reach), after the Cult's charcoal money
-  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears' }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
+  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears', place: 'the Charcoal Clearing' }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
   assay_clerk: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, spots: [], knot: 'clerk_hub', flags: ['met_clerk'] },
 };
 export const PARTS = 4, PART_S = DAY_S / PARTS;                  // dawn · day · dusk · night
@@ -153,7 +160,7 @@ export function placeNpcs(world, isWalkable, block, part = 0) {
   if (world.kind !== 'town') return world;
   const taken = Object.values(world.arrivals || {}).map((q) => ({ x: q.x, y: q.y }));   // (nobody stands where you arrive: the hero came in on top of Col)
   for (const [id, n] of Object.entries(NPCS)) {                  // (the named first: their tiles go solid before townsfolk look for theirs)
-    if (n.region !== world.region || n.folk || n.found) continue;
+    if (n.region !== world.region || n.folk || n.found || !n.spots.length) continue;   // (G4: one met only out on the land, `afield`, has no spot in town)
     const spot = spotTile(world, n.spots[0], isWalkable, taken);
     if (spot) { world.npcs.push({ id, x: spot.x, y: spot.y, px: spot.x, py: spot.y }); block(world, spot.x, spot.y); taken.push(spot); }
   }

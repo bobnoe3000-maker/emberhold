@@ -113,7 +113,7 @@ function tellsOf(sim, origin) {
       p: Math.max(0, Math.min(1, (T - t.from) / Math.max(0.05, t.at - t.from))), hit: t.done ? Math.max(0, 1 - (T - t.at) / 0.6) : 0, w: t.lane ? t.lane / 2 : 0,   // (w: a lane's width, the First Pilgrim's gaze, v1.147)
       // (v1.157) the Grace's broadside, a gaze from the sea: its own look in world.js (sea), keyed for its shot, and how long
       // since it landed (land: the cannonade and the shot skipping up the lane)
-      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}) };
+      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}), ...(t.rows ? { rows: 1 } : {}) };   // (rows: the Unpaid's, G7)
   });
 }
 /** the region boss whose window is open here (or whose fight is on), for its set piece (the Grace's ship off the beach):
@@ -245,11 +245,15 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   let aheadFor = null, builtAt = 0;
   let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
   /** the Seventh Tower's fleet lit: Lucan's song still holding them (not sat down, not spared, not gone north) @param {any} w */
+  /** the Root Vault's great lamp lit: not yet broken (G5, sim lamps.js: it breaks when the Tithe-Reeve falls) */
+  const greatLit = () => !(sim.state.lampsBroken || []).includes('great_lamp');
   const fleetLit = (w) => !(sim.state.flags?.lucan_gone || (w.npcs || []).some((n) => n.id === 'lucan') || (w.enemies || []).some((e) => e.boss === 'lucan' && e.spared));
   // (the boatmen stood in the Tidemark's waiting boats: convert.js BOATS, decor, never the sim's; the world they were made for)
   let decor = /** @type {{ name: string, x: number, z: number, air: number, row: number }[]} */ ([]), decorFor = null;
   const state = { level: null, sprites: 0, loads: 0, failed: '', timing: { convert: 0, sprites: 0, load: 0 } };
   sim.bus.on('gateOpened', (e) => { gateDropAt.set(e.id, last || performance.now()); });
+  // (G4) the Tally's count: each bead he moves slides one on the great frame (world.js stepAbacus)
+  let beadN = 0; sim.bus.on('bossBeads', (e) => { if (e.landed) beadN++; });
   // (v1.154, Highmarch) the walls' and the palace's moments in the fights' light (skillfx.js, the boss pass's pattern: a
   // moment from the one it starts from to those it reaches): a tower shield turning a blow, the Champion's wall called,
   // Lucan's song begun, broken or sung out, and his sitting down
@@ -282,10 +286,10 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       if (building !== w) {                                   // a new world: convert it and build it behind black
         building = w;
         const t0 = performance.now();
-        const r = convertWorld(w, { region: w.region || region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });   // (?stairs=plain: the stairs before their arches, docs/dungeon-stairs-proposal.md)
+        const r = convertWorld(w, { lampsOut: sim.state.lampsBroken || [], region: w.region || region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });   // (?stairs=plain: the stairs before their arches, docs/dungeon-stairs-proposal.md)
         const t1 = performance.now(); state.timing = { convert: Math.round(t1 - t0), load: 0, sprites: 0 };
         origin = r.origin; state.level = `${r.level.width}×${r.level.depth}`; state.sprites = r.sprites.length; state.loads++;
-        ours = r.sprites.filter((q) => q.prop); kept = r.sprites.filter((q) => !q.prop).map((q) => (q.fleet ? { fleet: { ...q.fleet, lit: fleetLit(w) } } : q)); oursState = propState(w, ours); ambient = r.ambient || null; held = r.hour ?? null;
+        ours = r.sprites.filter((q) => q.prop); kept = r.sprites.filter((q) => !q.prop).map((q) => (q.fleet ? { fleet: { ...q.fleet, lit: fleetLit(w) } } : q.greatlamp ? { greatlamp: { ...q.greatlamp, lit: greatLit() } } : q)); oursState = propState(w, ours); ambient = r.ambient || null; held = r.hour ?? null;
         decor = r.figures || []; decorFor = w;
         houses = r.level.objects.filter((o) => o.type === 'house' && o.name).map((o) => ({ o, sv: (w.services || []).find((v) => v.name === o.name) })).filter((q) => q.sv);
         const sprites = [...kept, ...ours.map((q) => propSprite(w, q))].filter(Boolean), t2 = performance.now();
@@ -309,6 +313,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         }
       }
       // (the Seventh Tower: the drowned fleet's lanterns go out as Lucan sits down, and stay out: convert.js fleetPieces)
+      if (fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.greatlamp); if (i >= 0 && kept[i].greatlamp.lit !== greatLit()) { kept[i] = { greatlamp: { ...kept[i].greatlamp, lit: greatLit() } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }   // (G5: the great lamp broken as the Tithe-Reeve falls)
       if (++fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.fleet); if (i >= 0 && kept[i].fleet.lit !== fleetLit(sim.world)) { kept[i] = { fleet: { ...kept[i].fleet, lit: !kept[i].fleet.lit } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }
       if (ours.length && ++oursCheck % 20 === 0) {                 // (a chest opened, a shrine used: its prop as it is now)
         const st = propState(sim.world, ours);
@@ -388,7 +393,8 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // the Kingstone's tells (battle.js ringTells: battle.tells), each its share wound (p) and, landed, its flash fading
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
-        ringOn: ringOn(renderer, sim),   // (a region boss whose window is open in this land: its set piece stands, world.js)
+        ringOn: ringOn(renderer, sim),
+        beads: beadN,   // (the Tally's beads moved: world.js stepAbacus)   // (a region boss whose window is open in this land: its set piece stands, world.js)
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a
         // wight re-armed, a spoiled piece's smoke, a vent's slag)
         puffs: (c.puffs && c.puffs.length) || surfs.length ? (c.puffs || []).map((q) => ({ kind: q.kind, x: (q.x - origin.x) / 2, z: (q.y - origin.y) / 2 })).concat(surfs.splice(0)) : null,

@@ -45,5 +45,37 @@
     "journal": "Go into {site} and put down {n} of the elites that come with every fifth wave.",
     "ready": "Hand it in at the Lantern Guild's board, inside the Slag & Bellows in Ashgate.",
     "done": "Something heavy stopped walking about in the Reach. Mother Coke sang about it."
+  },
+  "greenwood": {
+    "titles": ["The Lead Cart", "Bright in the Barn", "Thin the Wardens", "Bounty, Rookstead"],
+    "hooks": [
+      { "by": "Thane Ivo, for the moot", "text": "\"The big ones in {site} walk in front so the rest know where to go. Show the rest a different way. The moot pays, once it's argued how much.\"" },
+      { "by": "The Antler", "text": "\"Put down the ones that lead in {site} and the Antler stands you a horn of mead. The horn's on loan.\"" },
+      { "by": "The Hedge Shrine", "text": "\"The bright ones in {site} carry more of the Guest than the rest. Let it out of them. Gently, if you can manage it. You won't.\"" },
+      { "by": "The burners", "text": "\"There's always one bigger, out in front, in {site}. We'd like to stop hearing about him at the kilns.\"" },
+      { "by": "The Lantern Guild", "text": "\"Bounty, posted on behalf of the clans, who don't post bounties. Proof is you walking back in.\"" },
+      { "by": "The Oak Forge", "text": "\"Bring me word of what the big ones in {site} carry. Iron's iron. I'd like to know theirs is worse than mine.\"" }
+    ],
+    "brief": { "one": "Put down one of the elites in {site}", "many": "Put down {n} elites in {site}" },
+    "label": "Elites put down in {site}",
+    "journal": "Go into {site} and put down {n} of the elites that come with every fifth wave.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Antler in Rookstead.",
+    "done": "Something big stopped walking about in the wood. The Antler drank to it, then to the next thing."
+  },
+  "tidemark": {
+    "titles": ["Bounty, Tollhaven", "Break the Bosuns", "The Ones with Whistles", "Mates and Masters"],
+    "hooks": [
+      { "by": "Hester Quaile, for the League", "text": "\"The big ones in {site} walk at the front and the rest follow. Put them down. The bounty's coin by the head, less the League's toll. I've waived the toll.\"" },
+      { "by": "Mistress Fane, harbour mage", "text": "\"Low water tonight, so the big ones in {site} will be out on the stones. So go and put them down before the tide comes back for them.\"" },
+      { "by": "The Paid Toll", "text": "\"Every big one out of {site} is a round on the house. The house is Hester's. She doesn't know yet.\"" },
+      { "by": "The Lantern Guild", "text": "\"Bounty, posted for the League's ships, which would like to stop being boarded. Proof is you walking back in.\"" },
+      { "by": "Gullwick's net-menders", "text": "\"There's always one bigger, shouting the orders, in {site}. We'd like him to stop. We're trying to mend nets.\"" },
+      { "by": "The Quay Forge", "text": "\"Bring me word of what the big ones in {site} carry. Pike, cutlass, legion steel. I'd like to know it rusts.\"" }
+    ],
+    "brief": { "one": "Put down one of the elites in {site}", "many": "Put down {n} elites in {site}" },
+    "label": "Elites put down in {site}",
+    "journal": "Go into {site} and put down {n} of the elites that come with every fifth wave.",
+    "ready": "Hand it in at the Lantern Guild's board, inside the Paid Toll in Tollhaven.",
+    "done": "Something big stopped walking about on the coast. Hester entered it as a saving."
   }
 }
