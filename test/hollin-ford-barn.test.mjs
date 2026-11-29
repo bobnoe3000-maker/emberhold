@@ -206,8 +206,8 @@ test('(v1.167) past 45 the premium compounds PREMIUM_STEEPEST a level, so a room
   assert.deepEqual([PREMIUM_STEEPEST_FROM, PREMIUM_STEEPEST], [45, 1.13]);
   const line = (L) => 1 + 0.05 * (L - 3) + 0.06 * 4;   // (premium.js's straight line past 22, under the compounding)
   assert.ok(Math.abs((premiumOf(45) / line(45)) / (premiumOf(44) / line(44)) - PREMIUM_STEEPER) < 1e-9, '45 as it was');
-  for (const L of [46, 48, 51]) assert.ok(Math.abs((premiumOf(L) / line(L)) / (premiumOf(L - 1) / line(L - 1)) - PREMIUM_STEEPEST) < 1e-9, `${L}`);
-  assert.ok(premiumOf(51) / premiumOf(48) > 1.4, 'three up past 45: more than 40 % a stat');
+  for (const L of [46, 48, 50]) assert.ok(Math.abs((premiumOf(L) / line(L)) / (premiumOf(L - 1) / line(L - 1)) - PREMIUM_STEEPEST) < 1e-9, `${L}`);
+  assert.ok(premiumOf(50) / premiumOf(47) > 1.4, 'three up past 45: more than 40 % a stat');   // (past 50 steeper still: test/tally-house.test.mjs)
   for (const L of [46, 48, 50, 60]) assert.ok(Math.abs(liftOf(L) / premiumOf(L) - liftOf(45) / premiumOf(45)) < 1e-9, `${L}: the heroes lifted in step`);
 });
 
