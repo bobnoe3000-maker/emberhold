@@ -107,6 +107,9 @@ export const NPCS = {
   // Charcoal and Coin is done and the moot is called (`afield`: up the track east of the stones, outside the moot's stand,
   // camps.js antler_moot); takes in The Moot of Antlers, gives The Tally
   thane_ivo: { region: 'greenwood', afield: { region: 'greenwood', at: [86, 42], after: 'ch5_charcoal_and_coin' }, spots: [], knot: 'ivo_hub', flags: ['met_ivo'], kin: ['moth'] },
+  // (G6, §4e) Lirien, an elf of the old Accord, waiting at the Antler Stones to see the barns opened, once Act V is done
+  // (`afield` after Paid in Full)
+  lirien: { region: 'greenwood', afield: { region: 'greenwood', at: [80, 33], after: 'ch5_paid_in_full' }, spots: [], knot: 'lirien_hub', flags: ['met_lirien'], kin: ['moth'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).

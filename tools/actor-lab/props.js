@@ -1464,6 +1464,180 @@ export const PROPS = {
     const bead = new THREE.Mesh(new THREE.SphereGeometry(0.035, 7, 5), thread); bead.position.set(0.04, 0.66, 0.02); g.add(bead);
     return g;
   },
+
+  // ── the rest of the Greenwood (docs/greenwood-plan.md §4c–§4e; world doc v1.83 §3.8) ───────────────────────────────────
+  // a thorn-warden's helm (the head bone's space, on a skull): the reeves' door-wardens were the empire's, Ashbound, and the
+  // wood has grown over them. A legion's open helm, its bronze gone green, half swallowed in bark; briar thorns standing out
+  // of the bark, a sprig of leaves at its crest where the plume was
+  thornhelm: () => {
+    const g = new THREE.Group(); g.name = 'Thorn_Helm'; g.scale.setScalar(0.74); g.position.y = 0.16;
+    const bronze = mat(0x5e6a4a, 0.55, 0.6), bark = mat(0x4a3c2e, 0, 0.95), barkHi = mat(0x6a5a44, 0, 0.9), thorn = mat(0xd8ccae, 0, 0.7), leaf = mat(0x3a5a2a, 0, 0.85);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), bronze); dome.scale.y = 0.85; dome.position.set(0, 0.86, -0.04); g.add(dome);
+    for (const s of [-1, 1]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.34), bronze); ch.position.set(s * 0.6, 0.66, 0.14); ch.rotation.z = s * 0.12; g.add(ch); }   // the cheek-guards
+    for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.3, b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 + (k % 3) * 0.05, 0), k % 2 ? bark : barkHi); b.scale.set(1.1, 0.6, 0.9); b.position.set(Math.cos(a) * 0.5, 0.95 + (k % 3) * 0.12, Math.sin(a) * 0.45 - 0.05); g.add(b); }   // the bark over it
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2, t = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.24, 4), thorn); const r = 0.6; t.position.set(Math.cos(a) * r, 1.02 + (k % 2) * 0.12, Math.sin(a) * r * 0.9); t.lookAt(Math.cos(a) * 2, 1.4 + (k % 2) * 0.3, Math.sin(a) * 2); t.rotateX(Math.PI / 2); g.add(t); }
+    for (let k = 0; k < 6; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 3), leaf); l.scale.z = 0.3; l.position.set((k - 2.5) * 0.06, 1.42 + (k % 2) * 0.06, -0.1 - k * 0.03); l.rotation.set(-0.5 - k * 0.1, k * 0.7, (k - 2.5) * 0.3); g.add(l); }   // the sprig where the plume was
+    g.traverse((o) => { if (o.isMesh) o.name = 'Thorn_Helm'; });
+    return g;
+  },
+  // a thorn-warden's bark (the chest's space): plates of bark grown over the dead warden's cuirass, moss in the cracks, the
+  // briar's thorns out of it, ivy up from the hip over one shoulder
+  barkplate: () => {
+    const g = new THREE.Group(); g.name = 'Bark_Plate';
+    const bark = mat(0x4e3e2e, 0, 0.95), barkHi = mat(0x6e5c44, 0, 0.9), moss = mat(0x4a6a2c, 0, 0.95), thorn = mat(0xd8ccae, 0, 0.7), bronze = mat(0x5e6a4a, 0.55, 0.6);
+    const cuir = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.5, 12), bronze); cuir.scale.z = 0.8; cuir.position.y = 0.02; g.add(cuir);
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, y = -0.18 + ((k * 7) % 5) * 0.1, p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.06), k % 3 ? bark : barkHi); p.position.set(Math.sin(a) * 0.39, y, Math.cos(a) * 0.33); p.rotation.y = a; p.rotation.z = ((k % 4) - 1.5) * 0.12; p.name = 'Bark_Plate_Bark'; g.add(p); }
+    for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4, m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 0), moss); m.scale.set(1, 0.6, 1); m.position.set(Math.sin(a) * 0.4, 0.22 - (k % 3) * 0.14, Math.cos(a) * 0.34); g.add(m); }
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + 0.2, t = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.2, 4), thorn); t.position.set(Math.sin(a) * 0.42, -0.12 + (k % 3) * 0.15, Math.cos(a) * 0.36); t.lookAt(Math.sin(a) * 2, t.position.y + 0.3, Math.cos(a) * 2); t.rotateX(Math.PI / 2); g.add(t); }
+    for (let k = 0; k < 8; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 3), moss); l.scale.z = 0.3; l.position.set(0.25 - k * 0.05, -0.2 + k * 0.08, 0.3); l.rotation.set(0.4, 0, 0.6 + k * 0.4); g.add(l); }   // (the ivy across the breast)
+    return g;
+  },
+  // a thorn-warden's spear: the warden's own, its shaft gone to a briar stem, thorns all down it, the bronze head green
+  thornspear: () => {
+    const g = new THREE.Group(); g.name = 'Thorn_Spear';
+    const stem = mat(0x4a3a28, 0, 0.9), thorn = mat(0xd8ccae, 0, 0.7), bronze = mat(0x6a7a52, 0.55, 0.55), leaf = mat(0x3a5a2a, 0, 0.85);
+    const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector3(Math.sin(t * 9) * 0.03, -0.55 + t * 1.85, Math.cos(t * 7) * 0.025)); }
+    const shaft = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.045, 6, false), stem); shaft.name = 'Thorn_Spear_Shaft'; g.add(shaft);
+    for (let k = 0; k < 14; k++) { const a = k * 2.3, t = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.1, 4), thorn); t.position.set(Math.cos(a) * 0.05, -0.4 + k * 0.11, Math.sin(a) * 0.05); t.rotation.set(Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3); g.add(t); }
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.42, 4), bronze); head.position.y = 1.5; head.name = 'Thorn_Spear_Head'; g.add(head);
+    for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 3), leaf); l.scale.z = 0.3; l.position.set(0.04, 1.22 - k * 0.05, 0); l.rotation.set(0, k * 2, 0.9); g.add(l); }
+    return g;
+  },
+  // the Green Warden's crown (the head's space, over the thorn helm): the wood's own grown out of him, two great branches
+  // up out of the helm like a stag's antlers, leafed at their tips, mistletoe in them
+  wardencrown: () => {
+    const g = new THREE.Group(); g.name = 'Warden_Crown'; g.scale.setScalar(0.74); g.position.y = 0.16;
+    const wood = mat(0x4a3a2a, 0, 0.9), leaf = mat(0x3e602c, 0, 0.85), leafHi = mat(0x5a7a34, 0, 0.85), berry = mat(0xe8e6d4, 0.1, 0.5);
+    const tube = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 10, r, 6, false), wood);
+    for (const s of [-1, 1]) {
+      g.add(tube([[s * 0.3, 1.0, -0.05], [s * 0.6, 1.5, -0.1], [s * 0.75, 2.0, -0.05], [s * 0.7, 2.5, 0.05]], 0.07));
+      for (const [y, dx] of [[1.5, 0.35], [1.9, 0.4], [2.25, -0.3]]) g.add(tube([[s * 0.62, y, -0.08], [s * (0.62 + dx * 0.6), y + 0.3, 0], [s * (0.62 + dx), y + 0.5, 0.05]], 0.035));
+      for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), k % 2 ? leaf : leafHi); l.scale.set(1, 0.7, 1); l.position.set(s * (0.6 + ((k * 3) % 5) * 0.12), 2.0 + ((k * 2) % 4) * 0.16, ((k % 3) - 1) * 0.12); g.add(l); }
+      for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), berry); b.position.set(s * (0.7 + k * 0.08), 1.75 + k * 0.1, 0.1); g.add(b); }
+    }
+    g.traverse((o) => { if (o.isMesh) o.name = 'Warden_Crown'; });
+    return g;
+  },
+  // the Green Warden's mantle (the chest's space): a mantle of moss and fern over his shoulders, falling down his back to his
+  // knees, ivy hanging from it
+  mossmantle: () => {
+    const g = new THREE.Group(); g.name = 'Moss_Mantle';
+    const moss = new THREE.MeshStandardMaterial({ color: 0x2e3e22, roughness: 1, side: THREE.DoubleSide }), mossHi = mat(0x4a5e2c, 0, 0.95), fern = mat(0x3e5e28, 0, 0.9);   // (round 1: a bright moss read as a green dress)
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 0.9, 18, 1, true, Math.PI * 0.75, Math.PI * 1.5), moss); drape.position.set(0, -0.22, -0.06); drape.name = 'Moss_Mantle_Moss'; g.add(drape);
+    for (let k = 0; k < 14; k++) { const a = Math.PI * 0.75 + (k / 13) * Math.PI * 1.5, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), mossHi); c.scale.set(1, 0.6, 1); c.position.set(Math.sin(a) * 0.44, 0.2 - (k % 3) * 0.06, Math.cos(a) * 0.4); g.add(c); }
+    for (let k = 0; k < 8; k++) { const a = Math.PI * 0.8 + (k / 7) * Math.PI * 1.4, f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.4, 3), fern); f.scale.z = 0.3; f.position.set(Math.sin(a) * 0.62, -0.85, Math.cos(a) * 0.6); f.rotation.set(Math.PI, a, 0); g.add(f); }
+    return g;
+  },
+  // the Tally's cap (the head's space, on a skull): the count's reckoner, the Reeve's Clerk's kind grown grand: a tall
+  // black cap of the empire's reckoners, a brass band, a stone bead at its crown
+  reckoncap: () => {
+    const g = new THREE.Group(); g.name = 'Reckon_Cap'; g.scale.setScalar(0.72); g.position.y = 0.2;
+    const felt = mat(0x1c1a1e, 0, 0.9), brass = mat(0xc89a48, 0.85, 0.35), stone = mat(0x9a948a, 0, 0.8);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 16), felt); crown.position.set(0, 1.25, -0.06); g.add(crown);
+    for (const y of [0.9, 1.6]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(y > 1 ? 0.54 : 0.61, y > 1 ? 0.54 : 0.61, 0.08, 16), brass); b.position.set(0, y, -0.06); g.add(b); }
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), stone); bead.scale.y = 0.75; bead.position.set(0, 1.78, -0.06); g.add(bead);
+    g.traverse((o) => { if (o.isMesh) o.name = 'Reckon_Cap'; });
+    return g;
+  },
+  // the Tally's chains (the chest's space): an iron collar, and off it the great chain that holds him to the frame, falling
+  // behind him to the floor; over his breast the count's string of stone beads the size of fists
+  beadchain: () => {
+    const g = new THREE.Group(); g.name = 'Bead_Chain';
+    const iron = mat(0x4a4846, 0.8, 0.5), dark = mat(0x2e2c2a, 0.8, 0.5), stone = mat(0xa8a296, 0, 0.8), stoneDk = mat(0x6e6a62, 0, 0.85), cord = mat(0x3a2a1c, 0, 0.9);
+    const col = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.06, 6, 16), iron); col.rotation.x = Math.PI / 2; col.position.y = 0.3; g.add(col);
+    for (let k = 0; k < 9; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 4, 8), k % 2 ? dark : iron); l.scale.y = 1.5; l.position.set(0, 0.24 - k * 0.15, -0.38 - k * 0.04); l.rotation.y = k % 2 ? Math.PI / 2 : 0; l.name = 'Bead_Chain_Link'; g.add(l); }   // (down his back)
+    const n = 9; for (let k = 0; k < n; k++) { const t = k / (n - 1), a = Math.PI * (0.18 + 0.64 * t); const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), k % 3 ? stone : stoneDk); b.scale.x = 0.8; b.position.set(-Math.cos(a) * 0.36, 0.22 - Math.sin(a) * 0.3, 0.36 + Math.sin(a) * 0.06); b.name = 'Bead_Chain_Bead'; g.add(b); }
+    const c = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.012, 4, 16, Math.PI * 0.7), cord); c.rotation.set(0, 0, Math.PI * 1.15); c.position.set(0, 0.24, 0.38); g.add(c);
+    return g;
+  },
+  // the Tally's rod: an iron rod as long as he is tall, the frame's pointer, a stone bead slid on it near its head and a
+  // brass hook at the top for drawing the beads
+  reckonrod: () => {
+    const g = new THREE.Group(); g.name = 'Reckon_Rod';
+    const iron = mat(0x3e3c3a, 0.8, 0.5), brass = mat(0xc89a48, 0.85, 0.35), stone = mat(0xa8a296, 0, 0.8);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 2.2, 7), iron); rod.position.y = 0.55; rod.name = 'Reckon_Rod_Rod'; g.add(rod);
+    for (const y of [1.3, 1.52]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), stone); b.scale.y = 0.75; b.position.y = y; b.name = 'Reckon_Rod_Bead'; g.add(b); }
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 5, 10, Math.PI * 1.3), brass); hook.position.set(0.11, 1.68, 0); g.add(hook);
+    const foot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 4), brass); foot.rotation.x = Math.PI; foot.position.y = -0.58; g.add(foot);
+    return g;
+  },
+  // the Tithe-Reeve's hat (the head's space, on a skull): the empire's collector's, a broad-brimmed hat of black felt, its
+  // crown high and flat, a band of tarnished gold with the tithe's seal on it
+  reevehat: () => {
+    const g = new THREE.Group(); g.name = 'Reeve_Hat'; g.scale.setScalar(0.74); g.position.y = 0.18;
+    const felt = mat(0x1e1a22, 0, 0.9), gold = mat(0xb08a3a, 0.85, 0.35), wax = mat(0x7a1e16, 0.1, 0.5);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.06, 20), felt); brim.position.set(0, 0.92, -0.04); g.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.62, 16), felt); crown.position.set(0, 1.24, -0.04); g.add(crown);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.12, 16), gold); band.position.set(0, 1.0, -0.04); g.add(band);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 10), wax); seal.rotation.x = Math.PI / 2; seal.position.set(0, 1.0, 0.54); g.add(seal);
+    g.traverse((o) => { if (o.isMesh) o.name = 'Reeve_Hat'; });
+    return g;
+  },
+  // the reeve's hook: a long ash staff, a billhook's blade at its head curving forward, the tithe's tally notched down the
+  // staff; what the Tithe-Reeve gathers with (and the Unpaid sweeps with, in his hand)
+  reevehook: () => {
+    const g = new THREE.Group(); g.name = 'Reeve_Hook';
+    const wood = mat(0x6a5038, 0, 0.85), iron = mat(0x5a5856, 0.8, 0.4), edge = mat(0xb8bcc0, 0.9, 0.25), notch = mat(0x2e2014, 0, 0.9), gold = mat(0xb08a3a, 0.85, 0.35);
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.3, 7), wood); staff.position.y = 0.55; staff.name = 'Reeve_Hook_Staff'; g.add(staff);
+    for (let k = 0; k < 9; k++) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.014, 0.09), notch); c.position.y = 0.1 + k * 0.1; g.add(c); }
+    const fer = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.12, 8), gold); fer.position.y = 1.62; g.add(fer);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 5, 14, Math.PI * 1.1), iron); arc.scale.z = 0.35; arc.position.set(0.22, 1.85, 0); arc.rotation.z = -0.3; arc.name = 'Reeve_Hook_Blade'; g.add(arc);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.018, 4, 14, Math.PI * 1.0), edge); lip.scale.z = 0.3; lip.position.set(0.22, 1.85, 0); lip.rotation.z = -0.25; g.add(lip);
+    return g;
+  },
+  // the Tithe-Reeve's great ledger (the left hand): the tithe itself, a book as wide as his chest in purple-black leather,
+  // gold corners and clasp, the chain off its spine locked to his wrist
+  greatledger: () => {
+    const g = book({ name: 'Great_Ledger', w: 0.85, h: 0.66, t: 0.3, cover: 0x2a1a2e, edge: 0xb08a3a, pages: 0xd8cca8, clasp: 0xb08a3a, corners: true });
+    const iron = mat(0x4a4846, 0.8, 0.5);
+    for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 4, 8), iron); l.scale.y = 1.5; l.position.set(0, -k * 0.12, -0.36); if (k % 2) l.rotation.y = Math.PI / 2; g.add(l); }
+    return g;
+  },
+  // the Tithe-Reeve's coat (the hips' space): the empire's collector's long coat in purple-black, its edges in gold
+  reevecoat: () => coatSkirts({ name: 'Reeve_Coat', cloth: 0x2a1a2e, gold: 0xb08a3a, metal: 0.8, len: 0.72 }),
+  // Thane Ivo's hood (the head's space): a deerskin over his head and shoulders, the stag's own antlers left on it, standing
+  // up off his brow (round 1: an ochre band round its edge stood off him as a hoop round his shoulders)
+  antlerhood: () => {
+    const g = hoodShell({ name: 'Antler_Hood', cloth: 0x8a6a48, shade: 0x3a2a1c, open: 0.78, rz: 0.74, tip: 0.2 });
+    const bone = mat(0xd8c8a4, 0, 0.7);
+    const tube = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 10, r, 5, false), bone);
+    for (const s of [-1, 1]) {
+      const beam = tube([[s * 0.3, 0.9, 0.1], [s * 0.6, 1.3, 0.0], [s * 0.85, 1.7, -0.1], [s * 0.9, 2.0, 0.0]], 0.06); beam.name = 'Antler_Hood_Antler'; g.add(beam);
+      for (const [y, dx, dz] of [[1.15, 0.0, 0.35], [1.5, 0.15, 0.3], [1.8, -0.2, 0.2]]) { const t = tube([[s * (0.5 + (y - 1) * 0.6), y, 0.0], [s * (0.55 + (y - 1) * 0.6 + dx), y + 0.3, dz]], 0.032); t.name = 'Antler_Hood_Antler'; g.add(t); }
+    }
+    return g;
+  },
+  // a moot-horn on its baldric at the hip (the hips' space): an ox's horn, bound in bronze at its mouth, on a leather strap
+  moothorn: () => {
+    const g = new THREE.Group(); g.name = 'Moot_Horn';
+    const horn = mat(0xc8b48a, 0, 0.6), tip = mat(0x3a2a1c, 0, 0.6), bronze = mat(0x8a6a34, 0.7, 0.45);
+    const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector3(0.42 + t * 0.12 - t * t * 0.1, -0.02 - t * 0.2 + t * t * 0.28, 0.2 - t * 0.38)); }
+    const curve = new THREE.CatmullRomCurve3(pts), tube = new THREE.TubeGeometry(curve, 12, 0.06, 7, false), p = tube.attributes.position;
+    for (let i = 0; i < p.count; i++) { const k = Math.min(1, i / p.count), c = curve.getPointAt(k), s = 1 - 0.75 * k; p.setXYZ(i, c.x + (p.getX(i) - c.x) * s, c.y + (p.getY(i) - c.y) * s, c.z + (p.getZ(i) - c.z) * s); }
+    const m = new THREE.Mesh(tube, horn); m.name = 'Moot_Horn_Horn'; g.add(m);
+    const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.06, 10), bronze); mouth.position.copy(pts[0]); g.add(mouth);
+    const end = new THREE.Mesh(new THREE.SphereGeometry(0.025, 5, 4), tip); end.position.copy(pts[8]); g.add(end);
+    return g;
+  },
+  // the Unpaid's head (the head's space, on a skull): a sheaf's ears bound round its skull and standing up over it like a
+  // crown, two bands of twine, the tithe-lamp's light in its eyes under them
+  sheafhead: () => {
+    const g = new THREE.Group(); g.name = 'Sheaf_Head'; g.scale.setScalar(0.74); g.position.y = 0.16;
+    const straw = mat(0xc8b070, 0, 0.95), straw2 = mat(0x9a8250, 0, 0.95), ear = mat(0xd8c080, 0, 0.9), twine = mat(0x5a3e24, 0, 0.9);
+    for (let k = 0; k < 22; k++) { const a = (k / 22) * Math.PI * 2, s = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.9, 0.06), k % 3 ? straw : straw2); s.position.set(Math.cos(a) * 0.62, 0.9, Math.sin(a) * 0.58); s.rotation.y = -a; s.rotation.z = Math.cos(a) * 0.12; g.add(s); }
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + 0.1, e = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.5, 4), k % 2 ? ear : straw); e.position.set(Math.cos(a) * 0.55, 1.5 + (k % 3) * 0.08, Math.sin(a) * 0.5); e.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); g.add(e); }
+    for (const y of [0.7, 1.15]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.05, 5, 20), twine); b.rotation.x = Math.PI / 2; b.position.y = y; b.scale.y = 0.92; g.add(b); }
+    g.traverse((o) => { if (o.isMesh) o.name = 'Sheaf_Head'; });
+    return g;
+  },
+  // the Unpaid's arms (an upper arm's space): straw bound round it in a bundle, a band of twine, the ears off its shoulder
+  sheafarm: () => {
+    const g = new THREE.Group(); g.name = 'Sheaf_Arm';
+    const straw = mat(0xc8b070, 0, 0.95), straw2 = mat(0x9a8250, 0, 0.95), twine = mat(0x5a3e24, 0, 0.9);
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.035), k % 3 ? straw : straw2); s.position.set(Math.cos(a) * 0.12, 0.2, Math.sin(a) * 0.12); s.rotation.y = -a; g.add(s); }
+    const b = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 4, 12), twine); b.rotation.x = Math.PI / 2; b.position.y = 0.25; g.add(b);
+    return g;
+  },
 };
 
 // a long coat's skirts (the hips' space): broadcloth from the waist down, open at the front for the legs, its edges and

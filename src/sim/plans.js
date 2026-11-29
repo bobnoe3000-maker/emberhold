@@ -946,31 +946,75 @@ export const PLANS = {
     ], halls: [] },
   ] },
 
-  // ── The Root Granary (a prototype: the greenwood kit, docs/greenwood-dungeon.md; docs/dungeon-looks-plan.md item 12,
-  //    from the owner's two references): its way in under the great oaks (world doc §3.8; dungeon-catalog.md §4.5), the
-  //    first floor, open air under the canopy. No walls: the trunks, root-banks and mossed boulders bound each glade
-  //    (convert.js). The Tithe Road runs ruled straight through it west to east; the empire's arcade stands at the back of
-  //    one glade, the granary's door at the side of the last, steps up into the dark. The floor the one-floor template's
-  //    (dungeon-catalog.md §1); the end's door on its west side (a gateway at its north edge stood in front of the oaks'
-  //    glade). Every piece at an edge, the middles open. `tithe_road`, `arcade`, `falls` and `granary_door` are the
-  //    renderer's (no sim piece: convert.js); the rest are world.js recipes.
-  root_granary: { site: 'root_granary', name: 'The Root Granary', kind: 'wood', base: 56, flat: true, floors: [
-    { name: 'Under the Oaks', spaces: [
+  // ── The Root Granary (56–60; the Greenwood's last band, docs/greenwood-plan.md §4d, G5). Floor 1 the prototype (the
+  //    greenwood kit, docs/greenwood-dungeon.md; docs/dungeon-looks-plan.md item 12, from the owner's two references) made a
+  //    band floor: its way in under the great oaks, open air under the canopy. No walls: the trunks, root-banks and mossed
+  //    boulders bound each glade (convert.js). The Tithe Road runs ruled straight through it west to east; the empire's
+  //    arcade stands at the back of one glade, the granary's door at the side of the last, steps up into the dark (its
+  //    descent now: the Green Warden in it). `tithe_road`, `arcade`, `falls` and `granary_door` are the renderer's (no sim
+  //    piece: convert.js); the rest are world.js recipes. The Thornway's foes (the thorn-wardens, the wolves, the boars);
+  //    the Falls and the Arcade a level up. Floor 2 the Root Vault (the `rootvault` kit, new: the crypt's vault and arcade,
+  //    the oak's roots through its walls and floor, root curtains, earth falls), the Mole's floor-2 shape room for room:
+  //    the stirred tithe in its rows, the reeve's desk, the Tithe-Reeve under his great lamp, his four soul-cages round the
+  //    Lamp Hall's edge. A band of five: floor 1 at 56–58, floor 2 at 59–60 (`step` 3).
+  root_granary: { site: 'root_granary', name: 'The Root Granary', kind: 'wood', base: 56, step: 3, floors: [
+    { name: 'The Thornway', spaces: [
       { id: 'the_tithe_road', name: 'The Tithe Road', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'greenwood',
         dress: ['tithe_road', 'wood_lamps', 'mossy_boulders'], note: 'Where the road comes in under the oaks, its flags still in a line under the moss.' },
-      { id: 'the_great_oaks', name: 'The Great Oaks', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'ashbound',
+      { id: 'the_great_oaks', name: 'The Great Oaks', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'thornway',
         dress: ['tithe_road', 'ruin_blocks', 'mossy_boulders', 'wood_lamps'], note: 'The oldest of the oaks, and the road between them. The reeves\' carts came this way.' },
-      { id: 'the_falls', name: 'The Falls', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'ashbound',
+      { id: 'the_falls', name: 'The Falls', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
         dress: ['falls', 'mossy_boulders'], note: 'A glade under the falls, ferns to the knee, the spray in the air.' },
-      { id: 'the_arcade', name: 'The Arcade', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'ashbound',
+      { id: 'the_arcade', name: 'The Arcade', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
         dress: ['arcade', 'tithe_road', 'ruin_blocks', 'chest'], note: 'The empire built a gallery here to count the carts past. The moss has the gallery now.' },
-      { id: 'the_granary_door', name: 'The Granary Door', role: 'end', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'ashbound',
-        dress: ['granary_door', 'ruin_blocks', 'wood_lamps', 'chest'], note: 'The granary\'s door in under the roots, and the steps up to it. The clans sealed it the night no carts came.' },
+      { id: 'the_granary_door', name: 'The Granary Door', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'greenwood', foes: 'thornway', boss: 'green_warden',
+        dress: ['granary_door', 'ruin_blocks', 'wood_lamps', 'chest', 'stair_down'], note: 'The granary\'s door in under the roots, and the steps down into it. The clans sealed it the night no carts came. The Green Warden stands in it.' },
     ], halls: [
       { from: 'the_tithe_road', to: 'the_great_oaks', x: 32, y: 44, w: 10, h: 10 },
       { from: 'the_great_oaks', to: 'the_falls', x: 52, y: 20, w: 10, h: 10 },
       { from: 'the_great_oaks', to: 'the_arcade', x: 92, y: 44, w: 10, h: 10 },
       { from: 'the_great_oaks', to: 'the_granary_door', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+    { name: 'The Root Vault', spaces: [
+      { id: 'under_the_oak', name: 'Under the Oak', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 3, kit: 'rootvault',
+        dress: ['roots', 'lanterns', 'stair_up'], note: 'The foot of the granary\'s steps, the oak\'s roots come down through the vault over your head. The way up is behind you.' },
+      { id: 'the_sheaf_rows', name: 'The Sheaf Rows', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 3, kit: 'rootvault', foes: 'rootvault',
+        dress: ['sheaves', 'roots', 'barn_lamps'], note: 'The tithe laid in its rows under the arches, row on row, bound at ankle, waist and neck. The rows go back further than the lamps.' },
+      { id: 'the_reeves_desk_vault', name: 'The Reeve\'s Desk', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 4, kit: 'rootvault', foes: 'rootvault',
+        dress: ['tally_desk', 'ledgers', 'chest'], note: 'The reeve\'s own desk, under the roots, the last page of the account open on it.' },
+      { id: 'the_root_arcade', name: 'The Root Arcade', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 3, kit: 'rootvault', foes: 'rootvault',
+        dress: ['roots', 'root_curtains'], note: 'The empire\'s arcade, the oak\'s roots grown through every arch and hanging in curtains between them.' },
+      { id: 'the_lamp_hall', name: 'The Lamp Hall', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 4, kit: 'rootvault', foes: 'rootvault', boss: 'tithe_reeve',
+        dress: ['great_lamp', 'soul_cages', 'roots'], note: 'The great lamp the tithe was lit by, still lit, the soul-cages round the walls with someone in each. The Tithe-Reeve keeps the account.' },
+    ], halls: [
+      { from: 'under_the_oak', to: 'the_sheaf_rows', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_sheaf_rows', to: 'the_reeves_desk_vault', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_sheaf_rows', to: 'the_root_arcade', x: 110, y: 8, w: 10, h: 10 },
+      { from: 'the_root_arcade', to: 'the_lamp_hall', x: 132, y: 34, w: 10, h: 10 },
+    ] },
+  ] },
+
+  // ── The First Barn (60; the Greenwood's secret, docs/greenwood-plan.md §4e, G6): the oldest and plainest barn, low under
+  //    the brambles in the wood's south-west, where the first tithe was taken and a hedge-caller lies under the threshold.
+  //    One floor on the granary kit; the stirred tithe in its bays; no boss; the clans' half of the first tally in the
+  //    threshing floor's chest (sites.js `vault`), then it seals (`secret`, core.js). The Sister's Cabin's shape.
+  first_barn: { site: 'first_barn', name: 'The First Barn', kind: 'vault', base: 60, flat: true, floors: [
+    { name: 'The First Barn', spaces: [
+      { id: 'the_threshold', name: 'The Threshold', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'granary',
+        dress: ['barn_lamps', 'stair_up'], note: 'Inside the low door, over the stone they laid the hedge-caller under. Step over it, not on it.' },
+      { id: 'the_old_bays', name: 'The Old Bays', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'granary', foes: 'barn',
+        dress: ['sheaves', 'barn_posts', 'barn_lamps'], note: 'The first bays, the boards gone black. The first tithe is still in them.' },
+      { id: 'the_reeves_corner', name: 'The Reeve\'s Corner', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 0, kit: 'granary', foes: 'barn',
+        dress: ['tally_desk', 'barn_lamps', 'chest', 'shrine'], note: 'Where the first reeve sat with his stick and his knife. No desk then: a stool and a board.' },
+      { id: 'the_low_loft', name: 'The Low Loft', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'granary', foes: 'barn',
+        dress: ['sheaves', 'flails'], note: 'A loft you have to stoop under, the flails hung on its beam, the dust of the first harvest.' },
+      { id: 'the_first_floor', name: 'The First Floor', role: 'end', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 0, kit: 'granary', foes: 'barn',
+        dress: ['vault_chest', 'barn_posts', 'sheaves', 'barn_lamps'], note: 'The threshing floor where the first tithe was counted out and split. The clans\' half is still here.' },
+    ], halls: [
+      { from: 'the_threshold', to: 'the_old_bays', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_old_bays', to: 'the_reeves_corner', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_old_bays', to: 'the_low_loft', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_old_bays', to: 'the_first_floor', x: 48, y: 70, w: 10, h: 10 },
     ] },
   ] },
 

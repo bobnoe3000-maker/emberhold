@@ -145,7 +145,21 @@ export const CAMPS = [
   // and Coin's camp (quests.js), Nan Ruddock up its track once Arrears is done (npcs.js `afield`)
   { id: 'charcoal_carts', region: 'greenwood', kind: 'camp', name: 'The Charcoal Clearing', x: 150.5, y: 216.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 48,
     family: 'ford', band: ['carter', 'buyer', 'carter'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    ring: 'the_unpaid',   // (G7: at a quarter past, once Paid in Full is done, the Unpaid stands up out of the carts' loads here, ring.js UNPAID)
     dress: [['cookfire', 0, 0], ['sacks', -1.6, 3.8], ['crates', 4.6, -1.4], ['barrels', -4.4, 1.6]] },
+  // (G6, docs/greenwood-plan.md §4e) the rest of the Greenwood's, one at each band: the wood's wolves north of the ford
+  // (Hollin Ford Barn's band, 46), the boars' wallow in the glades west of the Tally-House (52), and the thorn-wardens in
+  // the wood off the Thornway, the reeves' door-wardens grown over (57). Each well off the roads (by more than its reach)
+  // and kept clear of the wood's trees (outdoor.js buildGreenwood keepOut)
+  { id: 'gw_wolves', region: 'greenwood', kind: 'camp', name: 'The wolf run', x: 214.5, y: 118.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 46,
+    family: 'ford', band: ['wolf', 'wolf', 'wolf'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    dress: [['carcass', 3.2, -2.6], ['bones', -3.6, 2.4], ['boulder', -4.6, -2.8]] },
+  { id: 'gw_boars', region: 'greenwood', kind: 'camp', name: 'The wallow', x: 96.5, y: 174.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 52,
+    family: 'thornway', band: ['boar', 'boar', 'boar'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    dress: [['spoil', 3.8, -2.6], ['bones', -3.8, 2.6], ['spoil', -4.4, -2.4]] },
+  { id: 'gw_thorns', region: 'greenwood', kind: 'camp', name: 'The Thornway', x: 62.5, y: 98.5, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 57,
+    family: 'thornway', band: ['thornwarden', 'wolf', 'thornwarden'], elite: 0.3, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    dress: [['bones', -4.2, 2.4], ['urns', 4.4, -2.6], ['boulder', 4.6, 2.8]] },
   // ── a STAND (v1.151 step 5, docs/tidemark-plan.md's build sheet): a held position, not a spawn point. Up only while its
   // chapter is in hand and its flag isn't set; its waves come in from `from` (an offset: the road east), a room's wave at
   // its level a step tougher each time, an elite every fourth, until `waves` have fallen; `allies` (classes) stand with the

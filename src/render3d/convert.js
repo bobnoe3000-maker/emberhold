@@ -25,6 +25,7 @@ import { KIT_TINT } from '../render/palette.js';
 import { SITES } from '../sim/sites.js';
 import { CAMP_BY } from '../sim/camps.js';
 import { PLANS } from '../sim/plans.js';
+import { lineRuns } from '../sim/dresslines.js';
 
 /** the most of ours a level takes each way: 128 of Luminati's */
 export const MAX_TILES = 256;
@@ -136,6 +137,10 @@ export const LEGEND = {
   // the tithe barn (Hollin Ford Barn's floor 2, the `granary` kit; docs/greenwood-plan.md §4a): broad oak boards worn pale,
   // straw strewn on them toward the walls, walls of dark oak weatherboarding on a stone footing, a sill a step darker
   // (painted by world.js, ours). Armenian letters: clear of every other kit's
+  // the Root Vault (the Root Granary's floor 2, the `rootvault` kit; docs/greenwood-plan.md §4d): the crypt's slabs, and the
+  // earth the oak's roots have heaved up through them (painted by world.js, ours); its walls the crypt's ashlar, roots through
+  // them (rootRun). Cyrillic letters: clear of every other kit's
+  'ӛ': { top: 'root_earth', side: 'crypt_wall', walkable: true }, 'ӝ': { top: 'crypt_top', side: 'crypt_wall', walkable: false },
   'ա': { top: 'barn_boards', side: 'barn_wall', walkable: true }, 'բ': { top: 'barn_straw', side: 'barn_wall', walkable: true },
   'գ': { top: 'tavern_cap', side: 'barn_wall', walkable: false }, 'դ': { top: 'tavern_cap', side: 'barn_sill', walkable: false },
   // the greenwood (docs/greenwood-dungeon.md; the Root Granary's way in, from the owner's two references): the glades' moss
@@ -874,6 +879,14 @@ KIT_LOOK.greenwood.wet = 'ford';
 // a barn at night by lanterns: a warm low fill, pools of lamp light in each room's middle, dust in the air
 const BARN_FILL = { sky: [0.8, 0.68, 0.54], ground: [0.52, 0.42, 0.32], lamps: 2.2 };
 KIT_LOOK.granary = { floor: ['ա', 'բ'], wall: 'գ', cave: 'գ', hour: 19.8, mix: 0, inside: true, barn: true, pools: true, fill: BARN_FILL, arch: 'barn_wall' };
+// (G5, docs/greenwood-plan.md §4d) the Root Vault (the Root Granary's floor 2, `rootvault`): the crypt kit's vault and arcade
+// under the oldest oak. Its slabs heaved up by the roots and the earth showing through them toward the walls (rootFloor),
+// the crypt's ashlar walls with the oak's roots come through the arcade's bays and down its piers into the floor, earth
+// fallen in where the vault has given (rootRun); the sim's roots up out of the floor, the root curtains hung between the
+// arches, the tithe in its rows, the great tithe-lamp and the soul-cages (ROOT_3D). Lit by the lamps it was tithed by: a
+// warm low fill, the great lamp's gold over the Lamp Hall, dust in the air
+const ROOT_FILL = { sky: [0.86, 0.8, 0.7], ground: [0.5, 0.42, 0.32], lamps: 2.2 };
+KIT_LOOK.rootvault = { floor: ['ӛ', '!'], wall: 'ӝ', cave: 'ӝ', hour: 19.6, mix: 0, inside: true, rootvault: true, pools: true, fill: ROOT_FILL, arch: 'crypt_wall' };
 const THEME_LOOK = { crypt: KIT_LOOK.gallery, dread: KIT_LOOK.barracks, cave: KIT_LOOK.cellar, nave: KIT_LOOK.nave, cinder: KIT_LOOK.cultcut, chasm: { floor: ['U', 'm'], wall: 'x', hour: 22.8 },
   warren: KIT_LOOK.warren, ember: KIT_LOOK.ember, lava: KIT_LOOK.lava, mire: KIT_LOOK.mound, sluice: KIT_LOOK.locks, poison: KIT_LOOK.vats, water: KIT_LOOK.abbey };
 // (item 11, docs/art-critic-pass-stone.md) a generated floor (no plan, no kit: the Mere Tower, the endless floors to come)
@@ -904,7 +917,7 @@ const AMB_TINT = { pithead: [1.08, 0.97, 0.86], warren: [1.04, 0.96, 0.88], embe
   tavern: [1.3, 1.06, 0.84], tavern_cellar: [1.3, 1.06, 0.84],
   seacave: [0.94, 1.0, 1.12], hulk: [1.22, 1.04, 0.86] };
 AMB_TINT.frostkeep = [0.9, 1.0, 1.2];
-AMB_TINT.granary = [1.26, 1.02, 0.8];   // (the barn's: lamplight's warmth in the fill)   // (the Praetory's: a cold fill, the torches warm against it)
+AMB_TINT.granary = [1.26, 1.02, 0.8]; AMB_TINT.rootvault = [1.2, 1.04, 0.84];   // (the Root Vault's: the great lamp's and the lanterns' gold in its fill, G5)   // (the barn's: lamplight's warmth in the fill)   // (the Praetory's: a cold fill, the torches warm against it)
 // (item 8, docs/art-critic-pass-stone.md round 3: the Cold Seam's fill a step up, so its timber, rails and carts read on
 // the rock: at the old tint a shoring set stood black against black)
 Object.assign(AMB_TINT, { pithead: [1.17, 1.05, 0.93], warren: [1.13, 1.04, 0.95] });
@@ -1103,6 +1116,28 @@ COUNT_3D.clerk_desk_y = COUNT_3D.desk = COUNT_3D.desk_y = COUNT_3D.clerk_desk;
 // they stood as black posts in a pale room)
 COUNT_3D.pillar = (x, z, h, k, { trim }) => trim.push({ k: 'cpillar', x, z, broken: 0, seed: h % 997 });
 COUNT_3D.brokenpillar = (x, z, h, k, { trim }) => trim.push({ k: 'cpillar', x, z, broken: 1, seed: h % 997 });
+// ── the Tally-House's own (G4, docs/greenwood-plan.md §4c; sim/world.js `tally_racks`, `abacus_rails`, `bead_heaps`,
+// `great_frame`), against the back wall they stand by (wallOf: north, else west), into the inside kit's batch:
+//   · a rack of tally sticks, the count's notches cut in each, bundles of them hung under the shelves, a seal on one;
+//   · an abacus rail: two iron rods along the wall on oak brackets, stone beads the size of fists strung on them, slid
+//     into their counts;
+//   · a heap of beads come off a rail, on the flags, the broken rod in it;
+//   · the great frame (`great_frame`, its 7 × 3 footprint): the hall's abacus, wall-high, its oak uprights and its seven
+//     rails of beads, which move (world.js stepAbacus: one slides every few seconds, and one each time the Tally moves a
+//     bead, 'bossBeads'); a dark way at its foot the tallymen step out of, lit from inside
+const wallRot = (wall) => (!wall ? 0 : wall.side === 'w' ? Math.PI / 2 : 0);
+const atWall = (wall, x, z, out) => (!wall ? [x, z] : wall.side === 'w' ? [r2(wall.x + out), z] : [x, r2(wall.z + out)]);
+Object.assign(COUNT_3D, {
+  tally_rack: (x, z, h, k, { trim, wall }) => { const [px, pz] = atWall(wall, x, z, 0.35); trim.push({ k: 'ctrack', x: px, z: pz, rot: wallRot(wall), seed: h % 997 }); },
+  abacus_rail: (x, z, h, k, { trim, wall }) => { const [px, pz] = atWall(wall, x, z, 0.28); trim.push({ k: 'cabacus', x: px, z: pz, rot: wallRot(wall), seed: h % 997 }); },
+  bead_heap: (x, z, h, k, { trim }) => trim.push({ k: 'cbeads', x, z, rot: r2((h % 11) * 0.57), seed: h % 997 }),
+  great_frame: (x, z, h, k, { trim, add, wall }) => {
+    const [px, pz] = atWall(wall, x, z, 0.75), rot = wallRot(wall), out = rot ? [1.2, 0] : [0, 1.2];
+    trim.push({ k: 'cframe', x: px, z: pz, rot, top: CR_TOP_Y - 0.25, seed: h % 997 });
+    add({ type: 'light', x: r2(px + out[0] * 0.2), z: r2(pz + out[1] * 0.2), dy: 0.9, color: '#ffb468', intensity: 2.2, distance: 4, flicker: 0.1, nightOnly: false });   // (the way at its foot, lit from inside)
+    add({ type: 'light', x: r2(px + out[0] * 1.8), z: r2(pz + out[1] * 1.8), dy: 3.0, color: COUNT_LIGHT, intensity: 1.8, distance: 5.5, flicker: 0.03, nightOnly: false });   // (the frame's face, lit: round 1, at 3.2 its beads burned white)
+  },
+});
 /** MAGMA_LIGHT: a light every this many of the flow's tiles (of ours), along a run: the rooms have their braziers and
  *  torches already, and Luminati keeps the dozen nearest the camera (docs/art-critic-pass-magma-vault.md, the budget) */
 const MAGMA_LIGHT = 12;
@@ -1229,11 +1264,11 @@ const WHOLE_WALLS = new Set(['Æ', 'Ø']);
 // (the Undercroft's brick arcade and its bone room, the crypt's and the ossuary's in fen brick; the counting house's
 // ledger walls: items 6, 9)
 Object.assign(WALL_STYLE, { 'б': 'fencrypt', 'п': 'fenossuary', 'с': 'counting' });
-WALL_STYLE['գ'] = 'barn';   // (v1.167: the tithe barn's, barnRun)
+WALL_STYLE['գ'] = 'barn'; WALL_STYLE['ӝ'] = 'rootcrypt';   // (G5: the Root Vault's crypt walls, the oak's roots through them: rootRun)   // (v1.167: the tithe barn's, barnRun)
 /** the styles whose back walls stand the crypt's four units, under an arcade (the palace's grander, its own pieces) */
-const ARCADED = new Set(['crypt', 'ossuary', 'palace', 'fencrypt', 'fenossuary', 'counting']);
+const ARCADED = new Set(['crypt', 'ossuary', 'palace', 'fencrypt', 'fenossuary', 'counting', 'rootcrypt']);
 /** a stone's near sill, a step darker (the crypt's limestone, the palace's) */
-const SILL_OF = { ':': ';', '*': ';', '|': '?', 'б': 'т', 'п': 'т', 'с': 'ч', 'գ': 'դ' };
+const SILL_OF = { ':': ';', '*': ';', '|': '?', 'б': 'т', 'п': 'т', 'с': 'ч', 'գ': 'դ', 'ӝ': ';' };
 /** the walls' heights for a building's inside; the back faces, for its frame @returns {{ i: number, j: number, n: 's' | 'e' }[]} */
 function tavernWalls(W, D, heights, open, looks, tiles, only = null) {
   const faces = [];
@@ -1307,7 +1342,8 @@ function tavernDress(faces, arches, open, add, trim, roomAt = () => null, story 
         // (the Undercroft's runs the crypt's, in fen brick: each piece marked `fen`, world.js builds it in the reed town's
         // brick and lime; its bays' story its own, the eel-men's traps and nets hung among the shelves)
         const n0 = trim.length, fen = style.startsWith('fen');
-        (style === 'counting' ? countingRun : style === 'crypt' || style === 'fencrypt' ? cryptRun : ossuaryRun)(a, b, { key, s, n, P, add, trim, clearOf, story: fen ? FEN_STORY : CRYPT_STORY });
+        (style === 'counting' ? countingRun : style === 'crypt' || style === 'fencrypt' || style === 'rootcrypt' ? cryptRun : ossuaryRun)(a, b, { key, s, n, P, add, trim, clearOf, story: fen ? FEN_STORY : CRYPT_STORY });
+        if (style === 'rootcrypt') rootRun(a, b, { key, n, P, trim, clearOf });   // (the Root Vault's: the oak's roots through the arcade, G5)
         if (fen) for (let i = n0; i < trim.length; i++) trim[i].fen = 1;
         continue;
       }
@@ -1460,6 +1496,10 @@ function ossuaryRun(a, b, { key, s, n, P, add, trim, clearOf }) {
 // house, QUOTA, on its board, which is not text, only its strokes (a long wall's middle bay). On every other pilaster
 // the clerk's cool lamp, its light every other one. Every choice a hash of the tile: the same office every visit.
 const COUNT_STORY = ['ledgers', 'tally', 'ledgers', 'ledgers', 'tally'];
+/** the sim's own pieces against a counting house's back walls (the Tally-House's, G4), for this floor: [x, z, half-length]
+ *  in Luminati's units; their bays left bare (dungeon() sets it before the walls are dressed) */
+let WALL_HELD = /** @type {[number, number, number][]} */ ([]);
+const WALL_HELD_R = { abacus_rail: 3.2, tally_rack: 1.8, great_frame: 3.8 };
 const COUNT_LIGHT = '#dfe6f0';   // (round 1: a bluer white went violet through the grade)
 function countingRun(a, b, { key, s, n, P, add, trim, clearOf }) {
   const [x0, z0] = P(a), [x1, z1] = P(b);
@@ -1475,19 +1515,21 @@ function countingRun(a, b, { key, s, n, P, add, trim, clearOf }) {
   }
   const piers = [a, b]; for (let t = a + 4; t <= b - 3; t += 4) piers.push(t);
   piers.sort((p, q) => p - q);
+  // (a lamp on the piers' beat (§4.6): on every other pier the Tally-House's long walls set four in a row, 2026-11-29)
+  const lampAt = beats(piers.length, `${key}|${a}`, 'cl'); let lit = 0;
   piers.forEach((t, q) => {
     const [x, z] = P(t); if (!clearOf(x, z)) return;
     const end = t === a ? 1 : t === b ? -1 : 0;
     trim.push({ k: 'cpilaster', x, z, n, end, top: CR_TOP_Y });
-    if (!end && q % 2 === 1) {
-      const light = q % 4 === 1 ? add({ type: 'light', x: r2(x + (s ? 0 : 0.6)), z: r2(z + (s ? 0.6 : 0)), dy: 2.2, color: COUNT_LIGHT, intensity: 3.4, distance: 5, flicker: 0.04, nightOnly: false }) : null;
+    if (!end && lampAt[q]) {
+      const light = lit++ % 2 === 0 ? add({ type: 'light', x: r2(x + (s ? 0 : 0.6)), z: r2(z + (s ? 0.6 : 0)), dy: 2.2, color: COUNT_LIGHT, intensity: 3.4, distance: 5, flicker: 0.04, nightOnly: false }) : null;
       trim.push({ k: 'clamp', x, z, n, y: TAV_FLOOR_Y + 2.2, light });
     }
   });
   const bays = []; for (let q = 0; q < piers.length - 1; q++) if (piers[q + 1] - piers[q] >= 3) bays.push([(piers[q] + piers[q + 1]) / 2, piers[q + 1] - piers[q]]);
   const rule = s && b - a >= 14 ? bays[(bays.length / 2) | 0]?.[0] : null, o = hash('cv', key) % COUNT_STORY.length;
   bays.forEach(([t, w], q) => {
-    const [x, z] = P(t); if (!clearOf(x, z)) return;
+    const [x, z] = P(t); if (!clearOf(x, z) || WALL_HELD.some(([hx, hz, r]) => Math.abs(hx - x) < r && Math.abs(hz - z) < 1.6)) return;   // (a bay the sim's own piece stands in front of: the Tally-House's rails and racks, G4)
     const kind = t === rule ? 'quotaboard' : COUNT_STORY[(o + q) % COUNT_STORY.length], seed = hash('cy', key, t) % 997;
     if (kind === 'ledgers') trim.push({ k: 'furn', type: 'shelf', x: r2(x + (s ? 0 : 0.34)), z: r2(z + (s ? 0.34 : 0)), rot: s ? 0 : Math.PI / 2, s: 1.4, opts: { kind: 'books', width: Math.min(2.4, w - 0.9), height: 2.4, seed } });
     else trim.push({ k: kind, x, z, n, y: TAV_FLOOR_Y + 1.7, seed });
@@ -2407,11 +2449,14 @@ function woodDress(W, D, wood, L, x0, y0, add, trim, arches) {
     const edge = d === 0 && (!isFloor(x - 1, z) || !isFloor(x + 1, z) || !isFloor(x, z - 1) || !isFloor(x, z + 1));
     if (!(edge || (d > 0 && d < 3.2)) || kept(x, z) || wood.onRoad(j)) continue;
     if (R('f', i, j) > (wet ? 0.55 : edge ? 0.22 : 0.3)) continue;
-    const px = x + (R('fx', i, j) - 0.5) * 0.7, pz = z + (R('fz', i, j) - 0.5) * 0.7;
+    const px = x + (R('fx', i, j) - 0.5) * 1.1, pz = z + (R('fz', i, j) - 0.5) * 1.1;   // (round 11: at 0.7 five ferns stood in a line down a glade's straight edge, §4.6)
     const s = edge ? 0.7 + R('fs', i, j) * 0.3 : 0.85 + R('fs', i, j) * 0.5;
     if (s * 0.9 > tallest(px, pz, 0.5) + 0.25) continue;   // (a tall fern on a near bank hid a figure's feet)
     trim.push({ k: 'wfern', x: r2(px), z: r2(pz), y: d === 0 ? F0 : BANK, s: r2(s), seed: hash('wfn', i, j) % 997 });
   }
+  // ── (§4.6) a fern or a bank's lip that falls into line with three of its kind along a glade's straight edge is let go:
+  //    every second of a run (the jitter alone left one run on Hollin Ford's floor 1)
+  unline(trim, ['wfern', 'wbank']);
   // ── the mist: one sheet a little over the ground, clear over the glades and thickening out into the wood
   // (round 3: thin before the glades, where nothing's behind it but the camera: there it lay as a flat pale field over the
   // wood's foot of the frame)
@@ -2435,12 +2480,27 @@ function woodDress(W, D, wood, L, x0, y0, add, trim, arches) {
   //    where the camera looks across them at a fight, heaped up at the back
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const d = dist[j * W + i]; if (d < 0.9 || d > 1.6 || wood.onRoad(j)) continue;
-    const x = i + 0.5 + (R('bx', i, j) - 0.5) * 0.4, z = j + 0.5 + (R('bz', i, j) - 0.5) * 0.4;
+    const x = i + 0.5 + (R('bx', i, j) - 0.5) * 1.0, z = j + 0.5 + (R('bz', i, j) - 0.5) * 1.0;   // (a unit's jitter: at 0.4 the bank's lip along a straight glade edge set them four in a row, §4.6)
     if (kept(x, z, 0.5) || R('bk', i, j) > 0.55 || placed.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] * 0.7 + 0.5)) continue;
     const may = Math.max(0.28, tallest(x, z, 1.0));   // (on a near edge a low lip of moss, knee-high at most: the camera looks across it at the fight)
     placed.push([x, z, 0.8]);
     if (R('bb', i, j) < 0.28 && may > 0.6) trim.push({ k: 'wboulder', x: r2(x), z: r2(z), y: BANK, s: r2(Math.min(1.3 + R('bs', i, j) * 0.9, may * 1.5)), seed: hash('wbe', i, j) % 997 });
     else trim.push({ k: 'wbank', x: r2(x), z: r2(z), y: BANK, h: r2(Math.min(0.5 + R('bh', i, j) * 0.6, may)), rot: r2(R('br', i, j) * Math.PI), seed: hash('wbn', i, j) % 997 });
+  }
+}
+/** a run of one kind set down in a line (dresslines.js lineRuns, in the sim's tiles: the renderer's units are two) thinned:
+ *  every second piece of it let go, until no run is left @param {any[]} trim @param {string[]} kinds */
+function unline(trim, kinds) {
+  for (let pass = 0; pass < 3; pass++) {
+    const pts = trim.filter((q) => kinds.includes(q.k) && q.x != null).map((q) => ({ kind: q.k, x: q.x * 2, y: q.z * 2, q }));
+    const runs = lineRuns(pts); if (!runs.length) return;
+    const drop = new Set();
+    for (const r of runs) {
+      const on = pts.filter((p) => p.kind === r.kind && Math.abs((r.axis === 'x' ? p.y : p.x) - r.at) <= 0.75 && (r.axis === 'x' ? p.x : p.y) >= r.from - 0.01 && (r.axis === 'x' ? p.x : p.y) <= r.to + 0.01)
+        .sort((a, b) => (r.axis === 'x' ? a.x - b.x : a.y - b.y));
+      on.forEach((p, i) => { if (i % 2 === 1) drop.add(p.q); });
+    }
+    for (let i = trim.length - 1; i >= 0; i--) if (drop.has(trim[i])) trim.splice(i, 1);
   }
 }
 /** the greenwood's pieces (sim/world.js greenwood dressing): the waymarks' lamps on their posts, the empire's fallen blocks and
@@ -2576,6 +2636,41 @@ const BARN_3D = {
   cart: (x, z, h, k, { trim }) => trim.push({ k: 'tiltcart', x, z, y: TAV_FLOOR_Y, rot: r2(((h % 5) - 2) * 0.2 + (h % 2 ? Math.PI : 0)), seed: h % 997 }),
 };
 BARN_3D.brazier = BARN_3D.lantern;   // (no open fire in a barn full of straw: a doorway's brazier a lantern on its post)
+// ── the Root Vault's pieces (G5, docs/greenwood-plan.md §4d; sim/world.js the rootvault kit: `roots`, `root_curtains`,
+// `great_lamp`, `soul_cages`, and the barn's `sheaves`, `tally_desk`, `barn_lamps`), into the inside kit's batch:
+//   · a root: one of the oldest oak's, a great root heaved up out of the floor in an arch and down into it again, the
+//     slabs it broke tipped round it, rootlets off it;
+//   · a root curtain: the roots come down through the vault between the arches and hanging to the floor in a curtain,
+//     thin, swaying a little, earth caught in them;
+//   · the great tithe-lamp: the lamp the tithe was lit by, an iron lantern twice a man's height hung on four chains from
+//     the vault over the Lamp Hall's back third, lit gold (world.js: the room's light);
+//   · a soul-cage: an iron gibbet-cage on its post and foot, a sheaf bound inside it, someone in each; the tithe-lamp's gold
+//     faint in it
+const ROOT_3D = {
+  ...BARN_3D,
+  root: (x, z, h, k, { trim, wall }) => trim.push({ k: 'vroot', x, z, y: TAV_FLOOR_Y, rot: r2(wall && wall.d < 3 ? (wall.side === 'n' ? 0 : Math.PI / 2) + ((h % 7) - 3) * 0.12 : (h % 13) * 0.48), seed: h % 997 }),
+  root_curtain: (x, z, h, k, { trim, wall }) => trim.push({ k: 'vcurtain', x: wall && wall.side === 'w' ? r2(wall.x + 0.4) : x, z: wall && wall.side === 'n' ? r2(wall.z + 0.4) : z, y: TAV_FLOOR_Y, top: CR_TOP_Y, rot: wall && wall.side === 'w' ? r2(Math.PI / 2) : 0, seed: h % 997 }),
+  great_lamp: (x, z, h, k, { trim, add }) => {
+    const light = add({ type: 'light', x, z, dy: 2.4, color: '#ffb040', intensity: 9, distance: 12, flicker: 0.06, nightOnly: false });
+    trim.push({ k: 'greatlamp', x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.8, light });
+  },
+  soul_cage: (x, z, h, k, { trim, add }) => {
+    add({ type: 'light', x, z, dy: 1.1, color: '#f0c060', intensity: 1.2, distance: 2.6, flicker: 0.2, nightOnly: false });   // (whoever's in it, faint)
+    trim.push({ k: 'soulcage', x, z, y: TAV_FLOOR_Y, rot: r2((h % 9) * 0.35), seed: h % 997 });
+  },
+};
+/** the Root Vault's back walls over the crypt's arcade (cryptRun): the oak's roots come through the arcade, down a pier or
+ *  out of a bay into the floor (`vwroot`), every few tiles on the wall's beat; a long wall's earth fall where the vault
+ *  has given, a mound of earth with roots through it at the wall's foot (`vfall`). Every choice a hash of the wall */
+function rootRun(a, b, { key, n, P, trim, clearOf }) {
+  const slots = []; for (let t = a + 1.5; t <= b - 1.5; t += 2.5) slots.push(t);   // (round 1: on a beat of three a long wall held two or three: the roots through every arcade)
+  const on = beats(slots.length, `${key}|${a}`, 'rr'), fall = b - a >= 12 ? slots[Math.floor(slots.length * (0.3 + (hash('rf', key, a) % 40) / 100))] : null;
+  slots.forEach((t, q) => {
+    const [x, z] = P(t); if (!clearOf(x, z)) return;
+    if (t === fall) trim.push({ k: 'vfall', x, z, n, y: TAV_FLOOR_Y, top: CR_TOP_Y, seed: hash('vf', key, t) % 997 });
+    else if (on[q]) trim.push({ k: 'vwroot', x, z, n, y: TAV_FLOOR_Y, top: CR_TOP_Y, seed: hash('vw', key, t) % 997 });
+  });
+}
 // ── the pass (the Pilgrims' Stair, docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13, from the owner's three
 // references: a snowfield with a frozen pool among big blocks of dark rock, ledges over a drop into cloud with a rope
 // bridge across a crevasse, a canyon of brown rock with a frozen river and broken bridges). No walls: behind a ledge
@@ -2879,6 +2974,13 @@ function dungeon(w, o = {}) {
   }
   const inside = !!look.inside, faces = inside && !look.pass ? tavernWalls(W, D, heights, open, looks, tiles) : inside ? [] : null;   // (a building's walls stand whole: below)
   // (the tithe barn, v1.167: its boards bare and worn down the middle of each room, straw strewn on them toward the walls)
+  // (the Root Vault, G5: the earth heaved up through the slabs toward the walls, a slab's breadth into the room and patches
+  // further out; the slabs whole down the middle)
+  if (looks.some((l) => l?.rootvault)) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const lk = looks[j * W + i]; if (!lk || !lk.rootvault || heights[j][i] !== '2') continue;
+    let near = 9; for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++) if (!open(i + di, j + dj)) near = Math.min(near, Math.max(Math.abs(di), Math.abs(dj)));
+    tiles[j][i] = near <= 1 || (near === 2 && hash('rv', i, j) % 2 === 0) || (near === 3 && hash('rv', i, j) % 5 === 0) ? lk.floor[0] : lk.floor[1];
+  }
   if (look.barn) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const lk = looks[j * W + i]; if (!lk || !lk.barn || heights[j][i] !== '2') continue;
     let near = 9; for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) if (!open(i + di, j + dj)) near = Math.min(near, Math.max(Math.abs(di), Math.abs(dj)));
@@ -2911,6 +3013,7 @@ function dungeon(w, o = {}) {
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
   // hanging there burned white, §4.6)
   const lamps = /** @type {[number, number][]} */ ([]); for (const [k, kind] of w.props) if (PROP_LIGHT[kind]) { const [x, y] = k.split(',').map(Number); lamps.push([X(x + 0.5), Z(y + 0.5)]); }
+  WALL_HELD = []; for (const [k, kind] of w.props) if (WALL_HELD_R[kind]) { const [x, y] = k.split(',').map(Number); WALL_HELD.push([X(x + 0.5), Z(y + 0.5), WALL_HELD_R[kind]]); }
   if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); if (look.barn && L.plan) for (const r of L.rooms) if (KIT_LOOK[r.kit]?.barn && r.rw * r.rh > 200) add({ type: 'emitter', x: r2((r.cx + 0.5 - x0) / 2), z: r2((r.cy + 0.5 - y0) / 2), preset: 'dust', size: [r2(r.rw * 0.3), 3.2, r2(r.rh * 0.3)], dy: 2.0, count: 22 }); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim } }); }
   // (v1.166) the Seventh Tower's roof (Highmarch's second floor, docs/highmarch-floor2-proposal.md §6): the salt marsh at
   // high water far under the tower, and the drowned fleet riding in it off the roof's south and east parapets, their
@@ -2962,7 +3065,8 @@ function dungeon(w, o = {}) {
     if (inside && look.counting && COUNT_3D[kind]) { COUNT_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }
     if (inside && look.ramparts && RAMP_3D[kind]) { RAMP_3D[kind](x, z, h, kind, { add, trim, open }); continue; }
     if (wood && WOOD_3D[kind]) { WOOD_3D[kind](x, z, h, kind, { add, trim, wood, sw: w.stairwell, X }); continue; }
-    if (inside && look.barn && BARN_3D[kind]) { BARN_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }   // (the tithe barn's, v1.167)   // (the greenwood's: docs/greenwood-dungeon.md)
+    if (inside && look.barn && BARN_3D[kind]) { BARN_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }
+    if (inside && look.rootvault && ROOT_3D[kind]) { ROOT_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }   // (the Root Vault's, G5)   // (the tithe barn's, v1.167)   // (the greenwood's: docs/greenwood-dungeon.md)
     // (the hulk's way in, a gangway or the Grace's reef ladder, takes the wharf's rope coils and nets: with no drawer of
     // their own there they stood as dark hooded shapes, read as foes: docs/art-critic-pass-tidemark-step7.md)
     if (inside && (look.water || (look === KIT_LOOK.hulk && (kind === 'rope' || kind === 'net'))) && DOCK_3D[kind]) { DOCK_3D[kind](x, z, h, kind, { add, trim, open, edge: edgeOf(open, x, z) }); continue; }

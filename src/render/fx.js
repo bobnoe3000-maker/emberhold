@@ -126,6 +126,15 @@ export const FX_STYLES = {
   enemy_barnwight:   { col: [240, 220, 150], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [250, 236, 190], wide: 1.1 },
   enemy_tallyman:    { col: [230, 190, 110], attack: 'shot', attack2: 'shot', heavy: 'shot', spark: [240, 210, 150] },
   boss_reeves_clerk: { col: [255, 190, 90], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [255, 215, 150], wide: 1.25 },
+  // (the rest of the Greenwood, §4c–§4e) the boar's tusks; the thorn-wardens' briar spear in the wood's green; the Tally's rod
+  // in his amber, his heavy the bead called; the Green Warden's spear, his heavy the roots; the Tithe-Reeve's hook in the
+  // great lamp's gold; the Unpaid's hook swept wide in straw-gold
+  enemy_boar:        { col: [230, 215, 190], attack: 'stab', attack2: 'arc', heavy: 'stab', spark: [240, 225, 200], heavySpark: [200, 170, 130], wide: 1.1 },
+  enemy_thornwarden: { col: [160, 230, 110], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [200, 240, 160], heavySpark: [150, 210, 90] },
+  boss_the_tally:    { col: [255, 190, 90], attack: 'stab', attack2: 'arc', heavy: 'cast', spark: [255, 215, 150], wide: 1.3 },
+  boss_green_warden: { col: [170, 240, 110], attack: 'stab', attack2: 'arc', heavy: 'cast', heavyCol: [140, 230, 90], spark: [210, 250, 170], heavySpark: [160, 230, 100], wide: 1.35 },
+  boss_tithe_reeve:  { col: [255, 200, 90], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [255, 225, 150], wide: 1.35 },
+  boss_unpaid:       { col: [240, 210, 130], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [250, 230, 170], heavySpark: [230, 190, 110], wide: 1.6, quake: true },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },

@@ -16,7 +16,7 @@ test('a new game: the next chapter is Maudry\'s', () => {
   assert.deepEqual(CHAPTERS, ['ch1_smoke_over_the_vale', 'ch1_the_diggers', 'ch1_ember_in_the_fist', 'ch1_the_standard',
     'ch2_fog_on_the_canal', 'ch2_the_locks', 'ch2_the_sickpools', 'ch2_the_bells', 'ch2_the_rolls', 'ch2_the_last_office',
     'ch3_the_wickham_road', 'ch3_short_shift', 'ch3_paid_by_weight', 'ch3_gone_back_to_work', 'ch3_night_shift', 'ch3_quota',
-    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice', 'ch5_arrears', 'ch5_charcoal_and_coin']);
+    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice', 'ch5_arrears', 'ch5_charcoal_and_coin', 'ch5_moot_of_antlers', 'ch5_the_tally', 'ch5_the_thornway', 'ch5_paid_in_full']);
   assert.deepEqual(storyStatus(sim.state, status(sim)), { kind: 'next', id: 'ch1_smoke_over_the_vale', giver: 'maudry_fenn', town: 'Thornwick' });
 });
 
@@ -60,7 +60,7 @@ test('Act II: a chapter given in Saltmere says so; every chapter told, the end i
   S.party[0].level = 13;
   assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch2_the_locks', giver: 'dace_pike', town: 'Saltmere' });
   for (const id of CHAPTERS) S.quests[id] = { st: 3, step: 0, n: [] };
-  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'the last chapter told is the Greenwood\'s (v1.167: Act V\'s first two)');
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'the last chapter told is the Greenwood\'s (G5: Act V to its end)');
   // (v1.155) Fog on the Canal done: Dace Pike has Wren's marker to settle ('owed'), whether she's found or not
   S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['toadking', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
   S.bosses = { toadking: 1 }; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['wren', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
@@ -128,15 +128,21 @@ test('Act III (v1.124): after Act II, Ilse in Thornwick sends the company north;
   S.party[0].level = 45; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch5_arrears', giver: 'grandmother_yew', town: 'Rookstead' });
   S.quests.ch5_arrears = { st: 3, step: 1, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch5_charcoal_and_coin', level: 48 });
   S.party[0].level = 48; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch5_charcoal_and_coin', giver: 'grandmother_yew', town: 'Rookstead' });
-  S.quests.ch5_charcoal_and_coin = { st: 3, step: 1, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'Act V\'s first two told');
-  S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['clerk']);
-  S.bosses = { reeves_clerk: 1 }; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['moth'], 'the Clerk down: Moth still in the loft');
-  S.party.push({ id: 'moth', cls: 'shaman' }); assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), [], 'Moth with you'); S.party.pop();
+  S.quests.ch5_charcoal_and_coin = { st: 3, step: 1, n: [] }; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch5_moot_of_antlers', level: 50 });
+  // (G4–G5) the Moot of Antlers (Yew's), the Tally (Thane Ivo's), the Thornway and Paid in Full (Yew's); then Act V is told
+  for (const [id, lv, giver] of [['ch5_moot_of_antlers', 50, 'grandmother_yew'], ['ch5_the_tally', 53, 'thane_ivo'], ['ch5_the_thornway', 55, 'grandmother_yew'], ['ch5_paid_in_full', 57, 'grandmother_yew']]) {
+    S.party[0].level = lv; const n = storyStatus(S, status(sim)); assert.deepEqual([n.kind, n.id, n.giver], ['next', id, giver]);
+    S.quests[id] = { st: 3, step: 0, n: [] };
+  }
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'Act V told');
+  S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['clerk', 'thetally', 'lirien', 'greenboard']);
+  S.bosses = { reeves_clerk: 1, the_tally: 1, green_warden: 1, tithe_reeve: 1 }; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id)[0], 'moth', 'the Clerk down: Moth still in the loft');
+  S.party.push({ id: 'moth', cls: 'shaman' }); assert.ok(!openLeads(S, status(sim), 'greenwood').some((l) => l.id === 'moth'), 'Moth with you'); S.party.pop();
   const C = JSON.parse(readFileSync(new URL('../content/story.json', import.meta.url), 'utf8'));
   for (const id of ['foreman', 'tamsin', 'reachboard', 'showingoff', 'reachchronicle', 'ninthvault']) assert.ok(C.leads[id], id);
   assert.ok(C.nextFound);
   assert.ok(C.end.reach.title && C.end.reach.text && C.leadsTitle.reach);
   assert.ok(C.end.tidemark.title && C.end.tidemark.text);
   for (const id of ['harbourmaster', 'maren', 'hesk', 'lampfort', 'brinecross']) assert.ok(C.leads[id], id);
-  assert.ok(C.end.greenwood.title && C.end.greenwood.text && C.leadsTitle.greenwood); for (const id of ['clerk', 'moth']) assert.ok(C.leads[id], id);
+  assert.ok(C.end.greenwood.title && C.end.greenwood.text && C.leadsTitle.greenwood); for (const id of ['clerk', 'moth', 'moot', 'thetally', 'greenwarden', 'tithereeve', 'greenchronicle', 'firstbarn', 'courtesies', 'greenboard', 'lirien']) assert.ok(C.leads[id], id);
 });

@@ -81,7 +81,12 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // code on the hound's bones), the Redhand carters (a kettle hat, a cudgel, the carts' rope), the Cult's buyers (hooded,
   // a purse, the ember rod), the barn-wights (the tithe bound in straw, drawn half seen: GHOSTLY), the tallymen (Ashbound
   // clerks in chains, a tally-weight on its chain) and the Reeve's Clerk (the ledger, the tally-stick)
-  wolf: 'enemy_wolf', carter: 'enemy_carter', buyer: 'enemy_buyer', barnwight: 'enemy_barnwight', tallyman: 'enemy_tallyman', reeves_clerk: 'boss_reeves_clerk' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  wolf: 'enemy_wolf', carter: 'enemy_carter', buyer: 'enemy_buyer', barnwight: 'enemy_barnwight', tallyman: 'enemy_tallyman', reeves_clerk: 'boss_reeves_clerk',
+  // (the rest of the Greenwood, greenwood-plan.md §4c–§4e; variants GW6, GW7, GWB2–GWB5) the Thornway's wild boar (built in code
+  // on the hound's bones) and the thorn-wardens (the reeves' Ashbound door-wardens, the wood grown over them); the Tally
+  // chained to his great frame, the Green Warden under his branches, the Tithe-Reeve with his ledger and hook; the Unpaid,
+  // the Greenwood's region boss, the Root Granary's host bound as one great sheaf
+  boar: 'enemy_boar', thornwarden: 'enemy_thornwarden', the_tally: 'boss_the_tally', green_warden: 'boss_green_warden', tithe_reeve: 'boss_tithe_reeve', the_unpaid: 'boss_unpaid' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -92,7 +97,7 @@ const STAND_LINES = /** @type {Record<string, { first?: string[], wave?: string,
   // (v1.167, Greenwood G4: the moot at the Antler Stones, camps.js antler_moot)
   antler_moot: { held: ['Thane Ivo blows the moot-horn', '“Back to your stones. We\'re not finished.”'], after: 'The carters and the wardens go back into the trees' },
 });
-const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5 });   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
+const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5, the_unpaid: 1.9 });   // (the Unpaid: the Root Granary's host as one, baked a boss's 1.2 men, drawn twice a man's height and more on its land)   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
 // every other boss drawn twice its size (the owner, 2026-11-28: "The Grace should be 2x taller or bigger so its an obvious
 // boss. Same for all, at least 2x"): baked a third taller than a man (73 px), drawn 2.6 men, twice anything in its hall;
 // the region's giants keep their own (BIG, four men). Presentation only: the sim's reach, footprint and blows are its own
@@ -103,7 +108,7 @@ const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine:
 const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 /** how much larger than its model a foe is drawn @param {any} e @param {any} [atl] his atlas @param {any} [w] the world */
 const bigOf = (e, atl, w) => BIG[e.kind] || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
-const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk']));   // (they rise from the ground and shamble)
+const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid']));   // (they rise from the ground and shamble)
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
 const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });
@@ -1235,7 +1240,20 @@ export function createRenderer(canvas, sim, input) {
     else if (e.landed) { sfx.end('boss_mark_told', e.by); moment('boss_mark', e, { ally: true, life: e.t || undefined }); banner = { text: `${bossName(e.id)} ${bossLine.mark[0]}`, sub: bossLine.mark[1], until: clock() + 1800, small: true }; }
     else if (e.ended) sfx.end('boss_mark', e.by);
   });
-  sim.bus.on('battle', (b) => { if (!b.on) sfx.endAll(['boss_mark_told', 'boss_mark', 'tally_mark']); });   // (nothing strikes the mark off when the party walks out of the room)
+  // (G4) the Tally's beads (battle.js 'bossBeads'): told at the great frame's foot for its wind, then the bead moved and a
+  // tallyman out of the frame (world.js stepAbacus slides it on the frame itself)
+  sim.bus.on('bossBeads', (e) => {
+    if (e.coming) moment('boss_beads_told', { ...e, tid: null }, { ally: true, life: e.wind || undefined });
+    else if (e.landed) { sfx.end('boss_beads_told', e.by); moment('boss_beads', { ...e, tid: null }, { ally: true, tid: null, landedTid: e.tid }); }
+  });
+  // (G5) the Green Warden's roots (battle.js 'bossRoots'): the marked places told for their wind, then the roots up out of
+  // them (`reached`: the rings, else the one at x, y)
+  sim.bus.on('bossRoots', (e) => {
+    const reached = (e.rings || e.at || []).map((q) => ({ x: q.x ?? q[0], y: q.y ?? q[1] }));
+    if (e.coming) moment('boss_roots_told', { ...e, tid: null, reached }, { ally: true, life: e.wind || undefined, r: e.r });
+    else if (e.landed) { sfx.end('boss_roots_told', e.by); moment('boss_roots', { ...e, tid: null, reached }, { ally: true, r: e.r }); }
+  });
+  sim.bus.on('battle', (b) => { if (!b.on) sfx.endAll(['boss_mark_told', 'boss_mark', 'tally_mark', 'boss_beads_told', 'boss_roots_told']); });   // (nothing strikes the mark off when the party walks out of the room)
   sim.bus.on('bossFlood', (e) => { if (e.level > 0) { moment('boss_bells', e); jolt('bell', e.x ?? sim.state.player.x, e.y ?? sim.state.player.y); } });
   sim.bus.on('levelUp', (l) => {
     const i = sim.state.party.findIndex((q) => q.id === l.id), m = sim.state.party[i]; if (!m) return;   // (one on the bench isn't drawn)
@@ -1285,7 +1303,10 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossSluice', ({ id }) => { banner = { text: `${bossName(id)} opens the sluice`, sub: bossLine.sluice[1], until: clock() + 1800, small: true }; });
   sim.bus.on('bossChutes', ({ id }) => { banner = { text: `${bossName(id)} blows the whistle`, sub: bossLine.chutes[1], until: clock() + 1800, small: true }; });
   sim.bus.on('bossMud', ({ id }) => { banner = { text: `${bossName(id)} stamps`, sub: bossLine.mud[1], until: clock() + 1800, small: true }; });
-  sim.bus.on('bossCage', () => { banner = { text: "Teague's cage breaks", sub: "a soul goes free · he's only a man now", until: clock() + 2400, small: true }; });
+  sim.bus.on('bossCage', (e) => {
+    if (e.id === 'teague') { banner = { text: "Teague's cage breaks", sub: "a soul goes free · he's only a man now", until: clock() + 2400, small: true }; return; }
+    moment('boss_cage', e);   // (G5: a Tithe-Reeve's soul-cage opened, a shield of his gone: skillfx.js)
+  });
   sim.bus.on('bossVespers', () => { banner = { text: 'Another sister stands to sing', sub: bossLine.vespers[1], until: clock() + 2000, small: true }; });
   sim.bus.on('bossFlood', ({ level }) => { banner = level ? { text: 'A bell · the water rises', sub: bossLine.bells[1], until: clock() + 2000, small: true } : { text: 'The water goes down', until: clock() + 1800, small: true }; });
   sim.bus.on('bossKindle', ({ id }) => { banner = { text: `${bossName(id)} kindles the dead`, sub: bossLine.kindle[1], until: clock() + 2000, small: true }; });

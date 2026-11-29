@@ -1,6 +1,6 @@
 // The Root Granary's way in (docs/greenwood-dungeon.md; docs/dungeon-looks-plan.md item 12, from the owner's two
-// references): a forest dungeon, open air under the great oaks. The sim's side: a parked site on the Greenwood (a land not
-// built yet), one authored floor of `greenwood` glades, each dressed as plans.js writes it, the fighting glades' middles
+// references): a forest dungeon, open air under the great oaks. The sim's side: (G5, docs/greenwood-plan.md §4d) the Root
+// Granary's first floor now, the Thornway's band floor (test/root-granary.test.mjs the rest), its `greenwood` glades, each dressed as plans.js writes it, the fighting glades' middles
 // open, nothing on the stairs or in a doorway, every glade reached. The renderer's: no walls, the wood's ground a step up
 // round every glade, the Tithe Road's flags, the trunks kept low wherever they'd stand between the camera and a glade, the
 // arcade, the granary's door and the falls built, the pieces ours (no cards).
@@ -21,14 +21,14 @@ const propsOf = (w, part) => {
   return out;
 };
 
-test('the Root Granary: a parked prototype on the Greenwood at 56, one authored floor of greenwood glades, its plan sound', () => {
+test('the Root Granary: the prototype\'s glades its first floor (G5), at 56, the Thornway\'s foes, its plan sound', () => {
   const S = SITES.root_granary;
-  assert.ok(S && S.plan && S.flat && S.parked, 'authored, flat, parked');
-  assert.equal(S.region, 'greenwood'); assert.equal(S.floors, 1); assert.equal(S.family, 'ashbound'); assert.equal(S.base, 56);
-  assert.ok(!siteOpen('root_granary', []), 'no door on any land yet');
+  assert.ok(S && S.plan && !S.flat && !S.parked, 'authored, a band, open');
+  assert.equal(S.region, 'greenwood'); assert.equal(S.floors, 2); assert.equal(S.family, 'thornway'); assert.equal(S.base, 56);
+  assert.ok(siteOpen('root_granary', []), 'its door on the Greenwood');
   const P = PLANS.root_granary;
   assert.deepEqual(checkPlan(P), []);
-  const spaces = P.floors.flatMap((f) => f.spaces);
+  const spaces = P.floors[0].spaces;
   assert.deepEqual(spaces.map((s) => s.id), ['the_tithe_road', 'the_great_oaks', 'the_falls', 'the_arcade', 'the_granary_door']);
   assert.ok(spaces.every((s) => s.kit === 'greenwood'));
 });
@@ -36,8 +36,8 @@ test('the Root Granary: a parked prototype on the Greenwood at 56, one authored 
 test('the Root Granary: each glade dressed as written, on every seed', () => {
   for (const seed of SEEDS) {
     const w = wood(seed), oaks = propsOf(w, 'the_great_oaks'), arcade = propsOf(w, 'the_arcade'), door = propsOf(w, 'the_granary_door');
-    assert.ok(oaks.fallen_block >= 1 && oaks.brokenpillar === 1, `seed ${seed}: the empire's stone in the oaks`);
-    assert.ok(arcade.fallen_block >= 1 && arcade.chest === 1 && door.chest === 1, `seed ${seed}: the arcade's and the door's`);
+    assert.ok(oaks.brokenpillar === 1, `seed ${seed}: the empire's stone in the oaks`);   // (G5: the greenwood kit's own furniture first, as Hollin Ford's: its fallen blocks where they fit)
+    assert.ok(arcade.chest === 1 && door.chest === 1, `seed ${seed}: the arcade's and the door's`);
     assert.ok((propsOf(w, 'the_tithe_road').boulder || 0) >= 1, `seed ${seed}: boulders by the road`);
     for (const r of w.level.rooms) { const p = propsOf(w, r.part); assert.ok((p.lantern || 0) + (p.brazier || 0) >= 1, `seed ${seed}: ${r.part}'s lamps`); }
   }
@@ -46,7 +46,7 @@ test('the Root Granary: each glade dressed as written, on every seed', () => {
 test('the Root Granary: the fighting glades keep their middles open, nothing on the stairs or in a doorway, every glade reached', () => {
   for (const seed of SEEDS) {
     const w = wood(seed), L = w.level;
-    for (const r of L.rooms.filter((q) => q.family && q !== L.entrance)) {
+    for (const r of L.rooms.filter((q) => q.family && q !== L.entrance && q !== L.descentRoom)) {   // (G5: the Granary Door a descent now, the stairwell its middle)
       let solid = 0, n = 0, mid = 0;
       for (const [k, c] of L.cells) {
         if (c.kind !== 'floor' || c.room !== r.id) continue;
@@ -67,7 +67,7 @@ test('the Root Granary: the fighting glades keep their middles open, nothing on 
   }
 });
 
-test('the Root Granary: a fight in the great oaks, the Ashbound come; in the land the sim does not know, and out by the stair', () => {
+test('the Root Granary: a fight in the great oaks, the Thornway\'s come; in the Greenwood, and out by the stair onto its overland', () => {
   const sim = createSim(20260807, undefined, { scene: 'dungeon', site: 'root_granary' }); sim.tick();
   assert.equal(sim.state.region, 'greenwood');
   const L = sim.world.level, r = L.rooms.find((q) => q.part === 'the_great_oaks'), p = sim.state.player;
@@ -76,7 +76,7 @@ test('the Root Granary: a fight in the great oaks, the Ashbound come; in the lan
   assert.ok((sim.world.enemies || []).length > 0, 'a wave comes');
   const out = createSim(20260807, undefined, { scene: 'dungeon', site: 'root_granary' }); out.tick();
   const q = out.state.player; q.x = q.px = out.world.exitAt.x; q.y = q.py = out.world.exitAt.y; out.tick();
-  assert.equal(out.world.kind, 'overland', 'the stair up comes out on an overland (the Vale: the Greenwood is not built)');
+  assert.equal(out.world.kind, 'overland', 'the stair up comes out on the overland'); assert.equal(out.state.region, 'greenwood');
 });
 
 test('the Root Granary drawn: glades in the wood, no walls, the road, the trunks low before every glade, its set pieces built (no cards)', () => {

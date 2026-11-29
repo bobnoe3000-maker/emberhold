@@ -1594,7 +1594,8 @@ function buildGreenwood(seed) {
 
   // THE WOOD (its own stream): oak and birch, thick, the groves' clusters most of it; glades by a slow noise; nothing on a
   // road, a place, the river's water or the view in front of a place; past the edges, all wood
-  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, tallyhouse, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN];
+  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, tallyhouse, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN,
+    ...campsOf('greenwood').map((c) => [c.x, c.y])];   // (G6: the spawn points' ground open, as the clearing's is)
   const sights = [[rookstead[0] + 10, rookstead[1]], [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, granary, stones, clearing];
   const wet = (x, y) => { const g = groundAt(o, x, y).g; return g === G.POOL || g === G.WATER || g === G.BANK || g === G.MARSH; };
   const clear = (x, y, r) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 34, 18) && !wet(x, y)
@@ -1622,10 +1623,16 @@ function buildGreenwood(seed) {
   // (G4) the Tally-House's door at its portico, on the road's north edge (the road's own tiles south of it: walking the
   // road west never takes it)
   o.exits.push({ x0: tally[0] - 2.5, y0: tally[1] - 1.5, x1: tally[0] + 2.5, y1: tally[1] + 0.8, to: 'dungeon', site: 'tally_house' });
+  // (G5, §4d) the Root Granary's door under the oldest oak at the Thornway's end; (G6, §4e) the First Barn's, low under the
+  // brambles in the wood's south-west, shut until the Greenwood's Chronicle set finds it (sites.js siteOpen)
+  o.exits.push({ x0: granary[0] - 2, y0: granary[1] - 2.5, x1: granary[0] + 1.5, y1: granary[1] + 2.5, to: 'dungeon', site: 'root_granary' });
+  o.exits.push({ x0: firstbarn[0] - 2, y0: firstbarn[1] - 2, x1: firstbarn[0] + 2, y1: firstbarn[1] + 2, to: 'dungeon', site: 'first_barn' });
   o.arrivals = { default: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, rookstead: { x: rookstead[0] + 9.5, y: rookstead[1] + 0.5 }, solmere: { x: 255.5, y: entry[1] + 0.5 },
     hollin_ford: { x: hollin[0] - 14.5, y: hollin[1] + 0.5 },
     hollin_ford_barn: { x: barn[0] + 0.5, y: barn[1] - 4.5 },   // (back up the track toward the road, off the way in)
-    tally_house: { x: tally[0] + 0.5, y: tally[1] + 4.5 } };   // (G4: out on the road, off the portico)
+    tally_house: { x: tally[0] + 0.5, y: tally[1] + 4.5 },
+    root_granary: { x: granary[0] + 6.5, y: granary[1] + 0.5 },   // (G5: back on the Thornway, off the oak's door)
+    first_barn: { x: firstbarn[0] + 6.5, y: firstbarn[1] + 0.5 } };   // (G6: out of the brambles, east)   // (G4: out on the road, off the portico)
   o.spawn = o.arrivals.default;
   return o;
 }

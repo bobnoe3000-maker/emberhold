@@ -130,7 +130,7 @@ export function createStage({ sim, renderer, params, setPaused }) {
   sim.bus.on('windup', (e) => { const f = (sim.world.enemies || []).find((o) => o.id === e.by); if (f && (fx.foes.includes(f.kind) || (fx.boss && f.boss === fx.boss))) foeLog(`${f.boss || f.kind}:${e.bolt ? 'shot' : e.heavy ? 'heavy' : 'blow'}`, e); });
   // (a plain blow has no wind-up event, the telegraph grammar's: it's logged as it lands, from the striker to the struck)
   sim.bus.on('combat', (c) => { if (c.t === 'hit' && c.party && (fx.foes.includes(c.src) || (fx.boss && c.boss))) foeLog(`${c.boss ? fx.boss : c.src}:blow`, { by: null, x: c.ax ?? c.x, y: c.ay ?? c.y, tx: c.x, ty: c.y }); });
-  for (const [ev, m] of [['bossSwarm', 'swarm'], ['bossCall', 'call'], ['bossMark', 'mark']]) sim.bus.on(ev, (e) => { if (fx.boss && e.id === fx.boss) foeLog(`${e.id}:${m}`, e); });
+  for (const [ev, m] of [['bossSwarm', 'swarm'], ['bossCall', 'call'], ['bossMark', 'mark'], ['bossBeads', 'beads'], ['bossRoots', 'roots'], ['bossCage', 'cage']]) sim.bus.on(ev, (e) => { if (fx.boss && e.id === fx.boss) foeLog(`${e.id}:${m}`, e); });
   sim.bus.on('skill', (e) => { if (FX && st.ready && !fx.foes.length && !fx.boss && (fx.cls ? classOf(e.id) === fx.cls : !fx.skills.length || fx.skills.includes(e.id))) { st.casts.push({ id: e.id, at: e.at, by: e.by, x: e.x, y: e.y, tx: e.tx, ty: e.ty, t: sim.state.t }); if (st.casts.length > 200) st.casts.shift(); } });
   renderer.setStage(() => {
     if (FX) {                                                    // (kept on its feet, its MP full: the skills fire on their own rules)

@@ -10402,5 +10402,523 @@
   ],
   "face": "moth",
   "height": 0.88
+ },
+ {
+  "id": "GW6",
+  "cls": "Creature",
+  "label": "Wild boar \u00b7 the Thornway (a dark bristled hump, a crest of long bristles down the spine, white tusks low in front; creatures.js boar, the dogs' trot)",
+  "creature": {
+   "kind": "boar"
+  },
+  "height": 0.6
+ },
+ {
+  "id": "GW7",
+  "cls": "Greenwood",
+  "label": "Thorn-warden \u00b7 the Thornway (one of the reeves' door-wardens, Ashbound, the wood grown over him: a legion's helm and cuirass half swallowed in bark, briar thorns out of it, moss, a sprig where the plume was; his spear gone to a briar stem; the wood's green in his eyes)",
+  "model": "Skeleton_Warrior",
+  "hold": {
+   "handslot.r": "thornspear"
+  },
+  "wear": {
+   "head": "thornhelm",
+   "chest": "barkplate"
+  },
+  "eyes": "0x9ae06a",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#b4ae94",
+     "#3a382a"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#4a3c2e",
+     "#16120c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#3a3a2a",
+     "#121208"
+    ]
+   }
+  ],
+  "height": 1.02
+ },
+ {
+  "id": "GWB2",
+  "cls": "Boss",
+  "label": "The Tally \u00b7 the Tally-House's great frame (the count's reckoner, the Reeve's Clerk's kind grown grand and chained to the frame: a tall reckoner's cap with a stone bead at its crown, a collar and the great chain to the frame down his back, a string of stone beads the size of fists over his breast, the frame's iron pointer-rod; the tithe-lamp's amber in his eyes)",
+  "model": "Skeleton_Mage",
+  "hold": {
+   "handslot.r": "reckonrod",
+   "handslot.l": "clerkledger"
+  },
+  "wear": {
+   "head": "reckoncap",
+   "chest": "beadchain",
+   "lowerarm.l": "shackle",
+   "lowerarm.r": "shackle"
+  },
+  "hide": [
+   "Skeleton_Mage_Hat"
+  ],
+  "eyes": "0xffa838",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8ccb0",
+     "#4e4636"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#2e2c34",
+     "#0c0a10"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#3a3640",
+     "#0e0c10"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#b08a40",
+     "#3a2a10"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#2e2c34",
+     "#0c0a10"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#2e2c34",
+     "#0c0a10"
+    ]
+   }
+  ],
+  "height": 1.12,
+  "frame": {
+   "scale": {
+    "chest": 1.15
+   }
+  }
+ },
+ {
+  "id": "GWB3",
+  "cls": "Boss",
+  "label": "The Green Warden \u00b7 the Granary Door (the first of the door-wardens, the wood grown over him longest: the thorn-warden's helm under two great branches like a stag's, leafed and hung with mistletoe, a mantle of moss and fern to his knees, the briar spear; the wood's green in his eyes)",
+  "model": "Skeleton_Warrior",
+  "hold": {
+   "handslot.r": "thornspear"
+  },
+  "wear": {
+   "head": [
+    "thornhelm",
+    "wardencrown"
+   ],
+   "chest": [
+    "barkplate",
+    "mossmantle"
+   ]
+  },
+  "eyes": "0xb0f070",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#a8a88a",
+     "#343626"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#4a3c2e",
+     "#16120c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#3a3a2a",
+     "#121208"
+    ]
+   }
+  ],
+  "height": 1.1,
+  "frame": {
+   "scale": {
+    "chest": 1.15
+   }
+  }
+ },
+ {
+  "id": "GWB4",
+  "cls": "Boss",
+  "label": "The Tithe-Reeve \u00b7 the Lamp Hall (the empire's collector, bound to his ledger: a broad black hat with the tithe's seal, a long coat of purple-black edged in tarnished gold, the reeve's chain with its weights, the great ledger chained to his wrist, the reeve's hook he gathers with; the great lamp's gold in his eyes)",
+  "model": "Skeleton_Mage",
+  "hold": {
+   "handslot.r": "reevehook",
+   "handslot.l": "greatledger"
+  },
+  "wear": {
+   "head": "reevehat",
+   "chest": "reevechain",
+   "hips": "reevecoat",
+   "lowerarm.l": "shackle"
+  },
+  "hide": [
+   "Skeleton_Mage_Hat"
+  ],
+  "eyes": "0xffc040",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8ccb0",
+     "#4e4636"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#2a1a2e",
+     "#0a060c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2a1a2e",
+     "#0a060c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#b08a3a",
+     "#3a2a10"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#2a1a2e",
+     "#0a060c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#2a1a2e",
+     "#0a060c"
+    ]
+   }
+  ],
+  "height": 1.14,
+  "frame": {
+   "scale": {
+    "chest": 1.12
+   }
+  }
+ },
+ {
+  "id": "GWB5",
+  "cls": "Boss",
+  "label": "The Unpaid \u00b7 the Greenwood's region boss (the Root Granary's host as one: a great figure of the clans' dead bound as sheaves, straw over its bones and twine round it, a sheaf's ears standing up round its skull like a crown, the reeve's hook in its hand; the tithe-lamp's gold in its eyes)",
+  "model": "Skeleton_Warrior",
+  "hold": {
+   "handslot.r": "reevehook"
+  },
+  "wear": {
+   "head": "sheafhead",
+   "chest": "sheafbind",
+   "hips": "sheafskirt",
+   "upperarm.l": "sheafarm",
+   "upperarm.r": "sheafarm"
+  },
+  "eyes": "0xf0d070",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8d4c4",
+     "#5a564a"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#8a8470",
+     "#2a281e"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#3a3830",
+     "#121210"
+    ]
+   }
+  ],
+  "height": 1.2,
+  "frame": {
+   "scale": {
+    "chest": 1.25
+   }
+  }
+ },
+ {
+  "id": "N37",
+  "cls": "NPC",
+  "label": "Thane Ivo \u00b7 the Antler Stones (Thane of the Antlers: a big man in a deerskin with the stag's antlers left on its hood, the clans' ochre and green, the moot-horn at his hip and an axe he'd rather be using)",
+  "model": "Barbarian",
+  "show": [
+   "2H_Axe"
+  ],
+  "wear": {
+   "head": "antlerhood",
+   "hips": "moothorn"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#a8742a",
+     "#3a2408"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#3c5a2c",
+     "#121c0c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#6a4e34",
+     "#20160c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#5a4430",
+     "#1a120a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#4a3a2a",
+     "#16100a"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#3c5a2c",
+     "#121c0c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a2e22",
+     "#120e08"
+    ]
+   }
+  ],
+  "face": "thane_ivo",
+  "height": 1.08
+ },
+ {
+  "id": "N38",
+  "cls": "NPC",
+  "label": "Lirien \u00b7 the Antler Stones (an elf who comes every seventy years: tall and slight, pointed ears, long hair gone silver-grey, a travel-worn cloak of grey-green over pale wool, nothing in her hands)",
+  "model": "Mage",
+  "show": [],
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#8a9480",
+     "#2a3028"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#5e6a58",
+     "#1c221a"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#c8c2b0",
+     "#4a463c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#6a7460",
+     "#20261c"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#4a5444",
+     "#161a14"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#5e6a58",
+     "#1c221a"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a3a30",
+     "#121210"
+    ]
+   }
+  ],
+  "face": "lirien",
+  "height": 1.0
  }
 ]

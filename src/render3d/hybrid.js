@@ -250,6 +250,8 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   let decor = /** @type {{ name: string, x: number, z: number, air: number, row: number }[]} */ ([]), decorFor = null;
   const state = { level: null, sprites: 0, loads: 0, failed: '', timing: { convert: 0, sprites: 0, load: 0 } };
   sim.bus.on('gateOpened', (e) => { gateDropAt.set(e.id, last || performance.now()); });
+  // (G4) the Tally's count: each bead he moves slides one on the great frame (world.js stepAbacus)
+  let beadN = 0; sim.bus.on('bossBeads', (e) => { if (e.landed) beadN++; });
   // (v1.154, Highmarch) the walls' and the palace's moments in the fights' light (skillfx.js, the boss pass's pattern: a
   // moment from the one it starts from to those it reaches): a tower shield turning a blow, the Champion's wall called,
   // Lucan's song begun, broken or sung out, and his sitting down
@@ -388,7 +390,8 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // the Kingstone's tells (battle.js ringTells: battle.tells), each its share wound (p) and, landed, its flash fading
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
-        ringOn: ringOn(renderer, sim),   // (a region boss whose window is open in this land: its set piece stands, world.js)
+        ringOn: ringOn(renderer, sim),
+        beads: beadN,   // (the Tally's beads moved: world.js stepAbacus)   // (a region boss whose window is open in this land: its set piece stands, world.js)
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a
         // wight re-armed, a spoiled piece's smoke, a vent's slag)
         puffs: (c.puffs && c.puffs.length) || surfs.length ? (c.puffs || []).map((q) => ({ kind: q.kind, x: (q.x - origin.x) / 2, z: (q.y - origin.y) / 2 })).concat(surfs.splice(0)) : null,

@@ -1318,5 +1318,39 @@
   "shape": "thin",
   "frame": "soft",
   "expression": "neutral"
+ },
+ "thane_ivo": {
+  "skin": "rose",
+  "hair": "long",
+  "hairColor": "auburn",
+  "brows": "heavy",
+  "browColor": "auburn",
+  "eyes": "sharp",
+  "iris": "grey",
+  "mouth": "grim",
+  "nose": "broad",
+  "beard": "full",
+  "beardColor": "auburn",
+  "marks": [
+   "scar"
+  ],
+  "shape": "thick",
+  "frame": "strong",
+  "expression": "fierce"
+ },
+ "lirien": {
+  "skin": "porcelain",
+  "hair": "long",
+  "hairColor": "grey",
+  "brows": "thin",
+  "browColor": "grey",
+  "eyes": "narrow",
+  "iris": "green",
+  "mouth": "line",
+  "nose": "long",
+  "ears": "pointed",
+  "shape": "oblong",
+  "frame": "soft",
+  "expression": "neutral"
  }
 }

@@ -31,10 +31,12 @@ export const PAR = {
   highmarch: [12, 17],   // (v1.154: 11.6, pace.mjs three seeds)
   hollin_ford_barn: [10, 15],   // (v1.167, the Greenwood: 9.5, pace.mjs three seeds)
   tally_house: [9, 14],   // (G4: 8.8, pace.mjs three seeds)
+  root_granary: [11, 16],   // (G5: 11.0, pace.mjs three seeds)
   // one floor, no boss, and the secrets: pace.mjs walked to their end as the stars do (v1.146: the end room's chest, or the
   // vault), 3 seeds: medians 3.9, 5.0 (the inn, once its cellar hall had its chest), 6.6, 3.9, 7.5 min
   haddow_crypt: [4, 6], shuttered_inn: [5, 8], lamp_fort: [5, 7],   // (v1.151: the Lamp Fort, 4.1)
   ninth_milestone: [7, 10], reedholm_undercroft: [4, 6], ninth_vault: [8, 12], sisters_cabin: [8, 12],
+  first_barn: [4, 6],   // (G6: 3.2, pace.mjs three seeds)
 };
 
 /** the stars a finished run earns @param {string} site @param {number} secs @param {number} downs @returns {number} */

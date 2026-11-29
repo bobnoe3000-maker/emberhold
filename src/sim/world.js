@@ -101,6 +101,10 @@ export const DRESS = {
   // roof (barn_posts), the threshing floor's boards, the bays down the sides; the Unpaid laid in rows like sheaves. Its
   // look the renderer's (convert.js KIT_LOOK.granary)
   granary:  { rooms: ['storehouse', 'storehouse', 'storehouse'], decor: ['sacks', 'crates', 'lantern'], obstacles: ['pillar'] },
+  // (G5, docs/greenwood-plan.md §4d: the Root Granary's second floor) the Root Vault: the crypt kit's vault and arcade, the
+  // oldest oak's roots through its walls and floor (roots), hanging in curtains between the arches (root_curtains), earth
+  // fallen in; the tithe in its rows; the Tithe-Reeve's great lamp and his soul-cages. Its look the renderer's (convert.js)
+  rootvault: { rooms: ['crypt', 'crypt', 'crypt'], decor: ['urns', 'candles', 'bones'], obstacles: ['pillar'] },
 };
 // An authored room (plans.js), dressed for what it was (the dressing pass: docs/vale-dungeon-dressing.md). Its plan's
 // `dress` names the pieces; each name is a small recipe here, placed by the room's own axes: u along its length, v
@@ -126,6 +130,9 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // (G4, the Tally-House: docs/greenwood-plan.md §4c) the racks of tally sticks; the Abacus Floor's rails of stone beads
   // along its walls, the heaps of beads off them, and its last hall's great frame
   'tally_rack', 'abacus_rail', 'bead_heap', 'great_frame',
+  // (G5, the Root Vault) the oak's roots through its floor at the walls, the root curtains between its arches, the great lamp
+  // over the Lamp Hall, the Tithe-Reeve's four soul-cages round its edge (battle.js `arrears`)
+  'root', 'root_curtain', 'great_lamp', 'soul_cage',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -149,6 +156,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   fallen_block: 4,   // (the greenwood's)
   alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
   tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
+  root: 6, root_curtain: 4, great_lamp: 1, soul_cage: 4,   // (the Root Vault's, G5)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
 /** what stands out on an authored room's floor, by its place (not the kit's whole list: a gibbet in the stables and the
  *  gate-warden's chapel, a monolith in the legion's vault, said nothing) */
@@ -183,9 +191,9 @@ Object.assign(DOOR_LIGHT, { strand: 'lantern', fortwall: 'torch' });
 Object.assign(PLAN_THEME, { strand: 'cave', fortwall: 'storehouse' });
 // (v1.167, Hollin Ford Barn) the barn: nothing stands out on its floors but its own posts (barn_posts), its doorways lit by
 // the barn's lanterns
-Object.assign(PLAN_OB, { granary: [] });
-Object.assign(DOOR_LIGHT, { granary: 'lantern' });
-Object.assign(PLAN_THEME, { granary: 'storehouse' });
+Object.assign(PLAN_OB, { granary: [], rootvault: [] });   // (G5: the Root Vault's floors open but for its own roots)
+Object.assign(DOOR_LIGHT, { granary: 'lantern', rootvault: 'lantern' });
+Object.assign(PLAN_THEME, { granary: 'storehouse', rootvault: 'crypt' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
  * owner, 2026-11-28, of the Gull Isles' gun deck: "dressing should have rules to not repeat and line up the same
  * dressing") a row as a place's things stand in it: the piece in twos and threes at the row's step, a gap two to four
@@ -446,6 +454,15 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'tally_racks': for (const u of [-0.8, -0.42, 0.36]) if (count('tally_rack') < 2) putAt(u * L, -wall, 'tally_rack'); break;   // (two: the first that's clear of the doorways of three places)
       case 'abacus_rails': for (const u of has('great_frame') ? [-0.86, 0.64] : [-0.64, -0.08, 0.5]) putAt(u * L, -wall, 'abacus_rail'); break;
       case 'bead_heaps': at(2, 6, 'bead_heap'); break;
+      // ── the Root Vault (G5, docs/greenwood-plan.md §4d; plans.js root_granary floor 2): the oak's roots come through the
+      // floor at the walls and in the corners' thirds (never the middle: the fight's), the root curtains hang at the back
+      // wall between the arches (three at their own steps, §4.6), the great lamp hangs over the Lamp Hall's back third (walked
+      // under: FLAT_PROPS), and the Tithe-Reeve's four soul-cages stand round its edge: two at the back wall, one at each
+      // end, low enough by the near side (battle.js `arrears` finds them by kind)
+      case 'roots': for (const [u, v] of [[-0.82, -0.7], [0.56, -0.78], [0.84, 0.5], [-0.66, 0.66]]) putAt(u * L, v * Wd, 'root'); break;
+      case 'root_curtains': for (const u of [-0.58, 0.04, 0.62]) putAt(u * L, -Wd, 'root_curtain'); break;
+      case 'great_lamp': putAt(-L * 0.3, -Wd * 0.42, 'great_lamp'); break;
+      case 'soul_cages': for (const [u, v] of [[-0.62, -1], [0.56, -1], [-1, 0.3], [1, 0.36]]) putAt(u * (L - 2), v * (Wd - 2), 'soul_cage'); break;
       case 'great_frame': if (!unit(-L * 0.45, -Wd + 2, -3, 3, -1, 1, 'great_frame')) unit(L * 0.45, -Wd + 2, -3, 3, -1, 1, 'great_frame'); break;   // (the back wall's west third: its middle is the doorway in)
       // ── the Greywater Fens (v1.102, authored): the Toadking's mound, the Canal Locks and Vat Seven, the Drowned Abbey
       case 'boats': for (let u = -L * 0.55, i = 0; u <= L * 0.55 + 0.01 && i < 3; u += 13, i++) putAt(u, -(wall - 1), 'boat'); break;   // (hauled up keel-over at the back wall, three at most)
@@ -535,7 +552,7 @@ const WATERWAYS = new Set(['canal', 'canal_near', 'drain', 'pond']);
 // Props you walk over (flat on the floor, or underfoot): a dropped cage, a binding circle.
 export const FLAT_PROPS = new Set(['cage', 'circle', 'shaft', 'straw', 'rug', 'scorch', 'cracks', 'coins', 'papers', 'puddle', 'rope', 'net', 'rail']);   // (a wharf's rope coils and nets lie flat on its deck: walked over)   // (the Cold Seam's rails, walked over)
 FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
-FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
+FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   FLAT_PROPS.add('great_lamp');   // (G5: the Root Vault's great lamp hangs over the Lamp Hall, walked under)   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   const S = siteOf(site), FAM = familyAt(site, depth), kit = dressAt(site, depth), KIT = kit ? DRESS[kit] : null;   // (its furniture below: `human`, `themes`, or its kit)
   const th = theme || themeAt(site, depth) || THEME_KEYS[(seed >>> 0) % THEME_KEYS.length];

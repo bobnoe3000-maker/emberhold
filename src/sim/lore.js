@@ -74,9 +74,19 @@ export const FRAGMENTS = {
   frag_tide_the_voices: { set: 'tidemark', order: 10, site: 'highmarch', floor: 1, via: 'boss' },         // the Champion's, on the great bastion
   frag_tide_the_box: { set: 'tidemark', order: 11, site: 'highmarch', floor: 2, via: 'shrine' },
   frag_tide_take_the_grace: { set: 'tidemark', order: 12, site: 'highmarch', floor: 2, via: 'boss' },      // Lucan's, when he sits down (spared: battle.js `canticle`)
+  // the Greenwood set (docs/greenwood-plan.md §4e, G6): eight, across the three band dungeons; the whole set finds the First
+  // Barn (SET_REVEALS)
+  frag_green_ford_tally: { set: 'greenwood', order: 1, site: 'hollin_ford_barn', floor: 1, via: 'chest' },
+  frag_green_clerks_rule: { set: 'greenwood', order: 2, site: 'hollin_ford_barn', floor: 2, via: 'boss' },     // the Reeve's Clerk's
+  frag_green_in_kind: { set: 'greenwood', order: 3, site: 'tally_house', floor: 1, via: 'chest' },
+  frag_green_callers_words: { set: 'greenwood', order: 4, site: 'tally_house', floor: 1, via: 'shrine' },
+  frag_green_one_bead: { set: 'greenwood', order: 5, site: 'tally_house', floor: 2, via: 'boss' },            // the Tally's
+  frag_green_wardens_order: { set: 'greenwood', order: 6, site: 'root_granary', floor: 1, via: 'boss' },      // the Green Warden's
+  frag_green_new_column: { set: 'greenwood', order: 7, site: 'root_granary', floor: 2, via: 'chest' },
+  frag_green_little_ones: { set: 'greenwood', order: 8, site: 'root_granary', floor: 2, via: 'boss' },        // the Tithe-Reeve's
 };
 /** a whole set reveals its hidden site (sites.js; world doc §7) */
-export const SET_REVEALS = { vale: 'ninth_milestone', fens: 'reedholm_undercroft', reach: 'ninth_vault', tidemark: 'sisters_cabin' };
+export const SET_REVEALS = { vale: 'ninth_milestone', fens: 'reedholm_undercroft', reach: 'ninth_vault', tidemark: 'sisters_cabin', greenwood: 'first_barn' };
 /** the fragments of each set, in reading order */
 export const SETS = /** @type {Record<string, string[]>} */ ({});
 for (const [id, f] of Object.entries(FRAGMENTS)) (SETS[f.set] ||= []).push(id);
