@@ -60,8 +60,8 @@
     "cabin": "The Sister's Cabin is open: the wreck of Aurelle's Grace on her reef, off the east beach below the Lamp Fort. Go up her side at low water.",
     "names": "Josse Wether has something of Maren's he wants seen to: the drowned's names. Ask him at the Quay Chapel, in Tollhaven.",
     "tideboard": "The Lantern Guild's board, inside the Paid Toll in Tollhaven, has new Tidemark jobs every day.",
-    "clerk": "Hollin Ford Barn, down the track on the ford's east bank: the Reeve's Clerk keeps the Barn's loft, where the tithe-lamp is lit again.",
-    "moth": "Hollin Ford Barn: the Reeve's Clerk is down, and Moth, Grandmother Yew's boy, is still in the loft among the sheaves. Go back in and bring him out."
+    "clerk": "Hollin Ford Barn: cross at the ford and take the cart track south off the east bank, through the alder carr to the barn doors. The Reeve's Clerk keeps the loft.",
+    "moth": "Hollin Ford Barn: the Reeve's Clerk is down, and Moth, Grandmother Yew's boy, is still in the barn's loft among the sheaves. Back down the cart track, and bring him out."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}."

@@ -15,19 +15,19 @@
   "steps": [
     {
       "id": "barn",
-      "journal": "Go east on the Tithe Road to Hollin Ford, down the track on its east bank, and into the Hollin Ford Barn dungeon. Go through the Barn Doors to its second floor.",
+      "journal": "Go east on the Tithe Road and cross at Hollin Ford. The dungeon is the cart track south off the east bank: through the alder carr to the barn doors, and in.",
       "objectives": [
         {
           "type": "reach",
           "site": "hollin_ford_barn",
           "count": 2,
-          "label": "Into the Barn at Hollin Ford"
+          "label": "Inside the barn at Hollin Ford"
         }
       ]
     },
     {
       "id": "clerk",
-      "journal": "The Reeve's Clerk keeps the Barn's loft, under the lit tithe-lamp. Beat him. When he marks one of you, every blow on them lands harder until the mark fades.",
+      "journal": "The Reeve's Clerk keeps the barn's loft, under the lit tithe-lamp. Beat him. When he marks one of you, every blow on them lands harder until the mark fades.",
       "objectives": [
         {
           "type": "boss",

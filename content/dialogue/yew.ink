@@ -49,7 +49,7 @@ An old woman in undyed wool sits on the roots of the great oak with her back to 
 { with_moth == 1: {&"Moth. Have you eaten?"|"Moth. Stand up straight. You're out of the loft."|"Moth, show me your wrists. Hm. They'll do."} }
 { q_ch5_arrears == -1: "The lamp's lit in the barn at the ford. Stay away from it a while yet. Whatever lit it is counting, and you'd count for more than you'd like." }
 { q_ch5_arrears == 1: "Hollin Ford. The barn's loft. My boy. Go on." }
-{ q_ch5_arrears == 3 && q_ch5_charcoal_and_coin <= 0: "I went down to the ford and looked at those doors. The seal was cut with a knife. Ours are always cut with a knife. You see my trouble." }
+{ q_ch5_arrears == 3 && q_ch5_charcoal_and_coin <= 0: "I went down the cart track and looked at those doors. The seal was cut with a knife. Ours are always cut with a knife. You see my trouble." }
 { q_ch5_charcoal_and_coin == 1: "The Charcoal Clearing. The carts. Look under the sacking, whatever it costs you to get to it." }
 { q_ch5_charcoal_and_coin == 3: "The moot's to be called at the Antler Stones. Thane Ivo calls it. He'll put it off as long as I let him, which isn't long." }
 -> yew_topics
@@ -72,12 +72,12 @@ An old woman in undyed wool sits on the roots of the great oak with her back to 
 
 // ── Act V, chapter 1: Arrears (content/quests/ch5_arrears.json): Hollin Ford Barn, its loft, and her boy ──
 == yew_arrears_offer ==
-"Hollin Ford. You crossed it coming in, if you came by the road. Below it by the fen there's a barn, the empire's, with its doors shut and our seal on them."
+"Hollin Ford. You crossed it coming in, if you came by the road. Past the fen south of it there's a barn, the empire's, long as a longhouse and high in the roof, with its doors shut and our seal on them. You'll have seen it from the road. You can't get to it from the road. The fen's in the way."
 "The clans sealed every barn in the wood the night the carts didn't come, twelve grandmothers back. No one has opened one since. No one was meant to."
 "This last month the lamp in its loft has been lit. You can see it from the causeway at night, a little yellow eye up under the roof."
 "My boy Moth takes the courtesies down to its door-stone at every new moon, bread and salt. Three nights ago he took them down and didn't come back. The bread's still on the stone. I went and looked."
 + [We'll go to the Barn. #mark: quest]
-    "East on the Tithe Road to the ford, over the causeway, and the track down the far bank to the doors. Whatever lit that lamp, it's up in the loft with him." # quest: accept ch5_arrears
+    "Cross at Hollin Ford. On the east bank there's the reeve's waymark, and the old cart track going south off the road into the alders. Follow the ruts through the carr. They end at the barn doors. Whatever lit that lamp, it's up in the loft with him." # quest: accept ch5_arrears
     { boss_reeves_clerk == 1 && with_moth == 0: "You've been in already? Then you've seen the loft, and he's still up there. Go back for him." }
     { boss_reeves_clerk == 0: "He'll be polite to it. Bring him back before it takes the politeness for a yes." }
     -> yew_topics
@@ -86,14 +86,14 @@ An old woman in undyed wool sits on the roots of the great oak with her back to 
     -> yew_topics
 
 == yew_arrears_active ==
-"East on the Tithe Road to Hollin Ford, over the causeway, and down the far bank to the barn doors. The loft. Moth."
+"Cross at Hollin Ford, and take the cart track south off the east bank, through the alder carr to the barn doors. Then the loft. Moth."
 -> yew_topics
 
 == yew_arrears_turnin ==
 { with_moth == 1: Moth comes across the steading behind you and stops in front of the oak. Yew looks at the red marks the straw bands left on his wrists for a long time. }
 { with_moth == 1: "By your leave, Grandmother." "You have it. Sit down before you fall down." }
 { with_moth == 0: "And my boy?" You tell her about the loft, the straw bands, and the boy laid in the row with the sheaves, still up there. Yew shuts her eyes. "Asking the barn's leave to go. He would be. Fetch him when you're back that way." }
-You tell her the rest: the ford, the barn doors standing open, bays of sheaves that aren't grain with gaps in their rows and drag marks to the doors, and the Reeve's Clerk under the lamp, cutting a notch for everything he counted. # quest: turnin ch5_arrears
+You tell her the rest: the cart track through the alders, the barn doors standing open, bays of sheaves that aren't grain with gaps in their rows and drag marks to the doors, and the Reeve's Clerk under the lamp, cutting a notch for everything he counted. # quest: turnin ch5_arrears
 "Gaps in the rows." She turns the staff in her hands. "Someone's been carting our grandparents out of Hollin Ford. The Clerk counted, came up short, and made the sum up with my boy."
 "And the doors open. Our seals are cut with a knife, and I've only ever seen one kind of hand hold it. Come back to me. I'm slower at thinking than I was."
 -> yew_topics
