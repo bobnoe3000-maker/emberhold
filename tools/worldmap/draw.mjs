@@ -235,8 +235,8 @@ const T = [['thornwick', 'Thornwick', 0, 28], ['greyholt', 'Greyholt', 44, 6], [
   ['frosthold', 'Frosthold', 0, 28], ['glass', 'the Glass Keep', 0, -14], ['tollhaven', 'Tollhaven', 30, -22], ['highmarch', 'Highmarch', 0, -16], ['brine', 'Brine Cross', 0, 26], ['gullwick', 'Gullwick', -48, 6],
   ['rookstead', 'Rookstead', 0, 28], ['hollin', 'Hollin Ford', 0, -14]];
 for (const [k, n, dx, dy] of T) { const [x, y] = PLACES[k]; label(x + dx, y + dy, n, ['thornwick', 'ashgate', 'tollhaven', 'rookstead', 'frosthold'].includes(k) ? 25 : 20); }
-const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36 };
-const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14 };   // (above its mark: the Vale's river runs under it)
+const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36, root_granary: 52 };   // (v1.168: the Granary's name off the coast, east of its mark)
+const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14, root_granary: 6 };   // (above its mark: the Vale's river runs under it)
 const S = [...EMBER.map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),
   [742, 664, 'the Soulcracks'], [696, 602, 'the Praetory'], [652, 742, 'the Frozen Hospice'], [1104, 866, 'the Gull Isles'], [1030, 1230, 'the Drowned Mole'], [1078, 1064, 'the Lamp Fort']];
 for (const [x, y, n] of S) label(x, y, n, 17, { it: true });

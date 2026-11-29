@@ -394,8 +394,10 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
   stand. Each piece is built once now. With the duplicates gone, the no-lined-up rule (§4.6) saw runs they had hidden:
   ferns and the banks' lips along a straight glade edge. Their jitter is a unit now, and `unline` thins any run left
   (`dresslines.js` `lineRuns`).
-- **Measured:** `visibility.mjs hfb-f1 hfb-f2 greenwood greenwood-town`: 0 of 33 subjects under half in view (the
-  gable and the barn in). `dress-audit --lines` / `test/dresslines.test.mjs`: no runs.
+- **Measured** (`visibility.mjs`, with the gable, the barn, the river and every piece of G4–G7 in): 0 of 76 subjects
+  under half in view on nine maps: `hfb-f1` 8, `hfb-f2` 7, `greenwood` 14, `greenwood-town` 8, `tally-f1` 8, `tally-f2` 7,
+  `granary-f1` 9, `granary-f2` 7, `firstbarn-f1` 8. The audits (`visibility.mjs`, `pathing.mjs`) gain `tally-f1`,
+  `tally-f2`, `granary-f2` and `firstbarn-f1`. `test/dresslines.test.mjs` finds no runs on any floor.
 
 ### The story as built (G3b)
 
@@ -770,8 +772,8 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
 | G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
 | G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | **Done** (2026-11-28) |
-| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 (§4c) | **Sim built** (2026-11-29): the curve's step past 50 |
-| G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | **Sim built** (2026-11-29) |
-| G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | **Sim built** (2026-11-29) |
-| G7 | The Unpaid, the region boss | **Sim built** (2026-11-29) |
-| G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | |
+| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 (§4c) | **Done** (2026-11-29) |
+| G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | **Done** (2026-11-29) |
+| G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | **Done** (2026-11-29) |
+| G7 | The Unpaid, the region boss | **Done** (2026-11-29) |
+| G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | **Done** (2026-11-29), one critic round each; open: the elite thorn-warden's own look, Ivo's ochre, the Reeve's cages captured in his hall |
