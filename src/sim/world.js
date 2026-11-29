@@ -1122,6 +1122,10 @@ function placeStairsDown(world, level) {
     return true;
   };
   let at = null;
+  // (G3b, docs/greenwood-plan.md §4b) `stair_back` in the room's dress: the well against its back (north) wall, on its
+  // axis as near as fits, the room's floor all in front of it (Hollin Ford Barn's Barn Doors: the barn's gable end drawn
+  // over the way down, its great doors open)
+  if (r.dress && r.dress.includes('stair_back')) for (let dy = 0; dy <= 8 && !at; dy++) for (let d = 0; d <= 8 && !at; d++) for (const dx of d ? [-d, d] : [0]) if (!at && clear(r.cx - WELL / 2 + dx, r.y0 + dy)) at = [r.cx - WELL / 2 + dx, r.y0 + dy];
   for (let d = 0; d <= 8 && !at; d++) for (let dy = -d; dy <= d && !at; dy++) for (let dx = -d; dx <= d && !at; dx++)
     if (Math.max(Math.abs(dx), Math.abs(dy)) === d && clear(r.cx - WELL / 2 + dx, r.cy - WELL / 2 + dy)) at = [r.cx - WELL / 2 + dx, r.cy - WELL / 2 + dy];
   if (!at) { world.props.set(K(r.cx, r.cy), 'stairs'); world.stairsAt = { x: r.cx, y: r.cy }; return; }

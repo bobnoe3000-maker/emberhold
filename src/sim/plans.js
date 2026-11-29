@@ -712,7 +712,7 @@ export const PLANS = {
       { id: 'the_cart_track', name: 'The Cart Track', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'ford',
         dress: ['carts', 'tithe_road', 'wood_lamps'], note: 'The ruts the Cult\'s carts have cut down to the barn, two carts left in them, their loads under sacking.' },
       { id: 'the_barn_doors', name: 'The Barn Doors', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'greenwood', foes: 'ford',
-        dress: ['barn_doors', 'carts', 'stair_down'], note: 'The barn\'s great doors, barred from outside by the clans and broken open from inside. The way in is down the ramp.' },
+        dress: ['barn_doors', 'carts', 'stair_down', 'stair_back'], note: 'The barn\'s great doors, barred from outside by the clans and broken open from inside. The way in is down the ramp.' },
     ], halls: [
       { from: 'the_ford', to: 'the_alder_carr', x: 32, y: 44, w: 10, h: 10 },
       { from: 'the_alder_carr', to: 'the_reeves_waymark', x: 52, y: 20, w: 10, h: 10 },

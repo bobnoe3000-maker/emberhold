@@ -1330,6 +1330,47 @@ function buildTavern(pieces) {
       b.tinted([0.36, 0.34, 0.34], () => { for (const yy of [0.5, 2.6]) b.box('metal', [0.9, 0.08, 0.04], { at: [0.45, yy, 0.15] }); });
       b.pop();
       if (p.bar) b.tinted(OAK_LIT, () => { b.box('furniture_wood', [1.4, 0.2, 0.2], { at: [p.x - side * 1.2, y + 0.1, p.z + 0.9], rot: [0, 0.4, 0] }); b.box('furniture_wood', [1.0, 0.2, 0.2], { at: [p.x - side * 0.6, y + 0.1, p.z + 1.7], rot: [0, -0.8, 0.05] }); });
+    } else if (p.k === 'bgable') {
+      // the barn's gable end over the way down (G3b, docs/greenwood-plan.md §4b; convert.js barnGable): weatherboarding on
+      // a footing of the empire's stone, oak corner posts and the tie beam at the eaves, the bargeboards up to the peak and a
+      // course of the barn's mossed slates going back off them into the gloom; the great doors' opening (the sim's two
+      // `barn_door`, posts and leaves, are its doorway) dark, the barn's lamps far in, its inner edge the way down's violet.
+      // Each plank stands as high as `prof` lets it (what's behind on the camera's line): past that broken off, ragged.
+      // `solid` 0 (room floor behind the way down): the boarding only a skirt, the oak cruck frame standing over the doors
+      const R = woodRnd(p.seed || 9), y = p.y, zf = p.z - 0.12, HW = p.w / 2, E = 3.4, RG = 5.9, DOOR = 1.75, DH = 3.6, slope = Math.atan2(RG - E, HW + 0.3);
+      const shape = (u) => E + (RG - E) * (1 - Math.min(1, Math.abs(u) / HW));
+      b.tinted([0.62, 0.6, 0.56], () => { for (const sg of [-1, 1]) b.box('wood_ashlar', [HW - DOOR, 0.5, 0.5], { at: [p.x + sg * (DOOR + (HW - DOOR) / 2), y + 0.25, zf - 0.12] }); });
+      p.prof.forEach((lim0, k) => {
+        const u = -HW + k * 0.5, lim = p.solid ? lim0 : Math.min(lim0, 1.3), want = shape(u), cut = lim < want, top = cut ? Math.max(0.7, lim - R(k + 3) * 0.45) : want;
+        const bot = Math.abs(u) < DOOR ? DH + 0.3 : 0.5; if (top <= bot + 0.05 || k === 0 || k === p.prof.length - 1) return;
+        b.tinted([0.92 + R(k) * 0.12, 0.88 + R(k) * 0.1, 0.84], () => b.box('barn_wall', [0.52, top - bot, 0.22], { at: [p.x + u, y + (top + bot) / 2, zf - 0.11] }));
+        if (!cut && top > E + 0.05) {                                                  // the bargeboard and the slates going back off it
+          const s = u < 0 ? 1 : -1;
+          b.tinted(OAK, () => b.box('furniture_wood', [0.56, 0.2, 0.12], { at: [p.x + u, y + top + 0.08, zf + 0.06], rot: [0, 0, s * slope] }));
+          b.tinted([0.6, 0.68, 0.52], () => b.box('roof_slate', [0.56, 0.1, 1.5], { at: [p.x + u, y + top + 0.16, zf - 0.7], rot: [0, 0, s * slope] }));
+        }
+      });
+      // the frame: corner posts, the posts either side of the doors' bays, the tie beam at the eaves where it may run
+      b.tinted(OAK, () => {
+        for (const u of [-HW + 0.3, -3.7, 3.7, HW - 0.3]) { const lim = p.prof[Math.round((u + HW) / 0.5)] ?? 0, h = Math.min(E, p.solid ? lim : 1.3); if (h > 0.8) b.box('furniture_wood', [0.36, h - 0.5, 0.34], { at: [p.x + u, y + 0.5 + (h - 0.5) / 2, zf + 0.04] }); }
+        const ok = p.prof.map((l) => (p.solid ? l : 0) >= E + 0.2); const a0 = ok.indexOf(true), a1 = ok.lastIndexOf(true);
+        if (a0 >= 0 && a1 > a0) b.box('furniture_wood', [(a1 - a0) * 0.5 + 0.3, 0.3, 0.3], { at: [p.x - HW + ((a0 + a1) / 2) * 0.5, y + E, zf + 0.04] });
+        b.box('furniture_wood', [DOOR * 2 + 0.5, 0.34, 0.34], { at: [p.x, y + DH + 0.17, zf + 0.06] });   // (the doors' lintel)
+      });
+      if (!p.solid) for (const sg of [-1, 1]) {                                        // the cruck blades, from the ground by the doors to the peak
+        const pts = [[sg * (DOOR + 1.1), 0], [sg * (DOOR + 1.0), 2.2], [sg * (DOOR + 0.5), 4.0], [sg * 0.9, 5.4], [0, 5.9]];
+        b.tinted([0.82, 0.74, 0.62], () => { for (let q = 0; q + 1 < pts.length; q++) b.tube('bark', [p.x + pts[q][0], y + pts[q][1], zf], [p.x + pts[q + 1][0], y + pts[q + 1][1], zf], 0.26 - q * 0.03, 0.23 - q * 0.03, { segments: 7 }); });
+        b.tinted(OAK, () => b.box('furniture_wood', [DOOR * 2 + 2.4, 0.24, 0.24], { at: [p.x, y + 4.0, zf], rot: [0, 0, 0] }));
+      }
+      // the dark in the doors, and their edge in the way down's light (as an arch's band: GDD §3.1)
+      cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' });
+      b.box(cryptDark, [DOOR * 2, DH + 2.6, 0.1], { at: [p.x, y + DH / 2 - 1.3, zf - 1.6] });
+      for (const sg of [-1, 1]) b.box(cryptDark, [0.1, DH + 2.6, 1.6], { at: [p.x + sg * DOOR, y + DH / 2 - 1.3, zf - 0.8] });
+      const gm = new THREE.MeshBasicMaterial({ color: new THREE.Color(p.glow || '#a274ff').multiplyScalar(1.7), fog: false });
+      for (const sg of [-1, 1]) b.box(gm, [0.09, DH - 0.25, 0.09], { at: [p.x + sg * (DOOR - 0.27), y + 0.2 + (DH - 0.25) / 2, zf + 0.3] });
+      b.box(gm, [DOOR * 2 - 0.45, 0.09, 0.09], { at: [p.x, y + DH - 0.05, zf + 0.3] });
+      // the clans' ochre ring daubed over the doors, where the boards stand to take it
+      if (p.solid && (p.prof[Math.round(HW / 0.5)] ?? 0) > DH + 1.4) b.tinted([1.7, 1.05, 0.35], () => b.lathe('cloth_red', [{ y: 0, r: 0.24 }, { y: 0.001, r: 0.38 }, { y: 0.03, r: 0.38 }, { y: 0.031, r: 0.24 }], { segments: 16, at: [p.x, y + DH + 0.95, zf + 0.02], rot: [Math.PI / 2, 0, 0] }));
     } else if (p.k === 'wmark') {
       // the reeve's waymark: the empire's milestone for the tithe, a squat column on a square plinth, the miles to the
       // Granary cut round it, its cap mossed, a band of bronze gone green

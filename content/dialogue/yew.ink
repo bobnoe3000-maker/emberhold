@@ -1,11 +1,15 @@
-// yew.ink — Grandmother Yew, Rookstead's eldest hedge-caller (world doc v1.82 §3.8), on the roots of the great oak by the
+// yew.ink — Grandmother Yew, Rookstead's eldest hedge-caller (world doc v1.83 §3.8), on the roots of the great oak by the
 // moot-stone. "Grandmother" is the steading's word for her, not kinship: Moth is her boy, her apprentice, not her
 // grandson. She tells time in grandmothers, never in years (her one device: copy-review §8, at most once a knot). She
-// calls the barns' dead the grandparents, as every clan does. Act V's giver (docs/greenwood-plan.md §3, §4a): Arrears
-// (Hollin Ford Barn: Moth, counted by the Reeve's Clerk in its loft) and Charcoal and Coin (the carts at the Charcoal
-// Clearing, and Nan Ruddock); the Thornway and Paid in Full are to come (G5). Entry: yew_hub. Bound in by
+// calls the barns' dead the grandparents, as every clan does. Act V's giver (docs/greenwood-plan.md §3, §4a–§4e):
+// Arrears (Hollin Ford Barn: Moth, counted by the Reeve's Clerk in its loft; the way in the cart track off the ford's east
+// bank, G3b); Charcoal and Coin (the carts at the Charcoal Clearing, and Nan Ruddock); The Moot of Antlers (hers to give,
+// Thane Ivo's to take in, ivo.ink); The Thornway (the Green Warden at the Granary Door) and Paid in Full (the Tithe-Reeve,
+// Act V's end). She also gives and takes in Moth's chain, The Courtesies (moth_bread_and_salt, moth_the_charms,
+// moth_by_your_leave; no companion gives a quest, GDD v1.155), the last paying Sloe's Cord. Entry: yew_hub. Bound in by
 // src/story/adapter.js from the sim (sim/npcs.js varsFor: with_moth 0 / 1, her boy with you, party or bench (`kin`);
-// core.js boss_<id>; quests.js q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done). Flags: met_yew.
+// core.js boss_<id>; lore.js frag_greenwood_count; quests.js q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done).
+// The Tally is Ivo's, so she reads it by boss_the_tally. Flags: met_yew.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -17,8 +21,18 @@ VAR day_part = 0
 VAR flag_met_yew = 0
 VAR with_moth = 0
 VAR boss_reeves_clerk = 0
+VAR boss_the_tally = 0
+VAR boss_green_warden = 0
+VAR boss_tithe_reeve = 0
+VAR frag_greenwood_count = 0
 VAR q_ch5_arrears = -1
 VAR q_ch5_charcoal_and_coin = -1
+VAR q_ch5_moot_of_antlers = -1
+VAR q_ch5_the_thornway = -1
+VAR q_ch5_paid_in_full = -1
+VAR q_moth_bread_and_salt = -1
+VAR q_moth_the_charms = -1
+VAR q_moth_by_your_leave = -1
 
 == yew_hub ==
 { flag_met_yew == 0: -> yew_first_meet }
@@ -47,11 +61,21 @@ An old woman in undyed wool sits on the roots of the great oak with her back to 
 == yew_greet ==
 {&Grandmother Yew is retying a ribbon on her staff that has come loose. She uses her teeth.|"You again. Sit, if you're stopping. The roots don't mind."|Yew is watching the gate stones, the way she watches anything that might come between them.}
 { with_moth == 1: {&"Moth. Have you eaten?"|"Moth. Stand up straight. You're out of the loft."|"Moth, show me your wrists. Hm. They'll do."} }
-{ q_ch5_arrears == -1: "The lamp's lit in the barn at the ford. Stay away from it a while yet. Whatever lit it is counting, and you'd count for more than you'd like." }
-{ q_ch5_arrears == 1: "Hollin Ford. The barn's loft. My boy. Go on." }
-{ q_ch5_arrears == 3 && q_ch5_charcoal_and_coin <= 0: "I went down the cart track and looked at those doors. The seal was cut with a knife. Ours are always cut with a knife. You see my trouble." }
-{ q_ch5_charcoal_and_coin == 1: "The Charcoal Clearing. The carts. Look under the sacking, whatever it costs you to get to it." }
-{ q_ch5_charcoal_and_coin == 3: "The moot's to be called at the Antler Stones. Thane Ivo calls it. He'll put it off as long as I let him, which isn't long." }
+// (one line at most, the story as it stands now: the first that holds)
+{
+- q_ch5_arrears == -1: "The lamp's lit in the barn at the ford. Stay away from it a while yet. Whatever lit it is counting, and you'd count for more than you'd like."
+- q_ch5_arrears == 1: "Hollin Ford. The barn's loft. My boy. Go on."
+- q_ch5_arrears == 3 && q_ch5_charcoal_and_coin <= 0: "I went down the cart track and looked at those doors. The seal was cut with a knife. Ours are always cut with a knife. You see my trouble."
+- q_ch5_charcoal_and_coin == 1: "The Charcoal Clearing. The carts. Look under the sacking, whatever it costs you to get to it."
+- q_ch5_charcoal_and_coin == 3 && q_ch5_moot_of_antlers <= 0: "The moot's to be called at the Antler Stones. Thane Ivo calls it. He'll put it off as long as I let him, which isn't long."
+- q_ch5_moot_of_antlers == 1: "The moot's sitting at the Antler Stones. Ivo's on the tall stone. Keep your back to a stone yourself."
+- q_ch5_moot_of_antlers == 2: "Ivo's sent a boy to say the Stones held, and that he'll tell you the rest himself. He's been practising it on the boy."
+- q_ch5_moot_of_antlers == 3 && boss_the_tally == 0: "Ivo's sent you to the Tally-House. He'd have gone himself, with a torch. Stone doesn't burn. I had to tell him twice."
+- boss_the_tally == 1 && q_ch5_the_thornway <= 0: "The burners say the clacking's stopped on the Tithe Road at night. They don't know what to listen to now."
+- q_ch5_the_thornway == 1: "West, to the road's end. The Thornway. The Green Warden. Open me that door."
+- q_ch5_paid_in_full == 1: "He's under the oldest oak, counting. Open his cages. Break his lamp."
+- q_ch5_paid_in_full == 3: "The clans are carrying them home, a row at a time. Every steading in the wood has a fire up tonight, and no one's eating much."
+}
 -> yew_topics
 
 == yew_greet_fallen ==
@@ -65,6 +89,25 @@ An old woman in undyed wool sits on the roots of the great oak with her back to 
 + { q_ch5_charcoal_and_coin == 2 } [We've seen under the sacking. #mark: quest ready] -> yew_charcoal_turnin
 + { q_ch5_charcoal_and_coin == 0 } [Where do the carts go? #mark: quest] -> yew_charcoal_offer
 + { q_ch5_charcoal_and_coin == 1 } [About the carts… #mark: quest active] -> yew_charcoal_active
++ { q_ch5_moot_of_antlers == 0 } [Will the moot hear it? #mark: quest] -> yew_moot_offer
++ { q_ch5_moot_of_antlers == 1 } [About the moot… #mark: quest active] -> yew_moot_active
++ { q_ch5_the_thornway == 2 } [The Granary Door's open. #mark: quest ready] -> yew_thornway_turnin
++ { q_ch5_the_thornway == 0 } [Where did the count go? #mark: quest] -> yew_thornway_offer
++ { q_ch5_the_thornway == 1 } [About the Thornway… #mark: quest active] -> yew_thornway_active
++ { q_ch5_paid_in_full == 2 } [The lamp's broken. #mark: quest ready] -> yew_paid_turnin
++ { q_ch5_paid_in_full == 0 } [Who is the Tithe-Reeve? #mark: quest] -> yew_paid_offer
++ { q_ch5_paid_in_full == 1 } [About the Reeve… #mark: quest active] -> yew_paid_active
++ { q_moth_bread_and_salt == 2 } [The words are said. #mark: quest ready] -> yew_bread_turnin
++ { q_moth_bread_and_salt == 0 } [Is there something of Moth's to see to? #mark: quest] -> yew_bread_offer
++ { q_moth_bread_and_salt == 1 } [About the courtesies… #mark: quest active] -> yew_bread_active
++ { q_moth_the_charms == 2 } [We've found the charms. #mark: quest ready] -> yew_charms_turnin
++ { q_moth_the_charms == 0 } [What else did the barns take? #mark: quest] -> yew_charms_offer
++ { q_moth_the_charms == 1 } [About the charms… #mark: quest active] -> yew_charms_active
++ { q_moth_by_your_leave == 2 } [Moth found her. #mark: quest ready] -> yew_leave_turnin
++ { q_moth_by_your_leave == 0 } [Row nine? #mark: quest] -> yew_leave_offer
++ { q_moth_by_your_leave == 1 } [About Sloe… #mark: quest active] -> yew_leave_active
++ { frag_greenwood_count >= 8 } [The pieces we found point to a barn in the south-west.] -> yew_first_barn
++ { q_ch5_paid_in_full == 3 } [What walks at the Charcoal Clearing?] -> yew_unpaid
 + [What's in the barns?] -> yew_grandparents
 + [What does a hedge-caller do?] -> yew_hedge
 + [Tell me about Rookstead.] -> yew_rookstead

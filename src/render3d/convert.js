@@ -2311,7 +2311,8 @@ function woodDress(W, D, wood, L, x0, y0, add, trim, arches) {
   const tallest = (x, z, hw, core = hw) => reach(x, z, hw, core) * WOOD_TAN - 0.25;
   // where nothing of the wood stands: the stairs' arches, and each glade's set piece (below, added as they're placed); the
   // road through the wood
-  const keep = arches.map((a) => ({ x0: a.x - a.span / 2 - 2, x1: a.x + a.span / 2 + 2, z0: a.z - 4, z1: a.z + 1.5 }));
+  const keep = arches.map((a) => ({ x0: a.x - (a.keepW || a.span / 2 + 2), x1: a.x + (a.keepW || a.span / 2 + 2), z0: a.z - (a.keepN || 4), z1: a.z + 1.5 }));   // (keepW, keepN: a barn's gable end, barnGable)
+  if (wood.keep) keep.push(...wood.keep);   // (the Ford's river, fordRiver)
   const kept = (x, z, m = 0) => keep.some((q) => x > q.x0 - m && x < q.x1 + m && z > q.z0 - m && z < q.z1 + m) || (!isFloor(x, z) && (wood.onRoad(Math.floor(z - m)) || wood.onRoad(Math.floor(z + m))));
   const U = (r) => ({ X0: r2((r.x0 - x0) / 2), X1: r2((r.x1 + 1 - x0) / 2), Z0: r2((r.y0 - y0) / 2), Z1: r2((r.y1 + 1 - y0) / 2), cx: r2((r.cx + 0.5 - x0) / 2), cz: r2((r.cy + 0.5 - y0) / 2) });
   const rooms = (L.plan ? L.rooms : []).filter((r) => r.dress);
@@ -2470,6 +2471,63 @@ const WOOD_3D = {
     trim.push({ k: 'barndoor', x, z, y: 1.0, side, bar: side < 0 ? 1 : 0, seed: h % 997 });
   },
 };
+// ── Hollin Ford's floor 1 made one with its overland (docs/greenwood-plan.md §4b; the owner, 2026-11-29: "there is no
+// barn building on the overland and the dungeon is the forest map, which i like") ──────────────────────────────────────
+/** the Barn Doors (`barn_doors`): the way down goes in through the barn's great doors. Its gable end stands in the down
+ *  arch's place, the doors (the sim's two `barn_door`, posts and leaves) its doorway. With the way down against the room's
+ *  back edge the gable stands whole, weatherboarded to its peak, the barn's roof going back into the wood as far as what
+ *  lies behind it on the camera's line lets it stand (woodHeadroom). With room floor behind the way down, a whole gable
+ *  would hide the back of the room, so only its oak frame stands: the cruck blades, the tie beam and the collar, the
+ *  boards cut down to a low skirt. Either way the doorway's inner edge glows the way down's violet (GDD §3.1, as an arch's).
+ *  @returns {{ piece: any, lights: any[] }[]} */
+function barnGable(w, L, arches, x0, y0, wood) {
+  const sw = w.stairwell, a = arches.find((q) => q.kind === 'down'); if (!sw || !a) return [];
+  const r = L.rooms.find((q) => q.dress && q.dress.includes('barn_doors') && sw.x0 >= q.x0 && sw.x1 <= q.x1 + 1 && sw.y0 >= q.y0 && sw.y1 <= q.y1 + 1); if (!r) return [];
+  const back = r2(a.z - (r.y0 - y0) / 2), solid = back <= 2.5 ? 1 : 0, GW = 12, DEEP = 3.2;
+  // (how high the gable may stand, plank by plank: what lies behind each part of it on the camera's line (woodHeadroom: a
+  // figure's feet kept in view there) and a body's height over that, since a figure further back stays more than half in
+  // view; where the hall to the Alder Carr runs in behind its west end the boarding is broken down to a stub)
+  const prof = []; for (let u = -GW / 2; u <= GW / 2 + 1e-6; u += 0.5) prof.push(r2(Math.max(0, woodHeadroom(wood, a.x + u, a.z - 0.3, 0.4)) + 2.4));
+  a.gable = true; a.keepW = GW / 2 + 1.5; a.keepN = solid ? DEEP + 4 : 4;
+  return [{ piece: { k: 'bgable', x: a.x, z: a.z, y: 1.0, span: a.span, w: GW, deep: DEEP, solid, prof, glow: a.glow, seed: hash('bg', r.id) % 997 },
+    lights: [{ type: 'light', x: a.x, z: r2(a.z - 1.4), dy: 1.6, color: '#ffb064', intensity: 2.6, distance: 5.5, flicker: 0.12, nightOnly: false }] }];   // (the barn's lamps, in the dark past the doors)
+}
+/** the Ford (`the_ford`): the slow river crossing the glade north to south, shin-deep over the Tithe Road's flags (the wet
+ *  look's sheet: walked through, a ford) and sunk between its banks where it comes out of the wood and goes back into it
+ *  (the deep water's riverbed: no more walkable there than the bank it replaces). Renderer only: the sim's ground is as it
+ *  was; the wood keeps off the river (wood.keep) */
+function fordRiver(w, wood, wet, { x0, y0, W, D, X, Z, tiles, heights }) {
+  const r = w.level.rooms.find((q) => q.part === 'the_ford'); if (!r) return;
+  const RX0 = (r.x0 - x0) / 2, RX1 = (r.x1 + 1 - x0) / 2, RZ0 = (r.y0 - y0) / 2, RZ1 = (r.y1 + 1 - y0) / 2;
+  const mid = RX0 + (RX1 - RX0) * 0.42, cx = (z) => mid + 1.4 * Math.sin(z * 0.38 + 1.3), hw = (z) => 1.7 + 0.35 * Math.sin(z * 0.9 + 0.4);
+  const inBand = (i, j) => Math.abs(i + 0.5 - cx(j + 0.5)) < hw(j + 0.5);
+  const inRoom = (i, j) => i + 0.5 > RX0 && i + 0.5 < RX1 && j + 0.5 > RZ0 && j + 0.5 < RZ1;
+  const near = (i, j) => { for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (/[\^v<>\u16AA-\u16AD]/.test(tiles[j + dj]?.[i + di] || '')) return true; return false; };   // (the greenwood's steps are its runes by now)
+  const water = new Set();
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (!inBand(i, j) || near(i, j)) continue;
+    if (heights[j][i] === '2' && inRoom(i, j)) water.add(j * W + i);
+    else if (heights[j][i] === '3' && wood.dist[j * W + i] <= 9 && (j + 0.5 < RZ0 + 0.5 || j + 0.5 > RZ1 - 0.5)) { tiles[j][i] = 'γ'; heights[j][i] = '0'; }
+  }
+  if (!water.size) return;
+  const cells = w.level.cells, pools = w.pools || new Set();
+  const wetSim = (tx, ty) => water.has(Math.floor((ty - y0) / 2) * W + Math.floor((tx - x0) / 2)) || pools.has(`${tx},${ty}`);
+  const dry = (tx, ty) => { const c = cells.get(`${tx},${ty}`); return !!c && c.kind === 'floor' && !wetSim(tx, ty); };
+  const CORNERS = [[[-1, 0], [0, -1], [-1, -1]], [[1, 0], [0, -1], [1, -1]], [[1, 0], [0, 1], [1, 1]], [[-1, 0], [0, 1], [-1, 1]]];
+  const sh = wet.sheets.find((q) => q.look === 'ford') || (wet.sheets.push({ look: 'ford', cells: [] }), wet.sheets[wet.sheets.length - 1]);
+  for (const k of water) {
+    const i = k % W, j = (k - i) / W;
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const tx = x0 + 2 * i + dx, ty = y0 + 2 * j + dy, c = cells.get(`${tx},${ty}`); if (!c || c.kind !== 'floor' || pools.has(`${tx},${ty}`)) continue;
+      let f = 1; CORNERS.forEach((cs, q) => { if (cs.some(([ex, ey]) => dry(tx + ex, ty + ey))) f |= 2 << q; });
+      sh.cells.push(X(tx + 0.5), Z(ty + 0.5), f, 0);
+    }
+  }
+  // (the wood keeps off the river where it runs through the bank, north and south of the glade)
+  const xs = []; for (let z = 0; z < D; z += 0.5) xs.push(cx(z));
+  const bx0 = Math.min(...xs) - 2.6, bx1 = Math.max(...xs) + 2.6;
+  (wood.keep ||= []).push({ x0: bx0, x1: bx1, z0: RZ0 - 11, z1: RZ0 + 0.5 }, { x0: bx0, x1: bx1, z0: RZ1 - 0.5, z1: RZ1 + 11 });
+}
 /** how tall a thing standing on a glade may be (units over the floor) for what's behind it on the camera's line: past its
  *  own girth along the north-west, the first floor a figure might stand on there, × tan 30° (woodDress's rule, for a
  *  piece standing in a glade itself) @param {any} wood @param {number} x @param {number} z @param {number} r */
@@ -2828,11 +2886,15 @@ function dungeon(w, o = {}) {
   // water indoors (docs/water-indoors.md): the channels sunk now, once the walls round them are cut as the floor's
   const wetLook = [look, ...(L.plan ? L.rooms.map((r) => KIT_LOOK[r.kit]) : [])].find((k) => k && k.wet) || null;
   const wet = wetLook ? wetGround(w, { x0, y0, W, D, X, Z, tiles, heights, looks, roomLook }) : null;
+  if (wood && wet && L.plan) fordRiver(w, wood, wet, { x0, y0, W, D, X, Z, tiles, heights });   // (Hollin Ford's river through the Ford, §4b)
   const objects = [], count = {}, sprites = [];
   // (an arch over each way, built by world.js in the floor's own stone: GDD v1.57, docs/dungeon-stairs-proposal.md;
   // ?stairs=plain the stairs as they were)
   const archStone = look.arch || ((LEGEND[look.wall]?.side && !/cliff|dirt/.test(LEGEND[look.wall].side)) ? LEGEND[look.wall].side : 'stone_brick');
-  for (const a of stairLights.arches || []) sprites.push({ arch: { ...a, stone: archStone } });
+  // (docs/greenwood-plan.md §4b: Hollin Ford's Barn Doors, the way down through the barn's great doors: its gable end in
+  // the arch's place, barnGable)
+  const gables = wood && L.plan ? barnGable(w, L, stairLights.arches || [], x0, y0, wood) : [];
+  for (const a of stairLights.arches || []) if (!a.gable) sprites.push({ arch: { ...a, stone: archStone } });
   const add = (ob) => { count[ob.type] = (count[ob.type] || 0) + 1; const o = { id: `${ob.type}_${count[ob.type]}`, ...ob }; objects.push(o); return o; };
   const drop = (o) => { const i = objects.indexOf(o); if (i >= 0) objects.splice(i, 1); };   // (a lantern's light gone with it: a corner's stores take its bay)
   const trim = inside || wholeFaces || barrowy || look.forest || coast ? [] : null;
@@ -2847,10 +2909,10 @@ function dungeon(w, o = {}) {
   // high water far under the tower, and the drowned fleet riding in it off the roof's south and east parapets, their
   // stern-lanterns lit while Lucan's song holds them (`lit`: hybrid.js puts them out when he sits down)
   if (w.site === 'highmarch' && (w.depth || 0) === 1 && L.plan) { const roof = L.rooms.find((r) => r.part === 'the_roof'); if (roof) sprites.push({ fleet: { lit: true, pieces: fleetPieces(roof, W, D, X, Z) } }); }
-  if (wood) { woodDress(W, D, wood, L, x0, y0, add, trim, stairLights.arches || []); sprites.push({ tavern: { pieces: trim } }); }
+  if (wood) { woodDress(W, D, wood, L, x0, y0, add, trim, stairLights.arches || []); for (const g of gables) { trim.push(g.piece); for (const l of g.lights) add(l); } sprites.push({ tavern: { pieces: trim } }); }
   // (a coast floor's own ground dressed, coastDress; its trim goes out with the rest's, below, or the inside's, above)
   if (coast) coastDress(W, D, tiles, heights, open, looks, roomOf, add, trim, stairLights.arches || [], L, X, Z);
-  if (!inside && trim) {   // (the Vale's stone: the keep's whole walls dressed, the barrow's doorframes and shoring)
+  if (!inside && trim && !wood) {   // (the Vale's stone: the keep's whole walls dressed, the barrow's doorframes and shoring)   // (not the wood's: woodDress's went out above, and twice was every greenwood piece built twice)
     if (wholeFaces) { tavernDress(wholeFaces, stairLights.arches || [], open, add, trim, roomAt); curtainSills(W, D, tiles, heights, open, trim); }
     if (barrowy) barrowDress(W, D, tiles, heights, open, trim, stairLights.arches || [], roomAt);
     // (round 3: a barrow's fighting rooms lit at their middles, a broad low warmth: the candles and the doorways' lanterns
