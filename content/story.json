@@ -73,5 +73,6 @@
     "lirien": "Someone is sitting at the Antler Stones who wasn't there before: an elf, waiting to see the barns open. Go and tell her they are."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
-  "nextAt": "Next: {title}. {giver} keeps the gate at {place}."
+  "nextAt": "Next: {title}. {giver} keeps the gate at {place}.",
+  "nextAfield": "Next: {title}. {giver} is out at {place}."
 }

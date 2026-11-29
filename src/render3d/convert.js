@@ -1499,6 +1499,9 @@ const COUNT_STORY = ['ledgers', 'tally', 'ledgers', 'ledgers', 'tally'];
 /** the sim's own pieces against a counting house's back walls (the Tally-House's, G4), for this floor: [x, z, half-length]
  *  in Luminati's units; their bays left bare (dungeon() sets it before the walls are dressed) */
 let WALL_HELD = /** @type {[number, number, number][]} */ ([]);
+/** the soul-lamps already broken when a floor is converted (convertWorld's o.lampsOut, sim state.lampsBroken): the Root
+ *  Vault's great lamp drawn out (G5) */
+let LAMPS_OUT = /** @type {string[]} */ ([]);
 const WALL_HELD_R = { abacus_rail: 3.2, tally_rack: 1.8, great_frame: 3.8 };
 const COUNT_LIGHT = '#dfe6f0';   // (round 1: a bluer white went violet through the grade)
 function countingRun(a, b, { key, s, n, P, add, trim, clearOf }) {
@@ -2650,9 +2653,12 @@ const ROOT_3D = {
   ...BARN_3D,
   root: (x, z, h, k, { trim, wall }) => trim.push({ k: 'vroot', x, z, y: TAV_FLOOR_Y, rot: r2(wall && wall.d < 3 ? (wall.side === 'n' ? 0 : Math.PI / 2) + ((h % 7) - 3) * 0.12 : (h % 13) * 0.48), seed: h % 997 }),
   root_curtain: (x, z, h, k, { trim, wall }) => trim.push({ k: 'vcurtain', x: wall && wall.side === 'w' ? r2(wall.x + 0.4) : x, z: wall && wall.side === 'n' ? r2(wall.z + 0.4) : z, y: TAV_FLOOR_Y, top: CR_TOP_Y, rot: wall && wall.side === 'w' ? r2(Math.PI / 2) : 0, seed: h % 997 }),
-  great_lamp: (x, z, h, k, { trim, add }) => {
-    const light = add({ type: 'light', x, z, dy: 2.4, color: '#ffb040', intensity: 9, distance: 12, flicker: 0.06, nightOnly: false });
-    trim.push({ k: 'greatlamp', x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.8, light });
+  // (its own sprite, lit or broken: the lamp breaks when the Tithe-Reeve falls, sim lamps.js 'lampBroken', and hybrid.js
+  // hands it out then; broken before the floor is built (o.lampsOut), no light of its own)
+  great_lamp: (x, z, h, k, { add, sprites }) => {
+    const out = LAMPS_OUT.includes('great_lamp');
+    if (!out) add({ type: 'light', x, z, dy: 2.4, color: '#ffb040', intensity: 9, distance: 12, flicker: 0.06, nightOnly: false });
+    sprites.push({ greatlamp: { x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.8, lit: !out, seed: h % 997 } });
   },
   soul_cage: (x, z, h, k, { trim, add }) => {
     add({ type: 'light', x, z, dy: 1.1, color: '#f0c060', intensity: 1.2, distance: 2.6, flicker: 0.2, nightOnly: false });   // (whoever's in it, faint)
@@ -3013,6 +3019,7 @@ function dungeon(w, o = {}) {
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
   // hanging there burned white, §4.6)
   const lamps = /** @type {[number, number][]} */ ([]); for (const [k, kind] of w.props) if (PROP_LIGHT[kind]) { const [x, y] = k.split(',').map(Number); lamps.push([X(x + 0.5), Z(y + 0.5)]); }
+  LAMPS_OUT = o.lampsOut || [];
   WALL_HELD = []; for (const [k, kind] of w.props) if (WALL_HELD_R[kind]) { const [x, y] = k.split(',').map(Number); WALL_HELD.push([X(x + 0.5), Z(y + 0.5), WALL_HELD_R[kind]]); }
   if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); if (look.barn && L.plan) for (const r of L.rooms) if (KIT_LOOK[r.kit]?.barn && r.rw * r.rh > 200) add({ type: 'emitter', x: r2((r.cx + 0.5 - x0) / 2), z: r2((r.cy + 0.5 - y0) / 2), preset: 'dust', size: [r2(r.rw * 0.3), 3.2, r2(r.rh * 0.3)], dy: 2.0, count: 22 }); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim } }); }
   // (v1.166) the Seventh Tower's roof (Highmarch's second floor, docs/highmarch-floor2-proposal.md §6): the salt marsh at
@@ -3066,7 +3073,7 @@ function dungeon(w, o = {}) {
     if (inside && look.ramparts && RAMP_3D[kind]) { RAMP_3D[kind](x, z, h, kind, { add, trim, open }); continue; }
     if (wood && WOOD_3D[kind]) { WOOD_3D[kind](x, z, h, kind, { add, trim, wood, sw: w.stairwell, X }); continue; }
     if (inside && look.barn && BARN_3D[kind]) { BARN_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }
-    if (inside && look.rootvault && ROOT_3D[kind]) { ROOT_3D[kind](x, z, h, kind, { add, trim, wall: wallOf(open, W, D, x, z) }); continue; }   // (the Root Vault's, G5)   // (the tithe barn's, v1.167)   // (the greenwood's: docs/greenwood-dungeon.md)
+    if (inside && look.rootvault && ROOT_3D[kind]) { ROOT_3D[kind](x, z, h, kind, { add, trim, sprites, wall: wallOf(open, W, D, x, z) }); continue; }   // (the Root Vault's, G5)   // (the tithe barn's, v1.167)   // (the greenwood's: docs/greenwood-dungeon.md)
     // (the hulk's way in, a gangway or the Grace's reef ladder, takes the wharf's rope coils and nets: with no drawer of
     // their own there they stood as dark hooded shapes, read as foes: docs/art-critic-pass-tidemark-step7.md)
     if (inside && (look.water || (look === KIT_LOOK.hulk && (kind === 'rope' || kind === 'net'))) && DOCK_3D[kind]) { DOCK_3D[kind](x, z, h, kind, { add, trim, open, edge: edgeOf(open, x, z) }); continue; }

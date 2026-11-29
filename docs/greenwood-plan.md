@@ -376,6 +376,18 @@ kit's look and pieces; the greenwood kit's pools, alders, waymark, carts and bar
   the site's summary say the same. Moth's lines (the door-stone, the lamp seen from the causeway) already fit.
 - Canon: world doc v1.83 §3.8, the Hollin Ford Barn bullet.
 
+### The sim as built (G3b)
+
+- **The overland** (`outdoor.js`): `GREENWOOD.barn` is the way in now, [208, 178], the cart track's mouth off the Tithe
+  Road on the ford's east bank (its exit there; the arrival `hollin_ford_barn` back up the track toward the road). The barn
+  itself is `GREENWOOD.tithebarn`, [224, 200] (moved up from [222, 214] so it reads from the road), `put(o,
+  'greenwood_tithebarn_1', …)`: blocked, not a door, the "Hollin Ford Barn" label on it. As baked its great doors are on
+  its east gable (+x): the camera sees a piece's +x and +y faces only, so they face east, in view from the road (the
+  coordinator: kept as baked). A fen pool moved to [211, 190] between the track's mouth and the barn.
+- **Floor 1's stairs at the Barn Doors' back wall:** a dress token `stair_back` (world.js placeStairsDown) puts the well
+  flush against a descent room's back (north) wall on its axis; the Barn Doors' well now x 160–166, y 180–186, its
+  `barn_door`s at its top corners. Keep-clear 0 faults on 6 seeds; `visibility.mjs hfb-f1 greenwood`: 0 under half.
+
 ## 4c. What G4 builds: the Tally-House (51–55)
 
 **The site:** `tally_house`, base 51, `perFloor: 3`, two floors, `span: 5`, `band: true`, families `['tally', 'abacus']`,
@@ -435,6 +447,40 @@ tallyman). No new kinds.
   Tally's heirloom **The Last Bead**: *"The last soul on the count. It was still sliding when the frame stopped."*
 - **The site's words:** `content/sites/tally_house.json`. The Journal's leads `moot`, `thetally`.
 
+### The sim as built (G4)
+
+- **The site and its door:** `tally_house` as above, `dress: ['quota', 'quota']`. On the overland `greenwood_tallyhouse_1`
+  at `GREENWOOD.tallyhouse` [124, 136] just north of the Tithe Road, its portico south; the door `GREENWOOD.tally` is
+  [124, 143] (not [124, 148]: that's the road's middle, and walking the road west would have taken it), its exit off the
+  road's own tiles, the arrival `tally_house` on the road.
+- **The plan** (`plans.js tally_house`): the Mole's shapes room for room, levels 51–53, 54–55. The new props and recipes
+  (`world.js`): `tally_racks` → `tally_rack` (two at the back wall clear of the doorways), `abacus_rails` → `abacus_rail`
+  (three at the back wall at their own steps; two with the frame), `bead_heaps` → `bead_heap`, `great_frame` →
+  `great_frame` (7 × 3 on the last hall's back wall, its **west third**: the middle is the doorway in). `desks`, `ledgers`,
+  `lanterns` are the existing recipes. Audits 0 / 0 / 0.
+- **Foes:** families `tally` and `abacus` as §3 (a tallyman in a melee slot is still ranged); the stand's `moot` (carter,
+  thorn-warden · buyer · elite thorn-warden). **`thornwarden`** (the warrior's body, the brute's blow) and **`boar`** (the
+  war-hound's, heavier) came in with G4, the moot needing the wardens; thorn-wardens are undead in every family (canon).
+- **The Tally** (`beads`): every 9 s a bead, told 1.5 s at the frame's foot, then a tallyman out of it, four of his up
+  at most. Events `bossBeads { id, by, x, y, coming: true, wind, n }` and `{ …, landed: true, tid, n }` (tid null when
+  four are up). He targets as a ranged foe does: with the Clerk's 1.35 blow he shot the cleric down in the first seconds,
+  so his blow is lower (atk 1.8, `BOSS_TUNE` 0.9). `boss.mjs tally_house 55`, 24 seeds: won 22, 109–146 s (one 267 s),
+  lowest 59–68 % on the rest; two wipes (68 and 119 s). A lower blow wiped as often (the folds are where the four
+  clerks stand, not his blow). With a shaman healing 1 of 6.
+- **Thane Ivo** (`npcs.js`, `afield` at [86, 42] up the track east of the Stones, after *Charcoal and Coin*; no spot in
+  town: `placeNpcs` skips one with no spots). **The stand** `antler_moot` at the Stones, level 51, eight waves up the east
+  track, the Antlers (makeCompany's fighter, rogue, cleric) beside the company, flag `moot_held`. The chapters as §3,
+  their step ids the story's (`moot`; `house`, `tally`).
+- **Pace:** median 8.8 min, no wipes; par 9/14.
+- **The curve:** the contract's three-up room at 51–60 beat the right party on only 4–5 seeds of 6 at 1.13 (it held 11–12
+  waves on the rest; the smoke seed's level-57 room at 54 by 296 s of 300, its level-63 room at 60 not at all). Three up
+  is 1.13³ a stat at every level past 48, but the straight-line parts under the compounding (the foes' `scale`, the
+  heroes' own growth) close the gap a little each level and the band's margin had gone. **A step past 50:**
+  `premium.js` `PREMIUM_WOOD` 1.19. three up, six seeds a level, 51 to 60: before beaten 5, 5, 4, 3, 4, 6, 4, 5, 6, 4 of 6 (46 of 60);
+  after 6 at every level but 60's 5 (59 of 60). `roomlv.mjs` (tavern hires, 3 seeds): same-level rooms at 51, 54, 57, 60 unchanged (one seed at 51 259 → 288 s);
+  three up beaten sooner (51: 41–89 s → 52–103; 57: 58–104 → 40–149; 60: 64–153 → 37–86). Every hall's boss is unchanged
+  (the lift reads the curve). Smoke: L51 same 15w ×2, up 4w @109 s; L54 15w ×2, up 6w @175 s.
+
 ## 4d. What G5 builds: the Root Granary (56–60) and Act V's end
 
 **The site:** `root_granary` un-parked: base 56, `perFloor: 3`, two floors, `span: 5`, `band: true`, families
@@ -485,6 +531,34 @@ barn-wight).
   north (`moth_after`). His great-great-grandmother Sloe is in the Root Granary; Yew counts her twelve grandmothers back.
 - **The site's words:** `content/sites/root_granary.json` (56–60, two floors). Leads `greenwarden`, `tithereeve`.
 
+### The sim as built (G5)
+
+- **The site:** `root_granary` un-parked, `dress: ['greenwood', 'rootvault']`, its door at `GREENWOOD.granary` (an exit
+  under the oak, the arrival on the Thornway). Floor 1 is the prototype's five glades as written (the Falls and the
+  Arcade a level up, the Granary Door the descent with `stair_down`, the Green Warden in it), foes `thornway`; with the
+  kit set the greenwood kit's own furniture goes in first, as Hollin Ford's does. Floor 2 the Mole's floor-2 shape.
+- **The `rootvault` kit** (`world.js DRESS`, the crypt's rooms; `PLAN_THEME` crypt, its doorways' lanterns): recipes
+  `roots` → prop **`root`**, `root_curtains` → **`root_curtain`**, `great_lamp` → **`great_lamp`** (hung, walked under:
+  FLAT_PROPS), `soul_cages` → **`soul_cage`** (four round the Lamp Hall's edge). `sheaves`, `barn_lamps`, `tally_desk`,
+  `ledgers`, `lanterns` are G3's and the quota's. Audits 0 / 0 / 0.
+- **Families** `thornway` (thorn-warden, wolf · boar, wolf · elite thorn-warden) and `rootvault` as §3.
+- **The Green Warden** (`roots`): every 8 s three rings 1.8 across on the company's feet (made up to three about the
+  hall), told 1.6 s (`tell` kind `roots`; `bossRoots { id, by, x, y, coming: true, wind, rings }`), then whoever's still
+  in one is rooted 2.5 s (`bossRoots { …, landed: true, tids }` a ring): their feet held, blows still struck; the hero
+  you steer too (`slowAt`). The AI steps out of a ring it's seen. `boss.mjs root_granary 58 --floor 1`, 12 seeds: won 12,
+  108–130 s, lowest 57–66 %, roots holding someone in about half the rings (`BOSS_TUNE` 1.9, his folds at 2.2).
+- **The Tithe-Reeve** (`arrears`): four soul-cages (world.js `soul_cage`), a shield on him for each one shut, each 20 %
+  off what he takes; a member within 1.8 of a shut cage 2 s opens it (`bossCage { id: 'tithe_reeve', by, x, y, cages,
+  left }` at the start, `{ …, opened: true, left }` each). The rogue (else a companion who isn't the healer) goes to open
+  them (`battle.js cageRun`). He carries the **great lamp** (`lamps.js great_lamp`, 18 souls): it breaks with him.
+  `boss.mjs root_granary 60 --floor 2`, 12 seeds: won 12, 146–166 s, lowest 55–71 %, all four cages opened each fight;
+  with a shaman 5 of 6 (lowest 29–55 %). (hp 75, `BOSS_TUNE` 1.22: at 1.75 his first blows wiped 2 of 12 in 17–33 s.)
+- **Act V's end:** *The Thornway* (`warden`) and *Paid in Full* (`vault`, `reeve`), rewards as the story wrote them;
+  `LANDS.heights.opens` is `ch5_paid_in_full` (test/root-granary.test.mjs walks Act V's six chapters and the crossroads
+  offers the Heights only after the last).
+- **Pace:** median 11.0 min, no wipes; par 11/16. **The contract** at 57 and 60 (smoke): same level 15w ×4; three up
+  beaten at 139 s and 204 s.
+
 ## 4e. What G6 and G7 build: the First Barn, the side work, the Unpaid
 
 - **The Greenwood's Chronicle set** (`lore.js`, as the Tidemark's): eight fragments `frag_green_*`, two a floor in the
@@ -522,6 +596,35 @@ barn-wight).
   carts were due. Heirloom **Harvest Home** (proposed id `harvest_home` for `the_unpaids_due`): *"Counted, at last, and
   let go."* Yew's `yew_unpaid`. Canon: world doc v1.83 §3.8, §7, §10.2.
 
+### The sim as built (G6, G7)
+
+- **The Chronicle:** the eight `frag_green_*` placed as the story has them (`lore.js`); `SET_REVEALS.greenwood =
+  'first_barn'`, the set id `greenwood` (Ink's `frag_greenwood_count`).
+- **The First Barn** (`sites.js first_barn`, `plans.js first_barn`): secret, flat at 60, one floor of five spaces on the
+  granary kit (the Threshold, the Old Bays, the Reeve's Corner, the Low Loft, the First Floor: the vault chest), family
+  `barn`, no boss, vault `the_clans_half` (the story's id). Its door at `GREENWOOD.firstbarn`, shut until revealed.
+  Pace 3.2 min; par 4/6.
+- **Rookstead's board** (`board.js`): the Greenwood in `LANDS_BOARD`, ids ending `_greenwood`, its own stream.
+- **Moth's chain** (`quests.js`) as the story wrote it, Yew's; `moth_the_charms` pays at 52 (it asked 54: its chests are
+  the Tally-House's, done from 51, questfix.test.mjs), the JSON changed to match. **Lirien** `afield` at [80, 33] by the
+  Stones after *Paid in Full*. Heirlooms with the story's words (`items.js`): `the_last_bead`, `the_wardens_thorn`,
+  `paid_in_full` (Quittance), `the_clans_half`, `harvest_home`, `sloes_cord`.
+- **Spawn points** (`camps.js`): `gw_wolves` 'The wolf run' (46, [214.5, 118.5] north of the ford, family `ford`),
+  `gw_boars` 'The wallow' (52, [96.5, 174.5] south-west of the Tally-House, `thornway`), `gw_thorns` 'The Thornway' (57,
+  [62.5, 98.5] in the wood north of the Thornway: on the road it would ambush a lower band's walk, so more than its reach
+  off it, test/camps.test.mjs). The wood keeps its trees off every spawn point's ground (`keepOut`), which moves the
+  Greenwood's tree draws: the art's pathing and visibility numbers for `greenwood` want re-measuring.
+- **The Journal's leads** (`storystatus.js`): `moot`, `thetally`, `greenwarden`, `tithereeve`, `courtesies`,
+  `greenchronicle`, `firstbarn`, `lirien`, `greenboard`.
+- **The Unpaid** (`ring.js UNPAID`, BOSSES `the_unpaid`): offset 900, its ids ending `:15` (no other land's takes that
+  quarter: the Kingstone's and the Grace's the top, Furnace Nine's and the First Pilgrim's half past), level 55, from 55,
+  `after: 'ch5_paid_in_full'`, at `charcoal_carts` (its ring). The Kingstone's shapes, the sweep the reeve's hook, and
+  **the rows**: every 11 s (8 cracked) up to three lanes 2 wide and 34 long, all along one line of the ground, each
+  through one of the companies, told 2 s (`tell` kind `gaze` with `rows: true`; `ring { t: 'rows', n }`). Heirloom
+  `harvest_home`. The UI's words (`src/ui/ring.js`, the story's). `regionboss.mjs --boss the_unpaid --lv 55`, 3 seeds a
+  count: two to five companies won 12 of 12, median 5.5 / 5.0 / 5.9 / 5.6 min (the Grace 5.2 / 6.0 / 6.3 / 4.3), our
+  downs 0.3–1.0 a run.
+
 ## 5. Balance
 
 The contract has been held to 45. Each band is measured before it's built on: `roomlv.mjs` at 48, 51, 54, 57 and 60;
@@ -535,8 +638,8 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 | G1 | Canon (world doc v1.82), GDD v1.167, this sheet | **Done** (2026-11-28) |
 | G2 | The land opens (§4) | **Done** (2026-11-28): measured below |
 | G3 | Hollin Ford Barn (46–50): the `granary` kit, the plan, the families, the Reeve's Clerk, Moth, *Arrears*, *Charcoal and Coin*; the contract at 48 (§4a) | **Done** (2026-11-28) |
-| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 (§4c) | building |
-| G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | |
-| G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | |
-| G7 | The Unpaid, the region boss | |
+| G4 | The Tally-House (51–55): the counting look's floors, the Abacus Floor's beads, the Tally, Thane Ivo, *The Moot of Antlers*, *The Tally*; the contract at 51, 54 (§4c) | **Sim built** (2026-11-29): the curve's step past 50 |
+| G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | **Sim built** (2026-11-29) |
+| G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | **Sim built** (2026-11-29) |
+| G7 | The Unpaid, the region boss | **Sim built** (2026-11-29) |
 | G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | |

@@ -23,7 +23,7 @@ import { NPCS } from '../sim/npcs.js';
 export const CHAPTERS = Object.keys(QUESTS).filter((id) => QUESTS[id].kind === 'chapter');
 
 /** @param {any} state @param {(id: string) => number} status the sim's quest status (quests.js)
- * @returns {{ kind: 'next' | 'level' | 'end', id?: string, giver?: string, town?: string, level?: number, region?: string, found?: boolean, at?: string } | null}
+ * @returns {{ kind: 'next' | 'level' | 'end', id?: string, giver?: string, town?: string, level?: number, region?: string, found?: boolean, at?: string, place?: string } | null}
  * (found: the giver is a found companion, Dagny for Quota (v1.154; Tamsin's before), talked to from her card rather than in a town: content/story.json `nextFound`) */
 export function storyStatus(state, status) {
   for (const id of CHAPTERS) {
@@ -31,7 +31,7 @@ export function storyStatus(state, status) {
     if (st === QS.DONE) continue;
     if (st === QS.ACTIVE || st === QS.READY) return null;
     const d = QUESTS[id];
-    if (st === QS.AVAILABLE) { const N = NPCS[d.giver]; return { kind: 'next', id, giver: d.giver, town: LANDS[(N || d).region || 'vale'].town, ...(N && N.found && FOUND[d.giver] ? { found: true } : N && N.found ? { at: N.found.site } : {}) }; }   // (at: a giver met at a site, not a companion: Gannet at the Lamp Fort's gate, v1.151)
+    if (st === QS.AVAILABLE) { const N = NPCS[d.giver]; return { kind: 'next', id, giver: d.giver, town: LANDS[(N || d).region || 'vale'].town, ...(N && N.found && FOUND[d.giver] ? { found: true } : N && N.found ? { at: N.found.site } : N && N.afield && N.afield.place ? { place: N.afield.place } : {}) }; }   // (place: a giver who stands out on the land, Thane Ivo at the Antler Stones, v1.168)   // (at: a giver met at a site, not a companion: Gannet at the Lamp Fort's gate, v1.151)
     if ((d.after || []).every((a) => status(a) === QS.DONE)) return { kind: 'level', id, level: d.level[0] };
     return null;
   }

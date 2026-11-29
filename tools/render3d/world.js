@@ -1395,7 +1395,7 @@ function buildTavern(pieces) {
       if (p.solid && (p.prof[Math.round(HW / 0.5)] ?? 0) > DH + 1.4) b.tinted([1.05, 0.66, 0.24], () => b.lathe('linen', [{ y: 0, r: 0.24 }, { y: 0.001, r: 0.38 }, { y: 0.03, r: 0.38 }, { y: 0.031, r: 0.24 }], { segments: 16, at: [p.x, y + DH + 0.95, zf + 0.02], rot: [Math.PI / 2, 0, 0] }));
     } else if (p.k === 'vroot' || p.k === 'vwroot' || p.k === 'vfall' || p.k === 'vcurtain' || p.k === 'greatlamp' || p.k === 'soulcage') {
       // ── the Root Vault's (G5, docs/greenwood-plan.md §4d; convert.js ROOT_3D, rootRun) ─────────────────────────────────
-      const R = woodRnd(p.seed || 5), BARK = [1.45, 1.22, 0.98], EARTH = [0.5, 0.4, 0.3];   // (round 1: in the bark's own dark the roots were lost on the crypt's stone: an oak root's pale grey-brown)
+      const R = woodRnd(p.seed || 5), BARK = [1.45, 1.22, 0.98], EARTH = [1.1, 1.0, 0.92];   // (round 2: the falls in the wood's moss read as a green glowing mound: the vault's own earth)   // (round 1: in the bark's own dark the roots were lost on the crypt's stone: an oak root's pale grey-brown)
       const root = (pts, r0, r1, seg = 6) => { for (let q = 0; q + 1 < pts.length; q++) { const t0 = q / (pts.length - 1), t1 = (q + 1) / (pts.length - 1); b.tube('bark', pts[q], pts[q + 1], r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, { segments: seg }); } };
       if (p.k === 'vroot') {
         // a great root heaved up out of the floor in an arch and back down, rootlets off it, the slabs it broke tipped
@@ -1403,7 +1403,7 @@ function buildTavern(pieces) {
         const L2 = 1.6 + R(1) * 0.8, Hh = 0.55 + R(2) * 0.35, pts = []; for (let q = 0; q <= 6; q++) { const t = q / 6; pts.push([-L2 + 2 * L2 * t, -0.15 + Hh * Math.sin(Math.PI * t) + (R(q + 3) - 0.5) * 0.12, (R(q + 9) - 0.5) * 0.3]); }
         b.tinted(BARK, () => { root(pts, 0.36, 0.24, 8); for (let q = 1; q < 6; q += 2) { const a = pts[q], sg = R(q + 20) < 0.5 ? -1 : 1; root([a, [a[0] + 0.3, a[1] - 0.15, a[2] + sg * 0.5], [a[0] + 0.45, -0.05, a[2] + sg * 0.9]], 0.08, 0.03, 5); } });
         b.tinted([0.92, 0.88, 0.8], () => { for (const sg of [-1, 1]) b.box('crypt_flag', [0.9, 0.12, 0.7], { at: [sg * (L2 * 0.4), 0.12, sg * 0.45], rot: [sg * 0.35, R(5), sg * 0.2] }); });
-        b.tinted(EARTH, () => b.lathe('wood_moss', [{ y: 0, r: L2 * 0.7 }, { y: 0.08, r: L2 * 0.55 }, { y: 0.12, r: 0 }], { segments: 9, at: [0, 0, 0], scale: [1, 1, 0.55] }));   // (the earth heaved up with it)
+        b.tinted(EARTH, () => b.lathe('root_earth', [{ y: 0, r: L2 * 0.7 }, { y: 0.08, r: L2 * 0.55 }, { y: 0.12, r: 0 }], { segments: 9, at: [0, 0, 0], scale: [1, 1, 0.55] }));   // (the earth heaved up with it)
         b.pop();
       } else if (p.k === 'vwroot') {
         // a root come through the arcade: out of the wall high up, down the face and over the plinth into the floor, a
@@ -1415,7 +1415,7 @@ function buildTavern(pieces) {
       } else if (p.k === 'vfall') {
         // an earth fall: where the vault has given, a cone of earth down the wall and spread over the floor, roots through
         // it, a broken slab of the vault on it
-        b.tinted(EARTH, () => { b.lathe('wood_moss', [{ y: 0, r: 1.8 }, { y: 0.45, r: 1.2 }, { y: 1.0, r: 0.5 }, { y: 1.3, r: 0 }], { segments: 10, at: on(p, 0, FL - 0.05, 0.6), scale: p.n === 'z' ? [1.2, 1, 0.8] : [0.8, 1, 1.2] }); b.box('crypt_wall', sz(p, 1.5, 2.6, 0.2), { at: on(p, 0, FL + 1.3, 0.12) }); });
+        b.tinted(EARTH, () => { b.lathe('root_earth', [{ y: 0, r: 1.8 }, { y: 0.45, r: 1.2 }, { y: 1.0, r: 0.5 }, { y: 1.3, r: 0 }], { segments: 10, at: on(p, 0, FL - 0.05, 0.6), scale: p.n === 'z' ? [1.2, 1, 0.8] : [0.8, 1, 1.2] }); b.box('crypt_wall', sz(p, 1.5, 2.6, 0.2), { at: on(p, 0, FL + 1.3, 0.12) }); });
         b.tinted(BARK, () => { for (let q = 0; q < 3; q++) root([on(p, -0.6 + q * 0.6, (p.top || TOP) - 0.3, 0.1), on(p, -0.4 + q * 0.5, FL + 1.6, 0.5), on(p, -0.5 + q * 0.6, FL + 0.4, 1.3 + q * 0.2)], 0.08, 0.04, 5); });
         b.tinted([0.92, 0.88, 0.8], () => b.box('crypt_flag', sz(p, 1.0, 0.14, 0.8), { at: on(p, 0.4, FL + 0.55, 1.0), rot: p.n === 'z' ? [0.4, 0.3, 0.2] : [0.2, 0.3, 0.4] }));
       } else if (p.k === 'vcurtain') {
@@ -1424,7 +1424,7 @@ function buildTavern(pieces) {
         b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
         const top = (p.top || TOP) - p.y;
         b.tinted(BARK, () => { for (let q = 0; q < 16; q++) { const u = -1.4 + q * 0.19 + (R(q) - 0.5) * 0.1, len = top * (0.55 + R(q + 30) * 0.45), w2 = (R(q + 60) - 0.5) * 0.3, pts = [[u, top, 0], [u + w2 * 0.5, top - len * 0.4, 0.05 + R(q + 5) * 0.1], [u + w2, top - len, 0.08 + R(q + 7) * 0.15]]; root(pts, 0.07, 0.02, 4); } });
-        b.tinted(EARTH, () => { for (let q = 0; q < 5; q++) b.lathe('wood_moss', [{ y: -0.12, r: 0 }, { y: 0, r: 0.12 }, { y: 0.1, r: 0 }], { segments: 6, at: [-1.1 + q * 0.55, top * (0.55 + R(q + 90) * 0.3), 0.1] }); });
+        b.tinted(EARTH, () => { for (let q = 0; q < 5; q++) b.lathe('root_earth', [{ y: -0.12, r: 0 }, { y: 0, r: 0.12 }, { y: 0.1, r: 0 }], { segments: 6, at: [-1.1 + q * 0.55, top * (0.55 + R(q + 90) * 0.3), 0.1] }); });
         b.pop();
       } else if (p.k === 'greatlamp') {
         // the great tithe-lamp: an iron lantern twice a man's height hung on four chains from the vault, its glass lit gold,
@@ -1436,10 +1436,17 @@ function buildTavern(pieces) {
           b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.15, r: 0.6 }, { y: 0.24, r: 0.62 }, { y: 0.26, r: 0 }], { segments: 10, at: [p.x, ly - 0.95, p.z] });
           for (let k2 = 0; k2 < 8; k2++) { const a = (k2 / 8) * Math.PI * 2; b.box('metal', [0.07, 1.8, 0.07], { at: [p.x + Math.cos(a) * 0.6, ly - 0.05, p.z + Math.sin(a) * 0.6] }); b.tube('metal', [p.x + Math.cos(a) * 0.74, ly + 0.9, p.z + Math.sin(a) * 0.74], [p.x + Math.cos(a) * 0.95, ly + 1.15, p.z + Math.sin(a) * 0.95], 0.04, 0.005, { segments: 4 }); }
         });
+        // (broken, `lit` false: its glass dark and starred, the shards and the spilled oil on the slabs under it, no halo)
         greatGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc458').multiplyScalar(2.2), fog: false });
+        if (p.lit === false) {
+          b.tinted([0.16, 0.14, 0.13], () => b.lathe('metal', [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] }));
+          b.tinted([1.4, 1.3, 1.0], () => { for (let k2 = 0; k2 < 12; k2++) { const a = k2 * 2.4, d = 0.4 + (k2 % 4) * 0.35; b.box('linen', [0.18, 0.02, 0.1], { at: [p.x + Math.cos(a) * d, FL + 0.02, p.z + Math.sin(a) * d], rot: [0, a, 0] }); } });
+          b.tinted([0.1, 0.08, 0.06], () => b.lathe('metal', [{ y: 0, r: 1.3 }, { y: 0.01, r: 0 }], { segments: 12, at: [p.x, FL + 0.005, p.z], scale: [1, 1, 0.7] }));
+        } else {
         b.lathe(greatGlass, [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] });
         dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
         { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(5.5); hs.name = 'ember:greatlamp:halo'; loose.push(hs); }
+        }
       } else {
         // a soul-cage: an iron gibbet-cage on its post and foot, its bars in a hoop at the top, a sheaf bound inside it
         b.push([p.x, p.y, p.z], [0, p.rot || 0, 0]);
@@ -3133,6 +3140,7 @@ async function placeEnv(list, region) {
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
     if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {

@@ -1250,8 +1250,9 @@ export function createRenderer(canvas, sim, input) {
   // them (`reached`: the rings, else the one at x, y)
   sim.bus.on('bossRoots', (e) => {
     const reached = (e.rings || e.at || []).map((q) => ({ x: q.x ?? q[0], y: q.y ?? q[1] }));
-    if (e.coming) moment('boss_roots_told', { ...e, tid: null, reached }, { ally: true, life: e.wind || undefined, r: e.r });
-    else if (e.landed) { sfx.end('boss_roots_told', e.by); moment('boss_roots', { ...e, tid: null, reached }, { ally: true, r: e.r }); }
+    const r = (e.r ?? e.rings?.[0]?.r ?? 1.8) * Math.SQRT2;   // (a sim tile's reach drawn ×√2, as the warnings' circles)
+    if (e.coming) moment('boss_roots_told', { ...e, tid: null, reached }, { ally: true, life: e.wind || undefined, r });
+    else if (e.landed) { sfx.end('boss_roots_told', e.by); moment('boss_roots', { ...e, tid: null, reached }, { ally: true, r }); }   // (once a ring)
   });
   sim.bus.on('battle', (b) => { if (!b.on) sfx.endAll(['boss_mark_told', 'boss_mark', 'tally_mark', 'boss_beads_told', 'boss_roots_told']); });   // (nothing strikes the mark off when the party walks out of the room)
   sim.bus.on('bossFlood', (e) => { if (e.level > 0) { moment('boss_bells', e); jolt('bell', e.x ?? sim.state.player.x, e.y ?? sim.state.player.y); } });
@@ -1305,7 +1306,7 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossMud', ({ id }) => { banner = { text: `${bossName(id)} stamps`, sub: bossLine.mud[1], until: clock() + 1800, small: true }; });
   sim.bus.on('bossCage', (e) => {
     if (e.id === 'teague') { banner = { text: "Teague's cage breaks", sub: "a soul goes free · he's only a man now", until: clock() + 2400, small: true }; return; }
-    moment('boss_cage', e);   // (G5: a Tithe-Reeve's soul-cage opened, a shield of his gone: skillfx.js)
+    if (e.opened) moment('boss_cage', { ...e, tid: null }, { ally: true });   // (G5: a Tithe-Reeve's soul-cage opened, a shield of his gone: skillfx.js; the fight's first, his cages counted, draws nothing)
   });
   sim.bus.on('bossVespers', () => { banner = { text: 'Another sister stands to sing', sub: bossLine.vespers[1], until: clock() + 2000, small: true }; });
   sim.bus.on('bossFlood', ({ level }) => { banner = level ? { text: 'A bell · the water rises', sub: bossLine.bells[1], until: clock() + 2000, small: true } : { text: 'The water goes down', until: clock() + 1800, small: true }; });
