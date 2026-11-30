@@ -111,8 +111,9 @@ models in play take `props.js` and `creatures.js` through the bundle (`tools/ren
   - 18 strands of pale old-man's-beard lichen (`0xc4cca4`) hang from the shoulders and the hem, outlining him;
   - 8 points of foxfire glow green in the moss (`userData.glow`).
 
-  At the Root Granary: visible px 4,574 → 6,481 (+42 %), p90 luma 120 → 128, contrast 3.18 → 3.21. He still differs from
-  the thorn-warden by his crown, the lichen and the foxfire, and by his 1.1× size.
+  At the Root Granary: visible px 4,574 → 5,977 (+31 %), p90 luma 120 → 125, mean luma 84 → 83, contrast 3.18 → 3.11.
+  He is no brighter overall; he reads by more of his outline, which is what was missing. He still differs from the
+  thorn-warden by his crown, the lichen and the foxfire, and by his 1.1× size.
 
 ![The snow-wolf and the rearguard on the Pilgrims' Stair](img/final-fixes/figures-snowwolf-rearguard.jpg)
 

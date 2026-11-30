@@ -115,7 +115,7 @@ const STAND_LINES = /** @type {Record<string, { first?: string[], wave?: string,
   // (v1.167, Greenwood G4: the moot at the Antler Stones, camps.js antler_moot)
   antler_moot: { held: ['Thane Ivo blows the moot-horn', '“Back to your stones. We\'re not finished.”'], after: 'The carters and the wardens go back into the trees' },
 });
-const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5, the_unpaid: 1.9 });   // (the Unpaid: the Root Granary's host as one, baked a boss's 1.2 men, drawn twice a man's height and more on its land)   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
+const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine: 1.54, first_pilgrim: 1.5, the_unpaid: 1.9, the_vessel: 1 });   // (the vessel: 1, not a dungeon boss's 1.16, VESSEL_DY)   // (the Unpaid: the Root Granary's host as one, baked a boss's 1.2 men, drawn twice a man's height and more on its land)   // (v1.147 the First Pilgrim: baked 2.7 men, drawn four)   // (Furnace Nine: baked tall as a boss, 2.6 men, drawn to the Kingstone's four)   // a kind drawn larger than its actor's model (hybrid.js: the figure's scale)
 // every other boss drawn twice its size (the owner, 2026-11-28: "The Grace should be 2x taller or bigger so its an obvious
 // boss. Same for all, at least 2x"): baked a third taller than a man (73 px), drawn 2.6 men, twice anything in its hall;
 // the region's giants keep their own (BIG, four men). Presentation only: the sim's reach, footprint and blows are its own
@@ -138,11 +138,11 @@ const RISE_LOOK = new Set(['enemy_glasstouched', 'enemy_rite_risen']);   // (T6:
 // idle's first frame). Lucan an ally (battle.lucan): bound, then singing, then sitting on the rim, his hands tied throughout
 // (the story's); the Kindler a point (battle.kindler) preaching at the rim, then walking in in his shirtsleeves
 const VESSEL_KIND = 'the_vessel';
-const STILL_FPS = 6;
+const STILL_FPS = 6;   // (the faithful lying back down once the flame's out: their stand-up backwards, slower than they rose)
 // (the final pass, the throne critic: the vessel, a cart wide in front of the Pit's mouth, hid the hole from the camera in
-// the south-east) drawn a tile further out from the mouth (the sim's spot, battle.js pitMouth, 2.5 tiles south of it) and a
-// step smaller (BIG), so the mouth's far half and its kerb read over it
-const VESSEL_DY = 1.2;   // (the faithful lying back down once the flame's out: their stand-up backwards, slower than they rose)
+// the south-east) drawn further out from the mouth (the sim's spot, battle.js pitMouth, 2.5 tiles south of it) and a step
+// smaller (BIG: 1, a boss's 1.16), so the mouth's far half and its kerb read over it
+const VESSEL_DY = 2;
 // (the Praetory, H4) the guard-lamp hung on its chain over the Barracks Chapel (battle.js e.hung, till Brother Cobb's key):
 // drawn LAMP_AIR over the floor (anim.js; the figure's air, hybrid.js), and coming down in LAMP_FALL s when the chain
 // goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again (Lie_StandUp, his spawn

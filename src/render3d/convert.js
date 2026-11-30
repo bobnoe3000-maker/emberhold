@@ -3237,7 +3237,7 @@ const FROST_3D = {
 // Letters (Georgian, clear of the pass's): ჟ the split basalt flags, glass in their joints; რ a sheet of black glass grown
 // over them; ს the walls, columnar basalt with glass in its joints, a crust of glass on its top; ტ the same under snow
 Object.assign(LEGEND, {
-  'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
+  'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'ჰ': { top: 'glass_floor_rim', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
   'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
   // (on the Heights' overland, cracksLand) a split's bottom, black glass, a step under the snow; the door's cut steps down
   'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false },
@@ -3245,7 +3245,7 @@ Object.assign(LEGEND, {
   'ჯ': { top: 'frost_flag', side: 'frost_wall', riser: 'frost_wall', stairs: 'N', walkable: true }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
 });
 const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
-const GLASSRIM_FILL = { sky: [0.8, 0.84, 1.04], ground: [0.42, 0.43, 0.58], lamps: 1.6, sun: 0.36 };   // (the final pass: the Rim's snow at luma 144 against the First Split's 52, a step into the dark too far: less of the held sun on the snow, more of the sky's fill in the crack)
+const GLASSRIM_FILL = { sky: [0.74, 0.78, 0.98], ground: [0.38, 0.39, 0.54], lamps: 1.6, sun: 0.48 };   // (the final pass: the Rim's snow at luma 144 against the First Split's 52: a fifth less of the held sun on the snow, a step more of the sky in the crack; its flags lighter, 'ჰ')
 KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 20.2, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
 // (the Split, a floor with the Rim: open to the sky, the pass's cold light going and held, the cloud past the edges)
 KIT_LOOK.glassrim = { ...KIT_LOOK.glasscrack, hour: 16.6, held: 16.6, open: true, rim: true, fill: GLASSRIM_FILL, backdrop: '#8ea3c8' };
@@ -3583,6 +3583,10 @@ function dungeon(w, o = {}) {
   }
   // (H3, the Soulcracks: the Rim's ledge and drop as the pass's, then the rock rising behind each crack)
   const rimG = look.rim ? rimGround(W, D, tiles, heights, open, looks) : null;
+  // (the final pass, the Soulcracks critic: from the Rim's snow, luma 144, into the First Split's basalt, 52, was too big a
+  // step into the dark) the Split under the Rim floored in its flags with the Rim's snow blown into their joints and a
+  // frost on them ('ჰ', world.js glass_floor_rim): a step lighter, the Deep Crack below left dark
+  if (rimG) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (tiles[j][i] === 'ჟ') tiles[j][i] = 'ჰ';
   if (look.glass) glassGround(W, D, tiles, heights, open, rimG?.area, !!look.rim);
   // (a coast floor: each room's own ground round it, the sea past it all; before the walls are cut and dressed below)
   const propTiles = new Set(); if (coast) for (const [k] of w.props || []) { const [tx, ty] = k.split(',').map(Number); propTiles.add(Math.floor((ty - y0) / 2) * W + Math.floor((tx - x0) / 2)); }

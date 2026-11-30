@@ -3203,8 +3203,10 @@ function lampFrame(l, dt, lampsK) {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#999'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c), plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const dark = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: '#000000', alphaMap: t, transparent: true, opacity: 0.55, depthWrite: false })), pool = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.48, 1.0), alphaMap: t, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    dark.scale.set(1.3, 1, 1.3); pool.scale.set(3.6, 1, 3.6); dark.renderOrder = 2; pool.renderOrder = 1;
+    const ring = document.createElement('canvas'); ring.width = ring.height = 64; const g3 = /** @type {CanvasRenderingContext2D} */ (ring.getContext('2d')), gr3 = g3.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr3.addColorStop(0, '#000'); gr3.addColorStop(0.62, '#000'); gr3.addColorStop(0.8, '#fff'); gr3.addColorStop(1, '#000'); g3.fillStyle = gr3; g3.fillRect(0, 0, 64, 64);
+    const dark = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: '#05040a', alphaMap: t, transparent: true, opacity: 0.8, depthWrite: false })), pool = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 0.6, 1.4), alphaMap: new THREE.CanvasTexture(ring), transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    dark.scale.set(1.7, 1, 1.7); pool.scale.set(3.0, 1, 3.0);   // (round 2: a soft pool and a soft shadow cancelled on the snow; a dark core and a ring of the lamp's light round it) dark.renderOrder = 2; pool.renderOrder = 1;
     lampFoot = new THREE.Group(); lampFoot.name = 'ember:lampfoot'; lampFoot.add(pool, dark);
   }
   if (lampFoot.parent !== game.engine.scene) game.engine.scene.add(lampFoot);
@@ -4007,11 +4009,15 @@ const DUSKY = DEFAULT_KEYFRAMES.map((f) => {
 // Vale is olive grass and grey stone under a heavy one (daylight.js vig 0.85)
 // By day greyer and dimmer (Emberlit's day is a grey ambient: daylight.js LOOKS.day), by night as night is
 const VALE_GRADE = { saturation: 0.92, exposure: 0.9, contrast: 1.06, vignette: 0.78 };
-let graded = false, gradedReach = false;
+let graded = false, gradedReach = false, gradedHeights = false;
+const HEIGHTS_NIGHT_SAT = 0.58;   // (gradeByHour: the Heights' land at night, its grade's saturation that share of the day's)
 function gradeByHour() {
   const G = game?.postfx?.settings?.grade, n = game?.lighting?.state?.night ?? 1;
   // (the Reach: its own grade held, the exposure the game's brightness by the hour: hybrid.js REACH_BRIGHT)
   if (gradedReach && G) { G.exposure = (gradeOwn?.exposure ?? 1) * bright * brightHour; return; }
+  // (H6, the Heights' art pass: out on the Heights' snow the dusk and the night went a saturated violet and blue, 0.67 and
+  // 0.82 against the day's 0.38: the moon on snow is grey-blue. Its saturation taken down as the day goes, to 0.58 of it by night)
+  if (gradedHeights && G) { G.saturation = (gradeOwn?.saturation ?? 1) * (HEIGHTS_NIGHT_SAT + (1 - HEIGHTS_NIGHT_SAT) * n); return; }
   if (!graded || !G) return;
   G.saturation = 0.74 + 0.18 * n; G.exposure = (0.84 + 0.06 * n) * bright * brightHour;
 }
@@ -4039,7 +4045,7 @@ function skyFor(lv, region) {
   const L = game?.lighting; if (!L) return;
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
-  graded = region === 'vale' && !env.interior; gradedReach = ash;
+  graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   // (the Reach: the arid climate's sky graded to ash; any other arid level, the Bowl, its own again)
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();
@@ -5180,6 +5186,7 @@ registerTextureSet((K) => {
     // glass grown over them, its gleam in long streaks; the walls columnar basalt, each column its own shade, cracked across
     // now and then, a vein of the glass up a joint; their tops crusted with glass
     glass_floor: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, P(['#3a3638', '#444042', '#4e4a4c', '#585456', '#625e60', '#6c686a', '#767274']), { cells: 3, seed: 2301, ink: '#18161c', rim: '#8a82a0' }) },   // (round 2: a warm grey, the basalt's own; at a violet-grey every crack's floor went navy under the dungeon's light, luma 28, saturation 0.85)
+    glass_floor_rim: { px: [48, 48], normalScale: 0.9, gen: (s) => { const r = facets(s, K, P(['#4c4950', '#58555c', '#646168', '#706d74', '#7c7980', '#88858c', '#94919a']), { cells: 3, seed: 2301, ink: '#2a2830', rim: '#b4b0c8' }); const N = K.field(s.w, s.h, 4, 4, 2307, { oct: 2 }); s.each((x, y, i) => { if (s.hf[i] < 0.2 || N[i] > 0.72) s.set(x, y, K.mixColor(s.get(x, y), '#d8dce8', s.hf[i] < 0.2 ? 0.55 : Math.min(0.5, (N[i] - 0.72) * 2.5))); }); return r; } },   // (the Split under the Rim: the basalt's flags a step lighter, the Rim's snow blown into their joints and drifted on them: the final pass)
     glass_sheet: { px: [48, 48], normalScale: 0.4, gen: (s) => {
       const N = K.field(s.w, s.h, 2, 4, 2311, { oct: 3 }), R = P(['#1c1a20', '#242228', '#2c2a32', '#36333c']), HI = K.parseColor('#a898e0'), JN = K.parseColor('#7c6cbc');
       s.each((x, y, i) => { const n = N[i], streak = Math.abs(((x * 0.7 + y * 0.35 + n * 9) % 11) - 5.5) < 0.5;
