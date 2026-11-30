@@ -1282,8 +1282,9 @@ export function furnaceHeaps() {
 // The imperial road comes up the frozen Sol to the Frozen Hospice; the pass road runs from it over the Sol's bridge
 // and north-west to Frosthold's one wall in its pass (the gate east, as the town scene's); the Pilgrims' Stair climbs
 // in switchbacks to the Lip, the one break in the crater's rim; the crater's floor is glass, the Throne half-sunk in
-// it. (v1.148) A land you walk once Act III is done, up the Sol from the Reach's Solmere road; its sites have no doors
-// yet (the Heights' dungeons aren't built), its spawn points and the First Pilgrim at the Lip are its fights. Its own streams: 4442 (the scatter), 4444 (the peaks).
+// it. (v1.148) A land you walk once Act III is done, up the Sol from the Reach's Solmere road; its spawn points and the
+// First Pilgrim at the Lip are its fights; (H2) the Pilgrims' Stair's door at the Frozen Hospice's north-east gate, the
+// first of its dungeons' (the rest come with their steps, docs/heights-plan.md §5). Its own streams: 4442 (the scatter), 4444 (the peaks).
 export const HEIGHTS = { gate: [74, 100], hospice: [152, 204], lip: [158, 100], crater: [150, 64], throne: [150, 60], cracks: [206, 152], praetory: [214, 104],
   glass: [220, 34], tarn: [88, 142] };
 function buildHeights(seed) {
@@ -1377,7 +1378,13 @@ function buildHeights(seed) {
 
   o.exits.push({ x0: gate[0] - 8, y0: gate[1] - 4, x1: gate[0] - 1, y1: gate[1] + 4, to: 'town', arrive: 'overland' });
   o.exits.push({ x0: 142, y0: 263, x1: 159, y1: 271, to: 'solmere', shut: 'The road down the Sol goes to Solmere. Not open to you from here.' });   // (v1.148) down the Sol to Solmere; (v1.150) its crossroads, on to the Reach or the Tidemark
-  o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 } };
+  // (H2, docs/heights-plan.md §4) the Pilgrims' Stair's door: the Frozen Hospice's north-east gate, in the angle where the
+  // inn's north end meets the court's north wall, the Stair climbing north from it. East of the overland's own track up
+  // to the Lip (which leaves the court at the gate's west side, [158, 194] on): walking the track to the First Pilgrim
+  // never takes it. You come back out by the Hospice, at the gate's court side
+  o.exits.push({ x0: hospice[0] + 13, y0: hospice[1] - 10.5, x1: hospice[0] + 18, y1: hospice[1] - 6.5, to: 'dungeon', site: 'pilgrims_stair' });
+  o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 },
+    pilgrims_stair: { x: hospice[0] + 9.5, y: hospice[1] - 8.5 } };   // (H2: in the gate, on the court's side, off the door)
   o.spawn = o.arrivals.default;
   return o;
 }

@@ -22,7 +22,7 @@
 // names); `dress` lists what stands where, for the drawing and for world.js when it's built.
 
 /** @typedef {'entrance' | 'room' | 'offshoot' | 'descent' | 'end'} Role */
-/** @typedef {{ id: string, name: string, role: Role, x: number, y: number, w: number, h: number, shape: 'rect' | 'cave' | 'round', lv: number, kit: string, boss?: string, foes?: string, dress: string[], note: string }} Space */
+/** @typedef {{ id: string, name: string, role: Role, x: number, y: number, w: number, h: number, shape: 'rect' | 'cave' | 'round', lv: number, kit: string, boss?: string, foes?: string, allies?: string, dress: string[], note: string }} Space */   // (allies: a band who fight beside the party in that space, battle.js ALLY_BANDS: H2, the Redhand on the Bell Ledge)
 /** @typedef {{ from: string, to: string, x: number, y: number, w: number, h: number, rough?: boolean, bridge?: 'river' | 'cloud' }} Hall */   // (bridge: the pass kit's plank-and-rope bridge over a crevasse, the frozen river or the cloud under it, drawn by convert.js; to the sim a hall as any other)
 /** @typedef {{ name: string, spaces: Space[], halls: Hall[] }} Floor */
 /** @typedef {{ site: string, name: string, kind: string, base: number, step?: number, flat?: boolean, floors: Floor[] }} Plan */
@@ -859,29 +859,52 @@ export const PLANS = {
     ] },
   ] },
 
-  // ── The Pilgrims' Stair (a prototype: the pass kit, docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13, from the
-  //    owner's three references): the road up from the Frozen Hospice to the Lip in the open air, snowfields on ledges
-  //    over the cloud, dark rock in big blocks behind them, the drop in front. Two of its halls are plank-and-rope bridges
-  //    over crevasses (`bridge`), one over the frozen river into the red gully, one out over the cloud to the last ledge.
-  //    Every piece by the rock or the drop, the middle of each ledge open for the fight. The Redhand hold the Stair behind
-  //    Lucan.
-  pilgrims_stair: { site: 'pilgrims_stair', name: "The Pilgrims' Stair", kind: 'pass', base: 62, flat: true, floors: [
-    { name: 'The Stair', spaces: [
+  // ── The Pilgrims' Stair (61–64; the Heights' first band, docs/heights-plan.md §4, H2). It climbs (sites.js `climb`): the
+  //    road up from the Frozen Hospice to the Lip in the open air, snowfields on ledges over the cloud, dark rock in big
+  //    blocks behind them, the drop in front (the pass kit, docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13, from
+  //    the owner's three references). Floor 1, the Lower Stair, is the prototype made a band floor: the First Turn's foes
+  //    the Stair's own, the Wayside Shrine and the Cloud Ledge a level up, the Cloud Ledge's way on the steps cut up the
+  //    rock at its back (`cut_stair`); the Redhand still hold the Red Gully and the shrine for the Cult. Floor 2, the Upper
+  //    Stair, the Mole's floor-2 shape room for room: the Switchbacks (the cut steps back down), the Bell Ledge (the
+  //    Redhand turn there: `allies`, battle.js ALLY_BANDS), the Pilgrims' Cache in the gully's brown rock, the Long Bridge
+  //    over its crevasse on rope and plank, and the Last Ledge under the Lip, the Cult's rearguard on its cornice. Two of
+  //    floor 1's halls are plank-and-rope bridges (`bridge`), one over the frozen river into the red gully, one out over
+  //    the cloud to the Cloud Ledge; floor 2's one, into the Long Bridge. Every piece by the rock or the drop, the middle
+  //    of each ledge open for the fight. A band of four: floor 1 at 61–62, floor 2 at 63–64 (`step` 2).
+  pilgrims_stair: { site: 'pilgrims_stair', name: "The Pilgrims' Stair", kind: 'pass', base: 61, step: 2, floors: [
+    { name: 'The Lower Stair', spaces: [
       { id: 'the_stair_foot', name: 'The Stair Foot', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'pass',
         dress: ['prayer_posts', 'cairns', 'pass_cargo'], note: 'Where the Stair leaves the Hospice\'s road: the first cairn, the first posts, the packs the pilgrims left to come back for.' },
-      { id: 'the_first_turn', name: 'The First Turn', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'pass', foes: 'redhand',
+      { id: 'the_first_turn', name: 'The First Turn', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'pass', foes: 'stair',
         dress: ['frozen_pool', 'ice_crystals', 'pines', 'prayer_posts', 'cairns'], note: 'A broad ledge of wind-scoured snow under the rock, a pool frozen in its back corner, the crystals grown up out of the ice.' },
-      { id: 'the_wayside_shrine', name: 'The Wayside Shrine', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 0, kit: 'pass', foes: 'redhand',
+      { id: 'the_wayside_shrine', name: 'The Wayside Shrine', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'pass', foes: 'redhand',
         dress: ['wayside_shrine', 'prayer_posts', 'ice_crystals'], note: 'A pilgrims\' shrine in a hollow of the rock: a stone with a roof over it, the offerings frozen to its step.' },
       { id: 'the_red_gully', name: 'The Red Gully', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'gully', foes: 'redhand',
         dress: ['frozen_fall', 'ice_crystals', 'pines', 'chest'], note: 'Across the bridge over the frozen river: a cut of brown rock under snow, a fall frozen down its back wall.' },
-      { id: 'the_cloud_ledge', name: 'The Cloud Ledge', role: 'end', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 0, kit: 'pass', foes: 'redhand',
-        dress: ['cairns', 'prayer_posts', 'ice_crystals', 'pines', 'frozen_pool', 'pass_cargo', 'chest'], note: 'The last ledge before the Stair turns up out of sight, the whole drop under it in the cloud.' },
+      { id: 'the_cloud_ledge', name: 'The Cloud Ledge', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 1, kit: 'pass', foes: 'redhand',
+        dress: ['cut_stair', 'cairns', 'prayer_posts', 'ice_crystals', 'pines', 'frozen_pool', 'pass_cargo', 'chest'], note: 'The last ledge before the Stair turns up out of sight, the whole drop under it in the cloud. The way on is the steps cut up the rock at its back.' },
     ], halls: [
       { from: 'the_stair_foot', to: 'the_first_turn', x: 32, y: 44, w: 10, h: 10 },
       { from: 'the_first_turn', to: 'the_wayside_shrine', x: 52, y: 20, w: 10, h: 10 },
       { from: 'the_first_turn', to: 'the_red_gully', x: 92, y: 44, w: 10, h: 10, bridge: 'river' },
       { from: 'the_first_turn', to: 'the_cloud_ledge', x: 48, y: 70, w: 10, h: 10, bridge: 'cloud' },
+    ] },
+    { name: 'The Upper Stair', spaces: [
+      { id: 'the_switchbacks', name: 'The Switchbacks', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 2, kit: 'pass',
+        dress: ['cut_stair', 'prayer_posts', 'cairns'], note: 'Where the cut steps come up over the lip of the rock and the Stair turns back on itself, and again. The way back down is the steps behind you.' },
+      { id: 'the_bell_ledge', name: 'The Bell Ledge', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 2, kit: 'pass', foes: 'upper', allies: 'redhand',
+        dress: ['bell_post', 'prayer_posts', 'pass_cargo'], note: 'A long shelf under the rock where the pilgrims rang the bell to say they were still climbing. The Redhand hold it now, and here they turn.' },
+      { id: 'the_pilgrims_cache', name: 'The Pilgrims\' Cache', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 3, kit: 'gully', foes: 'upper',
+        dress: ['pass_cargo', 'chest'], note: 'A cut in the brown rock where the pilgrims left what they could not carry up, and meant to come back for.' },
+      { id: 'the_long_bridge', name: 'The Long Bridge', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 2, kit: 'pass', foes: 'upper',
+        dress: ['ice_crystals', 'cairns'], note: 'The far side of the crevasse, come over on rope and plank, the bridge creaking in the wind behind you.' },
+      { id: 'the_last_ledge', name: 'The Last Ledge', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 3, kit: 'pass', foes: 'upper', boss: 'rearguard',
+        dress: ['cornice', 'pines', 'wayside_shrine'], note: 'The last ledge under the Lip, its edge a cornice of old snow out over the drop. The Cult left its rearguard here to hold the Stair.' },
+    ], halls: [
+      { from: 'the_switchbacks', to: 'the_bell_ledge', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_bell_ledge', to: 'the_pilgrims_cache', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_bell_ledge', to: 'the_long_bridge', x: 110, y: 8, w: 10, h: 10, bridge: 'cloud' },
+      { from: 'the_long_bridge', to: 'the_last_ledge', x: 132, y: 34, w: 10, h: 10 },
     ] },
   ] },
 

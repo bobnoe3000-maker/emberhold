@@ -2867,6 +2867,31 @@ function buildPass(pieces) {
       b.tinted([0.62, 0.48, 0.26], () => b.lathe('metal', [{ y: 0, r: 0.09 }, { y: 0.02, r: 0.08 }, { y: 0.14, r: 0.05 }, { y: 0.16, r: 0 }], { segments: 8, at: [tx + 0.44, FL + H - 0.48, p.z] }));
       for (let k = 0; k < 3; k++) rock(p.x + (R(k + 9) - 0.5) * 0.5, FL - 0.05, p.z + (R(k + 12) - 0.5) * 0.5, [0.22 + R(k) * 0.1, 0.16, 0.2], (p.seed || 0) + k, { flat: 0.4 });
       if (p.lamp) { b.tinted(TAV_IRON, () => b.box('metal', [0.04, 0.3, 0.04], { at: [tx - 0.46, FL + H - 0.42, p.z] })); b.tinted(TAV_IRON, () => b.box('metal', [0.2, 0.26, 0.2], { at: [tx - 0.46, FL + H - 0.7, p.z] })); b.box(tavernGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb45e').multiplyScalar(2.2), fog: false }), [0.14, 0.18, 0.14], { at: [tx - 0.46, FL + H - 0.7, p.z] }); }
+    } else if (p.k === 'bellpost') {
+      // (H2, the Bell Ledge: docs/heights-plan.md §4) the pilgrims' bell on its post, a set piece: two squared posts of old
+      // timber on a step of laid stones, a heavy beam across them under snow, and the bell hung from it, a man's height of
+      // bronze gone green at the lip, its rope down to a hand's reach; the pilgrims' cloths tied round the posts in their
+      // faded colours, a cairn of offerings at one foot. It faces the camera (its beam along x), the bell clear of the beam
+      const S = 1.25, tx = p.x, tz = p.z, H = 3.3 * S, half = 0.95 * S;
+      b.tinted([0.86, 0.88, 0.94], () => { b.box('stone_brick', [2.7 * S, 0.22, 1.2 * S], { at: [tx, FL + 0.11, tz] }); b.box('stone_brick', [2.2 * S, 0.18, 0.9 * S], { at: [tx, FL + 0.31, tz] }); });
+      b.tinted([1.05, 1.06, 1.1], () => b.box('pass_cap', [2.6 * S, 0.04, 1.12 * S], { at: [tx, FL + 0.24, tz + 0.02] }));
+      b.tinted([0.46, 0.4, 0.34], () => {
+        for (const s of [-1, 1]) { b.box('furniture_wood', [0.24, H, 0.24], { at: [tx + s * half, FL + 0.4 + H / 2, tz] }); b.box('furniture_wood', [0.5, 0.12, 0.5], { at: [tx + s * half, FL + 0.46, tz] }); }
+        b.box('furniture_wood', [2.6 * S, 0.3, 0.3], { at: [tx, FL + 0.4 + H, tz] });
+        for (const s of [-1, 1]) b.box('furniture_wood', [0.12, 0.7, 0.12], { at: [tx + s * (half - 0.28), FL + 0.4 + H - 0.3, tz], rot: [0, 0, s * 0.78] });   // (the braces)
+      });
+      b.tinted([1.06, 1.07, 1.12], () => { b.box('pass_cap', [2.7 * S, 0.12, 0.38], { at: [tx, FL + 0.4 + H + 0.2, tz] }); for (const s of [-1, 1]) b.lathe('pass_cap', [{ y: 0, r: 0.17 }, { y: 0.1, r: 0 }], { segments: 6, at: [tx + s * half, FL + 0.4 + H + 0.26, tz] }); });
+      // the bell: its crown under the beam, the waist, the lip flared; bronze, the lip's green
+      const by = FL + 0.4 + H - 0.2;
+      b.tinted([0.66, 0.5, 0.28], () => { b.box('metal', [0.1, 0.22, 0.1], { at: [tx, by - 0.05, tz] }); b.lathe('metal', [{ y: 0, r: 0.52 }, { y: 0.08, r: 0.44 }, { y: 0.36, r: 0.32 }, { y: 0.74, r: 0.28 }, { y: 0.84, r: 0.2 }, { y: 0.86, r: 0 }], { segments: 14, at: [tx, by - 1.02, tz] }); });
+      b.tinted([0.4, 0.62, 0.52], () => b.lathe('metal', [{ y: 0, r: 0.5 }, { y: 0.06, r: 0.54 }, { y: 0.1, r: 0.5 }], { segments: 14, at: [tx, by - 1.08, tz] }));
+      b.box(cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' }), [0.62, 0.02, 0.62], { at: [tx, by - 1.08, tz] });   // (its mouth, dark)
+      b.tinted([0.6, 0.5, 0.36], () => b.tube('linen', [tx + 0.08, by - 1.0, tz + 0.05], [tx + 0.32, FL + 1.0, tz + 0.5], 0.03, 0.03, { segments: 4 }));   // the rope, down to a hand
+      b.tinted([1.05, 1.06, 1.1], () => b.lathe('pass_cap', [{ y: 0, r: 0.5 }, { y: 0.05, r: 0.36 }, { y: 0.07, r: 0 }], { segments: 10, at: [tx, by - 0.2, tz] }));   // (snow on its crown)
+      const CL = [[0.72, 0.2, 0.16], [0.82, 0.6, 0.22], [0.26, 0.38, 0.66], [0.86, 0.84, 0.78], [0.3, 0.5, 0.36]];
+      for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const L = 0.5 + R(k + (s > 0 ? 20 : 30)) * 0.5, y = FL + 1.4 + k * 0.42, sw = (R(k + 40) - 0.5) * 0.4;
+        b.tinted(CL[(k + (s > 0 ? 2 : 0) + (p.seed || 0)) % CL.length], () => b.box('linen', [0.16, L, 0.02], { at: [tx + s * (half + 0.13), y - L / 2, tz + 0.12], rot: [0, 0, sw + s * 0.1] })); }
+      for (let k = 0; k < 4; k++) rock(tx - half - 0.6 + (R(k + 9) - 0.5) * 0.5, FL - 0.05, tz + 0.6 + (R(k + 12) - 0.5) * 0.4, [0.24 + R(k) * 0.1, 0.16, 0.22], (p.seed || 0) + k, { flat: 0.4 });
     } else if (p.k === 'cairn') {
       // a cairn: flat stones stacked smaller as it goes up, the top ones under snow
       const n = 5 + Math.floor(R(1) * 3), S = p.s || 1; let y = FL - 0.05;

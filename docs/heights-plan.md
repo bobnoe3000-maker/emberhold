@@ -135,6 +135,36 @@ snow goes over the drop. Tuned to the boss contract (`boss.mjs pilgrims_stair 64
 - the cornice's mark and its collapse;
 - critic rounds on the Stage and in the real rooms.
 
+### The story as built (H2)
+
+- **Prior Anselm** (`content/npcs/prior_anselm.json`, `anselm.ink`, hub `anselm_hub`, flag `met_anselm`; look
+  `npc_prior_anselm`): at the Monastery Chapel's door. He speaks for the house, *we*, never *I* (his one device). Knots
+  `anselm_hospice_offer` / `_active`, `anselm_after` (once `boss_rearguard`), and three about the house, the Stair and the
+  Bell Ledge's bell. His first meet speaks to Act V's end: the Cult up the Sol with a crate, the carts after, most of them
+  gone up the Stair. A company that kept the Heights from before Act V finds the chapter locked, and he says the Stair is
+  quiet.
+- **Sister Hild** (`sister_hild.json`, `hild.ink`, hub `hild_hub`, flag `met_hild`, reads `with_brannoc`; look
+  `npc_sister_hild`; `afield` at the Hospice, place "the Frozen Hospice"): of the house, not the Grey Sisters. She looks
+  at your feet first and says what's wrong with them (her device). Knots `hild_hospice_wait`, `hild_hospice_turnin`,
+  `hild_stair_offer` / `_active` / `_turnin`, `hild_lucan`, `hild_hospice`, `hild_climb` (the cornice, told in-world).
+- ***The Frozen Hospice*** (Anselm's, Hild's to take in; step `yard`, camp `hospice_yard`): who went up. The Kindler
+  ("a man in a plain coat, very civil") and the crate, the carts' dead billed as charcoal, and Lucan up the road on foot,
+  no sword, to tell someone no, taken up between two zealots.
+- ***The Pilgrims' Stair*** (Hild's; steps `upper` (reach 2), `rearguard`): **Deacon Sumner**, the Cult's rearguard,
+  on the Last Ledge. His heirloom **the Kindler's Note** (id `the_kindlers_note`, a charm): *"'Friend, someone must hold
+  the Stair.' He had folded it very small."* Hild's turn-in sends the company to Anselm (H3's chapter).
+- **The Redhand turn** (battle.js `redhandTurn`, flag `redhand_turned`): the banner *Nan Ruddock's crossbows turn* ·
+  *"Contract's broken. Face up the Stair, lads."*; with Brannoc in the company, after it, *Brannoc: "Excuse me staring.
+  They never did that when I was in."*; the waves done, *The Redhand hold the Stair behind you* · *"First job we ever
+  did for free. Don't tell anyone."* Nan's own `kellsrest.ink` `nan_stair` answers once the flag is set, wherever she
+  stands.
+- **The cornice's line** (renderer `bossLine.cornice`): `['cracks the cornice', 'the marked snow goes over the drop: get
+  back from the edge']`.
+- **The Journal** (`story.json`): leads `hospice`, `stair`, `rearguard`; `leadsTitle.heights`; `end.heights` ("The
+  Pilgrims' Stair is done"). Act V's end card already ends "The Pale Heights are open." **The site's words:**
+  `content/sites/pilgrims_stair.json` (61–64, two floors; no `shut`, as no open site has one).
+- The creation pool's *Anselm* and *Hilde* (Sisters' wards) became *Aelred* and *Edyth* (copy-review §8 rule 1).
+
 ## 5. The steps
 
 | Step | What | State |

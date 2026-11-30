@@ -2833,6 +2833,8 @@ const PASS_3D = {
     add({ type: 'light', x: n === 'z' ? fx : r2(fx + 1.2), z: n === 'z' ? r2(fz + 1.2) : fz, dy: 1.6, color: '#86dcff', intensity: 4, distance: 5, flicker: 0, nightOnly: false });
   },
   pass_shrine: (x, z, h, k, { ptrim }) => ptrim.push({ k: 'shrine', x, z: r2(z - 0.25), seed: h % 997 }),
+  // (H2, the Bell Ledge) the pilgrims' bell on its post (world.js 'bellpost'), a set piece: the cold light off its bronze
+  bell_post: (x, z, h, k, { ptrim }) => ptrim.push({ k: 'bellpost', x, z, seed: h % 997 }),
   barrels: (x, z, h, k, ctx) => RAMP_3D.barrels(x, z, h, k, ctx), crates: (x, z, h, k, ctx) => RAMP_3D.crates(x, z, h, k, ctx), sacks: (x, z, h, k, ctx) => RAMP_3D.sacks(x, z, h, k, ctx),
 };
 PASS_3D.brazier = PASS_3D.lantern; PASS_3D.torch = PASS_3D.lantern;

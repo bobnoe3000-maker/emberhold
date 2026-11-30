@@ -72,7 +72,7 @@ A broad woman in a madder-brown habit, her sleeves pushed up and a scrip of band
 + { q_ch6_the_pilgrims_stair == 1 } [About the Stair… #mark: quest active] -> hild_stair_active
 + { q_ch6_the_frozen_hospice == 3 } [Tell me about the young man.] -> hild_lucan
 + [What is the Hospice?] -> hild_hospice
-+ [How do we climb it?] -> hild_climb
++ [How do we climb the Stair?] -> hild_climb
 + [I'll be going.] -> hild_bye
 
 // ── Act VI, chapter 1: The Frozen Hospice (content/quests/ch6_the_frozen_hospice.json): Prior Anselm's to give, hers to
