@@ -5,7 +5,7 @@
 // Ink file has. The golden-path tests walk Acts I–II through the sim; this keeps Acts III–VI from losing a link.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { QUESTS } from '../src/sim/quests.js';
 import { SITES, bossAt } from '../src/sim/sites.js';
 import { BOSSES } from '../src/sim/battle.js';
