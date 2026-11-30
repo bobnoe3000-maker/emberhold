@@ -1768,7 +1768,7 @@ export const PROPS = {
   glassgrowth: () => glassOf('Glass_Growth', [
     // the left shoulder: the big crust, prisms standing up and out off it (what reads at play's size)
     [0.24, 0.2, 0.02, 0.5, 1, 0.05, 0.085, 0.56, 0], [0.32, 0.16, -0.08, 0.9, 0.8, -0.2, 0.075, 0.46, 0], [0.18, 0.24, -0.1, 0.2, 1, -0.4, 0.07, 0.5, 1],
-    [0.34, 0.12, 0.1, 1, 0.5, 0.4, 0.06, 0.36, 0], [0.28, 0.24, 0.12, 0.3, 1, 0.6, 0.055, 0.32, 2], [0.4, 0.08, -0.02, 1, 0.15, 0, 0.06, 0.3, 1],
+    [0.34, 0.12, 0.1, 1, 0.5, 0.4, 0.06, 0.36, 1], [0.28, 0.24, 0.12, 0.3, 1, 0.6, 0.055, 0.32, 2], [0.4, 0.08, -0.02, 1, 0.15, 0, 0.06, 0.3, 1],
     // the left breast and side, set flatter: the glass grown over the cloth
     [0.2, 0.0, 0.34, 0.5, 0.4, 1, 0.06, 0.24, 0], [0.3, -0.12, 0.3, 0.9, 0.2, 0.7, 0.05, 0.22, 2], [0.14, -0.16, 0.36, 0.2, 0.3, 1, 0.045, 0.18, 0],
     [0.36, -0.26, 0.12, 1, 0.1, 0.3, 0.055, 0.26, 0], [0.34, -0.36, -0.06, 1, -0.1, -0.2, 0.05, 0.22, 1],
@@ -1784,7 +1784,7 @@ export const PROPS = {
   glasshood: () => {
     const g = hoodShell({ name: 'Glass_Hood', cloth: 0x9a8a70, shade: 0x2e2418, open: 0.78, rz: 0.68, tip: 0.18 });
     g.add(glassOf('Glass_Hood_Glass', [
-      [0.5, 0.78, -0.06, 0.8, 1, -0.1, 0.075, 0.46, 0], [0.56, 0.56, 0.08, 1, 0.5, 0.3, 0.065, 0.36, 0], [0.4, 0.98, -0.18, 0.4, 1, -0.4, 0.07, 0.42, 1],
+      [0.5, 0.78, -0.06, 0.8, 1, -0.1, 0.075, 0.46, 0], [0.56, 0.56, 0.08, 1, 0.5, 0.3, 0.065, 0.36, 1], [0.4, 0.98, -0.18, 0.4, 1, -0.4, 0.07, 0.42, 1],
       [0.6, 0.38, -0.12, 1, 0.2, -0.3, 0.055, 0.3, 2], [0.22, 1.06, -0.1, 0.2, 1, -0.2, 0.06, 0.34, 0], [0.46, 0.66, -0.4, 0.6, 0.6, -0.8, 0.06, 0.32, 0],
     ], { plates: [[0.52, 0.7, 0.0, 0.2], [0.36, 0.9, -0.3, 0.17]], thick: 1.35 }));
     return g;
@@ -1814,14 +1814,14 @@ export const PROPS = {
   priorglass: () => glassOf('Prior_Glass', [
     ...[-1, 1].flatMap((s) => [
       [s * 0.24, 0.22, 0.02, s * 0.45, 1, 0.05, 0.1, 0.7, 0], [s * 0.34, 0.16, -0.08, s * 0.9, 0.8, -0.2, 0.09, 0.56, s > 0 ? 0 : 1], [s * 0.4, 0.06, 0.08, s, 0.4, 0.4, 0.07, 0.4, 0],
-      [s * 0.18, 0.26, -0.14, s * 0.2, 1, -0.4, 0.08, 0.62, 2], [s * 0.3, -0.2, 0.26, s * 0.9, 0.2, 0.7, 0.06, 0.28, 0], [s * 0.36, -0.36, -0.02, s, 0, -0.2, 0.06, 0.3, 1],
+      [s * 0.36, -0.3, -0.02, s, 0, -0.2, 0.07, 0.32, 1],
     ]),
     // the mantle of prisms behind his head, tallest in the middle, standing a little apart like pipes
     [0, 0.12, -0.36, 0, 0.8, -0.6, 0.11, 0.62, 0], [0.18, 0.1, -0.32, 0.4, 0.8, -0.6, 0.1, 0.52, 1], [-0.18, 0.1, -0.32, -0.4, 0.8, -0.6, 0.1, 0.5, 0],
     [0.3, 0.02, -0.26, 0.7, 0.6, -0.5, 0.09, 0.42, 2], [-0.3, 0.02, -0.26, -0.7, 0.6, -0.5, 0.09, 0.4, 0],
-    // his breast
-    [0.08, 0.04, 0.36, 0.2, 0.5, 1, 0.06, 0.26, 0], [-0.12, -0.08, 0.36, -0.3, 0.4, 1, 0.055, 0.22, 2], [0.14, -0.22, 0.34, 0.4, 0.2, 1, 0.05, 0.2, 0],
-  ], { plates: [[0.0, 0.02, 0.32, 0.2], [0.2, -0.14, 0.28, 0.16], [-0.2, -0.12, 0.28, 0.16], [0.0, 0.12, -0.3, 0.2]] }),
+    // his breast, plated (the cloth of the habit still showing between)
+    [-0.12, -0.12, 0.36, -0.3, 0.4, 1, 0.06, 0.22, 1],
+  ], { plates: [[0.12, -0.1, 0.3, 0.17], [-0.16, -0.2, 0.28, 0.15], [0.0, 0.12, -0.3, 0.2]], thick: 1.15 }),
   // (the story's Prior Gervase: the cowl still the house's wool, no glass on it; his face pale as the glass, the seam's light
   // behind it: faces.json glass_prior)
   priorcowl: () => hoodShell({ name: 'Prior_Cowl', cloth: 0x5a5060, shade: 0x1a1620, open: 0.82, rz: 0.68, tip: 0.1 }),
@@ -1855,7 +1855,7 @@ export const PROPS = {
 // milky frosted one; `plates` flattened lumps of the clear grown over the cloth. A crystal: [x, y, z, dx, dy, dz, r, h,
 // glass 0 clear · 1 black · 2 frosted]; plates [x, y, z, r]
 const GLASS_KINDS = [
-  { name: 'Clear', glow: 0xc8b4ff, m: () => new THREE.MeshStandardMaterial({ color: 0xeee6ff, emissive: 0x8a62e8, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.05, flatShading: true }) },
+  { name: 'Clear', glow: 0xc8b4ff, m: () => new THREE.MeshStandardMaterial({ color: 0xd2c4f6, emissive: 0x6a48d4, emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.15, flatShading: true }) },   // (lab round 1: at 0.9 over near-white the facets went flat white, flakes, not crystal)
   { name: 'Black', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0x1e1a2a, roughness: 0.14, metalness: 0.35, flatShading: true }) },
   { name: 'Frost', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0xc8c0dc, emissive: 0x3a2c66, emissiveIntensity: 0.5, roughness: 0.4, flatShading: true }) },
 ];

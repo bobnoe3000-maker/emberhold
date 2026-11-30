@@ -237,7 +237,7 @@ const T = [['thornwick', 'Thornwick', 0, 28], ['greyholt', 'Greyholt', 44, 6], [
 for (const [k, n, dx, dy] of T) { const [x, y] = PLACES[k]; label(x + dx, y + dy, n, ['thornwick', 'ashgate', 'tollhaven', 'rookstead', 'frosthold'].includes(k) ? 25 : 20); }
 const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36, root_granary: 52 };   // (v1.168: the Granary's name off the coast, east of its mark)
 const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14, root_granary: 6 };   // (above its mark: the Vale's river runs under it)
-const S = [...EMBER.filter((e) => e.id !== 'pilgrims_stair').map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),   // (the Stair named along its path, below)
+const S = [...EMBER.filter((e) => e.id !== 'pilgrims_stair' && e.id !== 'soulcracks').map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),   // (the Stair named along its path, below; H3 the Soulcracks by the cracks' own name, below)
   [742, 664, 'the Soulcracks'], [696, 602, 'the Praetory'], [652, 742, 'the Frozen Hospice'], [1104, 866, 'the Gull Isles'], [1030, 1230, 'the Drowned Mole'], [1078, 1064, 'the Lamp Fort']];
 for (const [x, y, n] of S) label(x, y, n, 17, { it: true });
 label(70, 1300, 'THE GREY SEA', 28, { sc: true, ls: 12, rot: -90, halo: false, op: 0.75 });
