@@ -324,9 +324,9 @@ The rounds in full: [art-critic-pass-throne.md](./art-critic-pass-throne.md).
 
 | Step | What | State |
 |---|---|---|
-| T1 | This plan; canon (world doc), the GDD | |
+| T1 | This plan; canon (world doc), the GDD | **Done** (2026-11-30; world doc v1.88, GDD v1.173) |
 | T2 | The Ember Throne's three floors, `runeplate`, `rite_risen`, the families, the door across the crater | **Done** (2026-11-30; the sim as built, above) |
 | T3 | The vessel and its four phases; Lucan's verse; the contract at 75 | **Done** (2026-11-30) |
 | T4 | The ending: the last chapter, the ending cards, the credits, the after (Lucan at Frosthold) | **Done** (2026-11-30; the story as built and the sim as built, above) |
 | T5 | The Undervaults | **Done** (2026-11-30) |
-| T6 | Art: `runeplate`, the vessel, the Kindler, Lucan bound and singing, the faithful; critic rounds | |
+| T6 | Art: `runeplate`, the vessel, the Kindler, Lucan bound and singing, the faithful; critic rounds | **Done** (2026-11-30; the art as built, above; still open: the vessel hides the Pit's mouth, the palace small from the Lip, the verse's arcs thin in a melee, the risen stand rather than lie down after the dark, the vessel beige under warm light, no sound cues) |
