@@ -56,12 +56,12 @@ test('every site builds each floor in its band; the last floor has no stairs dow
   }
 });
 
-test('one dungeon a level: the open bands run 1–64 in sixteen (the Heights\' first of four, H2; the Reach in three of four, v1.144; the Tidemark\'s and the Greenwood\'s of five, v1.150, v1.167), each level in exactly one; the room rule by rank', () => {
+test('one dungeon a level: the open bands run 1–68 in seventeen (the Heights\' first two of four, H2, H3; the Reach in three of four, v1.144; the Tidemark\'s and the Greenwood\'s of five, v1.150, v1.167), each level in exactly one; the room rule by rank', () => {
   const bands = SITE_IDS.filter((id) => SITES[id].band);
-  assert.deepEqual(bands, ['barrows', 'wickham_keep', 'sunken_chapel', 'toadking_mound', 'canal_locks', 'drowned_abbey', 'cold_seam', 'assay_yards', 'cinderworks', 'drowned_mole', 'gull_isles', 'highmarch', 'hollin_ford_barn', 'tally_house', 'root_granary', 'pilgrims_stair']);
+  assert.deepEqual(bands, ['barrows', 'wickham_keep', 'sunken_chapel', 'toadking_mound', 'canal_locks', 'drowned_abbey', 'cold_seam', 'assay_yards', 'cinderworks', 'drowned_mole', 'gull_isles', 'highmarch', 'hollin_ford_barn', 'tally_house', 'root_granary', 'pilgrims_stair', 'soulcracks']);
   for (const id of bands) { assert.ok(SITES[id].plan, `${id}: authored (the Vale 2026-11-02, the Fens v1.102)`); assert.equal(SITES[id].floors, 2, `${id}: two floors, the owner's rule`); }
   for (const id of bands) assert.equal(bandTop(SITES[id]), SITES[id].base + ({ reach: 3, tidemark: 4, greenwood: 4, heights: 3 }[SITES[id].region] || 2), `${id}: a band of three levels (the Reach's of four, v1.144; the Tidemark's of five, v1.150)`);
-  for (let lv = 1; lv <= 64; lv++) {   // (H2: the Heights' first band, 61–64)
+  for (let lv = 1; lv <= 68; lv++) {   // (H2: the Heights' first band, 61–64; H3 its second, 65–68)
     const at = bands.filter((id) => SITES[id].base <= lv && lv <= bandTop(SITES[id]));
     assert.equal(at.length, 1, `level ${lv}: ${at}`);
     assert.ok(!SITES[at[0]].hidden && !SITES[at[0]].parked, `level ${lv}: ${at[0]} is open`);
@@ -154,5 +154,5 @@ test('the Drowned Abbey: two authored floors of five spaces (v1.102), 16–18; e
   assert.equal(SITES.drowned_abbey.floors, 2); assert.ok(SITES.drowned_abbey.plan); assert.deepEqual(SITES.drowned_abbey.rooms, [5, 5]);
   assert.deepEqual(Object.fromEntries(SITE_IDS.filter((id) => !SITES[id].parked).map((id) => [id, levelBand(id)])), {
     barrows: '1–3', wickham_keep: '4–6', sunken_chapel: '7–9', proving_pens: '4', ninth_milestone: '9',
-    toadking_mound: '10–12', canal_locks: '13–15', drowned_abbey: '16–18', mere_tower: '12', reedholm_undercroft: '18', cold_seam: '19–22', assay_yards: '23–26', cinderworks: '27–30', drowned_mole: '31–35', gull_isles: '36–40', highmarch: '41–45', hollin_ford_barn: '46–50', tally_house: '51–55', root_granary: '56–60', first_barn: '60', pilgrims_stair: '61–64', lamp_fort: '38', sisters_cabin: '45', ninth_vault: '30', shuttered_inn: '23', haddow_crypt: '6' });
+    toadking_mound: '10–12', canal_locks: '13–15', drowned_abbey: '16–18', mere_tower: '12', reedholm_undercroft: '18', cold_seam: '19–22', assay_yards: '23–26', cinderworks: '27–30', drowned_mole: '31–35', gull_isles: '36–40', highmarch: '41–45', hollin_ford_barn: '46–50', tally_house: '51–55', root_granary: '56–60', first_barn: '60', pilgrims_stair: '61–64', soulcracks: '65–68', lamp_fort: '38', sisters_cabin: '45', ninth_vault: '30', shuttered_inn: '23', haddow_crypt: '6' });
 });

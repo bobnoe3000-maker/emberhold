@@ -10,11 +10,11 @@ import { migrate, SAVE_VERSION } from '../src/persist/save.js';
 const SEED = 20260807;
 const names = (ms) => ms.map((m) => m.name);
 test('a name taken goes to the next free one in its class\'s list, then any class\'s, then "the Younger"', () => {
-  assert.equal(freeName('shaman', 'Tobin', new Set()), 'Tobin');
-  assert.equal(freeName('shaman', 'Tobin', new Set(['Tobin'])), 'Hesk');
-  assert.equal(freeName('shaman', 'Sedge', new Set(['Sedge', 'Gammer Rook'])), 'Tobin', 'round the list');
-  const all = new Set(['Gammer Rook', 'Tobin', 'Hesk', 'Old Mab', 'Wilber', 'Sedge']);
-  assert.ok(!all.has(freeName('shaman', 'Tobin', all)));
+  assert.equal(freeName('shaman', 'Dorcas', new Set()), 'Dorcas');
+  assert.equal(freeName('shaman', 'Dorcas', new Set(['Dorcas'])), 'Grizel');
+  assert.equal(freeName('shaman', 'Sedge', new Set(['Sedge', 'Gammer Rook'])), 'Dorcas', 'round the list');
+  const all = new Set(['Gammer Rook', 'Dorcas', 'Grizel', 'Old Mab', 'Wilber', 'Sedge']);   // (H3: Dorcas and Grizel the pool's, for Tobin and Hesk, canon's: party.js NAMES)
+  assert.ok(!all.has(freeName('shaman', 'Dorcas', all)));
 });
 
 test('the tavern never offers a name the company has, nor one twice; the hired keep theirs', () => {
