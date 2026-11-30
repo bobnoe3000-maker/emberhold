@@ -117,6 +117,18 @@ const spanOf = (S, origin) => ({ span: [(S.x0 - origin.x) / 2, (S.y0 - origin.y)
 /** (H3) the glassed pilgrims whose props are gone (the Glass Prior has woken them: battle.js choir), into one array kept
  *  (no allocation a frame) @param {string[]} keys @param {any} w */
 const goneBuf = /** @type {string[]} */ ([]);
+// (H4, the Barracks Chapel) the guard-lamp as Luminati draws its chain and light: where it stands (Luminati's units), how high
+// it hangs (its figure's air: renderer.js lampAir), whether it burns, and the chain shivering while Cobb's key is told (the
+// sim's lampDue). None when there's no lamp in the fight; the same object each frame
+const lampBuf = { x: 0, z: 0, air: 0, lit: true, shake: 0, hung: true };
+function lampOf(sim, draws, origin) {
+  const e = (sim.world.enemies || []).find((o) => o.kind === 'guard_lamp'); if (!e) return null;
+  const d = draws.find((q) => q.u === e);
+  lampBuf.x = (e.x - origin.x) / 2; lampBuf.z = (e.y - origin.y) / 2; lampBuf.air = d && d.air ? d.air / 2 : 0;
+  lampBuf.lit = e.hp > 0 && !e.dead; lampBuf.hung = !!e.hung;
+  lampBuf.shake = e.hung && e.lampDue ? Math.max(0, Math.min(1, 1 - (e.lampDue - sim.state.t) / 1.5)) : 0;
+  return lampBuf;
+}
 function goneOf(keys, w) { goneBuf.length = 0; for (const k of keys) if (w.props && w.props.get(k) !== 'fused_pilgrim') goneBuf.push(k); return goneBuf; }
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
@@ -376,7 +388,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         const X = (x - origin.x) / 2, Z = (y - origin.y) / 2;
         const lk = d.u ? lookOf(d.u) : null;                   // (GDD v1.65: a member's own face and build)
         if (d.u && d.u.boarder && !boarded.has(d.u)) { boarded.add(d.u); surfs.push({ kind: 'surf', x: X, z: Z }); }   // (v1.157: the Grace's boarders up out of the surf)
-        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : {}) });   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
+        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}) });   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
         // a named person met in a dungeon (Wren in the Toadking's Mound…): a gold ring at their feet, fight or no fight
         if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9 });
         // in a fight, a ring at each fighter's feet in its side's colour (Emberlit's footMark), on the ground in 3D
@@ -415,6 +427,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
         glassGone: fused.length ? goneOf(fused, sim.world) : null,   // (H3: a glassed pilgrim the Glass Prior has woken: its prop gone, its statue too)
+        lamp: lampOf(sim, draws, origin),                       // (H4: the guard-lamp's chain and its light, the Barracks Chapel)
         ...cagesOf(sim, origin),                                // (the Tithe-Reeve's soul-cages and his shields, G5)
         cagesFree: !greatLit(),                                 // (his lamp broken, every soul-cage stands open out of a fight)
         ringOn: ringOn(renderer, sim),

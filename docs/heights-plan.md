@@ -611,6 +611,96 @@ shut until revealed.
   card was). **The site's words:** `content/sites/praetory.json` (69–72, two floors); `glass_keep.json` stays the parked
   prototype's.
 
+### The sim as built (H4, H5)
+
+- **The site** (`sites.js`): `praetory` un-parked as the sheet (theme `dread`, `themes: ['dread', 'crypt']`, base 69,
+  `perFloor: 2`, two floors, `span: 4`, families `['praetory', 'glasskeep']`, `bosses: { 1: 'guard_lamp', 2:
+  'glass_legate' }`, `dress: ['frostkeep', 'palace']`), moved to the end of `SITES` after the Soulcracks so the bands read in
+  order. `glass_keep` stays parked (its plan floor 2's source). Gates before each hall (6 a run), stars (`PAR` [11, 16]), and
+  the raid (`RAID_SITES` takes it: a band site).
+- **One change from the sheet: the Barracks Chapel is floor 1's hall.** A floor's boss is its stairs-down hall's
+  (`bosses`, `bossAt`: the lore's `via: 'boss'`, `boss.mjs --floor 1`, the raid and the stars all read it there), and a
+  floor's last hall is large (`checkPlan`), so the chapel takes the Praetor's Door's space (48 × 40, level 70), the Praetor's
+  Door is its way down (`stair_back`: the stairs against its back wall's middle), and the Mess stays the Mess (level 69, its
+  chest). The story and the art were told as it landed.
+- **The plan** (`plans.js`): floor 1 the prototype as written, foes `praetory`, the Armoury and the chapel a level up;
+  floor 2 the parked `glass_keep`'s five rooms one to one, renamed as §4c (the Frozen Court, the Hall of Plaques, the
+  Empress's Study, the Long Gallery of Glass, the Legate's Hall), kit `palace`, foes `glasskeep`, the Soulcracks' glass in
+  two of them (`glass_shelves` in the gallery, `glass_spires` in the Legate's Hall). The palace kit's `PLAN_OB` is `[]` now:
+  nothing random stands in a Keep room's middle (a pillar a seed had stood in the Hall of Plaques' fight; the kit's only
+  other rooms are the parked prototype's). `checkPlan` clean.
+- **The chapel's pieces** (`world.js` `chapel_lamp`): **`chapel_altar`** (blocking; 2 along the back wall × 1, the anchor
+  its east tile, a `block` west of it) in the back wall's east third (the way in from the Guard Hall is the north wall's
+  west end, whose mouth refused the west third), and **`guard_lamp`** (FLAT, hung, walked under) 4 tiles in front of it;
+  caps 1 each. On every seed: the altar (175, 181), the lamp (175, 185), the stairs x 160–166. The chantry's pews against
+  the side walls, a chest.
+- **The Praetorian** (`battle.js`): `{ ...ENEMIES.legionary }` (his tower shield too), undead in every family that holds
+  him. Families `praetory` { praetorian, revenant · mage · elite praetorian }, `glasskeep` { glasstouched, praetorian ·
+  mage · elite praetorian }, `charnel` { revenant, glasstouched · inner_priest · elite revenant }.
+- **The guard-lamp** (`guard_lamp`, "The Guard-Lamp", `like: 'praetorian'`, hp 40, escort four Praetorians, heirloom
+  `all_posts_kept`; `lamps.js guard_lamp`, its own keeper, 16 souls). `STANDING_S` 4, `LAMP_KEY_S` 20, `LAMP_WARN` 1.5,
+  `LAMP_TWICE` 2, `LAMP_GUARD_R` 4.
+  - It opens on the `guard_lamp` prop, its guard placed round it, each at the lamp's `BOSS_TUNE` atk (the lamp strikes
+    nothing, so its tune is its guard's). `battle.cobb` is the chapel's doorway, where Brother Cobb stands (a point, not a
+    unit).
+  - While `hung`: no blow lands (`combat` { t: 'immune' }), the company's AI doesn't aim at it, nobody is shoved by it,
+    it never moves.
+  - While it burns, a Praetorian who falls **lies down, the same unit** (hp 0, `lying`, `dead` held, `riseAt`) and stands up
+    again `STANDING_S` later where he fell, whole, rising (`spawn` 0.5): `bossStanding` { id, by, eid, x, y, coming, wind,
+    at, n } then { …, landed }. **He pays nothing** while he'll stand (no XP, coin or count): the hall's no farm.
+  - The chain: told at 18.5 s (`why: 'key'`) or at a guard's second fall (`'twice'`), down 1.5 s on (`bossLampDown` { id,
+    by, x, y, coming, wind, why, cobb } then { …, landed, cobb }). In the boss runs it came down at the second fall every
+    time, 14–19 s in.
+  - Down: every Praetorian standing within 4 tiles shields it (`shieldBy`, `bossShield` { ids } on a change); a blow on
+    it is split evenly between it and each (`combat` { t: 'shared', id, by, amount } then the guard's own hit). The company
+    goes for the lamp once it's down unless you've set them on something (the AI's default focus).
+  - Broken: `lampBroken`; every bound foe standing lies down (lamps.js, as every lamp), the lying too
+    (`bossLampBroken` { ids }); the room fights on with the floor's own, as every hall after its boss.
+- **The Glass Legate** (`glass_legate`, `like: 'praetorian'`, hp 56, atk 2.2, escort two Praetorians, undead, heirloom
+  `the_legates_case`). `ATTN_S` 12, `ATTN_WARN` 1.5, `ATTN_T` 4, `ATTN_N` 2, `ATTN_MAX` 4. Told at 10.5 s, every 12 s
+  (`bossAttention` { coming, wind, hold, ground }: the hall's middle third along its length, its whole depth, tiles); on the
+  landing every foe on it but him is rooted and unhurt `ATTN_T` (`attnUntil`; `immune` on a blow; the AI aims elsewhere).
+  **One addition:** with only his escort the call held nobody after the first 20 s (`boss.mjs`: "held 0" in every fight), so
+  each call also brings two of his guard out of the frozen ranks onto the ground while fewer than four Praetorians stand
+  (`called` [{ id, x, y }] on the landing, among the rooted). Then { ended, rooted } 4 s on, or when he falls.
+- **The doors** (`outdoor.js`):
+  - **`PRAETORY_DOOR` [222, 94]**, the exit x 220–224, y 92.5–95.5: the watch gate at the ruin's north-east corner. The
+    sheet's `HEIGHTS.praetory` stood 19 tiles from `heights_praetory` (arena 25), with the track to the ruin through the camp.
+    The door is 28 tiles out; a spur of track [231, 100] → [227, 95] → [224, 94] off the one on round to the Glass Keep;
+    the arrival (226.5, 95.5), 27.3 from the camp. The door is in the scatter's `keepOut` and in `sights` (nothing tall
+    scattered in front of it), which moves a few peaks and rocks: the art's `pathing.mjs heights` wants re-measuring.
+  - **`CHARNEL_DOOR` [156, 221]**, the exit x 154–157, y 219.5–222.5: a cellar door at the Long Dormitory's west end,
+    south of the court, shut until the Chronicle is whole (a hidden site's: core.js). The arrival (152.5, 224.5).
+  - `visibility.mjs heights heights-town`: 15 and 9 subjects, 0 under half (the two doors and their arrivals among
+    them; Brother Cobb in Frosthold).
+- **Brother Cobb** (`npcs.js`): `['inn', [-4, 8]]` in Frosthold, (69.5, 63.5): the barracks' old door at the inn's west end.
+- **The chapters** (`quests.js`): `ch6_the_praetory` (68–75, after *Home by Supper*: `guardhouse` reach 1, `lamp` boss
+  `guard_lamp`; 0.5, lv 70, 1640) and `ch6_the_glass_keep` (70–75: `keep` reach 2, `legate` boss `glass_legate`; 0.5, lv
+  72, 1700), Cobb's, as the story wrote them. Journal leads `guardhouse` / `guardlamp`, `glasskeep` / `glasslegate`,
+  `heightschronicle` (n of 8), `charnel` (`storystatus.js heightsLeads`).
+- **The Chronicle** (`lore.js`): the eight `frag_heights_*` where the story put them; `SET_REVEALS.heights =
+  'hospice_charnel'`. The Legate's letter is found as he falls (`via: 'boss'`), the guard-lamp's plate as it breaks.
+- **The Hospice Charnel** (`sites.js`, `plans.js hospice_charnel`): secret, flat at 75, one floor of five spaces in the First
+  Barn's shape on the ossuary kit (the Cold Stair, the Iced Shelves, the Boot Room, the Priors' Row, the Lip Shelf: its vault
+  chest), family `charnel`, no boss, vault `the_quiet_sisters_slate` (`items.js`). Pace 3.7 min; par [4, 6].
+- **The audits:** `dress-audit.mjs praetory hospice_charnel`: 15 rooms, 0 over a cap; `--clear`, 8 seeds: 24 floors, 0
+  faults; `--lines`: the sim's dressing 0 runs, **the renderer's frostkeep `drift` 160 runs** on the Guard House (never
+  audited while the site was parked: the art's, `dresspieces.js`).
+- **Balance:**
+  - **The contract** at 69 and 72 (`smoke-test.mjs`): RESULT_CONTRACT
+  - **`roomlv.mjs`** at 69, 72 and 75 (the right party at the level, three up, alone; seeds 1 and 2) is the same before and
+    after to the wave and the second: 69 holds 15 and 15 waves (lowest 53 / 64 %), 72 beats 69 at 146 and 168 s, alone down
+    at 11 and 13 s; 72 holds 15 and 16 (62 / 62 %), 75 beats 72 at 119 and 214 s; 75 holds 15 and 15 (67 / 62 %), alone down
+    at 11 and 13 s. **No curve step** past 60 (`premium.js` unchanged).
+  - **Its own rooms** (seed 1): the Guard Hall at 69 held 14 waves (lowest 58 %), three up down at 52 s, alone at 10 s; the
+    Hall of Plaques at 71 held 13 (64 %), three up down at 106 s; the Iced Shelves at 75 held 15 (56 %), three up down at 72 s.
+- **The bosses** (12 seeds each):
+  - RESULT_LAMP
+  - `boss.mjs praetory 72 --floor 2`: `BOSS_TUNE` [0.85, 2.0], won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the
+    party's lowest 42–60 %, a median 53 %, 13–16 calls a fight. At 2.3 it folds 7 of 12; untuned every fight was won at
+    58–66 %. `boss.mjs` prints `chain down`, `stood`, `shared` and `attention (held)`.
+- **Pace** (`pace.mjs`, 3 seeds): RESULT_PACE; the Charnel 3.7–4.1 min, a median 3.7, 13–15 waves, no wipes.
+
 ## 5. The steps
 
 | Step | What | State |
