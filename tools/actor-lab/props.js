@@ -953,6 +953,43 @@ export const PROPS = {
   },
   // a Grey Sister's veil for the quays (the head bone's space): the order's grey, a linen band at the brow, falling to
   // the shoulders behind
+  // (final art pass: the Drowned Abbey's two bosses shared the cantors' bare skull. Fens pass: "a hood or veil would help")
+  // the Drowned Choir's veil (the head's space, on a skull): a sister's veil gone the mere's sodden green-grey, weed at its hem
+  choirveil: () => {
+    const g = hoodShell({ name: 'Choir_Veil', cloth: 0x7a8a76, shade: 0x26302a, open: 0.8, rz: 0.66, tip: 0 });
+    const linen = mat(0xc8cab4, 0, 0.85), weed = mat(0x4e6e32, 0, 0.9), R = hoodRing(0.66, 0.7);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 5, 32, Math.PI), linen);
+    band.rotation.x = Math.PI / 2 + 0.12; band.scale.set(R.hx * 0.98, 0.505 - R.cz, 1); band.position.set(0, 0.7, R.cz); band.name = 'Choir_Veil_Band'; band.userData.onFace = true; g.add(band);
+    const veil = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.8, 1.05, 16, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshStandardMaterial({ color: 0x7a8a76, roughness: 0.92, side: THREE.DoubleSide })); veil.position.set(0, 0.14, -0.12); veil.name = 'Choir_Veil_Cloth'; g.add(veil);
+    for (let k = 0; k < 7; k++) { const a = Math.PI * (0.6 + k * 0.13), w = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32 + (k % 3) * 0.1, 0.02), weed); w.position.set(Math.sin(a) * 0.79, -0.5 - (k % 3) * 0.05, Math.cos(a) * 0.79 - 0.12); w.rotation.y = a; w.name = 'Choir_Veil_Weed'; g.add(w); }
+    return g;
+  },
+  // the Abbess Below's (the head's space, on a skull): a black veil to her shoulders over a white band and a white wimple
+  // at the throat, the one pale thing of her and the Choir's none
+  abbessveil: () => {
+    const g = hoodShell({ name: 'Abbess_Veil', cloth: 0x2a2830, shade: 0x0a0a0e, open: 0.8, rz: 0.66, tip: 0 });
+    const linen = mat(0xeee8da, 0, 0.8), R = hoodRing(0.66, 0.7);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 5, 32, Math.PI), linen);
+    band.rotation.x = Math.PI / 2 + 0.12; band.scale.set(R.hx * 0.98, 0.505 - R.cz, 1); band.position.set(0, 0.7, R.cz); band.name = 'Abbess_Veil_Band'; band.userData.onFace = true; g.add(band);
+    const wimple = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.6, 0.3, 22, 1, true), new THREE.MeshStandardMaterial({ color: 0xeee8da, roughness: 0.85, side: THREE.DoubleSide })); wimple.position.set(0, -0.08, -0.03); wimple.name = 'Abbess_Veil_Wimple'; g.add(wimple);
+    const veil = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.64, 1.1, 16, 1, true, Math.PI * 0.6, Math.PI * 0.8), new THREE.MeshStandardMaterial({ color: 0x2a2830, roughness: 0.92, side: THREE.DoubleSide })); veil.position.set(0, 0.14, -0.12); veil.name = 'Abbess_Veil_Cloth'; g.add(veil);
+    return g;
+  },
+  // the Cult harvester's cowl (the head's space): the robes' charcoal, lined in the trim's violet, its point down the back,
+  // so the harvester is no longer the acolyte with a pole (Fens pass 3)
+  harvestcowl: () => hoodShell({ name: 'Harvest_Cowl', cloth: 0x3e3438, shade: 0x4a2a78, open: 0.72, rz: 0.7, tip: 0.45 }),
+  // the Redhand Company's mark (the chest's space, as the Assay's badge): a red hand on a bone-white patch over the breast
+  // (art pass 9: "they wear red, but there's no red hand anywhere")
+  redhandmark: () => {
+    const g = new THREE.Group(); g.name = 'Redhand_Mark';
+    const linen = mat(0xe6dcc4, 0, 0.85), red = mat(0xc41a10, 0, 0.7), z = 0.44;
+    const field = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 20), linen); field.rotation.x = Math.PI / 2; field.position.set(0, 0.06, z - 0.01); field.name = 'Redhand_Mark_Field'; g.add(field);
+    const box = (w, h, x, y, rz = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.02), red); b.position.set(x, y, z + 0.012); b.rotation.z = rz; b.name = 'Redhand_Mark_Hand'; g.add(b); };
+    box(0.15, 0.13, 0, 0.0);                                                       // the palm
+    for (const [x, h] of [[-0.054, 0.09], [-0.018, 0.11], [0.018, 0.11], [0.054, 0.085]]) box(0.03, h, x, 0.065 + h / 2);   // the fingers
+    box(0.035, 0.09, -0.095, 0.03, 0.6);                                           // the thumb
+    return g;
+  },
   sisterveil: () => {
     const g = hoodShell({ name: 'Sister_Veil', cloth: 0x8a8a86, shade: 0x3a3a38, open: 0.8, rz: 0.66, tip: 0 });
     const linen = mat(0xece4d0, 0, 0.85), R = hoodRing(0.66, 0.7);
@@ -1527,9 +1564,21 @@ export const PROPS = {
   mossmantle: () => {
     const g = new THREE.Group(); g.name = 'Moss_Mantle';
     const moss = new THREE.MeshStandardMaterial({ color: 0x3a4a2a, roughness: 1, side: THREE.DoubleSide }), mossHi = mat(0x6a7e3c, 0, 0.95), fern = mat(0x4e7030, 0, 0.9);   // (round 1: a bright moss read as a green dress; critic round 2: at 0x2e3e22 he was a hole in the wood, his crown alone showing: a step up, the clumps on his shoulders lit)
-    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 0.9, 18, 1, true, Math.PI * 0.75, Math.PI * 1.5), moss); drape.position.set(0, -0.22, -0.06); drape.name = 'Moss_Mantle_Moss'; g.add(drape);
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 0.9, 18, 1, true, Math.PI * 0.3, Math.PI * 1.4), moss);   // (final art pass: open at the front, a mantle, not a dress: the bark plate and his pale bones show between its edges) drape.position.set(0, -0.22, -0.06); drape.name = 'Moss_Mantle_Moss'; g.add(drape);
     for (let k = 0; k < 14; k++) { const a = Math.PI * 0.75 + (k / 13) * Math.PI * 1.5, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), mossHi); c.scale.set(1, 0.6, 1); c.position.set(Math.sin(a) * 0.44, 0.2 - (k % 3) * 0.06, Math.cos(a) * 0.4); g.add(c); }
     for (let k = 0; k < 8; k++) { const a = Math.PI * 0.8 + (k / 7) * Math.PI * 1.4, f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.4, 3), fern); f.scale.z = 0.3; f.position.set(Math.sin(a) * 0.62, -0.85, Math.cos(a) * 0.6); f.rotation.set(Math.PI, a, 0); g.add(f); }
+    // (final art pass: still a hole in the wood at play's size, read by his crown and eyes; a lighter mantle was round 1's
+    // green dress. So the mantle keeps its dark moss and gets edges instead: pale old-man's-beard lichen hung in strands from
+    // the shoulders and the hem, silver-green, which outlines him against the dark; and foxfire, a few pale-green lights in
+    // the moss, the wood's own glow, the green his eyes have)
+    const lichen = mat(0xc4cca4, 0, 0.95), lichenLo = mat(0x949c78, 0, 0.95), fox = new THREE.MeshStandardMaterial({ color: 0x8ad860, emissive: 0x7ae048, emissiveIntensity: 1.1, roughness: 0.6 });
+    for (let k = 0; k < 18; k++) {
+      const a = Math.PI * 0.3 + (k / 17) * Math.PI * 1.4, hem = k % 2 === 0, len = (hem ? 0.26 : 0.2) + ((k * 5) % 3) * 0.05, r = hem ? 0.6 : 0.45, y = hem ? -0.64 : 0.12 - (k % 3) * 0.04;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.012, len, 4), k % 3 ? lichen : lichenLo); st.position.set(Math.sin(a) * (r + 0.02), y - len / 2, Math.cos(a) * (r + 0.02) - 0.06); st.name = 'Moss_Mantle_Lichen'; g.add(st);
+    }
+    for (const [x, y, z] of [[0.3, 0.12, 0.3], [-0.34, 0.06, 0.28], [0.46, -0.3, -0.1], [-0.44, -0.4, -0.16], [0.1, -0.5, -0.56], [-0.2, 0.1, -0.42], [0.52, -0.62, 0.12], [-0.5, -0.7, 0.06]]) {
+      const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), fox); f.position.set(x, y, z); f.name = 'Moss_Mantle_Foxfire'; f.userData.glow = 0x9cf070; g.add(f);
+    }
     return g;
   },
   // the Tally's cap (the head's space, on a skull): the count's reckoner, the Reeve's Clerk's kind grown grand: a tall
@@ -1718,7 +1767,7 @@ export const PROPS = {
   // an ember, the tallest at the front; the Cult's mark of who keeps the flame
   embercrown: () => {
     const g = new THREE.Group(); g.name = 'Ember_Crown';
-    const iron = mat(0x3a3436, 0.8, 0.45), gold = mat(0xd8a848, 0.85, 0.3), ember = new THREE.MeshStandardMaterial({ color: 0xffb060, emissive: 0xf0601a, emissiveIntensity: 1.8, roughness: 0.4 });
+    const iron = mat(0x3a3436, 0.8, 0.45), gold = mat(0xd8a848, 0.85, 0.3), ember = new THREE.MeshStandardMaterial({ color: 0xb02808, emissive: 0xff3a08, emissiveIntensity: 1.5, roughness: 0.5 });   // (final art pass: 0xffb060 lit 0xf0601a × 1.8 went to a pale gold under the pass's noon; a dark red body and a red-orange light keep a coal's heat)
     // (lab round 1: low on the brow with the front spikes longest, the ring of them barred his face from the game's camera
     // above: up on the crown now, the spikes even and leaning out, the embers bigger)
     const r = 0.46, y0 = 0.86, band = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 5, 24), gold); band.rotation.x = Math.PI / 2 - 0.12; band.scale.set(1, 1.08, 1); band.position.set(0, y0, -0.04); g.add(band);
@@ -2204,7 +2253,7 @@ function sledge({ name, haft, head, hot = false, bands = false }) {
 function censerOf(k) {
   const g = new THREE.Group(); g.name = k > 1 ? 'Great_Censer' : 'Censer'; g.userData.hang = true; g.scale.setScalar(k);
   const brass = mat(0xb08a3a, 0.85, 0.4), iron = mat(0x3a3836, 0.8, 0.5), smoke = mat(0x4a4644, 0, 1);
-  const coals = new THREE.MeshStandardMaterial({ color: 0xffa050, emissive: 0xe0501a, emissiveIntensity: 1.5, roughness: 0.6 });
+  const coals = new THREE.MeshStandardMaterial({ color: 0xa82a0a, emissive: 0xff3c0a, emissiveIntensity: 1.4, roughness: 0.6 });   // (final art pass: hot, as the crown's embers, not a pale gold)
   for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 4, 8), iron); l.scale.y = 1.5; l.position.y = 0.06 + i * 0.09; if (i % 2) l.rotation.y = Math.PI / 2; g.add(l); }
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), brass); ball.position.y = 0.52; g.add(ball);
   const glow = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.16), coals); glow.position.y = 0.52; glow.name = g.name + '_Coals'; glow.userData.glow = 0xff8030; g.add(glow);   // (a band of slots round its waist, the coals showing)

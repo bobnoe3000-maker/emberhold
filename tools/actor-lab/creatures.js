@@ -699,7 +699,7 @@ function hound(o = {}) {
   // the legs: long and lean, a knob at each joint, the paws small
   for (const s of [1, -1]) {
     R.part(limb(V(0.11 * s, 0.56, 0.24), V(0.11 * s, 0.27, 0.24), 0.05, 0.03), `armU${s}`, hideC);
-    R.part(limb(V(0.11 * s, 0.27, 0.24), V(0.11 * s, 0.04, 0.27), 0.028, 0.022), `armL${s}`, hide);
+    foreleg(R, V(0.11 * s, 0.27, 0.24), V(0.11 * s, 0.04, 0.27), 0.028, 0.022, `armL${s}`, hide);
     R.part(blob(V(0.11 * s, 0.025, 0.29), [0.03, 0.022, 0.045], [6, 4]), `paw${s}`, hide);
     R.part(blob(V(0.105 * s, 0.45, -0.28), [0.055, 0.105, 0.085], [8, 6]), `legU${s}`, hideC);               // the haunch (the dogs' pass: set into the flank and run down the thigh, not a ball stood off it)
     R.part(limb(V(0.12 * s, 0.44, -0.28), V(0.12 * s, 0.3, -0.24), 0.045, 0.03), `legU${s}`, hideC);
@@ -718,6 +718,15 @@ function hound(o = {}) {
 // the dogs' clips (the quadruped's bones as the hound lays them out: root, pelvis, chest, neck, head, jaw, tail1–3, armU/armL/
 // paw and legU/legL/foot each side), shared by the cinder hound and the Gull Fleet's war-hound; `drop`, how far the root
 // falls when it dies onto its side (its body's height)
+// a dog's foreleg below the elbow (the final art pass, docs/art-critic-pass-dogs.md §4 "the legs are tubes"): the forearm
+// tapering from the elbow's muscle to the wrist, a knob at the wrist set a little behind the line, and the pastern sloping
+// forward from it to the paw (no joint of its own: it rides the forearm's bone, as the tube did)
+function foreleg(R, a, b, r0, r1, bone, col) {
+  const w = a.clone().lerp(b, 0.8); w.z -= 0.07 * (a.y - b.y);
+  R.part(limb(a, w, r0 * 1.15, r1 * 0.8), bone, col);
+  R.part(blob(w, [r1 * 0.95, r1 * 1.05, r1 * 1.05], [6, 4]), bone, col);
+  R.part(limb(w, b, r1 * 0.8, r1 * 1.05), bone, col);
+}
 function dogClips(R, { drop = 0.36 } = {}) {
   // the trot (the dogs' pass, 2026-11-28: the owner, "dog like NPCs walk funny"; docs/art-critic-pass-dogs.md). It was a
   // bound, both forelegs together and both hind legs together, each swung 40° either way like a rocking horse's, the
@@ -757,8 +766,14 @@ function dogClips(R, { drop = 0.36 } = {}) {
   };
   const tailK = (t, a = 0.2, k = 1) => ({ tail1: qe(0.15, a * S(k * t), 0), tail2: qe(0.1, a * S(k * t - 0.15), 0), tail3: qe(0, a * S(k * t - 0.3), 0) });
   return [
-    clip(R, 'Idle', 3.0, (t) => { const br = S(t * 6), lk = bell(0.4, 0.5, 0.75, t), turn = S((t - 0.4) / 0.35 * 0.5 + 0.25) * lk;
-      return { q: { ...tailK(t, 0.25, 2), chest: qe(0.02 * br, 0.1 * turn, 0), neck: qe(-0.1 + 0.03 * br, 0.3 * turn, 0), head: qe(0.05, 0.3 * turn, 0), jaw: qe(0.25 + 0.12 * Math.max(0, S(t * 12)), 0, 0) }, p: { root: V(0, 0.004 * br, 0) } }; }),   // (panting, a look round)
+    // the idle (final art pass, §4 "the idle stands like a table"): the weight over the near fore and the near hind, the near
+    // fore set a little ahead, the off hind cocked on its toe with the stifle and hock folded, the body leaning and rolling
+    // over them as the weight moves once a cycle; every planted paw held level and on the floor
+    clip(R, 'Idle', 3.0, (t) => { const br = S(t * 6), lk = bell(0.4, 0.5, 0.75, t), turn = S((t - 0.4) / 0.35 * 0.5 + 0.25) * lk, wt = 0.75 + 0.25 * S(t);
+      const fwd = -0.13, cock = 0.22 * wt;
+      const legsQ = { armU1: qe(fwd, 0, 0), paw1: qe(-fwd, 0, 0), 'armU-1': qe(0.04, 0, 0), 'paw-1': qe(-0.04, 0, 0),
+        legU1: qe(-0.04, 0, 0), foot1: qe(0.04, 0, 0), 'legU-1': qe(-0.1 * wt, 0, 0), 'legL-1': qe(cock, 0, 0), 'foot-1': qe(0.1 * wt - cock + 0.18 * wt, 0, 0) };
+      return { q: { ...legsQ, ...tailK(t, 0.25, 2), root: qe(0, 0, -0.035 * wt), chest: qe(0.02 * br, 0.1 * turn, 0), neck: qe(-0.1 + 0.03 * br, 0.3 * turn, 0), head: qe(0.05, 0.3 * turn, 0), jaw: qe(0.25 + 0.12 * Math.max(0, S(t * 12)), 0, 0) }, p: { root: V(0.012 * wt, 0.004 * br - 0.006 * wt, 0) } }; }),   // (panting, a look round)
     clip(R, 'Walk', 0.4, (t) => { const g = legs(t), sw = S(t);   // (sw: which diagonal is down, near or off)
       return { q: { ...g.q, ...tailK(t, 0.12, 1), root: qe(0, 0, 0.025 * sw), neck: qe(0.02 * C(2 * t), 0.03 * sw, 0), head: qe(-0.02 * C(2 * t), -0.03 * sw, 0), jaw: qe(0.3, 0, 0) },
         p: { root: V(0, -g.sink, 0) } }; }, 90),   // (keyed finely: at 24 a second a cycle had ten keys and the planted paws slid between them)
@@ -839,7 +854,7 @@ function warhound(o = {}) {
   for (const s of [1, -1]) {
     R.part(blob(V(0.135 * s, 0.41, 0.22), [0.065, 0.12, 0.085], [8, 6]), `armU${s}`, coatC);                           // the shoulder (the dogs' pass: into the chest's side and down the upper arm, not a ball)
     R.part(limb(V(0.15 * s, 0.46, 0.22), V(0.15 * s, 0.25, 0.22), 0.062, 0.045), `armU${s}`, coatC);
-    R.part(limb(V(0.15 * s, 0.25, 0.22), V(0.15 * s, 0.045, 0.25), 0.042, 0.036), `armL${s}`, coat);
+    foreleg(R, V(0.15 * s, 0.25, 0.22), V(0.15 * s, 0.045, 0.25), 0.042, 0.036, `armL${s}`, coat);
     R.part(blob(V(0.15 * s, 0.03, 0.27), [0.045, 0.03, 0.055], [8, 5]), `paw${s}`, coat);
     for (const d of [-1, 0, 1]) R.part(limb(V(0.15 * s + d * 0.02, 0.012, 0.31), V(0.15 * s + d * 0.022, 0.002, 0.33), 0.006, 0.002, 3), `paw${s}`, claw);
     R.part(blob(V(0.115 * s, 0.42, -0.27), [0.068, 0.12, 0.095], [8, 6]), `legU${s}`, coatC);                       // the haunch (the dogs' pass: set into the rump and down the thigh)
@@ -916,7 +931,7 @@ function wolf(o = {}) {
   for (const s of [1, -1]) {
     R.part(blob(V(0.115 * s, 0.44, 0.25), [0.055, 0.1, 0.075], [8, 6]), `armU${s}`, coatC);
     R.part(limb(V(0.115 * s, 0.52, 0.25), V(0.115 * s, 0.27, 0.24), 0.048, 0.03), `armU${s}`, legC);
-    R.part(limb(V(0.115 * s, 0.27, 0.24), V(0.115 * s, 0.045, 0.27), 0.027, 0.022), `armL${s}`, legC);
+    foreleg(R, V(0.115 * s, 0.27, 0.24), V(0.115 * s, 0.045, 0.27), 0.027, 0.022, `armL${s}`, legC);
     R.part(blob(V(0.115 * s, 0.03, 0.29), [0.03, 0.022, 0.045], [6, 4]), `paw${s}`, legC);
     for (const d of [-1, 1]) R.part(limb(V(0.115 * s + d * 0.012, 0.012, 0.32), V(0.115 * s + d * 0.013, 0.002, 0.335), 0.005, 0.002, 3), `paw${s}`, claw);
     R.part(blob(V(0.105 * s, 0.45, -0.28), [0.058, 0.11, 0.088], [8, 6]), `legU${s}`, coatC);

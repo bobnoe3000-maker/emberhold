@@ -1165,7 +1165,12 @@ const MAGMA_3D = {
     add({ type: 'emitter', x: cx, z: cz, preset: 'embers', dy: 1.4, size: [0.5, 0.3, 0.3], count: 6, params: { life: [0.8, 1.8], velocity: [0, 1.2, 0] } });
   },
   crucible: (tx, ty, h, { X, Z, sprites }) => { sprites.push({ id: 'reach_crucible', x: X(tx + 0.5), z: Z(ty + 0.5), here: true }); },
-  anvil: (tx, ty, h, { X, Z, sprites }) => { sprites.push({ id: h % 2 ? 'reach_anvilx' : 'reach_anvil', x: X(tx + 0.5), z: Z(ty + 0.5), here: true }); },
+  // (the final pass: the Furnace Hall was dark between the furnaces at its ends; each anvil's hot bar now throws a small
+  // forge-warm pool round it, the room's thirds lit where the smiths stood; three a room, inside the light budget)
+  anvil: (tx, ty, h, { X, Z, add, sprites }) => {
+    sprites.push({ id: h % 2 ? 'reach_anvilx' : 'reach_anvil', x: X(tx + 0.5), z: Z(ty + 0.5), here: true });
+    add({ type: 'light', x: X(tx + 0.5), z: Z(ty + 0.5), dy: 1.1, color: '#ff8a3a', intensity: 3.4, distance: 5, flicker: 0.06, nightOnly: false });
+  },
 };
 // ── the Cold Seam a worked mine (item 8; sim/world.js rails, robbed_shoring, tipped_cart; docs/art-critic-pass-stone.md).
 // The pithead's and the warren's pieces in 3D, built by world.js buildTavern into one batch (`mine`, as an inside kit's
@@ -2231,9 +2236,20 @@ function coastDress(W, D, tiles, heights, open, looks, roomOf, add, trim, arches
       const runs = []; for (const t of ts) { const r = runs[runs.length - 1]; if (r && t === r[1]) r[1] = t + 1; else runs.push([t, t + 1]); }
       for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'merlons', x0, z0, x1, z1, n: along ? 'z' : 'x' }); }
     } }
+  // (the final pass: the dunes rose in blocks, Luminati's ground a tile a step) a mound of the dune's sand over each dune
+  // tile that steps down to a neighbour, its skirt spilling over the step, so a run of them rolls instead of stairs;
+  // kept inside its tile where the step is to the walked strand
+  const hAt = (i, j) => (i >= 0 && j >= 0 && i < W && j < D ? parseInt(heights[j][i], 36) * 0.5 : 0);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (tiles[j][i] !== 'Φ') continue;
+    const y = hAt(i, j), N = [[0, -1], [1, 0], [0, 1], [-1, 0]], drop = Math.max(0, ...N.map(([di, dj]) => y - hAt(i + di, j + dj)));
+    if (drop <= 0) continue;
+    const walked = N.some(([di, dj]) => { const c = tiles[j + dj]?.[i + di]; return c && LEGEND[c]?.walkable; });
+    trim.push({ k: 'dune', x: r2(i + 0.5), z: r2(j + 0.5), y, r: walked ? 0.62 : 0.95, h: Math.min(0.5, drop) , seed: hash('du', i, j) % 997 });
+  }
   // the dunes' marram, a clump on most dune tiles (on the dune's top: its height); a boulder on an outcrop now and then
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
-    const t = tiles[j][i], h = hash('dm', i, j), y = parseInt(heights[j][i], 36) * 0.5;
+    const t = tiles[j][i], h = hash('dm', i, j), y = parseInt(heights[j][i], 36) * 0.5 + (tiles[j][i] === 'Φ' ? 0.12 : 0);   // (on a dune's mound: the final pass)
     if ((t === 'Φ' && h % 5 < 3) || (t === 'G' && heights[j][i] === '7' && h % 4 === 0)) trim.push({ k: 'marram', x: r2(i + 0.08 + (h % 9) * 0.105), z: r2(j + 0.08 + ((h >> 4) % 9) * 0.105), y, seed: h % 997 });   // (anywhere on its tile: on a grid's points the clumps stood in files, §4.6)
     else if (t === 'Ξ' && heights[j][i] !== '7' && h % 13 === 0) add({ type: 'rock', x: r2(i + 0.5), z: r2(j + 0.5), opts: { size: r2(0.7 + (h % 5) * 0.12), stone: 'basalt', seed: h % 97 } });
   }
@@ -2418,6 +2434,9 @@ function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   if (pieces.length) sprites.push({ tavern: { pieces: pieces.map((q) => ({ ...q, rune: true })) } });   // (`rune`: built as the Throne's, world.js placeEnv)
 }
+/** the overland beach's shelf into the sea (world.js coastPiece 'shelf'): how far out it runs, units, how far under the
+ *  water its foot goes, and where it meets the water (the surf's line: (1 − wl) / slope) */
+const SHELF = { run: 1.3, under: 0.3, wet: 0.87 };
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -2453,7 +2472,10 @@ function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
     ts.sort((a, b) => a - b);
     const [side, c0] = key.split('|'), c = +c0, along = side === 'n' || side === 's', out = side === 'n' || side === 'w' ? -1 : 1, P = (t) => (along ? [t, c] : [c, t]);
     const runs = []; for (const t of ts) { const r = runs[runs.length - 1]; if (r && t === r[1]) r[1] = t + 1; else runs.push([t, t + 1]); }
-    for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, seed: hash('so', key, a) % 997 }); }
+    // (the final pass: the sand met the sea in a vertical kerb, the sea's level the level's own) a shelf of wet sand from the
+    // sand's lip down under the water, so the beach runs into the sea; the surf where the shelf goes under (SHELF: its run
+    // out and its foot under the water)
+    for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, off: SHELF.wet, seed: hash('so', key, a) % 997 }); trim.push({ k: 'shelf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, top: 1, seed: hash('sf', key, a) % 997 }); }
   }
   // the sim's pieces: a fishing hut a tarred plank shed under thatch, a boat drawn up (one keel up), nets on their poles
   (w.shore || []).forEach((s, n) => {
@@ -2512,8 +2534,13 @@ const BARROW_3D = {
   pillar: (x, z, h, k, { trim }) => trim.push({ k: 'menhir', x, z, seed: h % 997 }),
   brokenpillar: (x, z, h, k, { trim }) => trim.push({ k: 'menhir', x, z, fallen: 1, seed: h % 997 }),
   shoring: (x, z, h, k, { trim }) => trim.push({ k: 'bshore', x, z, n: k === 'shoring_y' ? 'x' : 'z', seed: h % 997 }),
+  guardian: (x, z, h, k, { trim }) => trim.push({ k: 'bguard', x, z, face: 1, seed: h % 997 }),
+  // (the final pass: the Muster Hall's racks and standards were the legion's cards against the drystone) a spear rack and a
+  // standard of the barrow's own, built in its oak and cloth, along the wall they stand by
+  rack: (x, z, h, k, { trim }) => trim.push({ k: 'brack', x, z, n: k.endsWith('_y') ? 'x' : 'z', seed: h % 997 }),
+  standard: (x, z, h, k, { trim }) => trim.push({ k: 'bstd', x, z, n: k.endsWith('_y') ? 'x' : 'z', seed: h % 997 }),   // (the Barrow Door's two, either side of the stair down, facing out into the room: the final pass, in place of the voxel statue)
 };
-BARROW_3D.urnshelf_y = BARROW_3D.urnshelf; BARROW_3D.shoring_y = BARROW_3D.shoring;
+BARROW_3D.urnshelf_y = BARROW_3D.urnshelf; BARROW_3D.shoring_y = BARROW_3D.shoring; BARROW_3D.rack_y = BARROW_3D.rack; BARROW_3D.standard_y = BARROW_3D.standard;
 // ── Wickham Keep's bailey (docs/dungeon-looks-plan.md item 2): its curtain walls stand whole, a storey and more over the
 // yard, a crenellated parapet along their tops; a buttress every six tiles, an arrow slit between; their near runs cut to
 // a breast-high parapet with its merlons, so a fight is never behind one (the ramparts kit's, in the keep's stone)
@@ -3601,7 +3628,10 @@ function dungeon(w, o = {}) {
     // (round 3: a barrow's fighting rooms lit at their middles, a broad low warmth: the candles and the doorways' lanterns
     // left the muster hall's floor, a hall of standing stones, black between them)
     // (and the keep's great hall, its middle lit by its lanterns and its hearth: round 4, the floor a violet slate)
-    if (L.plan) for (const r of L.rooms) if (r !== L.entrance && (KIT_LOOK[r.kit]?.barrow || KIT_LOOK[r.kit]?.wall === 'Ø') && r.shape !== 'cave') { const hall = KIT_LOOK[r.kit]?.wall === 'Ø'; add({ type: 'light', x: r2((r.cx - x0) / 2), z: r2((r.cy - y0) / 2), dy: 3.2, color: '#ffc488', intensity: hall ? 6.5 : 3.4, distance: hall ? 10 : Math.min(12, Math.max(6, Math.min(r.rw, r.rh) * 0.45)), flicker: 0, nightOnly: false }); }   // (round 5: the hall's under the dungeon's violet fill, a stronger pool)
+    if (L.plan) for (const r of L.rooms) if (r !== L.entrance && (KIT_LOOK[r.kit]?.barrow || KIT_LOOK[r.kit]?.wall === 'Ø') && r.shape !== 'cave') { const hall = KIT_LOOK[r.kit]?.wall === 'Ø'; add({ type: 'light', x: r2((r.cx - x0) / 2), z: r2((r.cy - y0) / 2), dy: 3.2, color: '#ffc488', intensity: hall ? 6.5 : 3.4, distance: hall ? 10 : Math.min(12, Math.max(6, Math.min(r.rw, r.rh) * 0.45)), flicker: 0, nightOnly: false });
+      // (the final pass: a barrow's inner rooms read dim between their pools: a big one's long axis gets a softer pool either
+      // side of its middle, half way out, so the floor between the lamps never goes to the fill alone)
+      const big = !hall && Math.max(r.rw, r.rh) >= 12; if (big) { const ax = r.rw >= r.rh, off = (ax ? r.rw : r.rh) * 0.55; for (const sg of [-1, 1]) add({ type: 'light', x: r2((r.cx + (ax ? sg * off : 0) - x0) / 2), z: r2((r.cy + (ax ? 0 : sg * off) - y0) / 2), dy: 3.0, color: '#ffbf80', intensity: 2.4, distance: Math.min(9, Math.max(5, Math.min(r.rw, r.rh) * 0.4)), flicker: 0, nightOnly: false }); } }   // (round 5: the hall's under the dungeon's violet fill, a stronger pool)
     sprites.push({ tavern: { pieces: trim } });
   }
   const cutAt = stairLights.cut ? (stairLights.cut.south ? [{ x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.edge, r: 2 }] : stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)

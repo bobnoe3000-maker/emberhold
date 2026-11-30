@@ -2202,7 +2202,7 @@ function buildTavern(pieces, ice = false) {
       const R = (k) => ((Math.imul(p.seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
       for (let k = 0; k < 4; k++) b.tinted([1.05, 1.0, 0.88], () => b.box('linen', [0.32, 0.012, 0.24], { at: [p.x + (R(k) - 0.5) * 0.8, FL + 0.008 + k * 0.004, p.z + (R(k + 5) - 0.5) * 0.6], rot: [0, R(k + 9) * 3, 0] }));
       b.box(cryptOx ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#6e1e20') }), [0.06, 0.012, 0.06], { at: [p.x + (R(0) - 0.5) * 0.8, FL + 0.016, p.z + (R(5) - 0.5) * 0.6] });
-    } else if (p.k === 'bniche' || p.k === 'bdoor' || p.k === 'bier' || p.k === 'menhir' || p.k === 'bshore' || p.k === 'bpost') {
+    } else if (p.k === 'bniche' || p.k === 'bdoor' || p.k === 'bier' || p.k === 'menhir' || p.k === 'bshore' || p.k === 'bpost' || p.k === 'bguard' || p.k === 'brack' || p.k === 'bstd') {
       valeBarrow(b, p, on, sz, tilt, FL);
     } else if (p.k === 'kparapet' || p.k === 'kbutt' || p.k === 'kslit' || p.k === 'kmerlons' || p.k === 'hpost' || p.k === 'kpier') {
       valeKeep(b, p, on, sz, FL);
@@ -2484,10 +2484,10 @@ function buildTavern(pieces, ice = false) {
 // shore, marram on the dunes, the strand's wrack and driftwood, the sea cave's weed and barnacles at the tide line, kelp
 // and wreck timbers at its walls' feet, light down a blowhole, boats drawn up on the sand, a rock pool's skin of water,
 // the Lamp Fort's lamp. Built with the rest of a level's trim, one draw a material
-const COAST_PIECES = new Set(['surf', 'marram', 'wrack', 'driftwood', 'tideline', 'kelp', 'wreckwood', 'blowhole', 'beachboat', 'rockpool', 'beacon', 'netrack']);
+const COAST_PIECES = new Set(['surf', 'shelf', 'dune', 'marram', 'wrack', 'driftwood', 'tideline', 'kelp', 'wreckwood', 'blowhole', 'beachboat', 'rockpool', 'beacon', 'netrack']);
 const COAST_MIST = '#4c5e70', COAST_FAR = '#151e34';   // (the coast's mist a cold grey-blue, its far sea the near sea's body)
 const COAST_LIT = new Set();
-const COAST_FLAT = new Set(['surf', 'marram', 'wrack', 'tideline', 'kelp', 'rockpool', 'blowhole', 'netrack']);
+const COAST_FLAT = new Set(['surf', 'shelf', 'marram', 'wrack', 'tideline', 'kelp', 'rockpool', 'blowhole', 'netrack']);
 let coastFoam = null, coastFoamFar = null, coastBeam = null, coastPatch = null, coastPool = null, coastGlass = null;
 const KELP_C = [0.36, 0.33, 0.2], WEED_C = [0.3, 0.36, 0.22], DRIFT_C = [1.05, 1.02, 0.96], MARRAM_C = [0.74, 0.86, 0.46], MARRAM_DRY = [0.98, 0.9, 0.58];
 function coastPiece(p, b, { FL, on, sz, loose }) {
@@ -2497,13 +2497,23 @@ function coastPiece(p, b, { FL, on, sz, loose }) {
     // a broken line of foam on the water a hand off the shore, and a fainter one further out where the swell breaks
     coastFoam ||= unlit(new THREE.MeshBasicMaterial({ color: '#e6eef0', transparent: true, opacity: 0.78, depthWrite: false }));
     coastFoamFar ||= unlit(new THREE.MeshBasicMaterial({ color: '#c8d8dc', transparent: true, opacity: 0.4, depthWrite: false }));
-    const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, o = p.out, WL = p.y ?? DOCK_WL;   // (y: the overland's sea, its own level)
+    const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, o = p.out, WL = p.y ?? DOCK_WL, off = p.off || 0;   // (y: the overland's sea, its own level; off: out past the beach's shelf, convert.js SHELF)
     for (let t = 0, k = 0; t < len; k++) {
       const w = 0.9 + R(k) * 1.2, gap = 0.05 + R(k + 40) * 0.3, u = t + w / 2 - len / 2;
-      b.box(coastFoam, sz(q, Math.min(w, len - t), 0.012, 0.2 + R(k + 7) * 0.16), { at: on(q, u, WL + 0.03, o * (0.16 + R(k + 3) * 0.12)) });
-      if (R(k + 11) < 0.35) b.box(coastFoamFar, sz(q, w * 0.8, 0.01, 0.13), { at: on(q, u + 0.2, WL + 0.025, o * (0.55 + R(k + 5) * 0.3)) });
+      b.box(coastFoam, sz(q, Math.min(w, len - t), 0.012, 0.2 + R(k + 7) * 0.16), { at: on(q, u, WL + 0.03, o * (off + 0.16 + R(k + 3) * 0.12)) });
+      if (R(k + 11) < 0.35) b.box(coastFoamFar, sz(q, w * 0.8, 0.01, 0.13), { at: on(q, u + 0.2, WL + 0.025, o * (off + 0.55 + R(k + 5) * 0.3)) });
       t += w + gap;
     }
+  } else if (p.k === 'shelf') {
+    // (the final pass) the overland beach's shelf: a slab of wet sand from the sand's lip down under the water, the run's
+    // length, so the beach runs into the sea instead of standing over it in a kerb (convert.js SHELF)
+    const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, o = p.out, run = 1.3, bot = p.y - 0.3, top = p.top - 0.04;
+    const ang = Math.atan2(top - bot, run), L = Math.hypot(run, top - bot) + 0.12;
+    b.tinted([3, 0, 0], () => b.box('wet_sand', sz(q, len + 0.04, 0.06, L), { at: on(q, 0, (top + bot) / 2 - 0.03, o * (run / 2 - 0.05)), rot: q.n === 'z' ? [o * ang, 0, 0] : [0, 0, -o * ang] }));
+  } else if (p.k === 'dune') {
+    // (the final pass) a dune's mound: a low swell of its sand over its tile, its skirt over the step to the next
+    const r = p.r || 0.9, hh = p.h || 0.4, y0 = p.y - hh;
+    b.tinted([1.0, 0.98, 0.95], () => b.lathe('dune_sand', [{ y: 0, r }, { y: hh * 0.55, r: r * 0.86 }, { y: hh * 0.95, r: r * 0.58 }, { y: hh + 0.14, r: r * 0.22 }, { y: hh + 0.17, r: 0 }], { segments: 9, at: [p.x, y0, p.z], rot: [0, R(1) * 3, 0], scale: [1, 1, 0.9 + R(2) * 0.2] }));
   } else if (p.k === 'netrack') {
     // nets drying on the beach: two poles and a bar, the net hung in a sag between them, its cork floats along its foot
     const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), at = (lx, y, lz = 0) => [p.x + lx * c + lz * s, FL + y, p.z - lx * s + lz * c];
@@ -2677,6 +2687,53 @@ function valeBarrow(b, p, on, sz, tilt, FL) {
     b.tinted([0.98, 0.97, 0.92], () => b.lathe('crypt_cap', prof, { segments: 5, at: [p.x, FL - 0.05, p.z], rot: [lean, yaw, -lean * 0.5], scale: [1, 1, 0.55] }));
     b.tinted([0.9, 0.95, 0.78], () => b.lathe('moss_stone', [{ y: 0, r: Wd * 1.1 }, { y: 0.12, r: Wd * 1.08 }, { y: 0.2, r: 0 }], { segments: 5, at: [p.x, FL - 0.04, p.z], rot: [0, yaw, 0], scale: [1, 1, 0.65] }));   // (the turf round its foot)
     if (p.fallen) b.tinted([0.94, 0.93, 0.88], () => b.box('crypt_cap', [1.7, 0.5, 0.75], { at: [p.x + Math.cos(yaw) * 1.25, FL + 0.22, p.z - Math.sin(yaw) * 1.25], rot: [0.08, yaw + 0.4, 0.05] }));
+  } else if (p.k === 'bguard') {
+    // (the final pass: the Barrow Door's guardians were the old voxel statues, Emberlit's) a guardian of the barrow door: a
+    // legionary cut in the moor's grey stone twice a man's height on a drystone plinth, facing out into the room, his tall
+    // shield up on his left, his spear grounded on his right, his cloak hanging behind; lichen-pale on his shoulders and
+    // helm, the turf round the plinth's foot
+    const f = p.face ?? 1, at = (lx, y, lz) => [p.x + lx, y, p.z + lz * f], STONE = [0.98, 0.97, 0.92], DARK = [0.78, 0.77, 0.74], LICHEN = [1.02, 1.04, 0.9];
+    const P0 = FL + 0.55;   // (the plinth's top)
+    b.tinted([1.06, 1.02, 0.96], () => { b.box('barrow_drystone', [1.15, 0.42, 1.15], { at: at(0, FL + 0.21, 0) }); b.box('barrow_drystone', [1.02, 0.14, 1.02], { at: at(0, FL + 0.48, 0) }); });
+    b.tinted([0.9, 0.95, 0.78], () => b.lathe('moss_stone', [{ y: 0, r: 0.86 }, { y: 0.1, r: 0.84 }, { y: 0.18, r: 0 }], { segments: 6, at: [p.x, FL - 0.04, p.z] }));
+    b.tinted(STONE, () => {
+      for (const sg of [-1, 1]) { b.box('crypt_cap', [0.26, 1.3, 0.312], { at: at(sg * 0.195, P0 + 0.65, 0.026) }); b.box('crypt_cap', [0.312, 0.156, 0.442], { at: at(sg * 0.195, P0 + 0.078, 0.078) }); }   // (legs, feet)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.468 }, { y: 0.468, r: 0.429 }, { y: 0.52, r: 0 }], { segments: 8, at: at(0, P0 + 1.196, 0), scale: [1, 1, 0.72] });   // (the kilt of straps)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.39 }, { y: 0.585, r: 0.468 }, { y: 1.066, r: 0.52 }, { y: 1.17, r: 0 }], { segments: 8, at: at(0, P0 + 1.664, 0), scale: [1, 1, 0.68] });   // (the cuirass)
+      b.box('crypt_cap', [1.118, 1.235, 0.156], { at: at(0, P0 + 2.015, -0.312) });   // (the cloak behind)
+      b.box('crypt_cap', [0.182, 0.806, 0.208], { at: at(0.546, P0 + 2.236, 0.052), rot: [0, 0, 0.12] });   // (the spear arm, down to the shaft)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.13 }, { y: 0.156, r: 0.13 }, { y: 0.208, r: 0 }], { segments: 6, at: at(0, P0 + 2.756, 0) });   // (the neck)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.221 }, { y: 0.156, r: 0.26 }, { y: 0.364, r: 0.247 }, { y: 0.52, r: 0.156 }, { y: 0.585, r: 0 }], { segments: 8, at: at(0, P0 + 2.886, 0.013) });   // (the head under the helm)
+    });
+    b.tinted(LICHEN, () => {
+      for (const sg of [-1, 1]) b.lathe('crypt_cap', [{ y: 0, r: 0.221 }, { y: 0.13, r: 0.195 }, { y: 0.208, r: 0 }], { segments: 6, at: at(sg * 0.494, P0 + 2.6, 0), scale: [1, 0.8, 1] });   // (the pauldrons)
+      b.box('crypt_cap', [0.091, 0.208, 0.546], { at: at(0, P0 + 3.484, -0.026) });   // (the helm's crest)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.312 }, { y: 0.039, r: 0.286 }, { y: 0.065, r: 0 }], { segments: 8, at: at(0, P0 + 3.068, 0.013) });   // (the helm's brim)
+    });
+    b.tinted(DARK, () => {
+      b.box('crypt_cap', [0.143, 1.794, 0.988], { at: at(-0.572, P0 + 1.885, 0.26), rot: [0, -0.35 * f, 0] });   // (the tall shield up on his left)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.182 }, { y: 0.104, r: 0.13 }, { y: 0.143, r: 0 }], { segments: 7, at: at(-0.65, P0 + 1.885, 0.312), rot: [0, 0, Math.PI / 2] });   // (its boss)
+      b.tube('crypt_cap', at(0.65, P0 + 0.026, 0.13), at(0.65, P0 + 4.355, 0.13), 0.058, 0.052, { segments: 6 });   // (the spear, grounded)
+      b.lathe('crypt_cap', [{ y: 0, r: 0.078 }, { y: 0.13, r: 0.104 }, { y: 0.494, r: 0 }], { segments: 4, at: at(0.65, P0 + 4.329, 0.13) });   // (its head)
+    });
+  } else if (p.k === 'brack') {
+    // (the final pass: the Muster Hall's racks were the legion's cards against the drystone) a spear rack of the barrow's oak:
+    // two posts and two rails against the wall, five spears stood in it leaning back, two round shields hung on its foot rail
+    b.tinted(BARROW_OAK, () => { for (const sg of [-1, 1]) b.box('furniture_wood', sz(p, 0.14, 1.7, 0.14), { at: on(p, sg * 0.75, FL + 0.85, 0.2) }); for (const y of [0.42, 1.42]) b.box('furniture_wood', sz(p, 1.7, 0.1, 0.12), { at: on(p, 0, FL + y, 0.24) }); });
+    b.tinted(BARROW_OAK_LIT, () => b.box('furniture_wood', sz(p, 1.7, 0.03, 0.14), { at: on(p, 0, FL + 1.48, 0.24) }));
+    for (let k = 0; k < 5; k++) { const u = -0.56 + k * 0.28, top = FL + 2.1 + R(k) * 0.25;
+      b.tinted([0.62, 0.48, 0.34], () => b.tube('furniture_wood', on(p, u, FL + 0.02, 0.36), on(p, u + (R(k + 5) - 0.5) * 0.08, top, 0.12), 0.024, 0.022, { segments: 5 }));
+      b.tinted([0.66, 0.66, 0.7], () => b.lathe('metal', [{ y: 0, r: 0.03 }, { y: 0.06, r: 0.045 }, { y: 0.26, r: 0 }], { segments: 4, at: on(p, u + (R(k + 5) - 0.5) * 0.08, top - 0.01, 0.12) })); }
+    for (const [u, k] of [[-0.4, 0], [0.42, 1]]) shield(on(p, u, FL + 0.72, 0.42), 0.32, p.n === 'z' ? [Math.PI / 2 - 0.12, 0, 0] : [0, 0, -Math.PI / 2 + 0.12], p.seed + k);
+  } else if (p.k === 'bstd') {
+    // (the final pass) a legion's standard: a pole in a drystone base, its crossbar and the cloth hung from it, the empire's red
+    // faded to rust with a pale ember worked on it, bronze discs down the pole and a bronze ember at its head
+    b.tinted([1.05, 1.0, 0.94], () => b.box('barrow_drystone', [0.5, 0.3, 0.5], { at: [p.x, FL + 0.15, p.z] }));
+    b.tinted([0.5, 0.38, 0.28], () => b.tube('furniture_wood', [p.x, FL + 0.2, p.z], [p.x, FL + 3.1, p.z], 0.04, 0.035, { segments: 6 }));
+    b.tinted([0.5, 0.38, 0.28], () => b.box('furniture_wood', sz(p, 0.95, 0.06, 0.06), { at: on(p, 0, FL + 2.85, 0.05) }));
+    b.tinted([0.72, 0.22, 0.16], () => b.box('linen', sz(p, 0.82, 1.15, 0.03), { at: on(p, 0, FL + 2.25, 0.08) }));
+    b.tinted([1.25, 1.05, 0.72], () => { b.lathe('linen', [{ y: 0, r: 0 }, { y: 0.01, r: 0.17 }, { y: 0.03, r: 0 }], { segments: 10, at: on(p, 0, FL + 2.32, 0.1), rot: p.n === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, -Math.PI / 2] }); for (const sg of [-1, 1]) b.box('linen', sz(p, 0.05, 0.16, 0.02), { at: on(p, sg * 0.3, FL + 1.6, 0.08) }); });
+    b.tinted([1.1, 0.82, 0.45], () => { for (const y of [1.25, 1.45]) b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.01, r: 0.1 }, { y: 0.03, r: 0 }], { segments: 10, at: on(p, 0, FL + y, 0.06), rot: p.n === 'z' ? [Math.PI / 2, 0, 0] : [0, 0, -Math.PI / 2] }); b.lathe('metal', [{ y: 0, r: 0.07 }, { y: 0.12, r: 0.11 }, { y: 0.3, r: 0 }], { segments: 6, at: [p.x, FL + 3.08, p.z] }); });
   } else if (p.k === 'bshore') {
     // the Redhand's shoring: a timber set, two posts and a cap, the planks behind it holding the cut
     b.tinted(BARROW_OAK, () => { for (const sg of [-1, 1]) b.box('furniture_wood', sz(p, 0.2, 2.1, 0.2), { at: on(p, sg * 0.85, FL + 1.05, 0), rot: tilt(p, sg * 0.05) }); b.box('furniture_wood', sz(p, 2.3, 0.24, 0.26), { at: on(p, 0, FL + 2.12, 0) }); });
