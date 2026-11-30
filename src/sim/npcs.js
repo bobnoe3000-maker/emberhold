@@ -116,7 +116,7 @@ export const NPCS = {
   // (v1.130–v1.131 they stood in a square of Kell's Rest's own.)
   // (v1.167, docs/greenwood-plan.md §4a) and once Arrears is done, out at the Greenwood's Charcoal Clearing too (`afield`:
   // on an overland, where its track comes into the clearing, outside the carts' reach), after the Cult's charcoal money
-  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears', place: 'the Charcoal Clearing' }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
+  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears', place: 'the Charcoal Clearing' }, spots: [], knot: 'nan_hub', flags: ['met_nan', 'redhand_turned'] },   // (redhand_turned: the sim's, set when her crossbows turn on the Pilgrims' Stair's Bell Ledge, battle.js roomAllies; read by kellsrest.ink, never set there)
   assay_clerk: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, spots: [], knot: 'clerk_hub', flags: ['met_clerk'] },
 };
 export const PARTS = 4, PART_S = DAY_S / PARTS;                  // dawn · day · dusk · night

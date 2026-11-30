@@ -512,9 +512,9 @@ export const BOSSES = {
   the_tally: { name: 'The Tally', like: 'tallyman', hp: 84, atk: 1.8, def: 2.1, speed: 2.4, xp: 16, gold: 46, mech: 'beads', escort: ['tallyman', 'buyer'], undead: true, heirloom: 'the_last_bead' },   // (G4, the Tally-House's great frame: the Clerk's like, bigger)
   reeves_clerk: { name: "The Reeve's Clerk", like: 'tallyman', hp: 72, atk: 2.2, def: 2.0, speed: 2.6, xp: 15, gold: 44, mech: 'mark', escort: ['tallyman', 'barnwight'], undead: true, heirloom: 'the_clerks_tally' },   // (v1.167, Hollin Ford Barn's loft)
   // (H2, docs/heights-plan.md §4) the Cult's rearguard on the Pilgrims' Stair's Last Ledge: an inner-circle priest, the inner
-  // priest's like and grander, left to hold the Stair while Lucan is taken on up; the cornice under him. (His name and his
-  // heirloom are the story's: world doc §3.4)
-  rearguard: { name: 'The Rearguard', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'] },
+  // priest's like and grander, left to hold the Stair while Lucan is taken on up; the cornice under him. Deacon Sumner
+  // (world doc v1.85 §3.4, §8); his heirloom the Kindler's Note
+  rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
   foreman: { name: 'The Foreman', like: 'bruiser', hp: 20, atk: 2.1, def: 1.6, speed: 2.8, xp: 13, gold: 30, mech: 'chutes', escort: ['hauler', 'archer'], heirloom: 'the_whistle' },   // (Gritch, the Cold Seam's tally cave, v1.124)

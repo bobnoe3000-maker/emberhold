@@ -216,6 +216,7 @@ export const HEIRLOOMS = {
   the_clans_half: { base: 'charm', name: "The Clans' Half", flav: 'The short half of the first tally. The empire kept the long one.', aff: ['hp', 'mp', 'def'] },   // (the First Barn's keepsake, G6)
   harvest_home: { base: 'amulet', name: 'Harvest Home', flav: 'Counted, at last, and let go.', aff: ['hp', 'def', 'atk'] },   // (the Unpaid, G7)
   sloes_cord: { base: 'charm', name: "Sloe's Cord", flav: 'Moth asked her leave to give it you. Nothing said no.', aff: ['mp', 'hpr', 'def'] },   // (Moth's chain's last, By Your Leave, G6)
+  the_kindlers_note: { base: 'charm', name: "The Kindler's Note", flav: "'Friend, someone must hold the Stair.' He had folded it very small.", aff: ['mp', 'def', 'hp'] },   // (Deacon Sumner, the Pilgrims' Stair's rearguard, H2)
   the_clerks_tally: { base: 'charm', name: "The Clerk's Tally", flav: 'A notch for every soul owed. Yours is on the end, not yet cut.', aff: ['crit', 'mp', 'def'] },   // (the Reeve's Clerk, v1.167)
   the_chapel_box: { base: 'charm', name: 'The Box from the Chapel', flav: 'Inside the lid, in her hand: never open it.', aff: ['mp', 'crit', 'mpr'] },   // (Lucan, v1.154)
   the_letter_of_marque: { base: 'charm', name: 'The Letter of Marque', flav: 'Signed Lucanus. Paid in advance.', aff: ['crit', 'atk', 'hp'] },   // (Admiral Hesk, v1.151)
