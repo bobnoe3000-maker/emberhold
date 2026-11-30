@@ -149,6 +149,20 @@ function lampOf(sim, draws, origin) {
   lampBuf.shake = e.hung && e.lampDue ? Math.max(0, Math.min(1, 1 - (e.lampDue - sim.state.t) / 1.5)) : 0;
   return lampBuf;
 }
+// (T6, the Ember Pit) the vessel as Luminati lights it (burning, flaring, dark) and the Kindler's coat on the rim once he's taken
+// it off to walk in: where he stood preaching (kept by the fight: presentation's own); the same object each frame
+const vesselBuf = { x: 0, z: 0, lit: true, flare: false, coat: /** @type {{ x: number, z: number } | null} */ (null) }, coatAt = new WeakMap(), flareTo = new WeakMap();
+function vesselOf(sim, origin) {
+  const B = sim.battle, e = (sim.world.enemies || []).find((o) => o.kind === 'the_vessel'); if (!e) return null;
+  vesselBuf.x = (e.x - origin.x) / 2; vesselBuf.z = (e.y - origin.y) / 2; vesselBuf.lit = !(B && B.dark) && e.hp > 0 && !e.dead;
+  vesselBuf.flare = !!(B && flareTo.get(B) > sim.state.t);
+  const k = B && B.kindler; let c = B ? coatAt.get(B) : null;
+  if (k && k.state === 'preach') { if (!c) coatAt.set(B, (c = { x: 0, z: 0 })); c.x = (k.x + 0.6 - origin.x) / 2; c.z = (k.y + 0.4 - origin.y) / 2; vesselBuf.coat = null; }
+  else vesselBuf.coat = c || null;
+  return vesselBuf;
+}
+/** the vessel's flare (battle.js bossFlare on, its t), noted by the fight @param {any} sim @param {any} e */
+export function vesselFlare(sim, e) { if (sim.battle) flareTo.set(sim.battle, e.on ? sim.state.t + (e.t || 10) : 0); }
 function goneOf(keys, w) { goneBuf.length = 0; for (const k of keys) if (w.props && w.props.get(k) !== 'fused_pilgrim') goneBuf.push(k); return goneBuf; }
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
@@ -306,6 +320,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   sim.bus.on('gateOpened', (e) => { gateDropAt.set(e.id, last || performance.now()); });
   // (G4) the Tally's count: each bead he moves slides one on the great frame (world.js stepAbacus)
   let beadN = 0; sim.bus.on('bossBeads', (e) => { if (e.landed) beadN++; });
+  sim.bus.on('bossFlare', (e) => vesselFlare(sim, e));   // (T6: the vessel's light up while it flares)
   // (v1.154, Highmarch) the walls' and the palace's moments in the fights' light (skillfx.js, the boss pass's pattern: a
   // moment from the one it starts from to those it reaches): a tower shield turning a blow, the Champion's wall called,
   // Lucan's song begun, broken or sung out, and his sitting down
@@ -451,6 +466,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         tells: tellsOf(sim, origin),
         glassGone: fused.length ? goneOf(fused, sim.world) : null,   // (H3: a glassed pilgrim the Glass Prior has woken: its prop gone, its statue too)
         lamp: lampOf(sim, draws, origin),                       // (H4: the guard-lamp's chain and its light, the Barracks Chapel)
+        vessel: vesselOf(sim, origin),                          // (T6: the vessel's fire and the Kindler's coat, the Ember Pit)
         ...cagesOf(sim, origin),                                // (the Tithe-Reeve's soul-cages and his shields, G5)
         cagesFree: !greatLit(),                                 // (his lamp broken, every soul-cage stands open out of a fight)
         ringOn: ringOn(renderer, sim),

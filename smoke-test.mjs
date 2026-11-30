@@ -289,7 +289,14 @@ console.log('the right party holds same-level rooms (L69, L72):', right6972Ok, r
 const band6972 = [69, 72].map((lv) => ({ lv, solo: roomVisit({ lv, secs: 120 }), up: roomVisit({ classes: FRC, lv, rl: lv + 3 }) }));
 const band6972Ok = band6972.every((b) => b.solo.defeated && b.solo.waves <= 2 && b.up.defeated);
 console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L69, L72):', band6972Ok, band6972.map((b) => `L${b.lv} ${show(b.solo)}, ${show(b.up)}`).join('; '));
-const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok && right5154Ok && band5154Ok && right5760Ok && band5760Ok && right63Ok && band63Ok && right66Ok && band66Ok && right6972Ok && band6972Ok;
+// (T3, docs/ember-throne-plan.md §4) the finale's band, the Ember Throne (73–75): the contract at 75, the game's top
+const right75 = [20260807, 777].map((seed) => ({ lv: 75, ...roomVisit({ seed, classes: FRC, lv: 75 }) }));
+const right75Ok = right75.every((v) => v.waves >= 10 && !v.fallenEarly);
+console.log('the right party holds same-level rooms (L75):', right75Ok, right75.map((v) => `L${v.lv} ${show(v)}`).join(', '));
+const solo75 = roomVisit({ lv: 75, secs: 120 }), up75 = roomVisit({ classes: FRC, lv: 75, rl: 78 });
+const band75Ok = solo75.defeated && solo75.waves <= 2 && up75.defeated;
+console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L75):', band75Ok, [solo75, up75].map(show).join(', '));
+const holdOk = right75Ok && band75Ok && solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok && right5154Ok && band5154Ok && right5760Ok && band5760Ok && right63Ok && band63Ok && right66Ok && band66Ok && right6972Ok && band6972Ok;
 const rl = createSim(20260807, undefined, { scene: 'dungeon' }).world, rlv = [...rl.roomLevels.values()];
 // (2026-11-02, the Vale authored: plans.js) the Old Barrows' first floor: the Cutting and the Breach at 1, the Robbed Tomb
 // (the offshoot) and the hall a level up, at 2; the entrance safe

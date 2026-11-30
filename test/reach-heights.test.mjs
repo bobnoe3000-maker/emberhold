@@ -88,7 +88,7 @@ for (const [region, L] of Object.entries(LANDS_NEW)) {
   test(`${region}: the preview builds it, the roads out are shut with their words, and the town's gate and the overland's agree`, () => {
     // (v1.124: the Reach is a land: the Wickham road open to the Vale, the Cold Seam's door; v1.148 the Heights too, the
     // Solmere road between them, shut on a new slot: a road is shut while the land it goes to isn't open)
-    const land = true, open = region === 'reach' ? ['cold_seam', 'assay_yards', 'cinderworks', 'ninth_vault', 'shuttered_inn'] : ['pilgrims_stair', 'soulcracks', 'praetory', 'hospice_charnel'];   // (H4: the Praetory, H5 the Hospice Charnel (its door shut till found); H3: and the Soulcracks; v1.126: Act III's, the Ninth Vault's door shut till it's found; v1.138: the Shuttered Inn by Ashgate; H2: the Heights' first, the Pilgrims' Stair, the rest not built)
+    const land = true, open = region === 'reach' ? ['cold_seam', 'assay_yards', 'cinderworks', 'ninth_vault', 'shuttered_inn'] : ['pilgrims_stair', 'soulcracks', 'praetory', 'hospice_charnel', 'ember_throne', 'undervaults'];   // (T2: the Ember Throne, its door shut till Into Her Hand; T5 the Undervaults, no door on the land: the Pit's stair)   // (H4: the Praetory, H5 the Hospice Charnel (its door shut till found); H3: and the Soulcracks; v1.126: Act III's, the Ninth Vault's door shut till it's found; v1.138: the Shuttered Inn by Ashgate; H2: the Heights' first, the Pilgrims' Stair, the rest not built)
     assert.equal(region in LANDS, land, 'a land (the Reach since v1.124, the Heights since v1.148)');
     assert.deepEqual(Object.keys(SITES).filter((k) => SITES[k].region === region && !SITES[k].parked), open, 'its open sites');
     const sim = createSim(20260807, undefined, { scene: 'overland', region }); sim.tick();
@@ -96,7 +96,7 @@ for (const [region, L] of Object.entries(LANDS_NEW)) {
     const said = []; sim.bus.on('landShut', (e) => said.push(e));
     const shut = sim.world.exits.filter((e) => e.closed || e.to === 'solmere' || (e.to === 'overland' && e.region && !sim.landOpen(e.region)));   // (v1.150: on a new slot no land past Solmere is open: its road says so)
     assert.ok(shut.length >= 1 && shut.every((e) => typeof e.shut === 'string' && e.shut.length > 20), 'every road out has its word');
-    assert.deepEqual(sim.world.exits.filter((e) => e.to === 'dungeon').map((e) => e.site), open, 'a door for each open site, no other');
+    assert.deepEqual(sim.world.exits.filter((e) => e.to === 'dungeon').map((e) => e.site), open.filter((k) => !SITES[k].above), 'a door for each open site, no other (T5: the Undervaults\' way in the Pit\'s stair)');
     if (region === 'reach') assert.ok(sim.world.exits.some((e) => e.region === 'vale' && e.arrive === 'reach' && !e.closed), 'the Wickham road home to the Vale');
     if (region === 'heights') assert.ok(sim.world.exits.some((e) => e.to === 'solmere' && !e.closed), 'the Sol road down to Solmere\'s crossroads (v1.150)');
     for (const e of shut) {

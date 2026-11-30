@@ -825,7 +825,7 @@ export function createWorld(seed, theme, depth = 0, site = 'barrows') {
         for (const side of [-1, 1]) for (let u = -L * 0.35; u <= L * 0.35 + 0.01; u += 10) putAt(u, side * Wd * 0.55, 'vat');
         for (let i = 0; i < 2; i++) { const q = pickEdge(7); if (q) place(q[0], q[1], 'barrels'); }
       } else if (theme === 'crypt') {
-        for (const side of [-1, 1]) for (let u = -L * 0.45; u <= L * 0.45 + 0.01; u += 6) putAt(u, side * Wd * 0.5, 'sarcophagus');
+        for (const side of [-1, 1]) brokenRow(putAt, side * Wd * 0.5, -L * 0.45, L * 0.45, 6, 'sarcophagus', ['bones'], Math.round(r.cx), Math.round(r.cy), 26 + side);   // (§4.6; T5: the Undervaults' crypts, the one site of generated floors in play)
         for (let i = 0; i < 3; i++) { const q = pickEdge(6); if (q) place(q[0], q[1], 'bones'); }
       } else {
         for (let i = 0; i < 6; i++) { const q = pickEdge(6); if (q) place(q[0], q[1], 'bones'); }

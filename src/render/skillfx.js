@@ -63,6 +63,9 @@ const C = {
   // (H4, the Praetory) the guard-lamp's light, the Soulcracks' violet-white it burns (the Praetorians' masks are lit with it:
   // the story's), and the Legate's order in the old harness's gilt
   lamp: [196, 172, 255], lampHot: [244, 238, 255], attn: [255, 200, 110], attnHot: [255, 240, 200],
+  // (T6, the Ember Pit) the vessel's fire, the Ember's orange-gold; Lucan's voice, the verse, a clear silver-white; the
+  // souls' violet-white as they go free; the cold the flame leaves behind it
+  vessel: [255, 128, 40], vesselHot: [255, 226, 160], verse: [214, 226, 255], verseHot: [255, 255, 255], soul: [196, 176, 255], soulHot: [244, 238, 255], cold: [176, 200, 230],
   // (the Pilgrims' Stair, H2) the cornice's snow catching the cold sun, its spindrift; the Redhand's red turned friendly
   snow: [200, 232, 255], snowHot: [246, 252, 255], redhand: [255, 110, 80],
   // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
@@ -96,7 +99,10 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   // lamp landing; a guard's share of a blow; the lamp broken and each of the guard lying down; the Glass Legate's ground
   // told and held (its hold))
   boss_standing_told: 4, boss_standing: 0.9, boss_lamp_told: 1.5, boss_lamp: 1.2, boss_share: 0.4, boss_lamp_broken: 1.6, guard_lie: 1.6,
-  boss_attention_told: 1.5, boss_attention: 4.3, praetor_step: 1.1 };
+  boss_attention_told: 1.5, boss_attention: 4.3, praetor_step: 1.1,
+  // (T6, the Ember Pit: a rank told at its doorway (its wind); a rank walking into the fire; the vessel's flare (its 10 s); the
+  // Kindler walking in last; Lucan's verse begun, broken; the flame out; the vessel broken; one of the faithful freed)
+  boss_ranks_told: 1.5, boss_fed: 1.4, boss_flare: 10, boss_kindler_in: 2.2, boss_verse_start: 1.2, boss_verse_broken: 1.0, boss_verse_done: 2.6, boss_vessel_broken: 2.4, rite_freed: 1.8 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -739,6 +745,78 @@ export function createSkillFX(P) {
       }
       flush(C.glassHot, 1.1);
     },
+    // ── the Ember Pit's (T6, docs/ember-throne-plan.md §4) ──────────────────────────────────────────────────────────────
+    // a rank told ('bossRanks' coming, at the doorway from the Ranks): the vessel's light gathering on the floor where they'll
+    // get up, a ring closing and two embers kindling side by side, two abreast
+    boss_ranks_told(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_ranks_told, u = clamp01(t / life), a = P(e.x, e.y);
+      under(a); ring(a, 1.6 - 0.9 * ease(u), 0.4 + 0.8 * u, 1.5); pool(a, 1.1, 0.12 + 0.3 * u); flush(C.vessel, 1.0);
+      over(a, 0.4); for (const s of [-1, 1]) { const x = a.sx + s * 9, y = a.sy - 6; disc(x, y, 2 + 3 * u, (0.4 + 0.9 * u) * (0.8 + 0.2 * Math.sin(t * 9 + s)), 1.4);
+        for (let i = 0; i < 3; i++) { const q = (t * 0.8 + rnd(seed, i + (s > 0 ? 5 : 0))) % 1; disc(x + Math.sin(q * 7 + i) * 3, y - q * 26 * u, 1.3, u * Math.sin(q * Math.PI), 1); } }
+      flush(C.vesselHot, 1.1);
+    },
+    // a rank walks into the fire ('bossFed', at the pit's mouth; tx, ty the vessel): a soul's mote drawn up out of where it
+    // went in and down into the flame, the flame flaring, a ring of its fire thrown over the floor
+    boss_fed(ctx) {
+      const { t, e, P } = ctx, a = P(e.x, e.y), v = P(e.tx ?? e.x, e.ty ?? e.y), u = clamp01(t / 0.6), k = clamp01((MORE.boss_fed - t) / 0.6);
+      over(v, 0.8); for (let i = 0; i < 4; i++) { const w = Math.max(0, u - i * 0.1), x = a.sx + (v.sx - a.sx) * w, y = a.sy - 30 + (v.sy - 50 - (a.sy - 30)) * w - Math.sin(w * Math.PI) * 18; disc(x, y, 2.8 - i * 0.5, (1.4 - i * 0.3) * (1 - u * 0.4), 1); } flush(C.soulHot, 1.1);
+      if (t > 0.5) { const f = clamp01((t - 0.5) / 0.9); over(v, 0.5); column(v.sx, v.sy - 30, 70 * (1 - f * 0.5), 6 * (1 - f), 1.0 * (1 - f)); disc(v.sx, v.sy - 50, 12 * (1 - f) + 4, 1.2 * (1 - f), 2); flush(C.vesselHot, 1.3); }
+      under(v); ring(v, 0.6 + 2.2 * ease(clamp01((t - 0.5) / 0.9)), 1.0 * k * (t > 0.5 ? 1 : 0), 1.8); flush(C.vessel, 1.1);
+    },
+    // the vessel flaring for its 10 s ('bossFlare' on, ended by 'off'): a ring of fire breathing round its foot, sparks thrown up
+    boss_flare(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_flare, a = P(e.x, e.y), k = clamp01(t / 0.3) * clamp01((life - t) / 0.6), br = 0.8 + 0.2 * Math.sin(t * 7);
+      under(a); ring(a, 1.7 + 0.2 * Math.sin(t * 5), 1.0 * k * br, 2.0); ring(a, 2.4 + ((t * 1.2) % 1) * 1.2, 0.6 * k * (1 - ((t * 1.2) % 1)), 1.4); pool(a, 1.6, 0.25 * k); flush(C.vessel, 1.1);
+      over(a, 0.5); for (let i = 0; i < 10; i++) { const q = (t * (0.7 + rnd(seed, i) * 0.6) + rnd(seed, i + 11)) % 1, th = rnd(seed, i + 3) * TAU; disc(a.sx + Math.cos(th) * (14 + 10 * q), a.sy - 40 - q * 50, 1.4, 1.2 * k * Math.sin(q * Math.PI), 1); } flush(C.vesselHot, 1.1);
+    },
+    // the Kindler walks in last ('bossKindlerIn' landed, at the vessel): the fire standing up in a column out of its mouth,
+    // a flash, a ring of it running out over the whole floor
+    boss_kindler_in(ctx) {
+      const { t, e, P } = ctx, a = P(e.x, e.y), u = ease(clamp01(t / 1.2)), k = clamp01((MORE.boss_kindler_in - t) / 0.8);
+      if (t < 0.4) { const f = 1 - t / 0.4; over(a, 0.6); disc(a.sx, a.sy - 50, 16 + 10 * (1 - f), 1.5 * f, 2); flush(C.vesselHot, 1.4); }
+      over(a, 0.5); column(a.sx, a.sy - 30, 110 * k, 7 * k + 2, 1.0 * k); flush(C.vessel, 1.2);
+      under(a); ring(a, 0.8 + 5 * u, 1.1 * k, 2.2); flush(C.vessel, 1.1);
+    },
+    // Lucan begins the verse ('bossVerse' start, at him): a breath of clear light drawn in round him, a ring and a star at his head
+    boss_verse_start(ctx) {
+      const { t, Tq } = ctx, u = clamp01(t / 0.6), k = clamp01((MORE.boss_verse_start - t) / 0.5);
+      under(Tq); ring(Tq, 1.6 - 1.0 * ease(u), 1.0 * k, 1.6); flush(C.verse, 1.1);
+      over(Tq, 0.6); star(Tq.sx, Tq.sy - 42, 6 + 5 * u, 1.1 * k); flush(C.verseHot, 1.2);
+    },
+    // his breath breaks ('bossVerse' broken, at him): the verse's ring at his feet cracking into arcs thrown out and turning
+    boss_verse_broken(ctx) {
+      const { t, Tq, seed } = ctx, u = ease(clamp01(t / 0.7)), k = clamp01((MORE.boss_verse_broken - t) / 0.6);
+      under(Tq); for (let i = 0; i < 7; i++) { const a0 = rnd(seed, i) * TAU, L = 0.5 + rnd(seed, i + 7) * 0.5, R = 0.8 + 1.6 * u + rnd(seed, i + 3) * 0.4; ring(Tq, R, 1.1 * k, 1.4, 4 * u, a0 + u * 1.5, a0 + L + u * 1.5); } flush(C.verse, 1.1);
+    },
+    // the flame goes out ('bossVerseDone', at the vessel): a last flash, the flame's column sinking into its mouth, the
+    // warm ring drawn in and gone, and the cold after it, a pale ring going out over the floor
+    boss_verse_done(ctx) {
+      const { t, e, P, seed } = ctx, a = P(e.x, e.y), u = clamp01(t / 1.0), k = clamp01((MORE.boss_verse_done - t) / 1.0);
+      if (t < 0.25) { const f = 1 - t / 0.25; over(a, 0.6); disc(a.sx, a.sy - 50, 18 + 8 * (1 - f), 1.4 * f, 2); flush(C.verseHot, 1.4); }
+      over(a, 0.5); column(a.sx, a.sy - 30, 80 * (1 - u), 6 * (1 - u) + 1, 1.0 * (1 - u)); flush(C.vessel, 1.2);
+      under(a); ring(a, 2.6 - 2.2 * ease(u), 0.9 * (1 - u), 2.0); flush(C.vessel, 1.0);
+      if (t > 0.6) { const w = ease(clamp01((t - 0.6) / 1.6)); under(a); ring(a, 0.8 + 6 * w, 0.8 * k, 1.6); flush(C.cold, 1.0);
+        over(a, 0.4); for (let i = 0; i < 8; i++) { const th = rnd(seed, i) * TAU; star(a.sx + Math.cos(th) * 18, a.sy - 30 + Math.sin(th) * 8, 3, 0.6 * k * (0.5 + 0.5 * Math.sin(t * 8 + i))); } flush(C.cold, 1.1); }
+    },
+    // the vessel broken ('bossVesselBroken', at it): a white flash, its iron flying in pieces, a ring over the whole floor, and
+    // the souls' light standing up out of it in a column, the faithful who walked in and the Kindler with them
+    boss_vessel_broken(ctx) {
+      const { t, e, P, seed } = ctx, a = P(e.x, e.y), k = clamp01((MORE.boss_vessel_broken - t) / 0.9);
+      if (t < 0.3) { const f = 1 - t / 0.3; over(a, 0.6); disc(a.sx, a.sy - 34, 18 + 10 * (1 - f), 1.5 * f, 2); flush(C.soulHot, 1.4); }
+      under(a); ring(a, 0.6 + 6 * ease(clamp01(t / 1.2)), 1.1 * k, 2.2); flush(C.soul, 1.1);
+      over(a, 0.5); for (let i = 0; i < 16; i++) { const th = rnd(seed, i) * TAU, sp = 30 + 46 * rnd(seed, i + 3), tt = Math.min(t, 0.9), L = 3 + 3 * rnd(seed, i + 5);
+        const x = a.sx + Math.cos(th) * sp * tt, y = Math.min(a.sy + 4, a.sy - 28 + Math.sin(th) * sp * tt * 0.5 - 40 * tt + 140 * tt * tt), r2a = th + t * 10;
+        seg(x - Math.cos(r2a) * L, y - Math.sin(r2a) * L * 0.6, x + Math.cos(r2a) * L, y + Math.sin(r2a) * L * 0.6, 0.9 * k + 0.1, 0.9 * k + 0.1, 0.8); }
+      flush(C.cold, 1.0);
+      if (t > 0.3) { const f = clamp01((t - 0.3) / 2.1); over(a, 0.6); column(a.sx, a.sy - 20, 60 + 90 * f, 5, 1.0 * (1 - f * 0.7)); for (let i = 0; i < 8; i++) { const q = (f * 1.4 + rnd(seed, i + 20)) % 1; disc(a.sx + (rnd(seed, i + 30) - 0.5) * 30, a.sy - 30 - q * 120, 2, 1.2 * (1 - q), 1); } flush(C.soulHot, 1.2); }
+    },
+    // one of the faithful freed ('bossVesselBroken' ids, at each): the vessel's light going out of his breast and his own going
+    // up, a mote of violet-white rising off him, a faint ring as he lies down
+    rite_freed(ctx) {
+      const { t, Tq } = ctx, u = ease(clamp01(t / 1.4)), k = clamp01((MORE.rite_freed - t) / 0.5);
+      over(Tq, 0.6); for (let i = 0; i < 3; i++) { const v = Math.max(0, u - i * 0.08); disc(Tq.sx + (i - 1) * 2, Tq.sy - 30 - 60 * v, 2.6 - 1.2 * v - i * 0.4, (1.3 - i * 0.35) * (1 - v * 0.6) * k, 1); } flush(C.soulHot, 1.1);
+      under(Tq); ring(Tq, 0.3 + 0.8 * u, 0.5 * (1 - u) * k, 1.2); flush(C.soul, 1.0);
+    },
     // ── the Praetory's (H4, docs/heights-plan.md §4c) ───────────────────────────────────────────────────────────────
     // a Praetorian fallen while the guard-lamp burns ('bossStanding' coming, its wind the 4 s he lies, e.tid his id): the
     // lamp's violet-white gathering in him, motes rising off where he lies, few and slow at first, thicker and higher as he
@@ -1082,6 +1160,25 @@ export function createSkillFX(P) {
         }
       }
       if (v.held) { under(v); ring(v, 0.55, 0.9 + 0.1 * Math.sin(t * 6), 1.3); flush(C.attn, 1.0); }
+    }
+    // (T6, the Ember Pit) Lucan singing the last verse (battle.lucan: an ally, u.lucan, singing, verse 0..1): the voice made
+    // visible. Its share sung a ring at his feet filling round him (the time left reads as the gap); his breath going out from
+    // him in arcs of clear light toward the vessel, more of them and further as the verse goes on, each fading where it reaches;
+    // motes going up off him. Bound before it, a dim cord of the zealots' fire from each guard to him
+    for (const v of units) {
+      const u = v.u; if (!u || !u.lucan || v.foe || u.down) continue;
+      const ves = foes.find((o) => o.u.kind === 'the_vessel');
+      if (u.singing) {
+        const p = clamp01(u.verse || 0), br = 0.85 + 0.15 * Math.sin(t * 6);
+        under(v); ring(v, 0.95, 0.35, 1.2); ring(v, 0.95, 1.1 * br, 1.8, 0, -Math.PI / 2, -Math.PI / 2 + TAU * p); flush(C.verse, 1.1);
+        if (ves) { over(v, 0.5); const n = 2 + Math.floor(p * 4), dx = ves.sx - v.sx, dy = (ves.sy - 40) - (v.sy - 44), L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+          for (let i = 0; i < n; i++) { const q = (t * (0.45 + 0.25 * p) + i / n) % 1, reach = 0.35 + 0.65 * p; if (q > reach) continue; const cx = v.sx + dx * q, cy = v.sy - 44 + dy * q, w = 6 + 10 * q, a = (1.1 - 0.7 * q / reach) * (0.6 + 0.6 * p);
+            for (let j = -4; j <= 4; j++) { const f = j / 4, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 3, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 3; disc(x, y, 1.3, a * (1 - Math.abs(f) * 0.5), 1); } }
+          flush(C.verseHot, 1.1); }
+        over(v, 0.6); for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1, x = v.sx + Math.sin(q * 8 + i * 1.7) * 8, y = v.sy - 48 - q * 36; disc(x, y, 1.6, 1.2 * Math.sin(q * Math.PI), 1); } flush(C.verse, 1.0);
+      } else if (u.bound) {
+        for (const o of foes) { if (o.u.guardOf !== u.id) continue; over(o, 0.3); const f = 0.25 + 0.1 * Math.sin(t * 4 + o.u.id); seg(o.sx, o.sy - 26, v.sx, v.sy - 26, f, f * 0.5, 0.35); flush(C.vessel, 0.9); }
+      }
     }
     // the dead mending while one sings
     const singing = foes.some((v) => v.u.singer != null && !(v.u.spawn > 0) && up(at.get('e' + v.u.singer)));

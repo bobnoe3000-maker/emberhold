@@ -50,7 +50,7 @@ export function sourcesOf(credits, vendor) {
     const [h, ...body] = sec.split('\n'), head = plain(h.split(' — ')[0]);
     if (/^music/i.test(head)) continue;                              // (the Aria pack isn't played yet: the story's note)
     const para = plain(body.join('\n').split(/\n\s*\n/).find((p) => p.trim()) || '');
-    const text = (para.match(/[^.]+\.(\s|$)/g) || [para]).slice(0, 2).join('').trim();
+    const text = para.replace(/^- /, '').split(/(?<=\.)\s+(?=[A-Z(])/).slice(0, 2).join(' ').trim();   // (its first two sentences: a full stop before a capital, not a version's)
     if (text) out.push({ head, text });
   }
   const libs = vendor.split('\n').filter((l) => /^\|\s*[a-z]/i.test(l) && !/^\|\s*Package/i.test(l)).map((l) => l.split('|').map((c) => c.trim()))

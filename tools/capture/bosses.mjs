@@ -87,6 +87,19 @@ const CASES = [
   // (the Glass Keep's Legate's Hall) the Glass Legate calls the hall to attention: the ground told from its telling, through
   // the call landing 1.5 s on (his guard held, any called out of the ranks stepping out), to its end 4 s after that
   { boss: 'glass_legate', site: 'praetory', depth: 1, ev: 'bossAttention', when: 'coming', at: [0, 600, 1200, 1500, 1700, 2600, 4000, 5600] },
+  // (T6, the Ember Throne's Pit: docs/ember-throne-plan.md §4, docs/art-critic-pass-throne.md) the vessel's fight as the ending
+  // is told: 4 s in, the vessel burning in the pit's mouth, the Kindler preaching at the rim, Lucan bound between his guards;
+  // a rank of the faithful from its telling at the doorway to its walking up; a flame lane from its telling through its
+  // landing 1.6 s on; a rank walking into the fire; the Kindler walking in last; Lucan's verse from its first breath through
+  // its 20 s; the flame going out; the vessel broken and the faithful freed (each the sim's own event; run with --secs 260)
+  { boss: 'the_vessel', site: 'ember_throne', depth: 2, hold: 4000 },
+  { boss: 'the_vessel', name: 'the_vessel (ranks)', site: 'ember_throne', depth: 2, ev: 'bossRanks', when: 'coming', at: [0, 700, 1500, 2500, 4000, 6000] },
+  { boss: 'the_vessel', name: 'the_vessel (lane)', site: 'ember_throne', depth: 2, ev: 'bossFlame', at: [0, 600, 1200, 1500, 1700, 2200] },
+  { boss: 'the_vessel', name: 'the_vessel (fed)', site: 'ember_throne', depth: 2, ev: 'bossFed', at: [0, 300, 600, 900, 1300, 2000] },
+  { boss: 'the_vessel', name: 'the_vessel (kindler)', site: 'ember_throne', depth: 2, ev: 'bossKindlerIn', when: 'walking', at: [0, 1200, 2400, 3600, 4400, 5200, 6500] },
+  { boss: 'the_vessel', name: 'the_vessel (verse)', site: 'ember_throne', depth: 2, ev: 'bossVerse', when: 'start', at: [0, 3000, 7000, 11000, 15000, 19500] },
+  { boss: 'the_vessel', name: 'the_vessel (dark)', site: 'ember_throne', depth: 2, ev: 'bossVerseDone', at: [0, 300, 700, 1200, 1800, 2600] },
+  { boss: 'the_vessel', name: 'the_vessel (broken)', site: 'ember_throne', depth: 2, ev: 'bossVesselBroken', at: [0, 300, 700, 1200, 1800, 2600] },
 ];
 // --warn (the telegraph grammar, docs/combat-fx.md): a foe's first heavy blow, shot or heavy shot in a hall, found by its
 // attack starting (the sim's atkN and atkKind, there on a checkout before the warnings too, so a before lines up)

@@ -337,6 +337,18 @@ registerPresets({
   emberVentSmoke: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.6], twinkle: 0, blink: 0, nightVisibility: 0,
     count: 4, life: [1.2, 2.0], size: [0.3, 0.45], sizeEnd: 3, spawnSize: [0.5, 0.1, 0.5], burstSpeed: [0.1, 0.4], burstUp: [0.8, 1.4], gravity: 0.2, drag: 1.4, windInfluence: 0.4, spin: [0.2, 0.6],
     color: '#3a302a', colorEnd: '#625a54', alpha: 0.5 },
+  // (T6, the Ember Pit) the vessel's fire thrown up as a rank walks in (and the Kindler last): sparks of the Ember's orange high
+  // over its mouth; the flame going out, its last embers falling dead and a breath of cold mist; the vessel broken, its pale
+  // iron in shards and the soul-light thrown out of it
+  emberVesselSparks: { mode: 'burst', motion: 'emit', texture: 'streak', blending: 'additive', variants: 1, lit: 0, pulse: 0, tumble: 0, aspect: 4, streak: 0.05, fade: [0, 0.3], twinkle: 0.2, blink: 0, nightVisibility: 0,
+    count: 26, life: [0.6, 1.3], size: [0.05, 0.09], sizeEnd: 0.4, spawnSize: [0.6, 0.2, 0.6], burstSpeed: [0.8, 2.4], burstUp: [3.0, 5.6], gravity: -5, drag: 0.8,
+    colors: ['#fff4c8', '#ffc060', '#ff7a2a'], hdr: 4, alpha: 1 },
+  emberVesselCold: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.6], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 16, life: [1.4, 2.4], size: [0.4, 0.7], sizeEnd: 2.4, spawnSize: [1.2, 0.3, 1.2], burstSpeed: [0.2, 0.7], burstUp: [0.4, 1.2], gravity: -0.2, drag: 1.4, windInfluence: 0.2, spin: [0.2, 0.5],
+    color: '#c8d4e2', colorEnd: '#5a626c', alpha: 0.45 },
+  emberVesselIron: { mode: 'burst', motion: 'emit', texture: 'streak', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 1, aspect: 1.6, streak: 0, fade: [0, 0.3], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 20, life: [0.7, 1.2], size: [0.1, 0.2], sizeEnd: 0.9, spawnSize: [1.0, 0.6, 1.0], burstSpeed: [1.6, 3.6], burstUp: [1.8, 3.8], gravity: -10, drag: 0.4,
+    colors: ['#dcdad2', '#b4b2aa', '#8a8882'], alpha: 1 },
 });
 /** the furnace's stack lip: its fire's highest vertex, as { mesh, idx } (null if it has none) @param {THREE.Object3D} root */
 function stackOf(root) {
@@ -423,7 +435,9 @@ const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], st
   choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]],   // (H3: a glassed pilgrim steps out of the glass)
   // (H4, the Barracks Chapel: the guard-lamp landing on the flags, its glass bursting when it's broken; a Praetorian called out
   // of the frozen ranks, the rime cracking off him)
-  lampfall: [['emberCornicePowder', 18, 0.1], ['emberGlassDust', 8, 0.7]], lampbreak: [['emberGlassShards', 26, 1.2], ['emberGlassDust', 14, 0.9]], frostcrack: [['emberKnockSnow', 14, 0.9]] };
+  lampfall: [['emberCornicePowder', 18, 0.1], ['emberGlassDust', 8, 0.7]], lampbreak: [['emberGlassShards', 26, 1.2], ['emberGlassDust', 14, 0.9]], frostcrack: [['emberKnockSnow', 14, 0.9]],
+  // (T6, the Ember Pit: a rank walking into the vessel's fire, the Kindler last; its flame out; it broken)
+  vesselfed: [['emberVesselSparks', 26, 1.6]], vesseldark: [['emberSpoilEmbers', 14, 1.4], ['emberVesselCold', 16, 0.8]], vesselbreak: [['emberVesselIron', 22, 0.8], ['emberGlassShards', 20, 1.2], ['emberVesselCold', 10, 0.6]] };
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
   for (const q of list) {
@@ -3124,6 +3138,29 @@ function lampFrame(l, dt, lampsK) {
     else lampLight.off();
   }
 }
+// (T6, the Ember Pit) the vessel's fire as Luminati's light: one spell light over its mouth while it burns (brighter while it
+// flares), out once it's dark; and the Kindler's coat folded on the rim where he laid it before he walked in (the story's: it
+// stays there), a small piece of ours shown while the hybrid hands its place (hybrid.js coatOf)
+let vesselLight = null, vesselLevel = -1, coatMesh = null;
+function vesselFrame(v, lampsK) {
+  if (!game?.engine) return;
+  if (!v || !v.lit) { if (vesselLight) vesselLight.off(); }
+  else {
+    if (vesselLevel !== levelId) { vesselLevel = levelId; vesselLight = game.world?.acquireSpellLight?.({ minor: false }) ?? null; }
+    if (vesselLight) { const fl = 0.9 + 0.1 * Math.sin(performance.now() * 0.013) * Math.sin(performance.now() * 0.0071); vesselLight.set(v.x, game.tileMap.getHeight(v.x, v.z) + 2.2, v.z, { color: [1.9, 1.05, 0.5], intensity: (v.flare ? 9 : 6) * fl / lampsK, distance: v.flare ? 12 : 10, decay: 1.3, flicker: 0.08 }); }
+  }
+  const c = v && v.coat;
+  if (!c) { if (coatMesh) coatMesh.visible = false; return; }
+  if (!coatMesh) {
+    const g = new THREE.Group(), grey = new THREE.MeshStandardMaterial({ color: new THREE.Color('#6a6a6c'), roughness: 0.92 }), dark = new THREE.MeshStandardMaterial({ color: new THREE.Color('#3a3a3e'), roughness: 0.92 });
+    const a = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.34), grey); a.position.y = 0.04; g.add(a);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.3), grey); b.position.set(0.01, 0.11, -0.01); b.rotation.y = 0.06; g.add(b);
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.07), dark); col.position.set(0, 0.15, 0.1); g.add(col);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'ember:kindlercoat'; coatMesh = g;
+  }
+  if (coatMesh.parent !== game.engine.scene) game.engine.scene.add(coatMesh);
+  coatMesh.visible = true; coatMesh.position.set(c.x, game.tileMap.getHeight(c.x, c.z) + 0.0, c.z); coatMesh.rotation.y = 0.5;
+}
 /** the lamp's air hung, Luminati's units (renderer.js LAMP_AIR, sim tiles, halved) */
 const LAMP_AIR_U = 2.6;
 const _lampM = new THREE.Matrix4(), _lampQ = new THREE.Quaternion(), _lampE = new THREE.Euler(), _lampS = new THREE.Vector3(), _lampP = new THREE.Vector3();
@@ -5407,6 +5444,7 @@ const SONG = [255, 222, 150], SONG_HOT = [255, 246, 222], SONG_INK = [44, 32, 12
 const SHOT_LANE = [120, 150, 176], SHOT_EDGE = [214, 232, 240];
 // (G7, the Unpaid's rows: the dead rising in lanes, straw-gold over the warnings' red)
 const ROWS = [240, 206, 120], ROWS_HOT = [255, 240, 196];
+const VFLAME = [255, 120, 36];   // (T6: the vessel's flame lanes)
 const GAZE = [255, 150, 50], SIGIL = [235, 36, 28], SIGIL_HOT = [255, 92, 60], GAZE_EYE = 4.3, GAZE_FWD = 0.45;   // (the eye's height over his feet and how far before them, units: round G2, measured on his model in the gaze's frames, drawn ×1.5)
 // a beam: a cylinder from his eye to the lane's far end, additive, unlit, pooled
 let BEAM_GEO = null, gazeFlare = 0; const beamPool = [];
@@ -6294,6 +6332,17 @@ const api = {
           placeGround(groundMesh('disc', nk.disc++), t.x + (tx - t.x) * u, t.z + (tz - t.z) * u, t.w * (0.2 + 0.25 * rise), hot ? ROWS_HOT : ROWS, (hot ? 0.9 * t.hit : 0.3 + 0.4 * rise) * out); }
         continue;
       }
+      // (T6) the vessel's flame lane: the gaze's lane in the fire's colours, a tongue of flame licking along it as it's told and,
+      // landed, a sheet of fire down it (two beams, the Ember's orange and its white heart) and its sparks
+      if (t.kind === 'flame') {
+        const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r;
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : WARN, (0.14 + 0.12 * t.p) * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.55, hot ? WARN_HOT : VFLAME, (0.3 + 0.45 * t.p) * out);
+        if (!hot && t.p > 0.5) { const k = (t.p - 0.5) / 0.5, fl = 0.75 + 0.25 * Math.sin(performance.now() * 0.03); placeBeam(beamMesh(nbm++), t.x, t.z, t.x + (tx - t.x) * k * 0.4, t.z + (tz - t.z) * k * 0.4, 0.05 + 0.08 * k, VFLAME, 0.4 + 0.4 * k * fl); }
+        if (hot) { placeBeam(beamMesh(nbm++), t.x, t.z, tx, tz, 0.5 * t.hit + 0.08, VFLAME, 0.85 * t.hit); placeBeam(beamMesh(nbm++), t.x, t.z, tx, tz, 0.16 * t.hit + 0.04, WARN_HOT, t.hit); }
+        continue;
+      }
       if (t.kind === 'gaze') {
         const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r;
         placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
@@ -6348,6 +6397,7 @@ const api = {
     corniceFrame(f.tells, f.dt || 0);
     glassFrame(f.glassGone || null, f.tells, f.dt || 0);   // (H3: the choir's statues: woken gone, cracking shivering)
     lampFrame(f.lamp || null, f.dt || 0, f.ambient?.lamps ?? 1);   // (H4: the guard-lamp's chain and light)
+    vesselFrame(f.vessel || null, f.ambient?.lamps ?? 1);   // (T6: the vessel's fire, the Kindler's coat on the rim)
     placeWater(f.water);
     placeGates(f.gates);
     for (const kind of Object.keys(groundPools)) for (let i = nk[kind]; i < groundPools[kind].length; i++) groundPools[kind][i].visible = false;

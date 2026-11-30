@@ -7,13 +7,18 @@
 // Prints, per seed: done or not, minutes, waves fought, gates dropped, the XP the fights paid an hour, wipes; then the
 // medians. With --src pointing at an older checkout, the same walk there: a before and an after.
 //
-//   node tools/balance/pace.mjs [site,site…] [--seeds N] [--mins 240] [--src dir]
+// (T5) A site with no bottom (the Undervaults, sites.js floors 0) is walked down until the company's first wipe: the floor
+// it's beaten on and that floor's level; --lv N holds the company at level N everywhere (default: each floor's level);
+// --grade g its kit and skill ranks a rival grade's (rivals.js GRADES: green steady seasoned hardened champion; default
+// the raid's stand-ins', seasoned).
+//
+//   node tools/balance/pace.mjs [site,site…] [--seeds N] [--mins 240] [--lv N] [--grade g] [--src dir]
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const SRC = path.resolve(opt('--src', path.resolve(import.meta.dirname, '../../src')));
-const N = +opt('--seeds', 3), MINS = +opt('--mins', 240);
+const N = +opt('--seeds', 3), MINS = +opt('--mins', 240), LV = opt('--lv', null), GRADE = opt('--grade', null);
 const load = (f) => import(pathToFileURL(path.join(SRC, f)).href);
 const { createSim } = await load('sim/core.js'), { statsFor } = await load('sim/party.js'), attrs = await load('sim/attributes.js');
 const { makeRival } = await load('sim/rivals.js'), { RAID } = await load('sim/raid.js'), { SITES, bossAt } = await load('sim/sites.js');
@@ -23,16 +28,16 @@ const CLS = ['fighter', 'rogue', 'cleric'];
 
 /** the walk through one site on one seed */
 function walk(site, seed) {
-  const S0 = SITES[site], last = S0.floors - 1, lastBoss = bossAt(site, last);
+  const S0 = SITES[site], deep = !S0.floors, last = S0.floors - 1, lastBoss = deep ? null : bossAt(site, last);   // (T5: no bottom, no last boss)
   const t = createSim(seed, undefined, { scene: 'town' }); for (const i of [0, 2]) { t.state.counters.gold = 1e9; t.commands.push({ type: 'hire', idx: i }); t.tick(); }
   const sim = createSim(seed, undefined, { scene: 'dungeon', site }), S = sim.state;
   S.created = true; S.trials = { fighter: 1, rogue: 1, mage: 1, cleric: 1, shaman: 1, fighter12: 1, rogue12: 1, mage12: 1, cleric12: 1, shaman12: 1, fighter24: 1, rogue24: 1, mage24: 1, cleric24: 1, shaman24: 1 };
   for (const L of Object.values(LANDS)) if (L.opens) S.quests[L.opens] = { st: QS.DONE, step: 0, n: [] };
   S.party.push(...t.state.party.slice(1).map((m) => ({ ...m, perks: [], hidden: null })));
-  const lvOf = (d) => { const w = sim.world, L = w.level; return (L && L.descentRoom && w.roomLevels.get(L.descentRoom.id)) || S0.base + d; };
+  const lvOf = (d) => { if (LV) return +LV; const w = sim.world, L = w.level; return (L && L.descentRoom && w.roomLevels.get(L.descentRoom.id)) || S0.base + d; };
   const build = (lv) => S.party.forEach((m, i) => {
     m.cls = CLS[i]; m.level = lv; m.xp = 0; m.attrs = null; attrs.autoAllocate(m);
-    const twin = makeRival({ id: 'p' + i, name: m.name, cls: CLS[i], level: lv, grade: RAID.grade }); m.gear = twin.gear; m.skills = twin.skills;
+    const twin = makeRival({ id: 'p' + i, name: m.name, cls: CLS[i], level: lv, grade: GRADE || RAID.grade }); m.gear = twin.gear; m.skills = twin.skills;
     m.fallen = false; m.down = false; m.weakUntil = 0; m.hp = statsFor(m).maxHp; m.mp = statsFor(m).maxMp;
   });
   let lv = lvOf(0); build(lv);
@@ -44,7 +49,7 @@ function walk(site, seed) {
   sim.bus.on('bossDown', (e) => { if (e.id === lastBoss && S.depth === last) done = true; });
   // (v1.146) a site with no last boss ends where its stars do (sim/stars.js): a secret's vault, or the end room's chest
   S.starRun = { site, t0: S.t, downs: 0 }; sim.bus.on('dungeonStars', (e) => { if (e.site === site) done = true; });
-  sim.bus.on('defeat', () => wipes++);
+  let beat = null; sim.bus.on('defeat', () => { wipes++; if (deep && !beat) { beat = { floor: S.depth + 1, level: sim.world.roomLevels ? Math.max(...sim.world.roomLevels.values()) : 0 }; done = true; } });   // (T5: an endless site's walk ends at its first wipe)
   let scrolls = 0; sim.bus.on('loot', (l) => { if (l.item && l.item.base === 'homeward') scrolls++; });   // (Homeward Scrolls found: items.js SCROLL_DROP)
   sim.bus.on('shrineOffer', (o) => { if (o.will !== 'none') sim.commands.push({ type: 'useShrine', tx: o.tx, ty: o.ty }); });
   sim.bus.on('levelChanged', () => { if (sim.world.kind === 'dungeon') { lv = lvOf(S.depth); build(lv); } });
@@ -65,14 +70,14 @@ function walk(site, seed) {
     if (!hold && !p.path) {
       const r = sim.destinations(), pick = (...ids) => ids.map((k) => r.find((q) => q.id === k && !q.off)).find(Boolean);
       const L = sim.world.level, c = L && L.cells.get(`${Math.floor(p.x)},${Math.floor(p.y)}`), atEnd = !!(c && L.descentRoom && c.room === L.descentRoom.id);
-      const go = lastBoss ? pick('gate', 'stairs-down', 'last-hall', 'next-room') : pick('gate', atEnd ? 'loot' : 'last-hall', 'loot', 'next-room');   // (no boss: to the end room, then its chest)
+      const go = lastBoss || deep ? pick('gate', 'stairs-down', 'last-hall', 'next-room') : pick('gate', atEnd ? 'loot' : 'last-hall', 'loot', 'next-room');   // (no boss: to the end room, then its chest)
       if (go && !(b && go.room === b.room)) sim.commands.push({ type: 'goto', tx: go.tx, ty: go.ty, near: go.near, then: go.then || null, label: go.label, room: go.room });
     }
     sim.tick();
     if (S.tick % 200 === 0) { stuck = Math.abs(p.x - lx) + Math.abs(p.y - ly) < 0.5 && !sim.battle ? stuck + 1 : 0; lx = p.x; ly = p.y; if (stuck > 30) break; }
   }
   const mins = S.t / 60;
-  return { done, why: done ? 'done' : stuck > 30 ? 'stuck' : 'time', mins, waves, gates, xpHour: Math.round(xp / (S.t / 3600)), wipes, floor: deepest + 1, fightShare: fought / S.t, scrolls };
+  return { done, beat, why: beat ? 'beat' : done ? 'done' : stuck > 30 ? 'stuck' : 'time', mins, waves, gates, xpHour: Math.round(xp / (S.t / 3600)), wipes, floor: deepest + 1, fightShare: fought / S.t, scrolls };
 }
 
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
@@ -81,8 +86,9 @@ for (const site of SITE_LIST) {
   const rows = [];
   for (let s = 0; s < N; s++) {
     const r = walk(site, 20261116 + s * 7919); rows.push(r);
-    console.log(`${site} seed ${s}: ${r.why.padEnd(5)} ${r.mins.toFixed(1).padStart(6)} min · floor ${r.floor} · ${r.waves} waves · ${r.gates} gates · ${r.xpHour} XP/h · fighting ${Math.round(100 * r.fightShare)} % · wipes ${r.wipes} · scrolls ${r.scrolls}`);
+    console.log(`${site} seed ${s}: ${r.why.padEnd(5)} ${r.mins.toFixed(1).padStart(6)} min · floor ${r.floor}${r.beat ? ` (beaten there, a level-${r.beat.level} floor)` : ''} · ${r.waves} waves · ${r.gates} gates · ${r.xpHour} XP/h · fighting ${Math.round(100 * r.fightShare)} % · wipes ${r.wipes} · scrolls ${r.scrolls}`);
   }
-  const ok = rows.filter((r) => r.done);
+  const ok = rows.filter((r) => r.done && !r.beat);
+  if (!SITES[site].floors) { console.log(`${site} (no bottom, levels ${SITES[site].base}+${LV ? `, the company held at ${LV}` : ''}): beaten on floors ${rows.map((r) => (r.beat ? r.beat.floor : `>${r.floor}`)).join(', ')} (levels ${rows.map((r) => (r.beat ? r.beat.level : '-')).join(', ')}) · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.xpHour))} XP/h`); continue; }
   console.log(`${site} (${SITES[site].floors} floors, levels ${SITES[site].base}+): done ${ok.length}/${rows.length} · median ${med(ok.map((r) => r.mins)).toFixed(1)} min · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.gates))} gates · ${med(rows.map((r) => r.xpHour))} XP/h · wipes ${rows.reduce((n, r) => n + r.wipes, 0)}`);
 }
