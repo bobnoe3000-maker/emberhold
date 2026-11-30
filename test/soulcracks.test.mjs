@@ -156,7 +156,7 @@ test('the choir: every CHOIR_S s two of the eight told CHOIR_WARN s, then their 
   const { sim, H, r } = inRoom(2, 'the_choir', 68, { party: false });
   H.hp = 1e7;
   const told = [], landed = [], tells = [];
-  sim.bus.on('bossChoir', (e) => (e.coming ? told : e.landed ? landed : []).push({ ...e, t: sim.state.t }));
+  sim.bus.on('bossChoir', (e) => (e.coming ? told : e.landed ? landed : []).push({ ...e, t: sim.state.t, at: e.landed ? e.wake.map((q) => { const u = sim.world.enemies.find((o) => o.id === q.eid); return u ? [u.x, u.y] : null; }) : null }));
   sim.bus.on('tell', (e) => { if (e.kind === 'choir') tells.push(e); });
   const eight = statues(sim.world, r); assert.equal(eight.length, CHOIR_MAX);
   for (let i = 0; i < 20 * 4 && !(sim.world.enemies || []).some((e) => e.boss === 'glass_prior'); i++) sim.tick();
@@ -175,11 +175,11 @@ test('the choir: every CHOIR_S s two of the eight told CHOIR_WARN s, then their 
     if (i) assert.ok(Math.abs(T.t - told[i - 1].t - CHOIR_S) < 0.1, 'every CHOIR_S s');
     assert.deepEqual(Lnd.wake.map((q) => q.key).sort(), T.wake.map((q) => q.key).sort(), 'the told ones wake');
     assert.equal(Lnd.left, CHOIR_MAX - CHOIR_N * (i + 1));
-    for (const q of Lnd.wake) {
+    Lnd.wake.forEach((q, j) => {
       assert.ok(eight.includes(q.key) && !woke.has(q.key), `${q.key}: one of the eight, once`); woke.add(q.key);
       const u = sim.world.enemies.find((e) => e.id === q.eid); assert.ok(u && u.kind === 'glasstouched' && u.choir === B.id && u.lvl === 68, 'a glass-touched of his');
-      assert.ok(Math.hypot(u.x - q.x, u.y - q.y) < 2, 'stepped out where it sat');
-    }
+      assert.ok(Lnd.at[j] && Math.hypot(Lnd.at[j][0] - q.x, Lnd.at[j][1] - q.y) < 1, 'stepped out where it sat');
+    });
   });
   assert.equal(statues(sim.world, r).length, 0, 'every statue\'s prop gone: the renderer stops drawing them');
   assert.equal(sim.world.enemies.filter((e) => e.choir === B.id).length, CHOIR_MAX);

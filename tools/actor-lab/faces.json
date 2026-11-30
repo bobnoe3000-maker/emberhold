@@ -1445,13 +1445,13 @@
   "expression": "sad"
  },
  "glass_prior": {
-  "skin": "#c4bcd2",
+  "skin": "#d8d0f0",
   "hair": "receding",
   "hairColor": "white",
   "brows": "heavy",
   "browColor": "white",
   "eyes": "tired",
-  "iris": "#d4c0ff",
+  "iris": "#e0d0ff",
   "mouth": "line",
   "nose": "long",
   "beard": "full",

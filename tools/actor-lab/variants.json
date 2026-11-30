@@ -11584,8 +11584,8 @@
      1
     ],
     "to": [
-     "#7e6e5a",
-     "#241c14"
+     "#9a8a72",
+     "#2e2418"
     ]
    },
    {
@@ -11594,8 +11594,8 @@
      1
     ],
     "to": [
-     "#6a5c4a",
-     "#1e1812"
+     "#86765e",
+     "#261e14"
     ]
    },
    {
@@ -11604,8 +11604,8 @@
      1
     ],
     "to": [
-     "#8a7a64",
-     "#2a2218"
+     "#a8987e",
+     "#32281c"
     ]
    },
    {
@@ -11614,8 +11614,8 @@
      1
     ],
     "to": [
-     "#6a5c4a",
-     "#1e1812"
+     "#86765e",
+     "#261e14"
     ]
    },
    {
@@ -11624,8 +11624,8 @@
      2
     ],
     "to": [
-     "#4a3e30",
-     "#16120c"
+     "#5a4a38",
+     "#1a140e"
     ]
    },
    {
@@ -11634,8 +11634,8 @@
      2
     ],
     "to": [
-     "#7e6e5a",
-     "#241c14"
+     "#9a8a72",
+     "#2e2418"
     ]
    },
    {
@@ -11644,8 +11644,8 @@
      2
     ],
     "to": [
-     "#4a3e30",
-     "#16120c"
+     "#5a4a38",
+     "#1a140e"
     ]
    },
    {
@@ -11654,8 +11654,8 @@
      0
     ],
     "to": [
-     "#4a3a2a",
-     "#140e08"
+     "#5a4836",
+     "#18120c"
     ]
    },
    {
@@ -11664,8 +11664,8 @@
      0
     ],
     "to": [
-     "#4a3a2a",
-     "#140e08"
+     "#5a4836",
+     "#18120c"
     ]
    }
   ],
@@ -11675,7 +11675,7 @@
  {
   "id": "GSB1",
   "cls": "Boss",
-  "label": "The Glass Prior \u00b7 the Choir (a prior of the Frozen Hospice long ago, who went down after the Fall to bring the pilgrims home and was glassed sitting among them: the house's dark wool habit and cowl, as Prior Anselm's house wears, more glass than man: both shoulders under it, a mantle of tall prisms standing up behind his head like choir stalls, his breast plated in it, a crown of glass up out of the cowl, the hem grown over where he sat, the prior's crook gone to glass with the Stair's bell in it)",
+  "label": "Prior Gervase, the Glass Prior \u00b7 the Choir (a prior of the Frozen Hospice long ago, who went down after the Fall to bring the pilgrims home and was glassed sitting among them: the house's undyed wool habit and cowl, as Prior Anselm's house wears; the glass from the hem to the breast and down both arms, both shoulders under it, a low mantle of prisms off his back; the cowl still wool; his face pale as the glass with the seam's light behind it; his staff glass up to the crook, the Stair's bell in it)",
   "model": "Mage",
   "show": [],
   "hold": {
@@ -11684,7 +11684,11 @@
   "wear": {
    "head": "priorcowl",
    "chest": "priorglass",
-   "hips": "priorhem"
+   "hips": "priorhem",
+   "upperarm.l": "priorarm",
+   "upperarm.r": "priorarm",
+   "lowerarm.l": "priorarm",
+   "lowerarm.r": "priorarm"
   },
   "swatches": [
    {

@@ -3000,9 +3000,9 @@ Object.assign(LEGEND, {
   'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
   'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
 });
-const GLASS_FILL = { sky: [0.58, 0.54, 0.86], ground: [0.3, 0.27, 0.42], lamps: 1.8 };
-const GLASSRIM_FILL = { sky: [0.6, 0.64, 0.94], ground: [0.3, 0.31, 0.5], lamps: 1.5, sun: 0.6 };
-KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 21.6, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
+const GLASS_FILL = { sky: [0.74, 0.72, 0.88], ground: [0.38, 0.36, 0.46], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
+const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
+KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 20.2, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
 // (the Split, a floor with the Rim: open to the sky, the pass's cold light going and held, the cloud past the edges)
 KIT_LOOK.glassrim = { ...KIT_LOOK.glasscrack, hour: 16.6, held: 16.6, open: true, rim: true, fill: GLASSRIM_FILL, backdrop: '#8ea3c8' };
 /** the Rim's ground (floor 1's way in, the `pass` kit's room on a glass floor): the pass's ledge (passGround's rule, kept
@@ -3072,7 +3072,7 @@ function glassDress(W, D, tiles, heights, open, looks, gtrim, add, clear, L, x0,
   for (const r of L.rooms) {
     if (!KIT_LOOK[r.kit]?.glass) continue;
     const cx = (r.cx - x0) / 2, cz = (r.cy - y0) / 2, hw = r.rw / 4, hh = r.rh / 4;
-    if (r.role !== 'entrance') add({ type: 'light', x: r2(cx), z: r2(cz + hh * 0.2), dy: 3, color: '#b8a8ff', intensity: 2.4, distance: r2(Math.min(12, Math.max(6, Math.min(hw, hh) * 1.3))), flicker: 0, nightOnly: false });
+    if (r.role !== 'entrance') add({ type: 'light', x: r2(cx), z: r2(cz + hh * 0.2), dy: 3, color: '#d0c8ff', intensity: 4.2, distance: r2(Math.min(12, Math.max(6, Math.min(hw, hh) * 1.3))), flicker: 0, nightOnly: false });
     // a split or two across the floor from the back wall's foot, wandering toward the room's middle and stopping short of it
     for (let q = 0, n = r.rw * r.rh > 900 ? 2 : 1; q < n; q++) {
       const h = hash('gc', r.id, q), along = (h & 1) === 0, u = ((h >> 1) % 100) / 100 - 0.5, pts = [];
@@ -3102,9 +3102,10 @@ const GLASS_3D = {
   // seam (the full ones gone on up the Stair: the story's), glowing dimmer; a small light of their own
   lantern_rack: (x, z, h, k, { gtrim, add, wall }) => {
     const n = wall?.side === 'w' ? 'x' : 'z', cx = n === 'z' ? r2(x - 0.25) : x, cz = n === 'x' ? r2(z - 0.25) : z;
-    gtrim.push({ k: 'lrack', x: cx, z: cz, n, seed: h % 997 });
-    add({ type: 'light', x: cx, z: cz, dy: 1.3, color: '#c8b8ff', intensity: 1.6, distance: 3.2, flicker: 0.1, nightOnly: false });
+    gtrim.push({ k: 'lrack', x: cx, z: cz, n, seed: h % 997 });   // (no light of its own: their glass is lit, and the floor's lights are the seams')
   },
+  // the doorways' lamps (the sim's lantern): a post of the basalt with a lamp of the glass on it, the Ember's light in it
+  lantern: (x, z, h, k, { gtrim, add }) => { gtrim.push({ k: 'glamp', x, z, seed: h % 997 }); add({ type: 'light', x, z, dy: 1.6, color: '#c4b4ff', intensity: 2.4, distance: 4.5, flicker: 0.06, nightOnly: false }); },
 };
 
 /** @param {any} w @param {{ region?: string, stairs?: string, walls?: string, lampsOut?: string[]}} [o] */

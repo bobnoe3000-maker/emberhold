@@ -485,7 +485,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
-  glass_prior: [1, 1],   // (H3: tuned below, docs/heights-plan.md §4b as built)
+  glass_prior: [1.1, 2.6],   // (H3: boss.mjs at 68, 12 seeds: won 11 of 12 in 165–178 s (the loss a wipe at 56 s, the choir up round the healer), the party's lowest 51–59 %, a median 56 %, all eight of the choir woken every fight; at 2.7 it folds 3 of 4, at 2.6 none of 4 (1.0–1.5 HP): it holds or folds, as the other halls: docs/heights-plan.md §4b as built)
   rearguard: [1.37, 2.2],   // (H2: boss.mjs at 64, 12 seeds: won 11 of 12 in 134–165 s (the loss a wipe at 34 s, the escort up), the party's lowest 46–69 %, a median 61 %; at 2.4 it folds 2 of 12, as the other halls hold or fold: docs/heights-plan.md §4 as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
