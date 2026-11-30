@@ -5,6 +5,7 @@
 // each one (flags: met_maudry; her errand, vale_long_way_round: q_ = −1 locked · 0 available ·
 // 1 active · 2 ready · 3 done). `# service: tavern` opens the hiring board. A choice tagged
 // `#mark: quest` (inside its brackets) shows as a quest one; `#mark: quest ready` hands one in.
+// (T4, world doc v1.88) flag_finale: the sim's, read-only; after the Throne, Lord Pellam's letter about you (three pages).
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -18,6 +19,7 @@ VAR q_ch1_smoke_over_the_vale = -1
 VAR frag_vale_count = 0
 VAR road_ranks = 3
 VAR chapters_done = 0
+VAR flag_finale = 0
 
 == maudry_hub ==
 { flag_met_maudry == 0: -> maudry_first_meet }
@@ -56,6 +58,7 @@ The woman at the Mule's door looks you over and goes on wiping a mug that was al
 { frag_vale_count >= 3 && frag_vale_count < 10: "Sister Ilse was in here last night. Didn't drink. Just sat. Said the dead in the barrows are still following orders. I said so are half my customers. She didn't laugh." }
 { frag_vale_count == 10: "Sister Ilse bought a round last night. Sister Ilse. She said it was for a legion. I didn't ask which. I poured." }
 { chapters_done >= 4 && chapters_done < 9: "You've been down to Saltmere, then. Is Dace Pike still writing everything down? Tell him the Mule's paid up. He'll check. He always checks." }
+{ flag_finale == 1: "Lord Pellam's sent a letter about you. Three pages. Jory thinks it's a thank-you and Osric thinks it's a bill. I know which. It'll cost you a mug." }
 { chapters_done == 9: "Ilse's been sitting on the Shrine step all week not writing. I've never seen her not write. It's put the whole square off its ale." }
 -> maudry_topics
 

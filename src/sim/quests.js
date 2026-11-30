@@ -375,6 +375,16 @@ export const QUESTS = {
     steps: [{ id: 'keep', objectives: [{ type: 'reach', site: 'praetory', count: 2 }] },
       { id: 'legate', objectives: [{ type: 'boss', site: 'praetory', boss: 'glass_legate', count: 1 }] }],
     rewards: { share: 0.5, lv: 72, gold: 1700 },   // (the Glass Legate falls at 72)
+    reveal: ['ember_throne'],   // (T2: its hand-in opens the Ember Throne's gate at the causeway's end)
+  },
+  // (T4, docs/ember-throne-plan.md §5) the last chapter, Prior Anselm's: up the causeway into the Ember Throne, down to the
+  // Pit, and the Vessel broken (the finale: core.js 'finale'); taken in at Frosthold's chapel
+  ch6_the_last_verse: {
+    kind: 'chapter', giver: 'prior_anselm', region: 'heights', level: [72, 75], after: ['ch6_the_glass_keep'],
+    steps: [{ id: 'throne', objectives: [{ type: 'reach', site: 'ember_throne', count: 1 }] },
+      { id: 'pit', objectives: [{ type: 'reach', site: 'ember_throne', count: 3 }] },
+      { id: 'vessel', objectives: [{ type: 'boss', site: 'ember_throne', boss: 'the_vessel', count: 1 }] }],
+    rewards: { share: 0.5, lv: 75, gold: 1800 },   // (the Vessel breaks at 75)
   },
   // (G6, §4e) Moth's chain, The Courtesies: Grandmother Yew's to give and take in (v1.155: no companion gives a quest), as
   // Josse Wether does Maren's. The barn's bays held while Moth says the courtesies; two chests out of the Tally-House for

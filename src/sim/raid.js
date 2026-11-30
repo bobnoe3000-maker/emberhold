@@ -67,8 +67,8 @@ export function raidOf(state) {
 /** raids left today @param {any} state */
 export const raidsLeft = (state) => RAID.perDay - raidOf(state).used;
 
-/** the dungeons a raid can go to: the band dungeons (sites.js `band`), in band order */
-export const RAID_SITES = Object.keys(SITES).filter((id) => SITES[id].band).sort((a, b) => SITES[a].base - SITES[b].base);
+/** the dungeons a raid can go to: the band dungeons (sites.js `band`), in band order; never the finale (`noRaid`: the Ember Throne, T2) */
+export const RAID_SITES = Object.keys(SITES).filter((id) => SITES[id].band && !SITES[id].noRaid).sort((a, b) => SITES[a].base - SITES[b].base);
 
 /**
  * each band dungeon, and whether this hero can raid it now: its land open, the way in found, the hero's level reaching

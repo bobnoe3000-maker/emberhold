@@ -12090,5 +12090,358 @@
     "chest": 1.08
    }
   }
+ },
+ {
+  "id": "TR1",
+  "cls": "Heights",
+  "label": "Rite-risen \u00b7 the Ember Throne (the Cult's faithful, risen Ashbound by the Rite they took, new to it: the Cult's charcoal robe and hood with their ember trim, the skin ash-grey, the vessel's light in the breast where the Rite put it, cracks of it through the robe, the Rite's token of pale iron on a cord over it, the Rite's knife; docs/ember-throne-plan.md \u00a73 and the story's look)",
+  "model": "Rogue_Hooded",
+  "show": [
+   "Knife",
+   "Rogue_Cape"
+  ],
+  "wear": {
+   "chest": "ritesoul"
+  },
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#4a4244",
+     "#141012"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#4e4648",
+     "#161214"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#3a3436",
+     "#100e0e"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#2e2828",
+     "#0e0c0c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#9e9a94",
+     "#3a3834"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#c8581e",
+     "#4a1808"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#c8581e",
+     "#4a1808"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#3a3436",
+     "#100e0e"
+    ]
+   }
+  ],
+  "face": "rite_risen",
+  "height": 1.0
+ },
+ {
+  "id": "TRB1",
+  "cls": "Boss",
+  "label": "The vessel \u00b7 the Ember Pit (the greatest new lamp since the Throne's own pit: pale iron the size of a cart, cast at Kell's Rest, with room inside for the Ember; a squat round-bellied crucible on four clawed feet, banded, the casting's seam up its sides, four dray rings, eight rune plates round its belly lit the soul's violet-white and slots of fire between them, the flame in its mouth the Ember's orange-gold with violet-white tongues; creatures.js vessel)",
+  "creature": {
+   "kind": "vessel"
+  },
+  "height": 1.6
+ },
+ {
+  "id": "N42",
+  "cls": "NPC",
+  "label": "Lucan Varro \u00b7 bound at the Pit's rim (the Cult's Voice, taken from Highmarch: his circlet and sword gone, his coronation coat torn at the left shoulder, his hands tied in front with cord; between two zealots, then singing the last verse with his hands still tied; the story's look)",
+  "model": "Knight",
+  "show": [
+   "Knight_Cape"
+  ],
+  "wear": {
+   "hips": "lucancoat",
+   "hand.l": "lucancord",
+   "hand.r": "lucancord",
+   "upperarm.l": "lucantorn"
+  },
+  "swatches": [
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#d0a848",
+     "#4a3410"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#3a1a24",
+     "#0c0608"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#2a2020",
+     "#0c0808"
+    ]
+   },
+   {
+    "tile": [
+     4,
+     0
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   }
+  ],
+  "face": "lucan",
+  "height": 1.02
+ },
+ {
+  "id": "N44",
+  "cls": "NPC",
+  "label": "The Kindler \u00b7 walking into the pit (his plain grey coat taken off, folded and laid on the rim: he walks in in his shirtsleeves, the one ember at his belt; the story's look)",
+  "model": "Mage",
+  "show": [],
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#e2dacc",
+     "#7a7266"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#4a4a4e",
+     "#1a1a1c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#d6cebe",
+     "#6e665a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#3a3434",
+     "#121010"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a3434",
+     "#121010"
+    ]
+   }
+  ],
+  "face": "kindler",
+  "height": 1.0
+ },
+ {
+  "id": "N45",
+  "cls": "NPC",
+  "label": "Brother Luke \u00b7 the Stair's foot, after (Lucan Varro, a lay brother of Frosthold now, his voice gone with the last verse: the house's undyed wool in a short tunic kilted to the knee, a rope belt, a birch broom bound with a strip of his coat, a slate on a cord at his belt; the story's look)",
+  "model": "Rogue",
+  "show": [],
+  "hold": {
+   "handslot.r": "lukebroom"
+  },
+  "wear": {
+   "hips": "lukeslate"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#cfc3a6",
+     "#7e735e"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#bcb092",
+     "#6e6450"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#8e8268",
+     "#3e3628"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#5a4a38",
+     "#1a140e"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#e8b896",
+     "#946a50"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#b49a6a",
+     "#4e4028"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#b49a6a",
+     "#4e4028"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#8e8268",
+     "#3e3628"
+    ]
+   }
+  ],
+  "face": "lucan",
+  "height": 1.02
  }
 ]

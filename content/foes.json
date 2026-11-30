@@ -202,6 +202,10 @@
     "praetorian": {
       "a": "a Praetorian",
       "elite": "a Praetorian of the Empress's own guard"
+    },
+    "rite_risen": {
+      "a": "one of the Cult's risen faithful",
+      "elite": "one of the first to take the Rite"
     }
   }
 }

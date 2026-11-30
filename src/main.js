@@ -30,6 +30,7 @@ import { createChatDock } from './ui/chatdock.js';
 import { createChat } from './net/chat.js';
 import { createAway } from './ui/away.js';
 import { createDefeat } from './ui/defeat.js';
+import { createEnding } from './ui/ending.js';
 import { createGuildTerms } from './ui/guildterms.js';
 import { createBrightness } from './ui/brightness.js';
 import { NPCS } from './sim/npcs.js';
@@ -175,6 +176,7 @@ let paused = BOOT;
 // the Stage's lineup (src/dev/stage.js): the cast in a real room, the sim held still
 if (STAGE3D) import('./dev/stage.js').then(({ createStage }) => { globalThis.__stage = createStage({ sim, renderer, params, setPaused: (on) => { paused = on; } }); });
 const cinema = createCinema();
+createEnding({ sim, setPaused: (on) => { paused = on; } });   // the ending, once the Vessel is broken (T4: ui/ending.js); replayed from the Journal's end card
 // the first steps (ui/firststeps.js, GDD §6.1 v1.64): after Ready, once the square is up and the HUD on it, one card at a time
 const firstSteps = createFirstSteps({ slot: SLOT, setPaused: (on) => { paused = on; }, cards: !params.has('notitle') });   // (?notitle: tests and captures, no first-open card over them)
 // the first-open cards for what isn't a window (docs/first-steps-plan.md §3): a dungeon's first room (the fight held

@@ -10,6 +10,8 @@
 // Hand (ch6_the_glass_keep: through the Praetor's Door to the Glass Legate, and Aurelle's letter in the case at his belt).
 // Entry: cobb_hub. Bound in by src/story/adapter.js from the sim (core.js boss_<id>; lore.js frag_<id>; quests.js q_ =
 // −1 locked · 0 available · 1 active · 2 ready · 3 done). Flags: met_cobb.
+// (T4, docs/ember-throne-plan.md §5; world doc v1.88) After the finale (flag_finale, the sim's, read-only): a greet line,
+// and Brother Luke, the house's new lay brother, who took the Stair before anyone could show him the woodpile.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -26,6 +28,7 @@ VAR frag_heights_watch_book = 0
 VAR frag_heights_chain_plate = 0
 VAR q_ch6_the_praetory = -1
 VAR q_ch6_the_glass_keep = -1
+VAR flag_finale = 0
 
 == cobb_hub ==
 { flag_met_cobb == 0: -> cobb_first_meet }
@@ -60,6 +63,7 @@ A stocky lay brother in a leather apron is splitting wood by an iron-banded door
 {&Brother Cobb is stacking logs against the barracks door, each one squared to the last.|"Who goes there? That's the guard's way. Mine's: hello again."|Cobb is sitting on the chopping block, oiling a key the length of his hand.}
 // (one line at most, the story as it stands now: the first that holds)
 {
+- flag_finale == 1: "Stand down. That's what the guard said at the end of a war, when the watch could go home. Mine's: about time."
 - q_ch6_the_glass_keep == 3: "The prior has the letter on the altar. I go in and look at it, now and then. I can't read it from the door, but I know what it says."
 - q_ch6_the_glass_keep == 2: "You're back from the Keep. Sit on the block. Tell me all of it."
 - q_ch6_the_glass_keep == 1: "Through the Praetor's Door, and down into the Keep. Mind the floor."
@@ -82,6 +86,7 @@ A stocky lay brother in a leather apron is splitting wood by an iron-banded door
 + { q_ch6_the_glass_keep == 0 } [What's through the Praetor's Door? #mark: quest] -> cobb_keep_offer
 + { q_ch6_the_glass_keep == 1 } [About the Glass Keep… #mark: quest active] -> cobb_keep_active
 + { q_ch6_the_praetory == 1 && boss_guard_lamp == 0 } [Tell me about the guard-lamp.] -> cobb_lamp
++ { flag_finale == 1 } [How's Brother Luke?] -> cobb_luke
 + [Who was your grandfather?] -> cobb_grandad
 + [What are all the keys for?] -> cobb_keys
 + [I'll be going.] -> cobb_bye
@@ -150,6 +155,13 @@ Cobb sits down on the chopping block.
 "So it didn't go out. She put it out." He looks at the keys in his lap. "Since the Fall we've all said the flame failed. My dad said it. I've said it to the novices."
 "The Cult took a young man up the Stair. They didn't carry him all that way for his company. If he's what you say he is, he's got the whole song. The last verse with it, same as she had."
 "And up at the Throne they're lighting it again." He stands up. "Take that to the prior. Now, not after supper. He'll want to read it sitting down, and then he'll want to stand up."
+-> cobb_topics
+
+// ── after the finale: Lucan, a lay brother of the house now, the Stair his ──
+== cobb_luke ==
+"Lay brother's work, same as mine. I showed him the woodpile, the roof and the goats. He took the Stair. Nobody showed him that."
+"He doesn't talk, so I talk for both of us. The prior says he's never heard me so cheerful. I've put Luke down for the woodpile Thursdays. He nodded. I'm taking that as yes."
+"He swings an axe like a man who's had lessons. Very pretty. Hits the block every time. We're working on it."
 -> cobb_topics
 
 // ── about him and the keys ──

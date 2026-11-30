@@ -100,7 +100,11 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // Guard's purple-black and gilt, a pale iron mask lit the lamp's violet-white, rimed), the guard-lamp (a great lantern of pale iron,
   // built in code: creatures.js guardlamp; it hangs on its chain till Cobb's key, LAMP_AIR) and the Glass Legate (an Ashbound
   // officer of the old harness, glassed at every joint, the sealed letter-case at his hip)
-  praetorian: 'enemy_praetorian', guard_lamp: 'boss_guard_lamp', glass_legate: 'boss_glass_legate' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  praetorian: 'enemy_praetorian', guard_lamp: 'boss_guard_lamp', glass_legate: 'boss_glass_legate',
+  // (the Ember Throne, docs/ember-throne-plan.md §3, §4; variants TR1, TRB1) the rite-risen (the Cult's faithful risen Ashbound
+  // by the Rite: the charcoal robe and its ember trim, the skin ash, the vessel's light at the breast) and the vessel (pale iron
+  // the size of a cart, burning in the pit's mouth: built in code, creatures.js vessel; dark, it rimes over: VESSEL_KIND)
+  rite_risen: 'enemy_rite_risen', the_vessel: 'boss_the_vessel' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -128,7 +132,12 @@ const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.k
 const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid', 'enemy_revenant']));   // (they rise from the ground and shamble)
 // (the Soulcracks, heights-plan.md §4b) a kind that plays its `spawn` clip as it comes in, as the Ashbound rise, but walks
 // at its own stride: the glass-touched stand up out of the glass they sat in (Sit_Floor_StandUp), a choir statue woken too
-const RISE_LOOK = new Set(['enemy_glasstouched']);
+const RISE_LOOK = new Set(['enemy_glasstouched', 'enemy_rite_risen']);   // (T6: the faithful get up off the floor where they lay down for the Rite, Lie_StandUp)
+// (the Ember Throne, T6) the vessel: dark once Lucan's verse is sung (battle.dark), it gutters and rimes over (its sitdown and sit
+// clips, as a figure sits); a rank of the faithful still on the floor then falls still where it stands (e.still: held in its
+// idle's first frame). Lucan an ally (battle.lucan): bound, then singing, then sitting on the rim, his hands tied throughout
+// (the story's); the Kindler a point (battle.kindler) preaching at the rim, then walking in in his shirtsleeves
+const VESSEL_KIND = 'the_vessel';
 // (the Praetory, H4) the guard-lamp hung on its chain over the Barracks Chapel (battle.js e.hung, till Brother Cobb's key):
 // drawn LAMP_AIR over the floor (anim.js; the figure's air, hybrid.js), and coming down in LAMP_FALL s when the chain
 // goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again (Lie_StandUp, his spawn
@@ -447,6 +456,16 @@ export function createRenderer(canvas, sim, input) {
   // drops in LAMP_FALL s, falling as a weight does); the guard lying and standing (the enemy loop); Brother Cobb's figure's
   // own playback; the chain's telling (bossLampDown coming), for his key and the chain's shiver (hybrid.js lampOf)
   const lampWas = new WeakMap(), lainAt = new WeakMap(), stood = new WeakSet(), cobbPres = new WeakMap();
+  // (T6, the Ember Pit) the Kindler's figure's own playback, by the fight; Lucan down and up again; the vessel of the fight; which
+  // of the Kindler's lines from the rim have been said this fight
+  const kindPres = new WeakMap(), lucanDown = new WeakMap(), lucanUp = new WeakMap(), saidIn = new WeakMap(), vesselDarkAt = new WeakMap();
+  const vesselOf = (S) => (S.world.enemies || []).find((o) => o.kind === VESSEL_KIND) || null;
+  function finaleLines(e) {
+    const B = sim.battle; let said = saidIn.get(B); if (!said) saidIn.set(B, (said = new Set()));
+    const say = (k, text, sub) => { if (said.has(k)) return; said.add(k); bannerNext = { text, sub, for: 3400, small: true }; };
+    if (e.rank && e.kind === 'rite_risen' && B.kindler.state === 'preach') say('rank', 'The Kindler, from the rim', FINALE_LINES.rankCut);
+    if (e.lucanGuard && B.kindler.state === 'preach') say('guard', 'The Kindler, from the rim', FINALE_LINES.guardDown);
+  }
   /** @type {{ at: number, id: number, wind: number } | null} */ let lampTurn = null;
   function lampAir(e, now) {
     let s = lampWas.get(e); if (!s) lampWas.set(e, (s = { hung: !!e.hung, drop: e.hung ? null : -1e9 }));
@@ -828,10 +847,16 @@ export function createRenderer(canvas, sim, input) {
     // the Kingstone's other companies (battle.js startRing: sim world.allies): people on our side, each its own look and
     // kit, as the Bowl's rivals are drawn but ringed as friends
     for (const m of sim.world.allies || []) {
-      const atl = memberAtlas(m, m.actor || MEMBER_LOOK[m.cls]); if (!atl || m.x === undefined) continue;
+      // (T6) Lucan at the Ember Pit's rim: bound between his guards (npc_lucan_bound, his tied hands before him, head down), then
+      // singing the last verse with his hands still tied (npc_lucan_sing), and once it's sung, sitting on the rim (its sit);
+      // downed mid-verse he lies, and gets up again (Lie_StandUp) when the sim stands him (standAt)
+      const lucan = !!m.lucan, atl = lucan ? partyAtlas(m.bound && !m.singing ? 'npc_lucan_bound' : 'npc_lucan_sing') : memberAtlas(m, m.actor || MEMBER_LOOK[m.cls]); if (!atl || m.x === undefined) continue;
       const as = spreadOf(m), rx = lerp(m, 'x') + as.x, ry = lerp(m, 'y') + as.y, rz = heightAt(sim.world, Math.floor(rx), Math.floor(ry)), rp = project(rx, ry, rz);
-      const a = pickAnim(m, atl, { now, x: rx, y: ry, moving: m.moving, faceX: m.fx, faceY: m.fy, facing: m.act > 0 || !m.moving, dead: m.down, stride: STRIDE.hero, seed: (m.id * 0.37) % 1 });
-      draws.push({ d: rx + ry, fx: ox + rp.sx, fy: oy + rp.sy, h: rz * ZH, k: rx + ry, look: lookOf(m, m.down ? 0.35 : 0), team: m.down ? 0 : 1, atl, a, uid: m.id, u: m });
+      let up = undefined; if (lucan) { const was = lucanDown.get(m); if (was && !m.down) lucanUp.set(m, now); lucanDown.set(m, !!m.down); const t0 = lucanUp.get(m); if (t0 !== undefined && now - t0 < 700) up = (now - t0) / 700; }
+      const v = lucan ? vesselOf(sim) : null;
+      const a = pickAnim(m, atl, { now, x: rx, y: ry, moving: m.moving, faceX: v ? v.x - rx : m.fx, faceY: v ? v.y - ry : m.fy, facing: lucan || m.act > 0 || !m.moving, dead: m.down, stride: STRIDE.hero, seed: (m.id * 0.37) % 1,
+        sit: lucan && !!(sim.battle && sim.battle.dark), spawnP: up });
+      draws.push({ d: rx + ry, fx: ox + rp.sx, fy: oy + rp.sy, h: rz * ZH, k: rx + ry, look: lookOf(m, m.down ? 0.35 : 0), team: m.down ? 0 : 1, atl, a, uid: m.id, u: m, ...(lucan ? { guide: true } : {}) });   // (T6: Lucan on a gold ring, someone you've come down for)
     }
     // named townsfolk (sim world.npcs): idle where they stand, turning to you as you come near, with a
     // gesture now and then. Their playback state is presentation-only, kept here by NPC id.
@@ -892,6 +917,17 @@ export function createRenderer(canvas, sim, input) {
         if (lamp && lampTurn && lampTurn.at > now - 1600 && u.turned !== lampTurn.at) { u.turned = lampTurn.at; u.fidgetN++; }   // (he turns the key as the chain's told)
         const a = pickAnim(u, atl, { now, x: cb.x, y: cb.y, moving: false, faceX: lamp ? lamp.x - cb.x : 0, faceY: lamp ? lamp.y - cb.y : -1, facing: true, dir0: 2, stride: STRIDE.walk, seed: u.seed });
         draws.push({ d: cb.x + cb.y, fx: ox + cp.sx, fy: oy + cp.sy, h: cz * ZH, k: cb.x + cb.y, look: null, team: 0, atl, a, who: u, guide: true }); } }
+    // (T6) the Kindler at the Ember Pit's rim (battle.kindler: a point, never struck): preaching with his arms up to his faithful
+    // (npc_kindler_rite), then, his coat off and laid on the rim (hybrid.js coatOf), walking in in his shirtsleeves to the pit's
+    // mouth (npc_kindler_walk); 'in', nothing
+    { const B = sim.battle, kd = B && B.kindler;
+      if (kd && kd.state !== 'in') { const walking = kd.state === 'walking', atl = partyAtlas(walking ? 'npc_kindler_walk' : 'npc_kindler_rite');
+        if (atl) { let u = kindPres.get(B); if (!u) kindPres.set(B, (u = { fidgetN: 0, lookN: 0, seed: 0.61, at: { x: kd.x, y: kd.y } }));
+          if (!walking) { u.at.x = kd.x; u.at.y = kd.y; }
+          const v = vesselOf(sim), kz = heightAt(sim.world, Math.floor(kd.x), Math.floor(kd.y)), kp = project(kd.x, kd.y, kz);
+          const a = pickAnim(u, atl, { now, x: kd.x, y: kd.y, moving: walking, faceX: walking ? kd.tx - kd.x : 0.4, faceY: walking ? kd.ty - kd.y : 1, facing: true, dir0: 2, stride: strideOf(atl, STRIDE.walk), seed: u.seed });
+          draws.push({ d: kd.x + kd.y, fx: ox + kp.sx, fy: oy + kp.sy, h: kz * ZH, k: kd.x + kd.y, look: null, team: undefined, atl, a, who: u });
+          void v; } } }
     // enemies: one atlas per kind (ENEMY_ACTOR); the Ashbound rise from the ground, and the slain collapse, lie, then fade
     for (const e of sim.world.enemies || []) {
       if (e.kind === 'lantern') {                                                 // Brother Teague's lit cage (battle.js): the harvester's cage, held up at his side
@@ -921,9 +957,16 @@ export function createRenderer(canvas, sim, input) {
       if (lying && !lainAt.has(e)) lainAt.set(e, now); else if (!lying && lainAt.has(e)) { lainAt.delete(e); stood.add(e); }
       const deadT = lying ? Math.min(DEATH_T - 0.5, (now - lainAt.get(e)) / 1000) : dead ? DEATH_T - Math.max(0, e.dead || 0) : 0;
       const up2 = rises || (stood.has(e) && e.spawn > 0);
-      const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2,
+      // (T6: the faithful's first rank cut down, the first of Lucan's guards down while the Kindler preaches: his lines, once)
+      if (dead && sim.battle && sim.battle.kindler) finaleLines(e);
+      const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving && !e.still, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2, sit: e.kind === VESSEL_KIND && !!(sim.battle && sim.battle.dark),
         spawnP: e.spawn > 0 && up2 ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
       if (stood.has(e) && !(e.spawn > 0)) stood.delete(e);
+      if (e.still && !dead && skelAtlas.meta.clips.idle) a.frame = skelAtlas.meta.clips.idle.start;   // (T6: the flame out, the faithful fall still)
+      // (T6: the vessel dark: its guttering, then dark and rimed, whatever strikes it: its Hit clip relit the flame for its 0.4 s)
+      if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
+        if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
+        if (dk && Cl.sit && Cl.sitdown) { const t = (now - vesselDarkAt.get(e)) / 1000; a.frame = t < Cl.sitdown.len / Cl.sitdown.fps ? Cl.sitdown.start + Math.min(Cl.sitdown.len - 1, Math.floor(t * Cl.sitdown.fps)) : Cl.sit.start; a.atk = null; } }
       const fade = dead && !lying ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
       const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
       draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
@@ -1369,7 +1412,43 @@ export function createRenderer(canvas, sim, input) {
       return; }
     if (e.ended) sfx.end('boss_attention', e.by);
   });
-  sim.bus.on('battle', (b) => { if (!b.on) { sfx.endAll(['boss_attention', 'boss_attention_told', 'boss_standing_told', 'boss_lamp_told']); lampTurn = null; } });
+  sim.bus.on('battle', (b) => { if (!b.on) { sfx.endAll(['boss_attention', 'boss_attention_told', 'boss_standing_told', 'boss_lamp_told', 'boss_ranks_told', 'boss_flare']); lampTurn = null; } });
+  // ── the Ember Pit (T6; battle.js 'verse'; docs/ember-throne-plan.md §4): the vessel's fight as the ending is told ───────────
+  // the ranks walking up out of the Ranks two by two (told at the doorway they come through: boss_ranks_told; they get up off
+  // the floor, RISE_LOOK); one that reaches the pit's mouth walks into the fire (boss_fed: its light drawn into the flame, the
+  // flame flaring); the Kindler walking in last (his coat on the rim: hybrid.js coatOf), the vessel flaring for 10 s
+  // (boss_flare round its foot); Lucan's verse (an aura of its own while he sings: skillfx.js verseAura; broken, the voice
+  // shattering, boss_verse_broken); the flame going out (boss_verse_done, the vessel guttering into its dark, rimed); the
+  // vessel broken (boss_vessel_broken, its iron flying, and the faithful going free: their light up out of each, freed)
+  sim.bus.on('bossRanks', (e) => {
+    if (e.coming) { moment('boss_ranks_told', e, { ally: true, life: e.wind || undefined }); if (!banner || banner.until < clock()) banner = { text: e.feed ? 'A rank of the faithful walks up' : 'A rank of the faithful comes', sub: e.feed ? 'cut them down before they reach the pit' : 'they fight now: the Kindler has gone in', until: clock() + 1800, small: true }; }
+  });
+  sim.bus.on('bossFed', (e) => {
+    const v = vesselOf(sim); moment('boss_fed', { ...e, tx: v ? v.x : e.x, ty: v ? v.y : e.y }, { ally: true }); puffs.push({ kind: 'vesselfed', x: v ? v.x : e.x, y: v ? v.y : e.y }); blast(v ? v.x : e.x, v ? v.y : e.y, clock(), 0.4, 1.4);
+    banner = { text: FINALE_LINES.fed[0], sub: FINALE_LINES.fed[1], until: clock() + 2200, small: true };
+  });
+  sim.bus.on('bossFlare', (e) => { if (e.on) moment('boss_flare', e, { ally: true, life: e.t || 10 }); else sfx.end('boss_flare', e.by); });
+  sim.bus.on('bossKindlerIn', (e) => {
+    if (e.walking) { banner = { text: FINALE_LINES.kindler[0], sub: FINALE_LINES.kindler[1], until: clock() + 3400 }; return; }
+    if (e.landed) { const v = vesselOf(sim); moment('boss_kindler_in', { ...e, x: v ? v.x : e.x, y: v ? v.y : e.y }, { ally: true }); jolt('stamp', e.x, e.y); blast(e.x, e.y, clock(), 0.6, 1.6); puffs.push({ kind: 'vesselfed', x: v ? v.x : e.x, y: v ? v.y : e.y }); }
+  });
+  sim.bus.on('bossVerse', (e) => {
+    if (e.start) { banner = { text: FINALE_LINES.verse[0], sub: FINALE_LINES.verse[1], until: clock() + 3200 }; moment('boss_verse_start', { ...e, tid: e.lucan }, { ally: true, foeBy: false }); return; }
+    if (e.broken) { moment('boss_verse_broken', { ...e, tid: e.lucan }, { ally: true, foeBy: false }); banner = { text: FINALE_LINES.broken[0], sub: FINALE_LINES.broken[1], until: clock() + 2600, small: true }; }
+  });
+  sim.bus.on('bossVerseDone', (e) => {
+    const v = vesselOf(sim); moment('boss_verse_done', { ...e, x: v ? v.x : e.x, y: v ? v.y : e.y }, { ally: true }); jolt('bossDown', v ? v.x : e.x, v ? v.y : e.y); puffs.push({ kind: 'vesseldark', x: v ? v.x : e.x, y: v ? v.y : e.y });
+    sfx.endAll(['boss_flare', 'boss_ranks_told']);
+    banner = { text: FINALE_LINES.dark[0], sub: FINALE_LINES.dark[1], until: clock() + 3200 }; bannerNext = { text: FINALE_LINES.mute[0], sub: FINALE_LINES.mute[1], for: 3000, small: true };
+  });
+  sim.bus.on('bossVesselBroken', (e) => {
+    moment('boss_vessel_broken', e, { ally: true }); jolt('bossDown', e.x, e.y); puffs.push({ kind: 'vesselbreak', x: e.x, y: e.y }); blast(e.x, e.y, clock(), 0.8, 2);
+    for (const id of e.ids || []) { const g = (sim.world.enemies || []).find((o) => o.id === id); if (g) { moment('rite_freed', { x: g.x, y: g.y, tid: id }); fx.rise(g.x, g.y, { now: clock(), life: 2.2, col: SOUL_FREE }); } }
+    fx.rise(e.x, e.y, { now: clock(), life: 3.2, col: SOUL_FREE });   // (the Kindler with them, and every one that walked in)
+    bannerNext = { text: FINALE_LINES.free[0], sub: FINALE_LINES.free[1], for: 4200 };
+  });
+  // the fight's first words: the Kindler from the rim, Lucan bound (the story agent's)
+  sim.bus.on('bossWave', ({ id }) => { if (id === VESSEL_KIND) bannerNext = { text: 'The Kindler, from the rim', sub: FINALE_LINES.welcome, for: 4200, small: true, then: { text: 'Lucan, bound', sub: FINALE_LINES.lucan, for: 3800, small: true } }; });
   // (H2, the Bell Ledge: battle.js roomAllies 'redhandTurn') Nan Ruddock's crossbows turn and fight beside the company (the
   // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
   let posted = null;
@@ -1411,6 +1490,17 @@ export function createRenderer(canvas, sim, input) {
   const LAMP_LINES = { told: ['The guard-lamp comes down on its chain', 'strike the lamp: its guard close round it take a share of every blow'],
     cobb: 'Brother Cobb: \u201cStand clear! That is, mind your heads.\u201d', stands: ['A Praetorian stands up again', 'while the lamp burns'],
     broken: ['The guard-lamp is broken', 'the Empress\u2019s guard lie down at their posts'], legate: ['The Glass Legate holds out his case', 'for the Lady Livia, into her hand'] };
+  // (T6, the Ember Pit: the story agent's lines)
+  const FINALE_LINES = { fed: ['A rank walks into the fire', 'the vessel burns brighter'],
+    kindler: ['The Kindler walks in last', '\u201cMost of them volunteered.\u201d The vessel flares: keep out of its fire'],
+    verse: ['Lucan sings the last verse', 'everything in the pit turns on him: keep him standing till it\u2019s sung'],
+    broken: ['Lucan\u2019s breath breaks', 'he\u2019ll get up and start the verse again'],
+    dark: ['The flame goes out', 'the vessel is dark and cold: break it'], mute: ['Lucan stops singing', 'he tries to speak, and nothing comes'],
+    free: ['The vessel is broken', 'the faithful go free, the Kindler with them'],
+    welcome: '\u201cCome in, friends, come in. After tonight nobody need ever be tired again. Isn\u2019t that worth the climb?\u201d',
+    rankCut: '\u201cMust you, friend? They walked all this way. Let them walk the last of it.\u201d',
+    guardDown: '\u201cLeave Luke be, friend. He\u2019ll sing for us once it\u2019s lit. He has the voice for it. Everyone always said so.\u201d',
+    lucan: '\u201cCut me loose when you can. I know the verse. I\u2019d like to finish something.\u201d' };
   const bossLine = {
     // (the Greenwood's, greenwood-plan.md §4c, §4d: the Tally's beads, the Green Warden's roots, the Tithe-Reeve's arrears)
     beads: ['moves a bead', 'every bead it moves brings a tallyman out of the frame: put it down fast'],
@@ -1431,7 +1521,8 @@ export function createRenderer(canvas, sim, input) {
     cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'],
     choir: ['wakes his choir', 'where the glass cracks, a pilgrim steps out to fight'],
     standing: ['burns over the altar', 'while it burns, its guard get up again: hold them till Brother Cobb\'s key'],
-    attention: ['calls the hall to attention', 'his guard on the marked ground can\'t be hurt: strike the Legate'] };   // (H4: the story agent's)   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    attention: ['calls the hall to attention', 'his guard on the marked ground can\'t be hurt: strike the Legate'],
+    verse: ['burns in the pit\'s mouth', 'cut the faithful down before they reach it; free Lucan and keep him standing while he sings'] };   // (T6: the story agent's)   // (H4: the story agent's)   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');
@@ -1472,6 +1563,7 @@ export function createRenderer(canvas, sim, input) {
   // the count (sim lamps.js): a lamp breaks with its keeper, its souls going up in a violet column; a cage breaks underfoot
   const SOUL_FREE = [200, 180, 255];
   sim.bus.on('lampBroken', (l) => {
+    if (l.id === VESSEL_KIND) { fx.rise(l.x, l.y, { now: clock(), life: 2.6, col: SOUL_FREE }); return; }   // (T6: the vessel's own banners, bossVesselBroken)
     banner = { text: `${l.name} breaks`, sub: l.first ? `${l.held} souls go free · its line lies down` : 'its line lies down', until: clock() + 3600 };
     fx.rise(l.x, l.y, { now: clock(), life: 2.6, col: SOUL_FREE });
   });
@@ -1574,7 +1666,11 @@ export function createRenderer(canvas, sim, input) {
     octx.font = `600 ${Math.round(size * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
     octx.fillStyle = `rgba(8,5,14,${0.75 * a})`; octx.fillText(banner.text, vw / 2 + 1.5 * k, y + 1.5 * k);
     octx.fillStyle = `rgba(240,200,130,${a})`; octx.fillText(banner.text, vw / 2, y);
-    if (banner.sub) { octx.font = `${Math.round(12 * k)}px Georgia, serif`; octx.fillStyle = `rgba(200,190,176,${a})`; octx.fillText(banner.sub, vw / 2, y + 22 * k); }
+    // (T6: a spoken line longer than the screen is wide, the Kindler's from the rim, wraps onto a second and third line)
+    if (banner.sub) { octx.font = `${Math.round(12 * k)}px Georgia, serif`; octx.fillStyle = `rgba(200,190,176,${a})`;
+      const lines = [], max = vw - 28 * k; let cur = '';
+      for (const w of banner.sub.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && octx.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t; }
+      lines.push(cur); lines.forEach((l, i) => octx.fillText(l, vw / 2, y + (22 + 15 * i) * k)); }
   }
   // Tap-to-move destination: a small gold iso ring that pulses in, with a faint dot trail
   // along the remaining path; gone the moment the hero arrives or the stick takes over.

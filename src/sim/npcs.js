@@ -119,6 +119,10 @@ export const NPCS = {
   // barracks' old door (the inn's west end, where the Empress's guard were quartered before the Fall); gives and takes in
   // The Night Key and Into Her Hand
   brother_cobb: { region: 'heights', spots: [['inn', [-4, 8]]], knot: 'cobb_hub', flags: ['met_cobb'] },
+  // (T4, docs/ember-throne-plan.md §5) Brother Luke: Lucan after the finale, a lay brother of the house with no voice, who
+  // sweeps the Pilgrims' Stair; out at its foot by the Frozen Hospice's north-east gate (`afield` once the finale is set:
+  // `flag`). He sets nothing (no `flags`: Ink can't open anything through him)
+  brother_luke: { region: 'heights', afield: { region: 'heights', at: [182, 197], flag: 'finale', place: 'the foot of the Stair' }, spots: [], knot: 'luke_hub', flags: [] },
   sister_hild: { region: 'heights', afield: { region: 'heights', at: [149, 202], after: 'ch5_paid_in_full', place: 'the Frozen Hospice' }, spots: [], knot: 'hild_hub', flags: ['met_hild'], kin: ['brannoc'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with

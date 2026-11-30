@@ -109,6 +109,10 @@ export const DRESS = {
   // (the chasm theme's stone; its look the renderer's, convert.js): glass shelves out of the walls, spires, the pilgrims
   // fused where they stopped, the seams' light, the Cult's lantern racks
   glasscrack: { rooms: ['cave', 'cave', 'cave'], decor: ['boulder', 'lantern', 'bones'], obstacles: ['boulder'] },
+  // (T2, docs/ember-throne-plan.md §2: the Ember Throne; T5 the Undervaults' runeplate floors) the flame's palace: black
+  // stone set with rune plates of pale iron, faintly lit (rune_plate, flat), the empire's lamps of pale iron gone dark
+  // (pale_lamp), the Rite's altars, the Voices' stalls; its look the renderer's (convert.js)
+  runeplate: { rooms: ['crypt', 'colonnade', 'crypt'], decor: ['pale_lamp', 'urns', 'bones'], obstacles: ['pillar'] },
 };
 // An authored room (plans.js), dressed for what it was (the dressing pass: docs/vale-dungeon-dressing.md). Its plan's
 // `dress` names the pieces; each name is a small recipe here, placed by the room's own axes: u along its length, v
@@ -150,6 +154,10 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // hung on its chain over the floor before it (walked under: FLAT_PROPS; the lamp's fight starts under it, battle.js
   // `standing`)
   'chapel_altar', 'guard_lamp',
+  // (T2, the Ember Throne: docs/ember-throne-plan.md §2) a rune plate set in the floor (one tile, flat, walked over), an
+  // empire lamp of pale iron, dark (one tile), the Rite's altar (2 along its back wall × 1), a Voice's carved stall (2 × 2),
+  // the faithful's empty robes on the Ranks' floor (one tile, flat)
+  'rune_plate', 'pale_lamp', 'rite_altar', 'voice_stall', 'robes',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -175,6 +183,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
   root: 6, root_curtain: 4, great_lamp: 1, soul_cage: 4,   // (the Root Vault's, G5)
   chapel_altar: 1, guard_lamp: 1,   // (the Praetory's Barracks Chapel, H4)
+  rune_plate: 14, pale_lamp: 10, rite_altar: 1, voice_stall: 6, robes: 8,   // (the Ember Throne's, T2)
   glass_shelf: 3, glass_spire: 8, fused_pilgrim: 8, lantern_rack: 2,   // (the Soulcracks', H3; the light seam's cap is dresscaps.js's, a light's)
   bell_post: 1,   // (the Bell Ledge's, H2; the cornice no cap: a run is many tiles, as a rail's)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
@@ -222,6 +231,11 @@ Object.assign(PLAN_OB, { glasscrack: [] });
 Object.assign(PLAN_OB, { palace: [] });
 Object.assign(DOOR_LIGHT, { glasscrack: 'lantern' });
 Object.assign(PLAN_THEME, { glasscrack: 'cave' });
+// (T2) the Ember Throne: nothing stands out on its floors but its own pieces; the Cult's braziers at its doorways (its own
+// lamps are dark)
+Object.assign(PLAN_OB, { runeplate: [] });
+Object.assign(DOOR_LIGHT, { runeplate: 'brazier' });
+Object.assign(PLAN_THEME, { runeplate: 'crypt' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
  * owner, 2026-11-28, of the Gull Isles' gun deck: "dressing should have rules to not repeat and line up the same
  * dressing") a row as a place's things stand in it: the piece in twos and threes at the row's step, a gap two to four
@@ -542,6 +556,24 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       // on its chain 4 tiles in front of it, where its fight opens (battle.js `standing`: the lamp is struck there once
       // Brother Cobb's key brings the chain down)
       case 'chapel_lamp': if (unit(L * 0.5, -Wd + 1, -1, 0, 0, 0, 'chapel_altar')) putAt(L * 0.5, -Wd + 5, 'guard_lamp'); break;
+      // ── the Ember Throne (T2, docs/ember-throne-plan.md §2; plans.js ember_throne). Rune plates set in the floor where they
+      // were laid, never in a line (§4.6: at their own uneven places, flat, walked over; the Court of Plates' whole floor of
+      // them); the empire's dark lamps of pale iron at the back wall's thirds and the ends (the Lamp Gallery's in broken rows
+      // down both long walls); the Rite's altar against the back wall's middle (2 along it, its anchor the east tile); the
+      // six Voices' stalls round the Hall of Voices' back and ends (2 × 2, the anchor the south-east tile) at uneven steps;
+      // the Ember Throne itself in the Empty Seat, on the back wall's middle; the faithful's robes on the Ranks' floor; the
+      // crater's glass drifted in at the Crater Gate (glass spires). The Ember Pit is the floor's stairwell (`ember_pit`:
+      // the stairs' look, createWorld)
+      case 'rune_plates': for (const [u, v] of [[-0.62, -0.48], [-0.18, 0.34], [0.26, -0.58], [0.7, 0.22], [-0.44, 0.7], [0.08, -0.12]]) putAt(u * L, v * Wd, 'rune_plate'); break;
+      case 'rune_floor': for (const [u, v] of [[-0.7, -0.6], [-0.42, -0.1], [-0.16, -0.66], [0.1, 0.08], [0.38, -0.44], [0.66, -0.06], [-0.66, 0.44], [-0.28, 0.62], [0.2, 0.58], [0.52, 0.4], [0.8, -0.56], [-0.02, -0.3]]) putAt(u * L, v * Wd, 'rune_plate'); break;
+      case 'pale_lamps': for (const [u, v] of [[-0.4, -1], [0.36, -1], [-1, -0.3], [1, 0.1]]) putAt(u * (L - 1), v * (Wd - 1), 'pale_lamp'); break;
+      case 'pale_lamp_rows': file(-(Wd - 1), -L * 0.85, L * 0.85, 4, 'pale_lamp', ['rune_plate'], 11); file(Wd - 1, -L * 0.7, L * 0.7, 5, 'pale_lamp', ['rune_plate'], 12); break;
+      case 'rite_altar': unit(0, -Wd + 1, -1, 0, 0, 0, 'rite_altar'); for (const s of [-1, 1]) putAt(s * 4, -Wd + 1, 'brazier'); break;
+      case 'voice_stalls': for (const [u, v] of [[-0.74, -1], [-0.5, -1], [0.36, -1], [0.74, -1], [-1, -0.55], [1, -0.5]]) unit(u * (L - 2), v * (Wd - 2), -1, 0, -1, 0, 'voice_stall'); break;
+      case 'empty_seat': unit(0, -Wd + 2, -2, 2, -1, 1, 'throne'); break;
+      case 'robes': for (const [u, v] of [[-0.56, -0.3], [-0.2, 0.42], [0.12, -0.5], [0.46, 0.1], [0.7, -0.66], [-0.74, 0.62]]) putAt(u * L, v * Wd, 'robes'); break;
+      case 'glass_drifts': for (const [u, v] of [[-0.78, -0.5], [0.7, -0.62], [0.82, 0.36]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
+      case 'ember_pit': break;
       case 'choir': for (const u of [-0.66, -0.48, 0.48, 0.66]) for (const v of [-0.74, -0.5]) putAt(u * L, v * Wd, 'fused_pilgrim');
         for (const [u, v] of [[-0.9, -0.2], [0.9, -0.36], [-0.86, 0.46], [0.84, 0.4]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open
@@ -615,7 +647,8 @@ FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
 /** the cornice's depth in from the Last Ledge's open edge, in tiles (H2) */
 export const CORNICE_DEEP = 4;
 FLAT_PROPS.add('cornice');   // (H2: the Last Ledge's snow lip, stood on: what gives way under the rearguard's fight)
-FLAT_PROPS.add('guard_lamp');   // (H4: the Praetory's guard-lamp hangs over the Barracks Chapel, walked under)
+FLAT_PROPS.add('guard_lamp');
+FLAT_PROPS.add('rune_plate'); FLAT_PROPS.add('robes');   // (T2: the Ember Throne's plates in the floor and the faithful's robes on it, walked over)   // (H4: the Praetory's guard-lamp hangs over the Barracks Chapel, walked under)
 FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   FLAT_PROPS.add('great_lamp');   // (G5: the Root Vault's great lamp hangs over the Lamp Hall, walked under)   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   const S = siteOf(site), FAM = familyAt(site, depth), kit = dressAt(site, depth), KIT = kit ? DRESS[kit] : null;   // (its furniture below: `human`, `themes`, or its kit)
@@ -792,7 +825,7 @@ export function createWorld(seed, theme, depth = 0, site = 'barrows') {
         for (const side of [-1, 1]) for (let u = -L * 0.35; u <= L * 0.35 + 0.01; u += 10) putAt(u, side * Wd * 0.55, 'vat');
         for (let i = 0; i < 2; i++) { const q = pickEdge(7); if (q) place(q[0], q[1], 'barrels'); }
       } else if (theme === 'crypt') {
-        for (const side of [-1, 1]) for (let u = -L * 0.45; u <= L * 0.45 + 0.01; u += 6) putAt(u, side * Wd * 0.5, 'sarcophagus');
+        for (const side of [-1, 1]) brokenRow(putAt, side * Wd * 0.5, -L * 0.45, L * 0.45, 6, 'sarcophagus', ['bones'], Math.round(r.cx), Math.round(r.cy), 26 + side);   // (§4.6; T5: the Undervaults' crypts, the one site of generated floors in play)
         for (let i = 0; i < 3; i++) { const q = pickEdge(6); if (q) place(q[0], q[1], 'bones'); }
       } else {
         for (let i = 0; i < 6; i++) { const q = pickEdge(6); if (q) place(q[0], q[1], 'bones'); }
@@ -886,6 +919,7 @@ export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   for (const st of world.structs) {
     const R = st.id.startsWith('stairsdown') ? level.descentRoom : st.id.startsWith('stairsup') ? level.entrance : null;
     if (R && R.dress && R.dress.includes('cut_stair')) st.look = 'cut_stair';
+    if (R && R.dress && R.dress.includes('ember_pit') && st.id.startsWith('stairsdown')) st.look = 'ember_pit';   // (T2: the Ember Pit is the floor's stairwell, the way into the Undervaults: core.js)
   }
   if (climbs(site)) world.climb = true;
   clearStairs(world);

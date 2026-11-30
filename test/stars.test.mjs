@@ -41,7 +41,7 @@ test('the rules: three for quick and clean, two for a reasonable time, one for t
   assert.equal(starsFor('barrows', r * 60 + 1, 0), 1);
   assert.equal(starsFor('mere_tower', 1, 0), 0, 'no end, no stars');
   for (const [k, [a, b]] of Object.entries(PAR)) { assert.ok(SITES[k], k); assert.ok(a > 0 && b > a, `${k}: quick under reasonable`); }
-  for (const k of Object.keys(SITES)) if (!SITES[k].parked && !['mere_tower', 'bowl', 'proving_pens'].includes(k)) assert.ok(PAR[k], `${k} has a par`);
+  for (const k of Object.keys(SITES)) if (!SITES[k].parked && !['mere_tower', 'bowl', 'proving_pens', 'undervaults'].includes(k)) assert.ok(PAR[k], `${k} has a par`);
   assert.equal(endOf('barrows').boss, 'quartermaster'); assert.equal(endOf('cinderworks').boss, 'stoker');
   assert.deepEqual(endOf('ninth_milestone'), { boss: null, secret: true }); assert.deepEqual(endOf('haddow_crypt'), { boss: null, secret: false });
 });

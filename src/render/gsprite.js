@@ -906,6 +906,10 @@ export function buildProps(seed) {
     cracks: [0, 1].map((v) => voxCracks(mulberry32((seed * 107 + v * 127 + 79) >>> 0))),
     coins: [voxCoins()], papers: [voxPapers()],
     puddle: [0, 1].map((v) => voxPuddle(mulberry32((seed * 109 + v * 131 + 83) >>> 0))),
+    // (T6, the Ember Throne: Luminati draws them as its own, convert.js RUNE_3D; these the pieces' stand-ins wherever ours are
+    // drawn: the empire's dark lamp an iron stand, a rune plate a mark on the floor, the Rite's altar an altar, a Voice's stall
+    // a pew, the faithful's robes a bedroll's cloth)
+    pale_lamp: [voxCandelabra()], rune_plate: [voxCircle()], rite_altar: [voxAltar()], voice_stall: [voxPew()], robes: [voxBedroll()],
     block: [newSprite(1, 1)],                                    // (a piece's footprint past its own tile: blocks, draws nothing)
   };
 }

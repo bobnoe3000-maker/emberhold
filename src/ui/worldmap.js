@@ -360,7 +360,8 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     for (const id of Object.keys(PAR)) {
       const S0 = SITES[id], at = siteXY[id]; if (!S0 || !at || S0.parked || !sim.landOpen(S0.region) || !siteOpen(id, S().revealed)) continue;
       const n = starsAt(id);
-      out.push({ key: 'site:' + id, kind: 'site', id, x: at[0], y: at[1], tap: true, cls: 'dgn' + (n === 3 ? ' gold' : n ? ' won' : ''), label: '', here: '', star: !!(q && q.site === id), stars: n });
+      const deep = id === 'ember_throne' && S().deep && S().deep.best ? `the Undervaults · floor ${S().deep.best}` : '';   // (T5: the best depth under the Pit, docs/ember-throne-plan.md §6)
+      out.push({ key: 'site:' + id, kind: 'site', id, x: at[0], y: at[1], tap: true, cls: 'dgn' + (n === 3 ? ' gold' : n ? ' won' : ''), label: deep, here: '', star: !!(q && q.site === id), stars: n });
     }
     return out;
   }

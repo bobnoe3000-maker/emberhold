@@ -16,17 +16,20 @@ test('plans: each floor runs entrance → rooms → its last hall, with one offs
     assert.ok(SITES[p.site] && (['vale', 'fens', 'reach', 'tidemark', 'heights', 'greenwood'].includes(SITES[p.site].region) || (SITES[p.site].parked && SITES[p.site].region === 'greenwood')), `${p.site} is a site of a land`);   // (the Reach since v1.124, the Tidemark since v1.150; a parked prototype may wait on a land not built: the Heights' (docs/pass-dungeon.md), the greenwood's)
     assert.equal(p.base, SITES[p.site].base, `${p.site}: the band's base as sites.js has it`);
     p.floors.forEach((f, fi) => {
-      assert.equal(f.spaces.filter((s) => s.role === 'offshoot').length, 1, `${p.site} floor ${fi + 1}: one offshoot`);
+      // (T2, docs/ember-throne-plan.md §2) the finale's Pit is its own: three spaces, no offshoot, the Ranks the one room
+      // before the Ember Pit, the hall at its floor's level (75, the game's top)
+      const pit = p.finale && fi === p.floors.length - 1;
+      assert.equal(f.spaces.filter((s) => s.role === 'offshoot').length, pit ? 0 : 1, `${p.site} floor ${fi + 1}: one offshoot`);
       const last = f.spaces.find((s) => s.role === 'descent' || s.role === 'end');
       const fights = f.spaces.filter((s) => s.role === 'room');
-      assert.ok(fights.length >= 2, `${p.site} floor ${fi + 1}: two rooms or more before its hall`);
+      assert.ok(fights.length >= (pit ? 1 : 2), `${p.site} floor ${fi + 1}: two rooms or more before its hall`);
       if (!p.flat) {
         assert.ok(fights.every((s) => s.lv <= /** @type {any} */ (last).lv), `${p.site} floor ${fi + 1}: no room above its hall`);
-        const up = fi === p.floors.length - 1 ? 1 : Math.max(1, (p.step || 1) - 1);   // (v1.150: a band of five's first floor spans three levels, its hall two up)
+        const up = pit ? 0 : fi === p.floors.length - 1 ? 1 : Math.max(1, (p.step || 1) - 1);   // (v1.150: a band of five's first floor spans three levels, its hall two up)
         assert.equal(/** @type {any} */ (last).lv, fi * (p.step || 1) + up, `${p.site} floor ${fi + 1}: the hall a level up`);   // (v1.144: `step` levels a floor, the Reach's two)
       }
     });
-    if (!p.flat) assert.equal(Math.max(...p.floors.flatMap((f) => f.spaces.map((s) => s.lv))), (p.floors.length - 1) * (p.step || 1) + 1, `${p.site}: the band's top`);
+    if (!p.flat) assert.equal(Math.max(...p.floors.flatMap((f) => f.spaces.map((s) => s.lv))), (p.floors.length - 1) * (p.step || 1) + (p.finale ? 0 : 1), `${p.site}: the band's top`);
     if (!p.flat && SITES[p.site].span) assert.equal(SITES[p.site].base + Math.max(...p.floors.flatMap((f) => f.spaces.map((s) => s.lv))), SITES[p.site].base + SITES[p.site].span - 1, `${p.site}: its top the band's`);
   }
 });
@@ -89,6 +92,6 @@ test('plans, built: each floor where its plan draws it, the same every visit, it
     for (let i = 0; i < q.length; i++) { const [x, y] = q[i].split(',').map(Number); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = K(x + dx, y + dy), c = L.cells.get(n); if (c && c.kind === 'floor' && !seen.has(n)) { seen.add(n); q.push(n); } } }
     for (const r of L.rooms) assert.ok(seen.has(K(r.cx, r.cy)), `${p.site} ${r.part}: reached from the way in`);
     assert.ok(a.exitAt, `${p.site} ${d + 1}: a stair up`);
-    assert.equal(!!a.stairsAt, d < p.floors.length - 1, `${p.site} ${d + 1}: stairs down only above the last floor`);
+    assert.equal(!!a.stairsAt, d < p.floors.length - 1 || !!SITES[p.site].under, `${p.site} ${d + 1}: stairs down only above the last floor (T5: the Ember Pit's into the Undervaults)`);
   });
 });

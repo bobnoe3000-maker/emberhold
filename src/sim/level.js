@@ -36,6 +36,9 @@ export const THEMES = {
   mire:   { name: 'Mire Halls',    wall: 'basalt', floors: ['soil', 'soil', 'sand', 'soil'],  hazard: 'water',  hazardScale: 0.2,  hazardCut: 0.68 },
   water:  { name: 'Drowned Works', wall: 'basalt', floors: ['soil', 'bone', 'soil'],          hazard: 'water',  hazardScale: 0.21, hazardCut: 0.64 },
   sluice: { name: 'Lock Halls',    wall: 'basalt', floors: ['soil', 'bone', 'soil'],          hazard: 'water',  hazardScale: 0.18, hazardCut: 0.6 },
+  // (T2, docs/ember-throne-plan.md §2) the Ember Throne's and the Undervaults': the flame's palace, rune plates of pale
+  // iron set in black stone, the crater's glass between them (its look the renderer's: the runeplate kit)
+  runeplate: { name: 'The Ember Throne', wall: 'obsid', floors: ['basalt', 'basalt', 'chasm'], hazard: 'lava', hazardScale: 0.18, hazardCut: 0.7 },
 };
 export const THEME_KEYS = ['dread', 'desert', 'poison', 'ember', 'lava', 'chasm'];
 

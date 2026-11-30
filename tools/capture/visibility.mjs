@@ -40,6 +40,9 @@ export const MAPS = {
   'cracks-f1': { scene: 'dungeon', site: 'soulcracks', floor: 0 }, 'cracks-f2': { scene: 'dungeon', site: 'soulcracks', floor: 1 },
   // (H4, H5, docs/heights-plan.md §4c: the Praetory's Guard House and the Glass Keep; the Hospice Charnel)
   'praetory-f1': { scene: 'dungeon', site: 'praetory', floor: 0 }, 'praetory-f2': { scene: 'dungeon', site: 'praetory', floor: 1 }, 'charnel-f1': { scene: 'dungeon', site: 'hospice_charnel', floor: 0 },
+  // (T6, docs/ember-throne-plan.md: the Ember Throne's three floors, the Undervaults' first three (runeplate, the ossuary, the chasm))
+  'throne-f1': { scene: 'dungeon', site: 'ember_throne', floor: 0 }, 'throne-f2': { scene: 'dungeon', site: 'ember_throne', floor: 1 }, 'throne-f3': { scene: 'dungeon', site: 'ember_throne', floor: 2 },
+  'under-f1': { scene: 'dungeon', site: 'undervaults', floor: 0 }, 'under-f2': { scene: 'dungeon', site: 'undervaults', floor: 1 }, 'under-f3': { scene: 'dungeon', site: 'undervaults', floor: 2 },
   'stair-f1': { scene: 'dungeon', site: 'pilgrims_stair', floor: 0 }, 'stair-f2': { scene: 'dungeon', site: 'pilgrims_stair', floor: 1 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)

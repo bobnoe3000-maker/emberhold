@@ -13,6 +13,11 @@
 // (quests.js: q_ / s_ for The Seventh Voice, read before this talk counts). The Grace's crew (*"Livia's crew. Let them
 // rest."*) is the region boss's line, for later: here it's only a ship he never called.
 
+// (T4, docs/ember-throne-plan.md §5; world doc v1.88) Brother Luke (content/npcs/brother_luke.json, entry luke_hub): Lucan
+// after the finale. The last verse took his voice; he stays with the house at Frosthold as a lay brother and sweeps the
+// Pilgrims' Stair from its foot at the Frozen Hospice, as the quiet sister did (the Hospice Charnel's slate). He can't
+// speak: every line of his is what he does, written as such, and once a knot at most a word or two chalked on the slate
+// at his belt, which he wipes with his sleeve, all but one corner. No speech marks for him, ever. He sets no flags.
 VAR hero_name = ""
 VAR hero_class = ""
 VAR hero_origin = ""
@@ -72,4 +77,39 @@ He stands, and puts the letters inside his coat. He looks at the sword on the st
 "My mother called me Luke. It never looked like much in wax."
 { q_ch4_seventh_voice == 1 && s_ch4_seventh_voice == 2: Hester Quaile will want to hear which way he went. }
 He walks down the tower stair and out through the yard, without hurrying. Behind him the dead on the roof stay where they fell. # flag: set lucan_gone
+-> END
+
+// ── Brother Luke, after the finale: mute, at the Stair's foot with a broom ──
+== luke_hub ==
+{&A young man in the house's undyed wool is sweeping snow off the bottom steps of the Stair with a birch broom. He sees you, finishes the step, and leans the broom on the wall to look at you properly.|Brother Luke is sweeping the Stair, a step at a time, from the bottom up. He lifts a hand without stopping.|Brother Luke is sitting on the third step, re-binding his broom's twigs with a strip of cloth that was once part of a very good coat.}
+{ fallen_name != "": He looks past you for {fallen_name}, then up the pass road toward Frosthold's chapel, and back at you, and waits until you nod. }
+-> luke_topics
+
+== luke_topics ==
++ [Lucan.] -> luke_name
++ [How are you?] -> luke_how
++ [You saved the Old Provinces.] -> luke_saved
++ [Do you miss it?] -> luke_miss
++ [I'll be going.] -> luke_bye
+
+== luke_name ==
+He shakes his head, not unkindly. He takes the slate from his belt, chalks LUKE on it in large plain capitals, and holds it up until you've read it.
+Then he wipes it with his sleeve, all but one corner.
+-> luke_topics
+
+== luke_how ==
+He considers it. Then he sweeps the next step clean, stands aside, and shows it to you, the way a man shows you a painting he has just finished.
+-> luke_topics
+
+== luke_saved ==
+He looks at you for a while. Then he chalks on the slate, and turns it round. It says: SHE DID. I FINISHED IT.
+He wipes it, and goes back to the step he was on.
+-> luke_topics
+
+== luke_miss ==
+He looks up the Stair, toward the Lip, for long enough that you think he hasn't heard. Then he puts two fingers to his throat, takes them away, and shrugs: a small shrug, one shoulder, not a sad one.
+-> luke_topics
+
+== luke_bye ==
+{&He nods, and picks up the broom.|He lifts a hand, and goes back to the step. There are a great many steps.|He sweeps a clean place on the bottom step, and nods at it, for you to sit on next time.}
 -> END

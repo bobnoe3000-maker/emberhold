@@ -216,6 +216,7 @@ export const HEIRLOOMS = {
   the_clans_half: { base: 'charm', name: "The Clans' Half", flav: 'The short half of the first tally. The empire kept the long one.', aff: ['hp', 'mp', 'def'] },   // (the First Barn's keepsake, G6)
   harvest_home: { base: 'amulet', name: 'Harvest Home', flav: 'Counted, at last, and let go.', aff: ['hp', 'def', 'atk'] },   // (the Unpaid, G7)
   sloes_cord: { base: 'charm', name: "Sloe's Cord", flav: 'Moth asked her leave to give it you. Nothing said no.', aff: ['mp', 'hpr', 'def'] },   // (Moth's chain's last, By Your Leave, G6)
+  the_vessels_rim: { base: 'amulet', name: "The Vessel's Rim", flav: "Pale iron off the vessel's rim, cold through. The Guild will want it sunk in deep water. It can wait.", aff: ['atk', 'crit', 'hp'] },   // (the Vessel, the Ember Throne's Pit, T3)
   all_posts_kept: { base: 'charm', name: 'All Posts Kept', flav: "The watch's word, round the lamp's rim. They kept it longer than anyone asked.", aff: ['def', 'hp', 'hpr'] },   // (the guard-lamp, the Praetory's Barracks Chapel, H4)
   the_legates_case: { base: 'amulet', name: "The Legate's Case", flav: "For the Lady Livia, into her hand and no one else's. You were the nearest.", aff: ['crit', 'atk', 'mp'] },   // (the Glass Legate, the Glass Keep, H4)
   the_quiet_sisters_slate: { base: 'charm', name: "The Quiet Sister's Slate", flav: 'Wiped every evening but one corner. In the corner, in chalk: A.', aff: ['mp', 'mpr', 'hp'] },   // (the Hospice Charnel's keepsake, H5)
