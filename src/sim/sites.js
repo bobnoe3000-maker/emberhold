@@ -121,12 +121,6 @@ export const SITES = {
   // (the owner, 2026-11-23, from a reference: "the reaches, high up on the ramparts": the ramparts kit, plans.js high_ramparts;
   // parked, a prototype for review, on no land yet)
   high_ramparts: { name: 'The High Ramparts', region: 'reach', theme: 'dread', base: 22, perFloor: 0, floors: 1, plan: true, family: 'yards', rooms: [5, 5], layout: 'halls', flat: true, parked: true, mix: 0x4a3b },
-  // (docs/dungeon-looks-plan.md item 13, docs/pass-dungeon.md: the `pass` kit, a mountain pass in the open air, from the
-  // owner's three references; plans.js pilgrims_stair) a prototype until (H2, docs/heights-plan.md §4) it was un-parked as
-  // the Heights' first band (61–64): the Lower Stair (the prototype made a band floor) and the Upper Stair, the Redhand
-  // turning on its Bell Ledge, the Cult's rearguard on the Last Ledge. It climbs (`climb`): its floors go up, not down.
-  // Its door the Frozen Hospice's north-east gate (outdoor.js HEIGHTS.hospice)
-  pilgrims_stair: { name: "The Pilgrims' Stair", region: 'heights', theme: 'dread', themes: ['dread', 'dread'], base: 61, perFloor: 2, floors: 2, span: 4, plan: true, family: 'stair', families: ['stair', 'upper'], rooms: [5, 5], layout: 'halls', band: true, climb: true, bosses: { 2: 'rearguard' }, dress: ['pass', 'pass'], mix: 0x5a17 },
   // (item 10: the `frostkeep` look, the barracks kit's fortress rooms frozen; plans.js praetory. Parked as the Stair is;
   // Highmarch's legionaries stand in for the Praetorians)
   praetory: { name: 'The Praetory', region: 'heights', theme: 'dread', base: 70, perFloor: 0, floors: 1, plan: true, family: 'siege', rooms: [5, 5], layout: 'halls', flat: true, parked: true, dress: ['frostkeep'], mix: 0x9a70 },
@@ -141,6 +135,12 @@ export const SITES = {
   // first tithe was taken and a hedge-caller lies under the threshold; found by the Greenwood's Chronicle set (lore.js
   // SET_REVEALS); no boss, its vault the clans' half of the first tally. Its door in the wood's south-west (GREENWOOD.firstbarn)
   first_barn: { name: 'The First Barn', region: 'greenwood', theme: 'storehouse', base: 60, perFloor: 0, floors: 1, plan: true, family: 'barn', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_clans_half', dress: ['granary'], mix: 0xf1b4 },
+  // (docs/dungeon-looks-plan.md item 13, docs/pass-dungeon.md: the `pass` kit, a mountain pass in the open air, from the
+  // owner's three references; plans.js pilgrims_stair) a prototype until (H2, docs/heights-plan.md §4) it was un-parked as
+  // the Heights' first band (61–64): the Lower Stair (the prototype made a band floor) and the Upper Stair, the Redhand
+  // turning on its Bell Ledge, the Cult's rearguard on the Last Ledge. It climbs (`climb`): its floors go up, not down.
+  // Its door the Frozen Hospice's north-east gate (outdoor.js HEIGHTS.hospice)
+  pilgrims_stair: { name: "The Pilgrims' Stair", region: 'heights', theme: 'dread', themes: ['dread', 'dread'], base: 61, perFloor: 2, floors: 2, span: 4, plan: true, family: 'stair', families: ['stair', 'upper'], rooms: [5, 5], layout: 'halls', band: true, climb: true, bosses: { 2: 'rearguard' }, dress: ['pass', 'pass'], mix: 0x5a17 },
 };
 export const SITE_IDS = Object.keys(SITES);
 

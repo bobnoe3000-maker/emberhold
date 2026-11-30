@@ -629,6 +629,7 @@ function outdoor(w, region) {
   // (dungeon-looks-plan item 7) the Tidemark's shore: the sim's huts, boats and nets, and the renderer's own dunes, surf,
   // wrack and rock pools
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
+  if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });   // (H2: the Pilgrims' Stair's door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -673,7 +674,9 @@ function outdoor(w, region) {
   }
   const town = W * D <= 96 * 96;
   const level = frame({ name: w.name || 'Emberfall', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
-    environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env } });
+    // (H2: the Heights' way down the Sol to Solmere is on the land's south edge, the camera's side: Luminati's outer pines
+    // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
+    environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
 }
 
@@ -2233,6 +2236,27 @@ function coastProp(kind, x, z, h, lk, { add, trim, open, room }) {
 // rock pool now and then down the east beach under the Lamp Fort, the surf a hand off every beach. None of it stands
 // near a way in, an arrival or a spawn point's ground (the visibility rule), and the roads keep their own tiles
 const SHORE_WALL = 'wood_planks_dark';
+/** (H2, docs/heights-plan.md §4) the Pilgrims' Stair's door on the Heights' overland (outdoor.js: its exit at the Frozen
+ *  Hospice's north-east gate): the foot of a stair going up north. Its first steps cut in the rock rise over the exit's
+ *  own tiles and on north off the track (the overland's own track to the Lip leaves the court west of it), between cheeks of
+ *  the pass's rock, to a crest the flight goes on up over and out of sight; a prayer post either side of its foot, the
+ *  pilgrims' cloths on them, a lamp on the east one (world.js buildPass's posts) @param {any} w @param {any} c */
+function stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
+  const E = (w.exits || []).find((e) => e.site === 'pilgrims_stair'); if (!E) return;
+  const cols = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c > E.x0 && c < E.x1 + 0.5) cols.push(i); }
+  const jE = Math.floor((E.y1 - 1 - y0) / 2), set = (i, j, ch, h) => { if (i >= 0 && j >= 0 && i < W && j < D) { tiles[j][i] = ch; heights[j][i] = h.toString(36); } };
+  if (!cols.length) return;
+  const ia = cols[0], ib = cols[cols.length - 1], N = 4;                       // (four steps: the exit's two rows, two more north)
+  for (let k = 0; k < N; k++) for (const i of cols) set(i, jE - k, 'ი', 3 + k);
+  for (let k = 1; k < N; k++) { set(ia - 1, jE - k, 'გ', 4 + k); set(ib + 1, jE - k, 'გ', 4 + k); }   // its cheeks, standing over the steps
+  for (let i = ia; i <= ib + 1; i++) set(i, jE - N, 'გ', 3 + N);              // the crest it climbs over
+  const fx = (E.x0 + E.x1) / 2, fy = E.y1;
+  // (the posts by the steps' upper half, not at the door's mouth: one there stood between the arrival and the camera)
+  sprites.push({ pass: { pieces: [{ k: 'post', x: X(E.x0 - 1), z: Z(E.y0 - 2.5), seed: 11 }, { k: 'post', x: X(E.x1 + 1), z: Z(E.y0 - 2.5), seed: 23, lamp: true },
+    { k: 'cairn', x: X(E.x1 + 2.2), z: Z(fy + 0.6), seed: 37, s: 1.1 }] } });
+  add({ type: 'light', x: X(E.x1 + 1) - 0.46, z: Z(E.y0 - 2.5), dy: 1.9, color: '#ffb45e', intensity: 2.6, distance: 4.5, flicker: 0.12, nightOnly: false });
+  add({ type: 'light', x: X(fx), z: Z(E.y0) - N + 1, dy: 2.2, color: UP_GLOW.out.color, intensity: UP_GLOW.out.intensity, distance: UP_GLOW.out.distance, flicker: 0, nightOnly: false });   // (the daylight at the steps' head, as underground)
+}
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';

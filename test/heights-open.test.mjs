@@ -46,9 +46,9 @@ test('a save on the Heights comes back on the Heights', () => {
   assert.equal(back.state.region, 'heights'); assert.equal(back.world.name, 'The Pale Heights');
 });
 
-test('the Heights\' four spawn points: levels in its band, each on open ground, no two arenas overlapping', () => {
+test('the Heights\' five spawn points: levels in its band, each on open ground, no two arenas overlapping', () => {
   const H = CAMPS.filter((c) => c.region === 'heights'), sim = createSim(3, undefined, { scene: 'overland', region: 'heights' });
-  assert.deepEqual(H.map((c) => c.id), ['heights_cracks', 'heights_praetory', 'heights_glass', 'heights_lip']);
+  assert.deepEqual(H.map((c) => c.id), ['heights_cracks', 'heights_praetory', 'heights_glass', 'heights_lip', 'hospice_yard']);   // (H2: the Cult's camp in the Frozen Hospice's yard, The Frozen Hospice's)
   for (const c of H) {
     assert.ok(c.level >= 61 && c.level <= 75, `${c.id} at ${c.level}`);
     let o = 0, a = 0;

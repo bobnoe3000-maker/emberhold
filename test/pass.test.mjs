@@ -1,13 +1,13 @@
 // The Pilgrims' Stair and the Praetory (docs/pass-dungeon.md; docs/dungeon-looks-plan.md items 13 and 10, from the owner's
-// three references): a mountain pass in the open air, and a fortress frozen through. The sim's side: two parked sites in the
-// Heights, one authored floor each on the one-floor template, each room dressed as plans.js writes it, the fighting rooms'
-// middles open, nothing on the stairs or in a doorway, every room reached. The renderer's: the pass's ledges under a held
+// three references): a mountain pass in the open air, and a fortress frozen through. The sim's side: the Praetory a parked
+// site in the Heights, one authored floor on the one-floor template, each room dressed as plans.js writes it, the fighting
+// rooms' middles open, nothing on the stairs or in a doorway, every room reached (the Stair, un-parked at H2, is
+// test/pilgrims-stair.test.mjs's, its prototype's checks moved there with it). The renderer's: the pass's ledges under a held
 // day, the rock only behind a ledge and never before one, the drop past it, its two bridges' planks and a frozen river under
 // the gully's; the Praetory's walls in rime, its guard frozen at their posts, icicles along its walls.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, isWalkable, FLAT_PROPS } from '../src/sim/world.js';
-import { createSim } from '../src/sim/core.js';
 import { SITES, siteOpen } from '../src/sim/sites.js';
 import { PLANS, checkPlan } from '../src/sim/plans.js';
 import { dressingFaults } from '../src/sim/keepclear.js';
@@ -21,8 +21,8 @@ const propsOf = (w, part) => {
   return out;
 };
 
-test('the Stair and the Praetory: parked trials in the Heights at 62 and 70, one authored floor each, their plans sound', () => {
-  for (const [id, base, family, kits] of [['pilgrims_stair', 62, 'redhand', ['pass', 'gully']], ['praetory', 70, 'siege', ['frostkeep']]]) {
+test('the Praetory: a parked trial in the Heights at 70, one authored floor, its plan sound', () => {
+  for (const [id, base, family, kits] of [['praetory', 70, 'siege', ['frostkeep']]]) {
     const S = SITES[id];
     assert.ok(S && S.plan && S.flat && S.parked, `${id}: authored, flat, parked`);
     assert.equal(S.region, 'heights'); assert.equal(S.floors, 1); assert.equal(S.family, family); assert.equal(S.base, base);
@@ -31,22 +31,12 @@ test('the Stair and the Praetory: parked trials in the Heights at 62 and 70, one
     const spaces = PLANS[id].floors.flatMap((f) => f.spaces);
     assert.equal(spaces.length, 5); assert.ok(spaces.every((s) => kits.includes(s.kit)), `${id}: its kits`);
   }
-  const halls = PLANS.pilgrims_stair.floors[0].halls;
-  assert.deepEqual(halls.filter((h) => h.bridge).map((h) => [h.to, h.bridge]), [['the_red_gully', 'river'], ['the_cloud_ledge', 'cloud']], 'two bridges: over the river, over the cloud');
 });
 
-test('the Stair and the Praetory: each room dressed as written, the middles open, nothing on the stairs or in a doorway, every room reached', () => {
-  for (const site of ['pilgrims_stair', 'praetory']) for (const seed of SEEDS) {
+test('the Praetory: each room dressed as written, the middles open, nothing on the stairs or in a doorway, every room reached', () => {
+  for (const site of ['praetory']) for (const seed of SEEDS) {
     const w = floorOf(site, seed), L = w.level;
-    if (site === 'pilgrims_stair') {
-      assert.equal(propsOf(w, 'the_red_gully').pass_icefall, 1, `seed ${seed}: the gully's frozen fall`);
-      assert.equal(propsOf(w, 'the_wayside_shrine').pass_shrine, 1, `seed ${seed}: the shrine`);
-      for (const part of ['the_first_turn', 'the_cloud_ledge']) assert.ok((propsOf(w, part).pass_ice || 0) >= 12, `seed ${seed}: ${part}'s frozen pool`);
-      for (const part of ['the_first_turn', 'the_cloud_ledge', 'the_red_gully']) assert.ok(propsOf(w, part).pass_crystals >= 1 && propsOf(w, part).pass_pine >= 1, `seed ${seed}: ${part}'s crystals and pines`);
-      assert.ok(propsOf(w, 'the_stair_foot').pass_post >= 2 && propsOf(w, 'the_stair_foot').pass_cairn >= 1, `seed ${seed}: the pilgrims' posts and cairns`);
-    } else {
-      for (const part of ['the_guard_hall', 'the_mess', 'the_praetors_door']) assert.ok(propsOf(w, part).frozen_guard >= 3, `seed ${seed}: ${part}'s guard at their posts`);
-    }
+    for (const part of ['the_guard_hall', 'the_mess', 'the_praetors_door']) assert.ok(propsOf(w, part).frozen_guard >= 3, `seed ${seed}: ${part}'s guard at their posts`);
     for (const r of L.rooms.filter((q) => q.family && q !== L.entrance)) {
       let solid = 0, n = 0, mid = 0;
       for (const [k, c] of L.cells) {
@@ -66,14 +56,6 @@ test('the Stair and the Praetory: each room dressed as written, the middles open
     }
     assert.equal(reached.size, L.rooms.length, `${site} seed ${seed}: every room reached`);
   }
-});
-
-test('the Stair: a fight on the first turn, the Redhand holding the pass', () => {
-  const sim = createSim(20260807, undefined, { scene: 'dungeon', site: 'pilgrims_stair' }); sim.tick();
-  const L = sim.world.level, r = L.rooms.find((q) => q.part === 'the_first_turn'), p = sim.state.player;
-  p.x = p.px = r.cx + 0.5; p.y = p.py = r.cy + 0.5;
-  for (let i = 0; i < 20 * 6 && !(sim.world.enemies || []).length; i++) sim.tick();
-  assert.ok((sim.world.enemies || []).length > 0, 'a wave comes');
 });
 
 test('the Stair drawn: ledges of snow, the rock behind them and never before one, the drop, two bridges and a frozen river, a held day', () => {

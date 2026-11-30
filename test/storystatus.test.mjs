@@ -16,7 +16,7 @@ test('a new game: the next chapter is Maudry\'s', () => {
   assert.deepEqual(CHAPTERS, ['ch1_smoke_over_the_vale', 'ch1_the_diggers', 'ch1_ember_in_the_fist', 'ch1_the_standard',
     'ch2_fog_on_the_canal', 'ch2_the_locks', 'ch2_the_sickpools', 'ch2_the_bells', 'ch2_the_rolls', 'ch2_the_last_office',
     'ch3_the_wickham_road', 'ch3_short_shift', 'ch3_paid_by_weight', 'ch3_gone_back_to_work', 'ch3_night_shift', 'ch3_quota',
-    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice', 'ch5_arrears', 'ch5_charcoal_and_coin', 'ch5_moot_of_antlers', 'ch5_the_tally', 'ch5_the_thornway', 'ch5_paid_in_full']);
+    'ch4_consigned', 'ch4_low_water', 'ch4_letters_of_marque', 'ch4_keepers_light', 'ch4_brine_cross', 'ch4_seventh_voice', 'ch5_arrears', 'ch5_charcoal_and_coin', 'ch5_moot_of_antlers', 'ch5_the_tally', 'ch5_the_thornway', 'ch5_paid_in_full', 'ch6_the_frozen_hospice', 'ch6_the_pilgrims_stair']);
   assert.deepEqual(storyStatus(sim.state, status(sim)), { kind: 'next', id: 'ch1_smoke_over_the_vale', giver: 'maudry_fenn', town: 'Thornwick' });
 });
 
@@ -60,7 +60,7 @@ test('Act II: a chapter given in Saltmere says so; every chapter told, the end i
   S.party[0].level = 13;
   assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch2_the_locks', giver: 'dace_pike', town: 'Saltmere' });
   for (const id of CHAPTERS) S.quests[id] = { st: 3, step: 0, n: [] };
-  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'the last chapter told is the Greenwood\'s (G5: Act V to its end)');
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'heights' }, 'the last chapter told is the Heights\' (H2: the Pilgrims\' Stair)');
   // (v1.155) Fog on the Canal done: Dace Pike has Wren's marker to settle ('owed'), whether she's found or not
   S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['toadking', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
   S.bosses = { toadking: 1 }; assert.deepEqual(openLeads(S, status(sim), 'fens').map((l) => l.id), ['wren', 'choir', 'owed', 'fenschronicle', 'tower', 'fensboard']);
@@ -134,7 +134,13 @@ test('Act III (v1.124): after Act II, Ilse in Thornwick sends the company north;
     S.party[0].level = lv; const n = storyStatus(S, status(sim)); assert.deepEqual([n.kind, n.id, n.giver], ['next', id, giver]);
     S.quests[id] = { st: 3, step: 0, n: [] };
   }
-  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'greenwood' }, 'Act V told');
+  // (H2) then Act VI: Prior Anselm's in Frosthold at 60, Sister Hild's out at the Frozen Hospice at 62; the Heights told
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'level', id: 'ch6_the_frozen_hospice', level: 60 }, 'Act V told: Act VI waits for 60');
+  S.party[0].level = 60; assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch6_the_frozen_hospice', giver: 'prior_anselm', town: 'Frosthold' });
+  S.quests.ch6_the_frozen_hospice = { st: 3, step: 0, n: [] }; S.party[0].level = 62;
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'next', id: 'ch6_the_pilgrims_stair', giver: 'sister_hild', town: 'Frosthold', place: 'the Frozen Hospice' }, 'out on the land, as Thane Ivo is');
+  S.quests.ch6_the_pilgrims_stair = { st: 3, step: 1, n: [] };
+  assert.deepEqual(storyStatus(S, status(sim)), { kind: 'end', region: 'heights' }, 'the Stair told');
   S.bosses = {}; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id), ['clerk', 'thetally', 'lirien', 'greenboard']);
   S.bosses = { reeves_clerk: 1, the_tally: 1, green_warden: 1, tithe_reeve: 1 }; assert.deepEqual(openLeads(S, status(sim), 'greenwood').map((l) => l.id)[0], 'moth', 'the Clerk down: Moth still in the loft');
   S.party.push({ id: 'moth', cls: 'shaman' }); assert.ok(!openLeads(S, status(sim), 'greenwood').some((l) => l.id === 'moth'), 'Moth with you'); S.party.pop();
