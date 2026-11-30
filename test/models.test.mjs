@@ -26,7 +26,7 @@ test('cast.json holds every baked actor with its variant, its size and the clips
 test('each model carries exactly the clips its actors play, and the weapons they attach are shipped', () => {
   const cast = read('assets/models/cast.json'), plays = new Map();
   // (a creature, v1.58, is built in code, tools/actor-lab/creatures.js: no model shipped; its clips are the kit's own)
-  const KIT_CLIPS = ['Idle', 'Walk', 'Attack', 'Attack2', 'Heavy', 'Hit', 'Death', 'Cast'];
+  const KIT_CLIPS = ['Idle', 'Walk', 'Attack', 'Attack2', 'Heavy', 'Hit', 'Death', 'Cast', 'Sitdown', 'Sit'];   // (T6: the Vessel's guttering out and its dark, through the animator's sit keys)
   for (const c of Object.values(cast.actors)) {
     if (c.v.creature) {
       for (const k of Object.values(c.clips)) assert.ok(KIT_CLIPS.includes(k.clip), `${c.v.id}: ${k.clip} is a clip the kit keys`);

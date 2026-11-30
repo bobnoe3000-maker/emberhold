@@ -642,8 +642,6 @@ export const STANDING_S = 4, LAMP_KEY_S = 20, LAMP_WARN = 1.5, LAMP_TWICE = 2, L
 // (T3: the Vessel's `verse`) its ranks, the Kindler, the flare, its lanes, the verse and the dark
 export const RANKS_S = 12, RANKS_WARN = 1.5, RANKS_N = 2, RANKS_FEED = 0.04, RANKS_REACH = 1.8, RANKS_FIRST = 4, VESSEL_LAST = 0.6, KINDLER_SPEED = 1.6, FLARE_T = 10;
 export const FLAME_S = 6, FLAME_WIND = 1.6, FLAME_LANE = 1.8, FLAME_HURT = 0.3, FLAME_PAST = 3;
-/** (T5, docs/ember-throne-plan.md §6) the Undervaults' foes' strength against a band room's at the same level */
-export const DEEP_K = { k: Number(globalThis.process?.env?.DEEP_K) || 1 };
 export const RANKS_WALK = 0.6, RANKS_NEAR = 9, RANKS_IN = 4;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
 export const VERSE_AT = 0.4, VERSE_T = 20, VERSE_BACK = 6, VESSEL_FLOOR = 0.15, DARK_K = 3, LUCAN_GUARD = 1.6, LUCAN_SIDE = 6;
 export const ATTN_S = 12, ATTN_WARN = 1.5, ATTN_T = 4, ATTN_N = 2, ATTN_MAX = 4;   // (H4: the Glass Legate's attention, and the guard it calls out of the ranks)
@@ -898,7 +896,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (b.tide >= T.cap - 1e-9) { if (!T.hold) { b.tide = 0; bus.emit('tideTurned', { room: b.room }); } }   // (a raid's holds at its top: modes.js)
       else b.tide = Math.min(T.cap, b.tide + T.step);
     }
-    const tough = (1 + b.tide) * premiumOf(lvl) * (siteOf(w.site).every ? DEEP_K.k : 1);   // (T5: the Undervaults' rooms a little under a band's, so the right party walks on past its level)
+    const tough = (1 + b.tide) * premiumOf(lvl);
     const ranged = Math.max(b.wave % 2, Math.floor(n / 3));   // one in every second wave at least: two melee foes alone never touched a kiting mage
     const F = familyOf(w, b.room);
     const kinds = Array.from({ length: n }, (_, i) => i < ranged ? F.ranged[rng() < 0.5 ? 0 : 1] : F.melee[rng() < 0.55 ? 0 : 1]);
