@@ -17,7 +17,7 @@
 import { findPath } from './path.js';
 import { heightAt, isWalkable, gateUp, hallGate } from './world.js';
 import { hypot, sin, cos } from './detmath.js';
-import { SITES, siteOpen, levelBand, hasFloorBelow } from './sites.js';
+import { SITES, siteOpen, levelBand, hasFloorBelow, floorWords } from './sites.js';
 import { LANDS, landId } from './regions.js';
 import { campsOf, campUp, campState, CAMP_ROOM } from './camps.js';
 
@@ -110,6 +110,8 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
 
     const dr = L.descentRoom, dlv = dr && lv.get(dr.id), below = hasFloorBelow(world.site || 'barrows', world.depth || 0);
     const siteName = (SITES[world.site || 'barrows'] || SITES.barrows).name.replace(/^The /, 'the ');
+    // (H2) a climbing site's words (sites.js floorWords): its way on is a climb, up the cut steps; its way back goes down
+    const FW = floorWords(world.site), onIcon = FW.up ? 'exit' : 'down', backIcon = FW.up ? 'down' : 'exit';
     // the floor's gates, still up (world.js gatesOf, v1.118 a gate a room): the way on is the nearest room one is won in
     // that you can walk to now; it says how many waves
     let gate = null;
@@ -131,14 +133,14 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
       // a site's last floor ends in its hall, with no stairs (sites.js): the row says so, and walks you in. It said "Stairs
       // down · to depth 2" in the Tithe Mill, and sent the owner looking for stairs that aren't there (2026-10-04)
       if (steps !== null && steps !== undefined) out.push(below
-        ? { id: 'stairs-down', icon: 'down', label: 'Stairs down', sub: `to depth ${(world.depth || 0) + 2} · ${steps} steps`, level: dlv, tx: best ? best.tx : at.x, ty: best ? best.ty : at.y, near: best ? 0 : 1, then: { type: 'harvest', tx: ux, ty: uy }, steps, journey: 'delve' }
-        : { id: 'last-hall', icon: 'farm', label: 'The last hall', sub: `where ${siteName} ends · no way down · ${steps} steps`, level: dlv, tx: at.x, ty: at.y, near: 1, room: dr.id, steps });
-    } else if (dr && !hallUp) out.push(below ? { id: 'stairs-down', icon: 'down', label: 'Stairs down', sub: 'not found yet', level: dlv, off: true } : { id: 'last-hall', icon: 'farm', label: 'The last hall', sub: `where ${siteName} ends · not found yet`, level: dlv, off: true });
+        ? { id: 'stairs-down', icon: onIcon, label: FW.on, sub: `to ${FW.floor} ${(world.depth || 0) + 2} · ${steps} steps`, level: dlv, tx: best ? best.tx : at.x, ty: best ? best.ty : at.y, near: best ? 0 : 1, then: { type: 'harvest', tx: ux, ty: uy }, steps, journey: 'delve' }
+        : { id: 'last-hall', icon: 'farm', label: 'The last hall', sub: `where ${siteName} ends · ${FW.none} · ${steps} steps`, level: dlv, tx: at.x, ty: at.y, near: 1, room: dr.id, steps });
+    } else if (dr && !hallUp) out.push(below ? { id: 'stairs-down', icon: onIcon, label: FW.on, sub: 'not found yet', level: dlv, off: true } : { id: 'last-hall', icon: 'farm', label: 'The last hall', sub: `where ${siteName} ends · not found yet`, level: dlv, off: true });
 
     if (world.exitAt) {
       const t = standOn(world.exitAt.x, world.exitAt.y, 3), steps = t && pathLenD(t.tx, t.ty);
       const top = !world.depth || (world.raid && world.depth === world.raidTop);   // the first floor's stair leads out (a raid's first: RAID.floors); deeper ones climb one floor
-      if (steps !== null && steps !== undefined) out.push({ id: 'exit', icon: 'exit', label: top ? (world.raid ? 'Leave the raid' : `Exit to ${LANDS[landId(state.region)].name.replace(/^The /, 'the ')}`) : 'Stairs up', sub: top ? `stair up · ${steps} steps` : `to depth ${world.depth} · ${steps} steps`, tx: t.tx, ty: t.ty, near: 0, steps, sep: true });
+      if (steps !== null && steps !== undefined) out.push({ id: 'exit', icon: top ? 'exit' : backIcon, label: top ? (world.raid ? 'Leave the raid' : `Exit to ${LANDS[landId(state.region)].name.replace(/^The /, 'the ')}`) : FW.back, sub: top ? `${FW.up ? 'the way back' : 'stair up'} · ${steps} steps` : `to ${FW.floor} ${world.depth} · ${steps} steps`, tx: t.tx, ty: t.ty, near: 0, steps, sep: true });
     }
     return out;
   }

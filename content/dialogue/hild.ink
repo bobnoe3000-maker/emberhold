@@ -93,7 +93,7 @@ Hild comes out into the yard and walks once round the dray, the way she'd walk r
 // ── Act VI, chapter 2: The Pilgrims' Stair (content/quests/ch6_the_pilgrims_stair.json): hers. Up to the Upper Stair; the
 // Redhand turn on the Bell Ledge (the sim's banner, not here); Deacon Sumner, the Cult's rearguard, on the Last Ledge ──
 == hild_stair_offer ==
-"A deacon, they called him. Deacon Sumner. He told me his name as if I'd want it. White fleece, an iron crown, and a censer you could boil a ham in. He stood in my door and blessed the bandages. I've boiled them since."
+"A deacon, they called him. Deacon Sumner. He told me his name as if I'd want it. Black bearskin, an iron crown, and a censer you could boil a ham in. He stood in my door and blessed the bandages. I've boiled them since."
 "They left him on the Last Ledge, near the top, under the Lip. Up there the old snow builds out over the drop and freezes, and from above it looks like ground. The pilgrims call it the cornice. He's standing on it, holding the Stair."
 "And the Redhand came through behind them. A woman in a red sash and her crossbows, asking where the robes had gone. They owed her lads a month, she said. I said nobody pays anybody up here. She went up anyway, to see."
 { with_brannoc == 1: Brannoc has gone very still. "Nan," he says. "That's Nan Ruddock." Then, to Hild: "Beg pardon. Go on." }

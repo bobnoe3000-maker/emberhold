@@ -704,7 +704,7 @@ Frozen passes round the crater where the Ember was found. The air hums.
 - **The Bell Ledge's bell (v1.85).** Halfway up the Stair a bell hangs on a post, and every pilgrim who gets that far
   rings it once, so the house knows; on a still day it's heard in the chapel, and somebody puts the soup on. The week
   the Cult went up it rang all afternoon. Since the Redhand turned it has rung every hour.
-- **Deacon Sumner (v1.85)**, the Cult's rearguard: an inner-circle priest, in the inner circle's white fleece and iron
+- **Deacon Sumner (v1.85)**, the Cult's rearguard: an inner-circle priest, in the inner circle's black bearskin and iron
   crown tipped with embers, with a censer you could boil a ham in. He blessed the Hospice's bandages on his way through.
   The Kindler left him on the Last Ledge, where the old snow builds out over the drop (the pilgrims call it the
   cornice), to hold the Stair while the rest went on up; he wanted to see the flame lit. Beaten, he leaves **the

@@ -25,7 +25,7 @@ const WHERE = { kingstone: { place: 'the old stones', land: 'the Greywater Fens'
   the_unpaid: { place: 'the Charcoal Clearing', land: 'the Greenwood', dir: 'south of the Tithe Road, west of Hollin Ford', stir: 'The sheaves stir at the Charcoal Clearing', verb: 'walks' } };   // (v1.168)
 import { CAMP_BY } from '../sim/camps.js';
 import { BOSSES } from '../sim/battle.js';
-import { SITES } from '../sim/sites.js';
+import { SITES, climbs } from '../sim/sites.js';
 import { statsFor } from '../sim/party.js';
 import { swallow } from './actorart.js';
 import { cleanLine, MAX_LINE } from '../net/chat.js';
@@ -259,7 +259,7 @@ export function createChatDock({ sim, partyPanel, ring, chat, questTitle = (id) 
     const w = sim.world, H = S().party[0], C = CAMP_BY[G.camp], W = WHERE[G.id] || WHERE.kingstone;
     if (!H || H.level < G.minLevel) return `${G.name} takes a company from level ${G.minLevel}.`;
     if (sim.battle && sim.battle.ring) return `You’re at ${W.place}.`;
-    if (w.kind !== 'overland' || w.region !== G.region) return w.kind === 'dungeon' ? `Climb out first: ${W.place} are in ${W.land}.`.replace('mouth are', 'mouth is') : (w.region || S().region) !== G.region ? `${W.place[0].toUpperCase()}${W.place.slice(1)} ${G.id === 'kingstone' ? 'are' : 'is'} in ${W.land}, ${W.dir}.` : 'Take the road out first.';
+    if (w.kind !== 'overland' || w.region !== G.region) return w.kind === 'dungeon' ? `${climbs(w.site) ? 'Go back down first' : 'Climb out first'}: ${W.place} are in ${W.land}.`.replace('mouth are', 'mouth is') : (w.region || S().region) !== G.region ? `${W.place[0].toUpperCase()}${W.place.slice(1)} ${G.id === 'kingstone' ? 'are' : 'is'} in ${W.land}, ${W.dir}.` : 'Take the road out first.';
     const P = S().player, dx = P.x - C.x, dy = P.y - C.y, dd = Math.hypot(dx, dy) || 1, k = Math.min(dd, C.reach + 3) / dd, s = sim.spotNear(C.x + dx * k, C.y + dy * k);
     if (!s) return 'No way there from here.';
     sim.commands.push({ type: 'goto', tx: s.tx, ty: s.ty, near: 0, then: null, label: W.place[0].toUpperCase() + W.place.slice(1) });

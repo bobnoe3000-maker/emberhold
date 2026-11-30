@@ -122,6 +122,12 @@ export const CAMPS = [
     family: 'ashbound', band: ['warrior', 'mage', 'warrior'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
     ring: 'first_pilgrim',
     dress: [['bones', -4.4, 2.0], ['urns', -5.4, -0.8], ['bones', -2.6, 4.2], ['urns', -3.6, -3.8]] },   // (west of the Stair's track: it runs up through the east side)
+  // (H2, docs/heights-plan.md §3–§4) the Cult's camp in the Frozen Hospice's yard: its zealots and an inner priest round
+  // the vessel's dray, out past the court's east wall where the carts stood (HEIGHTS.hospice; clear of the Stair's door,
+  // the arrivals and the Soulcracks' arena), at the Stair's band's foot, 61. The Frozen Hospice's camp (quests.js)
+  { id: 'hospice_yard', region: 'heights', kind: 'camp', name: "The Hospice's yard", x: 194, y: 226, reach: REACH_WIDE, arena: REACH_WIDE + 4, level: 61,
+    family: 'upper', band: ['zealot', 'inner_priest', 'zealot'], elite: 0.25, respawn: RESPAWN, posts: [[-2.4, 0.6], [2.4, 0.6], [0, -2.4]], face: [0, 0],
+    dress: [['cart', 0, 2.6], ['cookfire', 0, 0], ['crates', 4.4, -2.6], ['sacks', -4.2, -2.4]] },
   // (v1.156, docs/tidemark-plan.md step 7) the Tidemark's four, one at each band and the Mole's two: wreckers stripping a
   // wreck on the beach south-west of Gullwick, the drowned up out of the salt marsh by the pans, Highmarch's outriders'
   // kennels in the fields off its road, its siege lines under the south wall. Each off every road by more than its reach,

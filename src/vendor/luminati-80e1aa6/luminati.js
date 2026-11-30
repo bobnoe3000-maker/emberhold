@@ -6359,7 +6359,7 @@ var Os = (e) => [
 	parseInt(e.slice(3, 5), 16),
 	parseInt(e.slice(5, 7), 16)
 ], ks = (e, t) => e.map((e) => Math.max(0, Math.min(255, Math.round(e * t)))), As = (e) => `rgb(${e[0]},${e[1]},${e[2]})`, js = .5, Ms = /* @__PURE__ */ new Map();
-function z(e, t, n = 1, r) {
+function Ns(e, t, n = 1, r) {
 	let i = e + t + n + (r || "");
 	if (Ms.has(i)) return Ms.get(i);
 	let a = document.createElement("canvas");
@@ -6421,11 +6421,11 @@ function z(e, t, n = 1, r) {
 	let f = new Te(a);
 	return f.magFilter = D, f.minFilter = D, f.wrapS = f.wrapT = T, f.colorSpace = o, Ms.set(i, f), f;
 }
-var B = (e, t) => new l({
+var z = (e, t) => new l({
 	map: e || null,
 	color: t ? new N(t) : 16777215
 });
-function V(e, t, n, r, i = 0, a = 0, o = 0, s) {
+function B(e, t, n, r, i = 0, a = 0, o = 0, s) {
 	let c = new F(e, t, n), l = c.attributes.uv, u = [
 		[n, t],
 		[n, t],
@@ -6441,7 +6441,7 @@ function V(e, t, n, r, i = 0, a = 0, o = 0, s) {
 	let d = new M(c, r);
 	return d.position.set(i, a + t / 2, o), s && s.add(d), d;
 }
-function Ns(e, t, n, r, i, a, o, s = .08, c = .05) {
+function Ps(e, t, n, r, i, a, o, s = .08, c = .05) {
 	let l = t / 2 + s, u = n / 2 + s, d = [], f = [], p = [], m = Math.hypot(u, i), h = (e, t, n, r, i, a) => {
 		let o = d.length / 3;
 		d.push(...e, ...t, ...n, ...r), f.push(0, 0, i, 0, i, a, 0, a), p.push(o, o + 1, o + 2, o, o + 2, o + 3);
@@ -6525,11 +6525,11 @@ function Ns(e, t, n, r, i, a, o, s = .08, c = .05) {
 	let x = new M(b, o.clone());
 	return x.material.side = 2, e.add(x), _;
 }
-function Ps(e, t, n, r, i, a = 4, o = .08) {
+function Fs(e, t, n, r, i, a = 4, o = .08) {
 	let s = new M(new L((t / 2 + o) * (a === 4 ? Math.SQRT2 : 1), r, a, 1), i);
 	return s.position.y = n + r / 2, a === 4 && (s.rotation.y = Math.PI / 4), e.add(s), s;
 }
-function Fs(e, t, n, r, i, a = .12, o = .16, s = {}) {
+function Is(e, t, n, r, i, a = .12, o = .16, s = {}) {
 	let { wallW: c, wallD: l } = n, u = .025, d = (t, a) => {
 		n.side === "z" ? t.position.set(r, i, l / 2 + a) : (t.position.set(c / 2 + a, i, r), t.rotation.y = Math.PI / 2), e.add(t);
 	};
@@ -6539,52 +6539,52 @@ function Fs(e, t, n, r, i, a = .12, o = .16, s = {}) {
 		let e = new M(new L(a / 2 + .02, .09, 4, 1), t.m.trim);
 		e.rotation.z = 0, e.scale.z = .25, d(e, .004), e.position.y = i + o / 2 + .045, e.rotation.y += Math.PI / 4;
 	}
-	if (s.flowers && Hs(e, t, d, n, r, i - o / 2 - .03, a), s.shutters) for (let e of [-1, 1]) {
+	if (s.flowers && Us(e, t, d, n, r, i - o / 2 - .03, a), s.shutters) for (let e of [-1, 1]) {
 		let r = new M(new F(a * .5, o + .02, u), t.m.shutter);
 		d(r, .01), n.side === "z" ? r.position.x += a * .78 * e : r.position.z += a * .78 * e;
 	}
 }
-var Is = [
+var Ls = [
 	"#9a3a50",
 	"#c8c0c8",
 	"#b89040",
 	"#7a5098",
 	"#a85a34"
-], Ls = [
+], Rs = [
 	"#2e4420",
 	"#3a5226",
 	"#46602a"
-], Rs = /* @__PURE__ */ new Map(), zs = (e) => (Rs.has(e) || Rs.set(e, lc(e)), Rs.get(e));
-function Bs(e) {
+], zs = /* @__PURE__ */ new Map(), Bs = (e) => (zs.has(e) || zs.set(e, uc(e)), zs.get(e));
+function Vs(e) {
 	return e.userData.dress = !0, e;
 }
-function Vs(e) {
+function Hs(e) {
 	return e.userData.dress = e.userData.frame = !0, e;
 }
-function Hs(e, t, n, r, i, a, o) {
+function Us(e, t, n, r, i, a, o) {
 	let s = t.frnd, c = (e, t) => {
 		r.side === "z" ? e.position.x += t : e.position.z += t;
-	}, l = Bs(new M(new F(o + .05, .035, .045), t.m.wood));
+	}, l = Vs(new M(new F(o + .05, .035, .045), t.m.wood));
 	n(l, .03), l.position.y = a;
-	let u = Is[s() * Is.length | 0];
+	let u = Ls[s() * Ls.length | 0];
 	for (let e = 0; e < 7; e++) {
-		let t = -o / 2 - .01 + (o + .02) * (e + .5) / 7, r = Bs(new M(new v(.026 + s() * .01, 0), zs(Ls[s() * 3 | 0])));
+		let t = -o / 2 - .01 + (o + .02) * (e + .5) / 7, r = Vs(new M(new v(.026 + s() * .01, 0), Bs(Rs[s() * 3 | 0])));
 		if (n(r, .04 + s() * .012), r.position.y = a + .026, c(r, t), s() < .5) {
-			let e = Bs(new M(new v(.02, 0), zs(Ls[s() * 3 | 0])));
+			let e = Vs(new M(new v(.02, 0), Bs(Rs[s() * 3 | 0])));
 			n(e, .055), e.position.y = a - .03 - s() * .03, c(e, t);
 		}
-		let i = Bs(new M(new v(.019 + s() * .007, 0), zs(s() < .7 ? u : Is[s() * Is.length | 0])));
+		let i = Vs(new M(new v(.019 + s() * .007, 0), Bs(s() < .7 ? u : Ls[s() * Ls.length | 0])));
 		n(i, .05 + s() * .015), i.position.y = a + .045 + s() * .02, c(i, t + (s() - .5) * .02);
 	}
 }
-function Us(e, t, n, r, i) {
+function Ws(e, t, n, r, i) {
 	let a = t.frnd, o = (n.side === "z" ? n.wallD : n.wallW) / 2;
 	for (let t = 0, s = 26 + (a() * 10 | 0); t < s; t++) {
-		let c = t / s, l = c * i, u = .12 * (1 - c * .6), d = r + (a() - .5) * u * 2, f = Bs(new M(new v(.045 * (1 - c * .4) + a() * .012, 0), zs(Ls[a() * 3 | 0])));
+		let c = t / s, l = c * i, u = .12 * (1 - c * .6), d = r + (a() - .5) * u * 2, f = Vs(new M(new v(.045 * (1 - c * .4) + a() * .012, 0), Bs(Rs[a() * 3 | 0])));
 		n.side === "z" ? f.position.set(d, l + .02, o + .012) : f.position.set(o + .012, l + .02, d), f.scale.set(n.side === "z" ? 1 : .45, 1, n.side === "z" ? .45 : 1), e.add(f);
 	}
 }
-function Ws(e, t, n, r, i = .2, a = .42, o = !0) {
+function Gs(e, t, n, r, i = .2, a = .42, o = !0) {
 	let s = .03, c = new M(new F(i, a, s), t.m.door), l = new M(new F(i + .05, a + .04, s * .8), t.m.trim);
 	for (let [t, i] of [[l, .004], [c, .014]]) n.side === "z" ? t.position.set(r, a / 2, n.wallD / 2 + i) : (t.position.set(n.wallW / 2 + i, a / 2, r), t.rotation.y = Math.PI / 2), e.add(t);
 	if (o) {
@@ -6592,7 +6592,7 @@ function Ws(e, t, n, r, i = .2, a = .42, o = !0) {
 		o.rotation.x = Math.PI / 2, o.rotation.z = Math.PI / 2, n.side === "z" ? (o.position.set(r, a, n.wallD / 2 + .004), o.rotation.set(Math.PI / 2, 0, Math.PI / 2)) : (o.position.set(n.wallW / 2 + .004, a, r), o.rotation.set(0, 0, 0), o.rotation.x = Math.PI / 2, o.rotation.y = Math.PI / 2, o.rotation.z = 0), e.add(o);
 	}
 }
-function Gs(e, t, n, r, i, a = 3, o = !0) {
+function Ks(e, t, n, r, i, a = 3, o = !0) {
 	let s = n.side === "z" ? n.wallW : n.wallD, c = (n.side === "z" ? n.wallD : n.wallW) / 2 + .012, l = (r, i, a, o, s = 0) => {
 		let l = new M(new F(r, i, .03), t.m.beam);
 		n.side === "z" ? (l.position.set(a, o, c), l.rotation.z = s) : (l.position.set(c, o, a), l.rotation.y = Math.PI / 2, l.rotation.x = -s, l.rotation.order = "YXZ", l.rotation.set(0, Math.PI / 2, 0), l.rotateZ(s)), e.add(l);
@@ -6603,50 +6603,50 @@ function Gs(e, t, n, r, i, a = 3, o = !0) {
 		l(.035, Math.hypot(t, (i - r) / 2), -s / 2 + t * (e + .5), r + (i - r) * .25, Math.atan2(t, (i - r) / 2) * (e % 4 ? 1 : -1));
 	}
 }
-function Ks(e, t, n, r, i, a) {
-	V(.1, a, .1, t.m.stone, n, i, r, e), V(.13, .03, .13, t.m.stoneDark, n, i + a, r, e);
+function qs(e, t, n, r, i, a) {
+	B(.1, a, .1, t.m.stone, n, i, r, e), B(.13, .03, .13, t.m.stoneDark, n, i + a, r, e);
 }
-function qs(e, t, n, r, i, a = t.m.stone, o = .07) {
+function Js(e, t, n, r, i, a = t.m.stone, o = .07) {
 	let s = o * 2;
-	for (let t = -n / 2 + o / 2; t <= n / 2; t += s) for (let n of [-r / 2 + o / 2, r / 2 - o / 2]) V(o, o, o, a, t, i, n, e);
-	for (let t = -r / 2 + o / 2 + s; t <= r / 2 - s; t += s) for (let r of [-n / 2 + o / 2, n / 2 - o / 2]) V(o, o, o, a, r, i, t, e);
+	for (let t = -n / 2 + o / 2; t <= n / 2; t += s) for (let n of [-r / 2 + o / 2, r / 2 - o / 2]) B(o, o, o, a, t, i, n, e);
+	for (let t = -r / 2 + o / 2 + s; t <= r / 2 - s; t += s) for (let r of [-n / 2 + o / 2, n / 2 - o / 2]) B(o, o, o, a, r, i, t, e);
 }
-function Js(e, t, n, r, i, a = "z", o = .3) {
+function Ys(e, t, n, r, i, a = "z", o = .3) {
 	let s = new M(new F(.1, o, .012), t.m.banner);
 	a === "z" ? s.position.set(n, r - o / 2, i) : (s.position.set(n, r - o / 2, i), s.rotation.y = Math.PI / 2), e.add(s);
 	let c = new M(new F(.14, .015, .015), t.m.trim);
 	c.position.set(s.position.x, r, s.position.z), c.rotation.y = s.rotation.y, e.add(c);
 }
-function Ys(e, t, n, r, i) {
+function Xs(e, t, n, r, i) {
 	let a = new M(new F(.02, .02, .16), t.m.trim);
 	a.position.set(n, r, i + .08), e.add(a);
 	let o = new M(new F(.02, .1, .12), t.m.signboard);
 	o.position.set(n, r - .07, i + .12), e.add(o);
 }
-function Xs(e, t, n, r) {
+function Zs(e, t, n, r) {
 	let i = new M(new k(.05, .05, .12, 8), t.m.wood);
 	i.position.set(n, .06, r), e.add(i);
 	let a = new M(new k(.052, .052, .012, 8), t.m.trim);
 	a.position.set(n, .09, r), e.add(a);
 }
-function Zs(e, t, n, r, i = .09) {
+function Qs(e, t, n, r, i = .09) {
 	let a = new M(new k(i, i * 1.1, i * 1.3, 8), t.m.hay);
 	a.position.set(n, i * .65, r), e.add(a);
 	let o = new M(new L(i * 1.05, i * .7, 8), t.m.hay);
 	o.position.set(n, i * 1.3 + i * .35, r), e.add(o);
 }
-function Qs(e, t, n, r, i, a) {
+function $s(e, t, n, r, i, a) {
 	let o = Math.hypot(i - n, a - r), s = Math.max(2, Math.round(o / .14)), c = Math.atan2(i - n, a - r);
 	for (let o = 0; o <= s; o++) {
 		let c = o / s;
-		V(.025, .14, .025, t.m.wood, n + (i - n) * c, 0, r + (a - r) * c, e);
+		B(.025, .14, .025, t.m.wood, n + (i - n) * c, 0, r + (a - r) * c, e);
 	}
 	for (let s of [.05, .11]) {
 		let l = new M(new F(.015, .02, o), t.m.wood);
 		l.position.set((n + i) / 2, s, (r + a) / 2), l.rotation.y = c, e.add(l);
 	}
 }
-var $s = {
+var ec = {
 	A: {
 		key: "A",
 		name: "Timber & Slate",
@@ -6700,20 +6700,20 @@ var $s = {
 		timber: !1,
 		gothic: !0
 	}
-}, ec = {
+}, tc = {
 	roofRise: 1.05,
 	jetty: .04,
 	timber: !0
 };
-Object.assign($s, {
+Object.assign(ec, {
 	vale: {
-		...$s.A,
+		...ec.A,
 		key: "vale",
 		roof: ["tile", "#434856"],
 		dress: !0
 	},
 	fens: {
-		...ec,
+		...tc,
 		key: "fens",
 		lower: ["rubble", "#5b5f57"],
 		upper: ["plaster", "#98a089"],
@@ -6727,7 +6727,7 @@ Object.assign($s, {
 		signboard: "#4a463a"
 	},
 	reach: {
-		...ec,
+		...tc,
 		key: "reach",
 		lower: ["field", "#4c4542"],
 		upper: ["plaster", "#8c7d70"],
@@ -6741,7 +6741,7 @@ Object.assign($s, {
 		signboard: "#4a3226"
 	},
 	heights: {
-		...ec,
+		...tc,
 		key: "heights",
 		lower: ["ashlar", "#8a8984"],
 		upper: ["plaster", "#c9c7bf"],
@@ -6755,7 +6755,7 @@ Object.assign($s, {
 		signboard: "#4a4a52"
 	},
 	tidemark: {
-		...ec,
+		...tc,
 		key: "tidemark",
 		lower: ["ashlar", "#6e7276"],
 		upper: ["plaster", "#93705f"],
@@ -6769,7 +6769,7 @@ Object.assign($s, {
 		signboard: "#3f4448"
 	},
 	greenwood: {
-		...ec,
+		...tc,
 		key: "greenwood",
 		lower: ["rubble", "#5a584a"],
 		upper: ["plaster", "#a99d7e"],
@@ -6785,26 +6785,26 @@ Object.assign($s, {
 		turf: !0
 	}
 });
-function tc(e, t = 1) {
-	let n = $s[e], r = new A(), i = {
-		lower: B(z(n.lower[0], n.lower[1], t)),
-		upper: B(z(n.upper[0], n.upper[1], t + 1)),
-		roof: B(z(n.roof[0], n.roof[1], t + 2)),
-		stone: B(z(n.lower[0] === "ashlar" ? "ashlar" : "field", n.lower[1], t + 3)),
-		stoneDark: B(null, ks(Os(n.lower[1]), .6).reduce((e, t) => e + t.toString(16).padStart(2, "0"), "#")),
-		wood: B(z("planks", n.wood, t + 4)),
-		beam: B(null, n.beam),
-		door: B(z("planks", n.door, t + 5)),
-		trim: B(null, n.trim),
-		glass: B(null, "#e0a050"),
-		dark: B(null, "#1c1a22"),
-		paper: B(null, "#b8ad92"),
-		banner: B(null, n.banner),
-		hay: B(z("thatch", n.hay, t + 6)),
-		signboard: B(null, n.signboard),
-		palisade: B(z("palisade", n.wood, t + 7)),
-		shutter: B(z("planks", n.shutter || n.wood, t + 9)),
-		ashlar: B(z("ashlar", n.lower[1], t + 8))
+function nc(e, t = 1) {
+	let n = ec[e], r = new A(), i = {
+		lower: z(Ns(n.lower[0], n.lower[1], t)),
+		upper: z(Ns(n.upper[0], n.upper[1], t + 1)),
+		roof: z(Ns(n.roof[0], n.roof[1], t + 2)),
+		stone: z(Ns(n.lower[0] === "ashlar" ? "ashlar" : "field", n.lower[1], t + 3)),
+		stoneDark: z(null, ks(Os(n.lower[1]), .6).reduce((e, t) => e + t.toString(16).padStart(2, "0"), "#")),
+		wood: z(Ns("planks", n.wood, t + 4)),
+		beam: z(null, n.beam),
+		door: z(Ns("planks", n.door, t + 5)),
+		trim: z(null, n.trim),
+		glass: z(null, "#e0a050"),
+		dark: z(null, "#1c1a22"),
+		paper: z(null, "#b8ad92"),
+		banner: z(null, n.banner),
+		hay: z(Ns("thatch", n.hay, t + 6)),
+		signboard: z(null, n.signboard),
+		palisade: z(Ns("palisade", n.wood, t + 7)),
+		shutter: z(Ns("planks", n.shutter || n.wood, t + 9)),
+		ashlar: z(Ns("ashlar", n.lower[1], t + 8))
 	};
 	return {
 		S: {
@@ -6816,8 +6816,8 @@ function tc(e, t = 1) {
 		g: r
 	};
 }
-function nc(e, t, n, r, i, a, o, s, c = {}) {
-	let l = V(n, a, r, o, 0, i, 0, t), u = {
+function rc(e, t, n, r, i, a, o, s, c = {}) {
+	let l = B(n, a, r, o, 0, i, 0, t), u = {
 		side: "z",
 		wallW: n,
 		wallD: r
@@ -6830,34 +6830,34 @@ function nc(e, t, n, r, i, a, o, s, c = {}) {
 		let o = Math.max(1, Math.round(n / .32)), s = Math.max(1, Math.round(r / .32));
 		for (let r = 0; r < o; r++) {
 			let s = -n / 2 + n * (r + .5) / o;
-			c.doorZ !== void 0 && Math.abs(s - c.doorZ) < .16 || Fs(t, e, u, s, i + a * .55, .11, .15, {
+			c.doorZ !== void 0 && Math.abs(s - c.doorZ) < .16 || Is(t, e, u, s, i + a * .55, .11, .15, {
 				pointed: e.gothic,
 				shutters: !e.gothic && !e.thatch && r % 2 == 0,
 				flowers: e.dress && e.frnd() < .45
 			});
 		}
-		for (let n = 0; n < s; n++) Fs(t, e, d, -r / 2 + r * (n + .5) / s, i + a * .55, .11, .15, {
+		for (let n = 0; n < s; n++) Is(t, e, d, -r / 2 + r * (n + .5) / s, i + a * .55, .11, .15, {
 			pointed: e.gothic,
 			flowers: e.dress && e.frnd() < .45
 		});
 		let l = new A();
 		l.rotation.y = Math.PI, t.add(l);
-		for (let t = 0; t < o; t++) Fs(l, e, u, -n / 2 + n * (t + .5) / o, i + a * .55, .11, .15, { pointed: e.gothic });
-		for (let t = 0; t < s; t++) Fs(l, e, d, -r / 2 + r * (t + .5) / s, i + a * .55, .11, .15, { pointed: e.gothic });
+		for (let t = 0; t < o; t++) Is(l, e, u, -n / 2 + n * (t + .5) / o, i + a * .55, .11, .15, { pointed: e.gothic });
+		for (let t = 0; t < s; t++) Is(l, e, d, -r / 2 + r * (t + .5) / s, i + a * .55, .11, .15, { pointed: e.gothic });
 	}
-	if (e.dress && i < .01) for (let [i, o] of [[u, n], [d, r]]) e.frnd() < .5 && Us(t, e, i, (e.frnd() < .5 ? -1 : 1) * (o / 2 - .07), a * (.6 + e.frnd() * .5));
+	if (e.dress && i < .01) for (let [i, o] of [[u, n], [d, r]]) e.frnd() < .5 && Ws(t, e, i, (e.frnd() < .5 ? -1 : 1) * (o / 2 - .07), a * (.6 + e.frnd() * .5));
 	if (c.timber && e.timber) {
-		Gs(t, e, u, i, i + a, Math.max(2, Math.round(n / .25))), Gs(t, e, d, i, i + a, Math.max(2, Math.round(r / .25)));
+		Ks(t, e, u, i, i + a, Math.max(2, Math.round(n / .25))), Ks(t, e, d, i, i + a, Math.max(2, Math.round(r / .25)));
 		let o = new A();
-		o.rotation.y = Math.PI, t.add(o), Gs(o, e, u, i, i + a, Math.max(2, Math.round(n / .25))), Gs(o, e, d, i, i + a, Math.max(2, Math.round(r / .25)));
+		o.rotation.y = Math.PI, t.add(o), Ks(o, e, u, i, i + a, Math.max(2, Math.round(n / .25))), Ks(o, e, d, i, i + a, Math.max(2, Math.round(r / .25)));
 	}
 	return l;
 }
-function rc(e, t, n, r, i, a, o = !0) {
+function ic(e, t, n, r, i, a, o = !0) {
 	let s = new A();
 	t.add(s), o || (s.rotation.y = Math.PI / 2);
 	let [c, l] = o ? [n, r] : [r, n];
-	if (Ns(s, c, l, i, a * l / 2, e.m.roof, e.m.upper, e.thatch || e.turf ? .1 : .07, e.thatch || e.turf ? .09 : .04), e.turf && ac(s, e, c, i + a * l / 2), e.thatch) {
+	if (Ps(s, c, l, i, a * l / 2, e.m.roof, e.m.upper, e.thatch || e.turf ? .1 : .07, e.thatch || e.turf ? .09 : .04), e.turf && oc(s, e, c, i + a * l / 2), e.thatch) {
 		let t = new M(new k(.06, .06, c + .2, 8), e.m.roof);
 		t.rotation.z = Math.PI / 2, t.position.y = i + a * l / 2 + .01, s.add(t);
 	}
@@ -6865,132 +6865,132 @@ function rc(e, t, n, r, i, a, o = !0) {
 		let n = new M(new L(.025, .14, 4), e.m.trim);
 		n.position.set(t * c / 2, i + a * l / 2 + .06, 0), s.add(n);
 	}
-	return e.key === "heights" && (Fc(s, c, l, i, a, e.m.upper), t.userData.snowed = !0), s;
+	return e.key === "heights" && (Ic(s, c, l, i, a, e.m.upper), t.userData.snowed = !0), s;
 }
-var ic = /* @__PURE__ */ new Map();
-function ac(e, t, n, r) {
-	ic.has(t.roof[1]) || ic.set(t.roof[1], B(z("thatch", "#" + ks(Os(t.roof[1]), .8).map((e) => e.toString(16).padStart(2, "0")).join(""), 5)));
-	let i = new M(new k(.065, .065, n + .2, 8), ic.get(t.roof[1]));
+var ac = /* @__PURE__ */ new Map();
+function oc(e, t, n, r) {
+	ac.has(t.roof[1]) || ac.set(t.roof[1], z(Ns("thatch", "#" + ks(Os(t.roof[1]), .8).map((e) => e.toString(16).padStart(2, "0")).join(""), 5)));
+	let i = new M(new k(.065, .065, n + .2, 8), ac.get(t.roof[1]));
 	i.rotation.z = Math.PI / 2, i.scale.set(.75, 1, 1), i.position.y = r + .005, e.add(i);
 }
-function oc(e, t, n, r, i, a = .06) {
+function sc(e, t, n, r, i, a = .06) {
 	let o = new L((t / 2 + a) * Math.SQRT2, r, 4, 1);
 	o.rotateY(Math.PI / 4);
 	let s = new M(o, i);
 	return s.position.y = n + r / 2, e.add(s), s;
 }
-function sc(e, t, n, r, i) {
+function cc(e, t, n, r, i) {
 	for (let a = 0; a <= 2; a++) {
 		let o = -n / 2 + n * a / 2;
-		V(.07, i * .75, .1, e.m.stone, o, 0, r / 2 + .04, t);
+		B(.07, i * .75, .1, e.m.stone, o, 0, r / 2 + .04, t);
 	}
-	for (let a = 1; a <= 1; a++) V(.1, i * .75, .07, e.m.stone, n / 2 + .04, 0, -r / 2 + r * a / 2, t);
+	for (let a = 1; a <= 1; a++) B(.1, i * .75, .07, e.m.stone, n / 2 + .04, 0, -r / 2 + r * a / 2, t);
 }
-var cc = {
+var lc = {
 	house(e, t, n) {
 		let r = .72, i = .58, a = .52, o = e.timber && (e.key === "vale" || e.key === "fens" || e.key === "greenwood");
-		o && V(.75, .1, .61, e.m.stone, 0, 0, 0, t), nc(e, t, r, i, 0, a, o ? e.m.upper : e.m.lower, !0, {
+		o && B(.75, .1, .61, e.m.stone, 0, 0, 0, t), rc(e, t, r, i, 0, a, o ? e.m.upper : e.m.lower, !0, {
 			doorZ: -.12,
 			timber: o
-		}), Ws(t, e, {
+		}), Gs(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, -.12, .17, .36, !e.timber), rc(e, t, r, i, a, e.roofRise * 1.1), Ks(t, e, r / 2 - .12, -.58 / 4, a, .32 + e.roofRise * .2), Lc(e, t, r, i, a, e.roofRise * 1.1, n), e.gothic && sc(e, t, r, i, a);
+		}, -.12, .17, .36, !e.timber), ic(e, t, r, i, a, e.roofRise * 1.1), qs(t, e, r / 2 - .12, -.58 / 4, a, .32 + e.roofRise * .2), Rc(e, t, r, i, a, e.roofRise * 1.1, n), e.gothic && cc(e, t, r, i, a);
 	},
 	tavern(e, t, n) {
 		let r = .7, i = .55;
-		nc(e, t, 1, r, 0, i, e.m.lower, !0, { doorZ: .05 }), Ws(t, e, {
+		rc(e, t, 1, r, 0, i, e.m.lower, !0, { doorZ: .05 }), Gs(t, e, {
 			side: "z",
 			wallW: 1,
 			wallD: r
 		}, .05, .22, .4, !0);
 		let a = e.jetty;
-		nc(e, t, 1 + a * 2, r + a * 2, i, .48, e.thatch ? e.m.lower : e.m.upper, !0, { timber: !0 }), rc(e, t, 1 + a * 2, r + a * 2, 1.03, e.roofRise);
+		rc(e, t, 1 + a * 2, r + a * 2, i, .48, e.thatch ? e.m.lower : e.m.upper, !0, { timber: !0 }), ic(e, t, 1 + a * 2, r + a * 2, 1.03, e.roofRise);
 		let o = new A();
-		o.position.set(-.3, 0, -.55), t.add(o), nc(e, o, .5, .45, 0, .5, e.m.lower, !1), rc(e, o, .5, .45, .5, e.roofRise, !1), Ks(t, e, .34, -.12, 1.03, .45), Ks(t, e, -.38, .1, 1.03, .4), Ys(t, e, .32, .5, r / 2), Xs(t, e, .62, .3), Xs(t, e, .62, .16);
+		o.position.set(-.3, 0, -.55), t.add(o), rc(e, o, .5, .45, 0, .5, e.m.lower, !1), ic(e, o, .5, .45, .5, e.roofRise, !1), qs(t, e, .34, -.12, 1.03, .45), qs(t, e, -.38, .1, 1.03, .4), Xs(t, e, .32, .5, r / 2), Zs(t, e, .62, .3), Zs(t, e, .62, .16);
 		let s = new A();
 		s.position.set(.12, 0, .52), t.add(s);
-		for (let t of [-.26, .4]) V(.035, .42, .035, e.m.beam, t, 0, .14, s);
-		let c = V(.76, .03, .36, e.m.roof, .07, .43, 0, s);
+		for (let t of [-.26, .4]) B(.035, .42, .035, e.m.beam, t, 0, .14, s);
+		let c = B(.76, .03, .36, e.m.roof, .07, .43, 0, s);
 		c.rotation.x = .3;
 		for (let t of [-.12, .26]) {
-			V(.16, .02, .1, e.m.wood, t, .1, .05, s);
-			for (let n of [-.06, .06]) V(.018, .1, .018, e.m.beam, t + n, 0, .05, s);
-			V(.16, .015, .035, e.m.wood, t, .06, .12, s);
+			B(.16, .02, .1, e.m.wood, t, .1, .05, s);
+			for (let n of [-.06, .06]) B(.018, .1, .018, e.m.beam, t + n, 0, .05, s);
+			B(.16, .015, .035, e.m.wood, t, .06, .12, s);
 		}
-		Cc(s, e, -.26, .38, .17), Cc(s, e, .4, .38, .17);
+		wc(s, e, -.26, .38, .17), wc(s, e, .4, .38, .17);
 		let l = new A();
 		l.position.set(-.46, 0, .44999999999999996), t.add(l);
-		for (let t of [-1, 1]) V(.025, .34, .025, e.m.beam, t * .13, 0, 0, l);
-		V(.3, .18, .025, e.m.wood, 0, .14, 0, l), V(.34, .03, .06, e.m.roof, 0, .33, 0, l);
+		for (let t of [-1, 1]) B(.025, .34, .025, e.m.beam, t * .13, 0, 0, l);
+		B(.3, .18, .025, e.m.wood, 0, .14, 0, l), B(.34, .03, .06, e.m.roof, 0, .33, 0, l);
 		for (let [t, n] of [
 			[-.08, .26],
 			[.02, .2],
 			[.09, .25],
 			[-.03, .16],
 			[.08, .16]
-		]) V(.05, .06, .03, e.m.paper, t, n, .004, l);
-		e.gothic && sc(e, t, 1, r, i);
+		]) B(.05, .06, .03, e.m.paper, t, n, .004, l);
+		e.gothic && cc(e, t, 1, r, i);
 	},
 	inn(e, t, n) {
 		let r = 1.2, i = .66, a = [.54, .48], o = 0;
 		a.forEach((n, a) => {
-			nc(e, t, r + (a ? e.jetty * 2 : 0), i + (a ? e.jetty * 2 : 0), o, n, a ? e.thatch ? e.m.lower : e.m.upper : e.m.lower, !0, {
+			rc(e, t, r + (a ? e.jetty * 2 : 0), i + (a ? e.jetty * 2 : 0), o, n, a ? e.thatch ? e.m.lower : e.m.upper : e.m.lower, !0, {
 				doorZ: .3,
 				timber: a > 0
 			}), o += n;
-		}), Ws(t, e, {
+		}), Gs(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, .3, .24, .42, !0), rc(e, t, r + e.jetty * 2, i + e.jetty * 2, o, e.roofRise);
+		}, .3, .24, .42, !0), ic(e, t, r + e.jetty * 2, i + e.jetty * 2, o, e.roofRise);
 		for (let n of [-.3, .3]) {
 			let r = new A();
-			r.position.set(n, o + .05, i / 4), t.add(r), nc(e, r, .2, .2, 0, .16, e.m.upper, !1), Fs(r, e, {
+			r.position.set(n, o + .05, i / 4), t.add(r), rc(e, r, .2, .2, 0, .16, e.m.upper, !1), Is(r, e, {
 				side: "z",
 				wallW: .2,
 				wallD: .2
-			}, 0, .09, .09, .1), rc(e, r, .2, .22, .16, e.roofRise, !1);
+			}, 0, .09, .09, .1), ic(e, r, .2, .22, .16, e.roofRise, !1);
 		}
-		Ks(t, e, -.5, 0, o, .42), Ks(t, e, .52, -.1, o, .38);
+		qs(t, e, -.5, 0, o, .42), qs(t, e, .52, -.1, o, .38);
 		let s = new A();
 		s.position.set(.82, 0, .05), t.add(s);
 		for (let [t, n] of [
 			[-.18, .28],
 			[.18, .28],
 			[.18, -.25]
-		]) V(.04, .4, .04, e.m.beam, t, 0, n, s);
-		let c = V(.46, .04, .62, e.m.roof, 0, .42, 0, s);
-		c.rotation.x = 0, c.rotation.z = -.25, Zs(s, e, .05, .05, .08), Ys(t, e, -.2, .52, i / 2);
+		]) B(.04, .4, .04, e.m.beam, t, 0, n, s);
+		let c = B(.46, .04, .62, e.m.roof, 0, .42, 0, s);
+		c.rotation.x = 0, c.rotation.z = -.25, Qs(s, e, .05, .05, .08), Xs(t, e, -.2, .52, i / 2);
 	},
 	shop(e, t, n) {
 		let r = .62, i = .62, a = .56;
-		nc(e, t, r, i, 0, a, e.m.lower, !1), Ws(t, e, {
+		rc(e, t, r, i, 0, a, e.m.lower, !1), Gs(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, -.16, .17, .36, !1), Fs(t, e, {
+		}, -.16, .17, .36, !1), Is(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, .12, .26, .2, .14), Fs(t, e, {
+		}, .12, .26, .2, .14), Is(t, e, {
 			side: "x",
 			wallW: r,
 			wallD: i
-		}, 0, .3, .16, .14), e.timber && (Gs(t, e, {
+		}, 0, .3, .16, .14), e.timber && (Ks(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, .38, a, 3, !1), Gs(t, e, {
+		}, .38, a, 3, !1), Ks(t, e, {
 			side: "x",
 			wallW: r,
 			wallD: i
-		}, .38, a, 3, !1)), rc(e, t, .66, .66, a, e.roofRise * 1.15, !1);
-		let o = V(.36, .02, .2, e.m.banner, .1, .44, .41000000000000003, t);
-		o.rotation.x = .35, V(.34, .12, .12, e.m.wood, .1, 0, .41000000000000003, t);
-		for (let n = 0; n < 4; n++) V(.05, .04, .05, n % 2 ? e.m.hay : e.m.banner, -.02 + n * .08, .12, .41000000000000003, t);
-		Xs(t, e, .38, .3), Ks(t, e, -.2, -.2, a, .42), Tc(t, e, .12, .1, .12, .41000000000000003, .18), Tc(t, e, .1, .08, .1, .43, .05, !0), Ec(t, e, .51, .3), Ys(t, e, -.2, .46, i / 2);
+		}, .38, a, 3, !1)), ic(e, t, .66, .66, a, e.roofRise * 1.15, !1);
+		let o = B(.36, .02, .2, e.m.banner, .1, .44, .41000000000000003, t);
+		o.rotation.x = .35, B(.34, .12, .12, e.m.wood, .1, 0, .41000000000000003, t);
+		for (let n = 0; n < 4; n++) B(.05, .04, .05, n % 2 ? e.m.hay : e.m.banner, -.02 + n * .08, .12, .41000000000000003, t);
+		Zs(t, e, .38, .3), qs(t, e, -.2, -.2, a, .42), Ec(t, e, .12, .1, .12, .41000000000000003, .18), Ec(t, e, .1, .08, .1, .43, .05, !0), Dc(t, e, .51, .3), Xs(t, e, -.2, .46, i / 2);
 	},
 	temple(e, t, n) {
 		let r = .72, i = 1.25, a = e.gothic ? .98 : .86, o = e.m.ashlar, s = {
@@ -7002,7 +7002,7 @@ var cc = {
 			wallW: r,
 			wallD: i
 		};
-		V(r, a, i, o, 0, 0, 0, t), V(.78, .06, 1.31, e.m.stoneDark, 0, 0, 0, t), V(.38, .035, .14, e.m.stoneDark, .06, 0, .6950000000000001, t), V(.32, .035, .08, e.m.stoneDark, .06, .035, .665, t), Ws(t, e, s, .06, .26, .5, !0);
+		B(r, a, i, o, 0, 0, 0, t), B(.78, .06, 1.31, e.m.stoneDark, 0, 0, 0, t), B(.38, .035, .14, e.m.stoneDark, .06, 0, .6950000000000001, t), B(.32, .035, .08, e.m.stoneDark, .06, .035, .665, t), Gs(t, e, s, .06, .26, .5, !0);
 		let l = new M(new k(.115, .115, .02, 14), e.m.trim);
 		l.rotation.x = Math.PI / 2, l.position.set(.06, a * .8, .631), t.add(l);
 		let u = new M(new k(.09, .09, .02, 14), e.m.glass);
@@ -7012,22 +7012,22 @@ var cc = {
 			1,
 			2
 		]) {
-			let r = V(.012, .18, .01, e.m.trim, .06, a * .8 - .09, .649, t);
+			let r = B(.012, .18, .01, e.m.trim, .06, a * .8 - .09, .649, t);
 			r.rotation.z = n * Math.PI / 3;
 		}
-		V(.08, a * .85, .08, o, r / 2 - .02, 0, .645, t);
-		for (let n = 0; n < 3; n++) Fs(t, e, c, -1.25 / 2 + i * (n + .5) / 3, a * .5, .09, .34, {
+		B(.08, a * .85, .08, o, r / 2 - .02, 0, .645, t);
+		for (let n = 0; n < 3; n++) Is(t, e, c, -1.25 / 2 + i * (n + .5) / 3, a * .5, .09, .34, {
 			pointed: !0,
 			lit: !0
 		});
-		for (let e = 0; e <= 3; e++) V(.09, a * .8, .08, o, .40499999999999997, 0, -1.25 / 2 + i * e / 3, t);
+		for (let e = 0; e <= 3; e++) B(.09, a * .8, .08, o, .40499999999999997, 0, -1.25 / 2 + i * e / 3, t);
 		let d = new A();
 		d.rotation.y = Math.PI, t.add(d);
-		for (let t = 0; t < 3; t++) Fs(d, e, c, -1.25 / 2 + i * (t + .5) / 3, a * .5, .09, .34, {
+		for (let t = 0; t < 3; t++) Is(d, e, c, -1.25 / 2 + i * (t + .5) / 3, a * .5, .09, .34, {
 			pointed: !0,
 			lit: !0
 		});
-		rc(e, t, r, i, a, e.roofRise * 1.2, !1);
+		ic(e, t, r, i, a, e.roofRise * 1.2, !1);
 		let f = .34, p = a + .6, m = new A();
 		m.position.set(-.45, 0, .475), t.add(m);
 		let h = new k(f * .56, f * .6, p, 16, 1), g = h.attributes.uv;
@@ -7045,11 +7045,11 @@ var cc = {
 			wallW: f,
 			wallD: f
 		};
-		Fs(m, e, y, 0, a * .45, .08, .2, {
+		Is(m, e, y, 0, a * .45, .08, .2, {
 			pointed: !0,
 			lit: !0
 		});
-		for (let t of [y, b]) Fs(m, e, t, 0, p - .17, .12, .2, {
+		for (let t of [y, b]) Is(m, e, t, 0, p - .17, .12, .2, {
 			pointed: !0,
 			lit: !1
 		});
@@ -7062,51 +7062,51 @@ var cc = {
 			i.position.y = p + (e.gothic ? .45 : .36), m.add(i);
 		}
 		let x = new A();
-		x.position.set(0, p + (e.gothic ? .9 : .72) + .01, 0), m.add(x), V(.02, .16, .02, e.m.trim, 0, 0, 0, x), V(.09, .02, .02, e.m.trim, 0, .1, 0, x), Cc(t, e, -.16, .36, .675), Cc(t, e, .28, .36, .675);
+		x.position.set(0, p + (e.gothic ? .9 : .72) + .01, 0), m.add(x), B(.02, .16, .02, e.m.trim, 0, 0, 0, x), B(.09, .02, .02, e.m.trim, 0, .1, 0, x), wc(t, e, -.16, .36, .675), wc(t, e, .28, .36, .675);
 	},
 	smith(e, t, n) {
 		let r = .78, i = .6, a = .46, o = e.m.stone;
-		V(r, a, .08, o, 0, 0, -.26, t), V(.08, a, i, o, -.78 / 2 + .04, 0, 0, t), V(.08, a * .5, i * .55, o, r / 2 - .04, 0, -.12, t);
+		B(r, a, .08, o, 0, 0, -.26, t), B(.08, a, i, o, -.78 / 2 + .04, 0, 0, t), B(.08, a * .5, i * .55, o, r / 2 - .04, 0, -.12, t);
 		for (let [n, o] of [
 			[r / 2 - .03, i / 2 - .03],
 			[-.36, i / 2 - .03],
 			[r / 2 - .03, -.02]
-		]) V(.06, a, .06, e.m.beam, n, 0, o, t);
-		V(r, .05, .06, e.m.beam, 0, .41000000000000003, i / 2 - .03, t), rc(e, t, .9, .72, a, e.roofRise * .85), V(.28, .17, .26, o, -.2, 0, -.06, t);
-		let s = V(.22, .025, .2, e.m.glass, -.2, .17, -.06, t);
+		]) B(.06, a, .06, e.m.beam, n, 0, o, t);
+		B(r, .05, .06, e.m.beam, 0, .41000000000000003, i / 2 - .03, t), ic(e, t, .9, .72, a, e.roofRise * .85), B(.28, .17, .26, o, -.2, 0, -.06, t);
+		let s = B(.22, .025, .2, e.m.glass, -.2, .17, -.06, t);
 		s.userData.glow = !0;
-		let c = V(.16, .08, .012, e.m.glass, -.2, .04, .075, t);
-		c.userData.glow = !0, V(.24, .14, .16, o, -.2, .3, -.16, t), Ks(t, e, -.2, -.2, a, .62), V(.06, .09, .06, e.m.wood, .12, 0, .1, t), V(.14, .05, .06, e.m.dark, .12, .09, .1, t), V(.05, .03, .04, e.m.dark, .2, .1, .1, t), V(.22, .08, .09, e.m.wood, .2, 0, -.16, t), V(.19, .012, .06, B(null, "#1d3040"), .2, .08, -.16, t);
+		let c = B(.16, .08, .012, e.m.glass, -.2, .04, .075, t);
+		c.userData.glow = !0, B(.24, .14, .16, o, -.2, .3, -.16, t), qs(t, e, -.2, -.2, a, .62), B(.06, .09, .06, e.m.wood, .12, 0, .1, t), B(.14, .05, .06, e.m.dark, .12, .09, .1, t), B(.05, .03, .04, e.m.dark, .2, .1, .1, t), B(.22, .08, .09, e.m.wood, .2, 0, -.16, t), B(.19, .012, .06, z(null, "#1d3040"), .2, .08, -.16, t);
 		let l = new A();
 		l.position.set(.51, 0, .12), t.add(l);
-		for (let t of [-.12, .12]) V(.025, .3, .025, e.m.beam, 0, 0, t, l);
-		V(.025, .025, .28, e.m.beam, 0, .26, 0, l);
-		for (let t = 0; t < 4; t++) V(.012, .22, .03, e.m.trim, .02, .04, -.09 + t * .06, l);
-		Ys(t, e, r / 2 - .05, .4, i / 2);
+		for (let t of [-.12, .12]) B(.025, .3, .025, e.m.beam, 0, 0, t, l);
+		B(.025, .025, .28, e.m.beam, 0, .26, 0, l);
+		for (let t = 0; t < 4; t++) B(.012, .22, .03, e.m.trim, .02, .04, -.09 + t * .06, l);
+		Xs(t, e, r / 2 - .05, .4, i / 2);
 	},
 	keep(e, t, n) {
 		if (e.thatch) {
-			let n = new M(new k(.55, .85, .3, 10), B(z("rubble", "#5a5040", 9)));
+			let n = new M(new k(.55, .85, .3, 10), z(Ns("rubble", "#5a5040", 9)));
 			n.position.y = .15, t.add(n);
 			let r = new A();
-			r.position.y = .3, t.add(r), V(.6, .9, .6, e.m.palisade, 0, 0, 0, r), V(.72, .2, .72, e.m.wood, 0, .9, 0, r), Fs(r, e, {
+			r.position.y = .3, t.add(r), B(.6, .9, .6, e.m.palisade, 0, 0, 0, r), B(.72, .2, .72, e.m.wood, 0, .9, 0, r), Is(r, e, {
 				side: "z",
 				wallW: .72,
 				wallD: .72
-			}, 0, 1, .1, .08), Fs(r, e, {
+			}, 0, 1, .1, .08), Is(r, e, {
 				side: "x",
 				wallW: .72,
 				wallD: .72
-			}, 0, 1, .1, .08), Ps(r, .72, 1.1, .5, e.m.roof);
+			}, 0, 1, .1, .08), Fs(r, .72, 1.1, .5, e.m.roof);
 			for (let n = 0; n < 18; n++) {
 				let r = n / 18 * Math.PI * 2;
-				n !== 2 && (V(.07, .36, .07, e.m.palisade, Math.cos(r) * .95, 0, Math.sin(r) * .95, t).rotation.y = -r);
+				n !== 2 && (B(.07, .36, .07, e.m.palisade, Math.cos(r) * .95, 0, Math.sin(r) * .95, t).rotation.y = -r);
 			}
-			Js(t, e, .05, 1.95, 0);
+			Ys(t, e, .05, 1.95, 0);
 			return;
 		}
 		let r = .95, i = e.gothic ? 1.9 : 1.6;
-		V(r, i, r, e.m.stone, 0, 0, 0, t), V(1.03, .06, 1.03, e.m.stoneDark, 0, i, 0, t), qs(t, e, 1.01, 1.01, i + .06, e.m.stone, .08);
+		B(r, i, r, e.m.stone, 0, 0, 0, t), B(1.03, .06, 1.03, e.m.stoneDark, 0, i, 0, t), Js(t, e, 1.01, 1.01, i + .06, e.m.stone, .08);
 		let a = {
 			side: "z",
 			wallW: r,
@@ -7116,8 +7116,8 @@ var cc = {
 			wallW: r,
 			wallD: r
 		};
-		Ws(t, e, a, 0, .24, .44, !0);
-		for (let n of [.75, 1.2]) for (let r of [-.25, .25]) Fs(t, e, a, r, n, .07, .14, { pointed: e.gothic }), Fs(t, e, o, r, n, .07, .14, { pointed: e.gothic });
+		Gs(t, e, a, 0, .24, .44, !0);
+		for (let n of [.75, 1.2]) for (let r of [-.25, .25]) Is(t, e, a, r, n, .07, .14, { pointed: e.gothic }), Is(t, e, o, r, n, .07, .14, { pointed: e.gothic });
 		for (let [n, a] of [
 			[-1, -1],
 			[1, -1],
@@ -7125,18 +7125,18 @@ var cc = {
 			[1, 1]
 		]) {
 			let o = new M(new k(.14, .15, i + .3, 10), e.m.stone);
-			o.position.set(n * r / 2, (i + .3) / 2, a * r / 2), t.add(o), Ps(t, .3, i + .3, e.gothic ? .6 : .4, e.m.roof, 10, .02).position.set(n * r / 2, i + .3 + (e.gothic ? .3 : .2), a * r / 2);
+			o.position.set(n * r / 2, (i + .3) / 2, a * r / 2), t.add(o), Fs(t, .3, i + .3, e.gothic ? .6 : .4, e.m.roof, 10, .02).position.set(n * r / 2, i + .3 + (e.gothic ? .3 : .2), a * r / 2);
 		}
-		Js(t, e, .2, i - .1, .495), Js(t, e, .495, i - .1, -.2, "x"), e.gothic && sc(e, t, r, r, i * .7);
+		Ys(t, e, .2, i - .1, .495), Ys(t, e, .495, i - .1, -.2, "x"), e.gothic && cc(e, t, r, r, i * .7);
 	},
 	curtain(e, t, n) {
 		let r = .74;
-		V(2, .08, .32, e.m.stoneDark, 0, 0, 0, t), V(2, r, .26, e.m.stone, 0, 0, 0, t), V(2, .03, .3, e.m.stoneDark, 0, .71, 0, t), qs(t, e, 2, .28, r, e.m.stone, .07);
+		B(2, .08, .32, e.m.stoneDark, 0, 0, 0, t), B(2, r, .26, e.m.stone, 0, 0, 0, t), B(2, .03, .3, e.m.stoneDark, 0, .71, 0, t), Js(t, e, 2, .28, r, e.m.stone, .07);
 		for (let n of [
 			-.7,
 			0,
 			.7
-		]) for (let r of [-1, 1]) V(.025, .12, .01, e.m.dark, n, .42, r * .134, t);
+		]) for (let r of [-1, 1]) B(.025, .12, .01, e.m.dark, n, .42, r * .134, t);
 	},
 	tower(e, t, n) {
 		let r = .32, i = 1.08, a = new M(new k(.36, .38, .1, 14), e.m.stoneDark);
@@ -7146,59 +7146,59 @@ var cc = {
 		let s = new M(new k(.35, .35, .04, 14), e.m.stoneDark);
 		s.position.y = .76, t.add(s);
 		let c = new M(new k(.37, .36, .06, 14), e.m.stoneDark);
-		c.position.y = i, t.add(c), Ps(t, r * 2, 1.11, .5, e.m.roof, 14, .06);
+		c.position.y = i, t.add(c), Fs(t, r * 2, 1.11, .5, e.m.roof, 14, .06);
 		for (let n of [.5, 1.1]) {
-			let r = V(.03, .13, .02, e.m.dark, Math.sin(n) * .325, .46, Math.cos(n) * .325, t);
+			let r = B(.03, .13, .02, e.m.dark, Math.sin(n) * .325, .46, Math.cos(n) * .325, t);
 			r.rotation.y = n;
 		}
-		Js(t, e, 0, 1.1, .34, "z", .24);
+		Ys(t, e, 0, 1.1, .34, "z", .24);
 	},
 	gatehouse(e, t, n) {
 		let r = .56, i = 1.1, a = .56;
-		for (let n of [-1, 1]) V(.43999999999999995 / 2, i, r, e.m.stone, n * .39, 0, 0, t);
-		V(a, .5000000000000001, r, e.m.stone, 0, .6, 0, t);
+		for (let n of [-1, 1]) B(.43999999999999995 / 2, i, r, e.m.stone, n * .39, 0, 0, t);
+		B(a, .5000000000000001, r, e.m.stone, 0, .6, 0, t);
 		for (let n of [-1, 1]) {
 			let r = new M(new k(a / 2, a / 2, .02, 12, 1, !1, 0, Math.PI), e.m.stoneDark);
 			r.rotation.set(Math.PI / 2, 0, Math.PI / 2), r.position.set(0, .38, n * .29000000000000004), r.scale.set(1, 1, .45), t.add(r);
 		}
-		V(a, .12, .03, e.m.dark, 0, .48, r / 2 - .06, t);
-		for (let n = 0; n < 6; n++) V(.012, .16, .012, e.m.dark, -.56 / 2 + .05 + n * .4600000000000001 / 5, .38, r / 2 - .06, t);
-		V(1.04, .04, .6000000000000001, e.m.stoneDark, 0, 1.06, 0, t), qs(t, e, 1, r, i, e.m.stone, .07);
+		B(a, .12, .03, e.m.dark, 0, .48, r / 2 - .06, t);
+		for (let n = 0; n < 6; n++) B(.012, .16, .012, e.m.dark, -.56 / 2 + .05 + n * .4600000000000001 / 5, .38, r / 2 - .06, t);
+		B(1.04, .04, .6000000000000001, e.m.stoneDark, 0, 1.06, 0, t), Js(t, e, 1, r, i, e.m.stone, .07);
 		for (let n of [-1, 1]) {
 			let i = new A();
 			i.position.set(n * (1 / 2 - .06), 0, r / 2 - .02), t.add(i);
 			let a = new M(new k(.2, .22, 1.26, 12), e.m.stone);
-			a.position.y = 1.26 / 2, i.add(a), Ps(i, .42, 1.26, .38, e.m.roof, 12, .05), V(.025, .11, .02, e.m.dark, 0, .55, .205, i), Cc(t, e, n * .31000000000000005, .42, .32);
+			a.position.y = 1.26 / 2, i.add(a), Fs(i, .42, 1.26, .38, e.m.roof, 12, .05), B(.025, .11, .02, e.m.dark, 0, .55, .205, i), wc(t, e, n * .31000000000000005, .42, .32);
 		}
-		Js(t, e, 0, 1.04, .30000000000000004, "z", .3);
+		Ys(t, e, 0, 1.04, .30000000000000004, "z", .3);
 	},
 	palisade(e, t, n) {
-		let r = B(z("palisade", "#6e5a44", 41));
-		V(2, .07, .4, B(z("rubble", "#5d5442", 43)), 0, 0, 0, t);
+		let r = z(Ns("palisade", "#6e5a44", 41));
+		B(2, .07, .4, z(Ns("rubble", "#5d5442", 43)), 0, 0, 0, t);
 		for (let e = 0; e < 27; e++) {
 			let i = -1 + 2 * (e + .5) / 27, a = .66 + n() * .1, o = .036 + n() * .008, s = new M(new k(o, o + .004, a, 7), r);
 			s.position.set(i, a / 2, (n() - .5) * .012), s.rotation.z = (n() - .5) * .04, t.add(s);
 			let c = new M(new L(o, .09, 7), r);
 			c.position.set(i, a + .045, s.position.z), t.add(c);
 		}
-		for (let n of [.22, .52]) V(2, .04, .03, e.m.beam, 0, n, .055, t);
+		for (let n of [.22, .52]) B(2, .04, .03, e.m.beam, 0, n, .055, t);
 		for (let n of [
 			-.66,
 			0,
 			.66
 		]) {
-			let r = V(.03, .42, .03, e.m.beam, n, 0, .09, t);
+			let r = B(.03, .42, .03, e.m.beam, n, 0, .09, t);
 			r.rotation.x = -.35;
 		}
 	},
 	watchtower(e, t, n) {
-		let r = .56, i = B(z("palisade", "#6e5a44", 47));
+		let r = .56, i = z(Ns("palisade", "#6e5a44", 47));
 		for (let [n, i] of [
 			[-1, -1],
 			[1, -1],
 			[-1, 1],
 			[1, 1]
-		]) V(.08, 1.12, .08, e.m.beam, n * r / 2, 0, i * r / 2, t);
+		]) B(.08, 1.12, .08, e.m.beam, n * r / 2, 0, i * r / 2, t);
 		for (let e = 0; e < 4; e++) for (let a = 0; a < 8; a++) {
 			let o = -.56 / 2 + r * (a + .5) / 8, s = .6 + n() * .06, [c, l] = [
 				[o, r / 2],
@@ -7209,14 +7209,14 @@ var cc = {
 			u.position.set(c, s / 2, l), t.add(u);
 		}
 		let a = .7000000000000001;
-		V(a, .04, a, e.m.beam, 0, .8, 0, t), V(a, .3, a, e.m.wood, 0, .84, 0, t);
-		for (let n of [-1, 1]) V(.025, .82, .025, e.m.beam, .12 + n * .06, 0, .34, t);
-		for (let n = .1; n < .8; n += .11) V(.12, .018, .018, e.m.beam, .12, n, .34, t);
-		for (let n of [-.15, .15]) V(.03, .1, .01, e.m.dark, n, .95, .35300000000000004, t), V(.01, .1, .03, e.m.dark, .35300000000000004, .95, n, t);
-		oc(t, a, 1.14, .36, e.m.roof), Js(t, e, 0, 1.12, .37000000000000005, "z", .24);
+		B(a, .04, a, e.m.beam, 0, .8, 0, t), B(a, .3, a, e.m.wood, 0, .84, 0, t);
+		for (let n of [-1, 1]) B(.025, .82, .025, e.m.beam, .12 + n * .06, 0, .34, t);
+		for (let n = .1; n < .8; n += .11) B(.12, .018, .018, e.m.beam, .12, n, .34, t);
+		for (let n of [-.15, .15]) B(.03, .1, .01, e.m.dark, n, .95, .35300000000000004, t), B(.01, .1, .03, e.m.dark, .35300000000000004, .95, n, t);
+		sc(t, a, 1.14, .36, e.m.roof), Ys(t, e, 0, 1.12, .37000000000000005, "z", .24);
 	},
 	timbergate(e, t, n) {
-		let r = .6, i = .34, a = .42, o = B(z("palisade", "#6e5a44", 53));
+		let r = .6, i = .34, a = .42, o = z(Ns("palisade", "#6e5a44", 53));
 		for (let s of [-1, 1]) {
 			let c = new A();
 			c.position.x = s * .47, t.add(c);
@@ -7225,7 +7225,7 @@ var cc = {
 				[1, -1],
 				[-1, 1],
 				[1, 1]
-			]) V(.08, 1.18, .08, e.m.beam, t * i / 2, 0, n * a / 2, c);
+			]) B(.08, 1.18, .08, e.m.beam, t * i / 2, 0, n * a / 2, c);
 			for (let e = 0; e < 6; e++) for (let t of [-.42 / 2, a / 2]) {
 				let r = .64 + n() * .05, a = new M(new k(.034, .036, r, 7), o);
 				a.position.set(-.34 / 2 + i * (e + .5) / 6, r / 2, t), c.add(a);
@@ -7234,16 +7234,16 @@ var cc = {
 				let r = .64 + n() * .05, i = new M(new k(.034, .036, r, 7), o);
 				i.position.set(t, r / 2, -.42 / 2 + a * (e + .5) / 7), c.add(i);
 			}
-			V(.46, .3, .54, e.m.wood, 0, .84, 0, c), V(.46, .04, .54, e.m.beam, 0, .8, 0, c), V(.03, .1, .01, e.m.dark, 0, .95, .273, c), oc(c, .46, 1.14, .34, e.m.roof, .05), Cc(t, e, s * (r / 2 - .02), .44, .26);
+			B(.46, .3, .54, e.m.wood, 0, .84, 0, c), B(.46, .04, .54, e.m.beam, 0, .8, 0, c), B(.03, .1, .01, e.m.dark, 0, .95, .273, c), sc(c, .46, 1.14, .34, e.m.roof, .05), wc(t, e, s * (r / 2 - .02), .44, .26);
 		}
-		V(r, .05, a, e.m.beam, 0, .66, 0, t), V(r, .22, .04, e.m.wood, 0, .7, a / 2 - .02, t), V(r, .22, .04, e.m.wood, 0, .7, -.19, t);
+		B(r, .05, a, e.m.beam, 0, .66, 0, t), B(r, .22, .04, e.m.wood, 0, .7, a / 2 - .02, t), B(r, .22, .04, e.m.wood, 0, .7, -.19, t);
 		let s = new A();
-		s.position.y = .92, t.add(s), Ns(s, .6599999999999999, .52, 0, .16, e.m.roof, e.m.wood, .04, .03);
+		s.position.y = .92, t.add(s), Ps(s, .6599999999999999, .52, 0, .16, e.m.roof, e.m.wood, .04, .03);
 		for (let n of [-1, 1]) {
-			let i = V(r / 2 - .02, .56, .04, e.m.door, 0, 0, 0, t);
+			let i = B(r / 2 - .02, .56, .04, e.m.door, 0, 0, 0, t);
 			i.geometry.translate(n * (r / 4 - .01), 0, 0), i.position.set(n * (r / 2 - .01), .28, a / 2 - .02), i.rotation.y = n * 1.35;
 		}
-		Js(t, e, 0, .9, .22, "z", .22);
+		Ys(t, e, 0, .9, .22, "z", .22);
 	},
 	wall(e, t, n) {
 		let r = 2.2, i = e.thatch ? .5 : .62;
@@ -7251,27 +7251,27 @@ var cc = {
 			for (let n = 0; n < 26; n++) {
 				let a = -2.2 / 2 + r * n / 25;
 				if (Math.abs(a) < .2) continue;
-				V(.075, i + n % 3 * .02, .075, e.m.palisade, a, 0, 0, t);
+				B(.075, i + n % 3 * .02, .075, e.m.palisade, a, 0, 0, t);
 				let o = new M(new L(.04, .08, 4), e.m.wood);
 				o.position.set(a, i + .04 + n % 3 * .02, 0), t.add(o);
 			}
-			for (let n of [-1, 1]) V(.08, .9, .08, e.m.wood, n * .22, 0, .05, t);
-			V(.56, .08, .3, e.m.wood, 0, .82, .05, t), V(.5, .2, .26, e.m.palisade, 0, .9, .05, t), Ps(t, .5, 1.1, .22, e.m.roof);
+			for (let n of [-1, 1]) B(.08, .9, .08, e.m.wood, n * .22, 0, .05, t);
+			B(.56, .08, .3, e.m.wood, 0, .82, .05, t), B(.5, .2, .26, e.m.palisade, 0, .9, .05, t), Fs(t, .5, 1.1, .22, e.m.roof);
 			return;
 		}
-		for (let n of [-1, 1]) V(r / 2 - .3, i, .2, e.m.stone, n * .7000000000000001, 0, 0, t), qs(t, e, r / 2 - .3, .001, i, e.m.stone, .07);
+		for (let n of [-1, 1]) B(r / 2 - .3, i, .2, e.m.stone, n * .7000000000000001, 0, 0, t), Js(t, e, r / 2 - .3, .001, i, e.m.stone, .07);
 		t.children.slice(-0).forEach(() => {});
 		let a = new A();
 		t.add(a);
-		for (let t of [-1, 1]) V(.26, i + .35, .34, e.m.stone, t * .26, 0, .02, a), qs(a, e, .001, .001, 0, e.m.stone);
-		V(.78, .2, .34, e.m.stone, 0, i + .15, .02, a), qs(a, e, .78, .34, i + .35, e.m.stone, .07);
+		for (let t of [-1, 1]) B(.26, i + .35, .34, e.m.stone, t * .26, 0, .02, a), Js(a, e, .001, .001, 0, e.m.stone);
+		B(.78, .2, .34, e.m.stone, 0, i + .15, .02, a), Js(a, e, .78, .34, i + .35, e.m.stone, .07);
 		let o = new M(new F(.26, .45, .04), e.m.door);
-		if (o.position.set(0, .225, .19), a.add(o), e.gothic) for (let t of [-1, 1]) Ps(a, .26, i + .35, .5, e.m.roof, 4, .03).position.set(t * .26, i + .6, .02);
-		Js(a, e, 0, i + .3, .2), Fs(a, e, {
+		if (o.position.set(0, .225, .19), a.add(o), e.gothic) for (let t of [-1, 1]) Fs(a, .26, i + .35, .5, e.m.roof, 4, .03).position.set(t * .26, i + .6, .02);
+		Ys(a, e, 0, i + .3, .2), Is(a, e, {
 			side: "z",
 			wallW: .78,
 			wallD: .34
-		}, -.26, i + .1, .06, .1, { pointed: e.gothic }), Fs(a, e, {
+		}, -.26, i + .1, .06, .1, { pointed: e.gothic }), Is(a, e, {
 			side: "z",
 			wallW: .78,
 			wallD: .34
@@ -7280,29 +7280,29 @@ var cc = {
 	well(e, t, n) {
 		let r = new M(new k(.16, .18, .16, 10), e.m.stone);
 		r.position.y = .08, t.add(r);
-		let i = new M(new k(.13, .13, .01, 10), B(null, "#1d3040"));
+		let i = new M(new k(.13, .13, .01, 10), z(null, "#1d3040"));
 		i.position.y = .155, t.add(i);
-		for (let n of [-1, 1]) V(.03, .36, .03, e.m.beam, n * .15, .1, 0, t);
-		V(.34, .025, .025, e.m.beam, 0, .42, 0, t);
+		for (let n of [-1, 1]) B(.03, .36, .03, e.m.beam, n * .15, .1, 0, t);
+		B(.34, .025, .025, e.m.beam, 0, .42, 0, t);
 		let a = new A();
-		a.position.y = .46, t.add(a), Ns(a, .36, .3, 0, .12, e.m.roof, e.m.wood, .03, .02), V(.06, .06, .06, e.m.wood, .05, .25, 0, t);
+		a.position.y = .46, t.add(a), Ps(a, .36, .3, 0, .12, e.m.roof, e.m.wood, .03, .02), B(.06, .06, .06, e.m.wood, .05, .25, 0, t);
 	},
 	farm(e, t, n) {
 		let r = new A();
-		r.position.set(-.25, 0, -.2), t.add(r), V(.95, .5, .6, e.gothic ? e.m.stone : e.m.wood, 0, 0, 0, r), rc(e, r, .95, .6, .5, e.roofRise * .9);
+		r.position.set(-.25, 0, -.2), t.add(r), B(.95, .5, .6, e.gothic ? e.m.stone : e.m.wood, 0, 0, 0, r), ic(e, r, .95, .6, .5, e.roofRise * .9);
 		let i = new M(new F(.3, .36, .03), e.m.door);
 		i.position.set(.05, .18, .31), r.add(i);
 		let a = new A();
-		a.position.set(.55, 0, .3), t.add(a), nc(e, a, .45, .42, 0, .44, e.m.lower, !0, { doorZ: -.08 }), Ws(a, e, {
+		a.position.set(.55, 0, .3), t.add(a), rc(e, a, .45, .42, 0, .44, e.m.lower, !0, { doorZ: -.08 }), Gs(a, e, {
 			side: "z",
 			wallW: .45,
 			wallD: .42
-		}, -.08, .14, .3, !1), rc(e, a, .45, .42, .44, e.roofRise, !1), Ks(a, e, .12, -.05, .44, .3), Zs(t, e, -.72, .35), Zs(t, e, -.5, .48, .08), Zs(t, e, .9, -.3, .07), Qs(t, e, -.95, .75, .25, .75), Qs(t, e, -.95, .75, -.95, -.2), Xs(t, e, .2, .55);
+		}, -.08, .14, .3, !1), ic(e, a, .45, .42, .44, e.roofRise, !1), qs(a, e, .12, -.05, .44, .3), Qs(t, e, -.72, .35), Qs(t, e, -.5, .48, .08), Qs(t, e, .9, -.3, .07), $s(t, e, -.95, .75, .25, .75), $s(t, e, -.95, .75, -.95, -.2), Zs(t, e, .2, .55);
 	}
-}, lc = (e) => new l({
+}, uc = (e) => new l({
 	color: new N(e),
 	flatShading: !0
-}), uc = {
+}), dc = {
 	pine: [
 		"#1f2b22",
 		"#243226",
@@ -7336,12 +7336,12 @@ var cc = {
 		"#41482f"
 	],
 	wetbark: "#2e2a24"
-}, dc = new l({
+}, fc = new l({
 	vertexColors: !0,
 	flatShading: !1,
 	roughness: 1
 });
-function fc(e, t, n, r, i = 1.35, a = .55) {
+function pc(e, t, n, r, i = 1.35, a = .55) {
 	let o = e.clone();
 	o.deleteAttribute("normal"), o.deleteAttribute("uv");
 	let s = un(o), c = s.attributes.position, l = 1e9, u = -1e9;
@@ -7359,25 +7359,25 @@ new l({
 	flatShading: !0,
 	roughness: 1
 });
-var pc = {
+var mc = {
 	cell: .075,
 	leaf: .028,
 	bump: .95,
 	gap: .5,
 	rim: .5
 };
-function mc(e, t, n, r, i = 1) {
+function hc(e, t, n, r, i = 1) {
 	let a = new A();
 	a.position.set(n, 0, r), a.scale.setScalar(i), e.add(a);
-	let o = lc(uc.dead), s = new M(new k(.025, .05, .8, 5), o);
+	let o = uc(dc.dead), s = new M(new k(.025, .05, .8, 5), o);
 	s.position.y = .4, s.rotation.z = (t() - .5) * .15, a.add(s);
 	for (let e = 0; e < 5; e++) {
 		let n = new M(new k(.008, .018, .3, 4), o), r = .35 + e * .09, i = t() * 6.28;
 		n.position.set(Math.cos(i) * .1, r + .1, Math.sin(i) * .1), n.rotation.set(Math.sin(i) * .9, 0, -Math.cos(i) * .9), a.add(n);
 	}
 }
-var hc = (e) => new N(e);
-function gc(e, t, n, r) {
+var gc = (e) => new N(e);
+function _c(e, t, n, r) {
 	let i = e.index ? e.toNonIndexed() : e, a = i.attributes.position, o = (e, t, n) => `${e.toFixed(3)},${t.toFixed(3)},${n.toFixed(3)}`, s = (e, t, n) => `${Math.round(e * 1e3)},${Math.round(t * 1e3)},${Math.round(n * 1e3)}`, c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
 	for (let e = 0; e < a.count; e++) {
 		let r = o(a.getX(e), a.getY(e), a.getZ(e)), i = s(a.getX(e), a.getY(e), a.getZ(e));
@@ -7397,74 +7397,74 @@ function gc(e, t, n, r) {
 	}
 	return i.setAttribute("color", new ye(u, 3)), i;
 }
-var _c = () => new l({
+var vc = () => new l({
 	vertexColors: !0,
 	flatShading: !0
-}), vc = (e, t, n, r = 1) => new k(1e-4, e, t, n, r), yc = {
-	base: hc("#5b564b"),
-	dark: hc("#433f37"),
-	light: hc("#6f685a"),
-	moss: hc("#4a5233"),
-	grass: hc("#46502f"),
-	snow: hc("#d4d6da"),
-	scree: hc("#524d44")
-}, bc = (e, t) => e.clone().multiplyScalar(t);
-function xc(e, t, n = .6) {
-	let r = gc(new Me(t, 0), e, t * .35, (e, t, n) => e > .6 && n < .8 ? bc(yc.moss, .9 + n * .2) : e > .3 ? bc(yc.light, .9 + n * .15) : bc(yc.base, .85 + n * .2)), i = new M(r, _c());
+}), yc = (e, t, n, r = 1) => new k(1e-4, e, t, n, r), bc = {
+	base: gc("#5b564b"),
+	dark: gc("#433f37"),
+	light: gc("#6f685a"),
+	moss: gc("#4a5233"),
+	grass: gc("#46502f"),
+	snow: gc("#d4d6da"),
+	scree: gc("#524d44")
+}, xc = (e, t) => e.clone().multiplyScalar(t);
+function Sc(e, t, n = .6) {
+	let r = _c(new Me(t, 0), e, t * .35, (e, t, n) => e > .6 && n < .8 ? xc(bc.moss, .9 + n * .2) : e > .3 ? xc(bc.light, .9 + n * .15) : xc(bc.base, .85 + n * .2)), i = new M(r, vc());
 	return i.scale.y = n, i.position.y = t * n * .55, i;
 }
-function Sc(e, t, n, r, i, a, o, s, c, l) {
+function Cc(e, t, n, r, i, a, o, s, c, l) {
 	let u = new P(n, r, i), d = new P(a, o, s), f = u.distanceTo(d), p = new M(new k(l, c, f, 7), t);
 	return p.position.copy(u).add(d).multiplyScalar(.5), p.quaternion.setFromUnitVectors(new P(0, 1, 0), d.clone().sub(u).normalize()), e.add(p), p;
 }
-function Cc(e, t, n, r, i) {
-	V(.02, .22, .02, t.m.beam, n, r - .22, i, e);
+function wc(e, t, n, r, i) {
+	B(.02, .22, .02, t.m.beam, n, r - .22, i, e);
 	let a = new M(new F(.05, .06, .05), t.m.glass);
-	a.userData.glow = !0, a.position.set(n, r + .02, i), e.add(a), V(.07, .015, .07, t.m.trim, n, r + .05, i, e);
+	a.userData.glow = !0, a.position.set(n, r + .02, i), e.add(a), B(.07, .015, .07, t.m.trim, n, r + .05, i, e);
 }
-function wc(e, t, n, r, i, a = 0) {
-	let o = gc(new F(.1, i, .07, 1, 2, 1), t, .03, (e, t, n) => e > .6 ? bc(yc.moss, .9 + n * .2) : bc(yc.base, .8 + n * .25));
+function Tc(e, t, n, r, i, a = 0) {
+	let o = _c(new F(.1, i, .07, 1, 2, 1), t, .03, (e, t, n) => e > .6 ? xc(bc.moss, .9 + n * .2) : xc(bc.base, .8 + n * .25));
 	o.translate(0, i / 2, 0);
-	let s = new M(o, _c());
+	let s = new M(o, vc());
 	return s.position.set(n, 0, r), s.rotation.set(a, t() * 3, a * .5), e.add(s), s;
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	barrow(e, t, n) {
 		let r = new j(.6, 18, 7, 0, Math.PI * 2, 0, Math.PI / 2);
 		r.scale(1.42, .5, 1);
-		let i = new M(gc(r, n, .03, (e, t, n) => e > .25 ? bc(yc.grass, .82 + n * .22) : bc(hc("#4a4034"), .85 + n * .2)), _c());
+		let i = new M(_c(r, n, .03, (e, t, n) => e > .25 ? xc(bc.grass, .82 + n * .22) : xc(gc("#4a4034"), .85 + n * .2)), vc());
 		i.position.set(-.04, 0, -.22), t.add(i);
 		for (let e = 0; e < 18; e++) {
 			let r = e / 18 * Math.PI * 2, i = -.04 + Math.cos(r) * .87, a = -.22 + Math.sin(r) * .61;
 			if (a > .18 && Math.abs(i - .08) < .42) continue;
-			let o = xc(n, .05 + n() * .025, .55);
+			let o = Sc(n, .05 + n() * .025, .55);
 			o.position.set(i, o.position.y - .02, a), t.add(o);
 		}
-		let a = B(z("field", "#6a6458", 21));
+		let a = z(Ns("field", "#6a6458", 21));
 		for (let e of [-1, 1]) for (let n = 0; n < 4; n++) {
 			let r = n / 3, i = .08 + e * (.26 + r * .36), o = .36 - r * r * .24, s = .27 - r * .15;
-			V(.18, s, .11, a, i, 0, o, t).rotation.y = -e * (.25 + r * .55);
+			B(.18, s, .11, a, i, 0, o, t).rotation.y = -e * (.25 + r * .55);
 		}
-		V(.25, .4, .4, B(null, "#0a090d"), .08, 0, .2, t);
-		let o = (e, t, n) => e > .6 ? bc(yc.moss, .95 + n * .2) : bc(hc("#8a8478"), .85 + n * .25);
+		B(.25, .4, .4, z(null, "#0a090d"), .08, 0, .2, t);
+		let o = (e, t, n) => e > .6 ? xc(bc.moss, .95 + n * .2) : xc(gc("#8a8478"), .85 + n * .25);
 		for (let e of [-1, 1]) {
-			let r = new M(gc(new F(.12, .43, .13, 1, 3, 1), n, .02, o), _c());
+			let r = new M(_c(new F(.12, .43, .13, 1, 3, 1), n, .02, o), vc());
 			r.position.set(.08 + e * .18, .215, .4), r.rotation.z = e * .04, t.add(r);
 		}
-		let s = new M(gc(new F(.56, .1, .16, 3, 1, 1), n, .02, o), _c());
+		let s = new M(_c(new F(.56, .1, .16, 3, 1, 1), n, .02, o), vc());
 		s.position.set(.08, .47, .4), s.rotation.z = .02, t.add(s);
-		let c = new M(new k(.035, .035, .012, 10), B(null, "#7a7062"));
-		c.rotation.x = Math.PI / 2, c.position.set(.08, .47, .485), t.add(c), Bs(V(.28, .02, .22, B(z("field", "#6e6a60", 22)), .08, 0, .56, t));
-		for (let n of [-1, 1]) V(.028, .37, .028, e.m.beam, .08 + n * .105, 0, .42, t).rotation.z = n * .05;
-		V(.25, .028, .035, e.m.beam, .08, .37, .42, t);
-		let l = new M(gc(vc(.24, .17, 9), n, .03, (e, t, n) => bc(hc("#5a4a38"), .85 + n * .25)), _c());
+		let c = new M(new k(.035, .035, .012, 10), z(null, "#7a7062"));
+		c.rotation.x = Math.PI / 2, c.position.set(.08, .47, .485), t.add(c), Vs(B(.28, .02, .22, z(Ns("field", "#6e6a60", 22)), .08, 0, .56, t));
+		for (let n of [-1, 1]) B(.028, .37, .028, e.m.beam, .08 + n * .105, 0, .42, t).rotation.z = n * .05;
+		B(.25, .028, .035, e.m.beam, .08, .37, .42, t);
+		let l = new M(_c(yc(.24, .17, 9), n, .03, (e, t, n) => xc(gc("#5a4a38"), .85 + n * .25)), vc());
 		l.position.set(.6, .085, .36), t.add(l);
-		for (let r = 0; r < 3; r++) Bs(V(.065, .01, .34, e.m.wood, 0 + r * .075, 0, .74, t)).rotation.y = (n() - .5) * .12;
+		for (let r = 0; r < 3; r++) Vs(B(.065, .01, .34, e.m.wood, 0 + r * .075, 0, .74, t)).rotation.y = (n() - .5) * .12;
 		{
 			let n = t.children.length;
-			V(.025, .36, .025, e.m.beam, -.3, 0, .6, t), V(.1, .018, .018, e.m.beam, -.26, .34, .6, t), Cc(t, e, -.22, .3, .6), t.children.slice(n).forEach(Bs);
+			B(.025, .36, .025, e.m.beam, -.3, 0, .6, t), B(.1, .018, .018, e.m.beam, -.26, .34, .6, t), wc(t, e, -.22, .3, .6), t.children.slice(n).forEach(Vs);
 		}
-		wc(t, n, -.35, -.3, .28, .1).position.y = .2;
+		Tc(t, n, -.35, -.3, .28, .1).position.y = .2;
 		for (let [e, r, i, a] of [[
 			-.82,
 			.32,
@@ -7475,33 +7475,33 @@ Object.assign(cc, {
 			-.55,
 			.34,
 			.06
-		]]) wc(t, n, e, r, i, a);
-		mc(t, n, -.62, -.5, 1);
+		]]) Tc(t, n, e, r, i, a);
+		hc(t, n, -.62, -.5, 1);
 	},
 	mine(e, t, n) {
 		let r = new A();
 		r.position.set(-.2, 0, -.25), t.add(r);
-		let i = (e, t, n) => e > .6 && t < .35 ? bc(yc.grass, .85 + n * .3) : e > .35 ? bc(yc.light, 1.3 + n * .25) : bc(yc.base, (Math.floor(t * 9) % 2 ? 1.2 : 1.45) + n * .2), a = (e, t, a, o, s) => {
-			let c = vc(a, o, s, 3);
+		let i = (e, t, n) => e > .6 && t < .35 ? xc(bc.grass, .85 + n * .3) : e > .35 ? xc(bc.light, 1.3 + n * .25) : xc(bc.base, (Math.floor(t * 9) % 2 ? 1.2 : 1.45) + n * .2), a = (e, t, a, o, s) => {
+			let c = yc(a, o, s, 3);
 			c.translate(0, o / 2, 0);
-			let l = new M(gc(c, n, a * .3, i), _c());
+			let l = new M(_c(c, n, a * .3, i), vc());
 			l.position.set(e, 0, t), l.rotation.y = n() * 6, r.add(l);
 		};
 		a(0, 0, .85, .42, 10), a(-.25, -.2, .5, .78, 7), a(.22, -.28, .42, .62, 7), a(-.05, .1, .4, .55, 7), a(-.55, .05, .3, .42, 6), a(.42, .02, .26, .36, 6), a(-.48, -.5, .34, .56, 6), a(.05, -.55, .3, .9, 6);
 		for (let e = 0; e < 3; e++) {
-			let e = n() * 6.28, r = xc(n, .18 + n() * .1, .8);
+			let e = n() * 6.28, r = Sc(n, .18 + n() * .1, .8);
 			r.position.set(Math.cos(e) * .6 - .2, 0, Math.sin(e) * .5 - .25), t.add(r);
 		}
 		let o = new A();
-		o.position.set(.05, 0, .35), t.add(o), V(.34, .48, .3, B(null, "#0b0a0e"), 0, 0, -.05, o);
-		for (let t of [-1, 1]) V(.05, .52, .05, e.m.beam, t * .19, 0, .08, o);
-		V(.46, .06, .07, e.m.beam, 0, .52, .08, o);
-		let s = V(.52, .03, .22, e.m.wood, 0, .59, .05, o);
-		s.rotation.x = .35, Cc(o, e, -.24, .46, .14);
-		for (let n = 0; n < 7; n++) V(.22, .015, .035, e.m.wood, .05, 0, .5 + n * .09, t);
-		for (let n of [-1, 1]) V(.015, .02, .66, e.m.trim, .05 + n * .07, .015, .78, t);
+		o.position.set(.05, 0, .35), t.add(o), B(.34, .48, .3, z(null, "#0b0a0e"), 0, 0, -.05, o);
+		for (let t of [-1, 1]) B(.05, .52, .05, e.m.beam, t * .19, 0, .08, o);
+		B(.46, .06, .07, e.m.beam, 0, .52, .08, o);
+		let s = B(.52, .03, .22, e.m.wood, 0, .59, .05, o);
+		s.rotation.x = .35, wc(o, e, -.24, .46, .14);
+		for (let n = 0; n < 7; n++) B(.22, .015, .035, e.m.wood, .05, 0, .5 + n * .09, t);
+		for (let n of [-1, 1]) B(.015, .02, .66, e.m.trim, .05 + n * .07, .015, .78, t);
 		let c = new A();
-		c.position.set(.05, .02, .86), t.add(c), V(.18, .1, .22, e.m.wood, 0, .03, 0, c);
+		c.position.set(.05, .02, .86), t.add(c), B(.18, .1, .22, e.m.wood, 0, .03, 0, c);
 		for (let [t, n] of [
 			[-.08, -.07],
 			[.08, -.07],
@@ -7511,9 +7511,9 @@ Object.assign(cc, {
 			let r = new M(new k(.03, .03, .02, 8), e.m.trim);
 			r.rotation.z = Math.PI / 2, r.position.set(t, .03, n), c.add(r);
 		}
-		let l = new M(gc(new Me(.08, 0), n, .03, () => bc(hc("#5c5750"), 1)), _c());
+		let l = new M(_c(new Me(.08, 0), n, .03, () => xc(gc("#5c5750"), 1)), vc());
 		l.position.y = .14, l.scale.y = .6, c.add(l);
-		let u = new M(gc(vc(.3, .12, 8, 2).translate(0, .06, 0), n, .04, (e, t, n) => bc(yc.scree, .62 + n * .2)), _c());
+		let u = new M(_c(yc(.3, .12, 8, 2).translate(0, .06, 0), n, .04, (e, t, n) => xc(bc.scree, .62 + n * .2)), vc());
 		u.position.set(.55, 0, .5), t.add(u);
 		let d = new A();
 		d.position.set(.5, 0, -.1), t.add(d);
@@ -7522,10 +7522,10 @@ Object.assign(cc, {
 			[.12, -.1],
 			[-.12, .1],
 			[.12, .1]
-		]) V(.03, .62, .03, e.m.beam, t, 0, n, d);
-		V(.32, .04, .28, e.m.beam, 0, .62, 0, d);
+		]) B(.03, .62, .03, e.m.beam, t, 0, n, d);
+		B(.32, .04, .28, e.m.beam, 0, .62, 0, d);
 		let f = new M(new k(.06, .06, .03, 10), e.m.wood);
-		f.rotation.x = Math.PI / 2, f.position.set(0, .7, 0), d.add(f), V(.008, .45, .008, e.m.trim, .06, .2, 0, d), Cc(t, e, .32, .46, .62), Xs(t, e, -.35, .55), Xs(t, e, -.45, .5);
+		f.rotation.x = Math.PI / 2, f.position.set(0, .7, 0), d.add(f), B(.008, .45, .008, e.m.trim, .06, .2, 0, d), wc(t, e, .32, .46, .62), Zs(t, e, -.35, .55), Zs(t, e, -.45, .5);
 	},
 	stilthouse(e, t, n) {
 		let r = .2, i = .58 + n() * .12, a = .5, o = .5, s = i + .24, c = .72;
@@ -7536,64 +7536,64 @@ Object.assign(cc, {
 			[s / 2, c / 2],
 			[0, c / 2],
 			[s / 2, 0]
-		]) V(.04, .22, .04, e.m.beam, n, -.02, r, t);
+		]) B(.04, .22, .04, e.m.beam, n, -.02, r, t);
 		for (let n of [-s / 2, s / 2]) {
-			let i = V(.02, .02, c * 1.05, e.m.beam, n, r * .45, 0, t);
+			let i = B(.02, .02, c * 1.05, e.m.beam, n, r * .45, 0, t);
 			i.rotation.x = .35;
 		}
-		V(s + .04, .03, .76, e.m.wood, 0, r, 0, t);
+		B(s + .04, .03, .76, e.m.wood, 0, r, 0, t);
 		let l = new A();
-		l.position.set(-.03, .23, -.04), t.add(l), nc(e, l, i, a, 0, o, n() < .5 ? e.m.upper : e.m.lower, !0, { doorZ: .08 }), Ws(l, e, {
+		l.position.set(-.03, .23, -.04), t.add(l), rc(e, l, i, a, 0, o, n() < .5 ? e.m.upper : e.m.lower, !0, { doorZ: .08 }), Gs(l, e, {
 			side: "z",
 			wallW: i,
 			wallD: a
-		}, .08, .17, .42, !1), rc(e, l, i, a, o, e.roofRise * 1.3, n() < .5), n() < .6 && Ks(l, e, -i / 2 + .1, -.5 / 4, o, .28);
-		for (let n = 0; n < 5; n++) V(.11, .012, .018, e.m.wood, .06, .16 - n * .045, .39, t);
-		for (let n of [0, .12]) V(.012, .23, .012, e.m.beam, n, -.02, .39, t);
-		Cc(t, e, .22, .62, c / 2 - .02), V(.2, .16, .006, B(null, "#4a4a3a"), s / 2 - .12, .26, .37, t);
-		let u = new M(new k(.035, .02, .09, 7), B(null, "#6a5a38"));
+		}, .08, .17, .42, !1), ic(e, l, i, a, o, e.roofRise * 1.3, n() < .5), n() < .6 && qs(l, e, -i / 2 + .1, -.5 / 4, o, .28);
+		for (let n = 0; n < 5; n++) B(.11, .012, .018, e.m.wood, .06, .16 - n * .045, .39, t);
+		for (let n of [0, .12]) B(.012, .23, .012, e.m.beam, n, -.02, .39, t);
+		wc(t, e, .22, .62, c / 2 - .02), B(.2, .16, .006, z(null, "#4a4a3a"), s / 2 - .12, .26, .37, t);
+		let u = new M(new k(.035, .02, .09, 7), z(null, "#6a5a38"));
 		u.position.set(s / 2 + .02, .14, .05), t.add(u);
 	},
 	stilttavern(e, t, n) {
 		let r = .7, i = .52, a = 1.3, o = 1.04;
-		for (let n = 0; n < 4; n++) for (let r of [-1.04 / 2, o / 2]) V(.05, .19999999999999998, .05, e.m.beam, -1.3 / 2 + a * n / 3, -.02, r, t);
-		V(1.34, .035, 1.08, e.m.wood, 0, .18, 0, t);
+		for (let n = 0; n < 4; n++) for (let r of [-1.04 / 2, o / 2]) B(.05, .19999999999999998, .05, e.m.beam, -1.3 / 2 + a * n / 3, -.02, r, t);
+		B(1.34, .035, 1.08, e.m.wood, 0, .18, 0, t);
 		let s = new A();
-		s.position.set(-.02, .215, -.08), t.add(s), nc(e, s, 1, r, 0, i, e.m.lower, !0, { doorZ: .05 }), Ws(s, e, {
+		s.position.set(-.02, .215, -.08), t.add(s), rc(e, s, 1, r, 0, i, e.m.lower, !0, { doorZ: .05 }), Gs(s, e, {
 			side: "z",
 			wallW: 1,
 			wallD: r
-		}, .05, .24, .46, !0), nc(e, s, 1 + e.jetty * 2, r + e.jetty * 2, i, .4, e.m.upper, !0, { timber: !0 }), rc(e, s, 1 + e.jetty * 2, r + e.jetty * 2, .92, e.roofRise * 1.1), Ks(s, e, .34, -.12, .92, .42), Ys(s, e, .32, .48, r / 2);
+		}, .05, .24, .46, !0), rc(e, s, 1 + e.jetty * 2, r + e.jetty * 2, i, .4, e.m.upper, !0, { timber: !0 }), ic(e, s, 1 + e.jetty * 2, r + e.jetty * 2, .92, e.roofRise * 1.1), qs(s, e, .34, -.12, .92, .42), Xs(s, e, .32, .48, r / 2);
 		let c = new A();
 		c.position.set(.1, .215, .41), t.add(c);
-		for (let t of [-.3, .42]) V(.035, .56, .035, e.m.beam, t, 0, .1, c);
-		V(.8, .04, .04, e.m.beam, .06, .56, .1, c), V(.36, .03, .08, e.m.wood, .02, .09, .08, c), Cc(c, e, -.3, .5, .13), Cc(c, e, .42, .5, .13);
+		for (let t of [-.3, .42]) B(.035, .56, .035, e.m.beam, t, 0, .1, c);
+		B(.8, .04, .04, e.m.beam, .06, .56, .1, c), B(.36, .03, .08, e.m.wood, .02, .09, .08, c), wc(c, e, -.3, .5, .13), wc(c, e, .42, .5, .13);
 		let l = new A();
 		l.position.set(-.44, .215, .41), t.add(l);
-		for (let t of [-1, 1]) V(.025, .32, .025, e.m.beam, t * .13, 0, 0, l);
-		V(.3, .18, .025, e.m.wood, 0, .13, 0, l), V(.34, .03, .06, e.m.roof, 0, .31, 0, l);
+		for (let t of [-1, 1]) B(.025, .32, .025, e.m.beam, t * .13, 0, 0, l);
+		B(.3, .18, .025, e.m.wood, 0, .13, 0, l), B(.34, .03, .06, e.m.roof, 0, .31, 0, l);
 		for (let [t, n] of [
 			[-.08, .24],
 			[.03, .19],
 			[.09, .24],
 			[-.02, .15]
-		]) V(.05, .06, .03, e.m.paper, t, n, .004, l);
-		Xs(t, e, a / 2 - .08, o / 2 - .05);
+		]) B(.05, .06, .03, e.m.paper, t, n, .004, l);
+		Zs(t, e, a / 2 - .08, o / 2 - .05);
 	},
 	stiltinn(e, t, n) {
 		let r = .2, i = 1.22, a = .56, o = .48, s = 1.48, c = .92;
-		for (let n = 0; n < 5; n++) for (let r of [-.92 / 2, c / 2]) V(.05, .22, .05, e.m.beam, -1.48 / 2 + s * n / 4, -.02, r, t);
+		for (let n = 0; n < 5; n++) for (let r of [-.92 / 2, c / 2]) B(.05, .22, .05, e.m.beam, -1.48 / 2 + s * n / 4, -.02, r, t);
 		for (let n of [-1.48 / 2, s / 2]) {
-			let i = V(.02, .02, c * 1.05, e.m.beam, n, r * .45, 0, t);
+			let i = B(.02, .02, c * 1.05, e.m.beam, n, r * .45, 0, t);
 			i.rotation.x = .35;
 		}
-		V(1.52, .035, .9600000000000001, e.m.wood, 0, r, 0, t);
+		B(1.52, .035, .9600000000000001, e.m.wood, 0, r, 0, t);
 		let l = new A();
-		l.position.set(0, .23500000000000001, -.1), t.add(l), nc(e, l, i, a, 0, o, e.m.lower, !0, { doorZ: -.2 }), Ws(l, e, {
+		l.position.set(0, .23500000000000001, -.1), t.add(l), rc(e, l, i, a, 0, o, e.m.lower, !0, { doorZ: -.2 }), Gs(l, e, {
 			side: "z",
 			wallW: i,
 			wallD: a
-		}, -.2, .2, .4, !1), nc(e, l, i + e.jetty * 2, a + e.jetty * 2, o, .34, e.m.upper, !0, { timber: !0 }), rc(e, l, i + e.jetty * 2, a + e.jetty * 2, .8200000000000001, e.roofRise * 1.25), Ks(l, e, -.42, -.1, .8200000000000001, .4), Ks(l, e, .44, -.1, .8200000000000001, .34), Ys(l, e, -.46, .46, a / 2), V(.02, .06, .012, B(null, "#e8d8a8"), -.46, .43, .34, l);
+		}, -.2, .2, .4, !1), rc(e, l, i + e.jetty * 2, a + e.jetty * 2, o, .34, e.m.upper, !0, { timber: !0 }), ic(e, l, i + e.jetty * 2, a + e.jetty * 2, .8200000000000001, e.roofRise * 1.25), qs(l, e, -.42, -.1, .8200000000000001, .4), qs(l, e, .44, -.1, .8200000000000001, .34), Xs(l, e, -.46, .46, a / 2), B(.02, .06, .012, z(null, "#e8d8a8"), -.46, .43, .34, l);
 		let u = new A();
 		u.position.set(0, .23500000000000001, a / 2 - .02), t.add(u);
 		for (let t of [
@@ -7601,11 +7601,11 @@ Object.assign(cc, {
 			-.1,
 			.36,
 			.6
-		]) V(.03, .2, .03, e.m.beam, t, 0, .12, u);
-		V(1.2, .025, .025, e.m.beam, .02, .18, .12, u), V(.4, .03, .08, e.m.wood, .2, .09, .02, u), Cc(u, e, -.2, .36, .1), Cc(u, e, .6, .36, .1);
-		for (let n = 0; n < 5; n++) V(.11, .012, .018, e.m.wood, s / 2 - .16, .16 - n * .045, .49, t);
-		for (let n of [s / 2 - .22, s / 2 - .1]) V(.012, .23, .012, e.m.beam, n, -.02, .49, t);
-		V(.22, .012, .1, B(null, "#6a4a3a"), -.3, .74, .4, t);
+		]) B(.03, .2, .03, e.m.beam, t, 0, .12, u);
+		B(1.2, .025, .025, e.m.beam, .02, .18, .12, u), B(.4, .03, .08, e.m.wood, .2, .09, .02, u), wc(u, e, -.2, .36, .1), wc(u, e, .6, .36, .1);
+		for (let n = 0; n < 5; n++) B(.11, .012, .018, e.m.wood, s / 2 - .16, .16 - n * .045, .49, t);
+		for (let n of [s / 2 - .22, s / 2 - .1]) B(.012, .23, .012, e.m.beam, n, -.02, .49, t);
+		B(.22, .012, .1, z(null, "#6a4a3a"), -.3, .74, .4, t);
 	},
 	cistern(e, t, n) {
 		for (let [n, r] of [
@@ -7613,27 +7613,27 @@ Object.assign(cc, {
 			[.12, -.12],
 			[-.12, .12],
 			[.12, .12]
-		]) V(.03, .14, .03, e.m.beam, n, 0, r, t);
+		]) B(.03, .14, .03, e.m.beam, n, 0, r, t);
 		let r = new M(new k(.15, .14, .2, 12), e.m.wood);
 		r.position.set(0, .24, 0), t.add(r);
 		for (let n of [.17, .31]) {
 			let r = new M(new I(.152, .008, 4, 14), e.m.trim);
 			r.rotation.x = Math.PI / 2, r.position.y = n, t.add(r);
 		}
-		for (let n of [-1, 1]) V(.025, .34, .025, e.m.beam, n * .17, .14, 0, t);
-		let i = V(.42, .025, .3, e.m.roof, 0, .5, 0, t);
-		i.rotation.x = .15, V(.012, .012, .12, e.m.trim, .17, .4, .06, t);
+		for (let n of [-1, 1]) B(.025, .34, .025, e.m.beam, n * .17, .14, 0, t);
+		let i = B(.42, .025, .3, e.m.roof, 0, .5, 0, t);
+		i.rotation.x = .15, B(.012, .012, .12, e.m.trim, .17, .4, .06, t);
 	},
 	punt(e, t, n) {
-		V(.18, .025, .56, e.m.wood, 0, 0, 0, t);
-		for (let n of [-1, 1]) V(.02, .06, .56, e.m.beam, n * .09, 0, 0, t);
-		for (let n of [-1, 1]) V(.18, .05, .02, e.m.beam, 0, 0, n * .28, t);
-		let r = V(.012, .012, .7, e.m.beam, .05, .05, .02, t);
+		B(.18, .025, .56, e.m.wood, 0, 0, 0, t);
+		for (let n of [-1, 1]) B(.02, .06, .56, e.m.beam, n * .09, 0, 0, t);
+		for (let n of [-1, 1]) B(.18, .05, .02, e.m.beam, 0, 0, n * .28, t);
+		let r = B(.012, .012, .7, e.m.beam, .05, .05, .02, t);
 		r.rotation.y = .08;
 	},
 	eeltrap(e, t, n) {
-		V(.025, .36, .025, e.m.beam, 0, -.02, 0, t);
-		let r = B(null, "#6a5a38");
+		B(.025, .36, .025, e.m.beam, 0, -.02, 0, t);
+		let r = z(null, "#6a5a38");
 		for (let [e, n] of [[.06, .3], [.16, -.4]]) {
 			let i = new M(new L(.045, .2, 7, 1, !0), r);
 			i.position.set(.06, e, 0), i.rotation.z = Math.PI / 2 + n * .3, t.add(i);
@@ -7642,72 +7642,72 @@ Object.assign(cc, {
 	landing(e, t, n) {
 		let r = .25;
 		for (let n of [-1, 1]) {
-			V(.06, .62, .06, e.m.beam, 0, -.02, n * r, t), V(.09, .03, .09, e.m.trim, 0, .6, n * r, t), Cc(t, e, .02, .8200000000000001, n * r);
-			let i = V(.025, .2, .025, e.m.beam, 0, .4, n * .16999999999999998, t);
+			B(.06, .62, .06, e.m.beam, 0, -.02, n * r, t), B(.09, .03, .09, e.m.trim, 0, .6, n * r, t), wc(t, e, .02, .8200000000000001, n * r);
+			let i = B(.025, .2, .025, e.m.beam, 0, .4, n * .16999999999999998, t);
 			i.rotation.x = n * .7;
 		}
-		V(.07, .06, .64, e.m.beam, 0, .56, 0, t);
-		for (let n of [-1, 1]) V(.008, .08, .008, e.m.trim, .02, .48, n * .12, t);
-		V(.03, .12, .3, e.m.signboard, .02, .36, 0, t);
-		let i = new M(new j(1, 8, 4), B(null, "#b8a060"));
+		B(.07, .06, .64, e.m.beam, 0, .56, 0, t);
+		for (let n of [-1, 1]) B(.008, .08, .008, e.m.trim, .02, .48, n * .12, t);
+		B(.03, .12, .3, e.m.signboard, .02, .36, 0, t);
+		let i = new M(new j(1, 8, 4), z(null, "#b8a060"));
 		i.scale.set(.008, .022, .11), i.position.set(.04, .42, 0), i.rotation.x = .2, t.add(i);
 	},
 	ferrystage(e, t, n) {
 		let r = .86, i = .22;
 		for (let n of [-1, 1]) {
-			V(.07, r, .07, e.m.beam, n * i, r / 2 - .02, 0, t), V(.1, .03, .1, e.m.trim, n * i, .85, 0, t), Cc(t, e, n * i, 1.06, 0), Cc(t, e, n * .28, .46, .02);
-			let a = V(.025, .2, .025, e.m.beam, n * .14, .6599999999999999, 0, t);
+			B(.07, r, .07, e.m.beam, n * i, r / 2 - .02, 0, t), B(.1, .03, .1, e.m.trim, n * i, .85, 0, t), wc(t, e, n * i, 1.06, 0), wc(t, e, n * .28, .46, .02);
+			let a = B(.025, .2, .025, e.m.beam, n * .14, .6599999999999999, 0, t);
 			a.rotation.z = -n * .7;
 		}
-		V(.6, .06, .08, e.m.beam, 0, .82, 0, t);
-		for (let n of [-1, 1]) V(.008, .08, .008, e.m.trim, n * .12, .74, .02, t);
-		V(.32, .2, .03, B(null, "#1a181e"), 0, .59, .02, t), V(.05, .14, .034, B(null, "#c8d0dc"), 0, .59, .02, t), V(.08, .025, .034, B(null, "#c8d0dc"), 0, .6599999999999999, .02, t);
-		let a = new M(new j(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * .6), B(null, "#8a7a48"));
+		B(.6, .06, .08, e.m.beam, 0, .82, 0, t);
+		for (let n of [-1, 1]) B(.008, .08, .008, e.m.trim, n * .12, .74, .02, t);
+		B(.32, .2, .03, z(null, "#1a181e"), 0, .59, .02, t), B(.05, .14, .034, z(null, "#c8d0dc"), 0, .59, .02, t), B(.08, .025, .034, z(null, "#c8d0dc"), 0, .6599999999999999, .02, t);
+		let a = new M(new j(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * .6), z(null, "#8a7a48"));
 		a.scale.set(.045, .06, .045), a.position.set(.32, .72, 0), t.add(a);
 	},
 	boathall(e, t, n) {
-		let r = (e, t, n) => e > .5 ? bc(yc.grass, .72 + n * .2) : bc(hc("#3e352a"), .8 + n * .2), i = new j(.8, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+		let r = (e, t, n) => e > .5 ? xc(bc.grass, .72 + n * .2) : xc(gc("#3e352a"), .8 + n * .2), i = new j(.8, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 		i.scale(1.2, .42, 1);
-		let a = new M(gc(i, n, .05, r), _c());
+		let a = new M(_c(i, n, .05, r), vc());
 		a.position.set(-.05, 0, -.1), t.add(a);
 		let o = (r, i, a, o, s, c, l = 0, u = 1) => {
 			let d = new A();
 			d.position.set(r, i, a), d.rotation.set(0, c, l), t.add(d);
 			let f = new j(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2);
 			f.scale(s, s * .8, o);
-			let p = B(z("planks", "#" + new N("#77705f").multiplyScalar(u).getHexString(), 61 + Math.floor(n() * 9)));
-			d.add(new M(f, p)), V(.025, .03, o * 1.7, e.m.beam, 0, s * .78, 0, d);
-			for (let t of [-1, 1]) V(.02, .05, .02, e.m.beam, 0, s * .7, t * o * .88, d);
+			let p = z(Ns("planks", "#" + new N("#77705f").multiplyScalar(u).getHexString(), 61 + Math.floor(n() * 9)));
+			d.add(new M(f, p)), B(.025, .03, o * 1.7, e.m.beam, 0, s * .78, 0, d);
+			for (let t of [-1, 1]) B(.02, .05, .02, e.m.beam, 0, s * .7, t * o * .88, d);
 			return d;
 		};
-		V(.94, .32, .66, e.m.wood, 0, .22, -.24, t);
-		for (let n = 0; n < 5; n++) V(.035, .34, .035, e.m.beam, -.44 + n * .22, .2, .1, t);
+		B(.94, .32, .66, e.m.wood, 0, .22, -.24, t);
+		for (let n = 0; n < 5; n++) B(.035, .34, .035, e.m.beam, -.44 + n * .22, .2, .1, t);
 		o(-.3, .54, -.24, .4, .2, 0, 0, .9), o(.02, .56, -.22, .46, .24, 0), o(.33, .53, -.26, .38, .19, 0, 0, .85);
 		let s = new A();
-		s.position.set(.02, 0, .4), t.add(s), V(.34, .47, .5, B(null, "#0c0a0c"), 0, 0, -.04, s);
-		for (let t of [-1, 1]) V(.06, .48, .5, e.m.wood, t * .2, 0, -.04, s);
+		s.position.set(.02, 0, .4), t.add(s), B(.34, .47, .5, z(null, "#0c0a0c"), 0, 0, -.04, s);
+		for (let t of [-1, 1]) B(.06, .48, .5, e.m.wood, t * .2, 0, -.04, s);
 		o(.02, .47, .36, .3, .21, 0, 0, .95);
-		for (let r = 0; r < 3; r++) Bs(V(.3, .014, .06, e.m.wood, .02, 0, .66 + r * .03, t)).rotation.y = (n() - .5) * .15;
+		for (let r = 0; r < 3; r++) Vs(B(.3, .014, .06, e.m.wood, .02, 0, .66 + r * .03, t)).rotation.y = (n() - .5) * .15;
 		for (let t of [-1, 1]) {
-			let n = V(.026, .56, .024, e.m.beam, t * .25, 0, .23, s);
+			let n = B(.026, .56, .024, e.m.beam, t * .25, 0, .23, s);
 			n.rotation.z = -t * .06;
-			let r = V(.07, .13, .014, e.m.wood, t * .27, .54, .23, s);
+			let r = B(.07, .13, .014, e.m.wood, t * .27, .54, .23, s);
 			r.rotation.z = -t * .06;
 		}
-		V(.5, .05, .06, e.m.wood, 0, .47, .22, s);
-		for (let e = 0; e < 7; e++) V(.012, .03, .01, B(null, "#1a1612"), -.18 + e * .06, .48, .255, s);
-		Cc(s, e, -.29, .46, .27), Cc(s, e, .31, .46, .27), V(.025, 1, .025, e.m.beam, .42, 0, .5, t);
-		let c = V(.014, .1, .014, e.m.trim, .45, 1, .5, t);
+		B(.5, .05, .06, e.m.wood, 0, .47, .22, s);
+		for (let e = 0; e < 7; e++) B(.012, .03, .01, z(null, "#1a1612"), -.18 + e * .06, .48, .255, s);
+		wc(s, e, -.29, .46, .27), wc(s, e, .31, .46, .27), B(.025, 1, .025, e.m.beam, .42, 0, .5, t);
+		let c = B(.014, .1, .014, e.m.trim, .45, 1, .5, t);
 		c.rotation.z = -.8;
-		let l = B(null, "#a8843a");
-		V(.11, .035, .11, l, .42, 1.03, .5, t);
+		let l = z(null, "#a8843a");
+		B(.11, .035, .11, l, .42, 1.03, .5, t);
 		for (let [e, n] of [
 			[-.045, -.045],
 			[.045, -.045],
 			[-.045, .045],
 			[.045, .045]
-		]) V(.02, .05, .02, l, .42 + e, 1.065, .5 + n, t);
-		o(-.72, .1, .2, .36, .13, .9, 1.25, .8), o(.72, .1, -.3, .32, .12, -.5, -1.2, .75), o(-.5, .08, -.7, .3, .12, .2, 1.3, .7), V(.16, .025, .44, e.m.wood, .66, 0, .36, t).rotation.y = -.6;
+		]) B(.02, .05, .02, l, .42 + e, 1.065, .5 + n, t);
+		o(-.72, .1, .2, .36, .13, .9, 1.25, .8), o(.72, .1, -.3, .32, .12, -.5, -1.2, .75), o(-.5, .08, -.7, .3, .12, .2, 1.3, .7), B(.16, .025, .44, e.m.wood, .66, 0, .36, t).rotation.y = -.6;
 		for (let [r, i, a] of [
 			[
 				-.62,
@@ -7728,7 +7728,7 @@ Object.assign(cc, {
 			let o = new M(new L(.022, a, 5), e.m.beam);
 			o.position.set(r, a / 2, i), o.rotation.z = (n() - .5) * .4, t.add(o);
 		}
-		let u = B(null, "#6a6a3e");
+		let u = z(null, "#6a6a3e");
 		for (let [e, r] of [
 			[-.86, -.1],
 			[.9, .36],
@@ -7741,49 +7741,49 @@ Object.assign(cc, {
 	},
 	lockhall(e, t, n) {
 		let r = .66, i = .56, a = e.m.ashlar, o = new A();
-		o.position.x = -.24, t.add(o), V(.74, .06, .64, e.m.stoneDark, 0, 0, 0, o), nc(e, o, r, i, .06, .5, a, !0, { doorZ: .06 }), Ws(o, e, {
+		o.position.x = -.24, t.add(o), B(.74, .06, .64, e.m.stoneDark, 0, 0, 0, o), rc(e, o, r, i, .06, .5, a, !0, { doorZ: .06 }), Gs(o, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, .06, .24, .48, !0), nc(e, o, r + e.jetty * 2, i + e.jetty * 2, .56, .32, e.m.upper, !0, { timber: !0 }), rc(e, o, r + e.jetty * 2, i + e.jetty * 2, .8800000000000001, e.roofRise * .9, !0), Ks(o, e, .18, -.12, .8800000000000001, .34);
+		}, .06, .24, .48, !0), rc(e, o, r + e.jetty * 2, i + e.jetty * 2, .56, .32, e.m.upper, !0, { timber: !0 }), ic(e, o, r + e.jetty * 2, i + e.jetty * 2, .8800000000000001, e.roofRise * .9, !0), qs(o, e, .18, -.12, .8800000000000001, .34);
 		let s = new A();
-		s.position.set(-.66 / 2 - .02, 0, -.56 / 2 + .12), o.add(s), V(.26, 1.22, .26, a, 0, 0, 0, s), oc(s, .26, 1.22, .26, e.m.roof);
-		for (let t of [.5, .95]) Fs(s, e, {
+		s.position.set(-.66 / 2 - .02, 0, -.56 / 2 + .12), o.add(s), B(.26, 1.22, .26, a, 0, 0, 0, s), sc(s, .26, 1.22, .26, e.m.roof);
+		for (let t of [.5, .95]) Is(s, e, {
 			side: "z",
 			wallW: .26,
 			wallD: .26
 		}, 0, t, .06, .12, { lit: t > .9 });
-		Cc(o, e, -.17, .48, .33), Cc(o, e, .29, .48, .33), Xs(o, e, -.28, .42000000000000004);
+		wc(o, e, -.17, .48, .33), wc(o, e, .29, .48, .33), Zs(o, e, -.28, .42000000000000004);
 		let c = new A();
 		c.position.set(.72, 0, -.04), t.add(c);
 		let l = .36, u = .84;
-		for (let t of [-1, 1]) V(.1, .14, u, a, t * .22999999999999998, 0, 0, c), V(.12000000000000001, .03, .86, e.m.stoneDark, t * .22999999999999998, .14, 0, c);
-		let d = new M(new F(l, .02, u), B(null, "#2c3e40"));
+		for (let t of [-1, 1]) B(.1, .14, u, a, t * .22999999999999998, 0, 0, c), B(.12000000000000001, .03, .86, e.m.stoneDark, t * .22999999999999998, .14, 0, c);
+		let d = new M(new F(l, .02, u), z(null, "#2c3e40"));
 		d.position.set(0, .04, 0), c.add(d);
 		for (let [t, n] of [[-.37, -1], [u / 2 - .05, 1]]) {
 			for (let r of [-1, 1]) {
 				let i = new A();
-				i.position.set(r * l / 2, 0, t), i.rotation.y = -r * n * .32, c.add(i), V(.21, .22, .035, e.m.wood, -r * .09999999999999999, .02, 0, i);
-				for (let t of [.06, .15]) V(.22, .025, .045, e.m.trim, -r * .09999999999999999, t, 0, i);
-				let a = V(.42, .05, .06, e.m.beam, r * .16, .24, n * .05, i);
+				i.position.set(r * l / 2, 0, t), i.rotation.y = -r * n * .32, c.add(i), B(.21, .22, .035, e.m.wood, -r * .09999999999999999, .02, 0, i);
+				for (let t of [.06, .15]) B(.22, .025, .045, e.m.trim, -r * .09999999999999999, t, 0, i);
+				let a = B(.42, .05, .06, e.m.beam, r * .16, .24, n * .05, i);
 				a.rotation.y = r * n * .12;
 			}
-			V(.42, .02, .07, e.m.wood, 0, .24, t, c);
+			B(.42, .02, .07, e.m.wood, 0, .24, t, c);
 		}
 		let f = new M(new k(.045, .055, .14, 10), e.m.wood);
 		f.position.set(.22999999999999998, .24, u / 2 - .2), c.add(f);
 		for (let t = 0; t < 2; t++) {
-			let n = V(.26, .016, .016, e.m.beam, .22999999999999998, .28, u / 2 - .2, c);
+			let n = B(.26, .016, .016, e.m.beam, .22999999999999998, .28, u / 2 - .2, c);
 			n.rotation.y = t * Math.PI / 2 + .3;
 		}
-		Cc(c, e, -.22999999999999998, .5, u / 2 - .12);
+		wc(c, e, -.22999999999999998, .5, u / 2 - .12);
 		let p = new A();
-		p.position.set(.12, .03, -.22), p.rotation.set(-Math.PI / 2 + .1, .4, 0), t.add(p), V(.36, .3, .04, e.m.wood, 0, 0, 0, p);
-		for (let t of [.06, .2]) V(.38, .03, .05, e.m.trim, 0, t, 0, p);
+		p.position.set(.12, .03, -.22), p.rotation.set(-Math.PI / 2 + .1, .4, 0), t.add(p), B(.36, .3, .04, e.m.wood, 0, 0, 0, p);
+		for (let t of [.06, .2]) B(.38, .03, .05, e.m.trim, 0, t, 0, p);
 	},
 	vats(e, t, n) {
-		let r = e.m.ashlar, i = B(null, "#5a8a3a"), a = B(null, "#0e0c0c");
-		V(1.3, .03, 1, e.m.stoneDark, 0, 0, -.05, t);
+		let r = e.m.ashlar, i = z(null, "#5a8a3a"), a = z(null, "#0e0c0c");
+		B(1.3, .03, 1, e.m.stoneDark, 0, 0, -.05, t);
 		let o = (o, s, c, l) => {
 			let u = new M(new k(c, c * 1.05, .26, 14), r);
 			u.position.set(o, .13, s), t.add(u);
@@ -7793,14 +7793,14 @@ Object.assign(cc, {
 			}
 			let d = new M(new k(c * .92, c * .92, .01, 14), l ? i : a);
 			if (d.position.set(o, l ? .266 : .262, s), t.add(d), l) for (let e = 0; e < 3; e++) {
-				let e = V(.03, .12 + n() * .08, .012, i, o + (n() - .5) * c, .04, s + c * .98, t);
+				let e = B(.03, .12 + n() * .08, .012, i, o + (n() - .5) * c, .04, s + c * .98, t);
 				e.rotation.y = (n() - .5) * .5;
 			}
 		};
 		o(-.36, -.3, .26, !0), o(.32, -.36, .24, !0), o(.42, .24, .2, !0), o(-.14, .24, .24, !1);
-		for (let n = 0; n < 6; n++) V(.012, .02, .07, e.m.wood, -.14, .23 - n * .035, .48 - n * .005, t);
+		for (let n = 0; n < 6; n++) B(.012, .02, .07, e.m.wood, -.14, .23 - n * .035, .48 - n * .005, t);
 		for (let n of [-1, 1]) {
-			let r = V(.014, .28, .014, e.m.beam, -.14 + n * .04, .02, .48, t);
+			let r = B(.014, .28, .014, e.m.beam, -.14 + n * .04, .02, .48, t);
 			r.rotation.x = -.25;
 		}
 		let s = (n, r, i, a) => {
@@ -7809,10 +7809,10 @@ Object.assign(cc, {
 		};
 		s(-.36, -.3, .32, -.36), s(.32, -.36, .42, .24);
 		let c = new M(new I(.05, .008, 4, 10), e.m.trim);
-		c.position.set(0, .33, -.33), t.add(c), V(.02, .62, .02, e.m.beam, .12, .02, .5, t);
+		c.position.set(0, .33, -.33), t.add(c), B(.02, .62, .02, e.m.beam, .12, .02, .5, t);
 		let l = new M(new k(.04, .04, .08, 6, 1, !0), e.m.trim);
-		l.position.set(.12, .6, .54), t.add(l), Cc(t, e, -.42, .34, .4);
-		let u = B(null, "#5e6a3a");
+		l.position.set(.12, .6, .54), t.add(l), wc(t, e, -.42, .34, .4);
+		let u = z(null, "#5e6a3a");
 		for (let [e, r] of [
 			[-.66, .36],
 			[.68, -.1],
@@ -7824,8 +7824,8 @@ Object.assign(cc, {
 	},
 	abbey(e, t, n) {
 		let r = e.m.ashlar, i = .7, a = 1.3, o = .86, s = new A();
-		s.position.set(.05, -.1, -.2), s.rotation.set(.03, 0, -.04), t.add(s), V(i, o, a, r, 0, 0, 0, s);
-		for (let t = 0; t < 4; t++) Fs(s, e, {
+		s.position.set(.05, -.1, -.2), s.rotation.set(.03, 0, -.04), t.add(s), B(i, o, a, r, 0, 0, 0, s);
+		for (let t = 0; t < 4; t++) Is(s, e, {
 			side: "x",
 			wallW: i,
 			wallD: a
@@ -7833,35 +7833,35 @@ Object.assign(cc, {
 			pointed: !0,
 			lit: t === 1
 		});
-		sc(e, s, i, a, o), Ns(s, i, a, o, e.roofRise * i / 2 * 1.5, e.m.roof, r, .06, .04);
+		cc(e, s, i, a, o), Ps(s, i, a, o, e.roofRise * i / 2 * 1.5, e.m.roof, r, .06, .04);
 		let c = new A();
-		c.position.set(-.1, -.08, a / 2 - .1), c.rotation.z = .03, t.add(c), V(.36, 1.36, .34, r, 0, 0, 0, c), Ws(c, e, {
+		c.position.set(-.1, -.08, a / 2 - .1), c.rotation.z = .03, t.add(c), B(.36, 1.36, .34, r, 0, 0, 0, c), Gs(c, e, {
 			side: "z",
 			wallW: .36,
 			wallD: .34
-		}, 0, .22, .56, !1), V(.3, .06, .05, r, 0, .56, .17, c), Fs(c, e, {
+		}, 0, .22, .56, !1), B(.3, .06, .05, r, 0, .56, .17, c), Is(c, e, {
 			side: "z",
 			wallW: .36,
 			wallD: .34
 		}, 0, .98, .1, .2, {
 			pointed: !0,
 			lit: !1
-		}), Fs(c, e, {
+		}), Is(c, e, {
 			side: "x",
 			wallW: .36,
 			wallD: .34
 		}, 0, .98, .1, .2, {
 			pointed: !0,
 			lit: !1
-		}), qs(c, e, .36, .34, 1.36, r, .06);
-		let l = new M(new k(.04, .07, .09, 10), B(null, "#6a5a3a"));
+		}), Js(c, e, .36, .34, 1.36, r, .06);
+		let l = new M(new k(.04, .07, .09, 10), z(null, "#6a5a3a"));
 		l.position.set(0, 1, .12), c.add(l);
 		let u = new A();
 		u.position.set(.55, -.06, .1), t.add(u);
-		for (let e = 0; e < 4; e++) V(.07, e === 3 ? .14 : .42, .07, r, 0, 0, -.4 + e * .26, u);
-		for (let e = 0; e < 2; e++) V(.07, .06, .3, r, 0, .42, -.27 + e * .26, u);
-		V(.16, .07, .12, r, .1, 0, .5, u).rotation.y = .5;
-		let d = B(null, "#2c3e3e");
+		for (let e = 0; e < 4; e++) B(.07, e === 3 ? .14 : .42, .07, r, 0, 0, -.4 + e * .26, u);
+		for (let e = 0; e < 2; e++) B(.07, .06, .3, r, 0, .42, -.27 + e * .26, u);
+		B(.16, .07, .12, r, .1, 0, .5, u).rotation.y = .5;
+		let d = z(null, "#2c3e3e");
 		for (let [e, n, r, i] of [
 			[
 				0,
@@ -7885,16 +7885,16 @@ Object.assign(cc, {
 			let a = new M(new k(.5, .5, .004, 18), d);
 			a.scale.set(r, 1, i), a.position.set(e, .002, n), t.add(a);
 		}
-		mc(t, n, -.62, .35, .9), V(.03, .34, .03, e.m.beam, .14, 0, .62, t), Cc(t, e, .14, .36, .62), Cc(c, e, -.15, .56, .08), Cc(c, e, .15, .56, .08);
+		hc(t, n, -.62, .35, .9), B(.03, .34, .03, e.m.beam, .14, 0, .62, t), wc(t, e, .14, .36, .62), wc(c, e, -.15, .56, .08), wc(c, e, .15, .56, .08);
 	},
 	priory(e, t, n) {
 		let r = e.m.ashlar, i = new j(.9, 12, 4, 0, Math.PI * 2, 0, Math.PI / 2);
-		i.scale(1.15, .16, 1), t.add(new M(gc(i, n, .03, (e, t, n) => e > .6 ? bc(yc.grass, .72 + n * .18) : bc(yc.base, .78 + n * .2)), _c()));
+		i.scale(1.15, .16, 1), t.add(new M(_c(i, n, .03, (e, t, n) => e > .6 ? xc(bc.grass, .72 + n * .18) : xc(bc.base, .78 + n * .2)), vc()));
 		let a = new A();
 		a.position.set(-.12, .1, -.05), t.add(a);
 		let o = .46, s = .8, c = .66;
-		V(o, c, s, r, 0, 0, 0, a);
-		for (let t = 0; t < 3; t++) Fs(a, e, {
+		B(o, c, s, r, 0, 0, 0, a);
+		for (let t = 0; t < 3; t++) Is(a, e, {
 			side: "x",
 			wallW: o,
 			wallD: s
@@ -7902,24 +7902,24 @@ Object.assign(cc, {
 			pointed: !0,
 			lit: t === 2
 		});
-		Fs(a, e, {
+		Is(a, e, {
 			side: "z",
 			wallW: o,
 			wallD: s
 		}, 0, c * .76, .1, .2, {
 			pointed: !0,
 			lit: !0
-		}), Ns(a, o, s, c, e.roofRise * o / 2 * 1.4, e.m.roof, r, .06, .04), V(.08, .14, .06, r, 0, .9400000000000001, s / 2 - .03, a), V(.28, .42, .05, B(null, "#0c0a0c"), 0, -.08, .42000000000000004, a), V(.21, .37, .012, e.m.door, 0, -.06, .45, a);
+		}), Ps(a, o, s, c, e.roofRise * o / 2 * 1.4, e.m.roof, r, .06, .04), B(.08, .14, .06, r, 0, .9400000000000001, s / 2 - .03, a), B(.28, .42, .05, z(null, "#0c0a0c"), 0, -.08, .42000000000000004, a), B(.21, .37, .012, e.m.door, 0, -.06, .45, a);
 		for (let t of [
 			0,
 			.14,
 			.26
-		]) V(.22, .016, .015, e.m.trim, 0, t, .458, a);
-		for (let e of [-1, 1]) V(.05, .44, .07, r, e * .155, -.08, .44, a);
-		V(.36, .06, .08, r, 0, .34, .445, a);
-		for (let e = 0; e < 3; e++) V(.32, .025, .07, r, 0, -.1 + e * .03, .56 - e * .05, a);
+		]) B(.22, .016, .015, e.m.trim, 0, t, .458, a);
+		for (let e of [-1, 1]) B(.05, .44, .07, r, e * .155, -.08, .44, a);
+		B(.36, .06, .08, r, 0, .34, .445, a);
+		for (let e = 0; e < 3; e++) B(.32, .025, .07, r, 0, -.1 + e * .03, .56 - e * .05, a);
 		let l = new A();
-		l.position.set(.42, .1, -.26), t.add(l), nc(e, l, .36, .5, 0, .36, e.m.upper, !0, {}), rc(e, l, .36, .5, .36, e.roofRise, !1);
+		l.position.set(.42, .1, -.26), t.add(l), rc(e, l, .36, .5, 0, .36, e.m.upper, !0, {}), ic(e, l, .36, .5, .36, e.roofRise, !1);
 		for (let [e, n, i, a] of [
 			[
 				.42,
@@ -7939,16 +7939,16 @@ Object.assign(cc, {
 				.5,
 				Math.PI / 2
 			]
-		]) V(i, .12, .05, r, e, .08, n, t).rotation.y = a;
-		Cc(t, e, .12, .42, .42), mc(t, n, .66, -.62, .8);
+		]) B(i, .12, .05, r, e, .08, n, t).rotation.y = a;
+		wc(t, e, .12, .42, .42), hc(t, n, .66, -.62, .8);
 	},
 	watermill(e, t, n) {
 		let r = .62, i = .5, a = .36;
-		nc(e, t, r, i, 0, a, e.m.stone, !0, { doorZ: -.1 }), nc(e, t, r, i, a, .3, e.m.upper, !0, { timber: !0 }), Ws(t, e, {
+		rc(e, t, r, i, 0, a, e.m.stone, !0, { doorZ: -.1 }), rc(e, t, r, i, a, .3, e.m.upper, !0, { timber: !0 }), Gs(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, -.1, .16, .3, !0), rc(e, t, r, i, .6599999999999999, e.roofRise * 1.25, !0), Ks(t, e, -.18, -.1, .6599999999999999, .34);
+		}, -.1, .16, .3, !0), ic(e, t, r, i, .6599999999999999, e.roofRise * 1.25, !0), qs(t, e, -.18, -.1, .6599999999999999, .34);
 		let o = new A();
 		o.position.set(.4, .2, .02), t.add(o);
 		let s = .24, c = e.m.wood;
@@ -7962,9 +7962,9 @@ Object.assign(cc, {
 		}
 		o.rotation.y = Math.PI / 2;
 		let l = new M(new k(.035, .035, .22, 8), e.m.trim);
-		l.rotation.x = Math.PI / 2, l.position.set(.4, .2, .02), l.rotation.set(0, 0, Math.PI / 2), t.add(l), V(.2, .01, .9, B(null, "#2e5a78"), .4, 0, .02, t);
-		for (let n of [-1, 1]) V(.03, .06, .9, e.m.stoneDark, .4 + n * .115, 0, .02, t);
-		V(.24, .16, .03, e.m.wood, .4, 0, -.4, t);
+		l.rotation.x = Math.PI / 2, l.position.set(.4, .2, .02), l.rotation.set(0, 0, Math.PI / 2), t.add(l), B(.2, .01, .9, z(null, "#2e5a78"), .4, 0, .02, t);
+		for (let n of [-1, 1]) B(.03, .06, .9, e.m.stoneDark, .4 + n * .115, 0, .02, t);
+		B(.24, .16, .03, e.m.wood, .4, 0, -.4, t);
 		for (let [n, r, i] of [
 			[
 				.08,
@@ -7986,77 +7986,77 @@ Object.assign(cc, {
 				.36,
 				1
 			]
-		]) Ec(t, e, n, r, i * 1.2, i * 2);
+		]) Dc(t, e, n, r, i * 1.2, i * 2);
 		let u = new A();
 		u.position.set(-.46, 0, .3), u.rotation.y = .5, t.add(u);
-		let d = B(null, "#221a16");
-		V(.26, .05, .16, d, 0, .06, 0, u);
+		let d = z(null, "#221a16");
+		B(.26, .05, .16, d, 0, .06, 0, u);
 		for (let e of [-1, 1]) {
 			let t = new M(new I(.06, .012, 4, 10), d);
 			t.position.set(.02, .06, e * .09), u.add(t);
 		}
-		V(.012, .44, .012, e.m.beam, .3, 0, .34, t), V(.1, .06, .006, B(null, "#8a2a20"), .35, .36, .34, t), Cc(t, e, -.24, .3, .3);
+		B(.012, .44, .012, e.m.beam, .3, 0, .34, t), B(.1, .06, .006, z(null, "#8a2a20"), .35, .36, .34, t), wc(t, e, -.24, .3, .3);
 	},
 	chapelruin(e, t, n) {
-		let r = -.12, i = .56, a = .92, o = .86, s = B(z("ashlar", "#a29c8e", 31)), c = B(z("rubble", "#4e5a3c", 32)), l = B(z("slate", "#454a55", 33)), u = B(null, "#08080b"), d = new M(new k(.5, .5, .004, 18), B(null, "#1e2c30"));
+		let r = -.12, i = .56, a = .92, o = .86, s = z(Ns("ashlar", "#a29c8e", 31)), c = z(Ns("rubble", "#4e5a3c", 32)), l = z(Ns("slate", "#454a55", 33)), u = z(null, "#08080b"), d = new M(new k(.5, .5, .004, 18), z(null, "#1e2c30"));
 		d.scale.set(1.4, 1, .95), d.position.set(0, r, -.12), d.userData.bakeOnly = d.userData.dress = !0, t.add(d);
 		let f = new A();
-		f.position.set(0, -.42, -.12), f.rotation.set(.05, .06, -.13), t.add(f), V(i, o, a, s, 0, 0, 0, f), V(.5720000000000001, .4, .932, c, 0, 0, 0, f);
-		for (let e of [-1, 1]) for (let t = 0; t < 3; t++) V(.07, o * .78, .08, s, e * .31500000000000006, 0, -.92 / 2 + .16 + t * .3, f);
+		f.position.set(0, -.42, -.12), f.rotation.set(.05, .06, -.13), t.add(f), B(i, o, a, s, 0, 0, 0, f), B(.5720000000000001, .4, .932, c, 0, 0, 0, f);
+		for (let e of [-1, 1]) for (let t = 0; t < 3; t++) B(.07, o * .78, .08, s, e * .31500000000000006, 0, -.92 / 2 + .16 + t * .3, f);
 		for (let e of [-1, 1]) for (let t = 0; t < 3; t++) {
-			let n = V(.012, .22, .08, u, e * .28200000000000003, .36, -.92 / 2 + .31 + t * .3, f), r = new M(new L(.057, .06, 4, 1), u);
+			let n = B(.012, .22, .08, u, e * .28200000000000003, .36, -.92 / 2 + .31 + t * .3, f), r = new M(new L(.057, .06, 4, 1), u);
 			r.scale.set(.2, 1, 1), r.position.set(e * .28200000000000003, .61, -.92 / 2 + .31 + t * .3), r.rotation.y = Math.PI / 4, f.add(r), n.userData.dark = !0;
 		}
 		let p = .34, m = new A();
-		m.position.z = a / 4, f.add(m), Ns(m, a / 2, i, o, p, l, s, .05, .035), m.rotation.y = Math.PI / 2;
+		m.position.z = a / 4, f.add(m), Ps(m, a / 2, i, o, p, l, s, .05, .035), m.rotation.y = Math.PI / 2;
 		for (let t = 0; t < 4; t++) for (let n of [-1, 1]) {
-			let r = V(Math.hypot(i / 2, p) + .04, .022, .022, e.m.beam, n * i / 4, 1.01, -.04 - t * .12, f);
+			let r = B(Math.hypot(i / 2, p) + .04, .022, .022, e.m.beam, n * i / 4, 1.01, -.04 - t * .12, f);
 			r.rotation.z = -n * Math.atan2(p, i / 2), t === 3 && n > 0 && (r.rotation.y = .5);
 		}
-		V(.03, .03, .5, e.m.beam, 0, 1.18, -.92 / 4, f);
+		B(.03, .03, .5, e.m.beam, 0, 1.18, -.92 / 4, f);
 		let h = new A();
 		h.position.set(0, 1.17, a / 2 - .03), f.add(h);
-		for (let e of [-1, 1]) V(.04, .16, .07, s, e * .055, 0, 0, h);
-		V(.17, .035, .08, s, 0, .16, 0, h), V(.07, .12, .072, u, 0, .02, 0, h);
+		for (let e of [-1, 1]) B(.04, .16, .07, s, e * .055, 0, 0, h);
+		B(.17, .035, .08, s, 0, .16, 0, h), B(.07, .12, .072, u, 0, .02, 0, h);
 		{
 			let e = new M(new L(.075, .07, 4, 1), l);
 			e.position.y = .23, e.rotation.y = Math.PI / 4, h.add(e);
 		}
-		let g = V(.17, .3, .06, u, 0, .39999999999999997, a / 2 - .02, f);
+		let g = B(.17, .3, .06, u, 0, .39999999999999997, a / 2 - .02, f);
 		{
 			let e = new M(new k(.085, .085, .06, 10, 1, !1, 0, Math.PI), u);
 			e.rotation.set(Math.PI / 2, 0, Math.PI / 2), e.position.set(0, .7, a / 2 - .02), f.add(e), g.userData.dark = !0;
 		}
 		let _ = new A();
-		_.position.set(0, 0, .34 + .13), t.add(_), V(.34, .23, .26, s, 0, -.2, 0, _);
-		for (let e = 0; e < 2; e++) V(.3, .025, .06, s, 0, .005 - e * .025, .16 + e * .05, _);
-		for (let e of [-1, 1]) V(.05, .26, .24, s, e * .15, .03, -.01, _);
+		_.position.set(0, 0, .34 + .13), t.add(_), B(.34, .23, .26, s, 0, -.2, 0, _);
+		for (let e = 0; e < 2; e++) B(.3, .025, .06, s, 0, .005 - e * .025, .16 + e * .05, _);
+		for (let e of [-1, 1]) B(.05, .26, .24, s, e * .15, .03, -.01, _);
 		for (let e of [-1, 1]) {
-			let t = V(.21, .02, .3, l, e * .085, .32, -.01, _);
+			let t = B(.21, .02, .3, l, e * .085, .32, -.01, _);
 			t.rotation.z = e * -.6;
 		}
-		V(.012, .15, .16, u, .28400000000000003, .32, .18, f);
+		B(.012, .15, .16, u, .28400000000000003, .32, .18, f);
 		for (let n = 0; n < 3; n++) {
-			let r = V(.36, .012, .045, e.m.wood, .5 + n * .002, -.108, .2 + n * .05, t);
+			let r = B(.36, .012, .045, e.m.wood, .5 + n * .002, -.108, .2 + n * .05, t);
 			r.rotation.y = .55;
 		}
 		for (let e = 0; e < 5; e++) {
-			let e = xc(n, .025 + n() * .02, .6);
+			let e = Sc(n, .025 + n() * .02, .6);
 			e.position.set(.36 + n() * .12, r, 0 + n() * .2), t.add(e);
 		}
 		{
-			let e = new M(gc(vc(.14, .09, 7, 2), n, .02, (e, t, n) => bc(hc("#4a4034"), .85 + n * .2)), _c());
+			let e = new M(_c(yc(.14, .09, 7, 2), n, .02, (e, t, n) => xc(gc("#4a4034"), .85 + n * .2)), vc());
 			e.position.set(.62, .045, .62), t.add(e);
 		}
-		V(.2, .014, .06, e.m.wood, -.33, .07, .66, t);
-		for (let n of [-1, 1]) V(.014, .07, .05, e.m.beam, -.33 + n * .08, 0, .66, t);
-		let v = B(z("thatch", "#9a8250", 34));
+		B(.2, .014, .06, e.m.wood, -.33, .07, .66, t);
+		for (let n of [-1, 1]) B(.014, .07, .05, e.m.beam, -.33 + n * .08, 0, .66, t);
+		let v = z(Ns("thatch", "#9a8250", 34));
 		for (let e = 0; e < 3; e++) {
 			let n = new M(new j(.035, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), v);
 			n.scale.set(1, 1.25, 1), n.position.set(-.4 + e * .07, .084, .66), t.add(n);
 		}
-		Cc(t, e, .21, .24, .8);
-		let y = B(null, "#5e6e3e");
+		wc(t, e, .21, .24, .8);
+		let y = z(null, "#5e6e3e");
 		for (let [e, i] of [
 			[.68, 0],
 			[.66, .36],
@@ -8069,29 +8069,29 @@ Object.assign(cc, {
 			let a = new M(new k(.003, .009, .1 + n() * .07, 3, 1, !0), y);
 			a.position.set(e + (n() - .5) * .07, (i > .48 ? 0 : r) + .05, i + (n() - .5) * .07), a.rotation.set((n() - .5) * .7, 0, (n() - .5) * .7), t.add(a);
 		}
-		V(.16, .08, .11, s, -.48, -.15, -.1, t).rotation.y = .6;
+		B(.16, .08, .11, s, -.48, -.15, -.1, t).rotation.y = .6;
 	},
 	wagon(e, t, n) {
-		let r = e.m.wood, i = B(null, "#3e2e22"), a = e.m.trim, o = new A();
-		o.position.set(0, .09, 0), o.rotation.set(0, .35, 1.32), t.add(o), V(.4, .025, .2, r, 0, -.012, 0, o);
-		for (let e of [-1, 1]) V(.4, .07, .015, r, 0, .01, e * .095, o);
-		V(.015, .07, .2, r, -.195, .01, 0, o);
-		for (let e = 0; e < 4; e++) V(.012, .075, .205, i, -.15 + e * .1, .008, 0, o);
+		let r = e.m.wood, i = z(null, "#3e2e22"), a = e.m.trim, o = new A();
+		o.position.set(0, .09, 0), o.rotation.set(0, .35, 1.32), t.add(o), B(.4, .025, .2, r, 0, -.012, 0, o);
+		for (let e of [-1, 1]) B(.4, .07, .015, r, 0, .01, e * .095, o);
+		B(.015, .07, .2, r, -.195, .01, 0, o);
+		for (let e = 0; e < 4; e++) B(.012, .075, .205, i, -.15 + e * .1, .008, 0, o);
 		let s = (e, t, n, o, s, c) => {
 			let l = new A();
 			l.position.set(t, n, o), l.rotation.set(s, c, 0), e.add(l);
 			let u = new M(new I(.07, .01, 5, 14), i);
 			l.add(u);
 			for (let e = 0; e < 6; e++) {
-				let t = V(.006, .13, .006, r, 0, -.065, 0, l);
+				let t = B(.006, .13, .006, r, 0, -.065, 0, l);
 				t.rotation.z = e / 6 * Math.PI, t.position.set(0, 0, 0);
 			}
 			let d = new M(new k(.018, .018, .03, 8), a);
 			d.rotation.x = Math.PI / 2, l.add(d);
 		};
 		s(o, -.12, -.06, .11, 0, 0), s(o, .13, -.06, .11, 0, 0), s(o, -.12, -.06, -.11, 0, 0), s(t, .3, .012, .18, Math.PI / 2, 0);
-		let c = V(.32, .016, .016, i, -.34, .01, .12, t);
-		c.rotation.y = -.4, V(.12, .016, .016, i, -.26, .01, -.02, t).rotation.set(0, .2, .25);
+		let c = B(.32, .016, .016, i, -.34, .01, .12, t);
+		c.rotation.y = -.4, B(.12, .016, .016, i, -.26, .01, -.02, t).rotation.set(0, .2, .25);
 		for (let [e, i, o] of [
 			[
 				.16,
@@ -8116,30 +8116,30 @@ Object.assign(cc, {
 				t.rotation.x = Math.PI / 2, t.position.y = e, s.add(t);
 			}
 		}
-		Ec(t, e, -.06, .26, 1.1, 1.3), Ec(t, e, .34, .22, .9, .4);
-		let l = V(.09, .07, .09, r, -.2, 0, .24, t);
+		Dc(t, e, -.06, .26, 1.1, 1.3), Dc(t, e, .34, .22, .9, .4);
+		let l = B(.09, .07, .09, r, -.2, 0, .24, t);
 		l.rotation.y = .5;
 		for (let e = 0; e < 4; e++) {
-			let e = xc(n, .015 + n() * .01, .5);
+			let e = Sc(n, .015 + n() * .01, .5);
 			e.position.set(-.3 + n() * .7, 0, -.2 + n() * .5), t.add(e);
 		}
 	},
 	warren(e, t, n) {
 		let r = new A();
 		r.rotation.y = .45, t.add(r);
-		let i = (e, t, n) => e > .62 ? bc(yc.grass, .78 + n * .22) : e > .3 ? bc(yc.light, .82 + n * .14) : bc(yc.base, .78 + n * .16), a = (e, t, a, o, s, c, l, u = i, d = r) => {
-			let f = gc(new F(e, t, a, 2, 2, 1), n, l, u), p = new M(f, _c());
+		let i = (e, t, n) => e > .62 ? xc(bc.grass, .78 + n * .22) : e > .3 ? xc(bc.light, .82 + n * .14) : xc(bc.base, .78 + n * .16), a = (e, t, a, o, s, c, l, u = i, d = r) => {
+			let f = _c(new F(e, t, a, 2, 2, 1), n, l, u), p = new M(f, vc());
 			return p.position.set(o, s + t / 2, c), d.add(p), p;
 		}, o = (e, t, i, a, o, s = 1.25) => {
-			let c = vc(i, a, o, 3);
+			let c = yc(i, a, o, 3);
 			c.translate(0, a / 2, 0);
-			let l = new M(gc(c, n, i * .14, (e, t, n) => e > .8 || e > .7 && n > .4 ? bc(yc.grass, .82 + n * .2) : bc(yc.base, .8 + n * .16)), _c());
+			let l = new M(_c(c, n, i * .14, (e, t, n) => e > .8 || e > .7 && n > .4 ? xc(bc.grass, .82 + n * .2) : xc(bc.base, .8 + n * .16)), vc());
 			l.position.set(e, 0, t), l.rotation.y = n() * 6, l.scale.set(s, 1, 1), r.add(l);
 		};
 		{
 			let e = new j(1, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2);
 			e.scale(1.15, .84, .9);
-			let t = new M(gc(e, n, .1, (e, t, n) => e > .78 || e > .66 && n > .45 ? bc(yc.grass, .82 + n * .2) : bc(yc.base, .8 + n * .16)), _c());
+			let t = new M(_c(e, n, .1, (e, t, n) => e > .78 || e > .66 && n > .45 ? xc(bc.grass, .82 + n * .2) : xc(bc.base, .8 + n * .16)), vc());
 			t.position.set(0, 0, -1.22), r.add(t);
 		}
 		o(-.74, -.86, .6, .56, 8, 1.1), o(.76, -.9, .62, .6, 8, 1.1);
@@ -8149,7 +8149,7 @@ Object.assign(cc, {
 				.74,
 				.92,
 				.8
-			][l++ % 4], u = a(t - e, i - .012, .3 + n() * .08, (e + t) / 2, r, o - .17, .034, (e, t, n) => e > .62 ? bc(yc.grass, .82 + n * .2) : bc(yc.base, c + n * .12));
+			][l++ % 4], u = a(t - e, i - .012, .3 + n() * .08, (e + t) / 2, r, o - .17, .034, (e, t, n) => e > .62 ? xc(bc.grass, .82 + n * .2) : xc(bc.base, c + n * .12));
 			u.rotation.z = s;
 		};
 		for (let [e, t, n] of [[
@@ -8178,35 +8178,35 @@ Object.assign(cc, {
 			[.42, .4],
 			[0, .6]
 		]) {
-			let n = V(t, .035, .2, B(null, "#3e4a2a"), e, e === 0 ? .98 : .82, e === 0 ? -.1 : -.12, r);
+			let n = B(t, .035, .2, z(null, "#3e4a2a"), e, e === 0 ? .98 : .82, e === 0 ? -.1 : -.12, r);
 			n.rotation.x = .12;
 		}
 		for (let e = 0; e < 9; e++) {
-			let t = -.6 + e * .15 + (n() - .5) * .05, i = V(.025, .05 + n() * .07, .012, B(null, "#3a4426"), t, (Math.abs(t) < .32 ? .9199999999999999 : .76) - n() * .03, 0, r);
+			let t = -.6 + e * .15 + (n() - .5) * .05, i = B(.025, .05 + n() * .07, .012, z(null, "#3a4426"), t, (Math.abs(t) < .32 ? .9199999999999999 : .76) - n() * .03, 0, r);
 			i.rotation.z = (n() - .5) * .5;
 		}
-		let d = B(null, "#1c1a1c");
-		V(.04, c, .32, d, -.46 / 2 + .02, 0, -.16, r), V(.04, c, .32, d, s / 2 - .02, 0, -.16, r), V(s, .04, .32, d, 0, .58, -.16, r), V(s, .01, .32, B(null, "#2a2622"), 0, 0, -.16, r), V(s, c, .02, B(null, "#060506"), 0, 0, -.32, r);
+		let d = z(null, "#1c1a1c");
+		B(.04, c, .32, d, -.46 / 2 + .02, 0, -.16, r), B(.04, c, .32, d, s / 2 - .02, 0, -.16, r), B(s, .04, .32, d, 0, .58, -.16, r), B(s, .01, .32, z(null, "#2a2622"), 0, 0, -.16, r), B(s, c, .02, z(null, "#060506"), 0, 0, -.32, r);
 		let f = (e, t, n = 0, i = !1) => {
-			let a = B(null, "#" + new N("#5a4632").multiplyScalar(t).getHexString());
+			let a = z(null, "#" + new N("#5a4632").multiplyScalar(t).getHexString());
 			for (let t of [-1, 1]) {
-				let i = V(.065, .6, .065, a, t * (s / 2 - .035), 0, e, r);
+				let i = B(.065, .6, .065, a, t * (s / 2 - .035), 0, e, r);
 				i.rotation.z = t * .05 + (t < 0 ? n : 0);
 			}
-			let o = V(.5800000000000001, .07, .08, a, 0, .55, e, r);
-			return o.rotation.z = n * .8, i && V(.07, .05, .3, a, -.12, 0, e - .1, r).rotation.set(.1, .4, .05), a;
+			let o = B(.5800000000000001, .07, .08, a, 0, .55, e, r);
+			return o.rotation.z = n * .8, i && B(.07, .05, .3, a, -.12, 0, e - .1, r).rotation.set(.1, .4, .05), a;
 		};
 		f(-.12, .45), f(-.24, .26, 0, !0);
 		let p = new M(new F(.08, .035, .05), e.m.glass);
 		p.userData.glow = !0, p.position.set(.05, .02, -.28), r.add(p);
 		let m = f(.02, 1, -.06);
 		for (let e = 0; e < 4; e++) {
-			let t = V(.54 - e * .04, .035, .03, m, (n() - .5) * .03, .625 + e * .04, -.01 - e * .02, r);
+			let t = B(.54 - e * .04, .035, .03, m, (n() - .5) * .03, .625 + e * .04, -.01 - e * .02, r);
 			t.rotation.z = -.04 + (n() - .5) * .04;
 		}
-		let h = B(null, "#6a5640"), g = V(.32, .04, .018, h, -.07, .18, .07, r);
+		let h = z(null, "#6a5640"), g = B(.32, .04, .018, h, -.07, .18, .07, r);
 		g.rotation.z = .5;
-		let _ = V(.26, .04, .018, h, .1, .06, .075, r);
+		let _ = B(.26, .04, .018, h, .1, .06, .075, r);
 		_.rotation.z = -.28;
 		for (let [e, t, n] of [
 			[
@@ -8225,25 +8225,25 @@ Object.assign(cc, {
 				-.5
 			]
 		]) {
-			let i = V(.3, .012, .045, h, e, 0, t, r);
+			let i = B(.3, .012, .045, h, e, 0, t, r);
 			i.rotation.y = n;
 		}
-		let v = B(null, "#d8ccb0"), y = V(.075, .055, .12, v, .03, .57, .1, r);
+		let v = z(null, "#d8ccb0"), y = B(.075, .055, .12, v, .03, .57, .1, r);
 		y.rotation.x = -.6;
-		for (let e of [-1, 1]) V(.016, .014, .01, B(null, "#140c08"), .03 + e * .022, .62, .155, r);
-		let b = B(null, "#5a3a28"), x = B(null, "#3e3226");
+		for (let e of [-1, 1]) B(.016, .014, .01, z(null, "#140c08"), .03 + e * .022, .62, .155, r);
+		let b = z(null, "#5a3a28"), x = z(null, "#3e3226");
 		for (let e = 0; e < 7; e++) {
 			if (e === 3 || e === 5) continue;
-			let t = V(.3, .018, .045, x, (n() - .5) * .02, 0, -.26 + e * .12, r);
+			let t = B(.3, .018, .045, x, (n() - .5) * .02, 0, -.26 + e * .12, r);
 			t.rotation.y = (n() - .5) * .18;
 		}
-		V(.018, .022, .86, b, -.09, .018, .12, r), V(.018, .022, .56, b, .09, .018, -.02, r), V(.018, .022, .24, b, .1, .03, .24, r).rotation.set(-.35, .12, 0);
+		B(.018, .022, .86, b, -.09, .018, .12, r), B(.018, .022, .56, b, .09, .018, -.02, r), B(.018, .022, .24, b, .1, .03, .24, r).rotation.set(-.35, .12, 0);
 		let S = new A();
 		S.position.set(.42, .11, .42), S.rotation.set(0, -.5, Math.PI / 2 - .15), r.add(S);
-		let C = B(null, "#4a3a2c");
-		V(.2, .012, .26, C, 0, -.08, 0, S);
-		for (let e of [-1, 1]) V(.012, .15, .26, C, e * .1, -.08, 0, S);
-		for (let e of [-1, 1]) V(.2, .15, .012, C, 0, -.08, e * .13, S);
+		let C = z(null, "#4a3a2c");
+		B(.2, .012, .26, C, 0, -.08, 0, S);
+		for (let e of [-1, 1]) B(.012, .15, .26, C, e * .1, -.08, 0, S);
+		for (let e of [-1, 1]) B(.2, .15, .012, C, 0, -.08, e * .13, S);
 		for (let [e, t] of [
 			[-.07, -.09],
 			[.07, -.09],
@@ -8254,14 +8254,14 @@ Object.assign(cc, {
 			n.rotation.z = Math.PI / 2, n.position.set(e * 1.6, -.11, t), S.add(n);
 		}
 		for (let e = 0; e < 6; e++) {
-			let e = xc(n, .025 + n() * .015, .6);
+			let e = Sc(n, .025 + n() * .015, .6);
 			e.position.set(.28 + n() * .16, 0, .5 + n() * .16), r.add(e);
 		}
-		let w = new M(gc(vc(.42, .24, 9, 2).translate(0, .12, 0), n, .05, (e, t, n) => t > .16 && e > .6 ? bc(yc.grass, .8 + n * .2) : bc(yc.scree, .7 + n * .18)), _c());
+		let w = new M(_c(yc(.42, .24, 9, 2).translate(0, .12, 0), n, .05, (e, t, n) => t > .16 && e > .6 ? xc(bc.grass, .8 + n * .2) : xc(bc.scree, .7 + n * .18)), vc());
 		w.position.set(.86, 0, .22), w.scale.set(1, 1, .75), r.add(w);
 		let T = new A();
 		T.position.set(-.6, 0, .2), T.rotation.y = .25, r.add(T);
-		let E = B(null, "#5e5446"), D = B(null, "#8a7a60");
+		let E = z(null, "#5e5446"), D = z(null, "#8a7a60");
 		for (let [e, t] of [[0, 3], [1, 2]]) for (let n = 0; n < t; n++) {
 			let r = new M(new k(.04, .042, .42, 7), E);
 			r.rotation.z = Math.PI / 2, r.position.set(0, .04 + e * .072, (n - (t - 1) / 2) * .085), T.add(r);
@@ -8269,10 +8269,10 @@ Object.assign(cc, {
 			i.rotation.z = Math.PI / 2, i.position.set(.212, r.position.y, r.position.z), T.add(i);
 		}
 		let ee = new M(new k(.04, .042, .4, 7), E);
-		ee.rotation.set(0, .8, Math.PI / 2), ee.position.set(.08, .04, .24), T.add(ee), V(.035, .66, .035, e.m.beam, -.4, 0, .3, r);
-		let te = V(.07, .06, .13, v, -.4, .62, .33, r);
+		ee.rotation.set(0, .8, Math.PI / 2), ee.position.set(.08, .04, .24), T.add(ee), B(.035, .66, .035, e.m.beam, -.4, 0, .3, r);
+		let te = B(.07, .06, .13, v, -.4, .62, .33, r);
 		te.rotation.x = -.4;
-		let ne = V(.11, .16, .006, B(null, "#4e6a2e"), -.36, .4, .32, r);
+		let ne = B(.11, .16, .006, z(null, "#4e6a2e"), -.36, .4, .32, r);
 		ne.rotation.z = -.15;
 		for (let [e, t, n, i] of [
 			[
@@ -8294,38 +8294,38 @@ Object.assign(cc, {
 				-.3
 			]
 		]) {
-			let a = new M(new L(.022, n, 5), B(null, "#5a4430"));
+			let a = new M(new L(.022, n, 5), z(null, "#5a4430"));
 			a.position.set(e, n / 2, t), a.rotation.set(.3, 0, i), r.add(a);
 		}
 		for (let e = 0; e < 7; e++) {
-			let t = e / 7 * Math.PI * 2, i = xc(n, .026, .6);
+			let t = e / 7 * Math.PI * 2, i = Sc(n, .026, .6);
 			i.position.set(-.32 + Math.cos(t) * .08, 0, .66 + Math.sin(t) * .06), r.add(i);
 		}
 		let O = new M(new F(.06, .03, .05), e.m.glass);
 		O.userData.glow = !0, O.position.set(-.32, .015, .66), r.add(O);
 		for (let e = 0; e < 5; e++) {
-			let e = V(.05, .01, .012, v, -.15 + n() * .4, 0, .5 + n() * .3, r);
+			let e = B(.05, .01, .012, v, -.15 + n() * .4, 0, .5 + n() * .3, r);
 			e.rotation.y = n() * 3;
 		}
 		for (let e = 0; e < 5; e++) {
-			let e = n() * 6.28, t = xc(n, .07 + n() * .06, .7);
+			let e = n() * 6.28, t = Sc(n, .07 + n() * .06, .7);
 			t.position.set(Math.cos(e) * .95, 0, -.2 + Math.sin(e) * .35), r.add(t);
 		}
 	},
 	milestone(e, t, n) {
-		let r = B(z("ashlar", "#6a6458", 41)), i = B(null, "#2a2620");
-		V(.2, .05, .2, r, 0, 0, 0, t);
+		let r = z(Ns("ashlar", "#6a6458", 41)), i = z(null, "#2a2620");
+		B(.2, .05, .2, r, 0, 0, 0, t);
 		let a = new M(new k(.06, .075, .34, 10), r);
 		a.position.set(0, .22, 0), a.rotation.z = .04, t.add(a);
 		let o = new M(new j(.062, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), r);
-		o.position.set(.006, .39, 0), t.add(o), V(.008, .08, .004, i, -.03, .2, .072, t);
+		o.position.set(.006, .39, 0), t.add(o), B(.008, .08, .004, i, -.03, .2, .072, t);
 		for (let e of [-1, 1]) {
-			let n = V(.008, .1, .004, i, .02, .19, .072, t);
+			let n = B(.008, .1, .004, i, .02, .19, .072, t);
 			n.rotation.z = e * .55;
 		}
-		V(.22, .02, .18, r, .04, 0, .2, t).rotation.set(.06, .2, .03);
+		B(.22, .02, .18, r, .04, 0, .2, t).rotation.set(.06, .2, .03);
 		for (let e = 0; e < 3; e++) {
-			let r = xc(n, .03 + n() * .02, .6);
+			let r = Sc(n, .03 + n() * .02, .6);
 			r.position.set(-.14 + e * .12, 0, -.14 + n() * .05), t.add(r);
 		}
 	},
@@ -8339,15 +8339,15 @@ Object.assign(cc, {
 			[.45, .3],
 			[0, -.3],
 			[0, .3]
-		]) V(.05, .55, .05, e.m.beam, t, 0, n, r);
-		V(.95, .04, .05, e.m.beam, 0, .53, .3, r), V(.95, .04, .05, e.m.beam, 0, .53, -.3, r), V(.95, .5, .03, e.m.wood, 0, .05, -.31, r), rc(e, r, .95, .62, .55, e.roofRise * .8), V(.55, .14, .14, e.m.wood, 0, 0, .02, r);
-		let i = new M(new k(.06, .065, .62, 8), B(null, "#5a4430"));
+		]) B(.05, .55, .05, e.m.beam, t, 0, n, r);
+		B(.95, .04, .05, e.m.beam, 0, .53, .3, r), B(.95, .04, .05, e.m.beam, 0, .53, -.3, r), B(.95, .5, .03, e.m.wood, 0, .05, -.31, r), ic(e, r, .95, .62, .55, e.roofRise * .8), B(.55, .14, .14, e.m.wood, 0, 0, .02, r);
+		let i = new M(new k(.06, .065, .62, 8), z(null, "#5a4430"));
 		i.rotation.z = Math.PI / 2, i.position.set(0, .2, .02), r.add(i);
-		let a = new M(new k(.11, .11, .01, 16), B(null, "#8a8a90"));
+		let a = new M(new k(.11, .11, .01, 16), z(null, "#8a8a90"));
 		a.rotation.x = Math.PI / 2, a.position.set(.12, .2, .1), r.add(a);
 		let o = new A();
 		o.position.set(.72, 0, .35), t.add(o);
-		let s = B(null, "#4a3828");
+		let s = z(null, "#4a3828");
 		for (let [e, t] of [
 			[0, 4],
 			[1, 3],
@@ -8355,17 +8355,17 @@ Object.assign(cc, {
 		]) for (let n = 0; n < t; n++) {
 			let r = new M(new k(.055, .055, .6, 8), s);
 			r.rotation.x = Math.PI / 2, r.position.set((n - (t - 1) / 2) * .11, .055 + e * .095, 0), o.add(r);
-			let i = new M(new k(.05, .05, .005, 8), B(null, "#9a7a52"));
+			let i = new M(new k(.05, .05, .005, 8), z(null, "#9a7a52"));
 			i.rotation.x = Math.PI / 2, i.position.set(r.position.x, r.position.y, .302), o.add(i);
 		}
-		for (let n = 0; n < 4; n++) V(.5, .025, .12, e.m.wood, -.72, n * .027, .42, t);
-		for (let n = 0; n < 3; n++) V(.5, .025, .12, e.m.wood, -.72, n * .027, .56, t);
+		for (let n = 0; n < 4; n++) B(.5, .025, .12, e.m.wood, -.72, n * .027, .42, t);
+		for (let n = 0; n < 3; n++) B(.5, .025, .12, e.m.wood, -.72, n * .027, .56, t);
 		let c = new A();
-		c.position.set(-.75, 0, -.45), t.add(c), nc(e, c, .42, .38, 0, .4, e.m.wood, !0, { doorZ: .1 }), Ws(c, e, {
+		c.position.set(-.75, 0, -.45), t.add(c), rc(e, c, .42, .38, 0, .4, e.m.wood, !0, { doorZ: .1 }), Gs(c, e, {
 			side: "z",
 			wallW: .42,
 			wallD: .38
-		}, .1, .13, .28, !1), rc(e, c, .42, .38, .4, e.roofRise), Ks(c, e, -.1, -.05, .4, .28);
+		}, .1, .13, .28, !1), ic(e, c, .42, .38, .4, e.roofRise), qs(c, e, -.1, -.05, .4, .28);
 		for (let [e, n] of [
 			[.25, .7],
 			[.5, .82],
@@ -8373,27 +8373,27 @@ Object.assign(cc, {
 		]) {
 			let r = new M(new k(.06, .07, .08, 8), s);
 			r.position.set(e, .04, n), t.add(r);
-			let i = new M(new k(.058, .058, .005, 8), B(null, "#9a7a52"));
+			let i = new M(new k(.058, .058, .005, 8), z(null, "#9a7a52"));
 			i.position.set(e, .083, n), t.add(i);
 		}
-		V(.02, .16, .02, e.m.beam, .5, .08, .82, t).rotation.z = .5, Cc(t, e, .5, .5, .36);
+		B(.02, .16, .02, e.m.beam, .5, .08, .82, t).rotation.z = .5, wc(t, e, .5, .5, .36);
 	}
 });
-function Tc(e, t, n, r, i, a = 0, o = 0, s = !1) {
+function Ec(e, t, n, r, i, a = 0, o = 0, s = !1) {
 	let c = new A();
-	c.position.set(a, 0, o), e.add(c), V(n, r, i, s ? t.m.door : t.m.wood, 0, 0, 0, c);
+	c.position.set(a, 0, o), e.add(c), B(n, r, i, s ? t.m.door : t.m.wood, 0, 0, 0, c);
 	let l = .018, u = t.m.beam;
 	for (let [e, t] of [
 		[-1, -1],
 		[1, -1],
 		[-1, 1],
 		[1, 1]
-	]) V(l, r + .004, l, u, e * (n / 2 - l / 2 + .002), 0, t * (i / 2 - l / 2 + .002), c);
-	for (let e of [0, r - l]) V(n + .004, l, l, u, 0, e, i / 2 - l / 2 + .002, c), V(l, l, i + .004, u, n / 2 - l / 2 + .002, e, 0, c);
-	let d = V(Math.hypot(n, r) * .92, l * .8, l * .6, u, 0, r / 2 - l / 2, i / 2 + .004, c);
+	]) B(l, r + .004, l, u, e * (n / 2 - l / 2 + .002), 0, t * (i / 2 - l / 2 + .002), c);
+	for (let e of [0, r - l]) B(n + .004, l, l, u, 0, e, i / 2 - l / 2 + .002, c), B(l, l, i + .004, u, n / 2 - l / 2 + .002, e, 0, c);
+	let d = B(Math.hypot(n, r) * .92, l * .8, l * .6, u, 0, r / 2 - l / 2, i / 2 + .004, c);
 	return d.rotation.z = Math.atan2(r, n), c;
 }
-function Ec(e, t, n, r, i = 1, a = 0) {
+function Dc(e, t, n, r, i = 1, a = 0) {
 	let o = [
 		[0, 0],
 		[.05, .005],
@@ -8403,10 +8403,10 @@ function Ec(e, t, n, r, i = 1, a = 0) {
 		[.018, .115],
 		[.022, .13],
 		[0, .135]
-	].map(([e, t]) => new ke(e * i, t * i)), s = new M(new Xe(o, 8), B(z("plaster", "#8a7858", 21)));
-	s.position.set(n, 0, r), s.rotation.set(.15, a, 0), s.scale.set(1, 1, .8), e.add(s), V(.03 * i, .01 * i, .03 * i, t.m.trim, n, .105 * i, r, e);
+	].map(([e, t]) => new ke(e * i, t * i)), s = new M(new Xe(o, 8), z(Ns("plaster", "#8a7858", 21)));
+	s.position.set(n, 0, r), s.rotation.set(.15, a, 0), s.scale.set(1, 1, .8), e.add(s), B(.03 * i, .01 * i, .03 * i, t.m.trim, n, .105 * i, r, e);
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	barrel(e, t) {
 		let n = [
 			[0, 0],
@@ -8416,7 +8416,7 @@ Object.assign(cc, {
 			[.09, .16],
 			[.078, .21],
 			[0, .21]
-		].map(([e, t]) => new ke(e, t)), r = B(z("planks", "#5a4430", 22));
+		].map(([e, t]) => new ke(e, t)), r = z(Ns("planks", "#5a4430", 22));
 		r.map = r.map.clone(), r.map.repeat.set(3, .5), r.map.needsUpdate = !0, t.add(new M(new Xe(n, 10), r));
 		for (let n of [.045, .165]) {
 			let r = new M(new k(.093, .093, .014, 10), e.m.trim);
@@ -8426,70 +8426,70 @@ Object.assign(cc, {
 		i.position.y = .21, t.add(i);
 	},
 	crate_A_big(e, t) {
-		Tc(t, e, .22, .21, .22);
+		Ec(t, e, .22, .21, .22);
 	},
 	crate_A_small(e, t) {
-		Tc(t, e, .14, .14, .14);
+		Ec(t, e, .14, .14, .14);
 	},
 	crate_B_big(e, t) {
-		Tc(t, e, .22, .2, .22, 0, 0, !0), Tc(t, e, .13, .12, .13, .02, .01).position.y = .2;
+		Ec(t, e, .22, .2, .22, 0, 0, !0), Ec(t, e, .13, .12, .13, .02, .01).position.y = .2;
 	},
 	crate_long_A(e, t) {
-		Tc(t, e, .4, .14, .2, 0, 0, !0);
+		Ec(t, e, .4, .14, .2, 0, 0, !0);
 		for (let e = 0; e < 3; e++) {
-			let n = new M(new k(.012, .012, .38, 5), B(null, "#7a7a80"));
+			let n = new M(new k(.012, .012, .38, 5), z(null, "#7a7a80"));
 			n.rotation.z = Math.PI / 2, n.position.set(0, .15, -.05 + e * .05), t.add(n);
 		}
 	},
 	sack(e, t) {
-		Ec(t, e, 0, 0, 1), Ec(t, e, .07, .06, .8, 1.2);
+		Dc(t, e, 0, 0, 1), Dc(t, e, .07, .06, .8, 1.2);
 	},
 	wheelbarrow(e, t) {
 		let n = new A();
-		n.position.set(0, .1, .02), n.rotation.x = -.08, t.add(n), V(.22, .012, .3, e.m.wood, 0, 0, 0, n);
+		n.position.set(0, .1, .02), n.rotation.x = -.08, t.add(n), B(.22, .012, .3, e.m.wood, 0, 0, 0, n);
 		for (let t of [-1, 1]) {
-			let r = V(.012, .09, .32, e.m.wood, t * .115, 0, 0, n);
+			let r = B(.012, .09, .32, e.m.wood, t * .115, 0, 0, n);
 			r.rotation.z = t * .25;
 		}
-		V(.24, .09, .012, e.m.wood, 0, 0, .16, n), V(.24, .09, .012, e.m.wood, 0, 0, -.16, n).rotation.x = .35;
+		B(.24, .09, .012, e.m.wood, 0, 0, .16, n), B(.24, .09, .012, e.m.wood, 0, 0, -.16, n).rotation.x = .35;
 		let r = new M(new k(.075, .075, .03, 12), e.m.wood);
 		r.rotation.z = Math.PI / 2, r.position.set(0, .075, .24), t.add(r);
 		let i = new M(new I(.075, .008, 4, 14), e.m.trim);
 		i.rotation.y = Math.PI / 2, i.position.copy(r.position), t.add(i);
 		for (let n of [-1, 1]) {
-			let r = V(.018, .018, .5, e.m.beam, n * .08, .12, -.02, t);
-			r.rotation.x = -.12, V(.018, .1, .018, e.m.beam, n * .08, 0, -.14, t);
+			let r = B(.018, .018, .5, e.m.beam, n * .08, .12, -.02, t);
+			r.rotation.x = -.12, B(.018, .1, .018, e.m.beam, n * .08, 0, -.14, t);
 		}
 		for (let e = 0; e < 3; e++) {
-			let n = xc(Ds(40 + e), .035, .7);
+			let n = Sc(Ds(40 + e), .035, .7);
 			n.position.set(-.05 + e * .05, .1, .02 + e % 2 * .04), t.add(n);
 		}
 	},
 	weaponrack(e, t) {
 		for (let n of [-1, 1]) {
-			let r = V(.018, .26, .018, e.m.beam, n * .1, 0, 0, t);
+			let r = B(.018, .26, .018, e.m.beam, n * .1, 0, 0, t);
 			r.rotation.x = .08;
 		}
-		V(.24, .018, .02, e.m.beam, 0, .2, .01, t), V(.24, .018, .02, e.m.beam, 0, .05, .03, t);
-		let n = B(null, "#8c8c94");
+		B(.24, .018, .02, e.m.beam, 0, .2, .01, t), B(.24, .018, .02, e.m.beam, 0, .05, .03, t);
+		let n = z(null, "#8c8c94");
 		for (let [r, i] of [
 			[-.06, "spear"],
 			[0, "sword"],
 			[.06, "spear"]
 		]) {
-			let a = V(.01, i === "spear" ? .34 : .24, .01, i === "spear" ? e.m.wood : n, r, .03, .035, t);
+			let a = B(.01, i === "spear" ? .34 : .24, .01, i === "spear" ? e.m.wood : n, r, .03, .035, t);
 			if (a.rotation.x = -.12, i === "spear") {
 				let e = new M(new L(.014, .05, 4), n);
 				e.position.set(r, .39, 0), t.add(e);
-			} else V(.06, .012, .014, e.m.trim, r, .08, .04, t);
+			} else B(.06, .012, .014, e.m.trim, r, .08, .04, t);
 		}
 		let r = new M(new k(.07, .07, .015, 12), e.m.banner);
 		r.rotation.x = Math.PI / 2 - .2, r.position.set(.14, .08, .06), t.add(r);
 	},
 	bucket_water(e, t) {
-		let n = new M(new k(.065, .05, .1, 10, 1, !0), B(z("planks", "#5a4430", 23)));
+		let n = new M(new k(.065, .05, .1, 10, 1, !0), z(Ns("planks", "#5a4430", 23)));
 		n.position.y = .05, n.material.side = 2, t.add(n);
-		let r = new M(new k(.06, .06, .005, 10), B(null, "#23384a"));
+		let r = new M(new k(.06, .06, .005, 10), z(null, "#23384a"));
 		r.position.y = .085, t.add(r);
 		let i = new M(new k(.05, .05, .006, 10), e.m.wood);
 		i.position.y = .003, t.add(i);
@@ -8497,7 +8497,7 @@ Object.assign(cc, {
 		a.position.y = .1, t.add(a);
 	},
 	resource_lumber(e, t) {
-		let n = B(null, "#4a3828"), r = B(null, "#9a7a52");
+		let n = z(null, "#4a3828"), r = z(null, "#9a7a52");
 		for (let [e, i] of [
 			[0, 4],
 			[1, 3],
@@ -8510,7 +8510,7 @@ Object.assign(cc, {
 				n.rotation.z = Math.PI / 2, n.position.set(e * .331, o.position.y, o.position.z), t.add(n);
 			}
 		}
-		for (let n of [-1, 1]) V(.03, .2, .03, e.m.beam, n * .2, 0, .2, t);
+		for (let n of [-1, 1]) B(.03, .2, .03, e.m.beam, n * .2, 0, .2, t);
 	},
 	resource_stone(e, t) {
 		let n = e.m.stone;
@@ -8545,24 +8545,24 @@ Object.assign(cc, {
 				-.14,
 				.1
 			]
-		]) V(.14, .09, .1, n, e, r, i, t).rotation.y = a;
+		]) B(.14, .09, .1, n, e, r, i, t).rotation.y = a;
 	},
 	flag_red(e, t) {
-		V(.014, .42, .014, e.m.beam, 0, 0, 0, t);
+		B(.014, .42, .014, e.m.beam, 0, 0, 0, t);
 		let n = new M(new F(.005, .12, .18), e.m.banner);
 		n.position.set(0, .35, .095), n.rotation.y = .15, t.add(n);
 		let r = new M(new j(.014, 6, 4), e.m.trim);
 		r.position.y = .425, t.add(r);
 	},
 	stump(e, t) {
-		let n = Ds(77), r = B(null, "#3e3024"), i = new M(new k(.07, .09, .1, 8), r);
+		let n = Ds(77), r = z(null, "#3e3024"), i = new M(new k(.07, .09, .1, 8), r);
 		i.position.y = .05, t.add(i);
-		let a = new M(new k(.068, .068, .005, 8), B(null, "#9a7a52"));
+		let a = new M(new k(.068, .068, .005, 8), z(null, "#9a7a52"));
 		a.position.y = .1, t.add(a);
-		let o = new M(new I(.035, .004, 3, 10), B(null, "#7a5c3c"));
+		let o = new M(new I(.035, .004, 3, 10), z(null, "#7a5c3c"));
 		o.rotation.x = Math.PI / 2, o.position.y = .103, t.add(o);
 		for (let e = 0; e < 4; e++) {
-			let i = e / 4 * 6.28 + n(), a = V(.03, .03, .08, r, Math.cos(i) * .09, 0, Math.sin(i) * .09, t);
+			let i = e / 4 * 6.28 + n(), a = B(.03, .03, .08, r, Math.cos(i) * .09, 0, Math.sin(i) * .09, t);
 			a.rotation.y = -i, a.rotation.x = .3;
 		}
 	},
@@ -8575,12 +8575,12 @@ Object.assign(cc, {
 		for (let e = 0; e < 3; e++) {
 			let a = e * .045, o = .13 - e * .02;
 			for (let s = -1.16 / 2 + e % 2 * .03; s < n / 2 - .01;) {
-				let e = Math.min(.05 + r() * .06, n / 2 - s), c = V(o * (.85 + r() * .3), .04 + r() * .012, e - .006, i[r() * 3 | 0], (r() - .5) * .015, a, s + e / 2, t);
+				let e = Math.min(.05 + r() * .06, n / 2 - s), c = B(o * (.85 + r() * .3), .04 + r() * .012, e - .006, i[r() * 3 | 0], (r() - .5) * .015, a, s + e / 2, t);
 				c.rotation.y = (r() - .5) * .25, c.rotation.z = (r() - .5) * .12, s += e;
 			}
 		}
 		for (let i = -1.16 / 2; i < n / 2 - .01;) {
-			let a = Math.min(.08 + r() * .05, n / 2 - i), o = V(.11, .028, a - .008, e.m.stone, 0, .135, i + a / 2, t);
+			let a = Math.min(.08 + r() * .05, n / 2 - i), o = B(.11, .028, a - .008, e.m.stone, 0, .135, i + a / 2, t);
 			o.rotation.x = (r() - .5) * .3, i += a;
 		}
 	},
@@ -8588,89 +8588,89 @@ Object.assign(cc, {
 		let n = 1.16;
 		for (let r = 0; r <= 5; r++) {
 			let i = -1.16 / 2 + n * r / 5;
-			V(.035, .3, .035, e.m.beam, 0, 0, i, t);
+			B(.035, .3, .035, e.m.beam, 0, 0, i, t);
 			let a = new M(new L(.025, .04, 4), e.m.beam);
 			a.position.set(0, .32, i), t.add(a);
 		}
-		for (let r of [.1, .22]) V(.02, .03, n, e.m.wood, .02, r, 0, t);
+		for (let r of [.1, .22]) B(.02, .03, n, e.m.wood, .02, r, 0, t);
 	}
-}), Object.assign(cc, {
+}), Object.assign(lc, {
 	stairsup(e, t) {
-		let n = .36, r = .62, i = .43, a = B(z("ashlar", "#4c4852", 31)), o = B(null, "#221f27");
+		let n = .36, r = .62, i = .43, a = z(Ns("ashlar", "#4c4852", 31)), o = z(null, "#221f27");
 		for (let e = 0; e < 8; e++) {
 			let o = r / 8, s = i * (e + 1) / 8, c = r / 2 - (e + .5) * o;
-			V(n, s, o, a, 0, 0, c, t), V(n, .008, .012, B(null, "#6a6570"), 0, s - .004, c + o / 2 - .006, t);
+			B(n, s, o, a, 0, 0, c, t), B(n, .008, .012, z(null, "#6a6570"), 0, s - .004, c + o / 2 - .006, t);
 		}
 		for (let e of [-1, 1]) for (let n = 0; n < 8; n++) {
 			let o = r / 8, s = i * (n + 1) / 8 + .06, c = r / 2 - (n + .5) * o;
-			V(.05, s, o, a, e * .205, 0, c, t);
+			B(.05, s, o, a, e * .205, 0, c, t);
 		}
 		let s = i, c = -.62 / 2 - .02;
-		for (let e of [-1, 1]) V(.07, .42, .08, a, e * .19, s, c, t);
-		V(.52, .08, .09, a, 0, .8300000000000001, c, t);
+		for (let e of [-1, 1]) B(.07, .42, .08, a, e * .19, s, c, t);
+		B(.52, .08, .09, a, 0, .8300000000000001, c, t);
 		let l = new M(new F(.32, .38, .02), e.m.glass);
-		l.userData.glow = !0, l.position.set(0, .62, -.35000000000000003), t.add(l), V(.52, .5, .05, o, 0, s, -.39, t);
+		l.userData.glow = !0, l.position.set(0, .62, -.35000000000000003), t.add(l), B(.52, .5, .05, o, 0, s, -.39, t);
 		for (let n of [-1, 1]) {
 			let i = new M(new F(.03, .05, .03), e.m.glass);
-			i.userData.glow = !0, i.position.set(n * .21, .3105, r / 2 - .08), t.add(i), V(.015, .1, .015, e.m.trim, n * .21, .2005, r / 2 - .08, t);
+			i.userData.glow = !0, i.position.set(n * .21, .3105, r / 2 - .08), t.add(i), B(.015, .1, .015, e.m.trim, n * .21, .2005, r / 2 - .08, t);
 		}
 	},
 	stairsdown(e, t) {
-		let n = .3, r = .3, i = .026, a = .44, o = B(z("ashlar", "#3a3642", 37)), s = B(null, "#0a080e"), c = B(null, "#9a94a2"), l = B(z("ashlar", "#58525e", 33)), u = -.25, d = .25, f = B(z("ashlar", "#26232c", 38));
-		for (let e of [-1, 1]) V(i, d * .55, 2 * r, f, e * (n - i / 2), u, 0, t), V(i, d * .45, 2 * r, o, e * (n - i / 2), -.11249999999999999, 0, t);
+		let n = .3, r = .3, i = .026, a = .44, o = z(Ns("ashlar", "#3a3642", 37)), s = z(null, "#0a080e"), c = z(null, "#9a94a2"), l = z(Ns("ashlar", "#58525e", 33)), u = -.25, d = .25, f = z(Ns("ashlar", "#26232c", 38));
+		for (let e of [-1, 1]) B(i, d * .55, 2 * r, f, e * (n - i / 2), u, 0, t), B(i, d * .45, 2 * r, o, e * (n - i / 2), -.11249999999999999, 0, t);
 		let p = .15;
-		for (let e of [-1, 1]) V(n - p / 2, d, i, o, e * .1875, u, -.287, t);
-		V(p, .07, i, o, 0, -.07, -.287, t), V(.18, .014, .034, c, 0, -.07, -.283, t), V(p, .15, .06, s, 0, -.22, -.35, t);
+		for (let e of [-1, 1]) B(n - p / 2, d, i, o, e * .1875, u, -.287, t);
+		B(p, .07, i, o, 0, -.07, -.287, t), B(.18, .014, .034, c, 0, -.07, -.283, t), B(p, .15, .06, s, 0, -.22, -.35, t);
 		let m = new M(new F(.126, .13, .006), e.m.glass);
 		m.userData.glow = !0, m.position.set(0, -.155, -.312), t.add(m);
-		let h = .5479999999999999, g = a / 12, _ = (e) => B(z("ashlar", "#" + new N("#7c7686").lerp(new N("#34303c"), e).getHexString(), 31));
+		let h = .5479999999999999, g = a / 12, _ = (e) => z(Ns("ashlar", "#" + new N("#7c7686").lerp(new N("#34303c"), e).getHexString(), 31));
 		for (let e = 0; e < 12; e++) {
 			let n = -.22 * (e + 1) / 13, i = r - (e + .5) * g;
-			V(h, n - u, g, _(e / 12), 0, u, i, t), V(h, .006, .012, c, 0, n - .003, i + g / 2 - .006, t);
+			B(h, n - u, g, _(e / 12), 0, u, i, t), B(h, .006, .012, c, 0, n - .003, i + g / 2 - .006, t);
 		}
-		V(h, .03, 2 * r - a, _(1), 0, u, -.22, t);
+		B(h, .03, 2 * r - a, _(1), 0, u, -.22, t);
 		let v = .024, y = .03;
-		for (let e of [-1, 1]) V(y, v, .63, l, e * .315, 0, -.03 / 2, t);
-		V(.6599999999999999, v, y, l, 0, 0, -.3 - y / 2, t);
-		for (let e of [-1, 1]) V(.045, .05, .045, l, e * .315, 0, .27799999999999997, t);
+		for (let e of [-1, 1]) B(y, v, .63, l, e * .315, 0, -.03 / 2, t);
+		B(.6599999999999999, v, y, l, 0, 0, -.3 - y / 2, t);
+		for (let e of [-1, 1]) B(.045, .05, .045, l, e * .315, 0, .27799999999999997, t);
 		let b = .34, x = .04, S = (e, n, r, i) => {
-			V(e, .002, n, s, r, -.002, i, t).userData.mask = !0;
+			B(e, .002, n, s, r, -.002, i, t).userData.mask = !0;
 		};
 		S(.98, b, .30000000000000004 / 2, .47), S(x, .64, -.3 - x / 2, -.04 / 2), S(b, .64, .47, -.04 / 2), S(.98, x, .30000000000000004 / 2, -.3 - x / 2);
 	}
 });
-var Dc = lc("#e6e8ec"), Oc = lc("#1e1a18"), kc = lc("#151318"), Ac = lc("#4a4a3a"), jc = lc("#6a5a38"), Mc = B(z("thatch", "#635c44", 61)), Nc = lc("#5a4430"), Pc = lc("#a8865a");
-function Fc(e, t, n, r, i, a) {
+var Oc = uc("#e6e8ec"), kc = uc("#1e1a18"), Ac = uc("#151318"), jc = uc("#4a4a3a"), Mc = uc("#6a5a38"), Nc = z(Ns("thatch", "#635c44", 61)), Pc = uc("#5a4430"), Fc = uc("#a8865a");
+function Ic(e, t, n, r, i, a) {
 	let o = n / 2 + .07, s = i * n / 2, c = s * (n * .3 + .03) / o;
-	Ns(e, t + .03, n * .6, r + s - c + .012, c, Dc, a, .03, .02);
+	Ps(e, t + .03, n * .6, r + s - c + .012, c, Oc, a, .03, .02);
 }
-function Ic(e, t, n, r = 3, i = .22, a = !0) {
+function Lc(e, t, n, r = 3, i = .22, a = !0) {
 	for (let o = 0; o < r; o++) for (let s = 0; s < r - o; s++) {
-		let c = new M(new k(.028, .03, i, 6), Nc), l = (s - (r - o - 1) / 2) * .058, u = .03 + o * .05;
+		let c = new M(new k(.028, .03, i, 6), Pc), l = (s - (r - o - 1) / 2) * .058, u = .03 + o * .05;
 		a ? (c.rotation.z = Math.PI / 2, c.position.set(t, u, n + l)) : (c.rotation.x = Math.PI / 2, c.position.set(t + l, u, n)), e.add(c);
 		for (let r of [-1, 1]) {
-			let o = new M(new k(.026, .026, .004, 6), Pc);
+			let o = new M(new k(.026, .026, .004, 6), Fc);
 			a ? (o.rotation.z = Math.PI / 2, o.position.set(t + r * i / 2, u, n + l)) : (o.rotation.x = Math.PI / 2, o.position.set(t + l, u, n + r * i / 2)), e.add(o);
 		}
 	}
 }
-function Lc(e, t, n, r, i, a, o) {
+function Rc(e, t, n, r, i, a, o) {
 	if (e.key === "fens") {
-		V(.18, .14, .006, Ac, n / 2 - .14, .12, r / 2 + .012, t);
-		let e = new M(new k(.035, .022, .09, 7), jc);
+		B(.18, .14, .006, jc, n / 2 - .14, .12, r / 2 + .012, t);
+		let e = new M(new k(.035, .022, .09, 7), Mc);
 		e.position.set(n / 2 + .05, .045, r / 2 - .1), t.add(e);
 	} else if (e.key === "reach") {
-		V(.1, i * .8, .01, Oc, n / 2 - .12, i * .2, -r / 2 - .006, t), V(.14, .08, .1, e.m.wood, n / 2 + .09, 0, r / 2 - .12, t);
-		let a = new M(new Me(.05, 0), kc);
+		B(.1, i * .8, .01, kc, n / 2 - .12, i * .2, -r / 2 - .006, t), B(.14, .08, .1, e.m.wood, n / 2 + .09, 0, r / 2 - .12, t);
+		let a = new M(new Me(.05, 0), Ac);
 		a.scale.y = .5, a.position.set(n / 2 + .09, .09, r / 2 - .12), t.add(a);
-	} else e.key === "heights" ? (t.userData.snowed || Fc(t, n, r, i, a, e.m.lower), Ic(t, n / 2 + .06, -.02, 3, .36, !1)) : e.key === "greenwood" && (zc(t, n / 2 + .012, i + a * r * .17, 0, "x", 1), Ic(t, -.04, -r / 2 - .06, 2, .3, !0));
+	} else e.key === "heights" ? (t.userData.snowed || Ic(t, n, r, i, a, e.m.lower), Lc(t, n / 2 + .06, -.02, 3, .36, !1)) : e.key === "greenwood" && (Bc(t, n / 2 + .012, i + a * r * .17, 0, "x", 1), Lc(t, -.04, -r / 2 - .06, 2, .3, !0));
 }
-var Rc = lc("#cdbf9e");
-function zc(e, t, n, r, i = "x", a = 1) {
+var zc = uc("#cdbf9e");
+function Bc(e, t, n, r, i = "x", a = 1) {
 	let o = new A();
-	o.position.set(t, n, r), o.scale.setScalar(a), i === "x" && (o.rotation.y = Math.PI / 2), e.add(o), V(.04, .05, .02, Rc, 0, -.025, .005, o);
+	o.position.set(t, n, r), o.scale.setScalar(a), i === "x" && (o.rotation.y = Math.PI / 2), e.add(o), B(.04, .05, .02, zc, 0, -.025, .005, o);
 	for (let e of [-1, 1]) {
-		Sc(o, Rc, e * .012, .01, .01, e * .07, .07, .02, .008, .006), Sc(o, Rc, e * .07, .07, .02, e * .09, .15, .015, .006, .004);
+		Cc(o, zc, e * .012, .01, .01, e * .07, .07, .02, .008, .006), Cc(o, zc, e * .07, .07, .02, e * .09, .15, .015, .006, .004);
 		for (let [t, n, r] of [
 			[
 				.25,
@@ -8689,31 +8689,31 @@ function zc(e, t, n, r, i = "x", a = 1) {
 			]
 		]) {
 			let i = e * (.012 + .058 * Math.min(1, t * 1.4)) + (t === 1 ? e * .02 : 0), a = .01 + .06 * Math.min(1, t * 1.4) + (t === 1 ? .08 : 0);
-			Sc(o, Rc, i, a, .015, i + e * n, a + r, .03, .005, .003);
+			Cc(o, zc, i, a, .015, i + e * n, a + r, .03, .005, .003);
 		}
 	}
 }
-function Bc(e) {
-	return e.key === "fens" ? Mc : e.m.roof;
+function Vc(e) {
+	return e.key === "fens" ? Nc : e.m.roof;
 }
-function Vc(e, t, n, r, i, a, o = !0) {
+function Hc(e, t, n, r, i, a, o = !0) {
 	let s = new A();
 	t.add(s), o || (s.rotation.y = Math.PI / 2);
 	let [c, l] = o ? [n, r] : [r, n], u = e.key === "fens", d = e.key === "vale" || e.key === "fens" || e.key === "greenwood";
-	if (Ns(s, c, l, i, a * l / 2, Bc(e), d ? e.m.upper : e.m.lower, u || e.turf ? .1 : .07, u || e.turf ? .08 : .04), e.turf && ac(s, e, c, i + a * l / 2), u) {
-		let e = new M(new k(.05, .05, c + .18, 8), Mc);
+	if (Ps(s, c, l, i, a * l / 2, Vc(e), d ? e.m.upper : e.m.lower, u || e.turf ? .1 : .07, u || e.turf ? .08 : .04), e.turf && oc(s, e, c, i + a * l / 2), u) {
+		let e = new M(new k(.05, .05, c + .18, 8), Nc);
 		e.rotation.z = Math.PI / 2, e.position.y = i + a * l / 2 + .01, s.add(e);
 	}
-	return e.key === "heights" && (Fc(s, c, l, i, a, e.m.lower), t.userData.snowed = !0), s;
+	return e.key === "heights" && (Ic(s, c, l, i, a, e.m.lower), t.userData.snowed = !0), s;
 }
-function Hc(e, t, n, r, i, a) {
+function Uc(e, t, n, r, i, a) {
 	let o = e.key === "vale" || e.key === "fens" || e.key === "greenwood";
-	o && V(n + .03, .1, r + .03, e.m.stone, 0, 0, 0, t), nc(e, t, n, r, 0, i, o ? e.m.upper : e.m.lower, !0, {
+	o && B(n + .03, .1, r + .03, e.m.stone, 0, 0, 0, t), rc(e, t, n, r, 0, i, o ? e.m.upper : e.m.lower, !0, {
 		doorZ: a,
 		timber: o
 	});
 }
-function Uc(e, t, n, r, i) {
+function Wc(e, t, n, r, i) {
 	for (let [a, o] of [
 		[-n / 2, -r / 2],
 		[n / 2, -r / 2],
@@ -8721,78 +8721,78 @@ function Uc(e, t, n, r, i) {
 		[n / 2, r / 2],
 		[0, r / 2],
 		[0, -r / 2]
-	]) V(.035, i, .035, e.m.beam, a, 0, o, t);
-	V(n + .06, .025, r + .08, e.m.wood, 0, i, .02, t);
-	for (let n = 0; n < 2; n++) V(.14, .02, .05, e.m.wood, -.1, i * (.3 + n * .35), r / 2 + .06 + (1 - n) * .05, t);
+	]) B(.035, i, .035, e.m.beam, a, 0, o, t);
+	B(n + .06, .025, r + .08, e.m.wood, 0, i, .02, t);
+	for (let n = 0; n < 2; n++) B(.14, .02, .05, e.m.wood, -.1, i * (.3 + n * .35), r / 2 + .06 + (1 - n) * .05, t);
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	cottage(e, t, n) {
 		let r = e.key === "fens", i = r ? .07 : 0, a = .58, o = .48, s = .46, c = new A();
-		c.position.y = i, t.add(c), r && Uc(e, t, a, o, i), Hc(e, c, a, o, s, .1), Ws(c, e, {
+		c.position.y = i, t.add(c), r && Wc(e, t, a, o, i), Uc(e, c, a, o, s, .1), Gs(c, e, {
 			side: "z",
 			wallW: a,
 			wallD: o
-		}, .1, .16, .34, !e.timber), Vc(e, c, a, o, s, e.roofRise * 1.15), Ks(c, e, -.58 / 2 + .1, -.48 / 4, s, .3), Lc(e, c, a, o, s, e.roofRise * 1.15, n), e.key === "vale" && (Qs(t, e, -.58 / 2 - .02, .44, -.04, .44), Zs(t, e, -.58 / 2 + .06, .33999999999999997, .05));
+		}, .1, .16, .34, !e.timber), Hc(e, c, a, o, s, e.roofRise * 1.15), qs(c, e, -.58 / 2 + .1, -.48 / 4, s, .3), Rc(e, c, a, o, s, e.roofRise * 1.15, n), e.key === "vale" && ($s(t, e, -.58 / 2 - .02, .44, -.04, .44), Qs(t, e, -.58 / 2 + .06, .33999999999999997, .05));
 	},
 	longhouse(e, t, n) {
 		let r = e.key === "fens", i = r ? .07 : 0, a = 1.08, o = .5, s = .46, c = new A();
-		c.position.y = i, t.add(c), r && Uc(e, t, a, o, i), Hc(e, c, a, o, s, -.28);
-		for (let t of [-.28, .3]) Ws(c, e, {
+		c.position.y = i, t.add(c), r && Wc(e, t, a, o, i), Uc(e, c, a, o, s, -.28);
+		for (let t of [-.28, .3]) Gs(c, e, {
 			side: "z",
 			wallW: a,
 			wallD: o
 		}, t, .16, .34, !e.timber);
-		Vc(e, c, a, o, s, e.roofRise * 1.05), Ks(c, e, -.12, -.5 / 4, s, .28), Ks(c, e, a / 2 - .1, -.5 / 4, s, .28), Lc(e, c, a, o, s, e.roofRise * 1.05, n), e.key === "reach" && V(.12, .07, .09, e.m.wood, -1.08 / 2 - .08, 0, o / 2 - .1, c);
+		Hc(e, c, a, o, s, e.roofRise * 1.05), qs(c, e, -.12, -.5 / 4, s, .28), qs(c, e, a / 2 - .1, -.5 / 4, s, .28), Rc(e, c, a, o, s, e.roofRise * 1.05, n), e.key === "reach" && B(.12, .07, .09, e.m.wood, -1.08 / 2 - .08, 0, o / 2 - .1, c);
 	},
 	workshop(e, t, n) {
 		let r = .56, i = .52, a = .48;
-		Hc(e, t, r, i, a, -.08), Ws(t, e, {
+		Uc(e, t, r, i, a, -.08), Gs(t, e, {
 			side: "z",
 			wallW: r,
 			wallD: i
-		}, -.08, .2, .36, !1), Vc(e, t, r, i, a, e.roofRise), Ks(t, e, -.56 / 2 + .1, -.52 / 4, a, .3);
+		}, -.08, .2, .36, !1), Hc(e, t, r, i, a, e.roofRise), qs(t, e, -.56 / 2 + .1, -.52 / 4, a, .3);
 		let o = new A();
 		o.position.set(.48000000000000004, 0, 0), t.add(o);
-		for (let [t, n] of [[.17, i / 2 - .02], [.17, -.52 / 2 + .02]]) V(.035, .34, .035, e.m.beam, t, 0, n, o);
-		let s = V(.44, .03, .6, Bc(e), 0, .36, 0, o);
+		for (let [t, n] of [[.17, i / 2 - .02], [.17, -.52 / 2 + .02]]) B(.035, .34, .035, e.m.beam, t, 0, n, o);
+		let s = B(.44, .03, .6, Vc(e), 0, .36, 0, o);
 		if (s.rotation.z = -.32, e.key === "heights") {
-			let e = V(.4, .015, i * .9, Dc, -.01, .39, 0, o);
+			let e = B(.4, .015, i * .9, Oc, -.01, .39, 0, o);
 			e.rotation.z = -.32;
 		}
 		if (e.key === "vale") {
-			V(.26, .03, .12, e.m.wood, 0, .13, 0, o);
+			B(.26, .03, .12, e.m.wood, 0, .13, 0, o);
 			for (let [t, n] of [
 				[-.11, -.04],
 				[.11, -.04],
 				[-.11, .04],
 				[.11, .04]
-			]) V(.018, .13, .018, e.m.beam, t, 0, n, o);
-			for (let t = 0; t < 4; t++) V(.3, .012, .04, e.m.wood, -.02, .012 * t, -.17, o);
+			]) B(.018, .13, .018, e.m.beam, t, 0, n, o);
+			for (let t = 0; t < 4; t++) B(.3, .012, .04, e.m.wood, -.02, .012 * t, -.17, o);
 		}
 		if (e.key === "fens") {
-			let t = V(.34, .05, .12, e.m.wood, 0, .08, .02, o);
+			let t = B(.34, .05, .12, e.m.wood, 0, .08, .02, o);
 			t.rotation.x = Math.PI;
-			for (let t of [-.13, .13]) V(.03, .08, .03, e.m.beam, t, 0, .02, o);
+			for (let t of [-.13, .13]) B(.03, .08, .03, e.m.beam, t, 0, .02, o);
 		}
 		if (e.key === "reach") {
-			V(.16, .14, .14, e.m.stone, 0, 0, 0, o);
-			let t = V(.12, .02, .1, B(null, "#e0a050"), 0, .14, 0, o);
-			t.userData.glow = !0, V(.1, .06, .05, e.m.dark, .02, 0, .14, o);
+			B(.16, .14, .14, e.m.stone, 0, 0, 0, o);
+			let t = B(.12, .02, .1, z(null, "#e0a050"), 0, .14, 0, o);
+			t.userData.glow = !0, B(.1, .06, .05, e.m.dark, .02, 0, .14, o);
 		}
 		if (e.key === "heights") {
-			let e = new M(new k(.06, .07, .1, 8), Nc);
-			e.position.set(0, .05, .08), o.add(e), Ic(o, 0, -.12, 3, .3, !0);
+			let e = new M(new k(.06, .07, .1, 8), Pc);
+			e.position.set(0, .05, .08), o.add(e), Lc(o, 0, -.12, 3, .3, !0);
 		}
 		if (e.key === "greenwood") {
 			let n = new A();
 			n.position.set(0, 0, .06), n.rotation.z = -.12, o.add(n);
-			for (let t of [-.12, .12]) V(.02, .3, .02, e.m.beam, t, 0, 0, n);
-			for (let t of [.06, .28]) V(.28, .02, .02, e.m.beam, 0, t, 0, n);
-			V(.2, .18, .008, lc("#8a6440"), 0, .08, .004, n);
-			let r = V(.04, .04, .26, e.m.wood, .02, .06, -.14, o);
-			r.rotation.x = .25, zc(t, .29200000000000004, .4, -.1, "x", .8);
+			for (let t of [-.12, .12]) B(.02, .3, .02, e.m.beam, t, 0, 0, n);
+			for (let t of [.06, .28]) B(.28, .02, .02, e.m.beam, 0, t, 0, n);
+			B(.2, .18, .008, uc("#8a6440"), 0, .08, .004, n);
+			let r = B(.04, .04, .26, e.m.wood, .02, .06, -.14, o);
+			r.rotation.x = .25, Bc(t, .29200000000000004, .4, -.1, "x", .8);
 		}
-		Ys(t, e, r / 2 - .08, .42, i / 2);
+		Xs(t, e, r / 2 - .08, .42, i / 2);
 	},
 	windmill(e, t, n) {
 		let r = new A();
@@ -8800,43 +8800,43 @@ Object.assign(cc, {
 		let i = new M(new k(.24, .28, .42, 12), e.m.stone);
 		i.position.y = .21, r.add(i);
 		let a = new M(new k(.26, .26, .03, 12), e.m.stoneDark);
-		a.position.y = .42, r.add(a), Ws(r, e, {
+		a.position.y = .42, r.add(a), Gs(r, e, {
 			side: "z",
 			wallW: .5,
 			wallD: .5
 		}, 0, .12, .24, !0);
 		let o = new A();
-		o.position.y = .44, r.add(o), V(.34, .42, .38, e.m.wood, 0, 0, 0, o);
+		o.position.y = .44, r.add(o), B(.34, .42, .38, e.m.wood, 0, 0, 0, o);
 		let s = new A();
-		s.position.y = .42, o.add(s), Ns(s, .38, .38, 0, .18, e.m.roof, e.m.wood, .04, .03), Fs(o, e, {
+		s.position.y = .42, o.add(s), Ps(s, .38, .38, 0, .18, e.m.roof, e.m.wood, .04, .03), Is(o, e, {
 			side: "x",
 			wallW: .34,
 			wallD: .38
 		}, 0, .26, .07, .08, { lit: !0 });
 		let c = new A();
 		c.position.set(0, .3, .23), o.add(c);
-		let l = Bs(new M(new k(.03, .03, .08, 8), e.m.beam));
+		let l = Vs(new M(new k(.03, .03, .08, 8), e.m.beam));
 		l.rotation.x = Math.PI / 2, c.add(l);
 		let u = new A();
 		u.position.z = .05, u.rotation.z = .35, c.add(u);
-		let d = lc("#cfc4a8");
+		let d = uc("#cfc4a8");
 		for (let t = 0; t < 4; t++) {
 			let n = new A();
-			n.rotation.z = t * Math.PI / 2, u.add(n), n.add(Bs(V(.025, .62, .02, e.m.beam, 0, 0, 0)));
-			let r = Bs(V(.12, .46, .01, d, .075, .14, .008));
+			n.rotation.z = t * Math.PI / 2, u.add(n), n.add(Vs(B(.025, .62, .02, e.m.beam, 0, 0, 0)));
+			let r = Vs(B(.12, .46, .01, d, .075, .14, .008));
 			n.add(r);
-			for (let t = 0; t < 6; t++) n.add(Bs(V(.14, .01, .014, e.m.beam, .07, .16 + t * .08, .012)));
+			for (let t = 0; t < 6; t++) n.add(Vs(B(.14, .01, .014, e.m.beam, .07, .16 + t * .08, .012)));
 		}
-		let f = Bs(V(.03, .03, .5, e.m.beam, 0, .06, -.38));
+		let f = Vs(B(.03, .03, .5, e.m.beam, 0, .06, -.38));
 		f.rotation.x = -.5, o.add(f);
 	},
 	cart(e, t, n) {
 		let r = new A();
-		r.position.y = .12, r.rotation.x = .12, t.add(r), V(.24, .025, .4, e.m.wood, 0, 0, 0, r);
-		for (let t of [-1, 1]) V(.015, .08, .4, e.m.wood, t * .12, .025, 0, r);
-		V(.24, .08, .015, e.m.wood, 0, .025, -.2, r);
+		r.position.y = .12, r.rotation.x = .12, t.add(r), B(.24, .025, .4, e.m.wood, 0, 0, 0, r);
+		for (let t of [-1, 1]) B(.015, .08, .4, e.m.wood, t * .12, .025, 0, r);
+		B(.24, .08, .015, e.m.wood, 0, .025, -.2, r);
 		for (let t of [-1, 1]) {
-			let n = V(.022, .022, .28, e.m.beam, t * .09, -.02, .32, r);
+			let n = B(.022, .022, .28, e.m.beam, t * .09, -.02, .32, r);
 			n.rotation.x = .18;
 		}
 		for (let n of [-1, 1]) {
@@ -8847,35 +8847,35 @@ Object.assign(cc, {
 			let a = new M(new I(.104, .006, 4, 16), e.m.trim);
 			a.rotation.y = Math.PI / 2, r.add(a);
 			for (let t = 0; t < 6; t++) {
-				let n = V(.01, .2, .012, e.m.beam, 0, -.1, 0, r);
+				let n = B(.01, .2, .012, e.m.beam, 0, -.1, 0, r);
 				n.rotation.x = t * Math.PI / 6, n.position.y = 0, n.geometry.translate(0, 0, 0);
 			}
 			let o = new M(new k(.02, .02, .04, 8), e.m.beam);
 			o.rotation.z = Math.PI / 2, r.add(o);
 		}
-		Zs(r, e, -.03, -.05, .08), Zs(r, e, .05, .08, .07), Ec(r, e, .06, -.12, .8);
+		Qs(r, e, -.03, -.05, .08), Qs(r, e, .05, .08, .07), Dc(r, e, .06, -.12, .8);
 	},
 	handcart(e, t, n) {
 		let r = new A();
-		r.position.y = .07, r.rotation.x = .18, t.add(r), V(.16, .07, .22, e.m.wood, 0, 0, 0, r);
-		for (let t of [-1, 1]) V(.014, .014, .24, e.m.beam, t * .07, .05, .2, r);
+		r.position.y = .07, r.rotation.x = .18, t.add(r), B(.16, .07, .22, e.m.wood, 0, 0, 0, r);
+		for (let t of [-1, 1]) B(.014, .014, .24, e.m.beam, t * .07, .05, .2, r);
 		for (let n of [-1, 1]) {
 			let r = new M(new k(.06, .06, .02, 10), e.m.wood);
 			r.rotation.z = Math.PI / 2, r.position.set(n * .1, .06, -.04), t.add(r);
 		}
-		Tc(r, e, .09, .08, .09, -.02, -.03), Ec(r, e, .04, .05, .7, .4);
+		Ec(r, e, .09, .08, .09, -.02, -.03), Dc(r, e, .04, .05, .7, .4);
 	},
 	table(e, t, n) {
-		V(.36, .02, .14, e.m.wood, 0, .12, 0, t);
+		B(.36, .02, .14, e.m.wood, 0, .12, 0, t);
 		for (let n of [-1, 1]) {
-			let r = V(.02, .12, .12, e.m.beam, n * .14, 0, 0, t);
+			let r = B(.02, .12, .12, e.m.beam, n * .14, 0, 0, t);
 			r.rotation.y = 0;
 		}
 		for (let n of [-1, 1]) {
-			V(.34, .016, .05, e.m.wood, 0, .07, n * .12, t);
-			for (let r of [-1, 1]) V(.016, .07, .04, e.m.beam, r * .13, 0, n * .12, t);
+			B(.34, .016, .05, e.m.wood, 0, .07, n * .12, t);
+			for (let r of [-1, 1]) B(.016, .07, .04, e.m.beam, r * .13, 0, n * .12, t);
 		}
-		let r = lc("#7a6a5a"), i = lc("#a8804a");
+		let r = uc("#7a6a5a"), i = uc("#a8804a");
 		for (let [e, n] of [
 			[-.1, -.03],
 			[.04, .04],
@@ -8885,24 +8885,24 @@ Object.assign(cc, {
 			i.position.set(e, .155, n), t.add(i);
 		}
 		let a = new M(new k(.018, .024, .05, 7), r);
-		a.position.set(-.02, .165, -.02), t.add(a), V(.08, .008, .05, e.m.wood, .1, .14, .03, t);
+		a.position.set(-.02, .165, -.02), t.add(a), B(.08, .008, .05, e.m.wood, .1, .14, .03, t);
 		let o = new M(new j(.025, 6, 4), i);
 		o.scale.set(1.3, .7, 1), o.position.set(.1, .16, .03), t.add(o);
 	},
 	standard(e, t, n) {
-		V(.08, .05, .08, e.m.stone, 0, 0, 0, t), V(.022, .78, .022, e.m.beam, 0, .05, 0, t), V(.2, .018, .018, e.m.beam, 0, .78, .012, t), V(.17, .36, .008, e.m.banner, 0, .42, .02, t);
-		let r = e.band ? lc(e.band) : e.m.trim;
-		V(.17, .03, .01, r, 0, .6, .025, t), V(.17, .03, .01, r, 0, .47, .025, t);
+		B(.08, .05, .08, e.m.stone, 0, 0, 0, t), B(.022, .78, .022, e.m.beam, 0, .05, 0, t), B(.2, .018, .018, e.m.beam, 0, .78, .012, t), B(.17, .36, .008, e.m.banner, 0, .42, .02, t);
+		let r = e.band ? uc(e.band) : e.m.trim;
+		B(.17, .03, .01, r, 0, .6, .025, t), B(.17, .03, .01, r, 0, .47, .025, t);
 		let i = new M(new L(.018, .05, 6), e.m.trim);
 		i.position.y = .86, t.add(i);
-		let a = V(.17, .05, .008, e.m.banner, 0, .37, .02, t);
+		let a = B(.17, .05, .008, e.m.banner, 0, .37, .02, t);
 		a.scale.x = .6, a.position.x = 0;
 	},
 	boxes(e, t, n) {
-		Tc(t, e, .18, .16, .18, -.08, -.04), Tc(t, e, .13, .12, .13, -.08, -.04, !0).position.y = .16, Tc(t, e, .14, .12, .14, .11, -.06, !0), cc.barrel(e, (() => {
+		Ec(t, e, .18, .16, .18, -.08, -.04), Ec(t, e, .13, .12, .13, -.08, -.04, !0).position.y = .16, Ec(t, e, .14, .12, .14, .11, -.06, !0), lc.barrel(e, (() => {
 			let e = new A();
 			return e.position.set(.12, 0, .12), e.scale.setScalar(.9), t.add(e), e;
-		})()), Ec(t, e, -.04, .12, .9), Ec(t, e, -.14, .1, .8, 1);
+		})()), Dc(t, e, -.04, .12, .9), Dc(t, e, -.14, .1, .8, 1);
 	},
 	foodstand(e, t, n) {
 		let r = .42, i = .24;
@@ -8911,11 +8911,11 @@ Object.assign(cc, {
 			[r / 2, -.24 / 2],
 			[-.42 / 2, i / 2],
 			[r / 2, i / 2]
-		]) V(.025, .38, .025, e.m.beam, n, 0, a, t);
-		let a = V(.52, .02, .38, e.m.banner, 0, .38, .03, t);
+		]) B(.025, .38, .025, e.m.beam, n, 0, a, t);
+		let a = B(.52, .02, .38, e.m.banner, 0, .38, .03, t);
 		a.rotation.x = .22;
-		for (let n = 0; n < 5; n++) V(.52 / 10, .022, .39, e.m.trim, -.52 / 2 + .52 * (n * 2 + 1) / 10, .381, .03, t).rotation.x = .22;
-		V(r, .13, .1, e.m.wood, 0, 0, i / 2 - .04, t), V(r, .02, .19999999999999998, e.m.wood, 0, .18, -.04, t);
+		for (let n = 0; n < 5; n++) B(.52 / 10, .022, .39, e.m.trim, -.52 / 2 + .52 * (n * 2 + 1) / 10, .381, .03, t).rotation.x = .22;
+		B(r, .13, .1, e.m.wood, 0, 0, i / 2 - .04, t), B(r, .02, .19999999999999998, e.m.wood, 0, .18, -.04, t);
 		let o = {
 			vale: [
 				"#8a2a20",
@@ -8948,15 +8948,15 @@ Object.assign(cc, {
 			"#a8804a"
 		];
 		for (let e = 0; e < 3; e++) {
-			let r = -.13 + e * .13, a = new M(new k(.05, .04, .04, 8), jc);
+			let r = -.13 + e * .13, a = new M(new k(.05, .04, .04, 8), Mc);
 			a.position.set(r, .15, i / 2 - .04), t.add(a);
 			for (let a = 0; a < 5; a++) {
-				let a = new M(new v(.018, 0), lc(o[e]));
+				let a = new M(new v(.018, 0), uc(o[e]));
 				a.position.set(r + (n() - .5) * .05, .18 + n() * .01, i / 2 - .04 + (n() - .5) * .05), t.add(a);
 			}
 		}
-		for (let n = 0; n < 4; n++) V(.025, .07, .02, lc(e.key === "fens" ? "#4a5048" : "#8a5a3a"), -.42 / 2 + .07 + n * .1, .25, -.09, t);
-		Ec(t, e, .27, .04, .8), cc.barrel(e, (() => {
+		for (let n = 0; n < 4; n++) B(.025, .07, .02, uc(e.key === "fens" ? "#4a5048" : "#8a5a3a"), -.42 / 2 + .07 + n * .1, .25, -.09, t);
+		Dc(t, e, .27, .04, .8), lc.barrel(e, (() => {
 			let e = new A();
 			return e.position.set(-.42 / 2 - .07, 0, -.02), e.scale.setScalar(.8), t.add(e), e;
 		})());
@@ -8987,47 +8987,47 @@ Object.assign(cc, {
 				.04,
 				.18
 			]
-		]) V(i, .15, a, e.m.stone, n, 0, r, t);
-		V(.18, .005, .18, lc("#1d3040"), 0, .1, 0, t);
+		]) B(i, .15, a, e.m.stone, n, 0, r, t);
+		B(.18, .005, .18, uc("#1d3040"), 0, .1, 0, t);
 		for (let n of [-1, 1]) {
-			let r = V(.024, .4, .024, e.m.beam, n * .14, 0, 0, t);
+			let r = B(.024, .4, .024, e.m.beam, n * .14, 0, 0, t);
 			r.rotation.z = n * .12;
 		}
 		let r = new M(new k(.035, .035, .26, 8), e.m.wood);
-		r.rotation.z = Math.PI / 2, r.position.y = .36, t.add(r), V(.012, .012, .08, e.m.trim, .16, .36, .04, t), V(.012, .05, .012, e.m.trim, .16, .36, .08, t), V(.006, .14, .006, e.m.trim, 0, .22, 0, t);
+		r.rotation.z = Math.PI / 2, r.position.y = .36, t.add(r), B(.012, .012, .08, e.m.trim, .16, .36, .04, t), B(.012, .05, .012, e.m.trim, .16, .36, .08, t), B(.006, .14, .006, e.m.trim, 0, .22, 0, t);
 		let i = new M(new k(.035, .028, .05, 8), e.m.wood);
-		i.position.set(0, .2, 0), t.add(i), e.key === "heights" && V(.27, .012, .27, Dc, 0, .15, 0, t);
+		i.position.set(0, .2, 0), t.add(i), e.key === "heights" && B(.27, .012, .27, Oc, 0, .15, 0, t);
 	},
 	lamppost(e, t, n) {
-		V(.07, .05, .07, e.m.stone, 0, 0, 0, t), V(.025, .56, .025, e.m.beam, 0, .05, 0, t), V(.012, .012, .12, e.m.trim, 0, .58, .05, t);
+		B(.07, .05, .07, e.m.stone, 0, 0, 0, t), B(.025, .56, .025, e.m.beam, 0, .05, 0, t), B(.012, .012, .12, e.m.trim, 0, .58, .05, t);
 		let r = new M(new F(.06, .08, .06), e.m.glass);
-		r.userData.glow = !0, r.position.set(0, .51, .1), t.add(r), V(.075, .016, .075, e.m.trim, 0, .55, .1, t), V(.006, .03, .006, e.m.trim, 0, .56, .1, t);
+		r.userData.glow = !0, r.position.set(0, .51, .1), t.add(r), B(.075, .016, .075, e.m.trim, 0, .55, .1, t), B(.006, .03, .006, e.m.trim, 0, .56, .1, t);
 	},
 	bench(e, t, n) {
-		V(.3, .018, .08, e.m.wood, 0, .08, 0, t);
-		for (let n of [-1, 1]) V(.018, .08, .07, e.m.beam, n * .12, 0, 0, t);
-		for (let n of [-1, 1]) V(.016, .1, .016, e.m.beam, n * .12, .09, -.035, t);
-		V(.3, .03, .014, e.m.wood, 0, .16, -.035, t);
+		B(.3, .018, .08, e.m.wood, 0, .08, 0, t);
+		for (let n of [-1, 1]) B(.018, .08, .07, e.m.beam, n * .12, 0, 0, t);
+		for (let n of [-1, 1]) B(.016, .1, .016, e.m.beam, n * .12, .09, -.035, t);
+		B(.3, .03, .014, e.m.wood, 0, .16, -.035, t);
 	},
 	trough(e, t, n) {
-		V(.36, .03, .14, e.m.stone, 0, 0, 0, t);
-		for (let n of [-1, 1]) V(.36, .1, .025, e.m.stone, 0, 0, n * .0575, t);
-		for (let n of [-1, 1]) V(.025, .1, .09, e.m.stone, n * .1675, 0, 0, t);
-		V(.31, .006, .09, lc("#2a4458"), 0, .07, 0, t), V(.03, .14, .03, e.m.beam, .2, 0, -.04, t), V(.012, .012, .06, e.m.trim, .2, .13, -.01, t);
+		B(.36, .03, .14, e.m.stone, 0, 0, 0, t);
+		for (let n of [-1, 1]) B(.36, .1, .025, e.m.stone, 0, 0, n * .0575, t);
+		for (let n of [-1, 1]) B(.025, .1, .09, e.m.stone, n * .1675, 0, 0, t);
+		B(.31, .006, .09, uc("#2a4458"), 0, .07, 0, t), B(.03, .14, .03, e.m.beam, .2, 0, -.04, t), B(.012, .012, .06, e.m.trim, .2, .13, -.01, t);
 	},
 	woodpile(e, t, n) {
-		Ic(t, 0, 0, 4, .34, !1);
-		for (let n of [-1, 1]) V(.025, .3, .025, e.m.beam, n * .14, 0, .04, t);
-		let r = V(.36, .018, .22, e.m.wood, 0, .3, 0, t);
+		Lc(t, 0, 0, 4, .34, !1);
+		for (let n of [-1, 1]) B(.025, .3, .025, e.m.beam, n * .14, 0, .04, t);
+		let r = B(.36, .018, .22, e.m.wood, 0, .3, 0, t);
 		r.rotation.x = -.25;
 	}
 });
-var Wc = () => B(z("field", "#2a282c", 71, "#4a443e")), Gc = () => B(null, "#2b2624"), Kc = () => new l({
+var Gc = () => z(Ns("field", "#2a282c", 71, "#4a443e")), Kc = () => z(null, "#2b2624"), qc = () => new l({
 	color: "#ff8a3a",
 	emissive: new N("#ff5a18"),
 	emissiveIntensity: 1.6
 });
-function qc(e, t, n, r, i, a) {
+function Jc(e, t, n, r, i, a) {
 	let o = new A();
 	o.position.set(t, n, r), e.add(o);
 	let s = new M(new I(i, i * .07, 5, 24), a);
@@ -9040,78 +9040,78 @@ function qc(e, t, n, r, i, a) {
 	}
 	return o;
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	gatewheel(e, t, n) {
-		let r = e.m.beam, i = Gc(), a = .78;
+		let r = e.m.beam, i = Kc(), a = .78;
 		for (let e of [-1, 1]) {
-			let n = V(.06, a * 1.04, .06, r, e * .34, 0, 0, t);
+			let n = B(.06, a * 1.04, .06, r, e * .34, 0, 0, t);
 			n.rotation.z = e * .28, n.position.x = e * .24;
-			let i = V(.045, a * 1.05, .045, r, e * .17, 0, -.2, t);
+			let i = B(.045, a * 1.05, .045, r, e * .17, 0, -.2, t);
 			i.rotation.x = -.38;
 		}
-		V(.36, .06, .12, r, 0, a, 0, t), V(.05, .05, .05, i, 0, .86, .02, t), qc(t, 0, .98, .07, .2, i), V(.012, .8400000000000001, .012, i, .2, .1, .07, t), Cc(t, e, .2, .76, .1);
+		B(.36, .06, .12, r, 0, a, 0, t), B(.05, .05, .05, i, 0, .86, .02, t), Jc(t, 0, .98, .07, .2, i), B(.012, .8400000000000001, .012, i, .2, .1, .07, t), wc(t, e, .2, .76, .1);
 	},
 	stack(e, t, n) {
-		let r = Wc(), i = Gc();
-		V(.46, .18, .46, r, 0, 0, 0, t), V(.5, .04, .5, e.m.stoneDark, 0, .18, 0, t);
+		let r = Gc(), i = Kc();
+		B(.46, .18, .46, r, 0, 0, 0, t), B(.5, .04, .5, e.m.stoneDark, 0, .18, 0, t);
 		let a = new k(.13 * Math.SQRT2, .19 * Math.SQRT2, 1.58, 4, 1, !0);
 		a.rotateY(Math.PI / 4), a.translate(0, 1.01, 0), t.add(new M(a, r));
 		for (let [e, n] of [
 			[.5, .18],
 			[.95, .16],
 			[1.4, .14]
-		]) V(n * 2 + .03, .035, n * 2 + .03, i, 0, e, 0, t);
-		V(.32, .06, .32, i, 0, 1.8, 0, t), V(.2, .02, .2, Kc(), 0, 1.845, 0, t), V(.12, .16, .02, Kc(), 0, .02, .235, t);
+		]) B(n * 2 + .03, .035, n * 2 + .03, i, 0, e, 0, t);
+		B(.32, .06, .32, i, 0, 1.8, 0, t), B(.2, .02, .2, qc(), 0, 1.845, 0, t), B(.12, .16, .02, qc(), 0, .02, .235, t);
 	},
 	works(e, t, n) {
-		let r = Wc(), i = Gc(), a = .84, o = .66, s = .5;
-		V(a, s, o, r, 0, 0, -.04, t), V(.4, .42, .04, B(null, "#120d0c"), -.1, 0, o / 2 - .03, t), V(.24, .16, .03, Kc(), -.1, .04, o / 2 - 0, t);
-		for (let e of [-1, 1]) V(.05, .44, .05, i, -.1 + e * .22, 0, o / 2 - .01, t);
-		V(.5, .05, .06, i, -.1, .42, o / 2 - .01, t), rc(e, t, a, .74, s, .75), V(.16, .95, .16, r, .02, 0, -.25, t), V(.2, .04, .2, i, .02, .95, -.25, t), V(.12, .02, .12, Kc(), .02, .985, -.25, t);
-		let c = new M(gc(vc(.14, .09, 7).translate(0, .045, 0), n, .02, (e, t, n) => bc(hc("#1a1718"), .9 + n * .3)), _c());
-		c.position.set(.3, 0, .41000000000000003), t.add(c), V(.1, .06, .05, i, .14, .04, .45, t), V(.06, .04, .04, i, .14, 0, .45, t), Cc(t, e, .36, .42, .34);
+		let r = Gc(), i = Kc(), a = .84, o = .66, s = .5;
+		B(a, s, o, r, 0, 0, -.04, t), B(.4, .42, .04, z(null, "#120d0c"), -.1, 0, o / 2 - .03, t), B(.24, .16, .03, qc(), -.1, .04, o / 2 - 0, t);
+		for (let e of [-1, 1]) B(.05, .44, .05, i, -.1 + e * .22, 0, o / 2 - .01, t);
+		B(.5, .05, .06, i, -.1, .42, o / 2 - .01, t), ic(e, t, a, .74, s, .75), B(.16, .95, .16, r, .02, 0, -.25, t), B(.2, .04, .2, i, .02, .95, -.25, t), B(.12, .02, .12, qc(), .02, .985, -.25, t);
+		let c = new M(_c(yc(.14, .09, 7).translate(0, .045, 0), n, .02, (e, t, n) => xc(gc("#1a1718"), .9 + n * .3)), vc());
+		c.position.set(.3, 0, .41000000000000003), t.add(c), B(.1, .06, .05, i, .14, .04, .45, t), B(.06, .04, .04, i, .14, 0, .45, t), wc(t, e, .36, .42, .34);
 	},
 	pithead(e, t, n) {
-		let r = Wc(), i = Gc(), a = e.m.beam, o = (e, r, i, a) => {
-			let o = new M(gc(vc(i, a, 9, 2).translate(0, a / 2, 0), n, i * .12, (e, t, n) => bc(hc(e > .5 ? "#2c2826" : "#211e1d"), .9 + n * .3)), _c());
+		let r = Gc(), i = Kc(), a = e.m.beam, o = (e, r, i, a) => {
+			let o = new M(_c(yc(i, a, 9, 2).translate(0, a / 2, 0), n, i * .12, (e, t, n) => xc(gc(e > .5 ? "#2c2826" : "#211e1d"), .9 + n * .3)), vc());
 			o.position.set(e, 0, r), o.rotation.y = n() * 6, t.add(o);
 		};
 		o(-.72, -.62, .62, .5), o(-.15, -.95, .42, .34), o(.55, -.9, .34, .26);
 		for (let e = 0; e < 5; e++) {
-			let e = xc(n, .06 + n() * .05, .6);
+			let e = Sc(n, .06 + n() * .05, .6);
 			e.traverse((e) => {
-				e.isMesh && (e.material = B(null, "#2a2624"));
+				e.isMesh && (e.material = z(null, "#2a2624"));
 			}), e.position.set(-1 + n() * .6, e.position.y, -.1 + n() * .4), t.add(e);
 		}
 		let s = .05, c = .18;
-		V(.5, .12, .42, r, s, 0, c, t), V(.46, .46, .38, e.m.wood, s, .12, c, t), V(.24, .42, .04, B(null, "#0b0a0e"), s, .02, .38, t);
-		for (let e of [-1, 1]) V(.045, .46, .045, a, s + e * .14, 0, .39, t);
-		V(.34, .05, .05, a, s, .44, .39, t);
+		B(.5, .12, .42, r, s, 0, c, t), B(.46, .46, .38, e.m.wood, s, .12, c, t), B(.24, .42, .04, z(null, "#0b0a0e"), s, .02, .38, t);
+		for (let e of [-1, 1]) B(.045, .46, .045, a, s + e * .14, 0, .39, t);
+		B(.34, .05, .05, a, s, .44, .39, t);
 		let l = new A();
-		l.position.set(s, 0, c), t.add(l), rc(e, l, .5, .42, .58, .6), Cc(t, e, -.15000000000000002, .42, .42);
+		l.position.set(s, 0, c), t.add(l), ic(e, l, .5, .42, .58, .6), wc(t, e, -.15000000000000002, .42, .42);
 		let u = s, d = .09999999999999999, f = 1.28;
 		for (let [e, n] of [
 			[-1, -1],
 			[1, -1],
 			[-1, 1],
 			[1, 1]
-		]) V(.05, f * 1.02, .05, a, u + e * .16, 0, d + n * .12, t).rotation.set(n * .06, 0, e * .08);
-		for (let e of [.7, 1]) V(.3, .035, .035, a, u, e, .2, t), V(.035, .035, .24, a, .18, e, d, t);
-		V(.34, .05, .3, a, u, f, d, t);
-		let p = V(.045, 1.25, .045, a, u, 0, -.32, t);
-		p.rotation.x = .36, p.position.y = .58, qc(t, u, 1.48, .12, .2, i);
+		]) B(.05, f * 1.02, .05, a, u + e * .16, 0, d + n * .12, t).rotation.set(n * .06, 0, e * .08);
+		for (let e of [.7, 1]) B(.3, .035, .035, a, u, e, .2, t), B(.035, .035, .24, a, .18, e, d, t);
+		B(.34, .05, .3, a, u, f, d, t);
+		let p = B(.045, 1.25, .045, a, u, 0, -.32, t);
+		p.rotation.x = .36, p.position.y = .58, Jc(t, u, 1.48, .12, .2, i);
 		let m = .62, h = -.25;
-		V(.36, .42, .34, r, m, 0, h, t);
+		B(.36, .42, .34, r, m, 0, h, t);
 		let g = new A();
-		g.position.set(m, 0, h), t.add(g), rc(e, g, .36, .34, .42, .8, !1);
-		let _ = V(.1, .12, .01, e.m.glass, .56, .2, -.07500000000000001, t);
-		_.userData.glow = !0, V(.1, 1.1, .1, r, .72, 0, -.35, t), V(.13, .03, .13, i, .72, 1.1, -.35, t);
+		g.position.set(m, 0, h), t.add(g), ic(e, g, .36, .34, .42, .8, !1);
+		let _ = B(.1, .12, .01, e.m.glass, .56, .2, -.07500000000000001, t);
+		_.userData.glow = !0, B(.1, 1.1, .1, r, .72, 0, -.35, t), B(.13, .03, .13, i, .72, 1.1, -.35, t);
 		let v = new M(new F(.01, .01, 1), i), y = new P(.5, .4, h), b = new P(.15000000000000002, 1.48, .12);
 		v.scale.z = y.distanceTo(b), v.position.copy(y).add(b).multiplyScalar(.5), v.lookAt(b), t.add(v);
-		for (let n = 0; n < 6; n++) V(.22, .015, .035, e.m.wood, s, 0, .5 + n * .09, t);
-		for (let e of [-1, 1]) V(.015, .02, .56, i, s + e * .07, .015, .73, t);
+		for (let n = 0; n < 6; n++) B(.22, .015, .035, e.m.wood, s, 0, .5 + n * .09, t);
+		for (let e of [-1, 1]) B(.015, .02, .56, i, s + e * .07, .015, .73, t);
 		let x = new A();
-		x.position.set(s, .02, .8), t.add(x), V(.18, .1, .22, i, 0, .03, 0, x);
+		x.position.set(s, .02, .8), t.add(x), B(.18, .1, .22, i, 0, .03, 0, x);
 		for (let [e, t] of [
 			[-.08, -.07],
 			[.08, -.07],
@@ -9121,155 +9121,155 @@ Object.assign(cc, {
 			let n = new M(new k(.03, .03, .02, 8), i);
 			n.rotation.z = Math.PI / 2, n.position.set(e, .03, t), x.add(n);
 		}
-		let S = new M(gc(new Me(.08, 0), n, .03, () => bc(hc("#3a3432"), 1)), _c());
-		S.position.y = .14, S.scale.y = .6, x.add(S), Xs(t, e, .42, .42), Xs(t, e, .5, .36), Cc(t, e, .36, .46, .5);
+		let S = new M(_c(new Me(.08, 0), n, .03, () => xc(gc("#3a3432"), 1)), vc());
+		S.position.y = .14, S.scale.y = .6, x.add(S), Zs(t, e, .42, .42), Zs(t, e, .5, .36), wc(t, e, .36, .46, .5);
 	}
 });
-var Jc = () => new l({
+var Yc = () => new l({
 	color: "#8a6a34",
 	roughness: .45,
 	metalness: .6
 });
-function Yc(e, t, n, r, i, a, o = "#2a2624", s = !1) {
-	let c = new M(gc(vc(i, a, 9, 2).translate(0, a / 2, 0), t, i * .14, (e, t, n) => bc(hc(e > .55 ? o : "#1e1b1a"), .85 + n * .35)), _c());
+function Xc(e, t, n, r, i, a, o = "#2a2624", s = !1) {
+	let c = new M(_c(yc(i, a, 9, 2).translate(0, a / 2, 0), t, i * .14, (e, t, n) => xc(gc(e > .55 ? o : "#1e1b1a"), .85 + n * .35)), vc());
 	if (c.position.set(n, 0, r), c.rotation.y = t() * 6, e.add(c), s) for (let o = 0; o < 3; o++) {
 		let o = t() * 6.28;
-		V(.05 + t() * .04, .012, .02, Kc(), n + Math.cos(o) * i * .55, a * .3, r + Math.sin(o) * i * .55, e).rotation.set(.5, o, .3);
+		B(.05 + t() * .04, .012, .02, qc(), n + Math.cos(o) * i * .55, a * .3, r + Math.sin(o) * i * .55, e).rotation.set(.5, o, .3);
 	}
 	return c;
 }
-function Xc(e, t, n, r, i, a) {
-	V(.36, .2, .025, a, t, n, r, e);
+function Zc(e, t, n, r, i, a) {
+	B(.36, .2, .025, a, t, n, r, e);
 	let o = new A();
 	o.position.set(t, n + .1, r + .02), e.add(o);
-	let s = V(.24, .018, .01, i, 0, -.01, 0, o);
+	let s = B(.24, .018, .01, i, 0, -.01, 0, o);
 	s.rotation.z = .6;
-	let c = V(.024, .06, .01, i, .09, .04, 0, o);
-	c.rotation.z = .6, V(.012, .13, .01, i, 0, -.08, .005, o), V(.24, .012, .01, i, 0, .04, .005, o);
-	for (let e of [-1, 1]) V(.006, .06, .006, i, e * .11, -.02, .005, o), V(.07, .012, .012, Jc(), e * .11, -.03, .005, o);
+	let c = B(.024, .06, .01, i, .09, .04, 0, o);
+	c.rotation.z = .6, B(.012, .13, .01, i, 0, -.08, .005, o), B(.24, .012, .01, i, 0, .04, .005, o);
+	for (let e of [-1, 1]) B(.006, .06, .006, i, e * .11, -.02, .005, o), B(.07, .012, .012, Yc(), e * .11, -.03, .005, o);
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	assayhouse(e, t, n) {
-		let r = Wc(), i = Gc(), a = .5, o = .5, s = .34;
-		V(1.22, o, a, r, 0, 0, -.06, t), V(1.26, s, .54, e.m.wood, 0, o, -.06, t);
-		for (let n = 0; n < 5; n++) V(.03, s, .01, e.m.beam, -.55 + n * 1.1 / 4, o, a / 2 - .03, t);
-		rc(e, t, 1.26, .54, .8400000000000001, .9);
+		let r = Gc(), i = Kc(), a = .5, o = .5, s = .34;
+		B(1.22, o, a, r, 0, 0, -.06, t), B(1.26, s, .54, e.m.wood, 0, o, -.06, t);
+		for (let n = 0; n < 5; n++) B(.03, s, .01, e.m.beam, -.55 + n * 1.1 / 4, o, a / 2 - .03, t);
+		ic(e, t, 1.26, .54, .8400000000000001, .9);
 		for (let n of [-.42, .42]) {
-			let r = V(.1, .12, .012, e.m.glass, n, .6, a / 2 - .03, t);
+			let r = B(.1, .12, .012, e.m.glass, n, .6, a / 2 - .03, t);
 			r.userData.glow = !0;
 		}
-		V(.34, .48, .03, e.m.door, 0, 0, a / 2 - .05, t), V(.006, .46, .035, e.m.trim, 0, 0, a / 2 - .045, t);
-		for (let n of [-1, 1]) V(.05, .52, .05, e.m.beam, n * .2, 0, a / 2 - .03, t);
-		V(.46, .05, .06, e.m.beam, 0, .5, a / 2 - .03, t), Xc(t, 0, .6, a / 2 - .01, i, e.m.signboard), Cc(t, e, -.28, .44, .27), Cc(t, e, .28, .44, .27), V(.04, .5, .04, e.m.beam, .48, 0, .1, t), V(.3, .025, .025, i, .48, .5, .1, t), V(.004, .18, .004, i, .36, .32, .1, t), V(.1, .012, .1, Jc(), .36, .31, .1, t);
-		for (let [n, r] of [[-.5, .12], [-.42, .18]]) V(.1, .08, .1, e.m.wood, n, 0, r, t);
+		B(.34, .48, .03, e.m.door, 0, 0, a / 2 - .05, t), B(.006, .46, .035, e.m.trim, 0, 0, a / 2 - .045, t);
+		for (let n of [-1, 1]) B(.05, .52, .05, e.m.beam, n * .2, 0, a / 2 - .03, t);
+		B(.46, .05, .06, e.m.beam, 0, .5, a / 2 - .03, t), Zc(t, 0, .6, a / 2 - .01, i, e.m.signboard), wc(t, e, -.28, .44, .27), wc(t, e, .28, .44, .27), B(.04, .5, .04, e.m.beam, .48, 0, .1, t), B(.3, .025, .025, i, .48, .5, .1, t), B(.004, .18, .004, i, .36, .32, .1, t), B(.1, .012, .1, Yc(), .36, .31, .1, t);
+		for (let [n, r] of [[-.5, .12], [-.42, .18]]) B(.1, .08, .1, e.m.wood, n, 0, r, t);
 	},
 	forgedoor(e, t, n) {
-		let r = B(z("ashlar", "#3e3836", 81)), i = Jc(), a = Gc(), o = (e, r, i, a) => {
-			let o = vc(i, a, 8, 3);
+		let r = z(Ns("ashlar", "#3e3836", 81)), i = Yc(), a = Kc(), o = (e, r, i, a) => {
+			let o = yc(i, a, 8, 3);
 			o.translate(0, a / 2, 0);
-			let s = new M(gc(o, n, i * .22, (e, t, n) => bc(hc(e > .5 ? "#3c3634" : "#221e1d"), .85 + n * .3)), _c());
+			let s = new M(_c(o, n, i * .22, (e, t, n) => xc(gc(e > .5 ? "#3c3634" : "#221e1d"), .85 + n * .3)), vc());
 			s.position.set(e, 0, r), s.rotation.y = n() * 6, t.add(s);
 		};
 		o(0, -.35, .8, 1.3), o(-.5, -.1, .45, .85), o(.52, -.15, .45, .9), o(.1, -.7, .6, 1.5), o(-.56, .22, .24, .52), o(.6, .18, .24, .56);
 		let s = .32;
-		V(.82, .08, .3, r, 0, 0, s, t);
-		for (let e of [-1, 1]) V(.16, .72, .26, r, e * .33, .08, s, t);
-		V(.86, .14, .3, r, 0, .8, s, t), V(.86, .05, .03, i, 0, .84, .48, t), V(.07, .05, .02, i, 0, .88, .48, t), V(.48, .7, .04, B(null, "#0e0a08"), 0, .08, .28, t), V(.06, .62, .02, Kc(), 0, .1, .29000000000000004, t);
+		B(.82, .08, .3, r, 0, 0, s, t);
+		for (let e of [-1, 1]) B(.16, .72, .26, r, e * .33, .08, s, t);
+		B(.86, .14, .3, r, 0, .8, s, t), B(.86, .05, .03, i, 0, .84, .48, t), B(.07, .05, .02, i, 0, .88, .48, t), B(.48, .7, .04, z(null, "#0e0a08"), 0, .08, .28, t), B(.06, .62, .02, qc(), 0, .1, .29000000000000004, t);
 		for (let e of [-1, 1]) {
 			let n = new A();
-			n.position.set(e * .25, .08, .34), n.rotation.y = e * .28, t.add(n), V(.22, .68, .04, i, -e * .11, 0, 0, n);
+			n.position.set(e * .25, .08, .34), n.rotation.y = e * .28, t.add(n), B(.22, .68, .04, i, -e * .11, 0, 0, n);
 			for (let t of [
 				.14,
 				.34,
 				.54
-			]) V(.2, .025, .05, a, -e * .11, t, 0, n);
+			]) B(.2, .025, .05, a, -e * .11, t, 0, n);
 			let r = new M(new I(.03, .006, 4, 10), a);
 			r.position.set(-e * .17, .32, .03), n.add(r);
 		}
 		for (let e of [-1, 1]) {
-			V(.12, .26, .12, r, e * .56, 0, .44, t);
+			B(.12, .26, .12, r, e * .56, 0, .44, t);
 			let n = new M(new k(.08, .05, .06, 8), a);
-			n.position.set(e * .56, .29, .44), t.add(n), V(.1, .03, .1, Kc(), e * .56, .31, .44, t);
+			n.position.set(e * .56, .29, .44), t.add(n), B(.1, .03, .1, qc(), e * .56, .31, .44, t);
 		}
 	},
 	ninthdoor(e, t, n) {
-		let r = B(z("ashlar", "#4a4440", 83)), i = Gc(), a = (e, r, i, a, o) => {
-			let s = vc(i, a, 7, 3);
+		let r = z(Ns("ashlar", "#4a4440", 83)), i = Kc(), a = (e, r, i, a, o) => {
+			let s = yc(i, a, 7, 3);
 			s.translate(0, a / 2, 0);
-			let c = new M(gc(s, n, i * .25, (e, t, n) => bc(hc(e > .55 ? o : "#241d1b"), .85 + n * .3)), _c());
+			let c = new M(_c(s, n, i * .25, (e, t, n) => xc(gc(e > .55 ? o : "#241d1b"), .85 + n * .3)), vc());
 			c.position.set(e, 0, r), c.rotation.y = n() * 6, t.add(c);
 		};
 		a(0, -.35, .8, 1.05, "#4a3630"), a(-.5, -.05, .42, .62, "#5c3a2c"), a(.5, -.1, .45, .7, "#4a3630"), a(-.15, -.65, .5, 1.3, "#3a2c28"), a(.55, -.55, .4, .9, "#5c3a2c");
 		let o = .34;
-		for (let e of [-1, 1]) V(.1, .56, .18, r, e * .22, 0, o, t);
-		V(.56, .12, .2, r, 0, .56, o, t);
-		for (let [e, n] of [[-.035, .4], [.035, -.4]]) V(.016, .07, .01, i, e - .04, .62, .44000000000000006, t).rotation.z = n;
-		V(.016, .07, .01, i, -.1, .62, .44000000000000006, t);
-		for (let e of [.5, -.5]) V(.016, .08, .01, i, .06, .62, .44000000000000006, t).rotation.z = e;
-		V(.34, .5, .05, i, 0, .02, .36000000000000004, t);
+		for (let e of [-1, 1]) B(.1, .56, .18, r, e * .22, 0, o, t);
+		B(.56, .12, .2, r, 0, .56, o, t);
+		for (let [e, n] of [[-.035, .4], [.035, -.4]]) B(.016, .07, .01, i, e - .04, .62, .44000000000000006, t).rotation.z = n;
+		B(.016, .07, .01, i, -.1, .62, .44000000000000006, t);
+		for (let e of [.5, -.5]) B(.016, .08, .01, i, .06, .62, .44000000000000006, t).rotation.z = e;
+		B(.34, .5, .05, i, 0, .02, .36000000000000004, t);
 		for (let e of [
 			.1,
 			.25,
 			.4
-		]) V(.36, .03, .06, B(null, "#4a3a30"), 0, e, .36000000000000004, t);
-		let s = new M(new I(.05, .008, 4, 12), Jc());
+		]) B(.36, .03, .06, z(null, "#4a3a30"), 0, e, .36000000000000004, t);
+		let s = new M(new I(.05, .008, 4, 12), Yc());
 		s.position.set(.08, .26, .4), t.add(s);
-		for (let e of [-1, 1]) V(.035, .24, .035, i, e * .32, 0, .54, t);
+		for (let e of [-1, 1]) B(.035, .24, .035, i, e * .32, 0, .54, t);
 		for (let e = 0; e < 7; e++) {
 			let n = e / 6, r = new M(new I(.018, .005, 4, 6), i);
 			r.position.set(-.32 + n * .64, .2 - Math.sin(n * Math.PI) * .06, .54), r.rotation.y = e % 2 ? Math.PI / 2 : 0, t.add(r);
 		}
-		Cc(t, e, -.38, .46, .46);
+		wc(t, e, -.38, .46, .46);
 		for (let e = 0; e < 4; e++) {
-			let e = xc(n, .05 + n() * .04, .6);
+			let e = Sc(n, .05 + n() * .04, .6);
 			e.traverse((e) => {
-				e.isMesh && (e.material = B(null, "#2e2624"));
+				e.isMesh && (e.material = z(null, "#2e2624"));
 			}), e.position.set(-.6 + n() * 1.2, e.position.y, .3 + n() * .3), Math.abs(e.position.x) < .4 && (e.position.x += .5), t.add(e);
 		}
 	},
 	vaultmouth(e, t, n) {
-		let r = Gc();
-		Yc(t, n, -.3, -.25, .75, .62), Yc(t, n, .4, -.3, .55, .5, "#2e2622", !0), Yc(t, n, .05, -.62, .6, .78), V(.36, .42, .3, B(null, "#140a06"), .05, 0, .1, t), V(.28, .06, .2, Kc(), .05, 0, .08000000000000002, t);
-		for (let n of [-1, 1]) V(.045, .46, .045, e.m.beam, .05 + n * .2, 0, .26, t);
-		V(.5, .05, .06, e.m.beam, .05, .46, .26, t), V(.5, .025, .025, r, .05, .5, .26, t), Cc(t, e, -.25, .44, .30000000000000004);
+		let r = Kc();
+		Xc(t, n, -.3, -.25, .75, .62), Xc(t, n, .4, -.3, .55, .5, "#2e2622", !0), Xc(t, n, .05, -.62, .6, .78), B(.36, .42, .3, z(null, "#140a06"), .05, 0, .1, t), B(.28, .06, .2, qc(), .05, 0, .08000000000000002, t);
+		for (let n of [-1, 1]) B(.045, .46, .045, e.m.beam, .05 + n * .2, 0, .26, t);
+		B(.5, .05, .06, e.m.beam, .05, .46, .26, t), B(.5, .025, .025, r, .05, .5, .26, t), wc(t, e, -.25, .44, .30000000000000004);
 	},
 	slagheap(e, t, n) {
-		Yc(t, n, 0, 0, .32, .3 + n() * .1, "#302a27", !0), Yc(t, n, .22, .12, .16, .14);
+		Xc(t, n, 0, 0, .32, .3 + n() * .1, "#302a27", !0), Xc(t, n, .22, .12, .16, .14);
 	}
 });
-var Zc = () => new R({ color: "#ff9a3c" }), Qc = () => new R({ color: "#ffd27a" });
-Object.assign(cc, {
+var Qc = () => new R({ color: "#ff9a3c" }), $c = () => new R({ color: "#ffd27a" });
+Object.assign(lc, {
 	magmafurnace(e, t, n) {
-		let r = B(z("ashlar", "#4a3c34", 87)), i = B(null, "#2a2624"), a = B(null, "#5a3424"), o = B(null, "#6a4632"), s = B(null, "#141110"), c = Zc(), l = Qc(), u = .2;
-		V(.3, .42, u, r, 0, 0, -.01, t);
+		let r = z(Ns("ashlar", "#4a3c34", 87)), i = z(null, "#2a2624"), a = z(null, "#5a3424"), o = z(null, "#6a4632"), s = z(null, "#141110"), c = Qc(), l = $c(), u = .2;
+		B(.3, .42, u, r, 0, 0, -.01, t);
 		for (let e of [
 			.07,
 			.2,
 			.39
-		]) V(.312, .018, .21200000000000002, i, 0, e, -.01, t);
-		for (let e of [-1, 1]) V(.03, .44, .03, i, e * .155, 0, u / 2 - .02, t);
-		V(.13, .13, .02, s, 0, .05, u / 2 - .005, t);
+		]) B(.312, .018, .21200000000000002, i, 0, e, -.01, t);
+		for (let e of [-1, 1]) B(.03, .44, .03, i, e * .155, 0, u / 2 - .02, t);
+		B(.13, .13, .02, s, 0, .05, u / 2 - .005, t);
 		let d = new M(new k(.065, .065, .02, 12, 1, !1, -Math.PI / 2, Math.PI), s);
-		d.rotation.x = Math.PI / 2, d.position.set(0, .18, u / 2 - .005), t.add(d), V(.1, .1, .01, c, 0, .055, .10200000000000001, t);
+		d.rotation.x = Math.PI / 2, d.position.set(0, .18, u / 2 - .005), t.add(d), B(.1, .1, .01, c, 0, .055, .10200000000000001, t);
 		let f = new M(new k(.05, .05, .01, 12, 1, !1, -Math.PI / 2, Math.PI), c);
-		f.rotation.x = Math.PI / 2, f.position.set(0, .155, .10200000000000001), t.add(f), V(.06, .05, .012, l, 0, .06, .10400000000000001, t), V(.17, .03, .05, r, 0, .02, .12000000000000001, t);
-		for (let e = 0; e < 4; e++) V(.03 + n() * .03, .012, .02, a, -.06 + e * .04, .05, .14, t);
-		new M(new k(.06, .16, .14, 4, 1), o), V(.09, .5, .08, r, 0, .52, -.06, t), V(.11, .03, .1, i, 0, 1.02, -.06, t);
-		for (let e of [.6699999999999999, .87]) V(.095, .015, .085, i, 0, e, -.06, t);
+		f.rotation.x = Math.PI / 2, f.position.set(0, .155, .10200000000000001), t.add(f), B(.06, .05, .012, l, 0, .06, .10400000000000001, t), B(.17, .03, .05, r, 0, .02, .12000000000000001, t);
+		for (let e = 0; e < 4; e++) B(.03 + n() * .03, .012, .02, a, -.06 + e * .04, .05, .14, t);
+		new M(new k(.06, .16, .14, 4, 1), o), B(.09, .5, .08, r, 0, .52, -.06, t), B(.11, .03, .1, i, 0, 1.02, -.06, t);
+		for (let e of [.6699999999999999, .87]) B(.095, .015, .085, i, 0, e, -.06, t);
 		let p = .21;
-		V(.06, .012, .13, B(null, "#5a3a24"), p, .1, 0, t), V(.06, .012, .13, B(null, "#5a3a24"), p, .16, 0, t), V(.05, .05, .11, B(null, "#3a2a1e"), p, .11, 0, t), V(.06, .016, .016, i, .16999999999999998, .13, -.06, t), V(.012, .11, .012, B(null, "#4a3a2c"), p, 0, .06, t);
+		B(.06, .012, .13, z(null, "#5a3a24"), p, .1, 0, t), B(.06, .012, .13, z(null, "#5a3a24"), p, .16, 0, t), B(.05, .05, .11, z(null, "#3a2a1e"), p, .11, 0, t), B(.06, .016, .016, i, .16999999999999998, .13, -.06, t), B(.012, .11, .012, z(null, "#4a3a2c"), p, 0, .06, t);
 	},
 	magmacrucible(e, t, n) {
-		let r = B(null, "#3a3230"), i = B(null, "#8a6448");
-		Zc();
-		for (let e of [-1, 1]) V(.016, .09, .016, r, e * .07, 0, -.03, t), V(.016, .09, .016, r, e * .07, 0, .03, t), V(.016, .016, .08, r, e * .07, .085, 0, t);
+		let r = z(null, "#3a3230"), i = z(null, "#8a6448");
+		Qc();
+		for (let e of [-1, 1]) B(.016, .09, .016, r, e * .07, 0, -.03, t), B(.016, .09, .016, r, e * .07, 0, .03, t), B(.016, .016, .08, r, e * .07, .085, 0, t);
 		let a = new A();
 		a.position.set(0, .1, 0), a.rotation.z = -.32, t.add(a);
 		let o = new M(new k(.06, .042, .1, 12), i);
 		o.position.y = .02, a.add(o);
 		let s = new M(new k(.045, .045, .01, 12), new R({ color: "#e0601e" }));
 		s.position.y = .068, a.add(s);
-		let c = new M(new k(.046, .046, .012, 12, 1, !1, 0, Math.PI * .9), B(null, "#3a2a24"));
+		let c = new M(new k(.046, .046, .012, 12, 1, !1, 0, Math.PI * .9), z(null, "#3a2a24"));
 		c.position.y = .07, a.add(c);
 		let l = new M(new L(.02, .035, 4), i);
 		l.rotation.z = -Math.PI / 2, l.position.set(.068, .06, 0), a.add(l);
@@ -9277,28 +9277,28 @@ Object.assign(cc, {
 			let t = new M(new k(.008, .008, .02, 6), r);
 			t.rotation.x = Math.PI / 2, t.position.set(0, .03, e * .065), a.add(t);
 		}
-		V(.26, .012, .012, r, -.04, .2, .06, t).rotation.y = -.5;
+		B(.26, .012, .012, r, -.04, .2, .06, t).rotation.y = -.5;
 		let u = new M(new k(.025, .018, .02, 8), r);
 		u.position.set(.07, .195, .12), t.add(u);
-		let d = new M(new k(.04, .045, .006, 10), B(null, "#c85a20"));
+		let d = new M(new k(.04, .045, .006, 10), z(null, "#c85a20"));
 		d.position.set(.1, .003, 0), d.scale.set(1.3, 1, .8), t.add(d);
 	},
 	magmaanvil(e, t, n) {
-		let r = B(null, "#3e3a38"), i = B(null, "#5a5654"), a = B(z("planks", "#4a3626", 63)), o = Zc(), s = new M(new k(.055, .065, .09, 10), a);
-		s.position.y = .045, t.add(s), V(.05, .03, .04, r, 0, .09, 0, t), V(.12, .035, .05, i, 0, .12, 0, t);
+		let r = z(null, "#3e3a38"), i = z(null, "#5a5654"), a = z(Ns("planks", "#4a3626", 63)), o = Qc(), s = new M(new k(.055, .065, .09, 10), a);
+		s.position.y = .045, t.add(s), B(.05, .03, .04, r, 0, .09, 0, t), B(.12, .035, .05, i, 0, .12, 0, t);
 		let c = new M(new L(.022, .07, 6), r);
-		c.rotation.z = Math.PI / 2, c.position.set(.09, .14, 0), t.add(c), V(.02, .02, .04, r, -.068, .12, 0, t), V(.09, .012, .016, o, -.005, .161, .004, t).rotation.y = .35, V(.14, .008, .008, r, .02, .162, .03, t).rotation.y = .5, V(.008, .07, .008, B(null, "#5a4430"), -.09, 0, .06, t), V(.035, .022, .022, r, -.09, .07, .06, t);
+		c.rotation.z = Math.PI / 2, c.position.set(.09, .14, 0), t.add(c), B(.02, .02, .04, r, -.068, .12, 0, t), B(.09, .012, .016, o, -.005, .161, .004, t).rotation.y = .35, B(.14, .008, .008, r, .02, .162, .03, t).rotation.y = .5, B(.008, .07, .008, z(null, "#5a4430"), -.09, 0, .06, t), B(.035, .022, .022, r, -.09, .07, .06, t);
 	}
 });
-var $c = .08;
-Object.assign(cc, { gracewreck(e, t, n) {
-	let r = 2.6, i = .36, a = .56, o = B(z("planks", "#6a5848", 91)), s = B(z("planks", "#33402e", 92)), c = B(z("planks", "#ae9270", 93));
+var el = .08;
+Object.assign(lc, { gracewreck(e, t, n) {
+	let r = 2.6, i = .36, a = .56, o = z(Ns("planks", "#6a5848", 91)), s = z(Ns("planks", "#33402e", 92)), c = z(Ns("planks", "#ae9270", 93));
 	for (let e of [
 		o,
 		s,
 		c
 	]) e.side = 2;
-	let u = B(null, "#3a2e24"), d = B(null, "#7a6c5a"), f = B(null, "#c09a50"), p = B(null, "#121014"), m = B(null, "#8a7650"), h = B(null, "#1c2c2c"), g = new l({
+	let u = z(null, "#3a2e24"), d = z(null, "#7a6c5a"), f = z(null, "#c09a50"), p = z(null, "#121014"), m = z(null, "#8a7650"), h = z(null, "#1c2c2c"), g = new l({
 		color: "#c4bca8",
 		roughness: .95,
 		side: 2
@@ -9354,10 +9354,10 @@ Object.assign(cc, { gracewreck(e, t, n) {
 		r.setAttribute("position", new O(e, 3)), r.setAttribute("uv", new O(t, 2)), r.computeVertexNormals(), v.add(new M(r, n));
 	}
 	for (let e = 11; e <= 14; e++) {
-		let t = e / 24, n = b(t), r = V(.04, a * .62, .045, u, C(t), S(t) - a * .8, n * .86, v);
+		let t = e / 24, n = b(t), r = B(.04, a * .62, .045, u, C(t), S(t) - a * .8, n * .86, v);
 		r.rotation.x = -.22;
 	}
-	V(.3, a * .5, .04, p, C(.52), S(.52) - a * .74, b(.52) * .55, v);
+	B(.3, a * .5, .04, p, C(.52), S(.52) - a * .74, b(.52) * .55, v);
 	for (let e of [-1, 1]) for (let t = 1; t < 24; t++) {
 		let n = t / 24, r = (t + 1) / 24, i = C(n), a = C(r), o = e * b(n), s = e * b(r), c = S(n), l = S(r);
 		if (e > 0 && t >= 11 && t < 14) continue;
@@ -9407,7 +9407,7 @@ Object.assign(cc, { gracewreck(e, t, n) {
 	}
 	{
 		let e = .485;
-		V(.32, .02, b(e) * 1.6, p, C(e), ie(e) - .12, 0, v);
+		B(.32, .02, b(e) * 1.6, p, C(e), ie(e) - .12, 0, v);
 		for (let [t, n, r] of [
 			[
 				-.12,
@@ -9424,24 +9424,24 @@ Object.assign(cc, { gracewreck(e, t, n) {
 				.2,
 				.9
 			]
-		]) V(.2, .015, .045, c, C(e) + t, ie(e) - .03, n, v).rotation.set(.3, r, .2);
+		]) B(.2, .015, .045, c, C(e) + t, ie(e) - .03, n, v).rotation.set(.3, r, .2);
 	}
 	{
 		let e = C(.79), t = r * .21, n = ie(.9), i = b(.9) * .9, a = .26;
-		V(t, a, i * 2, o, e + t / 2, n, 0, v), V(.526, .02, i * 2 - .02, c, e + t / 2, n + a, 0, v);
-		for (let r of [-1, 1]) V(t, .03, .03, u, e + t / 2, n + a + .08, r * (i + .015), v);
-		for (let t of [-1, 1]) for (let r = 0; r < 5; r++) V(.025, .08, .03, u, e + .03 + r * .12, n + a + .03, t * (i + .015), v);
+		B(t, a, i * 2, o, e + t / 2, n, 0, v), B(.526, .02, i * 2 - .02, c, e + t / 2, n + a, 0, v);
+		for (let r of [-1, 1]) B(t, .03, .03, u, e + t / 2, n + a + .08, r * (i + .015), v);
+		for (let t of [-1, 1]) for (let r = 0; r < 5; r++) B(.025, .08, .03, u, e + .03 + r * .12, n + a + .03, t * (i + .015), v);
 		for (let e = 0; e < 3; e++) {
 			let t = -i * .6 + e * i * .6;
-			V(.012, .1, .09, p, 1.306, n + .08, t, v), V(.014, .13, .12, f, 1.302, n + .065, t, v);
+			B(.012, .1, .09, p, 1.306, n + .08, t, v), B(.014, .13, .12, f, 1.302, n + .065, t, v);
 		}
-		V(t * .92, .17, .016, f, e + t / 2, n + .04, i + .004, v);
-		for (let t = 0; t < 3; t++) V(.11, .12, .014, h, e + .1 + t * .17, n + .065, i + .012, v);
-		V(t * .9, .03, .02, f, e + t / 2, n + a - .05, i + .01, v);
+		B(t * .92, .17, .016, f, e + t / 2, n + .04, i + .004, v);
+		for (let t = 0; t < 3; t++) B(.11, .12, .014, h, e + .1 + t * .17, n + .065, i + .012, v);
+		B(t * .9, .03, .02, f, e + t / 2, n + a - .05, i + .01, v);
 	}
 	{
 		let e = r * .13, t = ie(.07);
-		V(e, .12, b(.1) * 1.7, o, C(0) + e / 2 + .07, t, 0, v);
+		B(e, .12, b(.1) * 1.7, o, C(0) + e / 2 + .07, t, 0, v);
 		let n = new M(new k(.022, .034, .4, 6), d);
 		n.rotation.z = Math.PI / 2 + .35, n.position.set(C(0) - .12, S(0) + .03, 0), v.add(n);
 	}
@@ -9449,7 +9449,7 @@ Object.assign(cc, { gracewreck(e, t, n) {
 		let r = C(e), i = ie(e), a = new M(new k(.04, .048, t, 7), d);
 		a.position.set(r, i + t / 2, 0), v.add(a);
 		for (let e = 0; e < 5; e++) {
-			let a = new M(vc(.016, .08 + n() * .06, 4), d);
+			let a = new M(yc(.016, .08 + n() * .06, 4), d);
 			a.position.set(r + Math.cos(e * 1.3) * .024, i + t + .03, Math.sin(e * 1.3) * .024), a.rotation.set((n() - .5) * .6, 0, (n() - .5) * .6), v.add(a);
 		}
 	};
@@ -9494,12 +9494,12 @@ Object.assign(cc, { gracewreck(e, t, n) {
 		let f = new M(l, g);
 		f.position.set(s.x + .22, Math.max(.13, s.y - .16), s.z + .05), f.rotation.set(-1.25, Math.PI / 2 + .25, .05);
 		for (let e = 0; e < 3; e++) {
-			let r = V(.18 + n() * .1, .008, .13, g, s.x + .25 + n() * .15, .078, s.z - .3 + e * .28, t);
+			let r = B(.18 + n() * .1, .008, .13, g, s.x + .25 + n() * .15, .078, s.z - .3 + e * .28, t);
 			r.rotation.y = n() * 2;
 		}
 	}
 	let oe = (e, r, i, a) => {
-		let o = gc(new Me(i, 0), n, i * .3, (e, t, n) => e > .55 ? bc(hc(n < .5 ? "#4a5636" : "#6a6656"), .85 + n * .25) : bc(hc("#34302c"), .8 + n * .3)), s = new M(o, _c());
+		let o = _c(new Me(i, 0), n, i * .3, (e, t, n) => e > .55 ? xc(gc(n < .5 ? "#4a5636" : "#6a6656"), .85 + n * .25) : xc(gc("#34302c"), .8 + n * .3)), s = new M(o, vc());
 		s.scale.y = a / i, s.position.set(e, a * .35, r), s.rotation.y = n() * 6, t.add(s);
 	};
 	for (let e = 0; e < 12; e++) {
@@ -9546,11 +9546,11 @@ Object.assign(cc, { gracewreck(e, t, n) {
 		}
 		for (let i = 1; i < 7; i++) {
 			let a = n.clone().lerp(r, i / 7);
-			V(.016, .014, .11, e.m.wood, a.x, a.y - .007, a.z, t);
+			B(.016, .014, .11, e.m.wood, a.x, a.y - .007, a.z, t);
 		}
 	}
-} }), Object.assign(cc, { graceship(e, t, n) {
-	let r = 2.2, i = .3, a = .5, o = B(z("planks", "#3a3430", 95)), s = B(null, "#2a3a2a"), c = B(z("planks", "#6a6050", 96)), u = B(null, "#2a221c"), d = B(null, "#4a4034"), f = B(null, "#8a7a4a"), p = new R({ color: "#8ee8cc" }), m = B(null, "#5a4e3a"), h = new l({
+} }), Object.assign(lc, { graceship(e, t, n) {
+	let r = 2.2, i = .3, a = .5, o = z(Ns("planks", "#3a3430", 95)), s = z(null, "#2a3a2a"), c = z(Ns("planks", "#6a6050", 96)), u = z(null, "#2a221c"), d = z(null, "#4a4034"), f = z(null, "#8a7a4a"), p = new R({ color: "#8ee8cc" }), m = z(null, "#5a4e3a"), h = new l({
 		color: "#8a9488",
 		roughness: 1,
 		side: 2,
@@ -9586,21 +9586,21 @@ Object.assign(cc, { gracewreck(e, t, n) {
 	w.setAttribute("position", new O(b, 3)), w.setAttribute("uv", new O(S, 2)), w.computeVertexNormals(), y.add(new M(w, o));
 	for (let e = 0; e < 22; e++) {
 		let t = e / 22, r = (e + 1) / 22, i = Math.abs(v(r) - v(t)), a = (g(t) + g(r)) / 2;
-		V(i + .004, .012, a * 1.86, c, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .06, 0, y);
-		for (let o of [-1, 1]) V(i + .004, .035, .03, u, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .15, o * a, y), e % 2 == 0 && n() < .8 && V(.02, .08 + n() * .12, .01, s, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .3 - n() * .05, o * (a + .012), y);
+		B(i + .004, .012, a * 1.86, c, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .06, 0, y);
+		for (let o of [-1, 1]) B(i + .004, .035, .03, u, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .15, o * a, y), e % 2 == 0 && n() < .8 && B(.02, .08 + n() * .12, .01, s, (v(t) + v(r)) / 2, (_(t) + _(r)) / 2 - .3 - n() * .05, o * (a + .012), y);
 	}
 	{
 		let e = r * .2, t = v(1) + e / 2, n = _(.9) - .06, i = g(.9) * .92;
-		V(e, .24, i * 2, o, t, n, 0, y), V(.48000000000000004, .03, i * 2 + .04, u, t, n + .24, 0, y), V(e * .92, .16, .014, f, t, n + .04, i + .004, y);
-		for (let e = 0; e < 3; e++) V(.1, .11, .014, p, v(1) + .08 + e * .15, n + .065, i + .012, y);
-		for (let e = 0; e < 3; e++) V(.014, .1, .08, p, v(1) - .006, n + .07, -i * .6 + e * i * .6, y);
-		V(.12, .02, .02, u, v(1) - .06, n + .32, 0, y);
+		B(e, .24, i * 2, o, t, n, 0, y), B(.48000000000000004, .03, i * 2 + .04, u, t, n + .24, 0, y), B(e * .92, .16, .014, f, t, n + .04, i + .004, y);
+		for (let e = 0; e < 3; e++) B(.1, .11, .014, p, v(1) + .08 + e * .15, n + .065, i + .012, y);
+		for (let e = 0; e < 3; e++) B(.014, .1, .08, p, v(1) - .006, n + .07, -i * .6 + e * i * .6, y);
+		B(.12, .02, .02, u, v(1) - .06, n + .32, 0, y);
 		let a = new M(new k(.035, .045, .1, 8), p);
-		a.position.set(v(1) - .12, n + .29, 0), y.add(a), V(.08, .02, .08, f, v(1) - .12, n + .34, 0, y);
+		a.position.set(v(1) - .12, n + .29, 0), y.add(a), B(.08, .02, .08, f, v(1) - .12, n + .34, 0, y);
 	}
 	{
 		let e = r * .12;
-		V(e, .12, g(.1) * 1.7, o, v(0) - e / 2 - .08, _(.08) - .06, 0, y);
+		B(e, .12, g(.1) * 1.7, o, v(0) - e / 2 - .08, _(.08) - .06, 0, y);
 		let t = new M(new k(.018, .03, .55, 6), d);
 		t.rotation.z = -(Math.PI / 2 - .35), t.position.set(v(0) + .2, _(0) + .08, 0), y.add(t);
 	}
@@ -9659,28 +9659,28 @@ Object.assign(cc, { gracewreck(e, t, n) {
 		}));
 		t.position.set(v(.5), _(.5) - .06 + 1.5, 0), t.rotation.y = .3, y.add(t);
 	}
-} }), Object.assign(cc, { wreckage(e, t, n) {
-	let r = B(z("planks", "#5a4a3a", 97)), i = B(null, "#3e3024"), a = B(null, "#6a5a44"), o = B(null, "#8a7650"), s = B(null, "#2e4a34");
+} }), Object.assign(lc, { wreckage(e, t, n) {
+	let r = z(Ns("planks", "#5a4a3a", 97)), i = z(null, "#3e3024"), a = z(null, "#6a5a44"), o = z(null, "#8a7650"), s = z(null, "#2e4a34");
 	r.side = 2;
 	let c = .2, l = (e) => -1 / 2 + 1 * e;
-	V(1.06, .04, .05, i, 0, .07, 0, t);
+	B(1.06, .04, .05, i, 0, .07, 0, t);
 	for (let e = 0; e < 9; e++) {
 		let r = (e + .5) / 9, a = l(r), o = c * Math.sin(Math.PI * (.15 + .85 * r)) + .03, s = r < .35 ? .45 + n() * .3 : 1;
 		for (let e of [-1, 1]) {
 			let n = (.26 + .06 * Math.sin(Math.PI * r)) * (e < 0 ? s : Math.min(1, s + .2)), c = .32;
-			V(.035, .03, o, i, a, .075, e * o / 2, t);
-			let l = V(.035, n, .035, i, a, 0, 0, t);
-			l.position.set(a, $c + Math.cos(c) * n / 2, e * (o + Math.sin(c) * n / 2)), l.rotation.x = e * c;
+			B(.035, .03, o, i, a, .075, e * o / 2, t);
+			let l = B(.035, n, .035, i, a, 0, 0, t);
+			l.position.set(a, el + Math.cos(c) * n / 2, e * (o + Math.sin(c) * n / 2)), l.rotation.x = e * c;
 		}
 	}
-	let u = V(.045, .42, .045, i, 0, 0, 0, t);
-	u.position.set(l(0) - .06, .27, 0), u.rotation.z = .35, V(.04, .24, .04, i, l(1) + .03, $c, 0, t);
+	let u = B(.045, .42, .045, i, 0, 0, 0, t);
+	u.position.set(l(0) - .06, .27, 0), u.rotation.z = .35, B(.04, .24, .04, i, l(1) + .03, el, 0, t);
 	for (let e of [-1, 1]) for (let n = 0; n < 4; n++) {
-		let i = .11 + n * .05, a = c * (.85 - n * .1) * .95 + .04, o = V(.34, .045, .014, r, l(.8), i, e * (a + .02), t);
+		let i = .11 + n * .05, a = c * (.85 - n * .1) * .95 + .04, o = B(.34, .045, .014, r, l(.8), i, e * (a + .02), t);
 		o.rotation.x = e * .25;
 	}
-	V(.3, .04, .014, r, l(.58), .14, -.2, t).rotation.set(.3, .2, -.5);
-	for (let e = 0; e < 6; e++) V(.02, .05 + n() * .05, .012, s, l(.3 + n() * .6), .1, (n() - .5) * .4, t);
+	B(.3, .04, .014, r, l(.58), .14, -.2, t).rotation.set(.3, .2, -.5);
+	for (let e = 0; e < 6; e++) B(.02, .05 + n() * .05, .012, s, l(.3 + n() * .6), .1, (n() - .5) * .4, t);
 	let d = new M(new k(.018, .024, .8, 6), a);
 	d.rotation.set(Math.PI / 2 - .08, .9, 0), d.position.set(-.05, .08, -.28), t.add(d);
 	let f = new M(new k(.025, .03, .26, 6), a);
@@ -9688,18 +9688,18 @@ Object.assign(cc, { gracewreck(e, t, n) {
 	let p = new M(new I(.06, .008, 4, 10), o);
 	p.rotation.x = Math.PI / 2, p.position.set(-.3, .09, -.2), t.add(p);
 	for (let e = 0; e < 4; e++) {
-		let r = V(.36, .016, .05, B(z("planks", "#7a6a54", 98)), -.1 + (n() - .5) * .02, .085, .36 + e * .055, t);
+		let r = B(.36, .016, .05, z(Ns("planks", "#7a6a54", 98)), -.1 + (n() - .5) * .02, .085, .36 + e * .055, t);
 		r.rotation.y = .15 + (n() - .5) * .1;
 	}
-	let m = new M(new k(.045, .045, .1, 8), B(null, "#5a4430"));
+	let m = new M(new k(.045, .045, .1, 8), z(null, "#5a4430"));
 	m.rotation.z = Math.PI / 2, m.position.set(.18, .1, .42), t.add(m);
 	for (let e = 0; e < 3; e++) {
-		let e = V(.3, .012, .045, r, -.2 + n() * .3, .075, -.45 + n() * .15, t);
+		let e = B(.3, .012, .045, r, -.2 + n() * .3, .075, -.45 + n() * .15, t);
 		e.rotation.y = n() * 3;
 	}
 } });
-function el(e, t, n) {
-	let r = .56, i = .17, a = B(z("planks", n.hull, 71)), o = B(null, n.strake), s = B(null, n.thwart), c = B(null, "#5a4430");
+function tl(e, t, n) {
+	let r = .56, i = .17, a = z(Ns("planks", n.hull, 71)), o = z(null, n.strake), s = z(null, n.thwart), c = z(null, "#5a4430");
 	a.side = 2;
 	let u = (e) => i * Math.sin(Math.PI * Math.min(1, .08 + e * .92)) ** .55, d = (e) => .235 + .035 * (e > .7 ? ((e - .7) / .3) ** 2 : 0) + .01 * (e < .2 ? ((.2 - e) / .2) ** 2 : 0), f = [];
 	for (let e = 0; e <= 14; e++) {
@@ -9733,24 +9733,24 @@ function el(e, t, n) {
 		let v = new M(new F(g, .014, .02), c);
 		v.position.set((s + l) / 2, (m + h) / 2 + .004, (f + p) / 2), v.rotation.copy(_.rotation), e.add(v);
 	}
-	V(r * .8, .008, i * 1.3, B(z("planks", "#7a6a54", 72)), -.01, .111, 0, e);
-	for (let t of [-.12, .08]) V(.045, .014, u((t + r / 2) / r) * 1.9, s, t, .185, 0, e);
-	for (let t of [-1, 1]) V(.44, .012, .012, c, .02, .20500000000000002, t * .05, e), V(.1, .006, .035, n.blade ? B(null, n.blade) : c, .22, .20500000000000002, t * .05, e);
-	let g = new M(new I(.03, .009, 4, 10), B(null, "#8a7650"));
+	B(r * .8, .008, i * 1.3, z(Ns("planks", "#7a6a54", 72)), -.01, .111, 0, e);
+	for (let t of [-.12, .08]) B(.045, .014, u((t + r / 2) / r) * 1.9, s, t, .185, 0, e);
+	for (let t of [-1, 1]) B(.44, .012, .012, c, .02, .20500000000000002, t * .05, e), B(.1, .006, .035, n.blade ? z(null, n.blade) : c, .22, .20500000000000002, t * .05, e);
+	let g = new M(new I(.03, .009, 4, 10), z(null, "#8a7650"));
 	g.rotation.x = Math.PI / 2, g.position.set(.18, .125, -.03), e.add(g);
-	let _ = .14, v = .24000000000000002, y = B(null, "#4a3a2c"), b = B(null, "#2e2c2a");
-	V(.05, .36, .05, y, _, 0, v, e);
-	let x = new M(new I(.035, .012, 4, 10), B(null, "#8a7650"));
+	let _ = .14, v = .24000000000000002, y = z(null, "#4a3a2c"), b = z(null, "#2e2c2a");
+	B(.05, .36, .05, y, _, 0, v, e);
+	let x = new M(new I(.035, .012, 4, 10), z(null, "#8a7650"));
 	x.rotation.x = Math.PI / 2, x.position.set(_, .33, v), e.add(x);
 	{
-		let t = new P(r / 2 - .01, d(1) - .01, 0), n = new P(_, .32, .22000000000000003), i = new M(new k(.005, .005, t.distanceTo(n), 3), B(null, "#8a7650"));
+		let t = new P(r / 2 - .01, d(1) - .01, 0), n = new P(_, .32, .22000000000000003), i = new M(new k(.005, .005, t.distanceTo(n), 3), z(null, "#8a7650"));
 		i.position.copy(t).add(n).multiplyScalar(.5), i.quaternion.setFromUnitVectors(new P(0, 1, 0), n.clone().sub(t).normalize()), e.add(i);
 	}
 	let S = -.16;
-	V(.035, .74, .035, y, S, 0, .25, e), V(.16, .025, .025, y, S, .72, .19, e).rotation.y = Math.PI / 2, V(.006, .05, .006, b, S, .67, .12, e);
-	let C = new M(new F(.055, .07, .055), B(null, "#e0a050"));
-	if (C.userData.glow = !0, C.position.set(S, .63, .12), e.add(C), V(.075, .015, .075, b, S, .665, .12, e), V(.07, .012, .07, b, S, .59, .12, e), n.pennant) {
-		V(.014, .42, .014, c, -.26, d(0), 0, e);
+	B(.035, .74, .035, y, S, 0, .25, e), B(.16, .025, .025, y, S, .72, .19, e).rotation.y = Math.PI / 2, B(.006, .05, .006, b, S, .67, .12, e);
+	let C = new M(new F(.055, .07, .055), z(null, "#e0a050"));
+	if (C.userData.glow = !0, C.position.set(S, .63, .12), e.add(C), B(.075, .015, .075, b, S, .665, .12, e), B(.07, .012, .07, b, S, .59, .12, e), n.pennant) {
+		B(.014, .42, .014, c, -.26, d(0), 0, e);
 		let t = new Fe();
 		t.setAttribute("position", new O([
 			0,
@@ -9770,17 +9770,17 @@ function el(e, t, n) {
 		i.position.set(-.26, d(0) + .41, 0), i.rotation.y = .5, e.add(i);
 	}
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	ferryboat(e, t, n) {
 		let r = new A();
-		r.rotation.y = -Math.PI / 2, t.add(r), el(r, n, {
+		r.rotation.y = -Math.PI / 2, t.add(r), tl(r, n, {
 			hull: "#3e3228",
 			strake: "#d8cca8",
 			thwart: "#7a3a2a"
 		});
 	},
 	fleetboat(e, t, n) {
-		el(t, n, {
+		tl(t, n, {
 			hull: "#5a6066",
 			strake: "#d0a830",
 			thwart: "#3a3e44",
@@ -9789,39 +9789,39 @@ Object.assign(cc, {
 		});
 	}
 });
-var tl = {
-	base: hc("#706e6a"),
-	dark: hc("#575653"),
-	light: hc("#8a8882"),
-	lichen: hc("#8e8c58"),
-	crust: hc("#a2a092"),
-	moss: hc("#4a5530")
+var nl = {
+	base: gc("#706e6a"),
+	dark: gc("#575653"),
+	light: gc("#8a8882"),
+	lichen: gc("#8e8c58"),
+	crust: gc("#a2a092"),
+	moss: gc("#4a5530")
 };
-function nl(e, t, n) {
-	let r = new M(new F(t, .01, n), B(null, "#000000"));
+function rl(e, t, n) {
+	let r = new M(new F(t, .01, n), z(null, "#000000"));
 	return r.visible = !1, r.userData.bakeOnly = !0, r.position.y = .005, e.add(r), r;
 }
-function rl(e, t, n, r, i = .7, a = 4, o = .05) {
+function il(e, t, n, r, i = .7, a = 4, o = .05) {
 	let s = new F(t, n, r, 2, a, 2), c = s.attributes.position;
 	for (let e = 0; e < c.count; e++) {
 		let a = Math.min(1, Math.max(0, (c.getY(e) + n / 2) / n)), o = (Math.abs(c.getX(e)) > t / 2 - 1e-4 && Math.abs(c.getZ(e)) > r / 2 - 1e-4 ? .74 : 1) * (1 - (1 - i) * a ** 1.8);
 		c.setXYZ(e, c.getX(e) * o, c.getY(e) - (a > .99 ? n * .08 * (Math.abs(c.getX(e)) / (t / 2)) : 0), c.getZ(e) * o);
 	}
-	let l = gc(s, e, o, (e, t, r) => (t + n / 2) / n < .12 && e < .5 ? bc(tl.moss, .85 + r * .25) : e > .55 ? bc(r < .3 ? tl.lichen : tl.crust, .9 + r * .15) : r > .93 ? bc(tl.lichen, .85 + r * .15) : r < .1 ? bc(tl.crust, .9) : bc(e < -.2 ? tl.dark : r > .5 ? tl.light : tl.base, .9 + r * .12));
+	let l = _c(s, e, o, (e, t, r) => (t + n / 2) / n < .12 && e < .5 ? xc(nl.moss, .85 + r * .25) : e > .55 ? xc(r < .3 ? nl.lichen : nl.crust, .9 + r * .15) : r > .93 ? xc(nl.lichen, .85 + r * .15) : r < .1 ? xc(nl.crust, .9) : xc(e < -.2 ? nl.dark : r > .5 ? nl.light : nl.base, .9 + r * .12));
 	return l.translate(0, n / 2, 0), l;
 }
-Object.assign(cc, {
+Object.assign(lc, {
 	menhir(e, t, n, r = 1) {
-		let i = r === 2, a = i ? 1.12 : .8 + n() * .06, o = i ? .36 : .3, s = i ? .22 : .18, c = new M(rl(n, o, a, s, i ? .62 : .5, i ? 4 : 3, i ? .055 : .05), _c());
-		if (c.rotation.set((n() - .5) * .04, 0, (n() - .5) * .05), t.add(c), nl(t, o * 2, s * 2.4), i) {
-			let e = new M(new I(.062, .015, 4, 12), lc("#b07a2a"));
+		let i = r === 2, a = i ? 1.12 : .8 + n() * .06, o = i ? .36 : .3, s = i ? .22 : .18, c = new M(il(n, o, a, s, i ? .62 : .5, i ? 4 : 3, i ? .055 : .05), vc());
+		if (c.rotation.set((n() - .5) * .04, 0, (n() - .5) * .05), t.add(c), rl(t, o * 2, s * 2.4), i) {
+			let e = new M(new I(.062, .015, 4, 12), uc("#b07a2a"));
 			e.position.set(0, a * .58, s * .5 * .86 + .012), e.rotation.x = -.02, c.add(e);
-			let t = V(.034, .034, .01, lc("#b07a2a"), 0, a * .58 - .015, s * .5 * .86 + .012);
+			let t = B(.034, .034, .01, uc("#b07a2a"), 0, a * .58 - .015, s * .5 * .86 + .012);
 			c.add(t);
 		}
 	},
 	mootstone(e, t, n) {
-		let r = new M(gc(new k(.17, .2, .14, 9, 1), n, .03, (e, t, n) => e > .8 ? bc(tl.light, 1.02 + n * .06) : e < -.5 ? tl.dark : bc(n < .3 ? tl.moss : tl.base, .9 + n * .15)), _c());
+		let r = new M(_c(new k(.17, .2, .14, 9, 1), n, .03, (e, t, n) => e > .8 ? xc(nl.light, 1.02 + n * .06) : e < -.5 ? nl.dark : xc(n < .3 ? nl.moss : nl.base, .9 + n * .15)), vc());
 		r.scale.set(1.25, 1, .9), r.position.y = .07, t.add(r);
 		for (let [e, r, i] of [[
 			-.3,
@@ -9832,20 +9832,20 @@ Object.assign(cc, {
 			.27,
 			.055
 		]]) {
-			let a = Bs(xc(n, i, .6));
+			let a = Vs(Sc(n, i, .6));
 			a.position.x = e, a.position.z = r, t.add(a);
 		}
-		nl(t, .78, .6);
+		rl(t, .78, .6);
 	},
 	greatoak(e, t, n) {
 		let r = new l({
 			vertexColors: !0,
 			flatShading: !0
-		}), i = lc("#3e3329"), a = hc("#3e3329"), o = hc("#4f4336"), s = hc("#44502c"), c = (e, t, n) => t < .06 && n < .5 ? bc(s, .9 + n * .2) : bc(n < .55 ? a : o, .86 + n * .2), u = gc(new k(.13, .16, .7, 11, 3), n, .035, c);
-		u.translate(0, .35, 0), t.add(new M(u, r)), nl(t, .44, .44);
+		}), i = uc("#3e3329"), a = gc("#3e3329"), o = gc("#4f4336"), s = gc("#44502c"), c = (e, t, n) => t < .06 && n < .5 ? xc(s, .9 + n * .2) : xc(n < .55 ? a : o, .86 + n * .2), u = _c(new k(.13, .16, .7, 11, 3), n, .035, c);
+		u.translate(0, .35, 0), t.add(new M(u, r)), rl(t, .44, .44);
 		for (let e = 0; e < 7; e++) {
-			let i = e / 7 * 6.28 + n() * .5, a = .2 + n() * .12, o = new M(gc(new L(.06, a, 5, 1), n, .02, c), r);
-			o.position.set(Math.cos(i) * (.12 + a * .35), .03, Math.sin(i) * (.12 + a * .35)), o.rotation.set(0, 0, 0), o.lookAt(o.position.x * 3, -.05, o.position.z * 3), o.rotateX(Math.PI / 2), t.add(Bs(o));
+			let i = e / 7 * 6.28 + n() * .5, a = .2 + n() * .12, o = new M(_c(new L(.06, a, 5, 1), n, .02, c), r);
+			o.position.set(Math.cos(i) * (.12 + a * .35), .03, Math.sin(i) * (.12 + a * .35)), o.rotation.set(0, 0, 0), o.lookAt(o.position.x * 3, -.05, o.position.z * 3), o.rotateX(Math.PI / 2), t.add(Vs(o));
 		}
 		let d = [
 			"#33452a",
@@ -9854,8 +9854,8 @@ Object.assign(cc, {
 		], f = new A();
 		t.add(f);
 		let p = (e, t, r, i) => {
-			let a = new M(fc(new v(i, 1), n, i * .22, d[n() * 3 | 0], 1.4, .5), dc);
-			a.position.set(e, t, r), a.scale.y = .72, a.userData.leaf = pc, f.add(Vs(a));
+			let a = new M(pc(new v(i, 1), n, i * .22, d[n() * 3 | 0], 1.4, .5), fc);
+			a.position.set(e, t, r), a.scale.y = .72, a.userData.leaf = mc, f.add(Hs(a));
 		};
 		for (let e = 0; e < 5; e++) {
 			let r = e / 5 * 6.28 + n() * .6, a = .3 + n() * .08, o = .95 + n() * .12, s = .58 + n() * .1, c = 1.24 + n() * .14, l = [
@@ -9867,90 +9867,90 @@ Object.assign(cc, {
 				c,
 				Math.sin(u) * s
 			];
-			Vs(Sc(t, i, Math.cos(r) * .05, .64, Math.sin(r) * .05, ...l, .075, .05)), Vs(Sc(t, i, ...l, ...d, .05, .022)), p(d[0], d[1] + .1, d[2], .28 + n() * .05), p((l[0] + d[0]) / 2, c + .2, (l[2] + d[2]) / 2, .3 + n() * .05);
+			Hs(Cc(t, i, Math.cos(r) * .05, .64, Math.sin(r) * .05, ...l, .075, .05)), Hs(Cc(t, i, ...l, ...d, .05, .022)), p(d[0], d[1] + .1, d[2], .28 + n() * .05), p((l[0] + d[0]) / 2, c + .2, (l[2] + d[2]) / 2, .3 + n() * .05);
 		}
-		Vs(Sc(t, i, 0, .66, 0, (n() - .5) * .1, 1.2, (n() - .5) * .1, .07, .035)), p(0, 1.6, 0, .46);
+		Hs(Cc(t, i, 0, .66, 0, (n() - .5) * .1, 1.2, (n() - .5) * .1, .07, .035)), p(0, 1.6, 0, .46);
 		for (let e = 0; e < 6; e++) {
 			let t = e / 6 * 6.28 + .4 + n() * .4, r = .36 + n() * .08;
 			p(Math.cos(t) * r, 1.5 + n() * .12, Math.sin(t) * r, .32 + n() * .05);
 		}
 	},
 	tithebarn(e, t, n) {
-		let r = 2.3, i = .86, a = .66, o = .16, s = .7, c = B(z("weather", "#5e4a38", 61)), l = B(null, "#36291e"), u = B(z("ashlar", "#77736a", 63)), d = B(null, "#4a4740"), f = B(z("slate", "#5c5e4c", 65)), p = B(z("thatch", "#3e4c2a", 67)), m = B(null, "#2c2a2a");
-		V(2.3499999999999996, o, .91, u, 0, 0, 0, t), V(2.3899999999999997, .03, .95, d, 0, .13, 0, t), V(r, .5, i, c, 0, o, 0, t);
-		for (let e = 0; e <= 6; e++) for (let n of [-1, 1]) V(.045, .5, .03, l, -2.3 / 2 + r * e / 6, o, n * .442, t);
+		let r = 2.3, i = .86, a = .66, o = .16, s = .7, c = z(Ns("weather", "#5e4a38", 61)), l = z(null, "#36291e"), u = z(Ns("ashlar", "#77736a", 63)), d = z(null, "#4a4740"), f = z(Ns("slate", "#5c5e4c", 65)), p = z(Ns("thatch", "#3e4c2a", 67)), m = z(null, "#2c2a2a");
+		B(2.3499999999999996, o, .91, u, 0, 0, 0, t), B(2.3899999999999997, .03, .95, d, 0, .13, 0, t), B(r, .5, i, c, 0, o, 0, t);
+		for (let e = 0; e <= 6; e++) for (let n of [-1, 1]) B(.045, .5, .03, l, -2.3 / 2 + r * e / 6, o, n * .442, t);
 		for (let e of [-1, 1]) for (let n of [
 			-.86 / 2,
 			0,
 			i / 2
-		]) e > 0 && n === 0 || V(.03, .5, .045, l, e * 1.162, o, n, t);
-		for (let e of [-1, 1]) V(2.3299999999999996, .04, .035, l, 0, .62, e * .444, t);
+		]) e > 0 && n === 0 || B(.03, .5, .045, l, e * 1.162, o, n, t);
+		for (let e of [-1, 1]) B(2.3299999999999996, .04, .035, l, 0, .62, e * .444, t);
 		let h = new A();
-		t.add(h), Ns(h, r, i, a, s, f, c, .07, .05);
+		t.add(h), Ps(h, r, i, a, s, f, c, .07, .05);
 		{
 			let e = new M(new k(.035, .035, 2.44, 6), d);
 			e.rotation.z = Math.PI / 2, e.position.y = 1.272, h.add(e);
 		}
 		let g = Math.atan2(s, .5);
 		for (let e = 0; e < 22; e++) {
-			let e = -2.3 / 2 + .12 + n() * 2.0599999999999996, t = .35 + Math.sqrt(n()) * .62, r = n() < .6 ? 1 : -1, i = V(.14 + n() * .42, .01, .03 + n() * .05, p, e, 0, 0, h);
+			let e = -2.3 / 2 + .12 + n() * 2.0599999999999996, t = .35 + Math.sqrt(n()) * .62, r = n() < .6 ? 1 : -1, i = B(.14 + n() * .42, .01, .03 + n() * .05, p, e, 0, 0, h);
 			i.rotation.x = r * g, i.position.set(e, a + s * (1 - t) + .01, r * .5 * t);
 		}
 		for (let e of [-1, 1]) {
-			let n = V(.05, .05, .01, B(null, "#0e0b09"), e * 1.156, 1.08, 0, t);
+			let n = B(.05, .05, .01, z(null, "#0e0b09"), e * 1.156, 1.08, 0, t);
 			n.rotation.y = Math.PI / 2;
 		}
-		let _ = .5, y = .6, b = B(z("planks", "#6a5038", 69));
-		V(.03, .6599999999999999, .58, l, 1.162, 0, 0, t);
+		let _ = .5, y = .6, b = z(Ns("planks", "#6a5038", 69));
+		B(.03, .6599999999999999, .58, l, 1.162, 0, 0, t);
 		for (let e of [-1, 1]) {
-			V(.022, y, _ / 2 - .006, b, 1.172, 0, e * .128, t);
+			B(.022, y, _ / 2 - .006, b, 1.172, 0, e * .128, t);
 			for (let n of [
 				.1,
 				y / 2,
 				.5
-			]) V(.03, .025, _ / 2 - .03, l, 1.178, n - .0125, e * .128, t);
-			for (let n of [.14, .45999999999999996]) V(.034, .018, _ * .3, m, 1.182, n, e * (_ / 2 - _ * .15), t);
+			]) B(.03, .025, _ / 2 - .03, l, 1.178, n - .0125, e * .128, t);
+			for (let n of [.14, .45999999999999996]) B(.034, .018, _ * .3, m, 1.182, n, e * (_ / 2 - _ * .15), t);
 		}
-		V(.04, .05, .72, B(null, "#3a2a1c"), 1.206, y * .48, 0, t);
-		for (let e of [-1, 1]) V(.05, .08, .025, m, 1.196, y * .48 - .015, e * .31, t);
+		B(.04, .05, .72, z(null, "#3a2a1c"), 1.206, y * .48, 0, t);
+		for (let e of [-1, 1]) B(.05, .08, .025, m, 1.196, y * .48 - .015, e * .31, t);
 		{
-			let e = new M(new I(.07, .016, 5, 14), lc("#b07a2a"));
-			e.rotation.y = Math.PI / 2, e.position.set(1.196, .44799999999999995, 0), t.add(e), V(.012, .03, _ * .9, lc("#3c5a2c"), 1.196, .32799999999999996, 0, t), V(.01, .08, .008, lc("#5a4630"), 1.23, y * .48 - .08, .02, t);
-			let n = new M(new k(.026, .026, .012, 10), lc("#7a1e16"));
+			let e = new M(new I(.07, .016, 5, 14), uc("#b07a2a"));
+			e.rotation.y = Math.PI / 2, e.position.set(1.196, .44799999999999995, 0), t.add(e), B(.012, .03, _ * .9, uc("#3c5a2c"), 1.196, .32799999999999996, 0, t), B(.01, .08, .008, uc("#5a4630"), 1.23, y * .48 - .08, .02, t);
+			let n = new M(new k(.026, .026, .012, 10), uc("#7a1e16"));
 			n.rotation.z = Math.PI / 2, n.position.set(1.232, y * .48 - .13, .02), t.add(n);
 		}
-		zc(t, 1.176, .6799999999999999, 0, "x", 1.6);
+		Bc(t, 1.176, .6799999999999999, 0, "x", 1.6);
 		{
 			let n = new A();
-			n.position.set(1.186, 0, 0), n.rotation.y = Math.PI / 2, t.add(n), Cc(n, e, -.5 / 2 - .12, .46, .04), Cc(n, e, .37, .46, .04), n.traverse((e) => {
-				e.isMesh && Bs(e);
+			n.position.set(1.186, 0, 0), n.rotation.y = Math.PI / 2, t.add(n), wc(n, e, -.5 / 2 - .12, .46, .04), wc(n, e, .37, .46, .04), n.traverse((e) => {
+				e.isMesh && Vs(e);
 			});
 		}
 		let x = new A();
 		x.position.set(-.22, 0, i / 2), t.add(x);
 		let S = .56, C = .3;
-		V(.6000000000000001, o, .32, u, 0, 0, C / 2, x), V(S, .5, C, c, 0, o, C / 2, x);
-		for (let e of [-1, 1]) V(.045, .5, .03, l, e * S / 2, o, .312, x);
+		B(.6000000000000001, o, .32, u, 0, 0, C / 2, x), B(S, .5, C, c, 0, o, C / 2, x);
+		for (let e of [-1, 1]) B(.045, .5, .03, l, e * S / 2, o, .312, x);
 		{
 			let e = new A();
-			e.rotation.y = Math.PI / 2, e.position.z = .16999999999999998, x.add(e), Ns(e, .4, S, a, s * .95, f, c, .05, .04);
+			e.rotation.y = Math.PI / 2, e.position.z = .16999999999999998, x.add(e), Ps(e, .4, S, a, s * .95, f, c, .05, .04);
 		}
-		for (let e of [-1, 1]) V(S / 2 - .05, .44, .02, b, e * (S / 4 - .01), o, .316, x), V(S / 2 - .07, .025, .03, l, e * (S / 4 - .01), .36, .322, x);
-		V(S * .85, .04, .035, B(null, "#3a2a1c"), 0, .4, .33999999999999997, x);
+		for (let e of [-1, 1]) B(S / 2 - .05, .44, .02, b, e * (S / 4 - .01), o, .316, x), B(S / 2 - .07, .025, .03, l, e * (S / 4 - .01), .36, .322, x);
+		B(S * .85, .04, .035, z(null, "#3a2a1c"), 0, .4, .33999999999999997, x);
 		for (let e = 0; e < 10; e++) {
 			let e = n(), r = n() < .6 ? 1 : -1, i = -2.3 / 2 + .1 + e * 2.0999999999999996;
 			if (Math.abs(i + .22) < .34 && r > 0) continue;
-			let a = Bs(new M(new v(.035 + n() * .02, 0), zs(Ls[n() * 3 | 0])));
+			let a = Vs(new M(new v(.035 + n() * .02, 0), Bs(Rs[n() * 3 | 0])));
 			a.scale.y = .8, a.position.set(i, .03, r * .47), t.add(a);
 		}
 		{
-			let e = Bs(V(.08, .01, .06, f, .6, 0, .55, t));
+			let e = Vs(B(.08, .01, .06, f, .6, 0, .55, t));
 			e.rotation.y = .5;
 		}
 	},
 	sheafrows(e, t, n) {
-		let r = B(z("thatch", "#b09a5a", 81)), i = B(z("thatch", "#8a7848", 83)), a = B(null, "#4a3220");
-		V(1.5, .006, .9, B(z("rubble", "#3a3026", 85)), 0, 0, 0, t);
+		let r = z(Ns("thatch", "#b09a5a", 81)), i = z(Ns("thatch", "#8a7848", 83)), a = z(null, "#4a3220");
+		B(1.5, .006, .9, z(Ns("rubble", "#3a3026", 85)), 0, 0, 0, t);
 		for (let e = 0; e < 4; e++) for (let o = 0; o < 6; o++) {
 			if (n() < .22) continue;
 			let s = -.6 + o * .24 + (n() - .5) * .03, c = -.33 + e * .22 + (n() - .5) * .03, l = new A();
@@ -9968,20 +9968,20 @@ Object.assign(cc, {
 				t.rotation.z = Math.PI / 2, t.position.x = e, l.add(t);
 			}
 			l.traverse((e) => {
-				e.isMesh && Bs(e);
+				e.isMesh && Vs(e);
 			});
 		}
 	},
 	tallyhouse(e, t, n) {
-		let r = 1.2, i = .9, a = .56, o = 1.04, s = B(z("ashlar", "#9c968a", 71)), c = B(null, "#6e6a62"), l = B(z("slate", "#4a4c50", 73)), u = B(null, "#24222a"), d = B(null, "#2a2624");
-		V(1.28, .08, .98, c, 0, 0, 0, t), V(r, o, i, s, 0, 0, 0, t), V(1.25, .04, .9500000000000001, c, 0, .54, 0, t), V(1.3, .06, 1, s, 0, o, 0, t), V(1.33, .025, 1.03, c, 0, 1.1, 0, t);
+		let r = 1.2, i = .9, a = .56, o = 1.04, s = z(Ns("ashlar", "#9c968a", 71)), c = z(null, "#6e6a62"), l = z(Ns("slate", "#4a4c50", 73)), u = z(null, "#24222a"), d = z(null, "#2a2624");
+		B(1.28, .08, .98, c, 0, 0, 0, t), B(r, o, i, s, 0, 0, 0, t), B(1.25, .04, .9500000000000001, c, 0, .54, 0, t), B(1.3, .06, 1, s, 0, o, 0, t), B(1.33, .025, 1.03, c, 0, 1.1, 0, t);
 		for (let [e, n] of [
 			[-1, -1],
 			[1, -1],
 			[-1, 1],
 			[1, 1]
-		]) V(.06, o, .06, s, e * .61, 0, n * .46, t);
-		oc(t, 1.3, 1.125, .42, l, .04), Ks(t, e, -1.2 / 2 + .16, -.9 / 4, 1.1, .4);
+		]) B(.06, o, .06, s, e * .61, 0, n * .46, t);
+		sc(t, 1.3, 1.125, .42, l, .04), qs(t, e, -1.2 / 2 + .16, -.9 / 4, 1.1, .4);
 		let f = {
 			side: "z",
 			wallW: r,
@@ -9991,7 +9991,7 @@ Object.assign(cc, {
 			wallW: r,
 			wallD: i
 		}, m = (n, r, i, a) => {
-			Fs(t, e, n, r, i, .09, .15, { lit: a });
+			Is(t, e, n, r, i, .09, .15, { lit: a });
 			for (let e of [
 				-1,
 				0,
@@ -10001,42 +10001,42 @@ Object.assign(cc, {
 				n.side === "z" ? a.position.set(r + e * .03, i, .48) : a.position.set(.63, i, r + e * .03), t.add(a);
 			}
 		};
-		for (let e of [-.42, .42]) m(f, e, a * .55, !1), V(.14, .09, .006, d, e, .398, .454, t);
+		for (let e of [-.42, .42]) m(f, e, a * .55, !1), B(.14, .09, .006, d, e, .398, .454, t);
 		for (let e of [
 			-.42,
 			-.14,
 			.14,
 			.42
 		]) m(f, e, .8, e === .14);
-		for (let e of [-.25, .2]) m(p, e, a * .55, !1), V(.006, .09, .14, d, .604, .398, e, t);
+		for (let e of [-.25, .2]) m(p, e, a * .55, !1), B(.006, .09, .14, d, .604, .398, e, t);
 		for (let e of [-.25, .2]) m(p, e, .8, !1);
-		Ws(t, e, f, 0, .24, .44, !0);
+		Gs(t, e, f, 0, .24, .44, !0);
 		let h = new A();
 		h.position.set(0, 0, i / 2), t.add(h);
-		for (let e of [-1, 1]) V(.1, .05, .1, c, e * .24, 0, .2, h), V(.075, .52, .075, s, e * .24, .05, .2, h), V(.1, .04, .1, c, e * .24, .57, .2, h);
-		V(.62, .1, .28, s, 0, .61, .11, h), V(.66, .025, .3, c, 0, .71, .11, h), V(.54, .012, .012, u, 0, .66, .255, h);
+		for (let e of [-1, 1]) B(.1, .05, .1, c, e * .24, 0, .2, h), B(.075, .52, .075, s, e * .24, .05, .2, h), B(.1, .04, .1, c, e * .24, .57, .2, h);
+		B(.62, .1, .28, s, 0, .61, .11, h), B(.66, .025, .3, c, 0, .71, .11, h), B(.54, .012, .012, u, 0, .66, .255, h);
 		for (let e = 0; e < 9; e++) {
 			let t = new M(new j(.022, 8, 6), c);
 			t.scale.x = .8, t.position.set(-.24 + e * .06 + (e > 5 ? .02 : 0), .66, .255), h.add(t);
 		}
-		V(.4, .04, .24, c, 0, 0, .18, h), V(.2, .14, .012, c, 0, .73, .456, t);
-		for (let e = 0; e < 4; e++) V(.012, .1, .006, u, -.05 + e * .033, .75, .464, t);
+		B(.4, .04, .24, c, 0, 0, .18, h), B(.2, .14, .012, c, 0, .73, .456, t);
+		for (let e = 0; e < 4; e++) B(.012, .1, .006, u, -.05 + e * .033, .75, .464, t);
 		{
-			let e = V(.15, .012, .006, u, 0, .8, .466, t);
+			let e = B(.15, .012, .006, u, 0, .8, .466, t);
 			e.rotation.z = .5;
 		}
-		Cc(t, e, -.34, .42, .49), Cc(t, e, .34, .42, .49);
+		wc(t, e, -.34, .42, .49), wc(t, e, .34, .42, .49);
 	}
-}), Object.keys(cc);
-function il(e, t, n = 1, r = !1) {
-	let { S: i, g: a } = tc(t, n);
-	return cc[e](i, a, Ds(n), n), r && (a.rotation.y = Math.PI / 2), a.traverse((e) => {
+}), Object.keys(lc);
+function al(e, t, n = 1, r = !1) {
+	let { S: i, g: a } = nc(t, n);
+	return lc[e](i, a, Ds(n), n), r && (a.rotation.y = Math.PI / 2), a.traverse((e) => {
 		e.isMesh && (e.frustumCulled = !1);
 	}), a;
 }
 //#endregion
 //#region ember3d/env.json
-var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_2\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_3\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_4\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_5\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":5,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_6\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":6,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_1\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_2\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_3\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_4\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_1\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_2\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_3\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_1\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_2\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_3\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"dead_1\",\"model\":\"dead\",\"tree\":\"dead\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"dead_2\",\"model\":\"dead\",\"tree\":\"dead\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_1\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_2\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_3\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_4\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_5\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":5,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_6\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":6,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bridge_0\",\"model\":\"bridge\",\"nature\":\"bridge\",\"seed\":1,\"rotY\":0,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bridge_90\",\"model\":\"bridge\",\"nature\":\"bridge\",\"seed\":1,\"rotY\":90,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_A\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":1,\"variant\":0,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_B\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":2,\"variant\":1,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_C\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":3,\"variant\":2,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_D\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":4,\"variant\":3,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_E\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":5,\"variant\":4,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"mountain_A_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":1,\"variant\":0,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_B_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":2,\"variant\":1,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_C_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":3,\"variant\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_A\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":4,\"variant\":3,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_B\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":5,\"variant\":4,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_A\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":10,\"variant\":0,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_B\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":11,\"variant\":1,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_C\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":12,\"variant\":2,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"ruin\",\"model\":\"barrow\",\"build\":\"barrow\",\"style\":\"vale\",\"seed\":3,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"mine_0\",\"model\":\"mine\",\"build\":\"mine\",\"style\":\"vale\",\"seed\":4,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"lumbermill_90\",\"model\":\"lumbermill\",\"build\":\"lumbermill\",\"style\":\"vale\",\"seed\":5,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"barrel\",\"model\":\"barrel\",\"build\":\"barrel\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_A_big\",\"model\":\"crate_A_big\",\"build\":\"crate_A_big\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_A_small\",\"model\":\"crate_A_small\",\"build\":\"crate_A_small\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_B_big\",\"model\":\"crate_B_big\",\"build\":\"crate_B_big\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_long_A\",\"model\":\"crate_long_A\",\"build\":\"crate_long_A\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"sack\",\"model\":\"sack\",\"build\":\"sack\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"wheelbarrow\",\"model\":\"wheelbarrow\",\"build\":\"wheelbarrow\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"weaponrack\",\"model\":\"weaponrack\",\"build\":\"weaponrack\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"bucket_water\",\"model\":\"bucket_water\",\"build\":\"bucket_water\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"resource_lumber\",\"model\":\"resource_lumber\",\"build\":\"resource_lumber\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"resource_stone\",\"model\":\"resource_stone\",\"build\":\"resource_stone\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"flag_red\",\"model\":\"flag_red\",\"build\":\"flag_red\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"stump\",\"model\":\"stump\",\"build\":\"stump\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"fence_0\",\"model\":\"fence\",\"build\":\"fence\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"fence_90\",\"model\":\"fence\",\"build\":\"fence\",\"style\":\"vale\",\"seed\":1,\"rotY\":90,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"drywall_0\",\"model\":\"drywall\",\"build\":\"drywall\",\"style\":\"vale\",\"seed\":3,\"rotY\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"drywall_90\",\"model\":\"drywall\",\"build\":\"drywall\",\"style\":\"vale\",\"seed\":3,\"rotY\":90,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"stairsup_0\",\"model\":\"stairsup\",\"build\":\"stairsup\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0]},{\"id\":\"stairsup_90\",\"model\":\"stairsup\",\"build\":\"stairsup\",\"style\":\"vale\",\"seed\":1,\"rotY\":90,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0]},{\"id\":\"stairsdown_0\",\"model\":\"stairsdown\",\"build\":\"stairsdown\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0],\"below\":0.27,\"shadow\":false,\"glowId\":2},{\"id\":\"watermill_0\",\"model\":\"watermill\",\"build\":\"watermill\",\"style\":\"vale\",\"seed\":6,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"chapelruin_0\",\"model\":\"chapelruin\",\"build\":\"chapelruin\",\"style\":\"vale\",\"seed\":7,\"gain\":0.64,\"desat\":0.18,\"tint\":[0.95,0.97,1.0]},{\"id\":\"milestone_0\",\"model\":\"milestone\",\"build\":\"milestone\",\"style\":\"vale\",\"seed\":8,\"gain\":0.7,\"desat\":0.1,\"tint\":[1.0,0.97,0.92]},{\"id\":\"warren_0\",\"model\":\"warren\",\"build\":\"warren\",\"style\":\"vale\",\"seed\":12,\"gain\":0.62,\"desat\":0.14,\"tint\":[0.98,0.97,0.94]},{\"id\":\"wagon_0\",\"model\":\"wagon\",\"build\":\"wagon\",\"style\":\"vale\",\"seed\":9,\"gain\":0.95,\"desat\":0.12,\"tint\":[1.0,0.97,0.93]},{\"id\":\"ug_bush\",\"model\":\"ug_bush\",\"gltf\":\"nature/Bush_Common_Flowers\",\"scale\":0.22,\"gain\":0.6,\"desat\":0.5,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_fern\",\"model\":\"ug_fern\",\"gltf\":\"nature/Fern_1\",\"scale\":0.08,\"gain\":0.5,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_plant\",\"model\":\"ug_plant\",\"gltf\":\"nature/Plant_1_Big\",\"scale\":0.14,\"gain\":0.5,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_flowers_1\",\"model\":\"ug_flowers_1\",\"gltf\":\"nature/Flower_3_Group\",\"scale\":0.14,\"gain\":0.6,\"desat\":0.2,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_flowers_2\",\"model\":\"ug_flowers_2\",\"gltf\":\"nature/Flower_4_Group\",\"scale\":0.14,\"gain\":0.6,\"desat\":0.2,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_grass_1\",\"model\":\"ug_grass_1\",\"gltf\":\"nature/Grass_Wispy_Tall\",\"scale\":0.2,\"gain\":0.72,\"desat\":0.4,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_grass_2\",\"model\":\"ug_grass_2\",\"gltf\":\"nature/Grass_Common_Tall\",\"scale\":0.2,\"gain\":0.72,\"desat\":0.4,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_clover\",\"model\":\"ug_clover\",\"gltf\":\"nature/Clover_2\",\"scale\":0.2,\"gain\":0.45,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_mushroom\",\"model\":\"ug_mushroom\",\"gltf\":\"nature/Mushroom_Laetiporus\",\"scale\":0.25,\"gain\":0.6,\"desat\":0.25,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_F\",\"model\":\"rock_F\",\"gltf\":\"nature/Rock_Medium_1\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_G\",\"model\":\"rock_G\",\"gltf\":\"nature/Rock_Medium_2\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_H\",\"model\":\"rock_H\",\"gltf\":\"nature/Rock_Medium_3\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"wheat_1\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":20,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"wheat_2\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":21,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"wheat_3\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":22,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"cow_1\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"cow_1~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"tail\":-1}},{\"id\":\"cow_1~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"tail\":1}},{\"id\":\"cow_1~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"head\":1}},{\"id\":\"cow_2\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60},{\"id\":\"cow_2~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"tail\":-1}},{\"id\":\"cow_2~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"tail\":1}},{\"id\":\"cow_2~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"head\":1}},{\"id\":\"cow_3\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50},{\"id\":\"cow_3~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"tail\":-1}},{\"id\":\"cow_3~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"tail\":1}},{\"id\":\"cow_3~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"head\":1}},{\"id\":\"sheep_1\",\"model\":\"sheep\",\"nature\":\"sheep\",\"seed\":37,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"sheep_2\",\"model\":\"sheep\",\"nature\":\"sheep\",\"seed\":38,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hens_1\",\"model\":\"hens\",\"nature\":\"hens\",\"seed\":36,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"pumpkins_1\",\"model\":\"pumpkins\",\"nature\":\"pumpkins\",\"seed\":40,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hay_1\",\"model\":\"hay\",\"nature\":\"hay\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hay_2\",\"model\":\"hay\",\"nature\":\"hay\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"planter_1\",\"model\":\"planter\",\"nature\":\"planter\",\"seed\":39,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"alder_1\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":61,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"alder_2\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":62,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"alder_3\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":63,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"willow_1\",\"model\":\"willow\",\"tree\":\"willow\",\"seed\":71,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"willow_2\",\"model\":\"willow\",\"tree\":\"willow\",\"seed\":72,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"carr_1\",\"model\":\"carr\",\"tree\":\"carr\",\"seed\":81,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"carr_2\",\"model\":\"carr\",\"tree\":\"carr\",\"seed\":82,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"windmill_0\",\"model\":\"windmill\",\"build\":\"windmill\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"cart_0\",\"model\":\"cart\",\"build\":\"cart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"cart_90\",\"model\":\"cart\",\"build\":\"cart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0],\"faceX\":true},{\"id\":\"handcart_0\",\"model\":\"handcart\",\"build\":\"handcart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"table_0\",\"model\":\"table\",\"build\":\"table\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"boxes_0\",\"model\":\"boxes\",\"build\":\"boxes\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"lamppost_0\",\"model\":\"lamppost\",\"build\":\"lamppost\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bench_0\",\"model\":\"bench\",\"build\":\"bench\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"trough_0\",\"model\":\"trough\",\"build\":\"trough\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"woodpile_0\",\"model\":\"woodpile\",\"build\":\"woodpile\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]}]"), ol = {
+var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_2\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_3\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_4\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_5\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":5,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"pine_6\",\"model\":\"pine\",\"tree\":\"pine\",\"seed\":6,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_1\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_2\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_3\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"oak_4\",\"model\":\"oak\",\"tree\":\"oak\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_1\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_2\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"autumn_3\",\"model\":\"autumn\",\"tree\":\"autumn\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_1\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_2\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"birch_3\",\"model\":\"birch\",\"tree\":\"birch\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"dead_1\",\"model\":\"dead\",\"tree\":\"dead\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"dead_2\",\"model\":\"dead\",\"tree\":\"dead\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_1\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_2\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_3\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":3,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_4\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":4,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_5\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":5,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"grove_6\",\"model\":\"grove\",\"tree\":\"grove\",\"seed\":6,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bridge_0\",\"model\":\"bridge\",\"nature\":\"bridge\",\"seed\":1,\"rotY\":0,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bridge_90\",\"model\":\"bridge\",\"nature\":\"bridge\",\"seed\":1,\"rotY\":90,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_A\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":1,\"variant\":0,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_B\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":2,\"variant\":1,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_C\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":3,\"variant\":2,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_D\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":4,\"variant\":3,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_E\",\"model\":\"rock\",\"nature\":\"rock\",\"seed\":5,\"variant\":4,\"gain\":0.64,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"mountain_A_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":1,\"variant\":0,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_B_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":2,\"variant\":1,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_C_grass_trees\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":3,\"variant\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_A\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":4,\"variant\":3,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_B\",\"model\":\"mountain\",\"nature\":\"mountain\",\"seed\":5,\"variant\":4,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_A\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":10,\"variant\":0,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_B\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":11,\"variant\":1,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"mountain_massif_C\",\"model\":\"mountain\",\"nature\":\"massif\",\"seed\":12,\"variant\":2,\"up\":2,\"gain\":0.8,\"desat\":0.1,\"tint\":[0.96,0.98,1.04]},{\"id\":\"ruin\",\"model\":\"barrow\",\"build\":\"barrow\",\"style\":\"vale\",\"seed\":3,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"mine_0\",\"model\":\"mine\",\"build\":\"mine\",\"style\":\"vale\",\"seed\":4,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"lumbermill_90\",\"model\":\"lumbermill\",\"build\":\"lumbermill\",\"style\":\"vale\",\"seed\":5,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"barrel\",\"model\":\"barrel\",\"build\":\"barrel\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_A_big\",\"model\":\"crate_A_big\",\"build\":\"crate_A_big\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_A_small\",\"model\":\"crate_A_small\",\"build\":\"crate_A_small\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_B_big\",\"model\":\"crate_B_big\",\"build\":\"crate_B_big\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"crate_long_A\",\"model\":\"crate_long_A\",\"build\":\"crate_long_A\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"sack\",\"model\":\"sack\",\"build\":\"sack\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"wheelbarrow\",\"model\":\"wheelbarrow\",\"build\":\"wheelbarrow\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"weaponrack\",\"model\":\"weaponrack\",\"build\":\"weaponrack\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"bucket_water\",\"model\":\"bucket_water\",\"build\":\"bucket_water\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"resource_lumber\",\"model\":\"resource_lumber\",\"build\":\"resource_lumber\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"resource_stone\",\"model\":\"resource_stone\",\"build\":\"resource_stone\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"flag_red\",\"model\":\"flag_red\",\"build\":\"flag_red\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"stump\",\"model\":\"stump\",\"build\":\"stump\",\"style\":\"vale\",\"seed\":1,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"fence_0\",\"model\":\"fence\",\"build\":\"fence\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"fence_90\",\"model\":\"fence\",\"build\":\"fence\",\"style\":\"vale\",\"seed\":1,\"rotY\":90,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"drywall_0\",\"model\":\"drywall\",\"build\":\"drywall\",\"style\":\"vale\",\"seed\":3,\"rotY\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"drywall_90\",\"model\":\"drywall\",\"build\":\"drywall\",\"style\":\"vale\",\"seed\":3,\"rotY\":90,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"stairsup_0\",\"model\":\"stairsup\",\"build\":\"stairsup\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0]},{\"id\":\"stairsup_90\",\"model\":\"stairsup\",\"build\":\"stairsup\",\"style\":\"vale\",\"seed\":1,\"rotY\":90,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0]},{\"id\":\"stairsdown_0\",\"model\":\"stairsdown\",\"build\":\"stairsdown\",\"style\":\"vale\",\"seed\":1,\"rotY\":0,\"gain\":0.62,\"desat\":0.2,\"tint\":[0.95,0.94,1.0],\"below\":0.27,\"shadow\":false,\"glowId\":2},{\"id\":\"watermill_0\",\"model\":\"watermill\",\"build\":\"watermill\",\"style\":\"vale\",\"seed\":6,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,0.96,0.9]},{\"id\":\"chapelruin_0\",\"model\":\"chapelruin\",\"build\":\"chapelruin\",\"style\":\"vale\",\"seed\":7,\"gain\":0.64,\"desat\":0.18,\"tint\":[0.95,0.97,1.0]},{\"id\":\"milestone_0\",\"model\":\"milestone\",\"build\":\"milestone\",\"style\":\"vale\",\"seed\":8,\"gain\":0.7,\"desat\":0.1,\"tint\":[1.0,0.97,0.92]},{\"id\":\"warren_0\",\"model\":\"warren\",\"build\":\"warren\",\"style\":\"vale\",\"seed\":12,\"gain\":0.62,\"desat\":0.14,\"tint\":[0.98,0.97,0.94]},{\"id\":\"wagon_0\",\"model\":\"wagon\",\"build\":\"wagon\",\"style\":\"vale\",\"seed\":9,\"gain\":0.95,\"desat\":0.12,\"tint\":[1.0,0.97,0.93]},{\"id\":\"ug_bush\",\"model\":\"ug_bush\",\"gltf\":\"nature/Bush_Common_Flowers\",\"scale\":0.22,\"gain\":0.6,\"desat\":0.5,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_fern\",\"model\":\"ug_fern\",\"gltf\":\"nature/Fern_1\",\"scale\":0.08,\"gain\":0.5,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_plant\",\"model\":\"ug_plant\",\"gltf\":\"nature/Plant_1_Big\",\"scale\":0.14,\"gain\":0.5,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_flowers_1\",\"model\":\"ug_flowers_1\",\"gltf\":\"nature/Flower_3_Group\",\"scale\":0.14,\"gain\":0.6,\"desat\":0.2,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_flowers_2\",\"model\":\"ug_flowers_2\",\"gltf\":\"nature/Flower_4_Group\",\"scale\":0.14,\"gain\":0.6,\"desat\":0.2,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_grass_1\",\"model\":\"ug_grass_1\",\"gltf\":\"nature/Grass_Wispy_Tall\",\"scale\":0.2,\"gain\":0.72,\"desat\":0.4,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_grass_2\",\"model\":\"ug_grass_2\",\"gltf\":\"nature/Grass_Common_Tall\",\"scale\":0.2,\"gain\":0.72,\"desat\":0.4,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_clover\",\"model\":\"ug_clover\",\"gltf\":\"nature/Clover_2\",\"scale\":0.2,\"gain\":0.45,\"desat\":0.3,\"tint\":[1.0,1.0,1.0]},{\"id\":\"ug_mushroom\",\"model\":\"ug_mushroom\",\"gltf\":\"nature/Mushroom_Laetiporus\",\"scale\":0.25,\"gain\":0.6,\"desat\":0.25,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_F\",\"model\":\"rock_F\",\"gltf\":\"nature/Rock_Medium_1\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_G\",\"model\":\"rock_G\",\"gltf\":\"nature/Rock_Medium_2\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"rock_H\",\"model\":\"rock_H\",\"gltf\":\"nature/Rock_Medium_3\",\"scale\":0.12,\"gain\":0.62,\"desat\":0.1,\"tint\":[1.0,1.0,1.0]},{\"id\":\"wheat_1\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":20,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"wheat_2\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":21,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"wheat_3\",\"model\":\"wheat\",\"nature\":\"wheat\",\"seed\":22,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"shadow\":false},{\"id\":\"cow_1\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"cow_1~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"tail\":-1}},{\"id\":\"cow_1~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"tail\":1}},{\"id\":\"cow_1~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"pose\":{\"head\":1}},{\"id\":\"cow_2\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60},{\"id\":\"cow_2~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"tail\":-1}},{\"id\":\"cow_2~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"tail\":1}},{\"id\":\"cow_2~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":60,\"pose\":{\"head\":1}},{\"id\":\"cow_3\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50},{\"id\":\"cow_3~tl\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"tail\":-1}},{\"id\":\"cow_3~tr\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"tail\":1}},{\"id\":\"cow_3~hd\",\"model\":\"cow\",\"nature\":\"cow\",\"seed\":37,\"variant\":2,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9],\"rotY\":-50,\"pose\":{\"head\":1}},{\"id\":\"sheep_1\",\"model\":\"sheep\",\"nature\":\"sheep\",\"seed\":37,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"sheep_2\",\"model\":\"sheep\",\"nature\":\"sheep\",\"seed\":38,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hens_1\",\"model\":\"hens\",\"nature\":\"hens\",\"seed\":36,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"pumpkins_1\",\"model\":\"pumpkins\",\"nature\":\"pumpkins\",\"seed\":40,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hay_1\",\"model\":\"hay\",\"nature\":\"hay\",\"seed\":35,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"hay_2\",\"model\":\"hay\",\"nature\":\"hay\",\"seed\":36,\"variant\":1,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"planter_1\",\"model\":\"planter\",\"nature\":\"planter\",\"seed\":39,\"variant\":0,\"gain\":0.72,\"desat\":0.1,\"tint\":[1.0,0.96,0.9]},{\"id\":\"alder_1\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":61,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"alder_2\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":62,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"alder_3\",\"model\":\"alder\",\"tree\":\"alder\",\"seed\":63,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"willow_1\",\"model\":\"willow\",\"tree\":\"willow\",\"seed\":71,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"willow_2\",\"model\":\"willow\",\"tree\":\"willow\",\"seed\":72,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"carr_1\",\"model\":\"carr\",\"tree\":\"carr\",\"seed\":81,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"carr_2\",\"model\":\"carr\",\"tree\":\"carr\",\"seed\":82,\"gain\":0.66,\"desat\":0.14,\"tint\":[0.96,1.0,0.97]},{\"id\":\"windmill_0\",\"model\":\"windmill\",\"build\":\"windmill\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"cart_0\",\"model\":\"cart\",\"build\":\"cart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"cart_90\",\"model\":\"cart\",\"build\":\"cart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0],\"faceX\":true},{\"id\":\"handcart_0\",\"model\":\"handcart\",\"build\":\"handcart\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"table_0\",\"model\":\"table\",\"build\":\"table\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"boxes_0\",\"model\":\"boxes\",\"build\":\"boxes\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"lamppost_0\",\"model\":\"lamppost\",\"build\":\"lamppost\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"bench_0\",\"model\":\"bench\",\"build\":\"bench\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"trough_0\",\"model\":\"trough\",\"build\":\"trough\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]},{\"id\":\"woodpile_0\",\"model\":\"woodpile\",\"build\":\"woodpile\",\"style\":\"vale\",\"seed\":7,\"gain\":0.68,\"desat\":0.12,\"tint\":[1.0,1.0,1.0]}]"), sl = {
 	vale: [
 		{
 			id: "vale_tavern_1",
@@ -12890,15 +12890,15 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			nofoot: !0
 		}
 	]
-}, H = (e, t, n) => new l({
+}, V = (e, t, n) => new l({
 	color: e,
 	metalness: t,
 	roughness: n
-}), sl = {
+}), cl = {
 	mace: () => {
 		let e = new A();
 		e.name = "Mace";
-		let t = H(4862754, 0, .85), n = H(3022616, 0, .9), r = H(12095548, .8, .35), i = H(10133670, .85, .35), a = (t, n, r, i) => {
+		let t = V(4862754, 0, .85), n = V(3022616, 0, .9), r = V(12095548, .8, .35), i = V(10133670, .85, .35), a = (t, n, r, i) => {
 			let a = new M(t, n);
 			return a.position.y = r, a.name = i, e.add(a), a;
 		};
@@ -12924,7 +12924,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sword: () => {
 		let e = new A();
 		e.name = "Sword";
-		let t = H(13159634, .9, .3), n = H(12095548, .8, .35), r = H(3810328, 0, .9), i = new M(new k(.02, .1, 1.2, 4, 1), t);
+		let t = V(13159634, .9, .3), n = V(12095548, .8, .35), r = V(3810328, 0, .9), i = new M(new k(.02, .1, 1.2, 4, 1), t);
 		i.scale.set(1, 1, .3), i.rotation.y = Math.PI / 4, i.position.y = .78, i.name = "Sword_Blade", e.add(i);
 		let a = new M(new F(.46, .07, .1), n);
 		a.position.y = .16, e.add(a);
@@ -12936,7 +12936,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	dagger: () => {
 		let e = new A();
 		e.name = "Dagger";
-		let t = H(12633290, .9, .3), n = H(2760736, .2, .7), r = new M(new k(.012, .07, .62, 4, 1), t);
+		let t = V(12633290, .9, .3), n = V(2760736, .2, .7), r = new M(new k(.012, .07, .62, 4, 1), t);
 		r.scale.set(1, 1, .3), r.rotation.y = Math.PI / 4, r.position.y = .45, e.add(r);
 		let i = new M(new F(.26, .05, .08), n);
 		i.position.y = .12, e.add(i);
@@ -12946,7 +12946,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	staff: () => {
 		let e = new A();
 		e.name = "Staff", e.userData.hang = "up";
-		let t = H(5913122, 0, .85), n = H(12095548, .8, .35), r = new l({
+		let t = V(5913122, 0, .85), n = V(12095548, .8, .35), r = new l({
 			color: 16752704,
 			emissive: 12599312,
 			emissiveIntensity: 1.2,
@@ -12965,7 +12965,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	shield: () => {
 		let e = new A();
 		e.name = "Shield";
-		let t = H(8007202, 0, .8), n = H(10133670, .85, .35), r = H(13146688, .8, .35), i = new M(new k(.42, .42, .08, 20), t);
+		let t = V(8007202, 0, .8), n = V(10133670, .85, .35), r = V(13146688, .8, .35), i = new M(new k(.42, .42, .08, 20), t);
 		i.rotation.x = Math.PI / 2, i.position.z = .16, e.add(i);
 		let a = new M(new I(.42, .035, 6, 24), n);
 		a.position.z = .2, e.add(a);
@@ -12975,7 +12975,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	book: () => {
 		let e = new A();
 		e.name = "Book";
-		let t = H(5906464, 0, .8), n = H(15260864, 0, .9), r = H(13146688, .8, .35), i = new M(new F(.2, .42, .46), t);
+		let t = V(5906464, 0, .8), n = V(15260864, 0, .9), r = V(13146688, .8, .35), i = new M(new F(.2, .42, .46), t);
 		i.position.y = .27, e.add(i);
 		let a = new M(new F(.16, .38, .47), n);
 		a.position.y = .27, a.position.x = .012, e.add(a);
@@ -12985,7 +12985,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	standard: () => {
 		let e = new A();
 		e.name = "Standard";
-		let t = H(3811868, 0, .9), n = H(11042874, .8, .4), r = H(8004632, 0, .95), i = new l({
+		let t = V(3811868, 0, .9), n = V(11042874, .8, .4), r = V(8004632, 0, .95), i = new l({
 			color: 15773776,
 			emissive: 10506256,
 			emissiveIntensity: 1,
@@ -13044,7 +13044,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	mug: () => {
 		let e = new A();
 		e.name = "Mug";
-		let t = H(7106676, .75, .45), n = H(13144106, .1, .35), r = H(14209212, 0, .9), i = new M(new k(.2, .18, .4, 14, 1, !0), t);
+		let t = V(7106676, .75, .45), n = V(13144106, .1, .35), r = V(14209212, 0, .9), i = new M(new k(.2, .18, .4, 14, 1, !0), t);
 		i.position.set(.22, .22, 0), i.name = "Mug_Body", e.add(i);
 		let a = new M(new k(.19, .19, .04, 14), t);
 		a.position.set(.22, .03, 0), a.name = "Mug_Base", e.add(a);
@@ -13058,7 +13058,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	lantern: () => {
 		let e = new A();
 		e.name = "Lantern", e.userData.hang = !0;
-		let t = H(3814964, .7, .5), n = H(10123834, .8, .4), r = new l({
+		let t = V(3814964, .7, .5), n = V(10123834, .8, .4), r = new l({
 			color: 16760944,
 			emissive: 12607504,
 			emissiveIntensity: 1.2,
@@ -13079,7 +13079,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	hammer: () => {
 		let e = new A();
 		e.name = "Smith_Hammer", e.userData.hang = !0;
-		let t = H(6965802, 0, .8), n = H(5593182, .85, .4), r = H(3022616, 0, .9), i = new M(new k(.045, .055, .62, 8), t);
+		let t = V(6965802, 0, .8), n = V(5593182, .85, .4), r = V(3022616, 0, .9), i = new M(new k(.045, .055, .62, 8), t);
 		i.position.y = .2, e.add(i);
 		let a = new M(new k(.062, .062, .26, 8), r);
 		a.position.y = -.02, e.add(a);
@@ -13093,7 +13093,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	basket: () => {
 		let e = new A();
 		e.name = "Egg_Basket", e.userData.hang = !0;
-		let t = H(10517060, 0, .9), n = H(14209728, 0, .95), r = H(15919832, 0, .6), i = new M(new I(.2, .025, 6, 14, Math.PI), t);
+		let t = V(10517060, 0, .9), n = V(14209728, 0, .95), r = V(15919832, 0, .6), i = new M(new I(.2, .025, 6, 14, Math.PI), t);
 		i.rotation.z = Math.PI, i.position.y = .2, e.add(i);
 		let a = new M(new k(.26, .19, .24, 10), t);
 		a.position.y = .36, e.add(a);
@@ -13112,7 +13112,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	keys: () => {
 		let e = new A();
 		e.name = "Key_Ring", e.userData.hang = !0;
-		let t = H(6972512, .85, .4), n = H(11569728, .8, .4), r = new M(new I(.12, .022, 6, 16), t);
+		let t = V(6972512, .85, .4), n = V(11569728, .8, .4), r = new M(new I(.12, .022, 6, 16), t);
 		r.position.y = .14, e.add(r);
 		for (let [r, i, a] of [
 			[
@@ -13145,7 +13145,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	whip: () => {
 		let e = new A();
 		e.name = "Carter_Whip", e.userData.hang = !0;
-		let t = H(5913122, 0, .85), n = H(2759184, 0, .9), r = new M(new k(.022, .04, 1.6, 6), t);
+		let t = V(5913122, 0, .85), n = V(2759184, 0, .9), r = new M(new k(.022, .04, 1.6, 6), t);
 		r.position.y = -.62, e.add(r);
 		let i = [
 			[0, -1.42],
@@ -13160,7 +13160,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	hoe: () => {
 		let e = new A();
 		e.name = "Hoe", e.userData.hang = !0;
-		let t = H(9069112, 0, .85), n = H(5921888, .8, .45), r = new M(new k(.03, .036, 1.5, 6), t);
+		let t = V(9069112, 0, .85), n = V(5921888, .8, .45), r = new M(new k(.03, .036, 1.5, 6), t);
 		r.position.y = -.6, e.add(r);
 		let i = new M(new F(.3, .05, .2), n);
 		return i.position.set(.1, -1.36, 0), i.rotation.z = .25, e.add(i), e;
@@ -13168,7 +13168,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	pail: () => {
 		let e = new A();
 		e.name = "Pail", e.userData.hang = !0;
-		let t = H(9068084, 0, .85), n = H(4078136, .7, .5), r = H(15788760, 0, .5), i = new M(new I(.17, .018, 6, 14, Math.PI), n);
+		let t = V(9068084, 0, .85), n = V(4078136, .7, .5), r = V(15788760, 0, .5), i = new M(new I(.17, .018, 6, 14, Math.PI), n);
 		i.rotation.z = Math.PI, i.position.y = .16, e.add(i);
 		let a = new M(new k(.2, .16, .3, 10), t);
 		a.position.y = .36, e.add(a);
@@ -13182,7 +13182,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	flour: () => {
 		let e = new A();
 		e.name = "Flour_Sack", e.userData.hang = !0;
-		let t = H(14208174, 0, .95), n = H(6965802, 0, .9), r = new M(new k(.05, .08, .16, 8), t);
+		let t = V(14208174, 0, .95), n = V(6965802, 0, .9), r = new M(new k(.05, .08, .16, 8), t);
 		r.position.y = .12, e.add(r);
 		let i = new M(new I(.06, .016, 4, 10), n);
 		i.rotation.x = Math.PI / 2, i.position.y = .1, e.add(i);
@@ -13192,7 +13192,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	apron: () => {
 		let e = new A();
 		e.name = "Apron";
-		let t = H(6964264, 0, .85), n = H(3022616, 0, .9), r = new M(new F(.32, .4, .04), t);
+		let t = V(6964264, 0, .85), n = V(3022616, 0, .9), r = new M(new F(.32, .4, .04), t);
 		r.position.set(0, .32, .33), r.rotation.x = -.08, r.name = "Apron_Bib", e.add(r);
 		for (let n of [-.1, .1]) {
 			let r = new M(new F(.19, .3, .04), t);
@@ -13204,7 +13204,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	kettle: () => {
 		let e = new A();
 		e.name = "Kettle_Hat";
-		let t = H(7828334, .6, .55), n = H(5657166, .6, .6), r = H(10103326, 0, .9), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = V(7828334, .6, .55), n = V(5657166, .6, .6), r = V(10103326, 0, .9), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		i.scale.set(1, .72, 1), i.position.set(0, .6, .02), e.add(i);
 		let a = new M(new k(.62, .9, .12, 16, 1, !0), n);
 		a.position.set(0, .56, .02), e.add(a);
@@ -13218,7 +13218,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reedhat: () => {
 		let e = new A();
 		e.name = "Reed_Hat";
-		let t = H(10521170, 0, .95), n = H(4872756, 0, .9), r = new M(new L(1, .42, 14, 1, !0), t);
+		let t = V(10521170, 0, .95), n = V(4872756, 0, .9), r = new M(new L(1, .42, 14, 1, !0), t);
 		r.position.set(0, .78, .02), e.add(r);
 		let i = new M(new L(1, .42, 14, 1, !0), t.clone());
 		i.material.side = 1, i.position.copy(r.position), e.add(i);
@@ -13230,7 +13230,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	rag: () => {
 		let e = new A();
 		e.name = "Rag";
-		let t = H(12610120, 0, .95), n = H(8667178, 0, .95), r = (r, i, a, o, s, c = 0) => s.forEach((l, u) => {
+		let t = V(12610120, 0, .95), n = V(8667178, 0, .95), r = (r, i, a, o, s, c = 0) => s.forEach((l, u) => {
 			let d = new M(new F(i / s.length, l, .03), u % 3 == 1 ? n : t);
 			d.position.set(r + (u + .5) * (i / s.length) - i / 2, o - l / 2, a), d.rotation.x = c, d.name = "Rag_Cloth", e.add(d);
 		});
@@ -13261,7 +13261,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	billhook: () => {
 		let e = new A();
 		e.name = "Billhook";
-		let t = H(6967862, 0, .85), n = H(5593180, .8, .45), r = new M(new k(.04, .05, 1.9, 7), t);
+		let t = V(6967862, 0, .85), n = V(5593180, .8, .45), r = new M(new k(.04, .05, 1.9, 7), t);
 		r.position.y = .45, e.add(r);
 		let i = new M(new F(.06, .46, .2), n);
 		i.position.set(0, 1.5, .08), e.add(i);
@@ -13271,7 +13271,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	cagepole: () => {
 		let e = new A();
 		e.name = "Cagepole";
-		let t = H(3023904, 0, .85), n = H(3814964, .75, .45), r = new l({
+		let t = V(3023904, 0, .85), n = V(3814964, .75, .45), r = new l({
 			color: 13154559,
 			emissive: 7360720,
 			emissiveIntensity: 1.3,
@@ -13292,7 +13292,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	boathook: () => {
 		let e = new A();
 		e.name = "Boathook";
-		let t = H(4076070, 0, .85), n = H(4869198, .8, .45), r = H(9075282, 0, .95), i = new M(new k(.045, .055, 2.1, 7), t);
+		let t = V(4076070, 0, .85), n = V(4869198, .8, .45), r = V(9075282, 0, .95), i = new M(new k(.045, .055, 2.1, 7), t);
 		i.position.y = .5, e.add(i);
 		let a = new M(new L(.06, .34, 6), n);
 		a.position.y = 1.72, e.add(a);
@@ -13304,7 +13304,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	choirlamp: () => {
 		let e = new A();
 		e.name = "Choirlamp", e.userData.hang = !0;
-		let t = H(12106944, .7, .4), n = new l({
+		let t = V(12106944, .7, .4), n = new l({
 			color: 14741759,
 			emissive: 6328528,
 			emissiveIntensity: 1.4,
@@ -13325,7 +13325,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	marshlamp: () => {
 		let e = new A();
 		e.name = "Marshlamp", e.userData.hang = !0;
-		let t = H(4866096, 0, .9), n = new l({
+		let t = V(4866096, 0, .9), n = new l({
 			color: 14217416,
 			emissive: 7385200,
 			emissiveIntensity: 1.3,
@@ -13343,7 +13343,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	crook: () => {
 		let e = new A();
 		e.name = "Crook", e.userData.hang = "up";
-		let t = H(4864552, 0, .9), n = new M(new k(.035, .045, 1.8, 6), t);
+		let t = V(4864552, 0, .9), n = new M(new k(.035, .045, 1.8, 6), t);
 		n.position.y = .3, n.rotation.z = .04, e.add(n);
 		let r = new M(new I(.13, .035, 5, 10, Math.PI * 1.2), t);
 		return r.position.set(.12, 1.22, 0), e.add(r), e;
@@ -13351,7 +13351,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	habit: () => {
 		let e = new A();
 		e.name = "Habit";
-		let t = H(9079940, 0, .95), n = H(6185050, 0, .95), r = H(4876850, 0, .9), i = new M(new I(.24, .09, 6, 12), t);
+		let t = V(9079940, 0, .95), n = V(6185050, 0, .95), r = V(4876850, 0, .9), i = new M(new I(.24, .09, 6, 12), t);
 		i.rotation.x = Math.PI / 2, i.position.y = .2, i.name = "Habit_Cloth", e.add(i);
 		for (let [r, i] of [[.22, .1], [-.24, -.08]]) for (let a = 0; a < 5; a++) {
 			let o = .62 + a * 7 % 5 * .06, s = new M(new F(.1, o, .03), a % 2 ? n : t);
@@ -13387,7 +13387,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	chapelsword: () => {
 		let e = new A();
 		e.name = "Chapel_Sword";
-		let t = H(11450047, .9, .28), n = H(7568004, .9, .35), r = H(13608540, .85, .32), i = H(15722712, 0, .85), a = new le([
+		let t = V(11450047, .9, .28), n = V(7568004, .9, .35), r = V(13608540, .85, .32), i = V(15722712, 0, .85), a = new le([
 			[0, -.02],
 			[.075, 0],
 			[.07, 1.02],
@@ -13426,7 +13426,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return d.rotation.x = Math.PI / 2, d.position.y = -.21, e.add(d), e;
 	},
 	psalter: () => {
-		let e = vl({
+		let e = yl({
 			name: "Chained_Psalter",
 			w: .4,
 			h: .36,
@@ -13436,7 +13436,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			pages: 15260864,
 			clasp: 12095548,
 			corners: !0
-		}), t = H(9080984, .85, .4), n = new A();
+		}), t = V(9080984, .85, .4), n = new A();
 		n.userData.hang = !0, n.position.set(0, .08, -.2), e.add(n);
 		for (let e = 0; e < 9; e++) {
 			let r = new M(new I(.035, .012, 4, 8), t);
@@ -13446,7 +13446,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return r.position.y = .55, n.add(r), e;
 	},
 	hours: () => {
-		let e = vl({
+		let e = yl({
 			name: "Book_of_Hours",
 			w: .3,
 			h: .26,
@@ -13458,7 +13458,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			corners: !0
 		});
 		for (let [t, n] of [[-.03, 10103338], [.04, 13608540]]) {
-			let r = new M(new F(.01, .2, .03), H(n, 0, .8));
+			let r = new M(new F(.01, .2, .03), V(n, 0, .8));
 			r.position.set(0, -.02, t), r.name = "Book_of_Hours_Ribbon", e.add(r);
 		}
 		return e;
@@ -13466,7 +13466,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	spiritstaff: () => {
 		let e = new A();
 		e.name = "Spirit_Staff", e.userData.hang = "up";
-		let t = H(8017460, 0, .88), n = H(11048314, 0, .95), r = H(15524554, 0, .7), i = H(3815988, 0, .9), a = H(11549226, .1, .5), o = [];
+		let t = V(8017460, 0, .88), n = V(11048314, 0, .95), r = V(15524554, 0, .7), i = V(3815988, 0, .9), a = V(11549226, .1, .5), o = [];
 		for (let e = 0; e <= 10; e++) {
 			let t = e / 10;
 			o.push(new P(Math.sin(t * 9) * .03, -.62 + t * 1.72, Math.cos(t * 7) * .025));
@@ -13505,7 +13505,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	antlerrod: () => {
 		let e = new A();
 		e.name = "Antler_Rod";
-		let t = H(13286814, 0, .75), n = H(15656140, 0, .6), r = H(6965808, 0, .9), i = new Ge([
+		let t = V(13286814, 0, .75), n = V(15656140, 0, .6), r = V(6965808, 0, .9), i = new Ge([
 			new P(0, -.26, 0),
 			new P(.02, .2, 0),
 			new P(-.02, .55, .01),
@@ -13551,7 +13551,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	fetish: () => {
 		let e = new A();
 		e.name = "Bone_Fetish", e.userData.hang = !0, e.scale.setScalar(1.5);
-		let t = H(14866108, 0, .7), n = H(6961698, 0, .9), r = H(10103338, .1, .4), i = H(4868672, 0, .9), a = new M(new k(.01, .01, .1, 4), n);
+		let t = V(14866108, 0, .7), n = V(6961698, 0, .9), r = V(10103338, .1, .4), i = V(4868672, 0, .9), a = new M(new k(.01, .01, .1, 4), n);
 		a.position.y = .05, e.add(a);
 		let o = new M(new j(.04, 8, 6), n);
 		o.position.y = .12, e.add(o), e.children.forEach((e) => {
@@ -13590,14 +13590,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return e;
 	},
 	coif: () => {
-		let e = El({
+		let e = Dl({
 			name: "Chapel_Coif",
 			cloth: 14208176,
 			shade: 11049598,
 			open: .78,
 			rz: .66,
 			tip: 0
-		}), t = H(13608540, .85, .32), n = H(14208176, 0, .9), r = new M(new I(1, .04, 5, 32, Math.PI), t), i = xl(.66, .7);
+		}), t = V(13608540, .85, .32), n = V(14208176, 0, .9), r = new M(new I(1, .04, 5, 32, Math.PI), t), i = Sl(.66, .7);
 		r.rotation.x = Math.PI / 2 + .12, r.scale.set(i.hx * .97, .505 - i.cz, 1), r.position.set(0, .68, i.cz), r.name = "Chapel_Coif_Band", r.userData.onFace = !0, e.add(r);
 		let a = new M(new k(.46, .72, .3, 22, 1, !0), new l({
 			color: 14208176,
@@ -13609,14 +13609,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return o.position.set(0, .2, -.12), o.name = "Chapel_Coif_Veil", e.add(o), e;
 	},
 	hidecowl: () => {
-		let e = El({
+		let e = Dl({
 			name: "Hide_Cowl",
 			cloth: 8022608,
 			shade: 4865580,
 			open: .7,
 			rz: .72,
 			tip: .35
-		}), t = H(5917240, 0, 1), n = H(14866108, 0, .7);
+		}), t = V(5917240, 0, 1), n = V(14866108, 0, .7);
 		for (let n = 0; n < 14; n++) {
 			let r = n / 14 * Math.PI * 2;
 			if (Math.abs(Math.sin(r) - 1) < .2) continue;
@@ -13624,12 +13624,12 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			i.position.set(Math.cos(r) * .52, -.16 + n % 2 * .05, Math.sin(r) * .5 - .06), i.scale.set(1, .8, 1), i.rotation.set(n, n * 2, 0), i.name = "Hide_Cowl_Ruff", e.add(i);
 		}
 		for (let t = -3; t <= 3; t++) {
-			let r = Math.PI / 2 + t * .2, i = new M(new j(.04, 6, 5), n), a = .8 - Math.abs(t) * .025, o = xl(.72, a);
+			let r = Math.PI / 2 + t * .2, i = new M(new j(.04, 6, 5), n), a = .8 - Math.abs(t) * .025, o = Sl(.72, a);
 			i.position.set(Math.cos(r) * (o.hx + .02), a, Math.sin(r) * (o.hz + .02) + o.cz), i.userData.onFace = !0, e.add(i);
 		}
 		return e;
 	},
-	hood: () => El({
+	hood: () => Dl({
 		name: "Rogue_Hood",
 		cloth: 6967876,
 		shade: 3022872,
@@ -13640,7 +13640,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	amulet: () => {
 		let e = new A();
 		e.name = "Amulet";
-		let t = H(11043898, .85, .4), n = H(14263361, .9, .3), r = new l({
+		let t = V(11043898, .85, .4), n = V(14263361, .9, .3), r = new l({
 			color: 4164863,
 			metalness: .1,
 			roughness: .15,
@@ -13659,7 +13659,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	charm: () => {
 		let e = new A();
 		e.name = "Charm";
-		let t = H(15129796, 0, .7), n = H(6961698, 0, .9), r = H(10103338, .1, .35), i = new A();
+		let t = V(15129796, 0, .7), n = V(6961698, 0, .9), r = V(10103338, .1, .35), i = new A();
 		i.position.set(-.4, 0, .2), i.rotation.y = -.9, i.scale.setScalar(1.5), e.add(i);
 		let a = new M(new k(.009, .009, .14, 4), n);
 		a.position.set(0, .17, 0), i.add(a);
@@ -13674,7 +13674,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	quiver: () => {
 		let e = new A();
 		e.name = "Quiver";
-		let t = H(5913126, 0, .85), n = H(3022616, 0, .9), r = H(11569754, 0, .8), i = H(14209216, 0, .9), a = new A();
+		let t = V(5913126, 0, .85), n = V(3022616, 0, .9), r = V(11569754, 0, .8), i = V(14209216, 0, .9), a = new A();
 		a.position.set(-.08, -.02, -.46), a.rotation.z = .42, e.add(a);
 		let o = new M(new k(.11, .09, .66, 10), t);
 		a.add(o);
@@ -13694,11 +13694,11 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	boltcase: () => {
 		let e = new A();
 		e.name = "Bolt_Case";
-		let t = H(4861986, 0, .85), n = H(9080984, .85, .4), r = H(10123856, 0, .8), i = new M(new F(.12, .3, .16), t);
+		let t = V(4861986, 0, .85), n = V(9080984, .85, .4), r = V(10123856, 0, .8), i = new M(new F(.12, .3, .16), t);
 		i.position.set(-.42, .12, .08), i.rotation.z = -.15, e.add(i);
 		let a = new M(new F(.13, .03, .17), n);
 		a.position.set(-.44, .28, .08), a.rotation.z = -.15, e.add(a);
-		let o = H(15261900, 0, .85);
+		let o = V(15261900, 0, .85);
 		for (let [t, n] of [
 			[-.43, .03],
 			[-.45, .08],
@@ -13712,7 +13712,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}
 		return e;
 	},
-	huntbow: () => Dl({
+	huntbow: () => Ol({
 		name: "Hunting_Bow",
 		half: .7,
 		draw: .2,
@@ -13721,7 +13721,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		nock: 3022616,
 		r: .045
 	}),
-	longbow: () => Dl({
+	longbow: () => Ol({
 		name: "Yew_Longbow",
 		half: 1,
 		draw: .24,
@@ -13733,7 +13733,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	chain: () => {
 		let e = new A();
 		e.name = "Office_Chain";
-		let t = H(13672520, .85, .32), n = H(6965790, .8, .45), r = H(3815478, .8, .5), i = new Ge([
+		let t = V(13672520, .85, .32), n = V(6965790, .8, .45), r = V(3815478, .8, .5), i = new Ge([
 			[
 				-.34,
 				.25,
@@ -13791,10 +13791,10 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	hod: () => {
 		let e = new A();
 		e.name = "Slag_Hod";
-		let t = H(8017460, 0, .9), n = H(4078134, .7, .55), r = H(3811352, 0, .9), i = [
-			H(3025448, .1, .9),
-			H(4538426, .1, .85),
-			H(2367518, .1, .95)
+		let t = V(8017460, 0, .9), n = V(4078134, .7, .55), r = V(3811352, 0, .9), i = [
+			V(3025448, .1, .9),
+			V(4538426, .1, .85),
+			V(2367518, .1, .95)
 		], a = new l({
 			color: 16747072,
 			emissive: 13647888,
@@ -13894,7 +13894,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	shovel: () => {
 		let e = new A();
 		e.name = "Slag_Shovel";
-		let t = H(6965802, 0, .8), n = H(4078650, .85, .45), r = H(6961698, .4, .7), i = new M(new k(.045, .05, 1.6, 8), t);
+		let t = V(6965802, 0, .8), n = V(4078650, .85, .45), r = V(6961698, .4, .7), i = new M(new k(.045, .05, 1.6, 8), t);
 		i.position.y = .45, e.add(i);
 		let a = new M(new k(.06, .09, .22, 8), n);
 		a.position.y = 1.32, e.add(a);
@@ -13906,7 +13906,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	pickaxe: () => {
 		let e = new A();
 		e.name = "Miner_Pick", e.userData.hang = !0;
-		let t = H(6965802, 0, .8), n = H(4868166, .85, .42), r = new M(new k(.04, .05, .92, 8), t);
+		let t = V(6965802, 0, .8), n = V(4868166, .85, .42), r = new M(new k(.04, .05, .92, 8), t);
 		r.position.y = .38, e.add(r);
 		for (let t of [-1, 1]) {
 			let r = new M(new L(.055, .42, 6), n);
@@ -13918,7 +13918,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	minerlamp: () => {
 		let e = new A();
 		e.name = "Miner_Lamp", e.userData.hang = !0;
-		let t = H(13146696, .85, .35), n = H(3815478, .7, .5), r = new l({
+		let t = V(13146696, .85, .35), n = V(3815478, .7, .5), r = new l({
 			color: 16765056,
 			emissive: 13660184,
 			emissiveIntensity: 1.3,
@@ -13936,16 +13936,16 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		let s = new M(new k(.12, .11, .16, 12), t);
 		return s.position.y = .53, e.add(s), e;
 	},
-	minercap: () => _l(!1),
-	lampcap: () => _l(!0),
+	minercap: () => vl(!1),
+	lampcap: () => vl(!0),
 	beads: () => {
 		let e = new A();
 		e.name = "Wise_Beads";
 		let t = [
-			H(14866108, 0, .7),
-			H(10496542, .1, .4),
-			H(13666858, .2, .35),
-			H(2762276, .6, .5)
+			V(14866108, 0, .7),
+			V(10496542, .1, .4),
+			V(13666858, .2, .35),
+			V(2762276, .6, .5)
 		];
 		[
 			[.06, 0],
@@ -13998,13 +13998,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	garter: () => {
 		let e = new A();
 		e.name = "Sleeve_Garter";
-		let t = new M(new I(.15, .04, 6, 16), H(11546666, 0, .6));
+		let t = new M(new I(.15, .04, 6, 16), V(11546666, 0, .6));
 		return t.rotation.x = Math.PI / 2, t.position.y = .2, e.add(t), e;
 	},
 	emberhammer: () => {
 		let e = new A();
 		e.name = "Ember_Hammer", e.userData.hang = "up";
-		let t = H(5914148, 0, .8), n = H(3815998, .85, .4), r = H(3022616, 0, .9), i = new l({
+		let t = V(5914148, 0, .8), n = V(3815998, .85, .4), r = V(3022616, 0, .9), i = new l({
 			color: 16752720,
 			emissive: 14703120,
 			emissiveIntensity: 1.5,
@@ -14025,7 +14025,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tongs: () => {
 		let e = new A();
 		e.name = "Smith_Tongs", e.userData.hang = !0;
-		let t = H(3815998, .85, .42), n = new l({
+		let t = V(3815998, .85, .42), n = new l({
 			color: 16756832,
 			emissive: 14704656,
 			emissiveIntensity: 1.5,
@@ -14041,7 +14041,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	scales: () => {
 		let e = new A();
 		e.name = "Brass_Scales", e.userData.hang = !0;
-		let t = H(13146696, .85, .35), n = H(3811870, 0, .9), r = new M(new I(.05, .014, 5, 10), t);
+		let t = V(13146696, .85, .35), n = V(3811870, 0, .9), r = new M(new I(.05, .014, 5, 10), t);
 		r.position.y = .05, e.add(r);
 		let i = new M(new k(.018, .018, .12, 6), t);
 		i.position.y = .14, e.add(i);
@@ -14060,7 +14060,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	charter: () => {
 		let e = new A();
 		e.name = "Charter";
-		let t = H(14207136, 0, .85), n = H(9054752, 0, .6), r = H(11022366, .1, .4), i = new M(new k(.06, .06, .62, 12), t);
+		let t = V(14207136, 0, .85), n = V(9054752, 0, .6), r = V(11022366, .1, .4), i = new M(new k(.06, .06, .62, 12), t);
 		i.position.y = .2, i.name = "Charter_Roll", e.add(i);
 		for (let t of [0, .4]) {
 			let r = new M(new I(.062, .012, 4, 12), n);
@@ -14069,40 +14069,40 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		let a = new M(new k(.055, .055, .02, 12), r);
 		return a.rotation.z = Math.PI / 2, a.position.set(.08, .32, .03), e.add(a), e;
 	},
-	linenapron: () => pl({
+	linenapron: () => ml({
 		name: "Linen_Apron",
 		cloth: 13155488,
 		strap: 5913124
 	}),
-	beardcopper: () => gl({
+	beardcopper: () => _l({
 		name: "Beard_Copper",
 		hair: 10900520,
 		len: 1
 	}),
-	beardbraids: () => gl({
+	beardbraids: () => _l({
 		name: "Beard_Braids",
 		hair: 4867136,
 		len: .8,
 		braids: !0
 	}),
-	beardrust: () => gl({
+	beardrust: () => _l({
 		name: "Beard_Rust",
 		hair: 8272414,
 		len: .75,
 		braids: !0
 	}),
-	beardchestnut: () => gl({
+	beardchestnut: () => _l({
 		name: "Beard_Chestnut",
 		hair: 7224868,
 		len: .85
 	}),
-	beardash: () => gl({
+	beardash: () => _l({
 		name: "Beard_Ash",
 		hair: 9077368,
 		len: 1.15,
 		braids: !0
 	}),
-	beardcut: () => gl({
+	beardcut: () => _l({
 		name: "Beard_Cut",
 		hair: 3024416,
 		len: .45,
@@ -14111,7 +14111,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	assaybadge: () => {
 		let e = new A();
 		e.name = "Assay_Badge";
-		let t = H(13672520, .85, .32), n = H(3811856, .6, .5), r = new M(new k(.13, .13, .03, 18), t);
+		let t = V(13672520, .85, .32), n = V(3811856, .6, .5), r = new M(new k(.13, .13, .03, 18), t);
 		r.rotation.x = Math.PI / 2, r.position.set(0, .06, .43), e.add(r);
 		let i = new M(new F(.17, .02, .012), n);
 		i.position.set(0, .1, .45), e.add(i);
@@ -14123,10 +14123,10 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return a.position.set(0, .03, .45), e.add(a), e;
 	},
 	warpick: () => {
-		let e = sl.pickaxe();
+		let e = cl.pickaxe();
 		return e.name = "War_Pick", delete e.userData.hang, e.scale.setScalar(1.15), e;
 	},
-	forgehammer: () => ml({
+	forgehammer: () => hl({
 		name: "Forge_Sledge",
 		haft: 1,
 		head: [
@@ -14136,7 +14136,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		],
 		hot: !0
 	}),
-	greathammer: () => ml({
+	greathammer: () => hl({
 		name: "Oruth_Hammer",
 		haft: 1.45,
 		head: [
@@ -14150,13 +14150,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	gauntlet: () => {
 		let e = new A();
 		e.name = "Smith_Gauntlet";
-		let t = new M(new k(.15, .12, .26, 10), H(5913122, 0, .85));
+		let t = new M(new k(.15, .12, .26, 10), V(5913122, 0, .85));
 		return t.position.y = .3, e.add(t), e;
 	},
 	shackle: () => {
 		let e = new A();
 		e.name = "Binding_Shackle";
-		let t = H(4867652, .8, .5), n = H(6961698, .4, .7), r = new M(new k(.16, .16, .16, 10), t);
+		let t = V(4867652, .8, .5), n = V(6961698, .4, .7), r = new M(new k(.16, .16, .16, 10), t);
 		r.position.y = .3, e.add(r);
 		for (let r = 0; r < 5; r++) {
 			let i = new M(new I(.05, .016, 4, 8), r % 2 ? n : t);
@@ -14205,12 +14205,12 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}
 		return e;
 	},
-	censer: () => hl(1),
-	bigcenser: () => hl(1.5),
+	censer: () => gl(1),
+	bigcenser: () => gl(1.5),
 	scalepan: () => {
 		let e = new A();
 		e.name = "Scale_Pan", e.userData.hang = !0;
-		let t = H(13672520, .85, .32), n = H(4867652, .8, .5);
+		let t = V(13672520, .85, .32), n = V(4867652, .8, .5);
 		for (let t = 0; t < 6; t++) {
 			let r = new M(new I(.045, .014, 4, 8), n);
 			r.scale.y = 1.5, r.position.y = .06 + t * .1, t % 2 && (r.rotation.y = Math.PI / 2), e.add(r);
@@ -14225,13 +14225,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sleeveguard: () => {
 		let e = new A();
 		e.name = "Sleeve_Guard";
-		let t = new M(new k(.15, .13, .36, 10), H(1973278, 0, .8));
+		let t = new M(new k(.15, .13, .36, 10), V(1973278, 0, .8));
 		return t.position.y = .2, e.add(t), e;
 	},
 	swordcane: () => {
 		let e = new A();
 		e.name = "Sword_Cane";
-		let t = H(12107976, .9, .28), n = H(1710104, .3, .4), r = H(13159632, .9, .3), i = new M(new k(.04, .04, .3, 8), n);
+		let t = V(12107976, .9, .28), n = V(1710104, .3, .4), r = V(13159632, .9, .3), i = new M(new k(.04, .04, .3, 8), n);
 		i.position.y = 0, e.add(i);
 		let a = new M(new j(.06, 10, 8), r);
 		a.position.y = -.17, e.add(a);
@@ -14243,7 +14243,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	poker: () => {
 		let e = new A();
 		e.name = "Furnace_Rake";
-		let t = H(3815478, .85, .45), n = H(5914148, 0, .8), r = new l({
+		let t = V(3815478, .85, .45), n = V(5914148, 0, .8), r = new l({
 			color: 16752720,
 			emissive: 14703120,
 			emissiveIntensity: 1.5,
@@ -14267,7 +14267,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}));
 		t.position.set(0, .2, -.02), e.add(t);
 		for (let t of [-1, 1]) {
-			let n = new M(new j(.035, 6, 5), H(13146696, .85, .35));
+			let n = new M(new j(.035, 6, 5), V(13146696, .85, .35));
 			n.position.set(t * .32, .26, .42), e.add(n);
 		}
 		return e.traverse((e) => {
@@ -14277,7 +14277,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	halberd: () => {
 		let e = new A();
 		e.name = "Halberd", e.userData.hang = "up";
-		let t = H(6965802, 0, .8), n = H(9080984, .85, .35), r = H(10103328, 0, .8), i = new M(new k(.04, .045, 2.2, 8), t);
+		let t = V(6965802, 0, .8), n = V(9080984, .85, .35), r = V(10103328, 0, .8), i = new M(new k(.04, .045, 2.2, 8), t);
 		i.position.y = .3, e.add(i);
 		let a = new M(new L(.05, .36, 6), n);
 		a.position.y = 1.58, e.add(a);
@@ -14291,7 +14291,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	specs: () => {
 		let e = new A();
 		e.name = "Spectacles";
-		let t = H(13148240, .85, .35);
+		let t = V(13148240, .85, .35);
 		for (let n of [-1, 1]) {
 			let r = new M(new I(.1, .018, 5, 14), t);
 			r.position.set(n * .17, .36, .55), e.add(r);
@@ -14299,7 +14299,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		let n = new M(new F(.12, .02, .02), t);
 		return n.position.set(0, .38, .56), e.add(n), e;
 	},
-	kerchief: () => El({
+	kerchief: () => Dl({
 		name: "Kerchief",
 		cloth: 9059876,
 		shade: 3806732,
@@ -14307,7 +14307,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		rz: .66,
 		tip: .12
 	}),
-	widowhood: () => El({
+	widowhood: () => Dl({
 		name: "Widow_Hood",
 		cloth: 2499108,
 		shade: 789002,
@@ -14318,7 +14318,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	boardingaxe: () => {
 		let e = new A();
 		e.name = "Boarding_Axe";
-		let t = H(4864554, 0, .8), n = H(11055286, .85, .32), r = H(10127968, 0, .95), i = new M(new k(.04, .05, 1.12, 7), t);
+		let t = V(4864554, 0, .8), n = V(11055286, .85, .32), r = V(10127968, 0, .95), i = new M(new k(.04, .05, 1.12, 7), t);
 		i.position.y = .36, e.add(i);
 		let a = new M(new k(.058, .058, .26, 7), r);
 		a.position.y = 0, e.add(a);
@@ -14344,7 +14344,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sailrig: () => {
 		let e = new A();
 		e.name = "Sail_Rig";
-		let t = H(1447962, .1, .35), n = H(10127968, 0, .95), r = H(4090426, 0, .9), i = new M(new I(.25, .07, 6, 14), t);
+		let t = V(1447962, .1, .35), n = V(10127968, 0, .95), r = V(4090426, 0, .9), i = new M(new I(.25, .07, 6, 14), t);
 		i.rotation.x = Math.PI / 2, i.position.set(0, .2, -.02), i.name = "Sail_Rig_Collar", e.add(i);
 		let a = new M(new F(.46, .3, .03), t);
 		a.position.set(0, .06, -.3), a.rotation.x = -.15, a.name = "Sail_Rig_Collar", e.add(a);
@@ -14426,7 +14426,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tarhat: () => {
 		let e = new A();
 		e.name = "Tar_Hat", e.scale.setScalar(.84), e.position.y = .12;
-		let t = H(1711136, .15, .3), n = H(6978186, 0, .8), r = new M(new k(.52, .56, .2, 16), t);
+		let t = V(1711136, .15, .3), n = V(6978186, 0, .8), r = new M(new k(.52, .56, .2, 16), t);
 		r.position.set(0, 1, -.04), e.add(r);
 		let i = new M(new j(.52, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		i.scale.y = .4, i.position.set(0, 1.1, -.04), e.add(i);
@@ -14440,7 +14440,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	anchorchain: () => {
 		let e = new A();
 		e.name = "Anchor_Chain", e.userData.hang = !0;
-		let t = H(4868166, .8, .5), n = H(8014378, .4, .75);
+		let t = V(4868166, .8, .5), n = V(8014378, .4, .75);
 		for (let r = 0; r < 7; r++) {
 			let i = new M(new I(.075, .028, 5, 10), r % 3 == 1 ? n : t);
 			i.scale.y = 1.5, i.position.y = .08 + r * .14, r % 2 && (i.rotation.y = Math.PI / 2), e.add(i);
@@ -14456,7 +14456,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	chainsash: () => {
 		let e = new A();
 		e.name = "Chain_Sash";
-		let t = H(5920854, .8, .5), n = H(9065008, .4, .75), r = new Ge([
+		let t = V(5920854, .8, .5), n = V(9065008, .4, .75), r = new Ge([
 			[
 				-.3,
 				.3,
@@ -14507,7 +14507,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 1711140,
 			roughness: .85,
 			side: 2
-		}), n = H(13148232, .8, .4), r = H(3828324, 0, .8), i = new M(new k(.98, .98, .24, 24, 1, !1, -Math.PI / 2, Math.PI), t);
+		}), n = V(13148232, .8, .4), r = V(3828324, 0, .8), i = new M(new k(.98, .98, .24, 24, 1, !1, -Math.PI / 2, Math.PI), t);
 		i.rotation.set(Math.PI / 2, 0, 0), i.scale.set(1, 1, .5), i.position.set(0, .86, -.05), e.add(i);
 		let a = new M(new I(.98, .035, 5, 28, Math.PI), n);
 		a.scale.set(1, .5, 1), a.position.set(0, .86, .075), e.add(a);
@@ -14523,7 +14523,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	berthsbook: () => {
 		let e = new A();
 		e.name = "Berths_Book", e.scale.setScalar(.66);
-		let t = H(4086350, 0, .85), n = H(12102788, 0, .95), r = H(2761760, 0, .9), i = H(4090426, 0, .9), a = new M(new F(.28, .52, .56), t);
+		let t = V(4086350, 0, .85), n = V(12102788, 0, .95), r = V(2761760, 0, .9), i = V(4090426, 0, .9), a = new M(new F(.28, .52, .56), t);
 		a.position.y = .3, a.name = "Berths_Book_Cover", e.add(a);
 		let o = new M(new F(.24, .48, .58), n);
 		o.position.set(.014, .3, 0), e.add(o);
@@ -14535,7 +14535,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	harbourpole: () => {
 		let e = new A();
 		e.name = "Berth_Pole";
-		let t = H(2762274, 0, .8), n = H(13148232, .8, .4), r = H(4869198, .8, .45), i = new l({
+		let t = V(2762274, 0, .8), n = V(13148232, .8, .4), r = V(4869198, .8, .45), i = new l({
 			color: 13695208,
 			emissive: 5288080,
 			emissiveIntensity: 1.4,
@@ -14566,7 +14566,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	cutlass: () => {
 		let e = new A();
 		e.name = "Cutlass";
-		let t = H(12633804, .9, .3), n = H(13148232, .8, .35), r = H(2760216, 0, .85), i = new le([
+		let t = V(12633804, .9, .3), n = V(13148232, .8, .35), r = V(2760216, 0, .85), i = new le([
 			[-.06, 0],
 			[.07, 0],
 			[.1, .5],
@@ -14596,9 +14596,9 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 13146666,
 			roughness: .9,
 			side: 2
-		}), n = bl(.66), r = new M(Sl(new j(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), n), t);
+		}), n = xl(.66), r = new M(Cl(new j(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), n), t);
 		r.name = "Headscarf_Cloth", e.add(r);
-		let i = new M(Sl(new j(1, 36, 10, Math.PI / 2 + 1, Math.PI * 2 - 2, Math.PI * .3, Math.PI * .26), n), t);
+		let i = new M(Cl(new j(1, 36, 10, Math.PI / 2 + 1, Math.PI * 2 - 2, Math.PI * .3, Math.PI * .26), n), t);
 		i.name = "Headscarf_Cloth", e.add(i);
 		let a = new M(new j(.16, 10, 8), t), o = n(0, .05, -1);
 		a.position.copy(o), a.position.z -= .05, a.name = "Headscarf_Cloth", e.add(a);
@@ -14615,7 +14615,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 2105896,
 			roughness: .85,
 			side: 2
-		}), n = H(13146666, .2, .7), r = new M(new k(.46, .54, .34, 14), t);
+		}), n = V(13146666, .2, .7), r = new M(new k(.46, .54, .34, 14), t);
 		r.position.set(0, 1.04, -.04), e.add(r);
 		let i = new M(new j(.46, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		i.scale.y = .3, i.position.set(0, 1.2, -.04), e.add(i);
@@ -14635,7 +14635,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sash: () => {
 		let e = new A();
 		e.name = "Sash";
-		let t = H(13146666, 0, .9), n = H(9070104, 0, .9), r = new M(new k(.42, .4, .16, 16, 1, !0), new l({
+		let t = V(13146666, 0, .9), n = V(9070104, 0, .9), r = new M(new k(.42, .4, .16, 16, 1, !0), new l({
 			color: 13146666,
 			roughness: .9,
 			side: 2
@@ -14660,7 +14660,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tollchain: () => {
 		let e = new A();
 		e.name = "Toll_Chain";
-		let t = H(13159632, .85, .3), n = H(6975092, .8, .45), r = H(14198856, .85, .3), i = new Ge([
+		let t = V(13159632, .85, .3), n = V(6975092, .8, .45), r = V(14198856, .85, .3), i = new Ge([
 			[
 				-.34,
 				.25,
@@ -14717,15 +14717,15 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return u.position.set(.05, -.31, 0), s.add(u), e;
 	},
 	ledger: () => {
-		let e = sl.book();
+		let e = cl.book();
 		return e.name = "Toll_Ledger", e.traverse((e) => {
-			e.isMesh && e.material.color.getHex() === 5906464 && (e.material = H(2372698, 0, .8));
+			e.isMesh && e.material.color.getHex() === 5906464 && (e.material = V(2372698, 0, .8));
 		}), e;
 	},
 	quayhook: () => {
 		let e = new A();
 		e.name = "Quay_Hook";
-		let t = H(9071172, 0, .8), n = H(5922402, .8, .45), r = H(15525072, 0, .85), i = H(10127968, 0, .95), a = new M(new k(.04, .045, 1.9, 7), t);
+		let t = V(9071172, 0, .8), n = V(5922402, .8, .45), r = V(15525072, 0, .85), i = V(10127968, 0, .95), a = new M(new k(.04, .045, 1.9, 7), t);
 		a.position.y = .38, e.add(a);
 		let o = new M(new L(.05, .28, 6), n);
 		o.position.y = 1.46, e.add(o);
@@ -14743,14 +14743,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return u.rotation.x = Math.PI / 2, u.position.y = .2, e.add(u), e;
 	},
 	sisterveil: () => {
-		let e = El({
+		let e = Dl({
 			name: "Sister_Veil",
 			cloth: 9079430,
 			shade: 3815992,
 			open: .8,
 			rz: .66,
 			tip: 0
-		}), t = H(15525072, 0, .85), n = xl(.66, .7), r = new M(new I(1, .045, 5, 32, Math.PI), t);
+		}), t = V(15525072, 0, .85), n = Sl(.66, .7), r = new M(new I(1, .045, 5, 32, Math.PI), t);
 		r.rotation.x = Math.PI / 2 + .12, r.scale.set(n.hx * .98, .505 - n.cz, 1), r.position.set(0, .7, n.cz), r.name = "Sister_Veil_Band", r.userData.onFace = !0, e.add(r);
 		let i = new M(new k(.5, .74, .95, 16, 1, !0, Math.PI * .6, Math.PI * .8), new l({
 			color: 9079430,
@@ -14762,7 +14762,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	boardingpike: () => {
 		let e = new A();
 		e.name = "Boarding_Pike";
-		let t = H(5916210, 0, .82), n = H(9080982, .85, .38), r = H(3816510, .8, .5), i = H(13146666, 0, .9), a = new M(new k(.042, .052, 2.3, 7), t);
+		let t = V(5916210, 0, .82), n = V(9080982, .85, .38), r = V(3816510, .8, .5), i = V(13146666, 0, .9), a = new M(new k(.042, .052, 2.3, 7), t);
 		a.position.y = .55, e.add(a);
 		let o = new M(new L(.055, .14, 6), r);
 		o.rotation.x = Math.PI, o.position.y = -.66, e.add(o);
@@ -14784,20 +14784,20 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return u.rotation.x = Math.PI / 2, u.position.y = 1.5, e.add(u), e;
 	},
 	sashwide: () => {
-		let e = sl.sash();
+		let e = cl.sash();
 		return e.name = "Sash_Wide", e.scale.set(1.24, 1, 1.3), e.position.y = -.02, e;
 	},
 	watchcap: () => {
 		let e = new A();
 		e.name = "Watch_Cap";
-		let t = H(4080722, 0, .95), n = H(5133412, 0, .95), r = new M(new j(.58, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = V(4080722, 0, .95), n = V(5133412, 0, .95), r = new M(new j(.58, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		r.scale.set(1, .62, 1.04), r.position.set(0, .72, -.06), e.add(r);
 		let i = new M(new I(.575, .07, 6, 20), n);
 		return i.rotation.x = Math.PI / 2 - .12, i.scale.set(1, 1.04, 1), i.position.set(0, .73, -.06), e.add(i), e.traverse((e) => {
 			e.isMesh && (e.name = "Watch_Cap");
 		}), e;
 	},
-	beardblack: () => gl({
+	beardblack: () => _l({
 		name: "Beard_Black",
 		hair: 1840658,
 		len: .45
@@ -14805,7 +14805,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	hanger: () => {
 		let e = new A();
 		e.name = "Hanger";
-		let t = H(13686492, .92, .26), n = H(14200912, .85, .3), r = H(1841700, 0, .8), i = new le([
+		let t = V(13686492, .92, .26), n = V(14200912, .85, .3), r = V(1841700, 0, .8), i = new le([
 			[-.045, 0],
 			[.05, 0],
 			[.08, .5],
@@ -14835,7 +14835,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 1711142,
 			roughness: .85,
 			side: 2
-		}), n = H(13148232, .8, .4), r = H(15919826, 0, .95), i = new M(new k(.46, .52, .26, 16), t);
+		}), n = V(13148232, .8, .4), r = V(15919826, 0, .95), i = new M(new k(.46, .52, .26, 16), t);
 		i.position.set(0, .99, -.04), e.add(i);
 		let a = new M(new j(.46, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		a.scale.y = .34, a.position.set(0, 1.12, -.04), e.add(a);
@@ -14874,7 +14874,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			e.isMesh && (e.name = "Cavalier_Hat");
 		}), e;
 	},
-	coatskirts: () => ll({
+	coatskirts: () => ul({
 		name: "Coat_Skirts",
 		cloth: 1976904,
 		gold: 12095550
@@ -14882,7 +14882,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	epaulettes: () => {
 		let e = new A();
 		e.name = "Epaulettes";
-		let t = H(13148232, .8, .4), n = H(9071144, .7, .5);
+		let t = V(13148232, .8, .4), n = V(9071144, .7, .5);
 		for (let r of [-1, 1]) {
 			let i = new M(new k(.13, .15, .05, 12), t);
 			i.position.set(r * .4, .3, -.02), i.rotation.z = r * -.35, e.add(i);
@@ -14898,7 +14898,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	commission: () => {
 		let e = new A();
 		e.name = "Commission";
-		let t = H(14733992, 0, .85), n = H(13148232, .7, .5), r = H(10100756, .05, .35), i = new M(new k(.095, .095, .62, 12), t);
+		let t = V(14733992, 0, .85), n = V(13148232, .7, .5), r = V(10100756, .05, .35), i = new M(new k(.095, .095, .62, 12), t);
 		i.name = "Commission_Roll", e.add(i);
 		for (let t of [-.2, .2]) {
 			let r = new M(new I(.097, .018, 4, 12), n);
@@ -14912,7 +14912,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	handlamp: () => {
 		let e = new A();
 		e.name = "Hand_Lamp", e.userData.hang = !0;
-		let t = H(13673552, .85, .32), n = new l({
+		let t = V(13673552, .85, .32), n = new l({
 			color: 16767120,
 			emissive: 14715432,
 			emissiveIntensity: 1.35,
@@ -14946,21 +14946,21 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}), e;
 	},
 	beardwhite: () => {
-		let e = gl({
+		let e = _l({
 			name: "Beard_White",
 			hair: 14999768,
 			len: .3
 		});
 		return e.scale.set(.82, 1, .8), e.position.z = .04, e;
 	},
-	towershield: () => ul({
+	towershield: () => dl({
 		name: "Tower_Shield",
 		face: 7216158,
 		back: 3810328,
 		metal: 11831356,
 		wings: 14200912
 	}),
-	championshield: () => ul({
+	championshield: () => dl({
 		name: "Champion_Shield",
 		face: 7216158,
 		back: 3810328,
@@ -14968,24 +14968,24 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		wings: 15254624,
 		laurel: !0
 	}),
-	gladius: () => dl({
+	gladius: () => fl({
 		name: "Gladius",
 		steel: 12896976,
 		fit: 11831356
 	}),
-	championsword: () => dl({
+	championsword: () => fl({
 		name: "Champion_Sword",
 		steel: 13686492,
 		fit: 13937228,
 		len: .84
 	}),
-	galea: () => fl({
+	galea: () => pl({
 		name: "Galea",
 		metal: 10122296,
 		band: 11831356,
 		crest: 10496036
 	}),
-	championhelm: () => fl({
+	championhelm: () => pl({
 		name: "Champion_Helm",
 		metal: 13147204,
 		band: 14727256,
@@ -15000,7 +15000,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 7216158,
 			roughness: .9,
 			side: 2
-		}), n = H(4862498, 0, .85), r = H(11831356, .85, .35), i = new M(new k(.4, .47, .34, 16, 1, !0), t);
+		}), n = V(4862498, 0, .85), r = V(11831356, .85, .35), i = new M(new k(.4, .47, .34, 16, 1, !0), t);
 		i.position.set(0, -.08, 0), i.name = "Pteruges_Kilt", e.add(i);
 		for (let t = 0; t < 12; t++) {
 			let i = t / 12 * Math.PI * 2, a = new M(new F(.1, .3, .025), n);
@@ -15013,7 +15013,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	pitchpot: () => {
 		let e = new A();
 		e.name = "Pitch_Pot", e.userData.hang = !0;
-		let t = H(9067062, 0, .85), n = H(1446420, .2, .3), r = H(10126424, 0, .95), i = new l({
+		let t = V(9067062, 0, .85), n = V(1446420, .2, .3), r = V(10126424, 0, .95), i = new l({
 			color: 16756816,
 			emissive: 13656080,
 			emissiveIntensity: 1.4,
@@ -15032,7 +15032,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	arminghat: () => {
 		let e = new A();
 		e.name = "Arming_Cap";
-		let t = H(7218212, 0, .95), n = H(3806228, 0, .95), r = H(4862498, 0, .85), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = V(7218212, 0, .95), n = V(3806228, 0, .95), r = V(4862498, 0, .85), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		i.scale.set(1, .66, 1.04), i.position.set(0, .6, -.04), e.add(i);
 		for (let t of [
 			-.5,
@@ -15052,7 +15052,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			e.isMesh && (e.name = "Arming_Cap");
 		}), e;
 	},
-	pitchapron: () => pl({
+	pitchapron: () => ml({
 		name: "Pitch_Apron",
 		cloth: 10118196,
 		strap: 3022616
@@ -15060,7 +15060,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	circlet: () => {
 		let e = new A();
 		e.name = "Circlet";
-		let t = H(14727248, .9, .25), n = H(10099220, .1, .25), r = .47, i = new M(new I(r, .035, 5, 28), t);
+		let t = V(14727248, .9, .25), n = V(10099220, .1, .25), r = .47, i = new M(new I(r, .035, 5, 28), t);
 		i.rotation.x = Math.PI / 2 - .2, i.scale.set(1, 1.1, 1), i.position.set(0, .7, 0), e.add(i);
 		let a = new M(new L(.065, .18, 4), t);
 		a.position.set(0, .82, .527), a.rotation.x = .2, e.add(a);
@@ -15076,7 +15076,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			e.isMesh && (e.name = "Circlet");
 		}), e;
 	},
-	lucancoat: () => ll({
+	lucancoat: () => ul({
 		name: "Lucan_Coat",
 		cloth: 1709592,
 		gold: 13148232,
@@ -15088,7 +15088,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	letters: () => {
 		let e = new A();
 		e.name = "Letters";
-		let t = H(14997172, 0, .9), n = H(13153418, 0, .9), r = H(6953500, 0, .8);
+		let t = V(14997172, 0, .9), n = V(13153418, 0, .9), r = V(6953500, 0, .8);
 		for (let r = 0; r < 4; r++) {
 			let i = new M(new F(.04, .34, .26), r % 2 ? n : t);
 			i.position.set(-.03 + r * .022, .24, r % 2 * .02), i.rotation.x = (r - 1.5) * .06, e.add(i);
@@ -15101,7 +15101,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	saltbrush: () => {
 		let e = new A();
 		e.name = "Salt_Brush";
-		let t = H(9071172, 0, .8), n = H(11054256, .8, .4), r = H(15657698, 0, .95), i = H(12896452, 0, .6), a = new M(new k(.028, .034, .5, 8), t);
+		let t = V(9071172, 0, .8), n = V(11054256, .8, .4), r = V(15657698, 0, .95), i = V(12896452, 0, .6), a = new M(new k(.028, .034, .5, 8), t);
 		a.position.y = .17, e.add(a);
 		let o = new M(new F(.07, .1, .2), n);
 		o.position.y = .46, e.add(o);
@@ -15113,7 +15113,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	saltpot: () => {
 		let e = new A();
 		e.name = "Salt_Pot", e.userData.hang = !0;
-		let t = H(9067066, 0, .85), n = H(10123850, 0, .95), r = H(15789284, 0, .95), i = new M(new I(.11, .016, 5, 12, Math.PI), n);
+		let t = V(9067066, 0, .85), n = V(10123850, 0, .95), r = V(15789284, 0, .95), i = new M(new I(.11, .016, 5, 12, Math.PI), n);
 		i.rotation.z = Math.PI, i.position.y = .16, e.add(i);
 		let a = new M(new k(.13, .1, .22, 10), t);
 		a.position.y = .3, e.add(a);
@@ -15125,7 +15125,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return c.position.set(.11, .27, .04), e.add(c), e;
 	},
 	namebook: () => {
-		let e = vl({
+		let e = yl({
 			name: "Book_of_Names",
 			w: .5,
 			h: .6,
@@ -15158,7 +15158,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 				.28
 			]
 		]) {
-			let i = new M(new F(.012, r, .035), H(n, 0, .8));
+			let i = new M(new F(.012, r, .035), V(n, 0, .8));
 			i.position.set(0, .06 - r / 2 + .04, t), i.rotation.x = t * .6, i.name = "Book_of_Names_Ribbon", e.add(i);
 		}
 		return e;
@@ -15166,13 +15166,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	namebookheld: () => {
 		let e = new A();
 		e.name = "Book_of_Names_Held";
-		let t = sl.namebook();
+		let t = cl.namebook();
 		return t.rotation.set(0, Math.PI / 2, .22), t.position.set(.12, -.42, .5), e.add(t), e;
 	},
 	handbell: () => {
 		let e = new A();
 		e.name = "Hand_Bell", e.userData.hang = !0;
-		let t = H(3022872, 0, .8), n = H(11569736, .85, .35), r = new M(new k(.035, .03, .2, 8), t);
+		let t = V(3022872, 0, .8), n = V(11569736, .85, .35), r = new M(new k(.035, .03, .2, 8), t);
 		r.position.y = .06, e.add(r);
 		let i = new M(new j(.05, 8, 6), t);
 		i.position.y = -.05, e.add(i);
@@ -15191,7 +15191,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	ferrypole: () => {
 		let e = new A();
 		e.name = "Ferry_Pole", e.userData.hang = "up";
-		let t = H(8021064, 0, .85), n = H(4869198, .8, .45), r = H(9075282, 0, .95), i = new M(new k(.04, .045, 2.3, 7), t);
+		let t = V(8021064, 0, .85), n = V(4869198, .8, .45), r = V(9075282, 0, .95), i = new M(new k(.04, .045, 2.3, 7), t);
 		i.position.y = -.2, e.add(i);
 		let a = new M(new L(.05, .16, 6), n);
 		a.rotation.x = Math.PI, a.position.y = -1.42, e.add(a);
@@ -15201,7 +15201,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	fleetoar: () => {
 		let e = new A();
 		e.name = "Fleet_Oar", e.userData.hang = "up";
-		let t = H(9073748, 0, .85), n = H(13674544, 0, .7), r = H(9080980, 0, .8), i = new M(new k(.04, .045, 1.7, 7), t);
+		let t = V(9073748, 0, .85), n = V(13674544, 0, .7), r = V(9080980, 0, .8), i = new M(new k(.04, .045, 1.7, 7), t);
 		i.position.y = -.05, e.add(i);
 		let a = new M(new F(.05, .62, .24), r);
 		a.position.y = 1.08, e.add(a);
@@ -15209,13 +15209,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return o.position.y = 1.32, e.add(o), e;
 	},
 	gracehat: () => {
-		let e = sl.tricorne();
+		let e = cl.tricorne();
 		e.name = "Grace_Hat";
 		let t = new l({
 			color: 3424316,
 			roughness: .9,
 			side: 2
-		}), n = H(13148232, .5, .45), r = H(4091976, 0, .9);
+		}), n = V(13148232, .5, .45), r = V(4091976, 0, .9);
 		e.traverse((e) => {
 			e.isMesh && (e.material = e.material.color.getHex() === 13146666 ? n : t);
 		});
@@ -15247,13 +15247,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return e;
 	},
 	gracecoat: () => {
-		let e = ll({
+		let e = ul({
 			name: "Grace_Coat",
 			cloth: 3031120,
 			gold: 10124860,
 			metal: .4,
 			len: .62
-		}), t = H(4091976, 0, .9);
+		}), t = V(4091976, 0, .9);
 		for (let n = 0; n < 9; n++) {
 			let r = Math.PI * .45 + n / 8 * Math.PI * 1.1, i = .12 + n * 7 % 5 * .04, a = new M(new F(.05, i, .02), t);
 			a.position.set(Math.sin(r) * .47, -.54 - i / 2 + .04, Math.cos(r) * .45), a.rotation.y = r, a.name = "Grace_Coat_Weed", e.add(a);
@@ -15263,7 +15263,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sternlantern: () => {
 		let e = new A();
 		e.name = "Stern_Lantern";
-		let t = sl.lantern();
+		let t = cl.lantern();
 		return t.scale.setScalar(.62), t.position.set(.42, -.06, .16), t.traverse((e) => {
 			e.isMesh && e.userData.glow && (e.material = new l({
 				color: 11071708,
@@ -15273,7 +15273,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			}), e.userData.glow = 9365708);
 		}), e.add(t), e;
 	},
-	sextoncoat: () => ll({
+	sextoncoat: () => ul({
 		name: "Sexton_Coat",
 		cloth: 1841692,
 		gold: 3025448,
@@ -15283,7 +15283,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	cudgel: () => {
 		let e = new A();
 		e.name = "Cudgel";
-		let t = H(5915696, 0, .85), n = H(3811868, 0, .9), r = H(5593180, .8, .45), i = new M(new k(.1, .045, .95, 8), t);
+		let t = V(5915696, 0, .85), n = V(3811868, 0, .9), r = V(5593180, .8, .45), i = new M(new k(.1, .045, .95, 8), t);
 		i.position.y = .4, i.name = "Cudgel_Club", e.add(i);
 		let a = new M(new k(.055, .055, .24, 8), n);
 		a.position.y = -.02, e.add(a);
@@ -15306,7 +15306,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	ropecoil: () => {
 		let e = new A();
 		e.name = "Rope_Coil";
-		let t = H(10521176, 0, .95), n = H(8021568, 0, .95), r = new Ge([
+		let t = V(10521176, 0, .95), n = V(8021568, 0, .95), r = new Ge([
 			[
 				-.3,
 				.28,
@@ -15364,7 +15364,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	buyerpurse: () => {
 		let e = new A();
 		e.name = "Buyer_Purse";
-		let t = H(4863012, 0, .85), n = H(9054750, 0, .8), r = H(14198856, .9, .3), i = H(11569754, 0, .85), a = H(4867652, .8, .5), o = new M(new j(.13, 10, 8), t);
+		let t = V(4863012, 0, .85), n = V(9054750, 0, .8), r = V(14198856, .9, .3), i = V(11569754, 0, .85), a = V(4867652, .8, .5), o = new M(new j(.13, 10, 8), t);
 		o.scale.set(.9, 1.15, .9), o.position.set(-.4, .02, .18), o.name = "Buyer_Purse_Bag", e.add(o);
 		let s = new M(new I(.06, .02, 5, 10), n);
 		s.rotation.x = Math.PI / 2, s.position.set(-.4, .15, .18), e.add(s);
@@ -15384,7 +15384,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}
 		return e;
 	},
-	buyerhood: () => El({
+	buyerhood: () => Dl({
 		name: "Buyer_Hood",
 		cloth: 6050384,
 		shade: 9055770,
@@ -15395,7 +15395,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	buyerrod: () => {
 		let e = new A();
 		e.name = "Buyer_Rod", e.userData.hang = "up";
-		let t = H(1972762, 0, .8), n = H(13146696, .85, .35), r = new l({
+		let t = V(1972762, 0, .8), n = V(13146696, .85, .35), r = new l({
 			color: 16752720,
 			emissive: 13650448,
 			emissiveIntensity: 1.4,
@@ -15414,7 +15414,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sheafbind: () => {
 		let e = new A();
 		e.name = "Sheaf_Bind";
-		let t = H(13152368, 0, .95), n = H(10125904, 0, .95), r = H(5914148, 0, .9), i = H(14205056, 0, .9);
+		let t = V(13152368, 0, .95), n = V(10125904, 0, .95), r = V(5914148, 0, .9), i = V(14205056, 0, .9);
 		for (let r = 0; r < 30; r++) {
 			let i = Math.PI * .62 + r / 29 * Math.PI * 1.76, a = r * 7 % 11 / 11, o = .62 + .14 * a, s = .31 + .03 * (r * 5 % 3), c = new M(new F(.05, o, .035), r % 3 ? t : n);
 			c.position.set(Math.cos(i) * s, 0 - (o - .62) / 2 + .06, Math.sin(i) * s), c.rotation.y = -i, c.rotation.z = (a - .5) * .12, c.name = "Sheaf_Bind_Straw", e.add(c);
@@ -15432,7 +15432,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sheafskirt: () => {
 		let e = new A();
 		e.name = "Sheaf_Skirt";
-		let t = H(13152368, 0, .95), n = H(10125904, 0, .95), r = H(5914148, 0, .9);
+		let t = V(13152368, 0, .95), n = V(10125904, 0, .95), r = V(5914148, 0, .9);
 		for (let r = 0; r < 24; r++) {
 			let i = Math.PI * .7 + r / 23 * Math.PI * 1.6, a = .42 + .16 * (r * 5 % 9 / 9), o = new M(new F(.06, a, .03), r % 3 ? t : n);
 			o.position.set(Math.cos(i) * .36, .14 - a / 2, Math.sin(i) * .33), o.rotation.y = -i, o.rotation.x = .08 * Math.sin(i), o.name = "Sheaf_Skirt_Straw", e.add(o);
@@ -15443,7 +15443,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tallyweight: () => {
 		let e = new A();
 		e.name = "Tally_Weight", e.userData.hang = !0, e.scale.setScalar(1.35);
-		let t = H(4868166, .8, .5), n = H(13146696, .85, .35);
+		let t = V(4868166, .8, .5), n = V(13146696, .85, .35);
 		for (let n = 0; n < 3; n++) {
 			let r = new M(new I(.05, .016, 4, 8), t);
 			r.scale.y = 1.5, r.position.y = .06 + n * .1, n % 2 && (r.rotation.y = Math.PI / 2), e.add(r);
@@ -15458,7 +15458,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tallysticks: () => {
 		let e = new A();
 		e.name = "Tally_Sticks";
-		let t = H(12097642, 0, .85), n = H(3811866, 0, .9), r = H(4861986, 0, .9);
+		let t = V(12097642, 0, .85), n = V(3811866, 0, .9), r = V(4861986, 0, .9);
 		for (let r = 0; r < 4; r++) {
 			let i = new M(new F(.04, .42, .04), t);
 			i.position.set(.4 + r % 2 * .04, -.02 + (r >> 1) * .03, .12 + (r >> 1) * .045), i.rotation.z = .25, e.add(i);
@@ -15473,7 +15473,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	clerkcap: () => {
 		let e = new A();
 		e.name = "Clerk_Cap", e.scale.setScalar(.72), e.position.y = .2;
-		let t = H(1841694, 0, .9), n = H(8022594, .3, .7), r = new M(new j(.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = V(1841694, 0, .9), n = V(8022594, .3, .7), r = new M(new j(.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		r.scale.y = .42, r.position.set(0, .98, -.06), e.add(r);
 		let i = new M(new k(.61, .61, .07, 16), n);
 		return i.position.set(0, .99, -.06), e.add(i), e.traverse((e) => {
@@ -15483,7 +15483,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	clerkchain: () => {
 		let e = new A();
 		e.name = "Clerk_Chain";
-		let t = H(5591630, .8, .5), n = H(8014378, .4, .75), r = new M(new I(.2, .05, 6, 14), t);
+		let t = V(5591630, .8, .5), n = V(8014378, .4, .75), r = new M(new I(.2, .05, 6, 14), t);
 		r.rotation.x = Math.PI / 2 - .2, r.position.set(0, .22, .02), r.name = "Clerk_Chain_Collar", e.add(r);
 		let i = new Ge([
 			[
@@ -15520,7 +15520,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	tallystick: () => {
 		let e = new A();
 		e.name = "Tally_Stick";
-		let t = H(11044442, 0, .85), n = H(3022868, 0, .9), r = H(13146696, .85, .35), i = H(4868166, .8, .5), a = new M(new F(.075, 1.9, .075), t);
+		let t = V(11044442, 0, .85), n = V(3022868, 0, .9), r = V(13146696, .85, .35), i = V(4868166, .8, .5), a = new M(new F(.075, 1.9, .075), t);
 		a.position.y = .5, a.name = "Tally_Stick_Rod", e.add(a);
 		for (let t = 0; t < 14; t++) {
 			let r = new M(new F(t % 5 == 4 ? .09 : .08, .016, .082), n);
@@ -15538,7 +15538,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return u.position.set(.19, 1.43, 0), e.add(u), e;
 	},
 	clerkledger: () => {
-		let e = vl({
+		let e = yl({
 			name: "Clerk_Ledger",
 			w: .6,
 			h: .5,
@@ -15550,7 +15550,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			corners: !0
 		});
 		e.scale.setScalar(.8);
-		let t = H(4868166, .8, .5);
+		let t = V(4868166, .8, .5);
 		for (let n = 0; n < 4; n++) {
 			let r = new M(new I(.05, .016, 4, 8), t);
 			r.scale.y = 1.5, r.position.set(0, 0 - n * .1, -.3), n % 2 && (r.rotation.y = Math.PI / 2), e.add(r);
@@ -15560,7 +15560,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reevechain: () => {
 		let e = new A();
 		e.name = "Reeve_Chain";
-		let t = H(5920338, .8, .45), n = H(3420204, .8, .5), r = H(13672520, .85, .32), i = new Ge([
+		let t = V(5920338, .8, .45), n = V(3420204, .8, .5), r = V(13672520, .85, .32), i = new Ge([
 			[
 				-.34,
 				.25,
@@ -15632,7 +15632,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	yewstaff: () => {
 		let e = new A();
 		e.name = "Yew_Staff", e.userData.hang = "up";
-		let t = H(6961702, 0, .85), n = H(3033640, 0, .9), r = H(12593182, .1, .45), i = H(14866108, 0, .7), a = H(6965808, 0, .9), o = [];
+		let t = V(6961702, 0, .85), n = V(3033640, 0, .9), r = V(12593182, .1, .45), i = V(14866108, 0, .7), a = V(6965808, 0, .9), o = [];
 		for (let e = 0; e <= 10; e++) {
 			let t = e / 10;
 			o.push(new P(Math.sin(t * 7) * .035, -.62 + t * 1.78, Math.cos(t * 5) * .03));
@@ -15689,7 +15689,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 4872756,
 			roughness: .95,
 			side: 2
-		}), n = H(3029536, 0, .95), r = new M(new k(.34, .5, .4, 18, 1, !0, Math.PI * .72, Math.PI * 1.56), t);
+		}), n = V(3029536, 0, .95), r = new M(new k(.34, .5, .4, 18, 1, !0, Math.PI * .72, Math.PI * 1.56), t);
 		r.position.set(0, .06, -.02), r.name = "Yew_Shawl_Wool", e.add(r);
 		let i = new M(new L(.3, .42, 3, 1, !0), t);
 		i.rotation.x = Math.PI, i.scale.z = .2, i.position.set(0, -.32, -.42), i.name = "Yew_Shawl_Wool", e.add(i);
@@ -15702,11 +15702,11 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	hazelwand: () => {
 		let e = new A();
 		e.name = "Hazel_Wand", e.userData.hang = "up";
-		let t = H(9071172, 0, .85), n = H(13153418, 0, .85), r = new l({
+		let t = V(9071172, 0, .85), n = V(13153418, 0, .85), r = new l({
 			color: 12101768,
 			roughness: .9,
 			side: 2
-		}), i = H(3811872, 0, .8), a = H(11546666, 0, .7), o = new M(new k(.025, .035, .95, 7), t);
+		}), i = V(3811872, 0, .8), a = V(11546666, 0, .7), o = new M(new k(.025, .035, .95, 7), t);
 		o.position.y = .26, e.add(o);
 		for (let t of [
 			.1,
@@ -15730,7 +15730,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	thornhelm: () => {
 		let e = new A();
 		e.name = "Thorn_Helm", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(7240278, .55, .6), n = H(8023128, 0, .95), r = H(10260084, 0, .9), i = H(14734518, 0, .7), a = H(5141556, 0, .85), o = new M(new j(.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = V(7240278, .55, .6), n = V(8023128, 0, .95), r = V(10260084, 0, .9), i = V(14734518, 0, .7), a = V(5141556, 0, .85), o = new M(new j(.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		o.scale.y = .85, o.position.set(0, .86, -.04), e.add(o);
 		for (let n of [-1, 1]) {
 			let r = new M(new F(.06, .42, .34), t);
@@ -15750,7 +15750,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		}
 		return e.traverse((e) => {
 			e.isMesh && (e.name = "Thorn_Helm");
-		}), Tl(e, [
+		}), El(e, [
 			[
 				-.45,
 				1.25,
@@ -15780,7 +15780,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	barkplate: () => {
 		let e = new A();
 		e.name = "Bark_Plate";
-		let t = H(8023128, 0, .95), n = H(10260084, 0, .9), r = H(6193204, 0, .95), i = H(14734518, 0, .7), a = H(7240278, .55, .6), o = new M(new k(.36, .3, .5, 12), a);
+		let t = V(8023128, 0, .95), n = V(10260084, 0, .9), r = V(6193204, 0, .95), i = V(14734518, 0, .7), a = V(7240278, .55, .6), o = new M(new k(.36, .3, .5, 12), a);
 		o.scale.z = .8, o.position.y = .02, e.add(o);
 		for (let r = 0; r < 16; r++) {
 			let i = r / 16 * Math.PI * 2, a = -.18 + r * 7 % 5 * .1, o = new M(new F(.16, .24, .06), r % 3 ? t : n);
@@ -15798,7 +15798,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			let n = new M(new L(.06, .16, 3), r);
 			n.scale.z = .3, n.position.set(.25 - t * .05, -.2 + t * .08, .3), n.rotation.set(.4, 0, .6 + t * .4), e.add(n);
 		}
-		return Tl(e, [
+		return El(e, [
 			[
 				-.38,
 				.3,
@@ -15846,7 +15846,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	thornspear: () => {
 		let e = new A();
 		e.name = "Thorn_Spear";
-		let t = H(4864552, 0, .9), n = H(14208174, 0, .7), r = H(6978130, .55, .55), i = H(3824170, 0, .85), a = [];
+		let t = V(4864552, 0, .9), n = V(14208174, 0, .7), r = V(6978130, .55, .55), i = V(3824170, 0, .85), a = [];
 		for (let e = 0; e <= 8; e++) {
 			let t = e / 8;
 			a.push(new P(Math.sin(t * 9) * .03, -.55 + t * 1.85, Math.cos(t * 7) * .025));
@@ -15868,7 +15868,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	wardencrown: () => {
 		let e = new A();
 		e.name = "Warden_Crown", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(6969924, 0, .9), n = H(5143092, 0, .85), r = H(8036426, 0, .8), i = H(16052960, .1, .45), a = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 6, !1), t);
+		let t = V(6969924, 0, .9), n = V(5143092, 0, .85), r = V(8036426, 0, .8), i = V(16052960, .1, .45), a = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 6, !1), t);
 		for (let t of [-1, 1]) {
 			e.add(a([
 				[
@@ -15933,7 +15933,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 3820074,
 			roughness: 1,
 			side: 2
-		}), n = H(6979132, 0, .95), r = H(5140528, 0, .9), i = new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .75, Math.PI * 1.5), t);
+		}), n = V(6979132, 0, .95), r = V(5140528, 0, .9), i = new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .75, Math.PI * 1.5), t);
 		i.position.set(0, -.22, -.06), i.name = "Moss_Mantle_Moss", e.add(i);
 		for (let t = 0; t < 14; t++) {
 			let r = Math.PI * .75 + t / 13 * Math.PI * 1.5, i = new M(new v(.09, 0), n);
@@ -15948,7 +15948,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reckoncap: () => {
 		let e = new A();
 		e.name = "Reckon_Cap", e.scale.setScalar(.72), e.position.y = .2;
-		let t = H(1841694, 0, .9), n = H(14725208, .85, .3), r = H(14209212, 0, .7), i = new M(new k(.52, .6, .8, 16), t);
+		let t = V(1841694, 0, .9), n = V(14725208, .85, .3), r = V(14209212, 0, .7), i = new M(new k(.52, .6, .8, 16), t);
 		i.position.set(0, 1.25, -.06), e.add(i);
 		for (let t of [
 			.9,
@@ -15966,7 +15966,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	beadchain: () => {
 		let e = new A();
 		e.name = "Bead_Chain";
-		let t = H(4868166, .8, .5), n = H(3025962, .8, .5), r = H(14209212, 0, .7), i = H(9077364, 0, .8), a = H(3811868, 0, .9), o = new M(new I(.3, .06, 6, 16), t);
+		let t = V(4868166, .8, .5), n = V(3025962, .8, .5), r = V(14209212, 0, .7), i = V(9077364, 0, .8), a = V(3811868, 0, .9), o = new M(new I(.3, .06, 6, 16), t);
 		o.rotation.x = Math.PI / 2, o.position.y = .3, e.add(o);
 		for (let r = 0; r < 9; r++) {
 			let i = new M(new I(.07, .025, 4, 8), r % 2 ? n : t);
@@ -15982,7 +15982,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reckonrod: () => {
 		let e = new A();
 		e.name = "Reckon_Rod";
-		let t = H(4078650, .8, .5), n = H(13146696, .85, .35), r = H(11051670, 0, .8), i = new M(new k(.035, .045, 2.2, 7), t);
+		let t = V(4078650, .8, .5), n = V(13146696, .85, .35), r = V(11051670, 0, .8), i = new M(new k(.035, .045, 2.2, 7), t);
 		i.position.y = .55, i.name = "Reckon_Rod_Rod", e.add(i);
 		for (let t of [1.3, 1.52]) {
 			let n = new M(new j(.11, 10, 8), r);
@@ -15996,7 +15996,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reevehat: () => {
 		let e = new A();
 		e.name = "Reeve_Hat", e.scale.setScalar(.74), e.position.y = .18;
-		let t = H(1972770, 0, .9), n = H(11569722, .85, .35), r = H(8003094, .1, .5), i = new M(new k(1.05, 1.05, .06, 20), t);
+		let t = V(1972770, 0, .9), n = V(11569722, .85, .35), r = V(8003094, .1, .5), i = new M(new k(1.05, 1.05, .06, 20), t);
 		i.position.set(0, .92, -.04), e.add(i);
 		let a = new M(new k(.5, .56, .62, 16), t);
 		a.position.set(0, 1.24, -.04), e.add(a);
@@ -16010,7 +16010,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reevehook: () => {
 		let e = new A();
 		e.name = "Reeve_Hook";
-		let t = H(6967352, 0, .85), n = H(5920854, .8, .4), r = H(12106944, .9, .25), i = H(3022868, 0, .9), a = H(11569722, .85, .35), o = new M(new k(.04, .05, 2.3, 7), t);
+		let t = V(6967352, 0, .85), n = V(5920854, .8, .4), r = V(12106944, .9, .25), i = V(3022868, 0, .9), a = V(11569722, .85, .35), o = new M(new k(.04, .05, 2.3, 7), t);
 		o.position.y = .55, o.name = "Reeve_Hook_Staff", e.add(o);
 		for (let t = 0; t < 9; t++) {
 			let n = new M(new F(.09, .014, .09), i);
@@ -16024,7 +16024,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return l.scale.z = .3, l.position.set(.22, 1.85, 0), l.rotation.z = -.25, e.add(l), e;
 	},
 	greatledger: () => {
-		let e = vl({
+		let e = yl({
 			name: "Great_Ledger",
 			w: .85,
 			h: .66,
@@ -16034,14 +16034,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			pages: 14208168,
 			clasp: 11569722,
 			corners: !0
-		}), t = H(4868166, .8, .5);
+		}), t = V(4868166, .8, .5);
 		for (let n = 0; n < 4; n++) {
 			let r = new M(new I(.06, .018, 4, 8), t);
 			r.scale.y = 1.5, r.position.set(0, -n * .12, -.36), n % 2 && (r.rotation.y = Math.PI / 2), e.add(r);
 		}
 		return e;
 	},
-	reevecoat: () => ll({
+	reevecoat: () => ul({
 		name: "Reeve_Coat",
 		cloth: 2759214,
 		gold: 11569722,
@@ -16049,14 +16049,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		len: .72
 	}),
 	antlerhood: () => {
-		let e = El({
+		let e = Dl({
 			name: "Antler_Hood",
 			cloth: 11043386,
 			shade: 4599823,
 			open: .78,
 			rz: .74,
 			tip: .2
-		}), t = H(14207140, 0, .7), n = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 5, !1), t);
+		}), t = V(14207140, 0, .7), n = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 5, !1), t);
 		for (let t of [-1, 1]) {
 			let r = n([
 				[
@@ -16115,7 +16115,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	moothorn: () => {
 		let e = new A();
 		e.name = "Moot_Horn";
-		let t = H(13153418, 0, .6), n = H(3811868, 0, .6), r = H(9071156, .7, .45), i = [];
+		let t = V(13153418, 0, .6), n = V(3811868, 0, .6), r = V(9071156, .7, .45), i = [];
 		for (let e = 0; e <= 8; e++) {
 			let t = e / 8;
 			i.push(new P(.42 + t * .12 - t * t * .1, -.02 - t * .2 + t * t * .28, .2 - t * .38));
@@ -16135,7 +16135,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sheafhead: () => {
 		let e = new A();
 		e.name = "Sheaf_Head", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(13152368, 0, .95), n = H(10125904, 0, .95), r = H(14205056, 0, .9), i = H(5914148, 0, .9);
+		let t = V(13152368, 0, .95), n = V(10125904, 0, .95), r = V(14205056, 0, .9), i = V(5914148, 0, .9);
 		for (let r = 0; r < 22; r++) {
 			let i = r / 22 * Math.PI * 2, a = new M(new F(.09, .9, .06), r % 3 ? t : n);
 			a.position.set(Math.cos(i) * .62, .9, Math.sin(i) * .58), a.rotation.y = -i, a.rotation.z = Math.cos(i) * .12, e.add(a);
@@ -16155,7 +16155,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	sheafarm: () => {
 		let e = new A();
 		e.name = "Sheaf_Arm";
-		let t = H(13152368, 0, .95), n = H(10125904, 0, .95), r = H(5914148, 0, .9);
+		let t = V(13152368, 0, .95), n = V(10125904, 0, .95), r = V(5914148, 0, .9);
 		for (let r = 0; r < 12; r++) {
 			let i = r / 12 * Math.PI * 2, a = new M(new F(.05, .5, .035), r % 3 ? t : n);
 			a.position.set(Math.cos(i) * .12, .2, Math.sin(i) * .12), a.rotation.y = -i, e.add(a);
@@ -16172,7 +16172,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			emissiveIntensity: .7,
 			roughness: .18,
 			metalness: .1
-		}), n = H(15791866, 0, .75), r = new l({
+		}), n = V(15791866, 0, .75), r = new l({
 			color: 6994152,
 			emissive: 1727114,
 			emissiveIntensity: .6,
@@ -16232,7 +16232,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	rimehelm: () => {
 		let e = new A();
 		e.name = "Rime_Helm", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(16054524, 0, .8), n = new l({
+		let t = V(16054524, 0, .8), n = new l({
 			color: 11856127,
 			emissive: 2783912,
 			emissiveIntensity: .6,
@@ -16253,13 +16253,13 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		let i = new M(new L(.06, .42, 4), n);
 		return i.rotation.x = Math.PI, i.position.set(.04, -.12, .42), i.name = "Rime_Helm_Ice", i.userData.glow = 9099519, e.add(i), e;
 	},
-	furmantle: () => cl({
+	furmantle: () => ll({
 		name: "Fur_Mantle",
 		fleece: 3025452,
 		shade: 6972006,
 		clasp: 14198856
 	}),
-	greatmantle: () => cl({
+	greatmantle: () => ll({
 		name: "Great_Mantle",
 		fleece: 2762280,
 		shade: 7235178,
@@ -16267,7 +16267,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		k: 1.18,
 		tails: !0
 	}),
-	greyfleece: () => cl({
+	greyfleece: () => ll({
 		name: "Grey_Fleece",
 		fleece: 10787984,
 		shade: 7235164,
@@ -16276,7 +16276,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	coalstole: () => {
 		let e = new A();
 		e.name = "Coal_Stole";
-		let t = H(10101784, 0, .85), n = H(14198856, .85, .3), r = new l({
+		let t = V(10101784, 0, .85), n = V(14198856, .85, .3), r = new l({
 			color: 16752720,
 			emissive: 14700570,
 			emissiveIntensity: 1.2,
@@ -16295,7 +16295,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	zealotbrand: () => {
 		let e = new A();
 		e.name = "Zealot_Brand";
-		let t = H(2762280, .85, .45), n = H(9051670, 0, .85), r = new l({
+		let t = V(2762280, .85, .45), n = V(9051670, 0, .85), r = new l({
 			color: 16752704,
 			emissive: 14700560,
 			emissiveIntensity: 1.6,
@@ -16316,7 +16316,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	embercrown: () => {
 		let e = new A();
 		e.name = "Ember_Crown";
-		let t = H(3814454, .8, .45), n = H(14198856, .85, .3), r = new l({
+		let t = V(3814454, .8, .45), n = V(14198856, .85, .3), r = new l({
 			color: 16756832,
 			emissive: 15753242,
 			emissiveIntensity: 1.8,
@@ -16332,14 +16332,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		return e;
 	},
 	hildveil: () => {
-		let e = El({
+		let e = Dl({
 			name: "Hild_Veil",
 			cloth: 13616818,
 			shade: 6972502,
 			open: .8,
 			rz: .66,
 			tip: 0
-		}), t = H(16184042, 0, .8), n = xl(.66, .7), r = new M(new I(1, .05, 5, 32, Math.PI), t);
+		}), t = V(16184042, 0, .8), n = Sl(.66, .7), r = new M(new I(1, .05, 5, 32, Math.PI), t);
 		r.rotation.x = Math.PI / 2 + .12, r.scale.set(n.hx * .98, .505 - n.cz, 1), r.position.set(0, .7, n.cz), r.name = "Hild_Veil_Band", r.userData.onFace = !0, e.add(r);
 		let i = new M(new k(.5, .74, .95, 16, 1, !0, Math.PI * .6, Math.PI * .8), new l({
 			color: 13616818,
@@ -16351,7 +16351,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	scrip: () => {
 		let e = new A();
 		e.name = "Scrip";
-		let t = H(14208176, 0, .9), n = H(5913124, 0, .85), r = H(16184042, 0, .8), i = new M(new F(.1, .26, .24), t);
+		let t = V(14208176, 0, .9), n = V(5913124, 0, .85), r = V(16184042, 0, .8), i = new M(new F(.1, .26, .24), t);
 		i.position.set(.42, -.02, .08), e.add(i);
 		let a = new M(new k(.05, .05, .14, 8), r);
 		a.rotation.x = Math.PI / 2, a.position.set(.44, .13, .08), e.add(a);
@@ -16361,7 +16361,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	priorstaff: () => {
 		let e = new A();
 		e.name = "Prior_Staff", e.userData.hang = "up";
-		let t = H(5916210, 0, .85), n = H(11569736, .85, .35), r = new M(new k(.045, .055, 2.2, 8), t);
+		let t = V(5916210, 0, .85), n = V(11569736, .85, .35), r = new M(new k(.045, .055, 2.2, 8), t);
 		r.position.y = .25, e.add(r);
 		let i = new M(new I(.14, .04, 6, 12, Math.PI * 1.2), t);
 		i.position.set(.14, 1.36, 0), i.rotation.z = -.1, e.add(i);
@@ -16384,16 +16384,16 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 				.35
 			]
 		]) {
-			let i = new M(new F(.05, .22, .01), H(t, 0, .9));
+			let i = new M(new F(.05, .22, .01), V(t, 0, .9));
 			i.position.set(.05, n - .1, .04), i.rotation.z = r, e.add(i);
 		}
 		return e;
 	}
 };
-function cl({ name: e, fleece: t, shade: n, clasp: r, k: i = 1, tails: a = !1 }) {
+function ll({ name: e, fleece: t, shade: n, clasp: r, k: i = 1, tails: a = !1 }) {
 	let o = new A();
 	o.name = e, o.scale.setScalar(i);
-	let s = H(t, 0, 1), c = H(n, 0, 1), u = H(r, .85, .3), d = new M(new I(.27, .1, 6, 14), s);
+	let s = V(t, 0, 1), c = V(n, 0, 1), u = V(r, .85, .3), d = new M(new I(.27, .1, 6, 14), s);
 	d.rotation.x = Math.PI / 2, d.scale.set(1.15, .95, 1), d.position.set(0, .2, -.02), o.add(d);
 	for (let e = 0; e < 16; e++) {
 		let t = e / 16 * Math.PI * 2, n = new M(new v(.085, 0), e % 3 ? s : c);
@@ -16417,14 +16417,14 @@ function cl({ name: e, fleece: t, shade: n, clasp: r, k: i = 1, tails: a = !1 })
 		t.isMesh && (t.name = e);
 	}), o;
 }
-function ll({ name: e, cloth: t, gold: n, len: r = .5, top: i = .08, r0: a = .41, r1: o = .46, metal: s = .8 }) {
+function ul({ name: e, cloth: t, gold: n, len: r = .5, top: i = .08, r0: a = .41, r1: o = .46, metal: s = .8 }) {
 	let c = new A();
 	c.name = e;
 	let u = new l({
 		color: t,
 		roughness: .85,
 		side: 2
-	}), d = H(n, s, .4);
+	}), d = V(n, s, .4);
 	for (let t of [-1, 1]) {
 		let n = t > 0 ? Math.PI * .36 : Math.PI * 1.05, s = Math.PI * .59, l = new M(new k(a, o, r, 12, 1, !0, n, s), u);
 		l.position.set(0, i - r / 2, -.02), l.scale.z = .92, l.name = e + "_Cloth", c.add(l);
@@ -16441,19 +16441,19 @@ function ll({ name: e, cloth: t, gold: n, len: r = .5, top: i = .08, r0: a = .41
 	}
 	return c;
 }
-function ul({ name: e, face: t, back: n, metal: r, wings: i, laurel: a = !1 }) {
+function dl({ name: e, face: t, back: n, metal: r, wings: i, laurel: a = !1 }) {
 	let o = new A();
 	o.name = e;
 	let s = .95, c = 1.12, d = 1.62, f = -.6499999999999999, p = new l({
 		color: t,
 		roughness: .75,
 		metalness: .05
-	}), m = H(n, 0, .9), h = new l({
+	}), m = V(n, 0, .9), h = new l({
 		color: r,
 		metalness: .85,
 		roughness: .35,
 		side: 2
-	}), g = H(i, .9, .3), _ = new M(new k(s, s, d, 16, 1, !0, -1.12 / 2, c), p);
+	}), g = V(i, .9, .3), _ = new M(new k(s, s, d, 16, 1, !0, -1.12 / 2, c), p);
 	_.position.z = f, o.add(_);
 	let v = new k(.8999999999999999, .8999999999999999, d, 16, 1, !0, -1.12 / 2, c), y = v.index.array;
 	for (let e = 0; e < y.length; e += 3) {
@@ -16500,10 +16500,10 @@ function ul({ name: e, face: t, back: n, metal: r, wings: i, laurel: a = !1 }) {
 		t.isMesh && (t.name = e);
 	}), o;
 }
-function dl({ name: e, steel: t, fit: n, len: r = .72 }) {
+function fl({ name: e, steel: t, fit: n, len: r = .72 }) {
 	let i = new A();
 	i.name = e;
-	let a = H(t, .9, .28), o = H(n, .85, .35), s = H(2759188, 0, .85), c = r / .72, l = new le([
+	let a = V(t, .9, .28), o = V(n, .85, .35), s = V(2759188, 0, .85), c = r / .72, l = new le([
 		[-.07, 0],
 		[.07, 0],
 		[.062, .36],
@@ -16523,7 +16523,7 @@ function dl({ name: e, steel: t, fit: n, len: r = .72 }) {
 	let p = new M(new j(.085, 10, 8), o);
 	return p.scale.y = .75, p.position.y = -.15, i.add(p), i;
 }
-function fl({ name: e, metal: t, band: n, crest: r, transverse: i = !1, laurel: a = 0 }) {
+function pl({ name: e, metal: t, band: n, crest: r, transverse: i = !1, laurel: a = 0 }) {
 	let o = new A();
 	o.name = e;
 	let s = new l({
@@ -16531,7 +16531,7 @@ function fl({ name: e, metal: t, band: n, crest: r, transverse: i = !1, laurel: 
 		metalness: .8,
 		roughness: .38,
 		side: 2
-	}), c = H(n, .85, .32), u = new l({
+	}), c = V(n, .85, .32), u = new l({
 		color: r,
 		roughness: .95,
 		side: 2
@@ -16551,7 +16551,7 @@ function fl({ name: e, metal: t, band: n, crest: r, transverse: i = !1, laurel: 
 	h.position.set(0, 1.07, -.03), o.add(h);
 	let g = new M(new k(i ? .76 : .56, i ? .76 : .56, i ? .12 : .09, 18, 1, !1, 0, Math.PI), u);
 	if (g.rotation.set(0, i ? Math.PI / 2 : 0, Math.PI / 2), g.scale.set(i ? .7 : .62, 1, 1), g.position.set(0, 1.08, -.05), g.name = e + "_Crest", o.add(g), a) {
-		let e = H(a, .9, .28);
+		let e = V(a, .9, .28);
 		for (let t of [-1, 1]) for (let n = 0; n < 7; n++) {
 			let r = Math.PI - n / 6 * Math.PI * .62, i = new M(new j(1, 6, 4), e);
 			i.scale.set(.1, .045, .03), i.position.set(t * Math.sin(r) * .64, .72 + .02 * Math.sin(n), Math.cos(r) * .68 - .03), i.rotation.set(0, t * r + Math.PI / 2, t * (.45 + n % 2 * .3)), o.add(i);
@@ -16561,10 +16561,10 @@ function fl({ name: e, metal: t, band: n, crest: r, transverse: i = !1, laurel: 
 		t.isMesh && !t.name && (t.name = e);
 	}), o;
 }
-function pl({ name: e, cloth: t, strap: n, z: r = .33 }) {
+function ml({ name: e, cloth: t, strap: n, z: r = .33 }) {
 	let i = new A();
 	i.name = e;
-	let a = H(t, 0, .9), o = H(n, 0, .9), s = new M(new F(.32, .4, .04), a);
+	let a = V(t, 0, .9), o = V(n, 0, .9), s = new M(new F(.32, .4, .04), a);
 	s.position.set(0, .32, r), s.rotation.x = -.08, s.name = e + "_Bib", i.add(s);
 	for (let t of [-.1, .1]) {
 		let n = new M(new F(.19, .34, .04), a);
@@ -16573,10 +16573,10 @@ function pl({ name: e, cloth: t, strap: n, z: r = .33 }) {
 	let c = new M(new F(.5, .06, .06), o);
 	return c.position.set(0, .11, r + .02), i.add(c), i;
 }
-function ml({ name: e, haft: t, head: n, hot: r = !1, bands: i = !1 }) {
+function hl({ name: e, haft: t, head: n, hot: r = !1, bands: i = !1 }) {
 	let a = new A();
 	a.name = e;
-	let o = H(5914148, 0, .8), s = H(3815998, .85, .4), c = H(13146696, .85, .35), u = new l({
+	let o = V(5914148, 0, .8), s = V(3815998, .85, .4), c = V(13146696, .85, .35), u = new l({
 		color: 16752720,
 		emissive: 14703120,
 		emissiveIntensity: 1.5,
@@ -16594,10 +16594,10 @@ function ml({ name: e, haft: t, head: n, hot: r = !1, bands: i = !1 }) {
 	}
 	return a;
 }
-function hl(e) {
+function gl(e) {
 	let t = new A();
 	t.name = e > 1 ? "Great_Censer" : "Censer", t.userData.hang = !0, t.scale.setScalar(e);
-	let n = H(11569722, .85, .4), r = H(3815478, .8, .5), i = H(4867652, 0, 1), a = new l({
+	let n = V(11569722, .85, .4), r = V(3815478, .8, .5), i = V(4867652, 0, 1), a = new l({
 		color: 16752720,
 		emissive: 14700570,
 		emissiveIntensity: 1.5,
@@ -16627,10 +16627,10 @@ function hl(e) {
 	}
 	return t;
 }
-function gl({ name: e, hair: t, len: n, braids: r = !1 }) {
+function _l({ name: e, hair: t, len: n, braids: r = !1 }) {
 	let i = new A();
 	i.name = e;
-	let a = H(t, 0, .95), o = H(new N(t).multiplyScalar(.62).getHex(), 0, .95), s = H(13146696, .85, .35), c = new M(new j(1, 16, 12), a);
+	let a = V(t, 0, .95), o = V(new N(t).multiplyScalar(.62).getHex(), 0, .95), s = V(13146696, .85, .35), c = new M(new j(1, 16, 12), a);
 	c.scale.set(.46, .34 + .3 * n, .27), c.position.set(0, .06 - .3 * n, .33), c.name = e, i.add(c);
 	let l = new M(new L(.3, .5 * n, 12), a);
 	l.rotation.x = Math.PI, l.scale.z = .75, l.position.set(0, -.32 - .62 * n, .38), l.name = e, i.add(l);
@@ -16651,16 +16651,16 @@ function gl({ name: e, hair: t, len: n, braids: r = !1 }) {
 	}
 	return i;
 }
-function _l(e) {
+function vl(e) {
 	let t = new A();
 	t.name = e ? "Lamp_Cap" : "Miner_Cap";
-	let n = H(3811870, 0, .9), r = H(2234382, 0, .95), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), n);
+	let n = V(3811870, 0, .9), r = V(2234382, 0, .95), i = new M(new j(.6, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), n);
 	i.scale.set(1, .66, 1.04), i.position.set(0, .56, -.02), t.add(i);
 	let a = new M(new k(.66, .7, .05, 16, 1, !1, -.9, 1.8), n);
 	a.position.set(0, .56, .04), t.add(a);
 	let o = new M(new k(.605, .605, .08, 16), r);
 	if (o.position.set(0, .6, -.02), t.add(o), e) {
-		let e = H(13146696, .85, .35), n = new M(new F(.16, .2, .1), e);
+		let e = V(13146696, .85, .35), n = new M(new F(.16, .2, .1), e);
 		n.position.set(0, .8, .56), t.add(n);
 		let r = new M(new k(.09, .06, .08, 10), e);
 		r.rotation.x = Math.PI / 2, r.position.set(0, .82, .64), t.add(r);
@@ -16669,10 +16669,10 @@ function _l(e) {
 		e.isMesh && (e.name = t.name);
 	}), t;
 }
-function vl({ name: e, w: t, h: n, t: r, cover: i, edge: a, pages: o, clasp: s, boss: c, corners: l }) {
+function yl({ name: e, w: t, h: n, t: r, cover: i, edge: a, pages: o, clasp: s, boss: c, corners: l }) {
 	let u = new A();
 	u.name = e;
-	let d = H(i, 0, .75), f = H(a, .85, .32), p = H(o, 0, .9), m = H(s, .85, .32), h = .06 + n / 2;
+	let d = V(i, 0, .75), f = V(a, .85, .32), p = V(o, 0, .9), m = V(s, .85, .32), h = .06 + n / 2;
 	for (let i of [-1, 1]) {
 		let a = new M(new F(.03, n, t), d);
 		a.position.set(i * (r / 2 - .015), h, 0), a.name = e + "_Cover", u.add(a);
@@ -16688,7 +16688,7 @@ function vl({ name: e, w: t, h: n, t: r, cover: i, edge: a, pages: o, clasp: s, 
 		n.position.set(0, e, -t / 2), u.add(n);
 	}
 	if (c) for (let e of [-1, 1]) {
-		let t = new M(new k(.06, .06, .02, 12), H(c, .85, .32));
+		let t = new M(new k(.06, .06, .02, 12), V(c, .85, .32));
 		t.rotation.z = Math.PI / 2, t.position.set(e * (r / 2 + .005), h, 0), u.add(t);
 	}
 	if (l) for (let e of [-1, 1]) for (let i of [-1, 1]) {
@@ -16697,15 +16697,15 @@ function vl({ name: e, w: t, h: n, t: r, cover: i, edge: a, pages: o, clasp: s, 
 	}
 	return u;
 }
-var yl = (e, t, n) => {
+var bl = (e, t, n) => {
 	let r = Math.max(0, Math.min(1, (n - e) / (t - e)));
 	return r * r * (3 - 2 * r);
-}, bl = (e, t = 0) => (n, r, i, a = new P()) => {
-	let o = yl(.35, 1, r), s = yl(-.3, -1, r), c = Math.exp(-(((r + .05) / .3) ** 2)), l = (1 - .1 * o) * (1 + .3 * s) * (1 - t);
+}, xl = (e, t = 0) => (n, r, i, a = new P()) => {
+	let o = bl(.35, 1, r), s = bl(-.3, -1, r), c = Math.exp(-(((r + .05) / .3) ** 2)), l = (1 - .1 * o) * (1 + .3 * s) * (1 - t);
 	return a.set(n * (.56 + .04 * c) * l, .48 + r * .72 * (1 - t * .5), -.08 + (i * l - .08 * o) * e);
 };
-function xl(e, t) {
-	let n = bl(e), r = -1, i = 1;
+function Sl(e, t) {
+	let n = xl(e), r = -1, i = 1;
 	for (let e = 0; e < 30; e++) {
 		let e = (r + i) / 2;
 		n(0, e, 0).y < t ? r = e : i = e;
@@ -16717,7 +16717,7 @@ function xl(e, t) {
 		cz: s.z
 	};
 }
-function Sl(e, t, n = null) {
+function Cl(e, t, n = null) {
 	let r = e.attributes.position, i = new P();
 	for (let e = 0; e < r.count; e++) {
 		let a = r.getX(e), o = r.getY(e), s = r.getZ(e);
@@ -16731,18 +16731,18 @@ function Sl(e, t, n = null) {
 	}
 	return e.computeVertexNormals(), e;
 }
-var Cl = new l({
+var wl = new l({
 	color: 3108912,
 	roughness: .25,
 	metalness: .1,
 	emissive: 795144
-}), wl = new l({
+}), Tl = new l({
 	color: 16722458,
 	roughness: .3,
 	metalness: .05,
 	emissive: 9441800
 });
-function Tl(e, t, n = 1) {
+function El(e, t, n = 1) {
 	let r = [], i = [], a = (e, t, n, r, i) => {
 		let a = new rt().compose(new P(...n), new m().setFromEuler(new w(...r)), new P(...i)), o = e.toNonIndexed();
 		o.applyMatrix4(a), t.push(o), e.dispose();
@@ -16784,12 +16784,12 @@ function Tl(e, t, n = 1) {
 		let a = new Fe();
 		return a.setAttribute("position", new ye(n, 3)), a.setAttribute("normal", new ye(r, 3)), a;
 	};
-	for (let [t, n] of [[r, Cl], [i, wl]]) {
+	for (let [t, n] of [[r, wl], [i, Tl]]) {
 		let r = new M(o(t), n);
 		r.name = "Elite_Holly", r.visible = !1, e.add(r);
 	}
 }
-function El({ name: e, cloth: t, shade: n, open: r, rz: i, tip: a }) {
+function Dl({ name: e, cloth: t, shade: n, open: r, rz: i, tip: a }) {
 	let o = new A();
 	o.name = e, o.userData.helm = !0, o.userData.hoodRz = i;
 	let s = new l({
@@ -16797,15 +16797,15 @@ function El({ name: e, cloth: t, shade: n, open: r, rz: i, tip: a }) {
 		roughness: .92,
 		metalness: 0,
 		side: 2
-	}), c = bl(i), u = new M(Sl(new j(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), c), s);
+	}), c = xl(i), u = new M(Cl(new j(1, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), c), s);
 	u.name = e + "_Cloth", o.add(u);
 	let d = r, f = {
 		a: d,
 		t0: Math.PI * .3,
 		t1: Math.PI * .96
-	}, p = new M(Sl(new j(1, 40, 22, Math.PI / 2 + d, Math.PI * 2 - 2 * d, Math.PI * .3, Math.PI * .66), c, f), s);
+	}, p = new M(Cl(new j(1, 40, 22, Math.PI / 2 + d, Math.PI * 2 - 2 * d, Math.PI * .3, Math.PI * .66), c, f), s);
 	p.name = e + "_Cloth", o.add(p);
-	let m = new M(Sl(new j(1, 36, 18, Math.PI / 2 + d, Math.PI * 2 - 2 * d, Math.PI * .3, Math.PI * .66), bl(i, .015), f), new l({
+	let m = new M(Cl(new j(1, 36, 18, Math.PI / 2 + d, Math.PI * 2 - 2 * d, Math.PI * .3, Math.PI * .66), xl(i, .015), f), new l({
 		color: new N(n).multiplyScalar(.55),
 		roughness: 1,
 		side: 1
@@ -16816,10 +16816,10 @@ function El({ name: e, cloth: t, shade: n, open: r, rz: i, tip: a }) {
 	}
 	return o;
 }
-function Dl({ name: e, half: t, draw: n, curl: r, wood: i, nock: a, r: o }) {
+function Ol({ name: e, half: t, draw: n, curl: r, wood: i, nock: a, r: o }) {
 	let s = new A();
 	s.name = e;
-	let c = H(i, 0, .75), l = H(a, .1, .5), u = H(3022616, 0, .9), d = H(15129800, 0, .8), f = (i) => {
+	let c = V(i, 0, .75), l = V(a, .1, .5), u = V(3022616, 0, .9), d = V(15129800, 0, .8), f = (i) => {
 		let a = [
 			0,
 			.25,
@@ -16840,7 +16840,7 @@ function Dl({ name: e, half: t, draw: n, curl: r, wood: i, nock: a, r: o }) {
 	let g = new M(new k(.008, .008, p.distanceTo(m), 4), d);
 	return g.position.set((p.x + m.x) / 2, 0, 0), g.name = e + "_String", s.add(g), s;
 }
-function Ol(e, t) {
+function kl(e, t) {
 	let n = document.createElement("canvas");
 	n.width = e.width, n.height = e.height;
 	let r = n.getContext("2d", { willReadFrequently: !0 });
@@ -16864,13 +16864,13 @@ function Ol(e, t) {
 	}
 	return n;
 }
-function kl(e, t) {
+function Al(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	e.traverse((e) => {
 		if (!e.isMesh || !e.material.map || /Eyes/.test(e.name) || e.userData.foreign) return;
 		let r = n.get(e.material);
 		if (!r) {
-			let i = e.material.map, a = new Te(Ol(i.image, t));
+			let i = e.material.map, a = new Te(kl(i.image, t));
 			a.flipY = i.flipY, a.colorSpace = i.colorSpace, a.magFilter = i.magFilter, a.minFilter = i.minFilter, a.wrapS = i.wrapS, a.wrapT = i.wrapT, r = e.material.clone(), r.map = a, n.set(e.material, r);
 		}
 		e.material = r;
@@ -16878,22 +16878,22 @@ function kl(e, t) {
 }
 //#endregion
 //#region ember3d/faces.js
-var Al = /* @__PURE__ */ e({
-	HAIR: () => Pl,
-	HEADS: () => Uu,
-	IRIS: () => Fl,
-	SHAPES: () => au,
-	SKIN: () => Nl,
-	buildFace: () => vd,
-	forgetFace: () => gd,
-	kkHead: () => Bl,
-	setFaceStyle: () => Mu,
-	shellOf: () => ou
-}), jl = (e, t) => `${Math.floor(e * 8)},${Math.floor(t * 4)}`, Ml = (e, t = .8, n = 0) => new l({
+var jl = /* @__PURE__ */ e({
+	HAIR: () => Fl,
+	HEADS: () => Wu,
+	IRIS: () => Il,
+	SHAPES: () => ou,
+	SKIN: () => Pl,
+	buildFace: () => yd,
+	forgetFace: () => _d,
+	kkHead: () => Vl,
+	setFaceStyle: () => Nu,
+	shellOf: () => su
+}), Ml = (e, t) => `${Math.floor(e * 8)},${Math.floor(t * 4)}`, Nl = (e, t = .8, n = 0) => new l({
 	color: e,
 	roughness: t,
 	metalness: n
-}), Nl = {
+}), Pl = {
 	porcelain: "#f2d2bc",
 	fair: "#e8b896",
 	rose: "#dca088",
@@ -16901,7 +16901,7 @@ var Al = /* @__PURE__ */ e({
 	tan: "#b07850",
 	umber: "#8a5a3a",
 	deep: "#6c4430"
-}, Pl = {
+}, Fl = {
 	black: "#1c1612",
 	soot: "#2e2620",
 	brown: "#5a3a22",
@@ -16913,19 +16913,19 @@ var Al = /* @__PURE__ */ e({
 	ash: "#8a8278",
 	grey: "#a8a49c",
 	white: "#e4e0d8"
-}, Fl = {
+}, Il = {
 	brown: "#5a3218",
 	hazel: "#7a6a30",
 	green: "#4a7a3a",
 	blue: "#4a74b0",
 	grey: "#7a8894",
 	amber: "#b07820"
-}, Il = (e, t, n) => new N(e[t] || t || n), Ll = (e) => .2126 * e.r + .7152 * e.g + .0722 * e.b, Rl = (e, t, n, r = 1) => {
-	let i = e.clone().lerp(new N(t), n), a = Ll(i);
-	return a > 0 ? i.multiplyScalar(Ll(e) * r / a) : i;
-}, zl = /* @__PURE__ */ new Map();
-async function Bl(e, t) {
-	if (zl.has(t)) return zl.get(t);
+}, Ll = (e, t, n) => new N(e[t] || t || n), Rl = (e) => .2126 * e.r + .7152 * e.g + .0722 * e.b, zl = (e, t, n, r = 1) => {
+	let i = e.clone().lerp(new N(t), n), a = Rl(i);
+	return a > 0 ? i.multiplyScalar(Rl(e) * r / a) : i;
+}, Bl = /* @__PURE__ */ new Map();
+async function Vl(e, t) {
+	if (Bl.has(t)) return Bl.get(t);
 	let n = await e(`./models/${t}.glb`);
 	n.scene.updateMatrixWorld(!0);
 	let r = null;
@@ -16939,7 +16939,7 @@ async function Bl(e, t) {
 			let i = f(e * 3 + r);
 			t += u.getX(i) / 3, n += u.getY(i) / 3;
 		}
-		(h[jl(t, n)] ||= []).push(e);
+		(h[Ml(t, n)] ||= []).push(e);
 	}
 	let g = new P(), _ = new P(), v = {};
 	for (let [e, t] of Object.entries(h)) {
@@ -16956,9 +16956,9 @@ async function Bl(e, t) {
 		material: r.material,
 		headName: r.name
 	};
-	return zl.set(t, y), y;
+	return Bl.set(t, y), y;
 }
-function Vl(e, t, n = null, r = !0) {
+function Hl(e, t, n = null, r = !0) {
 	let i = e.attributes.position, a = e.attributes.normal, o = e.attributes.uv, s = [], c = [], l = [], u = new P(), d = new P(), f = new P(), p = new P(), m = new P();
 	for (let e = 0; e < i.count; e += 3) {
 		d.set(0, 0, 0);
@@ -16968,7 +16968,7 @@ function Vl(e, t, n = null, r = !0) {
 	let h = new Fe();
 	return h.setAttribute("position", new O(s, 3)), h.setAttribute("normal", new O(c, 3)), o && h.setAttribute("uv", new O(l, 2)), n && r && h.computeVertexNormals(), h;
 }
-function Hl(e, t, n = null) {
+function Ul(e, t, n = null) {
 	let r = e.attributes.position, i = [], a = [
 		new P(),
 		new P(),
@@ -17017,13 +17017,13 @@ function Hl(e, t, n = null) {
 	}
 	return l;
 }
-var Ul = /* @__PURE__ */ new Map();
-function Wl(e, t) {
-	if (t && Ul.has(t)) return Ul.get(t);
+var Wl = /* @__PURE__ */ new Map();
+function Gl(e, t) {
+	if (t && Wl.has(t)) return Wl.get(t);
 	let n = (/* @__PURE__ */ new Float32Array(1225)).fill(NaN), r = new M(e, new R({ side: 2 })), a = new i(), o = new P();
 	for (let e = 0; e <= 24; e++) for (let t = 0; t <= 48; t++) {
 		let i = -Math.PI / 2 + Math.PI * e / 24, s = -Math.PI + 2 * Math.PI * t / 48;
-		o.set(Math.cos(i) * Math.sin(s), Math.sin(i), Math.cos(i) * Math.cos(s)), a.set(Ql, o);
+		o.set(Math.cos(i) * Math.sin(s), Math.sin(i), Math.cos(i) * Math.cos(s)), a.set($l, o);
 		let c = a.intersectObject(r);
 		c.length && (n[e * 49 + t] = c[c.length - 1].distance);
 	}
@@ -17033,23 +17033,23 @@ function Wl(e, t) {
 		NB: 24,
 		R: n
 	};
-	return t && Ul.set(t, s), s;
+	return t && Wl.set(t, s), s;
 }
-var Gl = ({ NA: e, NB: t, R: n }, r) => {
+var Kl = ({ NA: e, NB: t, R: n }, r) => {
 	let i = Math.asin(Math.max(-1, Math.min(1, r.y))), a = Math.atan2(r.x, r.z), o = (i + Math.PI / 2) / Math.PI * t, s = (a + Math.PI) / (2 * Math.PI) * e, c = Math.min(t - 1, Math.floor(o)), l = Math.min(e - 1, Math.floor(s)), u = o - c, d = s - l, f = (t, r) => n[t * (e + 1) + r];
-	return ru(ru(f(c, l), f(c, l + 1), d), ru(f(c + 1, l), f(c + 1, l + 1), d), u);
+	return iu(iu(f(c, l), f(c, l + 1), d), iu(f(c + 1, l), f(c + 1, l + 1), d), u);
 };
-function Kl(e, t, n, r = .01) {
+function ql(e, t, n, r = .01) {
 	let i = new P();
-	return Vl(e, () => !0, (e) => {
-		i.subVectors(e, Ql);
+	return Hl(e, () => !0, (e) => {
+		i.subVectors(e, $l);
 		let a = i.length();
 		i.divideScalar(a || 1);
-		let o = Gl(n, i), s = o - Gl(t, i);
-		e.copy(Ql).addScaledVector(i, Math.max(a + (Number.isFinite(s) ? s : 0) + r, o + .02));
+		let o = Kl(n, i), s = o - Kl(t, i);
+		e.copy($l).addScaledVector(i, Math.max(a + (Number.isFinite(s) ? s : 0) + r, o + .02));
 	});
 }
-function ql(...e) {
+function Jl(...e) {
 	let t = {};
 	for (let n of [
 		"position",
@@ -17066,25 +17066,25 @@ function ql(...e) {
 	for (let [e, r] of Object.entries(t)) n.setAttribute(e, r);
 	return n;
 }
-var Jl = null, Yl = (e) => Math.abs(e.x) < .11 && e.y > .17 && e.y < .46 && e.z > .44, Xl = (e, t) => Math.abs(e.x) < .17 && e.y > .1 && e.y < .2 && e.z > .34 && e.z < .5 && t.y > .35;
-async function Zl(e) {
-	if (Jl) return Jl;
-	let t = await Bl(e, "Knight"), n = await Bl(e, "Barbarian"), r = ql(Vl(t.parts["0,0"], (e) => e.z > .05 && e.y < .6), Vl(n.parts["0,0"], (e) => !(Math.abs(e.x) < .36 && e.z > .2 && e.y < .5)));
-	return Jl = {
-		skin: Vl(r, (e, t) => !Xl(e, t)),
-		wedge: Vl(r, Xl),
+var Yl = null, Xl = (e) => Math.abs(e.x) < .11 && e.y > .17 && e.y < .46 && e.z > .44, Zl = (e, t) => Math.abs(e.x) < .17 && e.y > .1 && e.y < .2 && e.z > .34 && e.z < .5 && t.y > .35;
+async function Ql(e) {
+	if (Yl) return Yl;
+	let t = await Vl(e, "Knight"), n = await Vl(e, "Barbarian"), r = Jl(Hl(t.parts["0,0"], (e) => e.z > .05 && e.y < .6), Hl(n.parts["0,0"], (e) => !(Math.abs(e.x) < .36 && e.z > .2 && e.y < .5)));
+	return Yl = {
+		skin: Hl(r, (e, t) => !Zl(e, t)),
+		wedge: Hl(r, Zl),
 		whole: r,
-		nose: Vl(r, Yl),
-		noNose: Vl(r, (e, t) => !Xl(e, t) && !Yl(e))
-	}, Jl;
+		nose: Hl(r, Xl),
+		noNose: Hl(r, (e, t) => !Zl(e, t) && !Xl(e))
+	}, Yl;
 }
-var Ql = new P(0, .42, -.02), $l = (e) => (t) => {
+var $l = new P(0, .42, -.02), eu = (e) => (t) => {
 	let n = typeof e == "function" ? e(t) : e;
-	t.sub(Ql).multiplyScalar(1 + n).add(Ql);
-}, eu = (e) => e.z > .3 && e.y > .4 && e.y < .62 && Math.abs(e.x) < .38, tu = (e) => Math.abs(e.x) > .46 && e.y > .12 && e.y < .52 && e.z > -.2 && e.z < .2, nu = (e, t, n) => {
+	t.sub($l).multiplyScalar(1 + n).add($l);
+}, tu = (e) => e.z > .3 && e.y > .4 && e.y < .62 && Math.abs(e.x) < .38, nu = (e) => Math.abs(e.x) > .46 && e.y > .12 && e.y < .52 && e.z > -.2 && e.z < .2, ru = (e, t, n) => {
 	let r = Math.max(0, Math.min(1, (n - e) / (t - e)));
 	return r * r * (3 - 2 * r);
-}, ru = (e, t, n) => e + (t - e) * n, iu = (e, t, n) => Math.exp(-((e - t) / n) * ((e - t) / n)), au = {
+}, iu = (e, t, n) => e + (t - e) * n, au = (e, t, n) => Math.exp(-((e - t) / n) * ((e - t) / n)), ou = {
 	normal: null,
 	thin: (e) => {
 		e.x *= .86, e.z = -.02 + (e.z + .02) * .97;
@@ -17093,16 +17093,16 @@ var Ql = new P(0, .42, -.02), $l = (e) => (t) => {
 		e.x *= 1.15, e.z = -.02 + (e.z + .02) * 1.05;
 	},
 	round: (e) => {
-		e.x *= 1.08 * (1 + .07 * iu(e.y, .25, .22)), e.y = .5 + (e.y - .5) * .92;
+		e.x *= 1.08 * (1 + .07 * au(e.y, .25, .22)), e.y = .5 + (e.y - .5) * .92;
 	},
 	oblong: (e) => {
 		e.y *= 1.13, e.x *= .92;
 	},
 	pear: (e) => {
-		e.x *= ru(1.17, .85, nu(.02, .95, e.y));
+		e.x *= iu(1.17, .85, ru(.02, .95, e.y));
 	}
-}, ou = (e, t, n) => Vl(e, t, $l(n));
-function su(e) {
+}, su = (e, t, n) => Hl(e, t, eu(n));
+function cu(e) {
 	let t = new M(e, new R({ side: 2 })), n = new i();
 	return (e, r, i = new P(0, 0, -1)) => {
 		n.set(new P(e, r, 0).addScaledVector(i, -3), i);
@@ -17118,21 +17118,21 @@ function su(e) {
 		};
 	};
 }
-var cu = (e, t) => (e.quaternion.setFromUnitVectors(new P(0, 0, 1), t), e);
-function lu(e, t, n, r, i = .012, a = 5) {
+var lu = (e, t) => (e.quaternion.setFromUnitVectors(new P(0, 0, 1), t), e);
+function uu(e, t, n, r, i = .012, a = 5) {
 	let o = t.map(([t, n]) => {
 		let r = e(t, n);
 		return r.p.addScaledVector(r.n, i);
 	}), s = new Ge(o), c = new Ye(s, Math.max(4, t.length * 2), n, a, !1), l = new M(c, r);
 	return l.scale.set(1, 1, 1), l;
 }
-var uu = (e, t, n, r = 7) => Array.from({ length: r }, (i, a) => {
+var du = (e, t, n, r = 7) => Array.from({ length: r }, (i, a) => {
 	let o = -1 + 2 * a / (r - 1);
 	return [o * e, t + n(o)];
-}), du = {
+}), fu = {
 	x: .17,
 	y: .365
-}, fu = {
+}, pu = {
 	round: {
 		w: 1,
 		h: 1,
@@ -17164,10 +17164,10 @@ var uu = (e, t, n, r = 7) => Array.from({ length: r }, (i, a) => {
 		lash: 1.2
 	}
 };
-function pu(e, t, n, r) {
-	let i = new A(), a = fu[t.eyes] || fu.round, o = .068;
+function mu(e, t, n, r) {
+	let i = new A(), a = pu[t.eyes] || pu.round, o = .068;
 	for (let t of [-1, 1]) {
-		let { p: s, n: c } = e(t * du.x, du.y), l = cu(new A(), c);
+		let { p: s, n: c } = e(t * fu.x, fu.y), l = lu(new A(), c);
 		if (l.position.copy(s), l.rotation.z += t * a.tilt, r) {
 			let e = new M(new j(o, 10, 6), n.lash);
 			e.scale.set(1.15 * a.w, 1.1 * Math.min(1, a.h + .1), .4), l.add(e), e.userData.part = t < 0 ? "eyeA" : "eyeB", i.add(l);
@@ -17197,7 +17197,7 @@ function pu(e, t, n, r) {
 	}
 	return i;
 }
-var mu = {
+var hu = {
 	straight: {
 		y: (e) => 0,
 		r: .022
@@ -17223,18 +17223,18 @@ var mu = {
 		r: .012
 	}
 };
-function hu(e, t, n) {
-	let r = new A(), i = mu[t.brows] || mu.straight;
+function gu(e, t, n) {
+	let r = new A(), i = hu[t.brows] || hu.straight;
 	for (let a of [-1, 1]) {
 		let o = Array.from({ length: 5 }, (e, t) => {
 			let n = t / 4;
 			return [a * (.07 + .2 * n), .475 + i.y(n)];
 		});
-		r.add(lu(e, o, i.r * (t.browWeight ?? 1), n.brow, .018));
+		r.add(uu(e, o, i.r * (t.browWeight ?? 1), n.brow, .018));
 	}
 	return r;
 }
-var gu = {
+var _u = {
 	line: {
 		w: .1,
 		f: (e) => 0
@@ -17266,16 +17266,16 @@ var gu = {
 		f: (e) => 0,
 		open: 1
 	}
-}, _u = .168;
-function vu(e, t, n, r) {
-	let i = new A(), a = gu[t.mouth] || gu.line, o = a.w * (t.mouthWidth ?? 1);
-	if (i.add(lu(e, uu(o, _u, a.f, 7), r ? .011 : a.thin ? .012 : .017, n.mouth, .016)), a.open) {
-		let { p: t, n: r } = e(0, .156), s = cu(new M(new j(o * .55, 10, 6), n.pupil), r);
+}, vu = .168;
+function yu(e, t, n, r) {
+	let i = new A(), a = _u[t.mouth] || _u.line, o = a.w * (t.mouthWidth ?? 1);
+	if (i.add(uu(e, du(o, vu, a.f, 7), r ? .011 : a.thin ? .012 : .017, n.mouth, .016)), a.open) {
+		let { p: t, n: r } = e(0, .156), s = lu(new M(new j(o * .55, 10, 6), n.pupil), r);
 		s.position.copy(t), s.scale.set(1, .42 * a.open, .25), i.add(s);
 	}
 	return i;
 }
-function yu(e) {
+function bu(e) {
 	let t = new x(.3, .36, 8, 10), n = t.attributes.position;
 	for (let t = 0; t < n.count; t++) {
 		let r = n.getX(t), i = n.getY(t) + .31, a = (e(-.16, i).p.z + e(.16, i).p.z) / 2;
@@ -17283,7 +17283,7 @@ function yu(e) {
 	}
 	return t.computeVertexNormals(), t.toNonIndexed();
 }
-var bu = {
+var xu = {
 	button: {
 		tipY: .27,
 		out: .065,
@@ -17323,8 +17323,8 @@ var bu = {
 		up: .025
 	}
 };
-function xu(e, t, n) {
-	let r = new A(), i = bu[t.nose];
+function Su(e, t, n) {
+	let r = new A(), i = xu[t.nose];
 	if (!i) return r;
 	let a = e(0, .43).p, o = e(0, i.tipY).p, s = new P(0, i.tipY + (i.up || 0) - (i.droop || 0), o.z + i.out), c = (e, t, r, i) => {
 		let a = new M(new k(r, i, e.distanceTo(t), 6), n.skin);
@@ -17344,33 +17344,33 @@ function xu(e, t, n) {
 	}
 	return r;
 }
-function Su(e, t, n) {
+function Cu(e, t, n) {
 	return (r) => {
-		if (tu(r)) return !1;
-		let i = nu(-.25, .3, r.z), a = ru(n, ru(t, e, nu(.15, .38, r.z)), i);
+		if (nu(r)) return !1;
+		let i = ru(-.25, .3, r.z), a = iu(n, iu(t, e, ru(.15, .38, r.z)), i);
 		return r.y > a;
 	};
 }
-var Cu = {
+var wu = {
 	bald: null,
 	crop: {
-		line: Su(.72, .44, .1),
+		line: Cu(.72, .44, .1),
 		grow: .035
 	},
 	short: {
-		line: Su(.66, .4, .05),
-		grow: (e) => .04 + .03 * nu(.6, .95, e.y)
+		line: Cu(.66, .4, .05),
+		grow: (e) => .04 + .03 * ru(.6, .95, e.y)
 	},
 	receding: {
-		line: (e) => Su(.86, .44, .1)(e) && !(e.z > .2 && e.y < .9 && Math.abs(e.x) < .3 + (e.y - .72) * 1.2),
+		line: (e) => Cu(.86, .44, .1)(e) && !(e.z > .2 && e.y < .9 && Math.abs(e.x) < .3 + (e.y - .72) * 1.2),
 		grow: .03
 	},
 	crest: {
-		line: (e) => Math.abs(e.x) < .14 && e.y > .5 && !tu(e),
-		grow: (e) => .03 + .14 * nu(.55, .95, e.y)
+		line: (e) => Math.abs(e.x) < .14 && e.y > .5 && !nu(e),
+		grow: (e) => .03 + .14 * ru(.55, .95, e.y)
 	},
 	bun: {
-		line: Su(.7, .42, .12),
+		line: Cu(.7, .42, .12),
 		grow: .04,
 		knot: {
 			at: [
@@ -17382,7 +17382,7 @@ var Cu = {
 		}
 	},
 	topknot: {
-		line: Su(.72, .44, .1),
+		line: Cu(.72, .44, .1),
 		grow: .03,
 		knot: {
 			at: [
@@ -17394,7 +17394,7 @@ var Cu = {
 		}
 	},
 	braid: {
-		line: Su(.7, .42, .08),
+		line: Cu(.7, .42, .08),
 		grow: .04,
 		braid: !0
 	},
@@ -17404,12 +17404,12 @@ var Cu = {
 		tie: !0
 	},
 	swept: { kk: "Knight" }
-}, wu = { short: {
+}, Tu = { short: {
 	line: ((e) => (t) => {
 		let n = Math.abs(Math.atan2(t.x, t.z + .03)), r = 0;
 		for (; r < e.length - 2 && n > e[r + 1][0];) r++;
 		let [i, a] = e[r], [o, s] = e[r + 1];
-		return t.y > ru(a, s, nu(i, o, n));
+		return t.y > iu(a, s, ru(i, o, n));
 	})([
 		[0, .72],
 		[.55, .75],
@@ -17420,10 +17420,10 @@ var Cu = {
 		[1.95, .16],
 		[Math.PI, .04]
 	]),
-	grow: (e) => .035 + .07 * nu(.5, .85, e.y) + .06 * nu(.75, .97, e.y),
+	grow: (e) => .035 + .07 * ru(.5, .85, e.y) + .06 * ru(.75, .97, e.y),
 	lock: !0
 } };
-function Tu(e, t, n) {
+function Eu(e, t, n) {
 	let r = [], i = [], a = e.length;
 	for (let n = 0; n < a; n++) {
 		let [i, o, s] = e[n], [c, l] = e[Math.min(a - 1, n + 1)], [u, d] = e[Math.max(0, n - 1)], f = c - u, p = l - d, m = Math.hypot(f, p) || 1;
@@ -17438,27 +17438,27 @@ function Tu(e, t, n) {
 	let o = new Fe();
 	return o.setAttribute("position", new O(r, 3)), o.setIndex(i), o.computeVertexNormals(), new M(o, n);
 }
-async function Eu(e, t, n, r, i = null, a = !1) {
-	let o = a ? Hu(n) : 1, s = (e) => {
+async function Du(e, t, n, r, i = null, a = !1) {
+	let o = a ? Uu(n) : 1, s = (e) => {
 		let t = new P(...e);
-		return t.y = Bu(t.y, o), i && i(t), t;
-	}, c = new A(), l = a && wu[n.hair ?? "crop"] || Cu[n.hair ?? "crop"];
+		return t.y = Vu(t.y, o), i && i(t), t;
+	}, c = new A(), l = a && Tu[n.hair ?? "crop"] || wu[n.hair ?? "crop"];
 	if (!l) return c;
 	let u = new P(), d = o === 1 ? l : {
 		...l,
-		line: (e, t) => l.line(u.set(e.x, Vu(e.y, o), e.z), t)
+		line: (e, t) => l.line(u.set(e.x, Hu(e.y, o), e.z), t)
 	};
 	if (d.kk) {
-		let n = await Bl(e, d.kk);
+		let n = await Vl(e, d.kk);
 		if (a) {
-			let i = Wl((await Zl(e)).whole, "kk"), a = Wl(t, null);
-			return c.add(new M(Kl(Vl(n.parts["1,0"], (e) => !eu(e)), i, a, .014), r.hair)), d.tie && n.parts["1,1"] && c.add(new M(Kl(n.parts["1,1"], i, a, .02), r.tie)), c;
+			let i = Gl((await Ql(e)).whole, "kk"), a = Gl(t, null);
+			return c.add(new M(ql(Hl(n.parts["1,0"], (e) => !tu(e)), i, a, .014), r.hair)), d.tie && n.parts["1,1"] && c.add(new M(ql(n.parts["1,1"], i, a, .02), r.tie)), c;
 		}
-		return c.add(new M(Vl(n.parts["1,0"], (e) => !eu(e), (e) => {
-			i && i(e), $l(.05)(e);
-		}), r.hair)), d.tie && n.parts["1,1"] && c.add(new M(i ? Vl(n.parts["1,1"], () => !0, i) : n.parts["1,1"], r.tie)), c;
+		return c.add(new M(Hl(n.parts["1,0"], (e) => !tu(e), (e) => {
+			i && i(e), eu(.05)(e);
+		}), r.hair)), d.tie && n.parts["1,1"] && c.add(new M(i ? Hl(n.parts["1,1"], () => !0, i) : n.parts["1,1"], r.tie)), c;
 	}
-	if (c.add(new M(a ? Hl(t, d.line, $l(d.grow)) : Vl(t, d.line, $l(d.grow)), r.hair)), d.knot) {
+	if (c.add(new M(a ? Ul(t, d.line, eu(d.grow)) : Hl(t, d.line, eu(d.grow)), r.hair)), d.knot) {
 		let e = new M(new v(d.knot.r, 1), r.hair);
 		e.position.copy(s(d.knot.at)), c.add(e);
 		let t = new M(new I(d.knot.r * .62, .025, 4, 10), r.tie);
@@ -17490,14 +17490,14 @@ async function Eu(e, t, n, r, i = null, a = !1) {
 		]]) {
 			let l = [];
 			for (let i = 0; i <= 8; i++) {
-				let s = i / 8, c = ru(e, r, s) - .03 * Math.sin(Math.PI * s), u = Bu(ru(t, a, s), o);
+				let s = i / 8, c = iu(e, r, s) - .03 * Math.sin(Math.PI * s), u = Vu(iu(t, a, s), o);
 				l.push([
 					c,
 					u,
 					n(c, u) + .008 + .03 * (1 - s) * (1 - s)
 				]);
 			}
-			c.add(Tu(l, s, i));
+			c.add(Eu(l, s, i));
 		}
 	}
 	if (d.braid) {
@@ -17540,22 +17540,22 @@ async function Eu(e, t, n, r, i = null, a = !1) {
 	}
 	return c;
 }
-var Du = (e) => e.y < .3 && e.z > -.22 && !tu(e) && !(Math.abs(e.x) < .14 && e.y > .1 && e.y < .26 && e.z > .3);
-async function Ou(e, t, n, r, i, a = null, o = !1) {
+var Ou = (e) => e.y < .3 && e.z > -.22 && !nu(e) && !(Math.abs(e.x) < .14 && e.y > .1 && e.y < .26 && e.z > .3);
+async function ku(e, t, n, r, i, a = null, o = !1) {
 	let s = new A(), c = r.beard;
 	if (!c) return s;
-	if (c === "stubble" && s.add(new M(Vl(t, Du, $l(.008)), i.stubble)), (c === "short" || c === "goatee") && s.add(new M(Vl(t, c === "goatee" ? (e) => Du(e) && Math.abs(e.x) < .16 && e.y < .14 && e.z > .2 : Du, $l((e) => .04 + .05 * nu(.2, -.05, e.y))), i.beard)), c === "full") {
-		let n = await Bl(e, "Barbarian"), r = Vl(n.parts["1,0"], (e) => !eu(e));
-		s.add(new M(o ? Kl(r, Wl((await Zl(e)).whole, "kk"), Wl(t, null), .008) : Vl(n.parts["1,0"], (e) => !eu(e), (e) => {
-			a && a(e), $l(.01)(e);
+	if (c === "stubble" && s.add(new M(Hl(t, Ou, eu(.008)), i.stubble)), (c === "short" || c === "goatee") && s.add(new M(Hl(t, c === "goatee" ? (e) => Ou(e) && Math.abs(e.x) < .16 && e.y < .14 && e.z > .2 : Ou, eu((e) => .04 + .05 * ru(.2, -.05, e.y))), i.beard)), c === "full") {
+		let n = await Vl(e, "Barbarian"), r = Hl(n.parts["1,0"], (e) => !tu(e));
+		s.add(new M(o ? ql(r, Gl((await Ql(e)).whole, "kk"), Gl(t, null), .008) : Hl(n.parts["1,0"], (e) => !tu(e), (e) => {
+			a && a(e), eu(.01)(e);
 		}), i.beard));
 	}
-	return (c === "short" || c === "goatee" || c === "mustache") && s.add(lu(n, uu(.13, .225, (e) => -.035 * e * e + (c === "mustache" ? -.02 * e * e * e * e : 0), 7), .028, i.beard, .02)), s;
+	return (c === "short" || c === "goatee" || c === "mustache") && s.add(uu(n, du(.13, .225, (e) => -.035 * e * e + (c === "mustache" ? -.02 * e * e * e * e : 0), 7), .028, i.beard, .02)), s;
 }
-function ku(e, t, n) {
+function Au(e, t, n) {
 	let r = new A();
 	for (let i of t.marks || []) {
-		if (i === "scar" && r.add(lu(e, [[.1, .58], [.13, .5]], .012, n.scar, .02, 4), lu(e, [[.2, .3], [.24, .2]], .012, n.scar, .016, 4)), i === "scar_cheek" && r.add(lu(e, [
+		if (i === "scar" && r.add(uu(e, [[.1, .58], [.13, .5]], .012, n.scar, .02, 4), uu(e, [[.2, .3], [.24, .2]], .012, n.scar, .016, 4)), i === "scar_cheek" && r.add(uu(e, [
 			[-.32, .3],
 			[-.26, .25],
 			[-.2, .21]
@@ -17567,28 +17567,28 @@ function ku(e, t, n) {
 			[.3, .28],
 			[.18, .3]
 		]) for (let a of [-1, 1]) {
-			let { p: o, n: s } = e(a * t, i), c = cu(new M(new Le(.011, 5), n.freckle), s);
+			let { p: o, n: s } = e(a * t, i), c = lu(new M(new Le(.011, 5), n.freckle), s);
 			c.position.copy(o).addScaledVector(s, .006), r.add(c);
 		}
 		if (i === "blush") for (let t of [-1, 1]) {
-			let { p: i, n: a } = e(t * .25, .235), o = cu(new M(new Le(.06, 10), n.blush), a);
+			let { p: i, n: a } = e(t * .25, .235), o = lu(new M(new Le(.06, 10), n.blush), a);
 			o.position.copy(i).addScaledVector(a, .004), o.scale.y = .6, r.add(o);
 		}
 		if (i === "wrinkles") {
-			for (let t of [-1, 1]) r.add(lu(e, [[t * .262, du.y - .015], [t * .292, du.y - .035]], .005, n.crease, .01, 3));
-			r.add(lu(e, uu(.14, .62, (e) => .01 * (1 - e * e)), .005, n.crease, .01, 3));
-			for (let t of [-1, 1]) r.add(lu(e, [
+			for (let t of [-1, 1]) r.add(uu(e, [[t * .262, fu.y - .015], [t * .292, fu.y - .035]], .005, n.crease, .01, 3));
+			r.add(uu(e, du(.14, .62, (e) => .01 * (1 - e * e)), .005, n.crease, .01, 3));
+			for (let t of [-1, 1]) r.add(uu(e, [
 				[t * .1, .26],
 				[t * .14, .2],
 				[t * .145, .16]
 			], .006, n.crease, .01, 3));
 		}
 		if (i === "eyepatch") {
-			let { p: i, n: a } = e(.17, du.y), o = cu(new M(new Le(.1, 10), n.patch), a);
-			o.position.copy(i).addScaledVector(a, .05), o.scale.y = .85, r.add(o), t.skull !== "own" && r.add(lu(e, [
+			let { p: i, n: a } = e(.17, fu.y), o = lu(new M(new Le(.1, 10), n.patch), a);
+			o.position.copy(i).addScaledVector(a, .05), o.scale.y = .85, r.add(o), t.skull !== "own" && r.add(uu(e, [
 				[-.4, .62],
 				[-.1, .55],
-				[.17, du.y + .05],
+				[.17, fu.y + .05],
 				[.44, .35]
 			], .013, n.patch, .03, 4));
 		}
@@ -17599,7 +17599,7 @@ function ku(e, t, n) {
 	}
 	return r;
 }
-function Au(e, t, n, r = null) {
+function ju(e, t, n, r = null) {
 	let i = new A();
 	if (e.ears !== "pointed") return i;
 	let a = (e.earSize || 1.2) * (r ? .75 : 1), o = .62 * a, s = .15 * a;
@@ -17614,15 +17614,15 @@ function Au(e, t, n, r = null) {
 	}
 	return i;
 }
-var ju = "painted", Mu = (e) => {
-	ju = e === "painted" ? "painted" : "mesh";
-}, Nu = -.01, Pu = 1.05, Fu = 1.06, Iu = {
+var Mu = "painted", Nu = (e) => {
+	Mu = e === "painted" ? "painted" : "mesh";
+}, Pu = -.01, Fu = 1.05, Iu = 1.06, Lu = {
 	cy: 1.04 / 2,
 	cz: -.03,
 	ax: .49,
-	ay: Fu / 2,
+	ay: Iu / 2,
 	az: .55
-}, Lu = {
+}, Ru = {
 	kk: [
 		.08,
 		.064,
@@ -17667,7 +17667,7 @@ var ju = "painted", Mu = (e) => {
 		"ball",
 		-.4
 	]
-}, Ru = {
+}, zu = {
 	w: .47,
 	d: .55,
 	sq: 2.3,
@@ -17701,7 +17701,7 @@ var ju = "painted", Mu = (e) => {
 	cap: 1,
 	cheekFat: 0,
 	jawWide: 0
-}, zu = .47, Bu = (e, t) => e > zu ? zu + (e - zu) * t : e, Vu = (e, t) => e > zu ? zu + (e - zu) / t : e, Hu = (e) => (Wu[e.head] || Wu.shield).cap, Uu = {
+}, Bu = .47, Vu = (e, t) => e > Bu ? Bu + (e - Bu) * t : e, Hu = (e, t) => e > Bu ? Bu + (e - Bu) / t : e, Uu = (e) => (Gu[e.head] || Gu.shield).cap, Wu = {
 	shield: {
 		jawWide: .15,
 		w: .43,
@@ -17980,30 +17980,30 @@ var ju = "painted", Mu = (e) => {
 		chin: 0
 	}
 };
-Object.keys(Uu).filter((e) => e !== "pack" && e !== "shieldF");
-var Wu = Object.fromEntries(Object.entries(Uu).map(([e, t]) => [e, {
-	...Ru,
+Object.keys(Wu).filter((e) => e !== "pack" && e !== "shieldF");
+var Gu = Object.fromEntries(Object.entries(Wu).map(([e, t]) => [e, {
+	...zu,
 	...t
-}])), Gu = (e, t) => Math.sign(e) * Math.abs(e) ** +t, Ku = (e, t) => Math.exp(-(e / t) * (e / t)), qu = 1.6;
-function Ju(e, t, n, r = new P()) {
-	let i = Wu[n.head] || Wu.shield, a = n.cheekFat == null && n.jawWide == null ? i : {
+}])), Ku = (e, t) => Math.sign(e) * Math.abs(e) ** +t, qu = (e, t) => Math.exp(-(e / t) * (e / t)), Ju = 1.6;
+function Yu(e, t, n, r = new P()) {
+	let i = Gu[n.head] || Gu.shield, a = n.cheekFat == null && n.jawWide == null ? i : {
 		...i,
 		...n.cheekFat != null && { cheekFat: n.cheekFat },
 		...n.jawWide != null && { jawWide: n.jawWide }
-	}, o = 2 * t - 1, s = o > 0 ? a.top : a.lowF ? ru(a.low, a.lowF, Math.max(0, Math.cos(e)) ** 2) : a.low, c = Math.max(0, 1 - Math.abs(o) ** +s) ** (1 / s), l = Gu(Math.sin(e), 2 / a.sq) * c, u = Gu(Math.cos(e), 2 / a.sq) * c;
-	if (l *= ru(a.jaw, 1, nu(0, a.jawTo, t)), a.cheekFat) {
-		let n = a.cheekFat * Math.exp(-(((t - .25) / .11) ** 2)) * nu(-.4, .4, Math.cos(e));
+	}, o = 2 * t - 1, s = o > 0 ? a.top : a.lowF ? iu(a.low, a.lowF, Math.max(0, Math.cos(e)) ** 2) : a.low, c = Math.max(0, 1 - Math.abs(o) ** +s) ** (1 / s), l = Ku(Math.sin(e), 2 / a.sq) * c, u = Ku(Math.cos(e), 2 / a.sq) * c;
+	if (l *= iu(a.jaw, 1, ru(0, a.jawTo, t)), a.cheekFat) {
+		let n = a.cheekFat * Math.exp(-(((t - .25) / .11) ** 2)) * ru(-.4, .4, Math.cos(e));
 		l *= 1 + n, u > 0 && (u *= 1 + .35 * n);
 	}
-	a.jawWide && (l *= 1 + a.jawWide * Math.exp(-(((t - .13) / .09) ** 2)) * nu(-.5, .2, Math.cos(e))), u *= u > 0 ? a.front * ru(.92, 1, nu(0, .45, t)) * (1 - a.slope * nu(.55, 1, t)) : a.back * ru(1 - a.nape, 1, nu(0, .45, t)), a.flat && u > 0 && (u = (u + a.flat - Math.sqrt((u - a.flat) * (u - a.flat) + a.flatK * a.flatK)) / 2);
+	a.jawWide && (l *= 1 + a.jawWide * Math.exp(-(((t - .13) / .09) ** 2)) * ru(-.5, .2, Math.cos(e))), u *= u > 0 ? a.front * iu(.92, 1, ru(0, .45, t)) * (1 - a.slope * ru(.55, 1, t)) : a.back * iu(1 - a.nape, 1, ru(0, .45, t)), a.flat && u > 0 && (u = (u + a.flat - Math.sqrt((u - a.flat) * (u - a.flat) + a.flatK * a.flatK)) / 2);
 	let d = Math.max(0, 1 - t / .24);
-	r.set(l * a.w, Bu(Iu.cy + o * Iu.ay - a.chinL * d * d + a.tall * nu(.5, 1, t), a.cap), Iu.cz + u * a.d);
-	let f = Math.abs(e), p = Math.sin(e), m = Math.cos(e), h = Math.max(0, m), g = (ud.y - Nu) / Fu, _ = g + .1 / Fu, v = a.brow * Ku(t - _, .04) * Ku(e, .62) * h - a.socket * Ku(t - g, .045) * Ku(f - .38, .16) + a.bridge * Ku(e, .07 + .05 * nu(.45, .28, t)) * nu(.24, .3, t) * nu(_ + .02, g - .02, t) * ru(1, .45, nu(.3, g, t)) + a.lips * Ku(t - .18, .035) * Ku(e, .3) + a.chin * Ku(t - .06, .06) * Ku(e, .32) * h + a.muzzle * Ku(t - .19, .1) * Ku(e, .5) * h + a.cheekF * Ku(t - .32, .08) * Ku(f - .5, .25) - a.cleft * Ku(t - .06, .045) * Ku(e, .05), y = a.cheek * Ku(t - .37, .07) * Ku(f - .8, .3) - a.hollow * Ku(t - .22, .065) * Ku(f - .95, .32) + a.gonion * Ku(t - .11, .07) * Ku(f - 1.35, .35) - a.temple * Ku(t - .64, .08) * Ku(f - 1.3, .32) + a.jowl * Ku(t - .1, .07) * Ku(f - .95, .35) + a.occ * Ku(t - .6, .16) * Ku(f - Math.PI, .9);
-	r.x += qu * y * p, r.z += qu * (v + y * m), r.y -= a.jowl * .6 * Ku(t - .1, .07) * Ku(f - .95, .35);
-	let [b, x, S, C, w] = Lu[n.nose] || Lu.kk, T = r.x / b, E = (t - C) * Fu / x, D = T * T + E * E;
+	r.set(l * a.w, Vu(Lu.cy + o * Lu.ay - a.chinL * d * d + a.tall * ru(.5, 1, t), a.cap), Lu.cz + u * a.d);
+	let f = Math.abs(e), p = Math.sin(e), m = Math.cos(e), h = Math.max(0, m), g = (dd.y - Pu) / Iu, _ = g + .1 / Iu, v = a.brow * qu(t - _, .04) * qu(e, .62) * h - a.socket * qu(t - g, .045) * qu(f - .38, .16) + a.bridge * qu(e, .07 + .05 * ru(.45, .28, t)) * ru(.24, .3, t) * ru(_ + .02, g - .02, t) * iu(1, .45, ru(.3, g, t)) + a.lips * qu(t - .18, .035) * qu(e, .3) + a.chin * qu(t - .06, .06) * qu(e, .32) * h + a.muzzle * qu(t - .19, .1) * qu(e, .5) * h + a.cheekF * qu(t - .32, .08) * qu(f - .5, .25) - a.cleft * qu(t - .06, .045) * qu(e, .05), y = a.cheek * qu(t - .37, .07) * qu(f - .8, .3) - a.hollow * qu(t - .22, .065) * qu(f - .95, .32) + a.gonion * qu(t - .11, .07) * qu(f - 1.35, .35) - a.temple * qu(t - .64, .08) * qu(f - 1.3, .32) + a.jowl * qu(t - .1, .07) * qu(f - .95, .35) + a.occ * qu(t - .6, .16) * qu(f - Math.PI, .9);
+	r.x += Ju * y * p, r.z += Ju * (v + y * m), r.y -= a.jowl * .6 * qu(t - .1, .07) * qu(f - .95, .35);
+	let [b, x, S, C, w] = Ru[n.nose] || Ru.kk, T = r.x / b, E = (t - C) * Iu / x, D = T * T + E * E;
 	return m > 0 && (r.z += S * Math.exp(w ? -D * D : -D) * (n.nose === "snub" && E > 0 ? .8 : 1)), n.nose === "hook" && m > 0 && (r.y -= .02 * Math.exp(-T * T - E * E)), r;
 }
-var Yu = {
+var Xu = {
 	full: {
 		NT: 56,
 		NS: 40,
@@ -18023,7 +18023,7 @@ var Yu = {
 		nose: 10
 	}
 };
-function Xu(e) {
+function Zu(e) {
 	let t = e.attributes.position, n = e.attributes.normal, r = /* @__PURE__ */ new Map(), i = [], a = [], o = [];
 	for (let e = 0; e < t.count; e++) {
 		let s = `${Math.round(t.getX(e) * 4e3)},${Math.round(t.getY(e) * 4e3)},${Math.round(t.getZ(e) * 4e3)},${n ? Math.round(n.getX(e) * 50) + "," + Math.round(n.getY(e) * 50) + "," + Math.round(n.getZ(e) * 50) : ""}`, c = r.get(s);
@@ -18032,11 +18032,11 @@ function Xu(e) {
 	let s = new Fe();
 	return s.setAttribute("position", new O(i, 3)), n ? s.setAttribute("normal", new O(a, 3)) : s.computeVertexNormals(), s.setIndex(o), s;
 }
-function Zu(e, t, n = Yu.full, r = !1) {
+function Qu(e, t, n = Xu.full, r = !1) {
 	let i = n.NT, a = n.NS, o = [], s = [], c = new P();
 	for (let n = 0; n <= a; n++) for (let r = 0; r <= i; r++) {
 		let s = -1 + 2 * r / i;
-		Ju(Math.PI * (.4 * s + .6 * s * s * s), n / a, e, c), t && t(c), o.push(c.x, c.y, c.z);
+		Yu(Math.PI * (.4 * s + .6 * s * s * s), n / a, e, c), t && t(c), o.push(c.x, c.y, c.z);
 	}
 	for (let e = 0; e < a; e++) for (let t = 0; t < i; t++) {
 		let n = e * (i + 1) + t, r = n + 1, a = n + i + 1, o = a + 1;
@@ -18045,12 +18045,12 @@ function Zu(e, t, n = Yu.full, r = !1) {
 	let l = new Fe();
 	return l.setAttribute("position", new O(o, 3)), l.setIndex(s), l.computeVertexNormals(), r ? l : l.toNonIndexed();
 }
-var Qu = 1.15, $u = .06, ed = .006;
-function td(e, t, n = Yu.full) {
+var $u = 1.15, ed = .06, td = .006;
+function nd(e, t, n = Xu.full) {
 	let r = n.NU, i = n.NV, a = [], o = [], s = [], c = new P(), l = new P(), u = new P(), d = new P(), f = .004;
 	for (let n = 0; n <= i; n++) for (let s = 0; s <= r; s++) {
-		let p = -1.15 + 2 * Qu * s / r, m = $u + .78 * n / i, h = (n, r, i) => (Ju(n, r, e, i), t && t(i), i);
-		h(p, m, c), d.crossVectors(h(p, m + f, l).sub(h(p, m - f, u)), h(p + f, m, u).sub(h(p - f, m, d.clone()))).normalize(), d.z < 0 && Math.abs(p) < 1.4 && d.negate(), o.push(rd(c.x), id(c.y)), c.addScaledVector(d, ed), a.push(c.x, c.y, c.z);
+		let p = -1.15 + 2 * $u * s / r, m = ed + .78 * n / i, h = (n, r, i) => (Yu(n, r, e, i), t && t(i), i);
+		h(p, m, c), d.crossVectors(h(p, m + f, l).sub(h(p, m - f, u)), h(p + f, m, u).sub(h(p - f, m, d.clone()))).normalize(), d.z < 0 && Math.abs(p) < 1.4 && d.negate(), o.push(id(c.x), ad(c.y)), c.addScaledVector(d, td), a.push(c.x, c.y, c.z);
 	}
 	for (let e = 0; e < i; e++) for (let t = 0; t < r; t++) {
 		let n = e * (r + 1) + t, i = n + 1, a = n + r + 1, o = a + 1;
@@ -18059,12 +18059,12 @@ function td(e, t, n = Yu.full) {
 	let p = new Fe();
 	return p.setAttribute("position", new O(a, 3)), p.setAttribute("uv", new O(o, 2)), p.setIndex(s), p.computeVertexNormals(), p;
 }
-var nd = 512, rd = (e) => (Math.asin(Math.max(-.98, Math.min(.98, e / .52))) + Qu) / (2 * Qu), id = (e) => ((e - Nu) / Fu - $u) / .78, ad = (e) => rd(e) * nd, od = (e) => (1 - id(e)) * nd, sd = nd / (2 * Qu * .5), cd = nd / (.78 * Fu), ld = (e) => "#" + e.getHexString(), ud = {
+var rd = 512, id = (e) => (Math.asin(Math.max(-.98, Math.min(.98, e / .52))) + $u) / (2 * $u), ad = (e) => ((e - Pu) / Iu - ed) / .78, od = (e) => id(e) * rd, sd = (e) => (1 - ad(e)) * rd, cd = rd / (2 * $u * .5), ld = rd / (.78 * Iu), ud = (e) => "#" + e.getHexString(), dd = {
 	x: .165,
 	y: .37,
 	rx: .04,
 	ry: .05
-}, dd = {
+}, fd = {
 	round: {
 		w: 1,
 		h: 1,
@@ -18095,7 +18095,7 @@ var nd = 512, rd = (e) => (Math.asin(Math.max(-.98, Math.min(.98, e / .52))) + Q
 		tilt: .22,
 		lash: !0
 	}
-}, fd = {
+}, pd = {
 	straight: {
 		w: .12,
 		t: .046,
@@ -18132,7 +18132,7 @@ var nd = 512, rd = (e) => (Math.asin(Math.max(-.98, Math.min(.98, e / .52))) + Q
 		arch: .016,
 		tilt: 0
 	}
-}, pd = {
+}, md = {
 	neutral: {
 		brow: 0,
 		lift: 0,
@@ -18188,9 +18188,9 @@ var nd = 512, rd = (e) => (Math.asin(Math.max(-.98, Math.min(.98, e / .52))) + Q
 		mouth: "fangs",
 		creases: !0
 	}
-}, md = /* @__PURE__ */ new Map();
-function hd(e) {
-	let t = pd[e.expression] || pd.neutral, n = JSON.stringify([
+}, hd = /* @__PURE__ */ new Map();
+function gd(e) {
+	let t = md[e.expression] || md.neutral, n = JSON.stringify([
 		e.skin,
 		e.hairColor,
 		e.browColor,
@@ -18203,35 +18203,35 @@ function hd(e) {
 		e.lashes,
 		e.lips
 	]);
-	if (md.has(n)) return md.get(n);
+	if (hd.has(n)) return hd.get(n);
 	let r = document.createElement("canvas");
-	r.width = r.height = nd;
-	let i = r.getContext("2d"), a = Il(Nl, e.skin, Nl.fair), s = Il(Pl, e.browColor || e.hairColor, Pl.brown), c = Ll(a) < .28, l = (e, t) => [ad(e), od(t)], u = "#1a110d", d = ld(a.clone().lerp(new N("#3a1210"), .78)), f = ld(Rl(a, "#a04a40", .32, .84));
+	r.width = r.height = rd;
+	let i = r.getContext("2d"), a = Ll(Pl, e.skin, Pl.fair), s = Ll(Fl, e.browColor || e.hairColor, Fl.brown), c = Rl(a) < .28, l = (e, t) => [od(e), sd(t)], u = "#1a110d", d = ud(a.clone().lerp(new N("#3a1210"), .78)), f = ud(zl(a, "#a04a40", .32, .84));
 	(t.cheek || (e.marks || []).includes("blush")) && ((e) => {
 		for (let t of [-1, 1]) {
-			let [n, r] = l(t * .25, .3), o = .06 * sd, s = i.createRadialGradient(n, r, 0, n, r, o);
-			s.addColorStop(0, ld(Rl(a, "#e05a58", .35, 1)) + Math.round(e * 255).toString(16).padStart(2, "0")), s.addColorStop(1, ld(a) + "00"), i.fillStyle = s, i.fillRect(n - o, r - o, 2 * o, 2 * o);
+			let [n, r] = l(t * .25, .3), o = .06 * cd, s = i.createRadialGradient(n, r, 0, n, r, o);
+			s.addColorStop(0, ud(zl(a, "#e05a58", .35, 1)) + Math.round(e * 255).toString(16).padStart(2, "0")), s.addColorStop(1, ud(a) + "00"), i.fillStyle = s, i.fillRect(n - o, r - o, 2 * o, 2 * o);
 		}
 	})(t.cheek ? .45 : .6);
-	let p = dd[e.eyes] || dd.round, m = Il(Fl, e.iris, Fl.brown), h = (e.marks || []).includes("eyepatch");
+	let p = fd[e.eyes] || fd.round, m = Ll(Il, e.iris, Il.brown), h = (e.marks || []).includes("eyepatch");
 	for (let n of [-1, 1]) {
 		if (h && n > 0) continue;
-		let [r, o] = l(n * ud.x, ud.y + t.lift * .4), s = ud.rx * p.w * sd, c = ud.ry * p.h * cd * (t.small ? 1.08 : 1), d = n * p.tilt;
-		i.save(), i.translate(r, o), i.rotate(-d), t.small && (i.fillStyle = "#ece4d6", i.beginPath(), i.ellipse(0, 0, s * 1.2, c * 1.1, 0, 0, Math.PI * 2), i.fill()), i.fillStyle = u, i.beginPath(), i.ellipse(0, 0, s * (t.small ? .75 : 1), c * (t.small ? .8 : 1), 0, 0, Math.PI * 2), i.fill(), i.fillStyle = ld(m.clone().multiplyScalar(.8)), i.globalAlpha = .55, i.beginPath(), i.ellipse(0, c * .25, s * .62, c * .5, 0, 0, Math.PI * 2), i.fill(), i.globalAlpha = 1, i.fillStyle = "#ffffff", i.beginPath(), i.ellipse(s * .32, -c * .3, s * .36, c * .3, 0, 0, Math.PI * 2), i.fill();
+		let [r, o] = l(n * dd.x, dd.y + t.lift * .4), s = dd.rx * p.w * cd, c = dd.ry * p.h * ld * (t.small ? 1.08 : 1), d = n * p.tilt;
+		i.save(), i.translate(r, o), i.rotate(-d), t.small && (i.fillStyle = "#ece4d6", i.beginPath(), i.ellipse(0, 0, s * 1.2, c * 1.1, 0, 0, Math.PI * 2), i.fill()), i.fillStyle = u, i.beginPath(), i.ellipse(0, 0, s * (t.small ? .75 : 1), c * (t.small ? .8 : 1), 0, 0, Math.PI * 2), i.fill(), i.fillStyle = ud(m.clone().multiplyScalar(.8)), i.globalAlpha = .55, i.beginPath(), i.ellipse(0, c * .25, s * .62, c * .5, 0, 0, Math.PI * 2), i.fill(), i.globalAlpha = 1, i.fillStyle = "#ffffff", i.beginPath(), i.ellipse(s * .32, -c * .3, s * .36, c * .3, 0, 0, Math.PI * 2), i.fill();
 		let f = Math.max(p.lid || 0, t.lid) * (t.oneBrow && n < 0 ? .25 : 1);
 		if (f > 0) {
 			let e = -c + 2 * c * f, r = n * (t.brow > 0 ? .25 : t.brow < 0 ? -.2 : 0) * c;
-			i.fillStyle = ld(a), i.beginPath(), i.moveTo(-s * 1.3, -c * 1.3), i.lineTo(s * 1.3, -c * 1.3), i.lineTo(s * 1.3, e - r), i.lineTo(-s * 1.3, e + r), i.closePath(), i.fill(), i.strokeStyle = u, i.lineWidth = c * .16, i.lineCap = "round", i.beginPath(), i.moveTo(-s * .98, e + r * .98), i.lineTo(s * .98, e - r * .98), i.stroke();
+			i.fillStyle = ud(a), i.beginPath(), i.moveTo(-s * 1.3, -c * 1.3), i.lineTo(s * 1.3, -c * 1.3), i.lineTo(s * 1.3, e - r), i.lineTo(-s * 1.3, e + r), i.closePath(), i.fill(), i.strokeStyle = u, i.lineWidth = c * .16, i.lineCap = "round", i.beginPath(), i.moveTo(-s * .98, e + r * .98), i.lineTo(s * .98, e - r * .98), i.stroke();
 		}
-		t.glad && (i.strokeStyle = ld(a), i.lineWidth = c * .5, i.beginPath(), i.ellipse(0, c * 1.05, s * 1.2, c * .7, 0, Math.PI * 1.1, Math.PI * 1.9), i.stroke()), (p.lash || e.lashes) && (i.strokeStyle = u, i.lineWidth = c * .14, i.lineCap = "round", i.beginPath(), i.moveTo(n * s * .7, -c * .72), i.quadraticCurveTo(n * s * 1.2, -c * .9, n * s * 1.45, -c * 1.05), i.stroke()), p.bags && (i.strokeStyle = ld(a.clone().multiplyScalar(.72)), i.lineWidth = c * .1, i.beginPath(), i.ellipse(0, c * .95, s * .8, c * .3, 0, Math.PI * .15, Math.PI * .85), i.stroke()), i.restore();
+		t.glad && (i.strokeStyle = ud(a), i.lineWidth = c * .5, i.beginPath(), i.ellipse(0, c * 1.05, s * 1.2, c * .7, 0, Math.PI * 1.1, Math.PI * 1.9), i.stroke()), (p.lash || e.lashes) && (i.strokeStyle = u, i.lineWidth = c * .14, i.lineCap = "round", i.beginPath(), i.moveTo(n * s * .7, -c * .72), i.quadraticCurveTo(n * s * 1.2, -c * .9, n * s * 1.45, -c * 1.05), i.stroke()), p.bags && (i.strokeStyle = ud(a.clone().multiplyScalar(.72)), i.lineWidth = c * .1, i.beginPath(), i.ellipse(0, c * .95, s * .8, c * .3, 0, Math.PI * .15, Math.PI * .85), i.stroke()), i.restore();
 	}
 	if (h) {
-		let [e, t] = l(ud.x, ud.y);
-		i.fillStyle = "#1c1616", i.beginPath(), i.ellipse(e, t, ud.rx * 1.6 * sd, ud.ry * 2.1 * cd, 0, 0, Math.PI * 2), i.fill(), i.strokeStyle = "#1c1616", i.lineWidth = .018 * cd, i.beginPath(), i.moveTo(...l(-.5, .68)), i.lineTo(...l(.5, .36)), i.stroke();
+		let [e, t] = l(dd.x, dd.y);
+		i.fillStyle = "#1c1616", i.beginPath(), i.ellipse(e, t, dd.rx * 1.6 * cd, dd.ry * 2.1 * ld, 0, 0, Math.PI * 2), i.fill(), i.strokeStyle = "#1c1616", i.lineWidth = .018 * ld, i.beginPath(), i.moveTo(...l(-.5, .68)), i.lineTo(...l(.5, .36)), i.stroke();
 	}
-	let g = fd[e.brows] || fd.straight, _ = c && Ll(s) > Ll(a), v = ld(s.clone().multiplyScalar(_ ? .9 : c ? .35 : .5)), y = c && !_ && Ll(a) < .16 ? ld(Rl(a, "#f0c8a0", .25, 1.9)) : null;
+	let g = pd[e.brows] || pd.straight, _ = c && Rl(s) > Rl(a), v = ud(s.clone().multiplyScalar(_ ? .9 : c ? .35 : .5)), y = c && !_ && Rl(a) < .16 ? ud(zl(a, "#f0c8a0", .25, 1.9)) : null;
 	for (let e of [-1, 1]) {
-		let n = g.tilt + t.brow * (t.oneBrow && e < 0 ? -.6 : 1), r = ud.y + .1 + t.lift + (t.oneBrow && e < 0 ? .02 : 0), a = [e * .075, r - n * .05], o = [e * (.075 + g.w * 1.15), r + n * .03 - g.arch * .3], s = [e * (.075 + g.w * .6), r + g.arch + n * .005], [c, u] = l(...a), [d, f] = l(...s), [p, m] = l(...o), h = g.t * 1.25 * cd;
+		let n = g.tilt + t.brow * (t.oneBrow && e < 0 ? -.6 : 1), r = dd.y + .1 + t.lift + (t.oneBrow && e < 0 ? .02 : 0), a = [e * .075, r - n * .05], o = [e * (.075 + g.w * 1.15), r + n * .03 - g.arch * .3], s = [e * (.075 + g.w * .6), r + g.arch + n * .005], [c, u] = l(...a), [d, f] = l(...s), [p, m] = l(...o), h = g.t * 1.25 * ld;
 		if (i.lineCap = "round", y) for (let [e, t] of [[1.7, .22], [1.25, .4]]) {
 			i.strokeStyle = y, i.globalAlpha = t, i.lineWidth = h * e;
 			let n = h * .55;
@@ -18240,8 +18240,8 @@ function hd(e) {
 		i.globalAlpha = 1, i.strokeStyle = v, i.lineWidth = h, i.beginPath(), i.moveTo(c, u), i.quadraticCurveTo(d, f - h * .25, p, m), i.stroke();
 	}
 	if (t.creases) {
-		i.strokeStyle = v, i.lineWidth = .008 * cd;
-		for (let e of [-.02, .02]) i.beginPath(), i.moveTo(...l(e - .01, ud.y + .07)), i.lineTo(...l(e * 1.4, ud.y + .13)), i.stroke();
+		i.strokeStyle = v, i.lineWidth = .008 * ld;
+		for (let e of [-.02, .02]) i.beginPath(), i.moveTo(...l(e - .01, dd.y + .07)), i.lineTo(...l(e * 1.4, dd.y + .13)), i.stroke();
 	}
 	let b = t.mouth || e.mouth || "line", x = .14, S = .115, C = {
 		line: 0,
@@ -18253,30 +18253,30 @@ function hd(e) {
 		open: 0,
 		fangs: -.012
 	}[b] ?? 0;
-	if (i.lineCap = "round", i.strokeStyle = d, i.lineWidth = (b === "grim" ? .02 : .014) * cd, b === "open") {
+	if (i.lineCap = "round", i.strokeStyle = d, i.lineWidth = (b === "grim" ? .02 : .014) * ld, b === "open") {
 		let [e, n] = l(0, x);
-		i.fillStyle = d, i.beginPath(), i.ellipse(e, n, (t.small ? .026 : .04) * sd, (t.small ? .032 : .03) * cd, 0, 0, Math.PI * 2), i.fill();
+		i.fillStyle = d, i.beginPath(), i.ellipse(e, n, (t.small ? .026 : .04) * cd, (t.small ? .032 : .03) * ld, 0, 0, Math.PI * 2), i.fill();
 	} else if (b === "grin") i.fillStyle = d, i.beginPath(), i.moveTo(...l(-.115, .15200000000000002)), i.quadraticCurveTo(...l(0, .07), ...l(S, .15200000000000002)), i.closePath(), i.fill(), i.fillStyle = "#f4efe6", i.beginPath(), i.moveTo(...l(-.115 * .8, .14600000000000002)), i.lineTo(...l(S * .8, .14600000000000002)), i.lineTo(...l(S * .6, .128)), i.lineTo(...l(-.069, .128)), i.closePath(), i.fill();
 	else if (b === "smirk") i.beginPath(), i.moveTo(...l(-.115 * .8, .136)), i.quadraticCurveTo(...l(.01, .13), ...l(S, .162)), i.stroke();
 	else if (i.beginPath(), i.moveTo(...l(-.115, x + C)), i.quadraticCurveTo(...l(0, x - C), ...l(S, x + C)), i.stroke(), b === "fangs") {
 		i.fillStyle = "#f4efe6";
 		for (let e of [-1, 1]) i.beginPath(), i.moveTo(...l(e * .03, .14400000000000002)), i.lineTo(...l(e * .045, .14200000000000002)), i.lineTo(...l(e * .038, .11000000000000001)), i.closePath(), i.fill();
 	}
-	e.lips && b !== "open" && b !== "grin" ? (i.fillStyle = ld(Rl(a, "#b04a52", .55, .9)), i.globalAlpha = .85, i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(0, .09000000000000001), ...l(S * .62, x + C * .6)), i.closePath(), i.fill(), i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(-.0345, .166), ...l(0, .15400000000000003)), i.quadraticCurveTo(...l(S * .3, .166), ...l(S * .62, x + C * .6)), i.closePath(), i.fill(), i.globalAlpha = 1, i.strokeStyle = d, i.lineWidth = .012 * cd, i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(0, x - C), ...l(S * .62, x + C * .6)), i.stroke()) : b !== "open" && b !== "grin" && !c && (i.strokeStyle = f, i.lineWidth = .008 * cd, i.beginPath(), i.moveTo(...l(-.025, .11400000000000002)), i.quadraticCurveTo(...l(0, .10400000000000001), ...l(.025, .11400000000000002)), i.globalAlpha = .6, i.stroke(), i.globalAlpha = 1);
+	e.lips && b !== "open" && b !== "grin" ? (i.fillStyle = ud(zl(a, "#b04a52", .55, .9)), i.globalAlpha = .85, i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(0, .09000000000000001), ...l(S * .62, x + C * .6)), i.closePath(), i.fill(), i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(-.0345, .166), ...l(0, .15400000000000003)), i.quadraticCurveTo(...l(S * .3, .166), ...l(S * .62, x + C * .6)), i.closePath(), i.fill(), i.globalAlpha = 1, i.strokeStyle = d, i.lineWidth = .012 * ld, i.beginPath(), i.moveTo(...l(-.0713, x + C * .6)), i.quadraticCurveTo(...l(0, x - C), ...l(S * .62, x + C * .6)), i.stroke()) : b !== "open" && b !== "grin" && !c && (i.strokeStyle = f, i.lineWidth = .008 * ld, i.beginPath(), i.moveTo(...l(-.025, .11400000000000002)), i.quadraticCurveTo(...l(0, .10400000000000001), ...l(.025, .11400000000000002)), i.globalAlpha = .6, i.stroke(), i.globalAlpha = 1);
 	for (let t of e.marks || []) {
 		if (t === "scar") {
-			i.strokeStyle = ld(Rl(a, "#d07a70", .45, 1.05)), i.lineWidth = .014 * cd, i.beginPath(), i.moveTo(...l(.1, ud.y + .2)), i.lineTo(...l(.27, ud.y - .08)), i.stroke(), i.lineWidth = .006 * cd;
+			i.strokeStyle = ud(zl(a, "#d07a70", .45, 1.05)), i.lineWidth = .014 * ld, i.beginPath(), i.moveTo(...l(.1, dd.y + .2)), i.lineTo(...l(.27, dd.y - .08)), i.stroke(), i.lineWidth = .006 * ld;
 			for (let e of [
 				.3,
 				.55,
 				.8
 			]) {
-				let t = ru(.1, .27, e), n = ru(ud.y + .2, ud.y - .08, e);
+				let t = iu(.1, .27, e), n = iu(dd.y + .2, dd.y - .08, e);
 				i.beginPath(), i.moveTo(...l(t - .025, n - .012)), i.lineTo(...l(t + .025, n + .012)), i.stroke();
 			}
 		}
-		if (t === "scar_cheek" && (i.strokeStyle = ld(Rl(a, "#d07a70", .45, 1.05)), i.lineWidth = .012 * cd, i.beginPath(), i.moveTo(...l(-.32, .36)), i.lineTo(...l(-.2, .24)), i.stroke()), t === "freckles") {
-			i.fillStyle = ld(Rl(a, "#6a2a10", .5, .74));
+		if (t === "scar_cheek" && (i.strokeStyle = ud(zl(a, "#d07a70", .45, 1.05)), i.lineWidth = .012 * ld, i.beginPath(), i.moveTo(...l(-.32, .36)), i.lineTo(...l(-.2, .24)), i.stroke()), t === "freckles") {
+			i.fillStyle = ud(zl(a, "#6a2a10", .5, .74));
 			for (let e of [-1, 1]) for (let [t, n] of [
 				[.2, .33],
 				[.25, .31],
@@ -18284,10 +18284,10 @@ function hd(e) {
 				[.23, .36],
 				[.27, .28],
 				[.32, .31]
-			]) i.beginPath(), i.arc(...l(e * t, n), .006 * sd, 0, Math.PI * 2), i.fill();
+			]) i.beginPath(), i.arc(...l(e * t, n), .006 * cd, 0, Math.PI * 2), i.fill();
 		}
 		if (t === "wrinkles") {
-			i.strokeStyle = ld(a.clone().multiplyScalar(.74)), i.lineWidth = .007 * cd;
+			i.strokeStyle = ud(a.clone().multiplyScalar(.74)), i.lineWidth = .007 * ld;
 			for (let e of [.74, .79]) i.beginPath(), i.moveTo(...l(-.15, e)), i.quadraticCurveTo(...l(0, e + .012), ...l(.15, e)), i.stroke();
 		}
 		if (t === "soot") for (let [e, t, n, r, o] of [
@@ -18320,56 +18320,56 @@ function hd(e) {
 				.3
 			]
 		]) {
-			let [s, c] = l(e, t), u = Math.max(n * sd, r * cd), d = i.createRadialGradient(s, c, 0, s, c, u), f = ld(Rl(a, "#1a1410", .8, .35));
-			d.addColorStop(0, f + Math.round(o * 255).toString(16).padStart(2, "0")), d.addColorStop(1, f + "00"), i.save(), i.translate(s, c), i.scale(n * sd / u, r * cd / u), i.translate(-s, -c), i.fillStyle = d, i.fillRect(s - u, c - u, 2 * u, 2 * u), i.restore();
+			let [s, c] = l(e, t), u = Math.max(n * cd, r * ld), d = i.createRadialGradient(s, c, 0, s, c, u), f = ud(zl(a, "#1a1410", .8, .35));
+			d.addColorStop(0, f + Math.round(o * 255).toString(16).padStart(2, "0")), d.addColorStop(1, f + "00"), i.save(), i.translate(s, c), i.scale(n * cd / u, r * ld / u), i.translate(-s, -c), i.fillStyle = d, i.fillRect(s - u, c - u, 2 * u, 2 * u), i.restore();
 		}
 		t === "warpaint" && (i.fillStyle = "rgba(232,226,214,0.9)", i.beginPath(), i.moveTo(...l(.12, .54)), i.lineTo(...l(.16, .54)), i.lineTo(...l(.3, .26)), i.lineTo(...l(.26, .26)), i.closePath(), i.fill(), i.beginPath(), i.moveTo(...l(.12, .38)), i.lineTo(...l(.32, .38)), i.lineTo(...l(.32, .36)), i.lineTo(...l(.12, .36)), i.closePath(), i.fill());
 	}
 	if (t.tear) {
 		i.fillStyle = "rgba(180,215,240,0.85)";
-		for (let e of [-1, 1]) i.beginPath(), i.ellipse(...l(e * (ud.x - .02), ud.y - ud.ry - .03), .008 * sd, .016 * cd, 0, 0, Math.PI * 2), i.fill();
+		for (let e of [-1, 1]) i.beginPath(), i.ellipse(...l(e * (dd.x - .02), dd.y - dd.ry - .03), .008 * cd, .016 * ld, 0, 0, Math.PI * 2), i.fill();
 	}
 	let w = new Te(r);
-	return w.colorSpace = o, w.anisotropy = 4, w.generateMipmaps = !1, w.minFilter = Ie, w.userData.faceKey = n, md.set(n, w), w;
+	return w.colorSpace = o, w.anisotropy = 4, w.generateMipmaps = !1, w.minFilter = Ie, w.userData.faceKey = n, hd.set(n, w), w;
 }
-function gd(e) {
-	e?.userData?.faceKey && md.get(e.userData.faceKey) === e && md.delete(e.userData.faceKey), e?.dispose?.();
+function _d(e) {
+	e?.userData?.faceKey && hd.get(e.userData.faceKey) === e && hd.delete(e.userData.faceKey), e?.dispose?.();
 }
-async function _d(e, t, n, r = Yu.full) {
-	let i = await Bl(e, t), a = au[n.shape] || null, o = Il(Nl, n.skin, Nl.fair), s = Il(Pl, n.hairColor, Pl.brown), c = {
-		skin: Ml(o, .72),
-		hair: Ml(s, .85),
-		beard: Ml(Il(Pl, n.beardColor, s), .9),
-		stubble: Ml(o.clone().multiplyScalar(.7).lerp(Il(Pl, n.beardColor, s), .35), 1),
-		gold: Ml("#d8a848", .3, .8),
-		tie: Ml(Il(Pl, n.tieColor, "#6a3a22"), .8),
-		earIn: Ml(o.clone().multiplyScalar(.62).lerp(new N("#7a3a34"), .25), .9)
+async function vd(e, t, n, r = Xu.full) {
+	let i = await Vl(e, t), a = ou[n.shape] || null, o = Ll(Pl, n.skin, Pl.fair), s = Ll(Fl, n.hairColor, Fl.brown), c = {
+		skin: Nl(o, .72),
+		hair: Nl(s, .85),
+		beard: Nl(Ll(Fl, n.beardColor, s), .9),
+		stubble: Nl(o.clone().multiplyScalar(.7).lerp(Ll(Fl, n.beardColor, s), .35), 1),
+		gold: Nl("#d8a848", .3, .8),
+		tie: Nl(Ll(Fl, n.tieColor, "#6a3a22"), .8),
+		earIn: Nl(o.clone().multiplyScalar(.62).lerp(new N("#7a3a34"), .25), .9)
 	}, u = new A();
 	u.name = "Face";
 	let d = (e, t) => (e.traverse((e) => {
 		e.isMesh && !e.userData.part && (e.userData.part = t);
-	}), e), f = Zu(n, a, r);
-	u.add(d(new M(r === Yu.full ? f : Zu(n, a, r, !0), c.skin), "skin"));
-	let p = new M(td(n, a, r), new l({
-		map: hd(n),
+	}), e), f = Qu(n, a, r);
+	u.add(d(new M(r === Xu.full ? f : Qu(n, a, r, !0), c.skin), "skin"));
+	let p = new M(nd(n, a, r), new l({
+		map: gd(n),
 		alphaTest: .35,
 		roughness: .72,
 		polygonOffset: !0,
 		polygonOffsetFactor: -2,
 		polygonOffsetUnits: -2
 	}));
-	if (p.name = "FaceMask", u.add(d(p, "eye")), (Lu[n.nose] || Lu.kk)[4] === "ball") {
-		let [e, t, , i, , o = 0] = Lu[n.nose] || Lu.kk, s = Ju(0, i, n);
+	if (p.name = "FaceMask", u.add(d(p, "eye")), (Ru[n.nose] || Ru.kk)[4] === "ball") {
+		let [e, t, , i, , o = 0] = Ru[n.nose] || Ru.kk, s = Yu(0, i, n);
 		a && a(s);
 		let l = new M(new j(1, r.nose, Math.round(r.nose * .7)), c.skin);
 		l.scale.set(e * 1.1, t, e * .8), l.rotation.x = o, l.position.set(s.x, s.y - o * .012, s.z - e * .25), u.add(d(l, "skin"));
 	}
-	if (n.ears === "pointed") u.add(d(Au(n, c, a, (e) => {
-		let t = Ju(e * Math.PI / 2, .36, n);
+	if (n.ears === "pointed") u.add(d(ju(n, c, a, (e) => {
+		let t = Yu(e * Math.PI / 2, .36, n);
 		return a && a(t), t.add(new P(-e * .02, 0, -.03));
 	}), "skin"));
 	else for (let e of [-1, 1]) {
-		let t = Ju(e * Math.PI / 2, .355, n), i = new A();
+		let t = Yu(e * Math.PI / 2, .355, n), i = new A();
 		a && a(t), i.position.set(t.x + e * .012, t.y, t.z - .05), i.rotation.y = -e * .6;
 		let o = new M(new j(.1, r.ear, Math.round(r.ear * .75)), c.skin);
 		o.scale.set(.32, 1.35, .95), i.add(o);
@@ -18378,17 +18378,17 @@ async function _d(e, t, n, r = Yu.full) {
 		let l = new M(new j(.06, r.ear - 2, Math.round((r.ear - 2) * .75)), c.earIn);
 		l.scale.set(.22, 1.1, .75), l.position.set(e * .016, -.008, .008), i.add(l), u.add(d(i, "skin"));
 	}
-	let m = su(f);
-	u.add(d(await Ou(e, f, m, n, c, a, !0), "hair")), (n.marks || []).includes("earring") && u.add(ku(m, {
+	let m = cu(f);
+	u.add(d(await ku(e, f, m, n, c, a, !0), "hair")), (n.marks || []).includes("earring") && u.add(Au(m, {
 		...n,
 		marks: ["earring"]
 	}, c));
-	let h = await Eu(e, f, n, c, a, !0);
-	return h.name = "Hair", u.add(d(h, "hair")), r !== Yu.full && h.traverse((e) => {
-		e.isMesh && !e.geometry.index && (e.geometry = Xu(e.geometry));
+	let h = await Du(e, f, n, c, a, !0);
+	return h.name = "Hair", u.add(d(h, "hair")), r !== Xu.full && h.traverse((e) => {
+		e.isMesh && !e.geometry.index && (e.geometry = Zu(e.geometry));
 	}), u.userData.fit = {
 		sx: .88,
-		sy: Bu(Pu, Hu(n)) / Pu,
+		sy: Vu(Fu, Uu(n)) / Fu,
 		sz: .9
 	}, u.traverse((e) => {
 		e.isMesh && (e.frustumCulled = !1, e.userData.face = !0);
@@ -18399,54 +18399,54 @@ async function _d(e, t, n, r = Yu.full) {
 		on: m
 	};
 }
-Object.keys(Cu), Object.keys(fu), Object.keys(mu), Object.keys(gu), [...Object.keys(bu)], Object.keys(Nl), Object.keys(Fl), Object.keys(au);
-async function vd(e, t, n, { far: r = !1, lod: i = "full" } = {}) {
+Object.keys(wu), Object.keys(pu), Object.keys(hu), Object.keys(_u), [...Object.keys(xu)], Object.keys(Pl), Object.keys(Il), Object.keys(ou);
+async function yd(e, t, n, { far: r = !1, lod: i = "full" } = {}) {
 	let a = n.frame === "soft" ? {
 		head: "shieldF",
 		lashes: !0,
 		lips: !0,
 		...n
 	} : n;
-	if ((a.style || ju) === "painted" && a.skull !== "own") return _d(e, t, a, Yu[i] || Yu.full);
-	let o = a.skull === "own", s = o ? await Bl(e, t) : null, c = await Bl(e, t), l = Il(Nl, a.skin, Nl.fair), u = Il(Pl, a.hairColor, Pl.brown), d = {
-		skin: Ml(l, .72),
-		hair: Ml(u, .85),
-		brow: Ml(Il(Pl, a.browColor, u.clone().multiplyScalar(.72)), .9),
-		beard: Ml(Il(Pl, a.beardColor, u), .9),
-		stubble: Ml(l.clone().multiplyScalar(.7).lerp(Il(Pl, a.beardColor, u), .35), 1),
-		white: Ml("#f2ece2", .35),
-		iris: Ml(Il(Fl, a.iris, Fl.brown), .3),
-		pupil: Ml("#120c0a", .4),
+	if ((a.style || Mu) === "painted" && a.skull !== "own") return vd(e, t, a, Xu[i] || Xu.full);
+	let o = a.skull === "own", s = o ? await Vl(e, t) : null, c = await Vl(e, t), l = Ll(Pl, a.skin, Pl.fair), u = Ll(Fl, a.hairColor, Fl.brown), d = {
+		skin: Nl(l, .72),
+		hair: Nl(u, .85),
+		brow: Nl(Ll(Fl, a.browColor, u.clone().multiplyScalar(.72)), .9),
+		beard: Nl(Ll(Fl, a.beardColor, u), .9),
+		stubble: Nl(l.clone().multiplyScalar(.7).lerp(Ll(Fl, a.beardColor, u), .35), 1),
+		white: Nl("#f2ece2", .35),
+		iris: Nl(Ll(Il, a.iris, Il.brown), .3),
+		pupil: Nl("#120c0a", .4),
 		glint: new R({ color: "#ffffff" }),
-		lash: Ml("#1c120e", .8),
-		lid: Ml(l.clone().multiplyScalar(.94), .72),
-		crease: Ml(l.clone().multiplyScalar(.78), .95),
-		mouth: Ml(l.clone().lerp(new N("#3a1210"), .7), .95),
-		lip: Ml(Rl(l, "#a04a40", .3, .86), .95),
-		scar: Ml(Rl(l, "#a04a44", .35, .8), .9),
-		freckle: Ml(Rl(l, "#6a2a10", .5, .74), .9),
-		blush: Ml(Rl(l, "#e05a58", .3, 1.02), .8),
-		patch: Ml("#1a1414", .7),
-		gold: Ml("#d8a848", .3, .8),
-		tie: Ml(Il(Pl, a.tieColor, "#6a3a22"), .8),
-		earIn: Ml(l.clone().multiplyScalar(.62).lerp(new N("#7a3a34"), .25), .9)
+		lash: Nl("#1c120e", .8),
+		lid: Nl(l.clone().multiplyScalar(.94), .72),
+		crease: Nl(l.clone().multiplyScalar(.78), .95),
+		mouth: Nl(l.clone().lerp(new N("#3a1210"), .7), .95),
+		lip: Nl(zl(l, "#a04a40", .3, .86), .95),
+		scar: Nl(zl(l, "#a04a44", .35, .8), .9),
+		freckle: Nl(zl(l, "#6a2a10", .5, .74), .9),
+		blush: Nl(zl(l, "#e05a58", .3, 1.02), .8),
+		patch: Nl("#1a1414", .7),
+		gold: Nl("#d8a848", .3, .8),
+		tie: Nl(Ll(Fl, a.tieColor, "#6a3a22"), .8),
+		earIn: Nl(l.clone().multiplyScalar(.62).lerp(new N("#7a3a34"), .25), .9)
 	}, f = new A();
 	f.name = "Face";
-	let p = au[a.shape], m = (e) => p && e ? Vl(e, () => !0, p, !1) : e, h = o ? null : await Zl(e), g = h && {
+	let p = ou[a.shape], m = (e) => p && e ? Hl(e, () => !0, p, !1) : e, h = o ? null : await Ql(e), g = h && {
 		skin: m(h.skin),
 		wedge: m(h.wedge),
 		whole: m(h.whole),
 		noNose: m(h.noNose)
-	}, _ = o ? m(s.parts["0,0"]) : g.whole, v = o || !bu[a.nose], y = v ? null : m(yu(su(h.whole))), b = (e, t) => (e.traverse((e) => {
+	}, _ = o ? m(s.parts["0,0"]) : g.whole, v = o || !xu[a.nose], y = v ? null : m(bu(cu(h.whole))), b = (e, t) => (e.traverse((e) => {
 		e.isMesh && !e.userData.part && (e.userData.part = t);
 	}), e);
 	if (f.add(b(new M(o ? _ : v ? g.skin : g.noNose, d.skin), "skin")), y && f.add(b(new M(y, d.skin), "skin")), g && f.add(b(new M(g.wedge, r ? d.skin : d.lip), "skin")), o) for (let e of a.keep || ["1,1"]) s.parts[e] && f.add(new M(m(s.parts[e]), s.material));
-	let x = su(v ? _ : ql(g.noNose, g.wedge, y)), S = p ? (e, t, n) => {
+	let x = cu(v ? _ : Jl(g.noNose, g.wedge, y)), S = p ? (e, t, n) => {
 		let r = new P(e, t, .45);
 		return p(r), x(r.x, r.y, n);
 	} : x;
-	if (f.add(b(pu(S, a, d, r), "eye"), b(hu(S, a, d), "brow"), b(vu(S, a, d, r), "mouth"), b(xu(S, a, d), "skin"), b(await Ou(e, _, S, a, d, p), "hair")), f.add(b(Au(a, d, p), "skin")), r || f.add(ku(S, a, d)), !o) {
-		let t = await Eu(e, _, a, d, p);
+	if (f.add(b(mu(S, a, d, r), "eye"), b(gu(S, a, d), "brow"), b(yu(S, a, d, r), "mouth"), b(Su(S, a, d), "skin"), b(await ku(e, _, S, a, d, p), "hair")), f.add(b(ju(a, d, p), "skin")), r || f.add(Au(S, a, d)), !o) {
+		let t = await Du(e, _, a, d, p);
 		t.name = "Hair", f.add(b(t, "hair"));
 	}
 	return f.traverse((e) => {
@@ -18460,14 +18460,14 @@ async function vd(e, t, n, { far: r = !1, lod: i = "full" } = {}) {
 }
 //#endregion
 //#region ember3d/body.js
-var yd = (e, t, n) => new P(e, t, n), bd = (e, t, n) => {
+var bd = (e, t, n) => new P(e, t, n), xd = (e, t, n) => {
 	let r = Math.max(0, Math.min(1, (n - e) / (t - e)));
 	return r * r * (3 - 2 * r);
-}, xd = (e, t, n) => e + (t - e) * n, Sd = (e, t = .8, n = 0) => new l({
+}, Sd = (e, t, n) => e + (t - e) * n, Cd = (e, t = .8, n = 0) => new l({
 	color: e,
 	roughness: t,
 	metalness: n
-}), Cd = {
+}), wd = {
 	thin: {
 		w: .76,
 		d: .8,
@@ -18489,7 +18489,7 @@ var yd = (e, t, n) => new P(e, t, n), bd = (e, t, n) => {
 		belly: .12,
 		hip: 1.22
 	}
-}, wd = class {
+}, Td = class {
 	constructor(e) {
 		this.bones = e, this.P = [], this.SI = [], this.SW = [], this.idx = [];
 	}
@@ -18504,7 +18504,7 @@ var yd = (e, t, n) => new P(e, t, n), bd = (e, t, n) => {
 		return n;
 	}
 	p(e) {
-		return yd(this.P[e * 3], this.P[e * 3 + 1], this.P[e * 3 + 2]);
+		return bd(this.P[e * 3], this.P[e * 3 + 1], this.P[e * 3 + 2]);
 	}
 	tri(e, t, n, r) {
 		let i = this.p(e);
@@ -18517,7 +18517,7 @@ var yd = (e, t, n) => new P(e, t, n), bd = (e, t, n) => {
 		return i.bind(t, n), i.frustumCulled = !1, i.userData.body = !0, i;
 	}
 };
-function Td(e, t, n, r, i, a, o, s, c = 0) {
+function Ed(e, t, n, r, i, a, o, s, c = 0) {
 	let l = [];
 	for (let u = 0; u < o; u++) {
 		let d = 2 * Math.PI * u / o, f = Math.sin(d), p = t.clone().addScaledVector(n, Math.cos(d) * i).addScaledVector(r, f * a + (f > 0 ? c * f : 0));
@@ -18525,41 +18525,41 @@ function Td(e, t, n, r, i, a, o, s, c = 0) {
 	}
 	return l;
 }
-function Ed(e, t, n, r, i) {
+function Dd(e, t, n, r, i) {
 	let a = t.length, o = r.clone().add(i).multiplyScalar(.5);
 	for (let r = 0; r < a; r++) {
 		let i = (r + 1) % a;
 		e.tri(t[r], t[i], n[i], o), e.tri(t[r], n[i], n[r], o);
 	}
 }
-function Dd(e, t, n, r, i) {
+function Od(e, t, n, r, i) {
 	let a = e.v(n, r), o = n.clone().sub(i.clone().multiplyScalar(.1));
 	for (let n = 0; n < t.length; n++) e.tri(a, t[n], t[(n + 1) % t.length], o);
 }
-function Od(e, t, n, r, i = 8, { caps: a = [!0, !0], steps: o = 3 } = {}) {
+function kd(e, t, n, r, i = 8, { caps: a = [!0, !0], steps: o = 3 } = {}) {
 	let s = null, c = null, l = (a, o) => {
-		let s = t[a], c = t[Math.min(a + 1, t.length - 1)], l = s.p.clone().lerp(c.p, o), u = [xd(s.r[0], c.r[0], o), xd(s.r[1], c.r[1], o)], d = [[s.bone, 1]];
+		let s = t[a], c = t[Math.min(a + 1, t.length - 1)], l = s.p.clone().lerp(c.p, o), u = [Sd(s.r[0], c.r[0], o), Sd(s.r[1], c.r[1], o)], d = [[s.bone, 1]];
 		if (a + 1 < t.length - 1 || a + 1 === t.length - 1 && t[a + 1].bone !== s.bone) {
-			let e = bd(.62, 1, o) * .5;
+			let e = xd(.62, 1, o) * .5;
 			d[0][1] -= e, d.push([c.bone, e]);
 		}
 		if (a > 0) {
-			let e = (1 - bd(0, .38, o)) * .5;
+			let e = (1 - xd(0, .38, o)) * .5;
 			d[0][1] -= e, d.push([t[a - 1].bone, e]);
 		}
 		return {
 			c: l,
-			r: Td(e, l, n, r, u[0], u[1], i, d),
+			r: Ed(e, l, n, r, u[0], u[1], i, d),
 			w: d
 		};
 	}, u = [];
 	for (let e = 0; e < t.length - 1; e++) for (let t = 0; t < o; t++) u.push(l(e, t / o));
 	u.push(l(t.length - 2, 1));
-	for (let t of u) s && Ed(e, s.r, t.r, c, t.c), s = t, c = t.c;
+	for (let t of u) s && Dd(e, s.r, t.r, c, t.c), s = t, c = t.c;
 	let d = t[t.length - 1].p.clone().sub(t[0].p).normalize();
-	a[0] && Dd(e, u[0].r, u[0].c, u[0].w, d.clone().negate()), a[1] && Dd(e, u[u.length - 1].r, u[u.length - 1].c, u[u.length - 1].w, d);
+	a[0] && Od(e, u[0].r, u[0].c, u[0].w, d.clone().negate()), a[1] && Od(e, u[u.length - 1].r, u[u.length - 1].c, u[u.length - 1].w, d);
 }
-var kd = [
+var Ad = [
 	[
 		.36,
 		.23,
@@ -18600,132 +18600,132 @@ var kd = [
 		.1,
 		.09
 	]
-], Ad = (e) => {
+], jd = (e) => {
 	if (e < .55) return [["hips", 1]];
 	if (e < .78) {
-		let t = bd(.55, .78, e);
+		let t = xd(.55, .78, e);
 		return [["hips", 1 - t], ["spine", t]];
 	}
 	if (e < .98) {
-		let t = bd(.78, .98, e);
+		let t = xd(.78, .98, e);
 		return [["spine", 1 - t], ["chest", t]];
 	}
 	return [["chest", 1]];
 };
-function jd(e, t, { y0: n = .36, y1: r = 1.25, grow: i = 0, seg: a = 12, capBottom: o = !0, capTop: s = !0, flare: c = 0 } = {}) {
-	let l = kd.filter(([e]) => e >= n - 1e-6 && e <= r + 1e-6), u = yd(1, 0, 0), d = yd(0, 0, 1), f = null, p = null, m = null;
+function Md(e, t, { y0: n = .36, y1: r = 1.25, grow: i = 0, seg: a = 12, capBottom: o = !0, capTop: s = !0, flare: c = 0 } = {}) {
+	let l = Ad.filter(([e]) => e >= n - 1e-6 && e <= r + 1e-6), u = bd(1, 0, 0), d = bd(0, 0, 1), f = null, p = null, m = null;
 	for (let [n, r, o] of l) {
-		let s = t.belly * bd(.55, .7, n) * (1 - bd(.85, 1, n)), l = n < .7 ? xd(t.hip, t.w, bd(.46, .7, n)) : t.w, h = yd(0, n, 0), g = Td(e, h, u, d, r * l + i + (n < .5 ? c : 0), o * t.d + i, a, Ad(n), s);
-		f && Ed(e, f.r, g, f.c, h), f = {
+		let s = t.belly * xd(.55, .7, n) * (1 - xd(.85, 1, n)), l = n < .7 ? Sd(t.hip, t.w, xd(.46, .7, n)) : t.w, h = bd(0, n, 0), g = Ed(e, h, u, d, r * l + i + (n < .5 ? c : 0), o * t.d + i, a, jd(n), s);
+		f && Dd(e, f.r, g, f.c, h), f = {
 			r: g,
 			c: h
 		}, p ||= f, m = f;
 	}
-	o && Dd(e, p.r, p.c, Ad(p.c.y), yd(0, -1, 0)), s && Dd(e, m.r, m.c, Ad(m.c.y), yd(0, 1, 0));
+	o && Od(e, p.r, p.c, jd(p.c.y), bd(0, -1, 0)), s && Od(e, m.r, m.c, jd(m.c.y), bd(0, 1, 0));
 }
-function Md(e, t, { y0: n = .62, y1: r = .1, flare: i = .14, seg: a = 16, grow: o = .02 } = {}) {
-	let s = null, [, c, l] = kd.find(([e]) => e >= n) || kd[2];
+function Nd(e, t, { y0: n = .62, y1: r = .1, flare: i = .14, seg: a = 16, grow: o = .02 } = {}) {
+	let s = null, [, c, l] = Ad.find(([e]) => e >= n) || Ad[2];
 	for (let u = 0; u <= 5; u++) {
-		let d = u / 5, f = xd(n, r, d), p = yd(0, f, 0), m = c * t.hip + o + i * d, h = l * t.d + o + i * d * .8, g = [];
+		let d = u / 5, f = Sd(n, r, d), p = bd(0, f, 0), m = c * t.hip + o + i * d, h = l * t.d + o + i * d * .8, g = [];
 		for (let t = 0; t < a; t++) {
-			let n = 2 * Math.PI * t / a, r = Math.cos(n) * m, i = Math.sin(n) * h, o = bd(-.1, .1, r), s = 1 - bd(.42, .62, f);
-			g.push(e.v(yd(r, f, i), [
+			let n = 2 * Math.PI * t / a, r = Math.cos(n) * m, i = Math.sin(n) * h, o = xd(-.1, .1, r), s = 1 - xd(.42, .62, f);
+			g.push(e.v(bd(r, f, i), [
 				["hips", 1 - s],
 				["upperlegl", s * o],
 				["upperlegr", s * (1 - o)]
 			]));
 		}
-		s && Ed(e, s.ids, g, s.c, p), s = {
+		s && Dd(e, s.ids, g, s.c, p), s = {
 			ids: g,
 			c: p
 		};
 	}
 }
-function Nd(e, t, n, r, i, a, o, s = 4, c = 6) {
+function Pd(e, t, n, r, i, a, o, s = 4, c = 6) {
 	let l = [];
 	for (let u = 0; u <= c; u++) {
-		let d = xd(r, i, u / c), f = [];
+		let d = Sd(r, i, u / c), f = [];
 		for (let r = 0; r <= s; r++) {
-			let i = xd(t, n, r / s);
-			f.push(e.v(yd(i, d, a(i, d)), o(i, d)));
+			let i = Sd(t, n, r / s);
+			f.push(e.v(bd(i, d, a(i, d)), o(i, d)));
 		}
 		l.push(f);
 	}
-	let u = yd(0, (r + i) / 2, 0);
+	let u = bd(0, (r + i) / 2, 0);
 	for (let t = 0; t < c; t++) for (let n = 0; n < s; n++) e.tri(l[t][n], l[t][n + 1], l[t + 1][n + 1], u), e.tri(l[t][n], l[t + 1][n + 1], l[t + 1][n], u);
 }
-function Pd(e, t, n, r = 0) {
+function Fd(e, t, n, r = 0) {
 	let i = t.limb, a = r;
 	for (let r of [1, -1]) {
-		let o = r > 0 ? "l" : "r", s = yd(0, 1, 0), c = yd(0, 0, 1), l = yd(1, 0, 0);
-		n.arms && Od(e, [
+		let o = r > 0 ? "l" : "r", s = bd(0, 1, 0), c = bd(0, 0, 1), l = bd(1, 0, 0);
+		n.arms && kd(e, [
 			{
-				p: yd(r * .2, 1.11, 0),
+				p: bd(r * .2, 1.11, 0),
 				r: [.11 * i + a, .1 * i + a],
 				bone: "upperarm" + o
 			},
 			{
-				p: yd(r * .45, 1.11, 0),
+				p: bd(r * .45, 1.11, 0),
 				r: [.088 * i + a, .085 * i + a],
 				bone: "lowerarm" + o
 			},
 			{
-				p: yd(r * n.armTo, 1.11, 0),
+				p: bd(r * n.armTo, 1.11, 0),
 				r: [.072 * i + a, .07 * i + a],
 				bone: "wrist" + o
 			}
-		].slice(0, n.armTo > .6 ? 3 : 2), s, c, 8, { caps: [!0, !0] }), n.hands && Od(e, [
+		].slice(0, n.armTo > .6 ? 3 : 2), s, c, 8, { caps: [!0, !0] }), n.hands && kd(e, [
 			{
-				p: yd(r * .7, 1.11, 0),
+				p: bd(r * .7, 1.11, 0),
 				r: [.075 * i + a, .07 * i + a],
 				bone: "wrist" + o
 			},
 			{
-				p: yd(r * .8, 1.11, 0),
+				p: bd(r * .8, 1.11, 0),
 				r: [.088 * i + a, .075 * i + a],
 				bone: "hand" + o
 			},
 			{
-				p: yd(r * .92, 1.09, 0),
+				p: bd(r * .92, 1.09, 0),
 				r: [.06 * i + a, .055 * i + a],
 				bone: "hand" + o
 			}
-		], s, c, 8), n.legs && Od(e, [
+		], s, c, 8), n.legs && kd(e, [
 			{
-				p: yd(r * .16, .56, 0),
+				p: bd(r * .16, .56, 0),
 				r: [.13 * i * t.hip + a, .13 * i + a],
 				bone: "upperleg" + o
 			},
 			{
-				p: yd(r * .17, .29, .01),
+				p: bd(r * .17, .29, .01),
 				r: [.1 * i + a, .1 * i + a],
 				bone: "lowerleg" + o
 			},
 			{
-				p: yd(r * .17, n.legTo, -.01),
+				p: bd(r * .17, n.legTo, -.01),
 				r: [.08 * i + a, .082 * i + a],
 				bone: "foot" + o
 			}
-		], l, c, 8, { caps: [!1, !0] }), n.feet && Od(e, [
+		], l, c, 8, { caps: [!1, !0] }), n.feet && kd(e, [
 			{
-				p: yd(r * .17, .065, -.08),
+				p: bd(r * .17, .065, -.08),
 				r: [.085 * i + a, .07 + a],
 				bone: "foot" + o
 			},
 			{
-				p: yd(r * .17, .065, .05),
+				p: bd(r * .17, .065, .05),
 				r: [.09 * i + a, .07 + a],
 				bone: "toes" + o
 			},
 			{
-				p: yd(r * .17, .055, .19),
+				p: bd(r * .17, .055, .19),
 				r: [.075 * i + a, .055 + a],
 				bone: "toes" + o
 			}
-		], l, yd(0, 1, 0), 8);
+		], l, bd(0, 1, 0), 8);
 	}
 }
-var Fd = {
+var Id = {
 	fighter: {
 		top: "#4a3a34",
 		sleeves: "#4a3a34",
@@ -18811,7 +18811,7 @@ var Fd = {
 		robeTo: .2
 	}
 };
-async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
+async function Ld(e, t, n, { far: r = !1, findNode: i } = {}) {
 	let a = null;
 	t.traverse((e) => {
 		e.isSkinnedMesh && /Body/.test(e.name) && (a = e);
@@ -18820,7 +18820,7 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 	t.traverse((e) => {
 		e.isMesh && (e.visible = !1);
 	});
-	let u = Object.fromEntries(o.bones.map((e, t) => [e.name, t])), d = Cd[n.build] || Cd.normal, f = Fd[n.outfit] || Fd.fighter, p = f.colors || {}, m = { ...n.face }, h = n.headgear === void 0 ? f.headgear : n.headgear;
+	let u = Object.fromEntries(o.bones.map((e, t) => [e.name, t])), d = wd[n.build] || wd.normal, f = Id[n.outfit] || Id.fighter, p = f.colors || {}, m = { ...n.face }, h = n.headgear === void 0 ? f.headgear : n.headgear;
 	h && h !== "hat" && ![
 		"crop",
 		"short",
@@ -18828,40 +18828,40 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 		void 0
 	].includes(m.hair) && (m.hair = "crop");
 	let g = m.skin, _ = (e, t) => {
-		let n = new wd(u);
-		e(n), n.idx.length && c.add(n.mesh(Sd(t, .8), o, s));
-	}, { SKIN: v } = await Promise.resolve().then(() => Al), y = v[g] || g || v.fair;
-	_((e) => jd(e, d), f.top), _((e) => Pd(e, d, {
+		let n = new Td(u);
+		e(n), n.idx.length && c.add(n.mesh(Cd(t, .8), o, s));
+	}, { SKIN: v } = await Promise.resolve().then(() => jl), y = v[g] || g || v.fair;
+	_((e) => Md(e, d), f.top), _((e) => Fd(e, d, {
 		arms: !0,
 		armTo: .7
-	}), f.sleeves), _((e) => Pd(e, d, { hands: !0 }), f.hands || y), _((e) => Pd(e, d, {
+	}), f.sleeves), _((e) => Fd(e, d, { hands: !0 }), f.hands || y), _((e) => Fd(e, d, {
 		legs: !0,
 		legTo: .1
-	}), f.legs), _((e) => Pd(e, d, { feet: !0 }), f.boots), _((e) => Od(e, [
+	}), f.legs), _((e) => Fd(e, d, { feet: !0 }), f.boots), _((e) => kd(e, [
 		{
-			p: yd(0, 1.18, 0),
+			p: bd(0, 1.18, 0),
 			r: [.09 * d.limb, .085 * d.limb],
 			bone: "chest"
 		},
 		{
-			p: yd(0, 1.3, .01),
+			p: bd(0, 1.3, .01),
 			r: [.085 * d.limb, .08 * d.limb],
 			bone: "head"
 		},
 		{
-			p: yd(0, 1.36, .01),
+			p: bd(0, 1.36, .01),
 			r: [.08 * d.limb, .075 * d.limb],
 			bone: "head"
 		}
-	], yd(1, 0, 0), yd(0, 0, 1), 8), y);
+	], bd(1, 0, 0), bd(0, 0, 1), 8), y);
 	for (let e of f.extras || []) {
-		let t = (e) => (t, n) => (kd.find(([e]) => e >= n) || kd[kd.length - 1])[2] * d.d + e + d.belly * bd(.55, .7, n) * (1 - bd(.85, 1, n));
-		if (e === "breastplate" && _((e) => jd(e, d, {
+		let t = (e) => (t, n) => (Ad.find(([e]) => e >= n) || Ad[Ad.length - 1])[2] * d.d + e + d.belly * xd(.55, .7, n) * (1 - xd(.85, 1, n));
+		if (e === "breastplate" && _((e) => Md(e, d, {
 			y0: .62,
 			y1: 1.18,
 			grow: .03,
 			capBottom: !1
-		}), p.steel), e === "belt" && _((e) => jd(e, d, {
+		}), p.steel), e === "belt" && _((e) => Md(e, d, {
 			y0: .46,
 			y1: .62,
 			grow: .035,
@@ -18869,67 +18869,67 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 			capTop: !1,
 			seg: 14
 		}), p.belt), e === "pauldrons" && _((e) => {
-			for (let t of [1, -1]) Od(e, [{
-				p: yd(t * .2, 1.12, 0),
+			for (let t of [1, -1]) kd(e, [{
+				p: bd(t * .2, 1.12, 0),
 				r: [.16 * d.limb, .16 * d.d],
 				bone: t > 0 ? "upperarml" : "upperarmr"
 			}, {
-				p: yd(t * .36, 1.1, 0),
+				p: bd(t * .36, 1.1, 0),
 				r: [.14 * d.limb, .14 * d.d],
 				bone: t > 0 ? "upperarml" : "upperarmr"
-			}], yd(0, 1, 0), yd(0, 0, 1), 10);
+			}], bd(0, 1, 0), bd(0, 0, 1), 10);
 		}, p.steel), e === "vambraces" && _((e) => {
-			for (let t of [1, -1]) Od(e, [{
-				p: yd(t * .5, 1.11, 0),
+			for (let t of [1, -1]) kd(e, [{
+				p: bd(t * .5, 1.11, 0),
 				r: [.1 * d.limb, .098 * d.limb],
 				bone: t > 0 ? "lowerarml" : "lowerarmr"
 			}, {
-				p: yd(t * .69, 1.11, 0),
+				p: bd(t * .69, 1.11, 0),
 				r: [.085 * d.limb, .083 * d.limb],
 				bone: t > 0 ? "lowerarml" : "lowerarmr"
-			}], yd(0, 1, 0), yd(0, 0, 1), 8);
+			}], bd(0, 1, 0), bd(0, 0, 1), 8);
 		}, p.steel), e === "greaves" && _((e) => {
-			for (let t of [1, -1]) Od(e, [{
-				p: yd(t * .17, .31, .01),
+			for (let t of [1, -1]) kd(e, [{
+				p: bd(t * .17, .31, .01),
 				r: [.115 * d.limb, .117 * d.limb],
 				bone: t > 0 ? "lowerlegl" : "lowerlegr"
 			}, {
-				p: yd(t * .17, .12, -.01),
+				p: bd(t * .17, .12, -.01),
 				r: [.1 * d.limb, .1 * d.limb],
 				bone: t > 0 ? "lowerlegl" : "lowerlegr"
-			}], yd(1, 0, 0), yd(0, 0, 1), 8);
+			}], bd(1, 0, 0), bd(0, 0, 1), 8);
 		}, p.steel), e === "pouches" && _((e) => {
-			for (let t of [1, -1]) Od(e, [{
-				p: yd(t * .27 * d.hip, .5, .12),
+			for (let t of [1, -1]) kd(e, [{
+				p: bd(t * .27 * d.hip, .5, .12),
 				r: [.06, .05],
 				bone: "hips"
 			}, {
-				p: yd(t * .27 * d.hip, .4, .12),
+				p: bd(t * .27 * d.hip, .4, .12),
 				r: [.06, .05],
 				bone: "hips"
-			}], yd(1, 0, 0), yd(0, 0, 1), 6);
+			}], bd(1, 0, 0), bd(0, 0, 1), 6);
 		}, p.belt), e === "mantle" && _((e) => {
-			let t = yd(1, 0, 0), n = yd(0, 0, 1);
-			Ed(e, Td(e, yd(0, 1.24, 0), t, n, .16 * d.w, .14 * d.d, 14, [["chest", 1]]), Td(e, yd(0, 1.02, 0), t, n, .4 * d.w, .3 * d.d, 14, [["chest", 1]]), yd(0, 1.24, 0), yd(0, 1.02, 0));
-		}, p.cloth), e === "robe" && _((e) => Md(e, d, {
+			let t = bd(1, 0, 0), n = bd(0, 0, 1);
+			Dd(e, Ed(e, bd(0, 1.24, 0), t, n, .16 * d.w, .14 * d.d, 14, [["chest", 1]]), Ed(e, bd(0, 1.02, 0), t, n, .4 * d.w, .3 * d.d, 14, [["chest", 1]]), bd(0, 1.24, 0), bd(0, 1.02, 0));
+		}, p.cloth), e === "robe" && _((e) => Nd(e, d, {
 			y1: f.robeTo ?? .08,
 			flare: .13
 		}), p.robe), e === "tabard") {
-			let e = (e, t) => t > .62 ? Ad(t) : [["hips", 1]];
-			_((n) => Nd(n, -.15, .15, .28, 1.08, t(.05), e), p.cloth), _((n) => {
-				Nd(n, -.17, -.14, .28, 1.08, t(.055), e, 1, 6), Nd(n, .14, .17, .28, 1.08, t(.055), e, 1, 6);
+			let e = (e, t) => t > .62 ? jd(t) : [["hips", 1]];
+			_((n) => Pd(n, -.15, .15, .28, 1.08, t(.05), e), p.cloth), _((n) => {
+				Pd(n, -.17, -.14, .28, 1.08, t(.055), e, 1, 6), Pd(n, .14, .17, .28, 1.08, t(.055), e, 1, 6);
 			}, p.trim);
 		}
-		e === "cape" && _((e) => Nd(e, -.3 * d.w, .3 * d.w, .18, 1.16, (e, t) => -((kd.find(([e]) => e >= t) || kd[kd.length - 1])[2] * d.d) - .06 - (1.16 - t) * .12, (e, t) => Ad(Math.max(t, .5)), 5, 7), p.cloth);
+		e === "cape" && _((e) => Pd(e, -.3 * d.w, .3 * d.w, .18, 1.16, (e, t) => -((Ad.find(([e]) => e >= t) || Ad[Ad.length - 1])[2] * d.d) - .06 - (1.16 - t) * .12, (e, t) => jd(Math.max(t, .5)), 5, 7), p.cloth);
 	}
-	let b = i(t, "head"), x = await vd(e, "Knight", m, { far: r });
+	let b = i(t, "head"), x = await yd(e, "Knight", m, { far: r });
 	b.add(x.head);
-	let S = new A(), C = x.skull, w = (e, t = .8, n = 0) => Sd(e, t, n);
+	let S = new A(), C = x.skull, w = (e, t = .8, n = 0) => Cd(e, t, n);
 	C.computeBoundingBox();
 	let T = C.boundingBox, E = (T.max.x - T.min.x) / 2, D = T.max.y;
 	if (h === "helm") {
 		let e = w(p.steel, .4, .3);
-		S.add(new M(ou(C, (e) => e.y > .14 && !(e.z > .12 && e.y < .64 && Math.abs(e.x) < .4), .17), e)), S.add(new M(ou(C, (e) => e.y > .08 && e.y < .55 && Math.abs(e.x) > .3 && e.z > -.15, .2), e)), S.add(new M(ou(C, (e) => e.y > .56 && e.y < .68, .2), w(p.trim, .5, .4)));
+		S.add(new M(su(C, (e) => e.y > .14 && !(e.z > .12 && e.y < .64 && Math.abs(e.x) < .4), .17), e)), S.add(new M(su(C, (e) => e.y > .08 && e.y < .55 && Math.abs(e.x) > .3 && e.z > -.15, .2), e)), S.add(new M(su(C, (e) => e.y > .56 && e.y < .68, .2), w(p.trim, .5, .4)));
 		let t = new M(new F(.07, .3, .07), e), n = x.on(0, .5).p;
 		t.position.set(0, .47, n.z + .14), S.add(t);
 		let r = new M(new F(.07, .14, .9), w(p.trim, .5, .4));
@@ -18941,7 +18941,7 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 			roughness: .9,
 			side: 2
 		});
-		S.add(new M(ou(C, (e) => !(e.z > 0 && e.y < .84 && Math.abs(e.x) < .42), .26), e));
+		S.add(new M(su(C, (e) => !(e.z > 0 && e.y < .84 && Math.abs(e.x) < .42), .26), e));
 		let t = new M(new k(E * 1.2, E * 1.55, .5, 16, 1, !0, .7, Math.PI * 2 - 1.4), e);
 		t.position.set(0, -.12, -.04), S.add(t);
 		let n = new M(new L(.22, .7, 8), e);
@@ -18953,10 +18953,10 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 			roughness: .95,
 			side: 2
 		});
-		S.add(new M(ou(C, (e) => !(e.z > .04 && e.y < .72 && Math.abs(e.x) < .4), .12), e));
+		S.add(new M(su(C, (e) => !(e.z > .04 && e.y < .72 && Math.abs(e.x) < .4), .12), e));
 		let t = new M(new k(E * 1.08, E * 1.45, .46, 16, 1, !0, .9, Math.PI * 2 - 1.8), e);
 		t.position.set(0, -.1, -.02), S.add(t);
-		let n = new M(ou(C, (e) => e.y > .66 && e.y < .74 && e.z > -.1, .135), w(p.trim, .5, .4));
+		let n = new M(su(C, (e) => e.y > .66 && e.y < .74 && e.z > -.1, .135), w(p.trim, .5, .4));
 		S.add(n);
 	}
 	if (h === "hat") {
@@ -18979,12 +18979,12 @@ async function Id(e, t, n, { far: r = !1, findNode: i } = {}) {
 }
 //#endregion
 //#region ember3d/creatures.js
-var Ld = (e) => {
+var Rd = (e) => {
 	let t = e >>> 0 || 1;
 	return () => (t = Math.imul(t, 1664525) + 1013904223 >>> 0, t / 4294967296);
-}, U = (e, t, n) => new P(e, t, n), Rd = U(0, 1, 0), zd = class {
+}, H = (e, t, n) => new P(e, t, n), zd = H(0, 1, 0), Bd = class {
 	constructor(e) {
-		this.bones = [], this.by = /* @__PURE__ */ new Map(), this.parts = [], this.r = Ld(e), this.crease = Vd, this.mottle = .1;
+		this.bones = [], this.by = /* @__PURE__ */ new Map(), this.parts = [], this.r = Rd(e), this.crease = Hd, this.mottle = .1;
 	}
 	bone(e, t, n) {
 		let r = new _e();
@@ -19013,7 +19013,7 @@ var Ld = (e) => {
 			for (let t of e) {
 				let e = hn(t.geo, t.crease), r = e.attributes.position, m = e.attributes.normal;
 				for (let e = 0; e < r.count; e++) {
-					if (u.fromBufferAttribute(r, e), d.fromBufferAttribute(m, e), typeof t.colour == "function" ? f.copy(t.colour(u, d)) : f.copy(t.colour), !t.glow && !t.soft && this.mottle && f.multiplyScalar(1 - this.mottle + 2 * this.mottle * Gd(Math.round(u.x * 60), Math.round(u.y * 60), Math.round(u.z * 60), 3)), a.set([
+					if (u.fromBufferAttribute(r, e), d.fromBufferAttribute(m, e), typeof t.colour == "function" ? f.copy(t.colour(u, d)) : f.copy(t.colour), !t.glow && !t.soft && this.mottle && f.multiplyScalar(1 - this.mottle + 2 * this.mottle * Kd(Math.round(u.x * 60), Math.round(u.y * 60), Math.round(u.z * 60), 3)), a.set([
 						u.x,
 						u.y,
 						u.z
@@ -19096,22 +19096,22 @@ var Ld = (e) => {
 			e.isMesh && (e.frustumCulled = !1);
 		}), r;
 	}
-}, Bd = 1.6, Vd = 50 * Math.PI / 180, Hd = (e, t) => Math.max(t, Math.round(e * Bd));
-function W(e, t, n = [10, 8], r = 0) {
-	n = [Hd(n[0], 8), Hd(n[1], 6)];
+}, Vd = 1.6, Hd = 50 * Math.PI / 180, Ud = (e, t) => Math.max(t, Math.round(e * Vd));
+function U(e, t, n = [10, 8], r = 0) {
+	n = [Ud(n[0], 8), Ud(n[1], 6)];
 	let i = new j(1, n[0], n[1]);
 	return i.scale(t[0], t[1], t[2]), r && i.rotateX(r), i.translate(e.x, e.y, e.z), i;
 }
-function G(e, t, n, r, i = 6) {
-	i = Hd(i, 5);
+function W(e, t, n, r, i = 6) {
+	i = Ud(i, 5);
 	let a = t.clone().sub(e), o = a.length(), s = new k(r, n, o, i, 1);
-	return s.translate(0, o / 2, 0), s.applyQuaternion(new m().setFromUnitVectors(Rd, a.normalize())), s.translate(e.x, e.y, e.z), s;
+	return s.translate(0, o / 2, 0), s.applyQuaternion(new m().setFromUnitVectors(zd, a.normalize())), s.translate(e.x, e.y, e.z), s;
 }
-function Ud(e, t, n, r = 8, i = 24) {
-	let a = new Ge(e), o = new Ye(a, i, 1, Hd(r, 6), !1), s = o.attributes.position, c = U(0, 0, 0), l = U(0, 0, 0), u = (e) => {
+function Wd(e, t, n, r = 8, i = 24) {
+	let a = new Ge(e), o = new Ye(a, i, 1, Ud(r, 6), !1), s = o.attributes.position, c = H(0, 0, 0), l = H(0, 0, 0), u = (e) => {
 		let n = e * (t.length - 1), r = Math.min(t.length - 2, Math.floor(n)), i = n - r;
 		return t[r] + (t[r + 1] - t[r]) * i;
-	}, d = Hd(r, 6) + 1, f = [];
+	}, d = Ud(r, 6) + 1, f = [];
 	for (let e = 0; e <= i; e++) {
 		let t = e / i;
 		a.getPointAt(t, c), f.push([c.clone(), t]);
@@ -19133,8 +19133,8 @@ function Ud(e, t, n, r = 8, i = 24) {
 		}
 	};
 }
-var K = (e, t, n) => new m().setFromEuler(new w(e, t, n)), Wd = (e, t) => new m().setFromAxisAngle(e, t);
-function q(e, t, n, r, i = 24) {
+var G = (e, t, n) => new m().setFromEuler(new w(e, t, n)), Gd = (e, t) => new m().setFromAxisAngle(e, t);
+function K(e, t, n, r, i = 24) {
 	let a = Math.max(2, Math.round(n * i) + 1), o = [], s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map();
 	for (let e = 0; e < a; e++) {
 		let t = e / (a - 1);
@@ -19148,16 +19148,16 @@ function q(e, t, n, r, i = 24) {
 	for (let [e, t] of s) u.push(new se(`${e}.quaternion`, o, t.flatMap((e) => (e || new m()).toArray())));
 	for (let [t, n] of c) {
 		let r = e.by.get(t).position;
-		u.push(new et(`${t}.position`, o, n.flatMap((e) => r.clone().add(e || U(0, 0, 0)).toArray())));
+		u.push(new et(`${t}.position`, o, n.flatMap((e) => r.clone().add(e || H(0, 0, 0)).toArray())));
 	}
-	for (let [e, t] of l) u.push(new et(`${e}.scale`, o, t.flatMap((e) => (e || U(1, 1, 1)).toArray())));
+	for (let [e, t] of l) u.push(new et(`${e}.scale`, o, t.flatMap((e) => (e || H(1, 1, 1)).toArray())));
 	return new ze(t, n, u);
 }
-var Gd = (e, t, n, r = 0) => {
+var Kd = (e, t, n, r = 0) => {
 	let i = Math.sin(e * 127.1 + t * 311.7 + n * 74.7 + r * 19.19) * 43758.5453;
 	return i - Math.floor(i);
 };
-function Kd(e, t, n, r = 1) {
+function qd(e, t, n, r = 1) {
 	let i = new Xe(e.map(([e, t]) => new ke(Math.max(1e-4, t), e)), t).rotateX(Math.PI / 2), a = i.attributes.position;
 	for (let e = 0; e < a.count; e++) {
 		let t = a.getZ(e);
@@ -19165,27 +19165,27 @@ function Kd(e, t, n, r = 1) {
 	}
 	return i;
 }
-var qd = (e, t, n) => e.rotateY(t).translate(n.x, n.y, n.z), Jd = (e, t, n) => e.clone().lerp(t, Math.max(0, Math.min(1, n))), Yd = Math.PI * 2, J = (e) => Math.sin(Yd * e), Xd = (e) => Math.cos(Yd * e), Zd = (e, t, n) => {
+var Jd = (e, t, n) => e.rotateY(t).translate(n.x, n.y, n.z), Yd = (e, t, n) => e.clone().lerp(t, Math.max(0, Math.min(1, n))), Xd = Math.PI * 2, q = (e) => Math.sin(Xd * e), Zd = (e) => Math.cos(Xd * e), Qd = (e, t, n) => {
 	let r = Math.max(0, Math.min(1, (n - e) / (t - e)));
 	return r * r * (3 - 2 * r);
-}, Y = (e, t, n, r) => r < t ? Zd(e, t, r) : 1 - Zd(t, n, r);
-function Qd(e = {}) {
-	let t = !!e.king, n = new zd(e.seed || 11), r = new N(e.fur || "#3c3b3a"), i = new N(e.belly || "#4c4a48"), a = new N(e.skin || "#8e7672"), o = new N(e.furTop || "#64625e"), s = (e, t) => t.y < -.35 ? i : t.y > .62 ? Jd(r, o, .45) : r, c = new N("#d8cdb4"), l = new N("#e0cf8a"), u = new N("#3a1214"), d = new N(e.tail || "#8e706a"), f = new N("#5a4642"), p = n.bone("root", null, U(0, .2, 0)), m = n.bone("pelvis", p, U(0, .21, -.17)), h = n.bone("chest", p, U(0, .22, .14)), g = n.bone("neck", h, U(0, .235, .25)), _ = n.bone("head", g, U(0, .245, .31));
-	n.bone("jaw", _, U(0, .22, .35));
+}, J = (e, t, n, r) => r < t ? Qd(e, t, r) : 1 - Qd(t, n, r);
+function $d(e = {}) {
+	let t = !!e.king, n = new Bd(e.seed || 11), r = new N(e.fur || "#3c3b3a"), i = new N(e.belly || "#4c4a48"), a = new N(e.skin || "#8e7672"), o = new N(e.furTop || "#64625e"), s = (e, t) => t.y < -.35 ? i : t.y > .62 ? Yd(r, o, .45) : r, c = new N("#d8cdb4"), l = new N("#e0cf8a"), u = new N("#3a1214"), d = new N(e.tail || "#8e706a"), f = new N("#5a4642"), p = n.bone("root", null, H(0, .2, 0)), m = n.bone("pelvis", p, H(0, .21, -.17)), h = n.bone("chest", p, H(0, .22, .14)), g = n.bone("neck", h, H(0, .235, .25)), _ = n.bone("head", g, H(0, .245, .31));
+	n.bone("jaw", _, H(0, .22, .35));
 	let v = m, y = [
-		U(0, .17, -.31),
-		U(0, .11, -.45),
-		U(.03, .055, -.59),
-		U(.08, .025, -.71)
+		H(0, .17, -.31),
+		H(0, .11, -.45),
+		H(.03, .055, -.59),
+		H(.08, .025, -.71)
 	];
 	y.forEach((e, t) => {
 		v = n.bone(`tail${t + 1}`, v, e);
 	});
 	for (let e of [1, -1]) {
-		let t = n.bone(`armU${e}`, h, U(.085 * e, .19, .16)), r = n.bone(`armL${e}`, t, U(.095 * e, .1, .2));
-		n.bone(`paw${e}`, r, U(.095 * e, .025, .215));
-		let i = n.bone(`legU${e}`, m, U(.1 * e, .18, -.17)), a = n.bone(`legL${e}`, i, U(.11 * e, .09, -.1));
-		n.bone(`foot${e}`, a, U(.11 * e, .03, -.2));
+		let t = n.bone(`armU${e}`, h, H(.085 * e, .19, .16)), r = n.bone(`armL${e}`, t, H(.095 * e, .1, .2));
+		n.bone(`paw${e}`, r, H(.095 * e, .025, .215));
+		let i = n.bone(`legU${e}`, m, H(.1 * e, .18, -.17)), a = n.bone(`legL${e}`, i, H(.11 * e, .09, -.1));
+		n.bone(`foot${e}`, a, H(.11 * e, .03, -.2));
 	}
 	let b = (e) => .2 + .04 * Math.exp(-(((e + .06) / .2) ** 2)) - (e > .14 ? .015 * (e - .14) / .14 : 0), x = [
 		...[
@@ -19228,27 +19228,27 @@ function Qd(e = {}) {
 		}
 		return 0;
 	};
-	n.part(Kd(x, 28, b, .92), C, s);
+	n.part(qd(x, 28, b, .92), C, s);
 	let T = (e, t, i, a, s = .35, c = .9) => {
-		let l = w(e) * .9, u = U(Math.sin(t) * l, b(e) + Math.cos(t) * l * .92, e), d = U(Math.sin(t), Math.cos(t) * .92, 0).normalize(), f = d.clone().multiplyScalar(s).add(U(0, -.1, -c)).normalize(), p = u.clone().add(f.clone().multiplyScalar(i)), m = G(u.clone().add(d.clone().multiplyScalar(-.01)), p, a, .003, 4), h = m.attributes.position, g = d.clone().sub(f.clone().multiplyScalar(d.dot(f))).normalize(), _ = U(0, 0, 0);
+		let l = w(e) * .9, u = H(Math.sin(t) * l, b(e) + Math.cos(t) * l * .92, e), d = H(Math.sin(t), Math.cos(t) * .92, 0).normalize(), f = d.clone().multiplyScalar(s).add(H(0, -.1, -c)).normalize(), p = u.clone().add(f.clone().multiplyScalar(i)), m = W(u.clone().add(d.clone().multiplyScalar(-.01)), p, a, .003, 4), h = m.attributes.position, g = d.clone().sub(f.clone().multiplyScalar(d.dot(f))).normalize(), _ = H(0, 0, 0);
 		for (let e = 0; e < h.count; e++) {
 			_.fromBufferAttribute(h, e);
 			let t = _.clone().sub(u).dot(g);
 			_.addScaledVector(g, -.55 * t), h.setXYZ(e, _.x, _.y, _.z);
 		}
-		n.part(m, C, (e, t) => e.distanceTo(u) > i * .55 ? o : Jd(r, o, .15));
+		n.part(m, C, (e, t) => e.distanceTo(u) > i * .55 ? o : Yd(r, o, .15));
 	};
 	for (let e = 0; e < 9; e++) {
-		let t = -.24 + e * .05, n = Gd(e, 7, 1, 5);
+		let t = -.24 + e * .05, n = Kd(e, 7, 1, 5);
 		T(t, (e % 2 ? .12 : -.12) + (n - .5) * .15, (.048 + .025 * n) * (t > .05 ? .6 : 1), .036, t > .05 ? .12 : .22);
 	}
 	for (let e of [1, -1]) {
 		for (let t = 0; t < 4; t++) {
-			let n = Gd(t, e, 2, 6);
+			let n = Kd(t, e, 2, 6);
 			T(.1 + t * .03, e * (.8 + .3 * t), .055 + .02 * n, .03, .25, .85);
 		}
 		for (let t = 0; t < 4; t++) {
-			let n = Gd(t, e, 4, 7);
+			let n = Kd(t, e, 4, 7);
 			T(-.22 + t * .09, e * (.95 + t % 2 * .25), .06 + .03 * n, .03, .3, .9);
 		}
 		T(-.18, e * .6, .075, .034, .4, .95);
@@ -19258,7 +19258,7 @@ function Qd(e = {}) {
 		0,
 		.5
 	]) T(-.29, e, .06, .034, .6, .85);
-	n.part(W(U(0, .262, .31), [
+	n.part(U(H(0, .262, .31), [
 		.1,
 		.09,
 		.1
@@ -19267,45 +19267,45 @@ function Qd(e = {}) {
 		[.245, .31],
 		[.28, .29],
 		[.215, .33]
-	]) n.part(G(U(.075 * e, t, r), U(.125 * e, t - .015, r - .055), .024, .002, 3), "head", o);
-	for (let e of [1, -1]) n.part(W(U(0, 0, 0), [
+	]) n.part(W(H(.075 * e, t, r), H(.125 * e, t - .015, r - .055), .024, .002, 3), "head", o);
+	for (let e of [1, -1]) n.part(U(H(0, 0, 0), [
 		.04,
 		.016,
 		.03
 	], [8, 5]).rotateZ(-.42 * e).translate(.036 * e, .3, .362), "head", r);
-	n.part(G(U(0, .258, .36), U(0, .24, .47), .06, .03, 8), "head", s), n.part(W(U(0, .246, .472), [
+	n.part(W(H(0, .258, .36), H(0, .24, .47), .06, .03, 8), "head", s), n.part(U(H(0, .246, .472), [
 		.02,
 		.016,
 		.013
-	], [6, 4]), "head", a), n.part(W(U(0, .21, .4), [
+	], [6, 4]), "head", a), n.part(U(H(0, .21, .4), [
 		.04,
 		.024,
 		.06
 	], [8, 6]), "head", u);
-	for (let e of [1, -1]) n.part(G(U(.01 * e, .222, .46), U(.01 * e, .165, .466), .01, .004, 4), "head", l), n.part(G(U(.033 * e, .215, .405), U(.032 * e, .185, .41), .006, .001, 3), "head", l), n.part(W(U(.05 * e, .283, .388), [
+	for (let e of [1, -1]) n.part(W(H(.01 * e, .222, .46), H(.01 * e, .165, .466), .01, .004, 4), "head", l), n.part(W(H(.033 * e, .215, .405), H(.032 * e, .185, .41), .006, .001, 3), "head", l), n.part(U(H(.05 * e, .283, .388), [
 		.014,
 		.012,
 		.009
-	], [6, 4]), "head", new N("#ff5530"), !0), n.part(qd(W(U(0, 0, 0), [
+	], [6, 4]), "head", new N("#ff5530"), !0), n.part(Jd(U(H(0, 0, 0), [
 		.04,
 		.044,
 		.012
-	], [8, 6]), .5 * e, U(.066 * e, .33, .275)), "head", r), n.part(qd(W(U(0, 0, .006), [
+	], [8, 6]), .5 * e, H(.066 * e, .33, .275)), "head", r), n.part(Jd(U(H(0, 0, .006), [
 		.029,
 		.033,
 		.008
-	], [6, 4]), .5 * e, U(.066 * e, .33, .275)), "head", a);
-	n.part(W(U(0, .19, .4), [
+	], [6, 4]), .5 * e, H(.066 * e, .33, .275)), "head", a);
+	n.part(U(H(0, .19, .4), [
 		.034,
 		.017,
 		.055
 	], [8, 5]), "jaw", s);
-	for (let e of [1, -1]) n.part(G(U(.007 * e, .192, .448), U(.007 * e, .222, .452), .007, .003, 4), "jaw", l);
+	for (let e of [1, -1]) n.part(W(H(.007 * e, .192, .448), H(.007 * e, .222, .452), .007, .003, 4), "jaw", l);
 	let E = [
-		U(0, .19, -.27),
+		H(0, .19, -.27),
 		...y,
-		U(.13, .015, -.8),
-		U(.16, .012, -.9)
+		H(.13, .015, -.8),
+		H(.16, .012, -.9)
 	], D = [
 		"pelvis",
 		"tail1",
@@ -19316,35 +19316,35 @@ function Qd(e = {}) {
 	];
 	for (let e = 0; e < E.length - 1; e++) for (let t = 0; t < 3; t++) {
 		let r = E[e].clone().lerp(E[e + 1], t / 3), i = E[e].clone().lerp(E[e + 1], (t + 1) / 3), a = (e * 3 + t) / ((E.length - 1) * 3);
-		n.part(G(r, i, .036 * (1 - a) + .004, .036 * (1 - a - 1 / 18) + .004, 6), D[e], t === 2 ? f : d);
+		n.part(W(r, i, .036 * (1 - a) + .004, .036 * (1 - a - 1 / 18) + .004, 6), D[e], t === 2 ? f : d);
 	}
 	let ee = (e, t, r, i, o) => {
-		n.part(W(e, [
+		n.part(U(e, [
 			.026,
 			.012,
 			.03
 		], [6, 4]), r, a);
 		for (let s = -1.5; s <= 1.5; s++) {
-			let l = s * .32 + .1 * i, u = U(Math.sin(l) * t.z + t.x, 0, Math.cos(l) * t.z), d = e.clone().add(u.clone().multiplyScalar(.015)), f = d.clone().add(u.clone().multiplyScalar(o));
-			f.y = .004, n.part(G(d, f, .007, .004, 3), r, a), n.part(G(f, f.clone().add(u.clone().multiplyScalar(.016)).add(U(0, -.003, 0)), .004, .001, 3), r, c);
+			let l = s * .32 + .1 * i, u = H(Math.sin(l) * t.z + t.x, 0, Math.cos(l) * t.z), d = e.clone().add(u.clone().multiplyScalar(.015)), f = d.clone().add(u.clone().multiplyScalar(o));
+			f.y = .004, n.part(W(d, f, .007, .004, 3), r, a), n.part(W(f, f.clone().add(u.clone().multiplyScalar(.016)).add(H(0, -.003, 0)), .004, .001, 3), r, c);
 		}
 	};
-	for (let e of [1, -1]) n.part(G(U(.085 * e, .2, .15), U(.095 * e, .1, .2), .052, .036), `armU${e}`, s), n.part(G(U(.095 * e, .1, .2), U(.095 * e, .025, .215), .036, .024), `armL${e}`, s), n.part(G(U(.1 * e, .09, .19), U(.12 * e, .05, .17), .018, .002, 3), `armL${e}`, o), ee(U(.095 * e, .012, .235), U(0, 0, 1), `paw${e}`, e, .045), n.part(W(U(.1 * e, .17, -.17), [
+	for (let e of [1, -1]) n.part(W(H(.085 * e, .2, .15), H(.095 * e, .1, .2), .052, .036), `armU${e}`, s), n.part(W(H(.095 * e, .1, .2), H(.095 * e, .025, .215), .036, .024), `armL${e}`, s), n.part(W(H(.1 * e, .09, .19), H(.12 * e, .05, .17), .018, .002, 3), `armL${e}`, o), ee(H(.095 * e, .012, .235), H(0, 0, 1), `paw${e}`, e, .045), n.part(U(H(.1 * e, .17, -.17), [
 		.06,
 		.075,
 		.085
-	], [8, 6]), `legU${e}`, s), n.part(G(U(.11 * e, .11, -.12), U(.11 * e, .03, -.2), .024, .016), `legL${e}`, r), n.part(W(U(.11 * e, .014, -.165), [
+	], [8, 6]), `legU${e}`, s), n.part(W(H(.11 * e, .11, -.12), H(.11 * e, .03, -.2), .024, .016), `legL${e}`, r), n.part(U(H(.11 * e, .014, -.165), [
 		.026,
 		.012,
 		.055
-	], [6, 4]), `foot${e}`, a), ee(U(.11 * e, .01, -.13), U(0, 0, 1), `foot${e}`, e, .04);
-	e.king && $d(n, y);
-	let te = U(0, .045, .015), ne = [n.bones.indexOf(n.by.get("head")), n.bones.indexOf(n.by.get("jaw"))];
+	], [6, 4]), `foot${e}`, a), ee(H(.11 * e, .01, -.13), H(0, 0, 1), `foot${e}`, e, .04);
+	e.king && ef(n, y);
+	let te = H(0, .045, .015), ne = [n.bones.indexOf(n.by.get("head")), n.bones.indexOf(n.by.get("jaw"))];
 	n.by.get("head").position.add(te), n.by.get("head").userData.at.add(te), n.by.get("jaw").userData.at.add(te);
 	let O = n.by.get("head").userData.at.clone(), re = e.king ? 1.1 : 1.25;
 	for (let e of n.parts) ne.includes(e.bone) && e.geo.translate(te.x - O.x, te.y - O.y, te.z - O.z).scale(re, re, re).translate(O.x, O.y, O.z);
 	let k = n.by.get("jaw");
-	k.position.multiplyScalar(re), k.userData.at.copy(O).add(k.position), n.part(G(U(0, .235, .24), U(0, .28, .31), .075, .07, 8), "neck", s);
+	k.position.multiplyScalar(re), k.userData.at.copy(O).add(k.position), n.part(W(H(0, .235, .24), H(0, .28, .31), .075, .07, 8), "neck", s);
 	let ie = n.mesh(e.eyes || "#ff4020"), ae = (e, t = 1) => {
 		let n = {};
 		for (let r of [1, -1]) for (let [i, a, o] of [[
@@ -19356,8 +19356,8 @@ function Qd(e = {}) {
 			`legL${r}`,
 			r > 0 ? .5 : 0
 		]]) {
-			let r = J(e + o), s = Math.max(0, Xd(e + o));
-			n[i] = K(-.55 * t * r, 0, 0), n[a] = K((i.startsWith("arm") ? .9 : -.9) * t * s, 0, 0);
+			let r = q(e + o), s = Math.max(0, Zd(e + o));
+			n[i] = G(-.55 * t * r, 0, 0), n[a] = G((i.startsWith("arm") ? .9 : -.9) * t * s, 0, 0);
 		}
 		return n;
 	}, A = (e, t = .25, n = 1) => Object.fromEntries([
@@ -19365,12 +19365,12 @@ function Qd(e = {}) {
 		2,
 		3,
 		4
-	].map((r) => [`tail${r}`, K(0, t * J(n * e - r * .12), 0)]));
+	].map((r) => [`tail${r}`, G(0, t * q(n * e - r * .12), 0)]));
 	return {
 		root: ie,
 		clips: [
-			q(n, "Idle", t ? 5 : 4, (e) => {
-				let n = Y(.06, .14, .34, e), r = Y(.38, .46, .7, e), i = J((e - .38) / .32 * .5 + .25) * r, a = t ? 0 : Y(.72, .8, .94, e), o = Y(.52, .55, .6, e), s = J(e * (t ? 5 : 6)), c = .05 * J(e * 32) * n, l = t ? Y(.72, .8, .95, e) : 0;
+			K(n, "Idle", t ? 5 : 4, (e) => {
+				let n = J(.06, .14, .34, e), r = J(.38, .46, .7, e), i = q((e - .38) / .32 * .5 + .25) * r, a = t ? 0 : J(.72, .8, .94, e), o = J(.52, .55, .6, e), s = q(e * (t ? 5 : 6)), c = .05 * q(e * 32) * n, l = t ? J(.72, .8, .95, e) : 0;
 				return {
 					q: {
 						...Object.fromEntries([
@@ -19378,134 +19378,134 @@ function Qd(e = {}) {
 							2,
 							3,
 							4
-						].map((t) => [`tail${t}`, K(0, .2 * J(e * 2 - t * .1) + .5 * o * (t > 2 ? 1 : .3), .04 * J(e * 2 - t * .1))])),
-						chest: K(.03 * s - .1 * n, .15 * i, 0),
-						pelvis: K(-.015 * s, -.06 * i, .03 * J(e)),
-						neck: K(-.2 * n + .25 * a, .25 * i, 0),
-						head: K(-.15 * n + c + .15 * a - .1 * l, .35 * i + .2 * a, .1 * i + .25 * a),
-						jaw: K(.2 + .15 * Math.max(0, J(e * 16)) * n + .55 * l, 0, 0),
-						root: K(-.3 * a, 0, 0),
-						armU1: K(-1.5 * a, 0, .25 * a),
-						armL1: K(1.4 * a, 0, 0),
-						paw1: K(-.6 * a * (1 + .3 * J(e * 24)), 0, 0),
-						"armU-1": K(-.35 * a, 0, 0),
-						legU1: K(.06 * n, 0, 0),
-						"legU-1": K(.06 * n, 0, 0)
+						].map((t) => [`tail${t}`, G(0, .2 * q(e * 2 - t * .1) + .5 * o * (t > 2 ? 1 : .3), .04 * q(e * 2 - t * .1))])),
+						chest: G(.03 * s - .1 * n, .15 * i, 0),
+						pelvis: G(-.015 * s, -.06 * i, .03 * q(e)),
+						neck: G(-.2 * n + .25 * a, .25 * i, 0),
+						head: G(-.15 * n + c + .15 * a - .1 * l, .35 * i + .2 * a, .1 * i + .25 * a),
+						jaw: G(.2 + .15 * Math.max(0, q(e * 16)) * n + .55 * l, 0, 0),
+						root: G(-.3 * a, 0, 0),
+						armU1: G(-1.5 * a, 0, .25 * a),
+						armL1: G(1.4 * a, 0, 0),
+						paw1: G(-.6 * a * (1 + .3 * q(e * 24)), 0, 0),
+						"armU-1": G(-.35 * a, 0, 0),
+						legU1: G(.06 * n, 0, 0),
+						"legU-1": G(.06 * n, 0, 0)
 					},
-					p: { root: U(0, .004 * s + .022 * n + .02 * a, -.01 * n - .04 * a) }
+					p: { root: H(0, .004 * s + .022 * n + .02 * a, -.01 * n - .04 * a) }
 				};
 			}),
-			q(n, "Walk", .42, (e) => ({
+			K(n, "Walk", .42, (e) => ({
 				q: {
 					...ae(e),
 					...A(e, .3, 1),
-					pelvis: K(0, .08 * J(e), 0),
-					chest: K(0, -.06 * J(e), 0),
-					head: K(.06 * J(e * 2), 0, 0)
+					pelvis: G(0, .08 * q(e), 0),
+					chest: G(0, -.06 * q(e), 0),
+					head: G(.06 * q(e * 2), 0, 0)
 				},
-				p: { root: U(0, .012 * Math.abs(J(e)), 0) }
+				p: { root: H(0, .012 * Math.abs(q(e)), 0) }
 			})),
-			q(n, "Attack", .6, (e) => {
-				let t = Y(.15, .45, .85, e), n = Y(0, .15, .3, e);
+			K(n, "Attack", .6, (e) => {
+				let t = J(.15, .45, .85, e), n = J(0, .15, .3, e);
 				return {
 					q: {
 						...A(e, .3, 2),
-						root: K(-.15 * n + .12 * t, 0, 0),
-						chest: K(.2 * t, 0, 0),
-						neck: K(.25 * t - .3 * n, 0, 0),
-						head: K(-.35 * t, 0, 0),
-						jaw: K(.85 * Y(.15, .36, .5, e), 0, 0),
-						armU1: K(-.6 * t, 0, 0),
-						"armU-1": K(-.6 * t, 0, 0)
+						root: G(-.15 * n + .12 * t, 0, 0),
+						chest: G(.2 * t, 0, 0),
+						neck: G(.25 * t - .3 * n, 0, 0),
+						head: G(-.35 * t, 0, 0),
+						jaw: G(.85 * J(.15, .36, .5, e), 0, 0),
+						armU1: G(-.6 * t, 0, 0),
+						"armU-1": G(-.6 * t, 0, 0)
 					},
-					p: { root: U(0, .02 * n - .02 * t, .16 * t - .03 * n) }
+					p: { root: H(0, .02 * n - .02 * t, .16 * t - .03 * n) }
 				};
 			}),
-			q(n, "Attack2", .55, (e) => {
-				let t = Y(.1, .35, .8, e);
+			K(n, "Attack2", .55, (e) => {
+				let t = J(.1, .35, .8, e);
 				return {
 					q: {
 						...A(e, .2),
-						root: K(-.35 * t, 0, 0),
-						armU1: K(-1.3 * Y(.2, .4, .6, e), 0, .2),
-						"armU-1": K(-1.3 * Y(.35, .55, .75, e), 0, -.2),
-						jaw: K(.5 * t, 0, 0)
+						root: G(-.35 * t, 0, 0),
+						armU1: G(-1.3 * J(.2, .4, .6, e), 0, .2),
+						"armU-1": G(-1.3 * J(.35, .55, .75, e), 0, -.2),
+						jaw: G(.5 * t, 0, 0)
 					},
-					p: { root: U(0, .03 * t, .03 * t) }
+					p: { root: H(0, .03 * t, .03 * t) }
 				};
 			}),
-			q(n, "Heavy", .9, (e) => {
-				let t = Y(0, .25, .4, e), n = Y(.3, .55, .8, e);
+			K(n, "Heavy", .9, (e) => {
+				let t = J(0, .25, .4, e), n = J(.3, .55, .8, e);
 				return {
 					q: {
 						...ae(e * .5, .6 * n),
 						...A(e, .4),
-						root: K(.15 * t - .25 * n, 0, 0),
-						jaw: K(.7 * n, 0, 0)
+						root: G(.15 * t - .25 * n, 0, 0),
+						jaw: G(.7 * n, 0, 0)
 					},
-					p: { root: U(0, -.04 * t + .14 * n, .28 * Zd(.3, .8, e)) }
+					p: { root: H(0, -.04 * t + .14 * n, .28 * Qd(.3, .8, e)) }
 				};
 			}),
-			q(n, "Hit", .4, (e) => {
-				let t = Y(0, .25, 1, e);
+			K(n, "Hit", .4, (e) => {
+				let t = J(0, .25, 1, e);
 				return {
 					q: {
 						...A(e, .5, 2),
-						head: K(-.35 * t, .3 * t, 0),
-						chest: K(-.15 * t, 0, 0)
+						head: G(-.35 * t, .3 * t, 0),
+						chest: G(-.15 * t, 0, 0)
 					},
-					p: { root: U(0, 0, -.05 * t) }
+					p: { root: H(0, 0, -.05 * t) }
 				};
 			}),
-			q(n, "Death", 1, (e) => {
-				let t = Zd(0, .6, e);
+			K(n, "Death", 1, (e) => {
+				let t = Qd(0, .6, e);
 				return {
 					q: {
-						root: K(0, 0, 1.45 * t),
-						head: K(.3 * t, 0, 0),
-						jaw: K(.4 * t, 0, 0),
-						armU1: K(-.6 * t, 0, 0),
-						"armU-1": K(.4 * t, 0, 0),
-						legU1: K(.5 * t, 0, 0),
-						"legU-1": K(-.3 * t, 0, 0),
+						root: G(0, 0, 1.45 * t),
+						head: G(.3 * t, 0, 0),
+						jaw: G(.4 * t, 0, 0),
+						armU1: G(-.6 * t, 0, 0),
+						"armU-1": G(.4 * t, 0, 0),
+						legU1: G(.5 * t, 0, 0),
+						"legU-1": G(-.3 * t, 0, 0),
 						...A(0, 0)
 					},
-					p: { root: U(0, -.07 * t, 0) }
+					p: { root: H(0, -.07 * t, 0) }
 				};
 			}),
-			q(n, "Cast", .8, (e) => {
-				let t = Y(.1, .5, .9, e);
+			K(n, "Cast", .8, (e) => {
+				let t = J(.1, .5, .9, e);
 				return {
 					q: {
-						root: K(-.5 * t, 0, 0),
-						head: K(-.4 * t, 0, 0),
-						jaw: K(.8 * t, 0, 0),
+						root: G(-.5 * t, 0, 0),
+						head: G(-.4 * t, 0, 0),
+						jaw: G(.8 * t, 0, 0),
 						...A(e, .3)
 					},
-					p: { root: U(0, .05 * t, 0) }
+					p: { root: H(0, .05 * t, 0) }
 				};
 			})
 		]
 	};
 }
-function $d(e, t) {
+function ef(e, t) {
 	let n = new N("#8a5a24"), r = new N("#9a7a34"), i = new N("#2a1226"), a = new N("#3c1c36"), o = new N("#d8c27a"), s = new N("#b07a72"), c = new N("#8a6460"), l = new N("#3a342e"), u = new N("#5a534a");
 	e.part(new I(.047, .009, 4, 12).rotateX(Math.PI / 2 - .25).translate(0, .315, .3), "head", r);
 	for (let t = 0; t < 7; t++) {
-		let i = t / 7 * Math.PI * 2, a = U(Math.sin(i), 0, Math.cos(i)), o = U(0, .318, .3).add(a.clone().multiplyScalar(.046)), s = o.clone().add(a.clone().multiplyScalar(.018)).add(U(0, .05 + t % 2 * .015, 0));
-		e.part(G(o, s, .008, .002, 4), "head", t % 2 ? n : r);
+		let i = t / 7 * Math.PI * 2, a = H(Math.sin(i), 0, Math.cos(i)), o = H(0, .318, .3).add(a.clone().multiplyScalar(.046)), s = o.clone().add(a.clone().multiplyScalar(.018)).add(H(0, .05 + t % 2 * .015, 0));
+		e.part(W(o, s, .008, .002, 4), "head", t % 2 ? n : r);
 	}
-	for (let t of [1, -1]) e.part(G(U(.007 * t, .226, .462), U(.008 * t, .19, .468), .007, .004, 4), "head", o);
-	e.part(G(U(.05, .31, .33), U(.03, .25, .4), .005, .004, 3), "head", s), e.part(W(U(0, .27, .13), [
+	for (let t of [1, -1]) e.part(W(H(.007 * t, .226, .462), H(.008 * t, .19, .468), .007, .004, 4), "head", o);
+	e.part(W(H(.05, .31, .33), H(.03, .25, .4), .005, .004, 3), "head", s), e.part(U(H(0, .27, .13), [
 		.115,
 		.1,
 		.12
 	], [10, 8]), "chest", (e, t) => t.y > .55 ? u : l);
 	for (let t = 0; t < 12; t++) {
-		let n = t / 12 * Math.PI * 2, r = U(Math.sin(n), Math.cos(n) * .8, 0), i = U(0, .26, .25).add(r.clone().multiplyScalar(.075));
-		e.part(G(i, i.clone().add(r.clone().multiplyScalar(.05)).add(U(0, 0, -.04)), .02, .003, 3), "neck", t % 3 ? l : u);
+		let n = t / 12 * Math.PI * 2, r = H(Math.sin(n), Math.cos(n) * .8, 0), i = H(0, .26, .25).add(r.clone().multiplyScalar(.075));
+		e.part(W(i, i.clone().add(r.clone().multiplyScalar(.05)).add(H(0, 0, -.04)), .02, .003, 3), "neck", t % 3 ? l : u);
 	}
-	e.part(W(U(0, .275, .02), [
+	e.part(U(H(0, .275, .02), [
 		.172,
 		.075,
 		.22
@@ -19513,63 +19513,63 @@ function $d(e, t) {
 	for (let t = 0; t < 10; t++) {
 		let n = t / 9 * Math.PI - Math.PI / 2, r = .02 + .21 * Math.sin(n);
 		for (let a of [1, -1]) {
-			let o = U(.165 * a * Math.cos(n * .85), .22, r);
-			e.part(G(o, o.clone().add(U(.012 * a, -.04 - t % 2 * .02, -.01)), .022, .003, 3), "root", i);
+			let o = H(.165 * a * Math.cos(n * .85), .22, r);
+			e.part(W(o, o.clone().add(H(.012 * a, -.04 - t % 2 * .02, -.01)), .022, .003, 3), "root", i);
 		}
 	}
-	e.part(W(U(0, .255, .33), [
+	e.part(U(H(0, .255, .33), [
 		.016,
 		.016,
 		.01
 	], [6, 4]), "neck", r);
-	let d = t[3].clone().add(U(.02, .03, -.06));
+	let d = t[3].clone().add(H(.02, .03, -.06));
 	e.part(new Be(.045, .012, 40, 5, 2, 3).translate(d.x, d.y + .01, d.z), "tail4", c);
 	for (let t = 0; t < 6; t++) {
-		let n = t / 6 * Math.PI * 2 + .3, r = U(Math.sin(n), 0, Math.cos(n)), i = d.clone().add(r.clone().multiplyScalar(.085)).add(U(0, t % 2 * .02, 0)), a = t < 3 ? "tail4" : "tail3", o = .85 + t % 3 * .12, c = (e, t) => t.y > .5 ? u : l;
-		e.part(qd(W(U(0, .035 * o, 0), [
+		let n = t / 6 * Math.PI * 2 + .3, r = H(Math.sin(n), 0, Math.cos(n)), i = d.clone().add(r.clone().multiplyScalar(.085)).add(H(0, t % 2 * .02, 0)), a = t < 3 ? "tail4" : "tail3", o = .85 + t % 3 * .12, c = (e, t) => t.y > .5 ? u : l;
+		e.part(Jd(U(H(0, .035 * o, 0), [
 			.04 * o,
 			.036 * o,
 			.065 * o
-		], [8, 6]), n, i), a, c), e.part(qd(G(U(0, .04 * o, .05 * o), U(0, .03 * o, .115 * o), .026 * o, .007, 5), n, i), a, c);
-		for (let t of [1, -1]) e.part(qd(W(U(.02 * t * o, .06 * o, .055 * o), [
+		], [8, 6]), n, i), a, c), e.part(Jd(W(H(0, .04 * o, .05 * o), H(0, .03 * o, .115 * o), .026 * o, .007, 5), n, i), a, c);
+		for (let t of [1, -1]) e.part(Jd(U(H(.02 * t * o, .06 * o, .055 * o), [
 			.016 * o,
 			.017 * o,
 			.005
-		], [6, 4]), n, i), a, s), e.part(qd(W(U(.014 * t * o, .05 * o, .085 * o), [
+		], [6, 4]), n, i), a, s), e.part(Jd(U(H(.014 * t * o, .05 * o, .085 * o), [
 			.006,
 			.006,
 			.005
-		], [5, 3]), n, i), a, new N("#ff5530"), !0), e.part(qd(G(U(.03 * t * o, .02, .03 * o), U(.05 * t * o, 0, .05 * o), .008, .005, 4), n, i), a, l);
+		], [5, 3]), n, i), a, new N("#ff5530"), !0), e.part(Jd(W(H(.03 * t * o, .02, .03 * o), H(.05 * t * o, 0, .05 * o), .008, .005, 4), n, i), a, l);
 	}
 }
-function ef(e, { dark: t, band: n, mark: r }) {
+function tf(e, { dark: t, band: n, mark: r }) {
 	let i = new N("#d6ccb2"), a = new N("#9ccc5a");
-	e.part(W(U(0, .4, -.4), [
+	e.part(U(H(0, .4, -.4), [
 		.25,
 		.22,
 		.38
 	], [14, 10], -.3), "abdomen", (e, i) => {
 		let a = (e.z + .4) / .3, o = Math.sin((e.z + .4) * 30) > .72;
 		return i.y > .62 && Math.abs(a) < .9 && Math.abs(e.x) < .014 + .05 * Math.abs(a) ? r : o ? n : t;
-	}), e.part(G(U(0, .3, -.74), U(0, .25, -.8), .04, .014), "abdomen", n);
+	}), e.part(W(H(0, .3, -.74), H(0, .25, -.8), .04, .014), "abdomen", n);
 	for (let t = 0; t < 14; t++) {
 		let n = t / 14 * Math.PI * 2, r = -.4 + .24 * Math.cos(n * 1.7), i = t % 2 ? 1 : -1, o = .4 + .12 * Math.sin(n * 2.3), s = i * Math.sqrt(Math.max(0, 1 - ((o - .4) / .22) ** 2 - ((r + .4) / .38) ** 2)) * .25 * .97;
-		e.part(W(U(s, o, r), [
+		e.part(U(H(s, o, r), [
 			.022,
 			.018,
 			.022
 		], [6, 4]), "abdomen", a, !0);
 	}
 	for (let t = 0; t < 5; t++) {
-		let n = (t - 2) * .04, r = U(n, .34, .06 - Math.abs(t - 2) * .012);
-		e.part(G(r, r.clone().add(U(n * .6, .11 - Math.abs(t - 2) * .025, -.07)), .014, .002, 4), "ceph", i);
+		let n = (t - 2) * .04, r = H(n, .34, .06 - Math.abs(t - 2) * .012);
+		e.part(W(r, r.clone().add(H(n * .6, .11 - Math.abs(t - 2) * .025, -.07)), .014, .002, 4), "ceph", i);
 	}
-	for (let t of [1, -1]) e.part(G(U(.03 * t, .24, .3), U(.045 * t, .13, .31), .012, .002, 4), `fang${t}`, i);
+	for (let t of [1, -1]) e.part(W(H(.03 * t, .24, .3), H(.045 * t, .13, .31), .012, .002, 4), `fang${t}`, i);
 }
-function tf(e = {}) {
-	let t = new zd(e.seed || 23), n = new N(e.body || "#241d1a"), r = new N(e.band || "#5e4b3a"), i = new N(e.mark || "#b8ab8e"), a = n.clone().lerp(r, .4), o = t.bone("root", null, U(0, .28, 0)), s = t.bone("ceph", o, U(0, .29, .1));
-	t.bone("abdomen", o, U(0, .31, -.08));
-	for (let e of [1, -1]) t.bone(`fang${e}`, s, U(.035 * e, .25, .27)), t.bone(`palp${e}`, s, U(.06 * e, .27, .24));
+function nf(e = {}) {
+	let t = new Bd(e.seed || 23), n = new N(e.body || "#241d1a"), r = new N(e.band || "#5e4b3a"), i = new N(e.mark || "#b8ab8e"), a = n.clone().lerp(r, .4), o = t.bone("root", null, H(0, .28, 0)), s = t.bone("ceph", o, H(0, .29, .1));
+	t.bone("abdomen", o, H(0, .31, -.08));
+	for (let e of [1, -1]) t.bone(`fang${e}`, s, H(.035 * e, .25, .27)), t.bone(`palp${e}`, s, H(.06 * e, .27, .24));
 	let c = !!e.queen, l = [
 		[38, c ? 1.4 : 1.15],
 		[72, 1],
@@ -19577,44 +19577,44 @@ function tf(e = {}) {
 		[142, 1.1]
 	], u = [];
 	for (let e of [1, -1]) l.forEach(([n, i], o) => {
-		let c = n * Math.PI / 180, l = U(Math.sin(c) * e, 0, Math.cos(c)), d = U(0, .29, .1).add(l.clone().multiplyScalar(.085)), f = d.clone().add(l.clone().multiplyScalar(.25 * i)).add(U(0, .19 * i, 0)), p = f.clone().add(l.clone().multiplyScalar(.27 * i)).add(U(0, -.3 * i, 0)), m = p.clone().add(l.clone().multiplyScalar(.13 * i));
+		let c = n * Math.PI / 180, l = H(Math.sin(c) * e, 0, Math.cos(c)), d = H(0, .29, .1).add(l.clone().multiplyScalar(.085)), f = d.clone().add(l.clone().multiplyScalar(.25 * i)).add(H(0, .19 * i, 0)), p = f.clone().add(l.clone().multiplyScalar(.27 * i)).add(H(0, -.3 * i, 0)), m = p.clone().add(l.clone().multiplyScalar(.13 * i));
 		m.y = .005;
 		let h = t.bone(`leg${e}${o}a`, s, d), g = t.bone(`leg${e}${o}b`, h, f);
 		t.bone(`leg${e}${o}c`, g, p), u.push({
 			s: e,
 			i: o,
 			d: l,
-			k: l.clone().cross(Rd).normalize(),
+			k: l.clone().cross(zd).normalize(),
 			name: `leg${e}${o}`
-		}), t.part(G(d, f, .03 * i, .025 * i), `leg${e}${o}a`, a), t.part(W(f, [
+		}), t.part(W(d, f, .03 * i, .025 * i), `leg${e}${o}a`, a), t.part(U(f, [
 			.03 * i,
 			.03 * i,
 			.03 * i
-		], [6, 4]), `leg${e}${o}b`, r), t.part(G(f, p, .024 * i, .017 * i), `leg${e}${o}b`, a), t.part(W(p, [
+		], [6, 4]), `leg${e}${o}b`, r), t.part(W(f, p, .024 * i, .017 * i), `leg${e}${o}b`, a), t.part(U(p, [
 			.02 * i,
 			.02 * i,
 			.02 * i
-		], [6, 4]), `leg${e}${o}c`, r), t.part(G(p, m, .016 * i, .005), `leg${e}${o}c`, a);
+		], [6, 4]), `leg${e}${o}c`, r), t.part(W(p, m, .016 * i, .005), `leg${e}${o}c`, a);
 	});
-	t.part(W(U(0, .3, .1), [
+	t.part(U(H(0, .3, .1), [
 		.115,
 		.07,
 		.135
-	]), "ceph", n), t.part(W(U(0, .315, .225), [
+	]), "ceph", n), t.part(U(H(0, .315, .225), [
 		.07,
 		.055,
 		.055
-	]), "ceph", n), c ? ef(t, {
+	]), "ceph", n), c ? tf(t, {
 		dark: n,
 		band: r,
 		mark: i
-	}) : (t.part(W(U(0, .36, -.29), [
+	}) : (t.part(U(H(0, .36, -.29), [
 		.19,
 		.165,
 		.25
-	], [12, 9], -.25), "abdomen", (e, t) => t.y > .55 && Math.abs(e.x) < .012 + .03 * Math.max(0, Math.sin((e.z + .29) * 22)) ? i : n), t.part(G(U(0, .27, -.5), U(0, .24, -.54), .03, .012), "abdomen", r));
+	], [12, 9], -.25), "abdomen", (e, t) => t.y > .55 && Math.abs(e.x) < .012 + .03 * Math.max(0, Math.sin((e.z + .29) * 22)) ? i : n), t.part(W(H(0, .27, -.5), H(0, .24, -.54), .03, .012), "abdomen", r));
 	for (let e of [1, -1]) {
-		t.part(G(U(.035 * e, .27, .26), U(.032 * e, .22, .3), .022, .016), `fang${e}`, n), t.part(G(U(.032 * e, .22, .3), U(.025 * e, .17, .29), .013, .003), `fang${e}`, new N("#1a1012")), t.part(G(U(.06 * e, .27, .24), U(.075 * e, .24, .33), .012, .009), `palp${e}`, r), t.part(G(U(.075 * e, .24, .33), U(.07 * e, .19, .36), .009, .006), `palp${e}`, n);
+		t.part(W(H(.035 * e, .27, .26), H(.032 * e, .22, .3), .022, .016), `fang${e}`, n), t.part(W(H(.032 * e, .22, .3), H(.025 * e, .17, .29), .013, .003), `fang${e}`, new N("#1a1012")), t.part(W(H(.06 * e, .27, .24), H(.075 * e, .24, .33), .012, .009), `palp${e}`, r), t.part(W(H(.075 * e, .24, .33), H(.07 * e, .19, .36), .009, .006), `palp${e}`, n);
 		for (let [n, r, i, a] of [
 			[
 				.018,
@@ -19640,20 +19640,20 @@ function tf(e = {}) {
 				.252,
 				.008
 			]
-		]) t.part(W(U(n * e, r, i), [
+		]) t.part(U(H(n * e, r, i), [
 			a,
 			a,
 			a
 		], [6, 4]), "ceph", new N("#e8ff90"), !0);
 	}
 	let d = t.mesh(e.eyes || "#b8e060", e.queen ? 1.25 : 1.6), f = (e, t, n, r = 0) => ({
-		[`${e.name}a`]: Wd(Rd, -e.s * t).multiply(Wd(e.k, n)),
-		[`${e.name}b`]: Wd(e.k, -r),
-		[`${e.name}c`]: Wd(e.k, -r * .6)
+		[`${e.name}a`]: Gd(zd, -e.s * t).multiply(Gd(e.k, n)),
+		[`${e.name}b`]: Gd(e.k, -r),
+		[`${e.name}c`]: Gd(e.k, -r * .6)
 	}), p = (e, t = 1) => {
 		let n = {};
 		for (let r of u) {
-			let i = (r.i + (r.s > 0 ? 0 : 1)) % 2 * .5, a = J(e + i), o = Math.max(0, Xd(e + i));
+			let i = (r.i + (r.s > 0 ? 0 : 1)) % 2 * .5, a = q(e + i), o = Math.max(0, Zd(e + i));
 			n = {
 				...n,
 				...f(r, .28 * t * a, .32 * t * o, .25 * t * o)
@@ -19661,16 +19661,16 @@ function tf(e = {}) {
 		}
 		return n;
 	}, m = (e) => ({
-		fang1: K(-.6 * e, 0, .35 * e),
-		"fang-1": K(-.6 * e, 0, -.35 * e)
+		fang1: G(-.6 * e, 0, .35 * e),
+		"fang-1": G(-.6 * e, 0, -.35 * e)
 	}), h = (e) => ({
-		palp1: K(.3 * J(e * 3), 0, 0),
-		"palp-1": K(.3 * J(e * 3 + .5), 0, 0)
+		palp1: G(.3 * q(e * 3), 0, 0),
+		"palp-1": G(.3 * q(e * 3 + .5), 0, 0)
 	}), g = (e, t = 0) => Object.assign({}, ...u.filter((e) => e.i === 0).map((n) => f(n, .25 * e, (.9 + t) * e, -.4 * e)));
 	return {
 		root: d,
 		clips: [
-			q(t, "Idle", c ? 5 : 4, (e) => {
+			K(t, "Idle", c ? 5 : 4, (e) => {
 				let t = [
 					[
 						0,
@@ -19714,154 +19714,154 @@ function tf(e = {}) {
 					]
 				], n = { ...p(0, 0) };
 				for (let r of u) {
-					let i = t.find(([e, t]) => e === r.i && t === r.s), a = Y(i[2], i[2] + .04, i[2] + .1, e), o = r.i === 0 ? 1 : .45, s = c && r.i === 0 ? .55 + .15 * J(e * 3 + r.s * .25) : 0;
+					let i = t.find(([e, t]) => e === r.i && t === r.s), a = J(i[2], i[2] + .04, i[2] + .1, e), o = r.i === 0 ? 1 : .45, s = c && r.i === 0 ? .55 + .15 * q(e * 3 + r.s * .25) : 0;
 					n = {
 						...n,
-						...f(r, .12 * a * o + (c && r.i === 0 ? .2 : 0) + .04 * J(e + r.s * .25), (.35 * a + .08 * a * J(e * 20)) * o + s, .25 * a - (s ? .3 : 0))
+						...f(r, .12 * a * o + (c && r.i === 0 ? .2 : 0) + .04 * q(e + r.s * .25), (.35 * a + .08 * a * q(e * 20)) * o + s, .25 * a - (s ? .3 : 0))
 					};
 				}
-				let r = J(e * (c ? 4 : 5)), i = Y(.42, .48, .58, e);
+				let r = q(e * (c ? 4 : 5)), i = J(.42, .48, .58, e);
 				return {
 					q: {
 						...n,
 						...h(e * 4),
-						...m(.15 + .5 * i * (.6 + .4 * J(e * 24))),
-						abdomen: K(.05 * r, .04 * J(e), 0),
-						root: K(.02 * J(e * 2), .07 * J(e), .015 * J(e))
+						...m(.15 + .5 * i * (.6 + .4 * q(e * 24))),
+						abdomen: G(.05 * r, .04 * q(e), 0),
+						root: G(.02 * q(e * 2), .07 * q(e), .015 * q(e))
 					},
-					p: { root: U(0, .005 * r, 0) },
-					s: { abdomen: U(1 + (c ? .04 : .025) * r, 1 + (c ? .05 : .03) * r, 1 + (c ? .03 : .02) * r) }
+					p: { root: H(0, .005 * r, 0) },
+					s: { abdomen: H(1 + (c ? .04 : .025) * r, 1 + (c ? .05 : .03) * r, 1 + (c ? .03 : .02) * r) }
 				};
 			}),
-			q(t, "Walk", .55, (e) => ({
+			K(t, "Walk", .55, (e) => ({
 				q: {
 					...p(e),
 					...h(e),
-					abdomen: K(.05 * J(e * 2), .06 * J(e), 0)
+					abdomen: G(.05 * q(e * 2), .06 * q(e), 0)
 				},
-				p: { root: U(.008 * J(e), .01 * Math.abs(J(e * 2)), 0) }
+				p: { root: H(.008 * q(e), .01 * Math.abs(q(e * 2)), 0) }
 			})),
-			q(t, "Attack", .7, (e) => {
-				let t = Y(0, .3, .55, e), n = Y(.35, .5, .85, e);
+			K(t, "Attack", .7, (e) => {
+				let t = J(0, .3, .55, e), n = J(.35, .5, .85, e);
 				return {
 					q: {
 						...p(0, 0),
 						...g(t - .3 * n),
 						...m(t * .8 + n),
-						root: K(-.45 * t + .25 * n, 0, 0)
+						root: G(-.45 * t + .25 * n, 0, 0)
 					},
-					p: { root: U(0, .05 * t, .12 * n) }
+					p: { root: H(0, .05 * t, .12 * n) }
 				};
 			}),
-			q(t, "Attack2", .5, (e) => {
-				let t = Y(.1, .35, .8, e);
+			K(t, "Attack2", .5, (e) => {
+				let t = J(.1, .35, .8, e);
 				return {
 					q: {
 						...p(e * .5, .4),
 						...m(t * 1.2),
-						root: K(.12 * t, 0, 0)
+						root: G(.12 * t, 0, 0)
 					},
-					p: { root: U(0, -.02 * t, .09 * t) }
+					p: { root: H(0, -.02 * t, .09 * t) }
 				};
 			}),
-			q(t, "Heavy", 1, (e) => {
-				let t = Y(0, .25, .4, e), n = Y(.3, .55, .85, e);
+			K(t, "Heavy", 1, (e) => {
+				let t = J(0, .25, .4, e), n = J(.3, .55, .85, e);
 				return {
 					q: {
 						...p(0, 0),
 						...Object.assign({}, ...u.map((e) => f(e, (e.i < 2 ? .3 : -.25) * n, -.25 * t + .4 * n, .4 * t))),
 						...g(n, .3),
 						...m(n),
-						root: K(-.3 * n, 0, 0)
+						root: G(-.3 * n, 0, 0)
 					},
-					p: { root: U(0, -.06 * t + .18 * n, .4 * Zd(.3, .85, e)) }
+					p: { root: H(0, -.06 * t + .18 * n, .4 * Qd(.3, .85, e)) }
 				};
 			}),
-			q(t, "Hit", .45, (e) => {
-				let t = Y(0, .2, 1, e);
+			K(t, "Hit", .45, (e) => {
+				let t = J(0, .2, 1, e);
 				return {
 					q: {
 						...Object.assign({}, ...u.map((e) => f(e, 0, .3 * t, .2 * t))),
-						root: K(-.2 * t, .15 * t, 0),
+						root: G(-.2 * t, .15 * t, 0),
 						...m(.6 * t)
 					},
-					p: { root: U(0, .02 * t, -.06 * t) }
+					p: { root: H(0, .02 * t, -.06 * t) }
 				};
 			}),
-			q(t, "Death", 1.2, (e) => {
-				let t = Zd(0, .7, e);
+			K(t, "Death", 1.2, (e) => {
+				let t = Qd(0, .7, e);
 				return {
 					q: {
 						...Object.assign({}, ...u.map((e) => f(e, 0, .7 * t, 1.9 * t))),
 						...m(.4 * t),
-						abdomen: K(.25 * t, 0, 0)
+						abdomen: G(.25 * t, 0, 0)
 					},
-					p: { root: U(0, -.16 * t, 0) }
+					p: { root: H(0, -.16 * t, 0) }
 				};
 			}),
-			q(t, "Cast", .8, (e) => {
-				let t = Y(0, .35, .6, e), n = Y(.45, .55, .8, e);
+			K(t, "Cast", .8, (e) => {
+				let t = J(0, .35, .6, e), n = J(.45, .55, .8, e);
 				return {
 					q: {
 						...p(0, 0),
 						...g(t * .7),
 						...m(.4 + n),
-						root: K(-.35 * t + .15 * n, 0, 0),
-						abdomen: K(.5 * t, 0, 0)
+						root: G(-.35 * t + .15 * n, 0, 0),
+						abdomen: G(.5 * t, 0, 0)
 					},
-					p: { root: U(0, .04 * t, .04 * n) }
+					p: { root: H(0, .04 * t, .04 * n) }
 				};
 			})
 		]
 	};
 }
-function nf(e = {}) {
-	let t = new zd(e.seed || 31), n = new N(e.shell || "#5e0e10"), r = new N(e.shellHi || "#8c1e1c"), i = new N("#3a0b07"), a = new N("#160a08"), o = new N(e.body || "#2a1510"), s = new N("#5a2a1c"), c = new N("#1b110d"), l = new N("#4e2c1e"), u = new N("#ffb050"), d = (e, t) => e.z < -.27 ? a : t.y > .8 ? r : t.y > .45 ? n : t.y < .05 ? i : Jd(i, n, t.y * 2.2), f = (e, t) => t.y > .7 ? s : o;
-	t.bone("root", null, U(0, .16, 0));
+function rf(e = {}) {
+	let t = new Bd(e.seed || 31), n = new N(e.shell || "#5e0e10"), r = new N(e.shellHi || "#8c1e1c"), i = new N("#3a0b07"), a = new N("#160a08"), o = new N(e.body || "#2a1510"), s = new N("#5a2a1c"), c = new N("#1b110d"), l = new N("#4e2c1e"), u = new N("#ffb050"), d = (e, t) => e.z < -.27 ? a : t.y > .8 ? r : t.y > .45 ? n : t.y < .05 ? i : Yd(i, n, t.y * 2.2), f = (e, t) => t.y > .7 ? s : o;
+	t.bone("root", null, H(0, .16, 0));
 	let p = t.by.get("root");
-	t.bone("thorax", p, U(0, .18, .15)), t.bone("head", t.by.get("thorax"), U(0, .16, .27)), t.bone("abdomen", p, U(0, .17, -.04));
-	for (let e of [1, -1]) t.bone(`elytra${e}`, t.by.get("abdomen"), U(.02 * e, .29, .1)), t.bone(`mand${e}`, t.by.get("head"), U(.04 * e, .13, .33)), t.bone(`ant${e}`, t.by.get("head"), U(.045 * e, .19, .32));
-	t.part(W(U(0, .15, -.08), [
+	t.bone("thorax", p, H(0, .18, .15)), t.bone("head", t.by.get("thorax"), H(0, .16, .27)), t.bone("abdomen", p, H(0, .17, -.04));
+	for (let e of [1, -1]) t.bone(`elytra${e}`, t.by.get("abdomen"), H(.02 * e, .29, .1)), t.bone(`mand${e}`, t.by.get("head"), H(.04 * e, .13, .33)), t.bone(`ant${e}`, t.by.get("head"), H(.045 * e, .19, .32));
+	t.part(U(H(0, .15, -.08), [
 		.15,
 		.085,
 		.24
 	], [10, 7]), "abdomen", o);
-	for (let e = 0; e < 4; e++) t.part(W(U(0, .228, -0 - e * .075), [
+	for (let e = 0; e < 4; e++) t.part(U(H(0, .228, -0 - e * .075), [
 		.11 - e * .017,
 		.012,
 		.024
 	], [8, 4]), "abdomen", u, !0);
-	t.part(W(U(0, .12, -.31), [
+	t.part(U(H(0, .12, -.31), [
 		.03,
 		.026,
 		.026
 	], [6, 4]), "abdomen", u, !0);
 	for (let e of [1, -1]) {
-		t.part(W(U(.05 * e, .17, -.07), [
+		t.part(U(H(.05 * e, .17, -.07), [
 			.12,
 			.165,
 			.265
-		], [14, 10]), `elytra${e}`, d), t.part(G(U(.004 * e, .335, .1), U(.004 * e, .26, -.3), .008, .005, 4), `elytra${e}`, a);
-		for (let n = 0; n < 2; n++) t.part(G(U((.045 + n * .04) * e, .32 - n * .035, .08), U((.05 + n * .045) * e, .27 - n * .05, -.24), .005, .004, 3), `elytra${e}`, i);
+		], [14, 10]), `elytra${e}`, d), t.part(W(H(.004 * e, .335, .1), H(.004 * e, .26, -.3), .008, .005, 4), `elytra${e}`, a);
+		for (let n = 0; n < 2; n++) t.part(W(H((.045 + n * .04) * e, .32 - n * .035, .08), H((.05 + n * .045) * e, .27 - n * .05, -.24), .005, .004, 3), `elytra${e}`, i);
 	}
-	t.part(W(U(0, .205, .16), [
+	t.part(U(H(0, .205, .16), [
 		.13,
 		.085,
 		.1
-	], [12, 8]), "thorax", f), t.part(G(U(0, .29, .21), U(0, .28, .1), .012, .01, 4), "thorax", s), t.part(W(U(0, .165, .27), [
+	], [12, 8]), "thorax", f), t.part(W(H(0, .29, .21), H(0, .28, .1), .012, .01, 4), "thorax", s), t.part(U(H(0, .165, .27), [
 		.085,
 		.062,
 		.075
 	], [10, 7]), "head", f);
-	for (let e of [1, -1]) t.part(W(U(.046 * e, .215, .262), [
+	for (let e of [1, -1]) t.part(U(H(.046 * e, .215, .262), [
 		.026,
 		.022,
 		.026
-	], [8, 6]), "head", u, !0), t.part(W(U(.07 * e, .17, .3), [
+	], [8, 6]), "head", u, !0), t.part(U(H(.07 * e, .17, .3), [
 		.02,
 		.022,
 		.018
-	], [6, 4]), "head", new N("#0b0707")), t.part(G(U(.04 * e, .13, .33), U(.09 * e, .12, .4), .022, .015, 5), `mand${e}`, o), t.part(G(U(.09 * e, .12, .4), U(.03 * e, .115, .47), .015, .003, 5), `mand${e}`, a), t.part(G(U(.075 * e, .12, .42), U(.06 * e, .12, .425), .006, .001, 3), `mand${e}`, a), t.part(G(U(.045 * e, .19, .32), U(.095 * e, .27, .37), .007, .006, 4), `ant${e}`, c), t.part(G(U(.095 * e, .27, .37), U(.135 * e, .285, .43), .006, .005, 4), `ant${e}`, c), t.part(W(U(.14 * e, .288, .44), [
+	], [6, 4]), "head", new N("#0b0707")), t.part(W(H(.04 * e, .13, .33), H(.09 * e, .12, .4), .022, .015, 5), `mand${e}`, o), t.part(W(H(.09 * e, .12, .4), H(.03 * e, .115, .47), .015, .003, 5), `mand${e}`, a), t.part(W(H(.075 * e, .12, .42), H(.06 * e, .12, .425), .006, .001, 3), `mand${e}`, a), t.part(W(H(.045 * e, .19, .32), H(.095 * e, .27, .37), .007, .006, 4), `ant${e}`, c), t.part(W(H(.095 * e, .27, .37), H(.135 * e, .285, .43), .006, .005, 4), `ant${e}`, c), t.part(U(H(.14 * e, .288, .44), [
 		.018,
 		.012,
 		.022
@@ -19885,7 +19885,7 @@ function nf(e = {}) {
 		]
 	].forEach(([e, n, r], i) => {
 		for (let a of [1, -1]) {
-			let o = n * Math.PI / 180, s = U(Math.sin(o) * a, 0, Math.cos(o)), u = U(.075 * a, .1, e), d = u.clone().add(s.clone().multiplyScalar(.13 * r)).add(U(0, .05, 0)), f = d.clone().add(s.clone().multiplyScalar(.15 * r));
+			let o = n * Math.PI / 180, s = H(Math.sin(o) * a, 0, Math.cos(o)), u = H(.075 * a, .1, e), d = u.clone().add(s.clone().multiplyScalar(.13 * r)).add(H(0, .05, 0)), f = d.clone().add(s.clone().multiplyScalar(.15 * r));
 			f.y = .025;
 			let p = f.clone().add(s.clone().multiplyScalar(.07 * r));
 			p.y = .004;
@@ -19893,28 +19893,28 @@ function nf(e = {}) {
 			t.bone(`leg${a}${i}c`, g, f), m.push({
 				s: a,
 				i,
-				k: s.clone().cross(Rd).normalize(),
+				k: s.clone().cross(zd).normalize(),
 				name: `leg${a}${i}`
-			}), t.part(G(u, d, .034, .026), `leg${a}${i}a`, c), t.part(W(d, [
+			}), t.part(W(u, d, .034, .026), `leg${a}${i}a`, c), t.part(U(d, [
 				.025,
 				.025,
 				.025
-			], [6, 4]), `leg${a}${i}b`, l), t.part(G(d, f, .019, .012), `leg${a}${i}b`, c);
+			], [6, 4]), `leg${a}${i}b`, l), t.part(W(d, f, .019, .012), `leg${a}${i}b`, c);
 			for (let e of [.35, .7]) {
 				let n = d.clone().lerp(f, e);
-				t.part(G(n, n.clone().add(s.clone().multiplyScalar(.035)).add(U(0, .01, 0)), .006, .001, 3), `leg${a}${i}b`, l);
+				t.part(W(n, n.clone().add(s.clone().multiplyScalar(.035)).add(H(0, .01, 0)), .006, .001, 3), `leg${a}${i}b`, l);
 			}
-			t.part(G(f, p, .01, .004), `leg${a}${i}c`, c);
+			t.part(W(f, p, .01, .004), `leg${a}${i}c`, c);
 		}
 	});
 	let h = t.mesh(e.glow || "#ff6a14", 1.4), g = (e, t, n, r = 0) => ({
-		[`${e.name}a`]: Wd(Rd, -e.s * t).multiply(Wd(e.k, n)),
-		[`${e.name}b`]: Wd(e.k, -r),
-		[`${e.name}c`]: Wd(e.k, -r * .5)
+		[`${e.name}a`]: Gd(zd, -e.s * t).multiply(Gd(e.k, n)),
+		[`${e.name}b`]: Gd(e.k, -r),
+		[`${e.name}c`]: Gd(e.k, -r * .5)
 	}), _ = (e, t = 1) => {
 		let n = {};
 		for (let r of m) {
-			let i = (r.i + (r.s > 0 ? 0 : 1)) % 2 * .5, a = J(e + i), o = Math.max(0, Xd(e + i));
+			let i = (r.i + (r.s > 0 ? 0 : 1)) % 2 * .5, a = q(e + i), o = Math.max(0, Zd(e + i));
 			n = {
 				...n,
 				...g(r, .32 * t * a, .35 * t * o, .2 * t * o)
@@ -19922,19 +19922,19 @@ function nf(e = {}) {
 		}
 		return n;
 	}, v = (e) => ({
-		mand1: K(0, .55 * e, 0),
-		"mand-1": K(0, -.55 * e, 0)
+		mand1: G(0, .55 * e, 0),
+		"mand-1": G(0, -.55 * e, 0)
 	}), y = (e, t = 0) => ({
-		elytra1: K(0, .3 * t, 1.05 * e),
-		"elytra-1": K(0, -.3 * t, -1.05 * e)
+		elytra1: G(0, .3 * t, 1.05 * e),
+		"elytra-1": G(0, -.3 * t, -1.05 * e)
 	}), b = (e, t = 1) => ({
-		ant1: K(.25 * t * J(e * 2), .3 * t * J(e), 0),
-		"ant-1": K(.25 * t * J(e * 2 + .3), -.3 * t * J(e + .2), 0)
+		ant1: G(.25 * t * q(e * 2), .3 * t * q(e), 0),
+		"ant-1": G(.25 * t * q(e * 2 + .3), -.3 * t * q(e + .2), 0)
 	});
 	return {
 		root: h,
 		clips: [
-			q(t, "Idle", 4, (e) => {
+			K(t, "Idle", 4, (e) => {
 				let t = [
 					[
 						0,
@@ -19968,144 +19968,144 @@ function nf(e = {}) {
 					]
 				], n = { ..._(0, 0) };
 				for (let r of m) {
-					let i = t.find(([e, t]) => e === r.i && t === r.s), a = Y(i[2], i[2] + .035, i[2] + .08, e);
+					let i = t.find(([e, t]) => e === r.i && t === r.s), a = J(i[2], i[2] + .035, i[2] + .08, e);
 					n = {
 						...n,
-						...g(r, .15 * a * J(i[2] * 7), .3 * a, .2 * a)
+						...g(r, .15 * a * q(i[2] * 7), .3 * a, .2 * a)
 					};
 				}
-				let r = Y(.14, .17, .2, e) + Y(.22, .25, .28, e), i = Y(.58, .64, .76, e), a = Y(.32, .4, .56, e), o = 1 - .8 * a;
+				let r = J(.14, .17, .2, e) + J(.22, .25, .28, e), i = J(.58, .64, .76, e), a = J(.32, .4, .56, e), o = 1 - .8 * a;
 				return {
 					q: {
 						...n,
 						...b(e * 4, o),
 						...v(.15 + .7 * r),
-						head: K(.04 * J(e * 2), .3 * a * J((e - .32) * 1.6), .08 * a),
-						thorax: K(-.04 * i, 0, 0),
-						...y(.03 * Math.max(0, J(e * 5)) + i * (.42 + .08 * J(e * 40)), .2 * i),
-						abdomen: K(-.06 * i, 0, 0),
-						root: K(.015 * J(e * 2), .03 * J(e), 0)
+						head: G(.04 * q(e * 2), .3 * a * q((e - .32) * 1.6), .08 * a),
+						thorax: G(-.04 * i, 0, 0),
+						...y(.03 * Math.max(0, q(e * 5)) + i * (.42 + .08 * q(e * 40)), .2 * i),
+						abdomen: G(-.06 * i, 0, 0),
+						root: G(.015 * q(e * 2), .03 * q(e), 0)
 					},
-					p: { root: U(0, .004 * J(e * 5) + .008 * i, 0) }
+					p: { root: H(0, .004 * q(e * 5) + .008 * i, 0) }
 				};
 			}),
-			q(t, "Walk", .42, (e) => ({
+			K(t, "Walk", .42, (e) => ({
 				q: {
 					..._(e),
 					...b(e * 2, .6),
-					abdomen: K(0, .05 * J(e), 0),
-					head: K(0, -.05 * J(e), 0)
+					abdomen: G(0, .05 * q(e), 0),
+					head: G(0, -.05 * q(e), 0)
 				},
-				p: { root: U(.006 * J(e), .008 * Math.abs(J(e * 2)), 0) }
+				p: { root: H(.006 * q(e), .008 * Math.abs(q(e * 2)), 0) }
 			})),
-			q(t, "Attack", .6, (e) => {
-				let t = Y(0, .25, .45, e), n = Y(.3, .45, .8, e);
+			K(t, "Attack", .6, (e) => {
+				let t = J(0, .25, .45, e), n = J(.3, .45, .8, e);
 				return {
 					q: {
 						..._(0, 0),
 						...v(1 * t - .25 * n),
 						...b(e, .4),
-						root: K(-.12 * t + .12 * n, 0, 0),
-						head: K(-.2 * t + .25 * n, 0, 0)
+						root: G(-.12 * t + .12 * n, 0, 0),
+						head: G(-.2 * t + .25 * n, 0, 0)
 					},
-					p: { root: U(0, .015 * t, -.03 * t + .12 * n) }
+					p: { root: H(0, .015 * t, -.03 * t + .12 * n) }
 				};
 			}),
-			q(t, "Attack2", .55, (e) => {
-				let t = Y(0, .3, .5, e), n = Y(.35, .5, .85, e);
+			K(t, "Attack2", .55, (e) => {
+				let t = J(0, .3, .5, e), n = J(.35, .5, .85, e);
 				return {
 					q: {
 						..._(e * .5, .3),
 						...v(.4 * t),
-						root: K(.12 * t - .2 * n, .12 * n, 0),
-						thorax: K(-.2 * n, 0, 0)
+						root: G(.12 * t - .2 * n, .12 * n, 0),
+						thorax: G(-.2 * n, 0, 0)
 					},
-					p: { root: U(0, .03 * n, .1 * n) }
+					p: { root: H(0, .03 * n, .1 * n) }
 				};
 			}),
-			q(t, "Heavy", .9, (e) => {
-				let t = Y(0, .25, .4, e), n = Y(.3, .55, .85, e);
+			K(t, "Heavy", .9, (e) => {
+				let t = J(0, .25, .4, e), n = J(.3, .55, .85, e);
 				return {
 					q: {
 						..._(e * 2, .9 * n),
 						...y(.35 * (t + n), .3),
 						...v(.8 * n),
-						root: K(.1 * t - .15 * n, 0, 0)
+						root: G(.1 * t - .15 * n, 0, 0)
 					},
-					p: { root: U(0, -.03 * t + .05 * n, .32 * Zd(.3, .8, e)) }
+					p: { root: H(0, -.03 * t + .05 * n, .32 * Qd(.3, .8, e)) }
 				};
 			}),
-			q(t, "Hit", .4, (e) => {
-				let t = Y(0, .22, 1, e);
+			K(t, "Hit", .4, (e) => {
+				let t = J(0, .22, 1, e);
 				return {
 					q: {
 						...Object.assign({}, ...m.map((e) => g(e, 0, .25 * t, .2 * t))),
 						...y(.12 * t),
-						root: K(-.15 * t, .15 * t, .06 * t),
+						root: G(-.15 * t, .15 * t, .06 * t),
 						...b(e * 3, t)
 					},
-					p: { root: U(0, .02 * t, -.05 * t) }
+					p: { root: H(0, .02 * t, -.05 * t) }
 				};
 			}),
-			q(t, "Death", 1.2, (e) => {
-				let t = Zd(.05, .55, e), n = Zd(.3, .9, e);
+			K(t, "Death", 1.2, (e) => {
+				let t = Qd(.05, .55, e), n = Qd(.3, .9, e);
 				return {
 					q: {
-						root: K(0, 0, Math.PI * t),
+						root: G(0, 0, Math.PI * t),
 						...Object.assign({}, ...m.map((r) => g(r, .15 * Math.sin(r.i * 2 + e * 30) * (1 - n) * t, .9 * n, 1.6 * n))),
 						...v(.3 * n)
 					},
-					p: { root: U(0, .12 * Y(.05, .3, .55, e) + .15 * t, 0) }
+					p: { root: H(0, .12 * J(.05, .3, .55, e) + .15 * t, 0) }
 				};
 			}),
-			q(t, "Cast", .9, (e) => {
-				let t = Y(.05, .35, .85, e), n = Y(.45, .55, .75, e);
+			K(t, "Cast", .9, (e) => {
+				let t = J(.05, .35, .85, e), n = J(.45, .55, .75, e);
 				return {
 					q: {
 						..._(0, 0),
 						...y(1 * t, .5 * t),
 						...v(.9 * t),
-						root: K(-.22 * t + .18 * n, 0, 0),
-						abdomen: K(-.25 * t, 0, 0),
-						head: K(-.15 * t + .3 * n, 0, 0)
+						root: G(-.22 * t + .18 * n, 0, 0),
+						abdomen: G(-.25 * t, 0, 0),
+						head: G(-.15 * t + .3 * n, 0, 0)
 					},
-					p: { root: U(0, .03 * t, .04 * n) }
+					p: { root: H(0, .03 * t, .04 * n) }
 				};
 			})
 		]
 	};
 }
-function rf(e = {}) {
-	let t = new zd(e.seed || 41), n = new N(e.skin || "#3a5022"), r = new N(e.skinHi || "#56702e"), i = new N("#203012"), a = (e, t) => t.y > .55 ? Jd(n, r, (t.y - .55) * 2.2) : t.y < -.4 ? i : n, o = new N(e.rag || "#7e1c14"), s = new N("#a8321e"), c = new N("#4a100c"), l = (e, t) => t.y > .6 ? s : t.y < -.3 ? c : o, u = new N(e.leather || "#3a2618"), d = new N("#5c3e26"), f = (e, t) => t.y > .5 ? d : u, p = new N("#6a4a30"), m = new N("#4a3220"), g = new N("#e2d6a8"), _ = new N("#cfc29a"), v = new N("#1c0806"), y = new N("#141a0c"), b = new N("#6e3a2c"), x = new N("#b08a3a");
-	t.bone("root", null, U(0, .3, 0)), t.bone("spine", t.by.get("root"), U(0, .37, .01)), t.bone("chest", t.by.get("spine"), U(0, .45, .03)), t.bone("neck", t.by.get("chest"), U(0, .5, .06)), t.bone("head", t.by.get("neck"), U(0, .56, .08)), t.bone("jaw", t.by.get("head"), U(0, .545, .13));
+function af(e = {}) {
+	let t = new Bd(e.seed || 41), n = new N(e.skin || "#3a5022"), r = new N(e.skinHi || "#56702e"), i = new N("#203012"), a = (e, t) => t.y > .55 ? Yd(n, r, (t.y - .55) * 2.2) : t.y < -.4 ? i : n, o = new N(e.rag || "#7e1c14"), s = new N("#a8321e"), c = new N("#4a100c"), l = (e, t) => t.y > .6 ? s : t.y < -.3 ? c : o, u = new N(e.leather || "#3a2618"), d = new N("#5c3e26"), f = (e, t) => t.y > .5 ? d : u, p = new N("#6a4a30"), m = new N("#4a3220"), g = new N("#e2d6a8"), _ = new N("#cfc29a"), v = new N("#1c0806"), y = new N("#141a0c"), b = new N("#6e3a2c"), x = new N("#b08a3a");
+	t.bone("root", null, H(0, .3, 0)), t.bone("spine", t.by.get("root"), H(0, .37, .01)), t.bone("chest", t.by.get("spine"), H(0, .45, .03)), t.bone("neck", t.by.get("chest"), H(0, .5, .06)), t.bone("head", t.by.get("neck"), H(0, .56, .08)), t.bone("jaw", t.by.get("head"), H(0, .545, .13));
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, t.by.get("chest"), U(.1 * e, .475, .03)), r = t.bone(`armL${e}`, n, U(.15 * e, .36, .05));
-		t.bone(`hand${e}`, r, U(.165 * e, .25, .08));
-		let i = t.bone(`legU${e}`, t.by.get("root"), U(.055 * e, .29, 0)), a = t.bone(`legL${e}`, i, U(.07 * e, .17, .045));
-		t.bone(`foot${e}`, a, U(.07 * e, .045, -.01));
+		let n = t.bone(`armU${e}`, t.by.get("chest"), H(.1 * e, .475, .03)), r = t.bone(`armL${e}`, n, H(.15 * e, .36, .05));
+		t.bone(`hand${e}`, r, H(.165 * e, .25, .08));
+		let i = t.bone(`legU${e}`, t.by.get("root"), H(.055 * e, .29, 0)), a = t.bone(`legL${e}`, i, H(.07 * e, .17, .045));
+		t.bone(`foot${e}`, a, H(.07 * e, .045, -.01));
 	}
-	t.part(W(U(0, .3, .005), [
+	t.part(U(H(0, .3, .005), [
 		.068,
 		.05,
 		.058
-	], [8, 6]), "root", a), t.part(W(U(0, .375, .04), [
+	], [8, 6]), "root", a), t.part(U(H(0, .375, .04), [
 		.07,
 		.068,
 		.068
-	], [9, 7]), "spine", a), t.part(W(U(0, .445, .03), [
+	], [9, 7]), "spine", a), t.part(U(H(0, .445, .03), [
 		.08,
 		.06,
 		.058
 	], [8, 6]), "chest", a);
-	for (let e of [1, -1]) t.part(G(U(.025 * e, .45, .085), U(.03 * e, .415, .088), .007, .004), "chest", i);
-	t.part(G(U(0, .47, .05), U(0, .55, .085), .03, .026), "neck", a), t.part(W(U(0, .478, .025), [
+	for (let e of [1, -1]) t.part(W(H(.025 * e, .45, .085), H(.03 * e, .415, .088), .007, .004), "chest", i);
+	t.part(W(H(0, .47, .05), H(0, .55, .085), .03, .026), "neck", a), t.part(U(H(0, .478, .025), [
 		.125,
 		.04,
 		.088
-	], [9, 6]), "chest", f), t.part(G(U(0, .49, -.04), U(0, .4, -.06), .06, .004, 4), "chest", u);
-	for (let e of [1, -1]) t.part(G(U(.1 * e, .47, 0), U(.12 * e, .43, 0), .04, .006, 4), "chest", u);
+	], [9, 6]), "chest", f), t.part(W(H(0, .49, -.04), H(0, .4, -.06), .06, .004, 4), "chest", u);
+	for (let e of [1, -1]) t.part(W(H(.1 * e, .47, 0), H(.12 * e, .43, 0), .04, .006, 4), "chest", u);
 	t.part(new I(.062, .03, 10, 20).rotateX(Math.PI / 2 - .25).scale(1.25, 1, 1.1).translate(0, .505, .045), "chest", l);
-	let S = (e, n, r, i, a = l) => t.part(G(e, n, r, .004, 4).scale(1, 1, 1), i, a);
+	let S = (e, n, r, i, a = l) => t.part(W(e, n, r, .004, 4).scale(1, 1, 1), i, a);
 	for (let [e, t, n] of [
 		[
 			-.05,
@@ -20122,14 +20122,14 @@ function rf(e = {}) {
 			.09,
 			.105
 		]
-	]) S(U(e, .49, n), U(e * 1.2, .49 - t, n + .012), .024, "chest");
+	]) S(H(e, .49, n), H(e * 1.2, .49 - t, n + .012), .024, "chest");
 	for (let [e, t] of [
 		[-.06, .1],
 		[-.02, .14],
 		[.03, .12],
 		[.07, .09]
-	]) S(U(e, .5, -.02), U(e * 1.15, .5 - t, -.06), .026, "chest");
-	for (let e of [1, -1]) S(U(.11 * e, .49, .03), U(.14 * e, .43, .03), .03, "chest");
+	]) S(H(e, .5, -.02), H(e * 1.15, .5 - t, -.06), .026, "chest");
+	for (let e of [1, -1]) S(H(.11 * e, .49, .03), H(.14 * e, .43, .03), .03, "chest");
 	t.part(new I(.072, .012, 6, 20).rotateX(Math.PI / 2).scale(1, 1, 1.05).translate(0, .325, .025), "root", f), t.part(new F(.034, .03, .014).translate(0, .325, .104), "root", x), t.part(new F(.018, .014, .016).translate(0, .325, .106), "root", u);
 	for (let [e, n, r] of [
 		[
@@ -20147,11 +20147,11 @@ function rf(e = {}) {
 			-.06,
 			.8
 		]
-	]) t.part(W(U(e, .3, n), [
+	]) t.part(U(H(e, .3, n), [
 		.026 * r,
 		.03 * r,
 		.022 * r
-	], [7, 5]), "root", f), t.part(W(U(e, .322, n), [
+	], [7, 5]), "root", f), t.part(U(H(e, .322, n), [
 		.024 * r,
 		.008,
 		.02 * r
@@ -20173,54 +20173,54 @@ function rf(e = {}) {
 		});
 		r.translate(0, 0, -.004).rotateX(.15 * n).translate(0, .32, e), t.part(r, "root", l);
 	};
-	C(.085, -1), C(-.06, 1), t.part(W(U(0, .625, .07), [
+	C(.085, -1), C(-.06, 1), t.part(U(H(0, .625, .07), [
 		.112,
 		.102,
 		.108
-	]), "head", a), t.part(W(U(0, .58, .125), [
+	]), "head", a), t.part(U(H(0, .58, .125), [
 		.088,
 		.058,
 		.07
 	], [9, 7]), "head", a);
-	for (let e of [1, -1]) t.part(W(U(.058 * e, .57, .155), [
+	for (let e of [1, -1]) t.part(U(H(.058 * e, .57, .155), [
 		.03,
 		.026,
 		.026
 	], [8, 6]), "head", a);
-	for (let e of [1, -1]) t.part(W(U(0, 0, 0), [
+	for (let e of [1, -1]) t.part(U(H(0, 0, 0), [
 		.042,
 		.019,
 		.03
 	], [8, 6]).rotateZ(-.38 * e).translate(.038 * e, .632, .168), "head", a);
-	t.part(G(U(0, .625, .19), U(0, .58, .235), .022, .02), "head", a), t.part(W(U(0, .575, .232), [
+	t.part(W(H(0, .625, .19), H(0, .58, .235), .022, .02), "head", a), t.part(U(H(0, .575, .232), [
 		.024,
 		.022,
 		.022
 	], [8, 6]), "head", a);
-	for (let e of [1, -1]) t.part(W(U(.04 * e, .608, .178), [
+	for (let e of [1, -1]) t.part(U(H(.04 * e, .608, .178), [
 		.022,
 		.016,
 		.012
-	], [6, 4]), "head", y), t.part(W(U(.04 * e, .608, .186), [
+	], [6, 4]), "head", y), t.part(U(H(.04 * e, .608, .186), [
 		.011,
 		.009,
 		.006
 	], [6, 4]), "head", new N("#ff3a20"), !0);
 	let w = (e) => .195 - 1.6 * e * e;
-	t.part(W(U(0, .548, .172), [
+	t.part(U(H(0, .548, .172), [
 		.07,
 		.016,
 		.032
 	], [9, 4]), "head", v);
 	for (let e = -4; e <= 4; e++) {
 		let n = e * .0145;
-		t.part(G(U(n, .556, w(n)), U(n, .538, w(n) + .003), .0065, .001, 4), "head", g);
+		t.part(W(H(n, .556, w(n)), H(n, .538, w(n) + .003), .0065, .001, 4), "head", g);
 	}
 	for (let e = -3; e <= 3; e++) {
 		let n = e * .016 + .007;
-		t.part(G(U(n, .534, w(n) - .004), U(n, .55, w(n)), .006, .001, 4), "jaw", g);
+		t.part(W(H(n, .534, w(n) - .004), H(n, .55, w(n)), .006, .001, 4), "jaw", g);
 	}
-	t.part(W(U(0, .527, .14), [
+	t.part(U(H(0, .527, .14), [
 		.07,
 		.028,
 		.058
@@ -20250,43 +20250,43 @@ function rf(e = {}) {
 		for (let [n, r] of e > 0 ? [[.07, -.046], [.12, -.04]] : [[.1, -.046]]) t.part(D(new I(.016, .004, 4, 10).rotateY(Math.PI / 2).translate(n * e * E, r * E, 0), e), "head", x);
 	}
 	for (let e of [1, -1]) {
-		t.part(W(U(.1 * e, .47, .03), [
+		t.part(U(H(.1 * e, .47, .03), [
 			.03,
 			.028,
 			.03
-		], [7, 5]), `armU${e}`, a), t.part(G(U(.1 * e, .475, .03), U(.15 * e, .36, .05), .022, .017), `armU${e}`, a), t.part(W(U(.15 * e, .36, .05), [
+		], [7, 5]), `armU${e}`, a), t.part(W(H(.1 * e, .475, .03), H(.15 * e, .36, .05), .022, .017), `armU${e}`, a), t.part(U(H(.15 * e, .36, .05), [
 			.02,
 			.02,
 			.02
-		], [6, 4]), `armL${e}`, a), t.part(G(U(.15 * e, .36, .05), U(.165 * e, .25, .08), .018, .016), `armL${e}`, a);
+		], [6, 4]), `armL${e}`, a), t.part(W(H(.15 * e, .36, .05), H(.165 * e, .25, .08), .018, .016), `armL${e}`, a);
 		for (let [n, r] of [
 			[.3, .021],
 			[.282, .022],
 			[.264, .021]
-		]) t.part(G(U(.158 * e, n + .008, .066), U(.16 * e, n - .008, .07), r, r, 7), `armL${e}`, (e, t) => t.y > .2 ? p : m);
-		let n = U(.168 * e, .226, .09);
-		t.part(W(n, [
+		]) t.part(W(H(.158 * e, n + .008, .066), H(.16 * e, n - .008, .07), r, r, 7), `armL${e}`, (e, t) => t.y > .2 ? p : m);
+		let n = H(.168 * e, .226, .09);
+		t.part(U(n, [
 			.034,
 			.028,
 			.038
 		], [8, 6]), `hand${e}`, a);
 		for (let r = 0; r < 4; r++) {
-			let i = (r - 1.5) * .22, o = U(Math.sin(i) * .5 * e, -.55, .65).normalize(), s = U(Math.sin(i) * .4 * e, -.95, .15).normalize(), c = n.clone().add(U((r - 1.5) * .015 * e, -.008, .026)), l = c.clone().add(o.clone().multiplyScalar(.034 - Math.abs(r - 1.5) * .004)), u = l.clone().add(s.clone().multiplyScalar(.026));
-			t.part(G(c, l, .0105, .009, 4), `hand${e}`, a), t.part(W(l, [
+			let i = (r - 1.5) * .22, o = H(Math.sin(i) * .5 * e, -.55, .65).normalize(), s = H(Math.sin(i) * .4 * e, -.95, .15).normalize(), c = n.clone().add(H((r - 1.5) * .015 * e, -.008, .026)), l = c.clone().add(o.clone().multiplyScalar(.034 - Math.abs(r - 1.5) * .004)), u = l.clone().add(s.clone().multiplyScalar(.026));
+			t.part(W(c, l, .0105, .009, 4), `hand${e}`, a), t.part(U(l, [
 				.0095,
 				.0095,
 				.0095
-			], [5, 4]), `hand${e}`, a), t.part(G(l, u, .009, .0065, 4), `hand${e}`, a), t.part(G(u, u.clone().add(U(0, -.012, -.008)), .0065, 8e-4, 4), `hand${e}`, _);
+			], [5, 4]), `hand${e}`, a), t.part(W(l, u, .009, .0065, 4), `hand${e}`, a), t.part(W(u, u.clone().add(H(0, -.012, -.008)), .0065, 8e-4, 4), `hand${e}`, _);
 		}
 		{
-			let r = n.clone().add(U(-.022 * e, -.004, .018)), i = r.clone().add(U(-.016 * e, -.022, .026));
-			t.part(G(r, i, .01, .008, 4), `hand${e}`, a), t.part(G(i, i.clone().add(U(-.002 * e, -.012, .004)), .006, 8e-4, 4), `hand${e}`, _);
+			let r = n.clone().add(H(-.022 * e, -.004, .018)), i = r.clone().add(H(-.016 * e, -.022, .026));
+			t.part(W(r, i, .01, .008, 4), `hand${e}`, a), t.part(W(i, i.clone().add(H(-.002 * e, -.012, .004)), .006, 8e-4, 4), `hand${e}`, _);
 		}
-		t.part(G(U(.055 * e, .29, 0), U(.07 * e, .17, .045), .027, .02), `legU${e}`, a), t.part(W(U(.07 * e, .17, .045), [
+		t.part(W(H(.055 * e, .29, 0), H(.07 * e, .17, .045), .027, .02), `legU${e}`, a), t.part(U(H(.07 * e, .17, .045), [
 			.024,
 			.024,
 			.024
-		], [6, 4]), `legL${e}`, a), t.part(G(U(.07 * e, .17, .045), U(.07 * e, .045, -.01), .02, .016), `legL${e}`, a);
+		], [6, 4]), `legL${e}`, a), t.part(W(H(.07 * e, .17, .045), H(.07 * e, .045, -.01), .02, .016), `legL${e}`, a);
 		for (let [n, r] of [
 			[.14, .023],
 			[.12, .024],
@@ -20294,189 +20294,189 @@ function rf(e = {}) {
 			[.08, .021]
 		]) {
 			let i = (.17 - n) / .125;
-			t.part(G(U(.07 * e, n + .009, .045 - .055 * i), U(.07 * e, n - .009, .045 - .055 * (i + .07)), r, r, 7), `legL${e}`, (e, t) => t.y > .2 ? p : m);
+			t.part(W(H(.07 * e, n + .009, .045 - .055 * i), H(.07 * e, n - .009, .045 - .055 * (i + .07)), r, r, 7), `legL${e}`, (e, t) => t.y > .2 ? p : m);
 		}
-		t.part(W(U(.07 * e, .026, .04), [
+		t.part(U(H(.07 * e, .026, .04), [
 			.036,
 			.02,
 			.068
-		], [8, 6]), `foot${e}`, a), t.part(W(U(.07 * e, .035, -.02), [
+		], [8, 6]), `foot${e}`, a), t.part(U(H(.07 * e, .035, -.02), [
 			.022,
 			.022,
 			.026
 		], [6, 4]), `foot${e}`, a);
 		for (let n = 0; n < 4; n++) {
-			let r = (.07 + (n - 1.5) * .017) * e, i = U(r, .016, .09), o = U(r * 1.06, .01, .132 - Math.abs(n - 1.2) * .007);
-			t.part(G(i, o, .011, .008, 4), `foot${e}`, a), t.part(G(o, o.clone().add(U(0, -.005, .014)), .007, .001, 4), `foot${e}`, _);
+			let r = (.07 + (n - 1.5) * .017) * e, i = H(r, .016, .09), o = H(r * 1.06, .01, .132 - Math.abs(n - 1.2) * .007);
+			t.part(W(i, o, .011, .008, 4), `foot${e}`, a), t.part(W(o, o.clone().add(H(0, -.005, .014)), .007, .001, 4), `foot${e}`, _);
 		}
 	}
-	e.foreman && ff(t, e);
+	e.foreman && pf(t, e);
 	{
-		let e = [t.bones.indexOf(t.by.get("head")), t.bones.indexOf(t.by.get("jaw"))], n = U(0, .59, .1), r = 1.12;
+		let e = [t.bones.indexOf(t.by.get("head")), t.bones.indexOf(t.by.get("jaw"))], n = H(0, .59, .1), r = 1.12;
 		for (let i of t.parts) e.includes(i.bone) && i.geo.translate(-n.x, -n.y, -n.z).scale(r, r, r).translate(n.x, n.y, n.z);
 		let i = t.by.get("jaw");
 		i.userData.at.sub(n).multiplyScalar(r).add(n), i.position.copy(i.userData.at).sub(t.by.get("head").userData.at);
 	}
 	let ee = t.mesh(e.eyes || "#ff3a20", 1.5), te = (e = 1) => ({
-		legU1: K(-.35 * e, 0, .05),
-		"legU-1": K(-.35 * e, 0, -.05),
-		legL1: K(.6 * e, 0, 0),
-		"legL-1": K(.6 * e, 0, 0)
+		legU1: G(-.35 * e, 0, .05),
+		"legU-1": G(-.35 * e, 0, -.05),
+		legL1: G(.6 * e, 0, 0),
+		"legL-1": G(.6 * e, 0, 0)
 	}), ne = {
-		armU1: K(-.45, 0, .18),
-		armL1: K(-.55, 0, 0),
-		"armU-1": K(-.45, 0, -.18),
-		"armL-1": K(-.55, 0, 0),
-		hand1: K(.3, 0, 0),
-		"hand-1": K(.3, 0, 0)
+		armU1: G(-.45, 0, .18),
+		armL1: G(-.55, 0, 0),
+		"armU-1": G(-.45, 0, -.18),
+		"armL-1": G(-.55, 0, 0),
+		hand1: G(.3, 0, 0),
+		"hand-1": G(.3, 0, 0)
 	}, O = (e, t = 1) => {
 		let n = {};
 		for (let r of [1, -1]) {
-			let i = r > 0 ? 0 : .5, a = J(e + i), o = Math.max(0, -Xd(e + i));
-			n[`legU${r}`] = K(-.35 - .6 * t * a, 0, .05 * r), n[`legL${r}`] = K(.55 + 1 * t * o, 0, 0), n[`foot${r}`] = K(-.3 * t * o, 0, 0), n[`armU${r}`] = K(-.35 + .6 * t * a, 0, .15 * r), n[`armL${r}`] = K(-.7, 0, 0);
+			let i = r > 0 ? 0 : .5, a = q(e + i), o = Math.max(0, -Zd(e + i));
+			n[`legU${r}`] = G(-.35 - .6 * t * a, 0, .05 * r), n[`legL${r}`] = G(.55 + 1 * t * o, 0, 0), n[`foot${r}`] = G(-.3 * t * o, 0, 0), n[`armU${r}`] = G(-.35 + .6 * t * a, 0, .15 * r), n[`armL${r}`] = G(-.7, 0, 0);
 		}
 		return n;
 	};
 	return {
 		root: ee,
 		clips: [
-			q(t, "Idle", 1.8, (e) => {
-				let t = Math.max(-1, Math.min(1, 2.2 * J(e)));
+			K(t, "Idle", 1.8, (e) => {
+				let t = Math.max(-1, Math.min(1, 2.2 * q(e)));
 				return {
 					q: {
 						...te(),
 						...ne,
-						spine: K(.25 + .03 * J(e * 2), 0, 0),
-						chest: K(.05 * J(e * 2), 0, 0),
-						head: K(-.2, .45 * t, .06 * t),
-						jaw: K(.12 * Math.max(0, J(e * 3)), 0, 0),
-						hand1: K(.3 + .2 * J(e * 4), 0, 0),
-						"hand-1": K(.3 + .2 * J(e * 4 + .3), 0, 0)
+						spine: G(.25 + .03 * q(e * 2), 0, 0),
+						chest: G(.05 * q(e * 2), 0, 0),
+						head: G(-.2, .45 * t, .06 * t),
+						jaw: G(.12 * Math.max(0, q(e * 3)), 0, 0),
+						hand1: G(.3 + .2 * q(e * 4), 0, 0),
+						"hand-1": G(.3 + .2 * q(e * 4 + .3), 0, 0)
 					},
-					p: { root: U(0, -.035 + .006 * J(e * 2), 0) }
+					p: { root: H(0, -.035 + .006 * q(e * 2), 0) }
 				};
 			}),
-			q(t, "Walk", .5, (e) => ({
+			K(t, "Walk", .5, (e) => ({
 				q: {
 					...O(e),
-					spine: K(.4, .12 * J(e), 0),
-					head: K(-.35 + .08 * J(e * 2), -.12 * J(e), 0),
-					root: K(0, -.15 * J(e), 0)
+					spine: G(.4, .12 * q(e), 0),
+					head: G(-.35 + .08 * q(e * 2), -.12 * q(e), 0),
+					root: G(0, -.15 * q(e), 0)
 				},
-				p: { root: U(0, -.04 + .025 * Math.abs(J(e)), 0) }
+				p: { root: H(0, -.04 + .025 * Math.abs(q(e)), 0) }
 			})),
-			q(t, "Attack", .6, (e) => {
-				let t = Y(0, .3, .42, e), n = Y(.36, .48, .85, e);
+			K(t, "Attack", .6, (e) => {
+				let t = J(0, .3, .42, e), n = J(.36, .48, .85, e);
 				return {
 					q: {
 						...te(1 + .3 * n),
 						...ne,
-						spine: K(.2 - .25 * t + .45 * n, .35 * t - .35 * n, 0),
-						"armU-1": K(-.45 - 2.1 * t + 1.6 * n, 0, -.18 - .3 * t + .3 * n),
-						"armL-1": K(-.55 - .4 * t + .5 * n, 0, 0),
-						"hand-1": K(-.4 * t + .6 * n, 0, 0),
-						head: K(-.2 + .25 * n, 0, 0),
-						jaw: K(.4 * t, 0, 0)
+						spine: G(.2 - .25 * t + .45 * n, .35 * t - .35 * n, 0),
+						"armU-1": G(-.45 - 2.1 * t + 1.6 * n, 0, -.18 - .3 * t + .3 * n),
+						"armL-1": G(-.55 - .4 * t + .5 * n, 0, 0),
+						"hand-1": G(-.4 * t + .6 * n, 0, 0),
+						head: G(-.2 + .25 * n, 0, 0),
+						jaw: G(.4 * t, 0, 0)
 					},
-					p: { root: U(0, -.035 - .02 * n, .06 * n) }
+					p: { root: H(0, -.035 - .02 * n, .06 * n) }
 				};
 			}),
-			q(t, "Attack2", .5, (e) => {
-				let t = Y(0, .25, .38, e), n = Y(.32, .42, .8, e);
+			K(t, "Attack2", .5, (e) => {
+				let t = J(0, .25, .38, e), n = J(.32, .42, .8, e);
 				return {
 					q: {
 						...te(1 + .4 * n),
 						...ne,
-						spine: K(.25 + .3 * n, .3 * t - .3 * n, 0),
-						armU1: K(-.45 + .4 * t - 1.2 * n, -.3 * n, .18),
-						armL1: K(-1.3 * t - .1 * n, 0, 0),
-						jaw: K(.3 * n, 0, 0)
+						spine: G(.25 + .3 * n, .3 * t - .3 * n, 0),
+						armU1: G(-.45 + .4 * t - 1.2 * n, -.3 * n, .18),
+						armL1: G(-1.3 * t - .1 * n, 0, 0),
+						jaw: G(.3 * n, 0, 0)
 					},
-					p: { root: U(0, -.04, -.03 * t + .12 * n) }
+					p: { root: H(0, -.04, -.03 * t + .12 * n) }
 				};
 			}),
-			q(t, "Heavy", .9, (e) => {
-				let t = Y(0, .22, .32, e), n = Y(.25, .45, .62, e), r = Y(.55, .65, .95, e);
+			K(t, "Heavy", .9, (e) => {
+				let t = J(0, .22, .32, e), n = J(.25, .45, .62, e), r = J(.55, .65, .95, e);
 				return {
 					q: {
 						...te(1 + .8 * t - .6 * n + .5 * r),
-						spine: K(.3 * t - .3 * n + .6 * r, 0, 0),
-						armU1: K(-.45 - 2.4 * n + 1.8 * r, 0, .3),
-						"armU-1": K(-.45 - 2.4 * n + 1.8 * r, 0, -.3),
-						armL1: K(-.5 - .3 * n, 0, 0),
-						"armL-1": K(-.5 - .3 * n, 0, 0),
-						jaw: K(.5 * n, 0, 0),
-						head: K(-.3 * n + .2 * r, 0, 0)
+						spine: G(.3 * t - .3 * n + .6 * r, 0, 0),
+						armU1: G(-.45 - 2.4 * n + 1.8 * r, 0, .3),
+						"armU-1": G(-.45 - 2.4 * n + 1.8 * r, 0, -.3),
+						armL1: G(-.5 - .3 * n, 0, 0),
+						"armL-1": G(-.5 - .3 * n, 0, 0),
+						jaw: G(.5 * n, 0, 0),
+						head: G(-.3 * n + .2 * r, 0, 0)
 					},
-					p: { root: U(0, -.035 - .05 * t + .16 * n - .03 * r, .3 * Zd(.25, .65, e)) }
+					p: { root: H(0, -.035 - .05 * t + .16 * n - .03 * r, .3 * Qd(.25, .65, e)) }
 				};
 			}),
-			q(t, "Hit", .4, (e) => {
-				let t = Y(0, .2, 1, e);
+			K(t, "Hit", .4, (e) => {
+				let t = J(0, .2, 1, e);
 				return {
 					q: {
 						...te(),
 						...ne,
-						spine: K(.2 - .35 * t, .15 * t, 0),
-						head: K(-.2 - .4 * t, -.3 * t, 0),
-						jaw: K(.3 * t, 0, 0)
+						spine: G(.2 - .35 * t, .15 * t, 0),
+						head: G(-.2 - .4 * t, -.3 * t, 0),
+						jaw: G(.3 * t, 0, 0)
 					},
-					p: { root: U(0, -.035, -.05 * t) }
+					p: { root: H(0, -.035, -.05 * t) }
 				};
 			}),
-			q(t, "Death", 1.1, (e) => {
-				let t = Zd(0, .65, e);
+			K(t, "Death", 1.1, (e) => {
+				let t = Qd(0, .65, e);
 				return {
 					q: {
 						...te(1 - .5 * t),
-						root: K(-1.45 * t, 0, .1 * t),
-						spine: K(.2 - .3 * t, 0, 0),
-						head: K(-.3 - .5 * t, .4 * t, 0),
-						jaw: K(.5 * t, 0, 0),
-						armU1: K(-.3 - 1.2 * t, 0, .7 * t),
-						"armU-1": K(-.5 - 1.4 * t, 0, -.6 * t),
-						armL1: K(-.3, 0, 0),
-						"armL-1": K(-.4, 0, 0)
+						root: G(-1.45 * t, 0, .1 * t),
+						spine: G(.2 - .3 * t, 0, 0),
+						head: G(-.3 - .5 * t, .4 * t, 0),
+						jaw: G(.5 * t, 0, 0),
+						armU1: G(-.3 - 1.2 * t, 0, .7 * t),
+						"armU-1": G(-.5 - 1.4 * t, 0, -.6 * t),
+						armL1: G(-.3, 0, 0),
+						"armL-1": G(-.4, 0, 0)
 					},
-					p: { root: U(0, -.035 - .18 * t, -.12 * t) }
+					p: { root: H(0, -.035 - .18 * t, -.12 * t) }
 				};
 			}),
-			q(t, "Cast", .9, (e) => {
-				let t = Y(.05, .3, .85, e), n = Math.max(0, J(e * 4));
+			K(t, "Cast", .9, (e) => {
+				let t = J(.05, .3, .85, e), n = Math.max(0, q(e * 4));
 				return {
 					q: {
 						...te(1 - .3 * t),
 						...ne,
-						spine: K(.2 - .3 * t, 0, 0),
-						head: K(-.2 - .5 * t, .1 * J(e * 2), 0),
-						jaw: K(.6 * t * (.5 + .5 * n), 0, 0),
-						"armU-1": K(-.45 - 2.2 * t, 0, -.18 - .4 * t),
-						armU1: K(-.45 - 2.2 * t, 0, .18 + .4 * t),
-						armL1: K(-.55 + .3 * t, 0, 0),
-						"armL-1": K(-.55 + .3 * t, 0, 0)
+						spine: G(.2 - .3 * t, 0, 0),
+						head: G(-.2 - .5 * t, .1 * q(e * 2), 0),
+						jaw: G(.6 * t * (.5 + .5 * n), 0, 0),
+						"armU-1": G(-.45 - 2.2 * t, 0, -.18 - .4 * t),
+						armU1: G(-.45 - 2.2 * t, 0, .18 + .4 * t),
+						armL1: G(-.55 + .3 * t, 0, 0),
+						"armL-1": G(-.55 + .3 * t, 0, 0)
 					},
-					p: { root: U(0, -.035 + .04 * t * n, 0) }
+					p: { root: H(0, -.035 + .04 * t * n, 0) }
 				};
 			})
 		]
 	};
 }
-function af(e = {}) {
-	let t = new zd(e.seed || 71), n = new N(e.hide || "#3a3430"), r = new N(e.hideHi || "#6a625a"), i = new N("#161210"), a = (e, t) => t.y > .6 ? Jd(n, r, (t.y - .6) * 2.5) : t.y < -.3 ? i : n, o = new N("#ffb060"), s = new N("#ff8a3a"), c = new N("#d8cdb4"), l = new N("#1a1614"), u = t.bone("root", null, U(0, .5, 0)), d = t.bone("pelvis", u, U(0, .52, -.28)), f = t.bone("chest", u, U(0, .54, .22)), p = t.bone("neck", f, U(0, .6, .36)), m = t.bone("head", p, U(0, .72, .46));
-	t.bone("jaw", m, U(0, .67, .52));
+function of(e = {}) {
+	let t = new Bd(e.seed || 71), n = new N(e.hide || "#3a3430"), r = new N(e.hideHi || "#6a625a"), i = new N("#161210"), a = (e, t) => t.y > .6 ? Yd(n, r, (t.y - .6) * 2.5) : t.y < -.3 ? i : n, o = new N("#ffb060"), s = new N("#ff8a3a"), c = new N("#d8cdb4"), l = new N("#1a1614"), u = t.bone("root", null, H(0, .5, 0)), d = t.bone("pelvis", u, H(0, .52, -.28)), f = t.bone("chest", u, H(0, .54, .22)), p = t.bone("neck", f, H(0, .6, .36)), m = t.bone("head", p, H(0, .72, .46));
+	t.bone("jaw", m, H(0, .67, .52));
 	let h = d, g = [
-		U(0, .56, -.44),
-		U(0, .58, -.58),
-		U(0, .56, -.72)
+		H(0, .56, -.44),
+		H(0, .58, -.58),
+		H(0, .56, -.72)
 	];
 	g.forEach((e, n) => {
 		h = t.bone(`tail${n + 1}`, h, e);
 	});
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, f, U(.11 * e, .5, .26)), r = t.bone(`armL${e}`, n, U(.11 * e, .27, .24));
-		t.bone(`paw${e}`, r, U(.11 * e, .04, .27));
-		let i = t.bone(`legU${e}`, d, U(.12 * e, .5, -.3)), a = t.bone(`legL${e}`, i, U(.12 * e, .3, -.24));
-		t.bone(`foot${e}`, a, U(.12 * e, .1, -.38));
+		let n = t.bone(`armU${e}`, f, H(.11 * e, .5, .26)), r = t.bone(`armL${e}`, n, H(.11 * e, .27, .24));
+		t.bone(`paw${e}`, r, H(.11 * e, .04, .27));
+		let i = t.bone(`legU${e}`, d, H(.12 * e, .5, -.3)), a = t.bone(`legL${e}`, i, H(.12 * e, .3, -.24));
+		t.bone(`foot${e}`, a, H(.12 * e, .1, -.38));
 	}
 	let _ = (e) => .52 + .03 * Math.max(0, e) - .02 * Math.max(0, -e - .1), y = [
 		[-.4, 0],
@@ -20506,78 +20506,78 @@ function af(e = {}) {
 		[.2, "chest"],
 		[.32, "chest"]
 	]));
-	t.part(Kd(y, 24, _, 1.25), x, a);
+	t.part(qd(y, 24, _, 1.25), x, a);
 	for (let e = 0; e < 14; e++) {
-		let n = Gd(e, 3, 1, 9), r = Gd(e, 5, 2, 9), a = -.3 + n * .58, o = e % 2 ? 1 : -1, s = .5 + .7 * r, c = .12 + .03 * (a > 0);
+		let n = Kd(e, 3, 1, 9), r = Kd(e, 5, 2, 9), a = -.3 + n * .58, o = e % 2 ? 1 : -1, s = .5 + .7 * r, c = .12 + .03 * (a > 0);
 		t.part(new v(.035 + .015 * r, 0).scale(1.3, .5, 1).rotateZ(-s * o).translate(Math.sin(s) * c * o, _(a) + Math.cos(s) * c * 1.2, a), x, i);
 	}
 	for (let e = 0; e < 7; e++) {
-		let n = .3 - e * .075, r = Gd(e, 7, 3, 9), a = (.13 - e * .012) * (.85 + .3 * r), s = U((r - .5) * .03, _(n) + .145 + (n > .1 ? .03 : 0), n), c = s.clone().add(U((r - .5) * .04, a, -a * .55));
-		t.part(G(s, c, .03, .004, 5), n > .2 ? "chest" : x, i), t.part(G(s.clone().lerp(c, .7), c, .011, .002, 4), n > .2 ? "chest" : x, o, !0);
+		let n = .3 - e * .075, r = Kd(e, 7, 3, 9), a = (.13 - e * .012) * (.85 + .3 * r), s = H((r - .5) * .03, _(n) + .145 + (n > .1 ? .03 : 0), n), c = s.clone().add(H((r - .5) * .04, a, -a * .55));
+		t.part(W(s, c, .03, .004, 5), n > .2 ? "chest" : x, i), t.part(W(s.clone().lerp(c, .7), c, .011, .002, 4), n > .2 ? "chest" : x, o, !0);
 	}
-	let S = (e, n, r) => t.part(G(e, n, .012, .009, 4), r, o, !0);
-	for (let e of [1, -1]) S(U(.15 * e, .6, .22), U(.155 * e, .48, .17), x), S(U(.155 * e, .48, .17), U(.14 * e, .42, .24), x), S(U(.14 * e, .6, .06), U(.13 * e, .47, 0), x), S(U(.11 * e, .58, -.22), U(.115 * e, .46, -.3), x), S(U(.115 * e, .46, -.3), U(.1 * e, .4, -.24), x), S(U(.15 * e, .56, .12), U(.14 * e, .5, .06), x), S(U(.12 * e, .6, -.1), U(.125 * e, .52, -.14), x), S(U(.11 * e, .4, .24), U(.11 * e, .3, .24), `armU${e}`), S(U(.12 * e, .42, -.26), U(.12 * e, .34, -.25), `legU${e}`);
-	for (let e = 0; e < 5; e++) S(U(.02 * (e % 2 ? 1 : -1), _(-.25 + e * .13) + .115 + (e > 2 ? .03 : 0), -.25 + e * .13), U(-.02 * (e % 2 ? 1 : -1), _(-.2 + e * .13) + .115 + (e > 2 ? .03 : 0), -.2 + e * .13), x);
-	t.part(G(U(0, .58, .3), U(0, .7, .44), .075, .06, 8), "neck", a), t.part(W(U(0, .735, .47), [
+	let S = (e, n, r) => t.part(W(e, n, .012, .009, 4), r, o, !0);
+	for (let e of [1, -1]) S(H(.15 * e, .6, .22), H(.155 * e, .48, .17), x), S(H(.155 * e, .48, .17), H(.14 * e, .42, .24), x), S(H(.14 * e, .6, .06), H(.13 * e, .47, 0), x), S(H(.11 * e, .58, -.22), H(.115 * e, .46, -.3), x), S(H(.115 * e, .46, -.3), H(.1 * e, .4, -.24), x), S(H(.15 * e, .56, .12), H(.14 * e, .5, .06), x), S(H(.12 * e, .6, -.1), H(.125 * e, .52, -.14), x), S(H(.11 * e, .4, .24), H(.11 * e, .3, .24), `armU${e}`), S(H(.12 * e, .42, -.26), H(.12 * e, .34, -.25), `legU${e}`);
+	for (let e = 0; e < 5; e++) S(H(.02 * (e % 2 ? 1 : -1), _(-.25 + e * .13) + .115 + (e > 2 ? .03 : 0), -.25 + e * .13), H(-.02 * (e % 2 ? 1 : -1), _(-.2 + e * .13) + .115 + (e > 2 ? .03 : 0), -.2 + e * .13), x);
+	t.part(W(H(0, .58, .3), H(0, .7, .44), .075, .06, 8), "neck", a), t.part(U(H(0, .735, .47), [
 		.075,
 		.07,
 		.085
-	], [10, 8]), "head", a), t.part(G(U(0, .73, .5), U(0, .69, .66), .055, .03, 8), "head", a), t.part(W(U(0, .695, .665), [
+	], [10, 8]), "head", a), t.part(W(H(0, .73, .5), H(0, .69, .66), .055, .03, 8), "head", a), t.part(U(H(0, .695, .665), [
 		.022,
 		.018,
 		.016
-	], [6, 4]), "head", l), t.part(W(U(0, .675, .56), [
+	], [6, 4]), "head", l), t.part(U(H(0, .675, .56), [
 		.035,
 		.02,
 		.07
 	], [8, 5]), "head", s, !0);
-	for (let e of [1, -1]) t.part(W(U(.045 * e, .755, .53), [
+	for (let e of [1, -1]) t.part(U(H(.045 * e, .755, .53), [
 		.018,
 		.008,
 		.012
-	], [6, 4]), "head", o, !0), t.part(new L(.035, .12, 5).rotateX(-1.1).rotateZ(-.3 * e).translate(.05 * e, .8, .42), "head", a), t.part(G(U(.03 * e, .68, .62), U(.03 * e, .655, .625), .008, .002, 3), "head", c), S(U(.06 * e, .76, .45), U(.04 * e, .73, .58), "head");
-	t.part(W(U(0, .645, .55), [
+	], [6, 4]), "head", o, !0), t.part(new L(.035, .12, 5).rotateX(-1.1).rotateZ(-.3 * e).translate(.05 * e, .8, .42), "head", a), t.part(W(H(.03 * e, .68, .62), H(.03 * e, .655, .625), .008, .002, 3), "head", c), S(H(.06 * e, .76, .45), H(.04 * e, .73, .58), "head");
+	t.part(U(H(0, .645, .55), [
 		.03,
 		.016,
 		.07
 	], [8, 5]), "jaw", a);
-	for (let e of [1, -1]) t.part(G(U(.025 * e, .65, .6), U(.025 * e, .672, .605), .007, .002, 3), "jaw", c);
-	let C = [U(0, .55, -.36), ...g], w = [
+	for (let e of [1, -1]) t.part(W(H(.025 * e, .65, .6), H(.025 * e, .672, .605), .007, .002, 3), "jaw", c);
+	let C = [H(0, .55, -.36), ...g], w = [
 		"pelvis",
 		"tail1",
 		"tail2"
 	];
-	for (let e = 0; e < C.length - 1; e++) t.part(G(C[e], C[e + 1], .035 - e * .008, .028 - e * .008, 6), w[e], a);
-	t.part(W(g[2], [
+	for (let e = 0; e < C.length - 1; e++) t.part(W(C[e], C[e + 1], .035 - e * .008, .028 - e * .008, 6), w[e], a);
+	t.part(U(g[2], [
 		.025,
 		.025,
 		.04
 	], [6, 4]), "tail3", o, !0);
-	for (let e of [1, -1]) t.part(G(U(.11 * e, .56, .24), U(.11 * e, .27, .24), .05, .03), `armU${e}`, a), t.part(G(U(.11 * e, .27, .24), U(.11 * e, .04, .27), .028, .022), `armL${e}`, n), t.part(W(U(.11 * e, .025, .29), [
+	for (let e of [1, -1]) t.part(W(H(.11 * e, .56, .24), H(.11 * e, .27, .24), .05, .03), `armU${e}`, a), t.part(W(H(.11 * e, .27, .24), H(.11 * e, .04, .27), .028, .022), `armL${e}`, n), t.part(U(H(.11 * e, .025, .29), [
 		.03,
 		.022,
 		.045
-	], [6, 4]), `paw${e}`, n), t.part(W(U(.105 * e, .45, -.28), [
+	], [6, 4]), `paw${e}`, n), t.part(U(H(.105 * e, .45, -.28), [
 		.055,
 		.105,
 		.085
-	], [8, 6]), `legU${e}`, a), t.part(G(U(.12 * e, .44, -.28), U(.12 * e, .3, -.24), .045, .03), `legU${e}`, a), t.part(G(U(.12 * e, .3, -.24), U(.12 * e, .1, -.38), .028, .022), `legL${e}`, n), t.part(G(U(.12 * e, .1, -.38), U(.12 * e, .02, -.33), .022, .02), `foot${e}`, n), t.part(W(U(.12 * e, .02, -.3), [
+	], [8, 6]), `legU${e}`, a), t.part(W(H(.12 * e, .44, -.28), H(.12 * e, .3, -.24), .045, .03), `legU${e}`, a), t.part(W(H(.12 * e, .3, -.24), H(.12 * e, .1, -.38), .028, .022), `legL${e}`, n), t.part(W(H(.12 * e, .1, -.38), H(.12 * e, .02, -.33), .022, .02), `foot${e}`, n), t.part(U(H(.12 * e, .02, -.3), [
 		.028,
 		.02,
 		.04
 	], [6, 4]), `foot${e}`, n);
 	{
-		let e = [t.bones.indexOf(t.by.get("head")), t.bones.indexOf(t.by.get("jaw"))], n = U(0, .72, .5), r = 1.3, i = U(0, .03, .02);
+		let e = [t.bones.indexOf(t.by.get("head")), t.bones.indexOf(t.by.get("jaw"))], n = H(0, .72, .5), r = 1.3, i = H(0, .03, .02);
 		for (let a of t.parts) e.includes(a.bone) && a.geo.translate(-n.x, -n.y, -n.z).scale(r, r, r).translate(n.x + i.x, n.y + i.y, n.z + i.z);
 		for (let e of ["head", "jaw"]) t.by.get(e).userData.at.sub(n).multiplyScalar(r).add(n).add(i);
 		t.by.get("head").position.copy(t.by.get("head").userData.at).sub(t.by.get("neck").userData.at), t.by.get("jaw").position.copy(t.by.get("jaw").userData.at).sub(t.by.get("head").userData.at);
 	}
 	return {
 		root: t.mesh(e.glow || "#ff7a20", 1.5),
-		clips: of(t)
+		clips: sf(t)
 	};
 }
-function of(e, { drop: t = .36 } = {}) {
+function sf(e, { drop: t = .36 } = {}) {
 	let n = (t, n) => {
 		let r = e.by.get(t).userData.at, i = e.by.get(n).userData.at, a = i.y - r.y, o = i.z - r.z;
 		return {
@@ -20604,149 +20604,149 @@ function of(e, { drop: t = .36 } = {}) {
 			if (c < i) g = Math.asin(a * (1 - 2 * c / i) / m);
 			else {
 				let e = (c - i) / .43999999999999995;
-				g = Math.asin(a / m) * (-1 + 2 * Zd(0, 1, e)), _ = Math.sin(Math.PI * Math.min(1, e * 1.15));
+				g = Math.asin(a / m) * (-1 + 2 * Qd(0, 1, e)), _ = Math.sin(Math.PI * Math.min(1, e * 1.15));
 			}
 			let v = h - g;
-			v *= t, _ *= t, c < i && (o += m * (Math.cos(h) - Math.cos(g)), s++), n[l] = K(v, 0, 0), p ? (n[u] = K(1.05 * _, 0, 0), n[d] = K(-v - .35 * _, 0, 0)) : (n[u] = K(.55 * _, 0, 0), n[d] = K(-v - 1 * _, 0, 0));
+			v *= t, _ *= t, c < i && (o += m * (Math.cos(h) - Math.cos(g)), s++), n[l] = G(v, 0, 0), p ? (n[u] = G(1.05 * _, 0, 0), n[d] = G(-v - .35 * _, 0, 0)) : (n[u] = G(.55 * _, 0, 0), n[d] = G(-v - 1 * _, 0, 0));
 		}
 		return {
 			q: n,
 			sink: s ? o / s : 0
 		};
 	}, s = (e, t = .2, n = 1) => ({
-		tail1: K(.15, t * J(n * e), 0),
-		tail2: K(.1, t * J(n * e - .15), 0),
-		tail3: K(0, t * J(n * e - .3), 0)
+		tail1: G(.15, t * q(n * e), 0),
+		tail2: G(.1, t * q(n * e - .15), 0),
+		tail3: G(0, t * q(n * e - .3), 0)
 	});
 	return [
-		q(e, "Idle", 3, (e) => {
-			let t = J(e * 6), n = Y(.4, .5, .75, e), r = J((e - .4) / .35 * .5 + .25) * n;
+		K(e, "Idle", 3, (e) => {
+			let t = q(e * 6), n = J(.4, .5, .75, e), r = q((e - .4) / .35 * .5 + .25) * n;
 			return {
 				q: {
 					...s(e, .25, 2),
-					chest: K(.02 * t, .1 * r, 0),
-					neck: K(-.1 + .03 * t, .3 * r, 0),
-					head: K(.05, .3 * r, 0),
-					jaw: K(.25 + .12 * Math.max(0, J(e * 12)), 0, 0)
+					chest: G(.02 * t, .1 * r, 0),
+					neck: G(-.1 + .03 * t, .3 * r, 0),
+					head: G(.05, .3 * r, 0),
+					jaw: G(.25 + .12 * Math.max(0, q(e * 12)), 0, 0)
 				},
-				p: { root: U(0, .004 * t, 0) }
+				p: { root: H(0, .004 * t, 0) }
 			};
 		}),
-		q(e, "Walk", .4, (e) => {
-			let t = o(e), n = J(e);
+		K(e, "Walk", .4, (e) => {
+			let t = o(e), n = q(e);
 			return {
 				q: {
 					...t.q,
 					...s(e, .12, 1),
-					root: K(0, 0, .025 * n),
-					neck: K(.02 * Xd(2 * e), .03 * n, 0),
-					head: K(-.02 * Xd(2 * e), -.03 * n, 0),
-					jaw: K(.3, 0, 0)
+					root: G(0, 0, .025 * n),
+					neck: G(.02 * Zd(2 * e), .03 * n, 0),
+					head: G(-.02 * Zd(2 * e), -.03 * n, 0),
+					jaw: G(.3, 0, 0)
 				},
-				p: { root: U(0, -t.sink, 0) }
+				p: { root: H(0, -t.sink, 0) }
 			};
 		}, 90),
-		q(e, "Attack", .55, (e) => {
-			let t = Y(0, .15, .3, e), n = Y(.2, .42, .8, e);
+		K(e, "Attack", .55, (e) => {
+			let t = J(0, .15, .3, e), n = J(.2, .42, .8, e);
 			return {
 				q: {
 					...s(e, .3, 2),
-					root: K(-.1 * t + .12 * n, 0, 0),
-					neck: K(.3 * n - .3 * t, 0, 0),
-					head: K(-.2 * n, 0, 0),
-					jaw: K(.2 + .8 * Y(.18, .36, .5, e), 0, 0),
-					armU1: K(-.5 * n, 0, 0),
-					"armU-1": K(-.5 * n, 0, 0)
+					root: G(-.1 * t + .12 * n, 0, 0),
+					neck: G(.3 * n - .3 * t, 0, 0),
+					head: G(-.2 * n, 0, 0),
+					jaw: G(.2 + .8 * J(.18, .36, .5, e), 0, 0),
+					armU1: G(-.5 * n, 0, 0),
+					"armU-1": G(-.5 * n, 0, 0)
 				},
-				p: { root: U(0, .02 * t - .03 * n, .2 * n - .04 * t) }
+				p: { root: H(0, .02 * t - .03 * n, .2 * n - .04 * t) }
 			};
 		}),
-		q(e, "Attack2", .5, (e) => {
-			let t = Y(.1, .35, .8, e);
+		K(e, "Attack2", .5, (e) => {
+			let t = J(.1, .35, .8, e);
 			return {
 				q: {
 					...s(e, .25),
-					neck: K(.15 * t, .5 * t, 0),
-					head: K(0, .4 * t, .3 * t),
-					jaw: K(.2 + .7 * Y(.15, .3, .45, e), 0, 0),
-					chest: K(0, .2 * t, 0)
+					neck: G(.15 * t, .5 * t, 0),
+					head: G(0, .4 * t, .3 * t),
+					jaw: G(.2 + .7 * J(.15, .3, .45, e), 0, 0),
+					chest: G(0, .2 * t, 0)
 				},
-				p: { root: U(.03 * t, 0, .08 * t) }
+				p: { root: H(.03 * t, 0, .08 * t) }
 			};
 		}),
-		q(e, "Heavy", .9, (e) => {
-			let t = Y(0, .25, .38, e), n = Y(.3, .55, .85, e);
+		K(e, "Heavy", .9, (e) => {
+			let t = J(0, .25, .38, e), n = J(.3, .55, .85, e);
 			return {
 				q: {
 					...o(.25, .8 * n).q,
 					...s(e, .4),
-					root: K(.2 * t - .35 * n + .2 * Y(.6, .75, .95, e), 0, 0),
-					jaw: K(.2 + .8 * n, 0, 0),
-					legU1: K(.6 * t, 0, 0),
-					"legU-1": K(.6 * t, 0, 0)
+					root: G(.2 * t - .35 * n + .2 * J(.6, .75, .95, e), 0, 0),
+					jaw: G(.2 + .8 * n, 0, 0),
+					legU1: G(.6 * t, 0, 0),
+					"legU-1": G(.6 * t, 0, 0)
 				},
-				p: { root: U(0, -.06 * t + .22 * n, .45 * Zd(.3, .75, e)) }
+				p: { root: H(0, -.06 * t + .22 * n, .45 * Qd(.3, .75, e)) }
 			};
 		}),
-		q(e, "Hit", .4, (e) => {
-			let t = Y(0, .25, 1, e);
+		K(e, "Hit", .4, (e) => {
+			let t = J(0, .25, 1, e);
 			return {
 				q: {
 					...s(e, .5, 2),
-					neck: K(-.3 * t, .3 * t, 0),
-					head: K(-.2 * t, 0, 0),
-					jaw: K(.4 * t, 0, 0)
+					neck: G(-.3 * t, .3 * t, 0),
+					head: G(-.2 * t, 0, 0),
+					jaw: G(.4 * t, 0, 0)
 				},
-				p: { root: U(0, 0, -.06 * t) }
+				p: { root: H(0, 0, -.06 * t) }
 			};
 		}),
-		q(e, "Death", 1, (e) => {
-			let n = Zd(0, .6, e);
+		K(e, "Death", 1, (e) => {
+			let n = Qd(0, .6, e);
 			return {
 				q: {
-					root: K(0, 0, 1.5 * n),
-					neck: K(.3 * n, 0, 0),
-					jaw: K(.5 * n, 0, 0),
-					armU1: K(-.5 * n, 0, 0),
-					"armU-1": K(.3 * n, 0, 0),
-					legU1: K(.4 * n, 0, 0),
-					"legU-1": K(-.3 * n, 0, 0),
+					root: G(0, 0, 1.5 * n),
+					neck: G(.3 * n, 0, 0),
+					jaw: G(.5 * n, 0, 0),
+					armU1: G(-.5 * n, 0, 0),
+					"armU-1": G(.3 * n, 0, 0),
+					legU1: G(.4 * n, 0, 0),
+					"legU-1": G(-.3 * n, 0, 0),
 					...s(0, 0)
 				},
-				p: { root: U(0, -t * n, 0) }
+				p: { root: H(0, -t * n, 0) }
 			};
 		}),
-		q(e, "Cast", 1, (e) => {
-			let t = Y(.1, .4, .9, e);
+		K(e, "Cast", 1, (e) => {
+			let t = J(.1, .4, .9, e);
 			return {
 				q: {
 					...s(e, .2),
-					neck: K(-.9 * t, 0, 0),
-					head: K(-.4 * t, 0, 0),
-					jaw: K(.2 + .6 * t, 0, 0),
-					root: K(-.1 * t, 0, 0)
+					neck: G(-.9 * t, 0, 0),
+					head: G(-.4 * t, 0, 0),
+					jaw: G(.2 + .6 * t, 0, 0),
+					root: G(-.1 * t, 0, 0)
 				},
-				p: { root: U(0, .02 * t, 0) }
+				p: { root: H(0, .02 * t, 0) }
 			};
 		})
 	];
 }
-function sf(e = {}) {
-	let t = new zd(e.seed || 83), n = new N(e.coat || "#94704a"), r = new N("#bc9668"), i = new N("#5e4430"), a = (e, t) => t.y > .55 ? Jd(n, r, (t.y - .55) * 2.2) : t.y < -.35 ? i : n, o = new N("#2a2220"), s = (e, t) => e.z > .5 ? o : a(e, t), c = new N("#141010"), l = new N("#5a1e1e"), u = new N("#e0d6bc"), d = new N("#1a120c"), f = new N("#4a4c50"), p = new N("#b4b8bc"), h = new N("#4a3020"), g = new N("#6a4630"), _ = new N("#d0a850"), y = new N("#d0a030"), b = new N("#2a2420"), x = t.bone("root", null, U(0, .47, 0)), S = t.bone("pelvis", x, U(0, .48, -.25)), C = t.bone("chest", x, U(0, .5, .2)), w = t.bone("neck", C, U(0, .56, .33)), T = t.bone("head", w, U(0, .66, .43));
-	t.bone("jaw", T, U(0, .6, .5));
+function cf(e = {}) {
+	let t = new Bd(e.seed || 83), n = new N(e.coat || "#94704a"), r = new N("#bc9668"), i = new N("#5e4430"), a = (e, t) => t.y > .55 ? Yd(n, r, (t.y - .55) * 2.2) : t.y < -.35 ? i : n, o = new N("#2a2220"), s = (e, t) => e.z > .5 ? o : a(e, t), c = new N("#141010"), l = new N("#5a1e1e"), u = new N("#e0d6bc"), d = new N("#1a120c"), f = new N("#4a4c50"), p = new N("#b4b8bc"), h = new N("#4a3020"), g = new N("#6a4630"), _ = new N("#d0a850"), y = new N("#d0a030"), b = new N("#2a2420"), x = t.bone("root", null, H(0, .47, 0)), S = t.bone("pelvis", x, H(0, .48, -.25)), C = t.bone("chest", x, H(0, .5, .2)), w = t.bone("neck", C, H(0, .56, .33)), T = t.bone("head", w, H(0, .66, .43));
+	t.bone("jaw", T, H(0, .6, .5));
 	let E = S, D = [
-		U(0, .54, -.42),
-		U(0, .57, -.48),
-		U(0, .58, -.53)
+		H(0, .54, -.42),
+		H(0, .57, -.48),
+		H(0, .58, -.53)
 	];
 	D.forEach((e, n) => {
 		E = t.bone(`tail${n + 1}`, E, e);
 	});
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, C, U(.15 * e, .46, .22)), r = t.bone(`armL${e}`, n, U(.15 * e, .25, .22));
-		t.bone(`paw${e}`, r, U(.15 * e, .045, .25));
-		let i = t.bone(`legU${e}`, S, U(.13 * e, .46, -.28)), a = t.bone(`legL${e}`, i, U(.13 * e, .28, -.24));
-		t.bone(`foot${e}`, a, U(.13 * e, .1, -.34));
+		let n = t.bone(`armU${e}`, C, H(.15 * e, .46, .22)), r = t.bone(`armL${e}`, n, H(.15 * e, .25, .22));
+		t.bone(`paw${e}`, r, H(.15 * e, .045, .25));
+		let i = t.bone(`legU${e}`, S, H(.13 * e, .46, -.28)), a = t.bone(`legL${e}`, i, H(.13 * e, .28, -.24));
+		t.bone(`foot${e}`, a, H(.13 * e, .1, -.34));
 	}
 	let ee = (e) => .5 + .02 * Math.max(0, e) - .015 * Math.max(0, -e - .15), te = [
 		[-.4, 0],
@@ -20776,7 +20776,7 @@ function sf(e = {}) {
 		[.2, "chest"],
 		[.32, "chest"]
 	]));
-	t.part(Kd(te, 26, ee, 1.15), O, a), t.part(W(U(0, .42, .24), [
+	t.part(qd(te, 26, ee, 1.15), O, a), t.part(U(H(0, .42, .24), [
 		.15,
 		.1,
 		.12
@@ -20789,79 +20789,79 @@ function sf(e = {}) {
 		return 0;
 	}, ie = -.25, ae = Math.PI - 1.12, A = 2.24, oe = (e, t, n = .016) => {
 		let r = re(t) + n;
-		return U(Math.sin(e) * r * 1.04, -Math.cos(e) * r * 1.15 + ee(t), t);
-	}, se = new k(1, 1, .45999999999999996, Hd(16, 14), 6, !0, ae, A).rotateX(Math.PI / 2), ce = se.attributes.position;
+		return H(Math.sin(e) * r * 1.04, -Math.cos(e) * r * 1.15 + ee(t), t);
+	}, se = new k(1, 1, .45999999999999996, Ud(16, 14), 6, !0, ae, A).rotateX(Math.PI / 2), ce = se.attributes.position;
 	for (let e = 0; e < ce.count; e++) {
 		let t = ce.getZ(e) + -.04000000000000001 / 2, n = Math.atan2(ce.getX(e), -ce.getY(e)), r = oe(n < 0 ? n + 2 * Math.PI : n, t);
 		ce.setXYZ(e, r.x, r.y, r.z);
 	}
 	t.part(se, O, (e, t) => t.y > .75 ? g : h);
-	for (let e of [ae + .03, ae + A - .03]) for (let n = 0; n < 6; n++) t.part(G(oe(e, ie + .45999999999999996 * n / 6, .02), oe(e, ie + .45999999999999996 * (n + 1) / 6, .02), .013, .013, 5), O, y);
-	for (let e of [-.246, .206]) for (let n = 0; n < 8; n++) t.part(G(oe(ae + A * n / 8, e, .02), oe(ae + A * (n + 1) / 8, e, .02), .011, .011, 4), O, y);
+	for (let e of [ae + .03, ae + A - .03]) for (let n = 0; n < 6; n++) t.part(W(oe(e, ie + .45999999999999996 * n / 6, .02), oe(e, ie + .45999999999999996 * (n + 1) / 6, .02), .013, .013, 5), O, y);
+	for (let e of [-.246, .206]) for (let n = 0; n < 8; n++) t.part(W(oe(ae + A * n / 8, e, .02), oe(ae + A * (n + 1) / 8, e, .02), .011, .011, 4), O, y);
 	for (let e of [
 		Math.PI - .72,
 		Math.PI - .24,
 		Math.PI + .24,
 		Math.PI + .72
 	]) for (let n = -.19; n < .18; n += .08) t.part(new v(.013, 0).translate(...oe(e, n, .022).toArray()), O, _);
-	t.part(G(U(0, .53, .26), U(0, .64, .42), .12, .1, 10), "neck", a), t.part(W(U(0, .5, .36), [
+	t.part(W(H(0, .53, .26), H(0, .64, .42), .12, .1, 10), "neck", a), t.part(U(H(0, .5, .36), [
 		.075,
 		.07,
 		.08
 	], [8, 6]), "neck", a);
-	let le = U(0, .58, .36), ue = U(0, .55, .83).normalize(), de = new m().setFromUnitVectors(U(0, 0, 1), ue);
-	t.part(new I(.125, .026, 6, Hd(18, 16)).applyQuaternion(de).translate(le.x, le.y, le.z), "neck", f);
+	let le = H(0, .58, .36), ue = H(0, .55, .83).normalize(), de = new m().setFromUnitVectors(H(0, 0, 1), ue);
+	t.part(new I(.125, .026, 6, Ud(18, 16)).applyQuaternion(de).translate(le.x, le.y, le.z), "neck", f);
 	for (let e = 0; e < 10; e++) {
-		let n = e / 10 * Math.PI * 2 + .31, r = U(Math.cos(n), Math.sin(n), 0).applyQuaternion(de), i = le.clone().addScaledVector(r, .13), a = le.clone().addScaledVector(r, .205);
-		t.part(G(i, a, .022, .002, 5), "neck", p);
+		let n = e / 10 * Math.PI * 2 + .31, r = H(Math.cos(n), Math.sin(n), 0).applyQuaternion(de), i = le.clone().addScaledVector(r, .13), a = le.clone().addScaledVector(r, .205);
+		t.part(W(i, a, .022, .002, 5), "neck", p);
 	}
-	t.part(W(U(0, .68, .45), [
+	t.part(U(H(0, .68, .45), [
 		.115,
 		.1,
 		.11
-	], [12, 9]), "head", a), t.part(W(U(0, .72, .5), [
+	], [12, 9]), "head", a), t.part(U(H(0, .72, .5), [
 		.09,
 		.035,
 		.05
-	], [8, 5]), "head", a), t.part(W(U(0, .64, .57), [
+	], [8, 5]), "head", a), t.part(U(H(0, .64, .57), [
 		.085,
 		.065,
 		.07
-	], [10, 8]), "head", s), t.part(W(U(0, .665, .635), [
+	], [10, 8]), "head", s), t.part(U(H(0, .665, .635), [
 		.034,
 		.024,
 		.02
 	], [6, 4]), "head", c);
-	for (let e of [1, -1]) t.part(W(U(.06 * e, .6, .56), [
+	for (let e of [1, -1]) t.part(U(H(.06 * e, .6, .56), [
 		.042,
 		.052,
 		.06
-	], [8, 6]), "head", o), t.part(W(U(.05 * e, .7, .535), [
+	], [8, 6]), "head", o), t.part(U(H(.05 * e, .7, .535), [
 		.016,
 		.013,
 		.01
-	], [6, 4]), "head", d), t.part(qd(W(U(0, 0, 0), [
+	], [6, 4]), "head", d), t.part(Jd(U(H(0, 0, 0), [
 		.05,
 		.055,
 		.016
-	], [8, 6]), .9 * e, U(.105 * e, .73, .43)).rotateZ(0), "head", o), t.part(G(U(.04 * e, .6, .615), U(.04 * e, .575, .62), .01, .003, 4), "head", u);
-	t.part(W(U(0, .565, .55), [
+	], [8, 6]), .9 * e, H(.105 * e, .73, .43)).rotateZ(0), "head", o), t.part(W(H(.04 * e, .6, .615), H(.04 * e, .575, .62), .01, .003, 4), "head", u);
+	t.part(U(H(0, .565, .55), [
 		.06,
 		.03,
 		.06
-	], [8, 5]), "jaw", o), t.part(W(U(0, .585, .56), [
+	], [8, 5]), "jaw", o), t.part(U(H(0, .585, .56), [
 		.045,
 		.012,
 		.05
 	], [8, 4]), "jaw", l);
-	for (let e of [1, -1]) t.part(G(U(.035 * e, .58, .6), U(.035 * e, .6, .605), .009, .003, 3), "jaw", u);
-	t.part(G(U(0, .52, -.37), D[0], .04, .034, 6), "pelvis", a), t.part(G(D[0], D[1], .034, .02, 6), "tail1", a);
+	for (let e of [1, -1]) t.part(W(H(.035 * e, .58, .6), H(.035 * e, .6, .605), .009, .003, 3), "jaw", u);
+	t.part(W(H(0, .52, -.37), D[0], .04, .034, 6), "pelvis", a), t.part(W(D[0], D[1], .034, .02, 6), "tail1", a);
 	for (let e of [1, -1]) {
-		t.part(W(U(.135 * e, .41, .22), [
+		t.part(U(H(.135 * e, .41, .22), [
 			.065,
 			.12,
 			.085
-		], [8, 6]), `armU${e}`, a), t.part(G(U(.15 * e, .46, .22), U(.15 * e, .25, .22), .062, .045), `armU${e}`, a), t.part(G(U(.15 * e, .25, .22), U(.15 * e, .045, .25), .042, .036), `armL${e}`, n), t.part(W(U(.15 * e, .03, .27), [
+		], [8, 6]), `armU${e}`, a), t.part(W(H(.15 * e, .46, .22), H(.15 * e, .25, .22), .062, .045), `armU${e}`, a), t.part(W(H(.15 * e, .25, .22), H(.15 * e, .045, .25), .042, .036), `armL${e}`, n), t.part(U(H(.15 * e, .03, .27), [
 			.045,
 			.03,
 			.055
@@ -20870,12 +20870,12 @@ function sf(e = {}) {
 			-1,
 			0,
 			1
-		]) t.part(G(U(.15 * e + n * .02, .012, .31), U(.15 * e + n * .022, .002, .33), .006, .002, 3), `paw${e}`, b);
-		t.part(W(U(.115 * e, .42, -.27), [
+		]) t.part(W(H(.15 * e + n * .02, .012, .31), H(.15 * e + n * .022, .002, .33), .006, .002, 3), `paw${e}`, b);
+		t.part(U(H(.115 * e, .42, -.27), [
 			.068,
 			.12,
 			.095
-		], [8, 6]), `legU${e}`, a), t.part(G(U(.13 * e, .42, -.27), U(.13 * e, .28, -.24), .06, .045), `legU${e}`, a), t.part(G(U(.13 * e, .28, -.24), U(.13 * e, .1, -.34), .042, .034), `legL${e}`, n), t.part(G(U(.13 * e, .1, -.34), U(.13 * e, .025, -.3), .032, .03), `foot${e}`, n), t.part(W(U(.13 * e, .025, -.27), [
+		], [8, 6]), `legU${e}`, a), t.part(W(H(.13 * e, .42, -.27), H(.13 * e, .28, -.24), .06, .045), `legU${e}`, a), t.part(W(H(.13 * e, .28, -.24), H(.13 * e, .1, -.34), .042, .034), `legL${e}`, n), t.part(W(H(.13 * e, .1, -.34), H(.13 * e, .025, -.3), .032, .03), `foot${e}`, n), t.part(U(H(.13 * e, .025, -.27), [
 			.042,
 			.028,
 			.052
@@ -20883,25 +20883,25 @@ function sf(e = {}) {
 	}
 	return {
 		root: t.mesh("#000000"),
-		clips: of(t, { drop: .32 })
+		clips: sf(t, { drop: .32 })
 	};
 }
-function cf(e = {}) {
-	let t = new zd(e.seed || 97), n = new N(e.coat || "#7c766c"), r = new N(e.saddle || "#3e3a34"), i = new N(e.buff || "#a08664"), a = new N(e.cream || "#d2c6ae"), o = (e, t) => t.y > .62 ? Jd(r, n, (1 - t.y) * 1.6) : t.y < -.4 ? a : t.y < .05 ? Jd(i, n, (t.y + .4) * 1.6) : n, s = (e, t) => e.y < .12 ? Jd(i, a, .3) : i, c = new N("#141210"), l = new N("#4a1c1c"), u = new N("#e4dcc6"), d = new N(e.eyes || "#f0b040"), f = new N("#5a4a3e"), p = new N("#2a2420"), m = t.bone("root", null, U(0, .5, 0)), h = t.bone("pelvis", m, U(0, .52, -.28)), g = t.bone("chest", m, U(0, .55, .22)), _ = t.bone("neck", g, U(0, .62, .36)), y = t.bone("head", _, U(0, .74, .47));
-	t.bone("jaw", y, U(0, .68, .54));
+function lf(e = {}) {
+	let t = new Bd(e.seed || 97), n = new N(e.coat || "#7c766c"), r = new N(e.saddle || "#3e3a34"), i = new N(e.buff || "#a08664"), a = new N(e.cream || "#d2c6ae"), o = (e, t) => t.y > .62 ? Yd(r, n, (1 - t.y) * 1.6) : t.y < -.4 ? a : t.y < .05 ? Yd(i, n, (t.y + .4) * 1.6) : n, s = (e, t) => e.y < .12 ? Yd(i, a, .3) : i, c = new N("#141210"), l = new N("#4a1c1c"), u = new N("#e4dcc6"), d = new N(e.eyes || "#f0b040"), f = new N("#5a4a3e"), p = new N("#2a2420"), m = t.bone("root", null, H(0, .5, 0)), h = t.bone("pelvis", m, H(0, .52, -.28)), g = t.bone("chest", m, H(0, .55, .22)), _ = t.bone("neck", g, H(0, .62, .36)), y = t.bone("head", _, H(0, .74, .47));
+	t.bone("jaw", y, H(0, .68, .54));
 	let b = h, x = [
-		U(0, .47, -.44),
-		U(0, .37, -.52),
-		U(0, .26, -.56)
+		H(0, .47, -.44),
+		H(0, .37, -.52),
+		H(0, .26, -.56)
 	];
 	x.forEach((e, n) => {
 		b = t.bone(`tail${n + 1}`, b, e);
 	});
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, g, U(.115 * e, .5, .25)), r = t.bone(`armL${e}`, n, U(.115 * e, .27, .24));
-		t.bone(`paw${e}`, r, U(.115 * e, .045, .27));
-		let i = t.bone(`legU${e}`, h, U(.12 * e, .5, -.3)), a = t.bone(`legL${e}`, i, U(.12 * e, .3, -.24));
-		t.bone(`foot${e}`, a, U(.12 * e, .1, -.37));
+		let n = t.bone(`armU${e}`, g, H(.115 * e, .5, .25)), r = t.bone(`armL${e}`, n, H(.115 * e, .27, .24));
+		t.bone(`paw${e}`, r, H(.115 * e, .045, .27));
+		let i = t.bone(`legU${e}`, h, H(.12 * e, .5, -.3)), a = t.bone(`legL${e}`, i, H(.12 * e, .3, -.24));
+		t.bone(`foot${e}`, a, H(.12 * e, .1, -.37));
 	}
 	let S = (e) => .53 + .035 * Math.max(0, e) - .02 * Math.max(0, -e - .1), C = [
 		[-.41, 0],
@@ -20931,74 +20931,74 @@ function cf(e = {}) {
 		[.2, "chest"],
 		[.32, "chest"]
 	]));
-	t.part(Kd(C, 24, S, 1.22), T, o);
+	t.part(qd(C, 24, S, 1.22), T, o);
 	for (let e = 0; e < 22; e++) {
-		let i = Gd(e, 2, 5, 13), a = Gd(e, 9, 1, 13), o = e / 22 * Math.PI * 2, s = .22 + .12 * a, c = .12 + .03 * i, l = U(Math.cos(o) * c * 1.05, S(s) + .03 + Math.sin(o) * c * 1.1, s + .02);
+		let i = Kd(e, 2, 5, 13), a = Kd(e, 9, 1, 13), o = e / 22 * Math.PI * 2, s = .22 + .12 * a, c = .12 + .03 * i, l = H(Math.cos(o) * c * 1.05, S(s) + .03 + Math.sin(o) * c * 1.1, s + .02);
 		Math.sin(o) < -.7 || t.part(new v(.05 + .025 * i, 0).scale(1, 1.5, .8).rotateZ(o - Math.PI / 2).translate(l.x, l.y, l.z), s > .26 ? "chest" : T, Math.sin(o) > .5 ? r : n);
 	}
 	for (let e = 0; e < 9; e++) {
-		let n = .3 - e * .075, i = Gd(e, 4, 7, 13), a = U((i - .5) * .03, S(n) + .11 + (n > .12 ? .035 : 0), n), o = .07 + .03 * i - e * .004;
+		let n = .3 - e * .075, i = Kd(e, 4, 7, 13), a = H((i - .5) * .03, S(n) + .11 + (n > .12 ? .035 : 0), n), o = .07 + .03 * i - e * .004;
 		t.part(new L(.035, o, 5).rotateX(-.9).translate(a.x, a.y + o * .3, a.z - o * .2), n > .2 ? "chest" : T, r);
 	}
-	t.part(G(U(0, .6, .3), U(0, .72, .45), .085, .07, 9), "neck", o), t.part(W(U(0, .75, .48), [
+	t.part(W(H(0, .6, .3), H(0, .72, .45), .085, .07, 9), "neck", o), t.part(U(H(0, .75, .48), [
 		.085,
 		.075,
 		.085
-	], [10, 8]), "head", o), t.part(W(U(0, .755, .42), [
+	], [10, 8]), "head", o), t.part(U(H(0, .755, .42), [
 		.07,
 		.065,
 		.05
-	], [8, 6]), "head", o), t.part(G(U(0, .735, .52), U(0, .7, .67), .05, .027, 8), "head", (e, t) => t.y < -.1 ? a : n), t.part(W(U(0, .705, .675), [
+	], [8, 6]), "head", o), t.part(W(H(0, .735, .52), H(0, .7, .67), .05, .027, 8), "head", (e, t) => t.y < -.1 ? a : n), t.part(U(H(0, .705, .675), [
 		.02,
 		.016,
 		.015
 	], [6, 4]), "head", c);
-	for (let e of [1, -1]) t.part(W(U(.042 * e, .77, .545), [
+	for (let e of [1, -1]) t.part(U(H(.042 * e, .77, .545), [
 		.016,
 		.01,
 		.011
-	], [6, 4]), "head", d, !0), t.part(new L(.038, .11, 4).rotateX(-.25).rotateZ(-.22 * e).translate(.05 * e, .84, .46), "head", o), t.part(new L(.022, .07, 4).rotateX(-.25).rotateZ(-.22 * e).translate(.05 * e, .835, .472), "head", f), t.part(G(U(.022 * e, .69, .64), U(.022 * e, .67, .643), .007, .002, 3), "head", u);
-	t.part(W(U(0, .665, .57), [
+	], [6, 4]), "head", d, !0), t.part(new L(.038, .11, 4).rotateX(-.25).rotateZ(-.22 * e).translate(.05 * e, .84, .46), "head", o), t.part(new L(.022, .07, 4).rotateX(-.25).rotateZ(-.22 * e).translate(.05 * e, .835, .472), "head", f), t.part(W(H(.022 * e, .69, .64), H(.022 * e, .67, .643), .007, .002, 3), "head", u);
+	t.part(U(H(0, .665, .57), [
 		.03,
 		.015,
 		.075
-	], [8, 5]), "jaw", a), t.part(W(U(0, .68, .58), [
+	], [8, 5]), "jaw", a), t.part(U(H(0, .68, .58), [
 		.022,
 		.008,
 		.06
 	], [8, 4]), "jaw", l);
-	for (let e of [1, -1]) t.part(G(U(.02 * e, .67, .62), U(.02 * e, .69, .623), .006, .002, 3), "jaw", u);
-	let E = [U(0, .54, -.38), ...x], D = [
+	for (let e of [1, -1]) t.part(W(H(.02 * e, .67, .62), H(.02 * e, .69, .623), .006, .002, 3), "jaw", u);
+	let E = [H(0, .54, -.38), ...x], D = [
 		"pelvis",
 		"tail1",
 		"tail2"
 	];
-	for (let e = 0; e < E.length - 1; e++) t.part(G(E[e], E[e + 1], .04 + e * .012, .05 + e * .012, 7), D[e], n);
-	t.part(W(U(0, .33, -.54), [
+	for (let e = 0; e < E.length - 1; e++) t.part(W(E[e], E[e + 1], .04 + e * .012, .05 + e * .012, 7), D[e], n);
+	t.part(U(H(0, .33, -.54), [
 		.05,
 		.1,
 		.055
-	], [8, 6], .35), "tail2", n), t.part(W(x[2], [
+	], [8, 6], .35), "tail2", n), t.part(U(x[2], [
 		.04,
 		.05,
 		.04
 	], [6, 5]), "tail3", r);
 	for (let e of [1, -1]) {
-		t.part(W(U(.115 * e, .44, .25), [
+		t.part(U(H(.115 * e, .44, .25), [
 			.055,
 			.1,
 			.075
-		], [8, 6]), `armU${e}`, o), t.part(G(U(.115 * e, .52, .25), U(.115 * e, .27, .24), .048, .03), `armU${e}`, s), t.part(G(U(.115 * e, .27, .24), U(.115 * e, .045, .27), .027, .022), `armL${e}`, s), t.part(W(U(.115 * e, .03, .29), [
+		], [8, 6]), `armU${e}`, o), t.part(W(H(.115 * e, .52, .25), H(.115 * e, .27, .24), .048, .03), `armU${e}`, s), t.part(W(H(.115 * e, .27, .24), H(.115 * e, .045, .27), .027, .022), `armL${e}`, s), t.part(U(H(.115 * e, .03, .29), [
 			.03,
 			.022,
 			.045
 		], [6, 4]), `paw${e}`, s);
-		for (let n of [-1, 1]) t.part(G(U(.115 * e + n * .012, .012, .32), U(.115 * e + n * .013, .002, .335), .005, .002, 3), `paw${e}`, p);
-		t.part(W(U(.105 * e, .45, -.28), [
+		for (let n of [-1, 1]) t.part(W(H(.115 * e + n * .012, .012, .32), H(.115 * e + n * .013, .002, .335), .005, .002, 3), `paw${e}`, p);
+		t.part(U(H(.105 * e, .45, -.28), [
 			.058,
 			.11,
 			.088
-		], [8, 6]), `legU${e}`, o), t.part(G(U(.12 * e, .44, -.28), U(.12 * e, .3, -.24), .045, .03), `legU${e}`, o), t.part(G(U(.12 * e, .3, -.24), U(.12 * e, .1, -.37), .028, .022), `legL${e}`, s), t.part(G(U(.12 * e, .1, -.37), U(.12 * e, .02, -.32), .022, .02), `foot${e}`, s), t.part(W(U(.12 * e, .02, -.29), [
+		], [8, 6]), `legU${e}`, o), t.part(W(H(.12 * e, .44, -.28), H(.12 * e, .3, -.24), .045, .03), `legU${e}`, o), t.part(W(H(.12 * e, .3, -.24), H(.12 * e, .1, -.37), .028, .022), `legL${e}`, s), t.part(W(H(.12 * e, .1, -.37), H(.12 * e, .02, -.32), .022, .02), `foot${e}`, s), t.part(U(H(.12 * e, .02, -.29), [
 			.028,
 			.02,
 			.042
@@ -21006,25 +21006,25 @@ function cf(e = {}) {
 	}
 	return {
 		root: t.mesh(e.eyes || "#f0b040", 1),
-		clips: of(t, { drop: .34 })
+		clips: sf(t, { drop: .34 })
 	};
 }
-function lf(e = {}) {
-	let t = new zd(e.seed || 109), n = new N(e.coat || "#5a4a3c"), r = new N("#b0a088"), i = new N("#3a2e24"), a = new N("#3a3028"), o = (e, t) => t.y > .55 ? Jd(n, r, (t.y - .55) * 1.6) : t.y < -.35 ? i : n, s = new N("#5e4a40"), c = new N("#9a7a6a"), l = new N("#ece2c8"), u = new N("#e0a040"), d = new N("#1a1614"), f = t.bone("root", null, U(0, .44, 0)), p = t.bone("pelvis", f, U(0, .44, -.24)), m = t.bone("chest", f, U(0, .48, .18)), h = t.bone("neck", m, U(0, .5, .3)), g = t.bone("head", h, U(0, .48, .4));
-	t.bone("jaw", g, U(0, .4, .48));
+function uf(e = {}) {
+	let t = new Bd(e.seed || 109), n = new N(e.coat || "#5a4a3c"), r = new N("#b0a088"), i = new N("#3a2e24"), a = new N("#3a3028"), o = (e, t) => t.y > .55 ? Yd(n, r, (t.y - .55) * 1.6) : t.y < -.35 ? i : n, s = new N("#5e4a40"), c = new N("#9a7a6a"), l = new N("#ece2c8"), u = new N("#e0a040"), d = new N("#1a1614"), f = t.bone("root", null, H(0, .44, 0)), p = t.bone("pelvis", f, H(0, .44, -.24)), m = t.bone("chest", f, H(0, .48, .18)), h = t.bone("neck", m, H(0, .5, .3)), g = t.bone("head", h, H(0, .48, .4));
+	t.bone("jaw", g, H(0, .4, .48));
 	let _ = p, y = [
-		U(0, .48, -.38),
-		U(0, .42, -.42),
-		U(0, .34, -.43)
+		H(0, .48, -.38),
+		H(0, .42, -.42),
+		H(0, .34, -.43)
 	];
 	y.forEach((e, n) => {
 		_ = t.bone(`tail${n + 1}`, _, e);
 	});
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, m, U(.13 * e, .4, .2)), r = t.bone(`armL${e}`, n, U(.13 * e, .2, .2));
-		t.bone(`paw${e}`, r, U(.13 * e, .04, .22));
-		let i = t.bone(`legU${e}`, p, U(.1 * e, .4, -.26)), a = t.bone(`legL${e}`, i, U(.1 * e, .24, -.22));
-		t.bone(`foot${e}`, a, U(.1 * e, .08, -.3));
+		let n = t.bone(`armU${e}`, m, H(.13 * e, .4, .2)), r = t.bone(`armL${e}`, n, H(.13 * e, .2, .2));
+		t.bone(`paw${e}`, r, H(.13 * e, .04, .22));
+		let i = t.bone(`legU${e}`, p, H(.1 * e, .4, -.26)), a = t.bone(`legL${e}`, i, H(.1 * e, .24, -.22));
+		t.bone(`foot${e}`, a, H(.1 * e, .08, -.3));
 	}
 	let b = (e) => .46 + .06 * Math.max(0, e + .05) - .03 * Math.max(0, -e - .15), x = [
 		[-.38, 0],
@@ -21054,70 +21054,70 @@ function lf(e = {}) {
 		[.18, "chest"],
 		[.3, "chest"]
 	]));
-	t.part(Kd(x, 24, b, 1.25), C, o);
+	t.part(qd(x, 24, b, 1.25), C, o);
 	for (let e = 0; e < 12; e++) {
-		let i = .3 - e * .055, a = Gd(e, 3, 11, 17), o = (.12 - Math.abs(i - .16) * .22) * (.8 + .4 * a), s = U((a - .5) * .025, b(i) + .165 + (i > .05 ? .03 : 0), i);
+		let i = .3 - e * .055, a = Kd(e, 3, 11, 17), o = (.12 - Math.abs(i - .16) * .22) * (.8 + .4 * a), s = H((a - .5) * .025, b(i) + .165 + (i > .05 ? .03 : 0), i);
 		t.part(new L(.028, o, 4).rotateX(-.5).translate(s.x, s.y + o * .4, s.z - o * .15), i > .18 ? "chest" : C, e % 3 ? n : r);
 	}
 	for (let e = 0; e < 16; e++) {
-		let i = Gd(e, 5, 2, 17), a = Gd(e, 8, 4, 17), o = -.25 + i * .5, s = e % 2 ? 1 : -1, c = .7 + .8 * a, l = .15 + .03 * (o > 0);
+		let i = Kd(e, 5, 2, 17), a = Kd(e, 8, 4, 17), o = -.25 + i * .5, s = e % 2 ? 1 : -1, c = .7 + .8 * a, l = .15 + .03 * (o > 0);
 		t.part(new v(.035 + .012 * a, 0).scale(.8, 1.4, 1).rotateZ(-c * s).translate(Math.sin(c) * l * s, b(o) + Math.cos(c) * l * 1.1, o), C, i > .75 ? r : n);
 	}
-	t.part(G(U(0, .5, .26), U(0, .46, .4), .13, .11, 10), "neck", o), t.part(W(U(0, .47, .42), [
+	t.part(W(H(0, .5, .26), H(0, .46, .4), .13, .11, 10), "neck", o), t.part(U(H(0, .47, .42), [
 		.1,
 		.1,
 		.1
-	], [10, 8]), "head", o), t.part(G(U(0, .45, .46), U(0, .38, .64), .075, .045, 8), "head", (e, t) => e.z > .56 ? s : o(e, t)), t.part(new k(.048, .048, .02, 10).rotateX(Math.PI / 2 - .3).translate(0, .375, .65), "head", c);
+	], [10, 8]), "head", o), t.part(W(H(0, .45, .46), H(0, .38, .64), .075, .045, 8), "head", (e, t) => e.z > .56 ? s : o(e, t)), t.part(new k(.048, .048, .02, 10).rotateX(Math.PI / 2 - .3).translate(0, .375, .65), "head", c);
 	for (let e of [1, -1]) {
-		t.part(W(U(.055 * e, .5, .5), [
+		t.part(U(H(.055 * e, .5, .5), [
 			.012,
 			.01,
 			.01
 		], [6, 4]), "head", u, !0), t.part(new L(.03, .08, 4).rotateX(-.6).rotateZ(-.5 * e).translate(.07 * e, .56, .38), "head", o);
-		let n = U(.04 * e, .37, .58), r = U(.075 * e, .43, .6), i = U(.07 * e, .48, .55);
-		t.part(G(n, r, .016, .011, 5), "jaw", l), t.part(G(r, i, .011, .002, 4), "jaw", l);
+		let n = H(.04 * e, .37, .58), r = H(.075 * e, .43, .6), i = H(.07 * e, .48, .55);
+		t.part(W(n, r, .016, .011, 5), "jaw", l), t.part(W(r, i, .011, .002, 4), "jaw", l);
 	}
-	t.part(W(U(0, .36, .55), [
+	t.part(U(H(0, .36, .55), [
 		.05,
 		.025,
 		.07
-	], [8, 5]), "jaw", o), t.part(G(U(0, .48, -.36), y[1], .014, .01, 4), "tail1", n), t.part(G(y[1], y[2], .01, .008, 4), "tail2", n), t.part(W(y[2], [
+	], [8, 5]), "jaw", o), t.part(W(H(0, .48, -.36), y[1], .014, .01, 4), "tail1", n), t.part(W(y[1], y[2], .01, .008, 4), "tail2", n), t.part(U(y[2], [
 		.02,
 		.04,
 		.02
 	], [5, 4]), "tail3", i);
-	for (let e of [1, -1]) t.part(W(U(.13 * e, .36, .2), [
+	for (let e of [1, -1]) t.part(U(H(.13 * e, .36, .2), [
 		.07,
 		.11,
 		.09
-	], [8, 6]), `armU${e}`, o), t.part(G(U(.13 * e, .4, .2), U(.13 * e, .2, .2), .055, .04), `armU${e}`, o), t.part(G(U(.13 * e, .2, .2), U(.13 * e, .04, .22), .035, .03), `armL${e}`, a), t.part(W(U(.13 * e, .025, .23), [
+	], [8, 6]), `armU${e}`, o), t.part(W(H(.13 * e, .4, .2), H(.13 * e, .2, .2), .055, .04), `armU${e}`, o), t.part(W(H(.13 * e, .2, .2), H(.13 * e, .04, .22), .035, .03), `armL${e}`, a), t.part(U(H(.13 * e, .025, .23), [
 		.034,
 		.025,
 		.04
-	], [6, 4]), `paw${e}`, d), t.part(W(U(.1 * e, .36, -.25), [
+	], [6, 4]), `paw${e}`, d), t.part(U(H(.1 * e, .36, -.25), [
 		.06,
 		.1,
 		.08
-	], [8, 6]), `legU${e}`, o), t.part(G(U(.1 * e, .38, -.26), U(.1 * e, .24, -.22), .045, .032), `legU${e}`, o), t.part(G(U(.1 * e, .24, -.22), U(.1 * e, .08, -.3), .03, .025), `legL${e}`, a), t.part(G(U(.1 * e, .08, -.3), U(.1 * e, .02, -.27), .025, .022), `foot${e}`, a), t.part(W(U(.1 * e, .02, -.26), [
+	], [8, 6]), `legU${e}`, o), t.part(W(H(.1 * e, .38, -.26), H(.1 * e, .24, -.22), .045, .032), `legU${e}`, o), t.part(W(H(.1 * e, .24, -.22), H(.1 * e, .08, -.3), .03, .025), `legL${e}`, a), t.part(W(H(.1 * e, .08, -.3), H(.1 * e, .02, -.27), .025, .022), `foot${e}`, a), t.part(U(H(.1 * e, .02, -.26), [
 		.03,
 		.02,
 		.036
 	], [6, 4]), `foot${e}`, d);
 	return {
 		root: t.mesh("#e0a040", .8),
-		clips: of(t, { drop: .3 })
+		clips: sf(t, { drop: .3 })
 	};
 }
-function uf(e = {}) {
-	let t = new zd(e.seed || 83);
+function df(e = {}) {
+	let t = new Bd(e.seed || 83);
 	t.crease = 32 * Math.PI / 180;
-	let n = new N(e.iron || "#3a3634"), r = new N("#5a544e"), i = new N("#1e1a18"), a = new N("#6a3a22"), o = (e, t) => t.y > .5 ? Jd(n, r, (t.y - .5) * 2) : t.y < -.4 ? i : e.y < .4 && Gd(Math.round(e.x * 10), Math.round(e.y * 10), Math.round(e.z * 10), 5) > .7 ? a : n, s = new N("#ffb050"), c = new N("#141210"), l = new N("#6a6660"), u = new N("#8e8a84");
-	t.bone("root", null, U(0, .62, 0)), t.bone("spine", t.by.get("root"), U(0, .84, 0)), t.bone("chest", t.by.get("spine"), U(0, 1.22, .02)), t.bone("head", t.by.get("chest"), U(0, 1.5, .05));
+	let n = new N(e.iron || "#3a3634"), r = new N("#5a544e"), i = new N("#1e1a18"), a = new N("#6a3a22"), o = (e, t) => t.y > .5 ? Yd(n, r, (t.y - .5) * 2) : t.y < -.4 ? i : e.y < .4 && Kd(Math.round(e.x * 10), Math.round(e.y * 10), Math.round(e.z * 10), 5) > .7 ? a : n, s = new N("#ffb050"), c = new N("#141210"), l = new N("#6a6660"), u = new N("#8e8a84");
+	t.bone("root", null, H(0, .62, 0)), t.bone("spine", t.by.get("root"), H(0, .84, 0)), t.bone("chest", t.by.get("spine"), H(0, 1.22, .02)), t.bone("head", t.by.get("chest"), H(0, 1.5, .05));
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, t.by.get("chest"), U(.5 * e, 1.3, 0)), r = t.bone(`armL${e}`, n, U(.62 * e, .98, .05));
-		t.bone(`fist${e}`, r, U(.62 * e, .66, .12));
-		let i = t.bone(`legU${e}`, t.by.get("root"), U(.24 * e, .56, 0)), a = t.bone(`legL${e}`, i, U(.26 * e, .3, .03));
-		t.bone(`foot${e}`, a, U(.26 * e, .08, .04));
+		let n = t.bone(`armU${e}`, t.by.get("chest"), H(.5 * e, 1.3, 0)), r = t.bone(`armL${e}`, n, H(.62 * e, .98, .05));
+		t.bone(`fist${e}`, r, H(.62 * e, .66, .12));
+		let i = t.bone(`legU${e}`, t.by.get("root"), H(.24 * e, .56, 0)), a = t.bone(`legL${e}`, i, H(.26 * e, .3, .03));
+		t.bone(`foot${e}`, a, H(.26 * e, .08, .04));
 	}
 	t.part(new k(.46, .5, .22, 14).translate(0, .62, 0), "root", o), t.part(new k(.56, .52, .66, 14).translate(0, 1.04, .02), "chest", o), t.part(new k(.3, .56, .2, 14).translate(0, 1.46, .02), "chest", o);
 	for (let e of [
@@ -21127,7 +21127,7 @@ function uf(e = {}) {
 	]) t.part(new I(e < .85 ? .5 : .56, .03, 5, 22).rotateX(Math.PI / 2).translate(0, e, .02), e < .85 ? "root" : "chest", i);
 	for (let e = 0; e < 12; e++) {
 		let n = e / 12 * Math.PI * 2;
-		Math.abs(n - Math.PI / 2) < .5 || t.part(W(U(Math.cos(n) * .57, 1.15, Math.sin(n) * .57 + .02), [
+		Math.abs(n - Math.PI / 2) < .5 || t.part(U(H(Math.cos(n) * .57, 1.15, Math.sin(n) * .57 + .02), [
 			.025,
 			.025,
 			.025
@@ -21172,7 +21172,7 @@ function uf(e = {}) {
 			1.25,
 			-.45
 		]
-	]) t.part(G(U(e, n, i), U(e * .95, r, i * 1.02), .018, .014, 4), "chest", s, !0);
+	]) t.part(W(H(e, n, i), H(e * .95, r, i * 1.02), .018, .014, 4), "chest", s, !0);
 	t.part(new k(.17, .2, .62, 12).translate(0, 1.82, 0), "head", o), t.part(new I(.19, .04, 6, 14).rotateX(Math.PI / 2).translate(0, 2.13, 0), "head", i), t.part(new k(.15, .15, .02, 12).translate(0, 2.12, 0), "head", s, !0);
 	for (let e of [1, -1]) t.part(new F(.08, .035, .03).rotateZ(.25 * e).translate(.07 * e, 1.74, .19), "head", s, !0);
 	t.part(new I(.2, .03, 5, 14).rotateX(Math.PI / 2).translate(0, 1.6, 0), "head", i);
@@ -21193,7 +21193,7 @@ function uf(e = {}) {
 	if (e.smoke) {
 		let e = [
 			[
-				U(.01, 2.235, -.02),
+				H(.01, 2.235, -.02),
 				[[
 					0,
 					0,
@@ -21209,7 +21209,7 @@ function uf(e = {}) {
 				0
 			],
 			[
-				U(-.04, 2.385, -.13),
+				H(-.04, 2.385, -.13),
 				[
 					[
 						0,
@@ -21240,7 +21240,7 @@ function uf(e = {}) {
 				.5
 			],
 			[
-				U(-.08, 2.535, -.27),
+				H(-.08, 2.535, -.27),
 				[
 					[
 						0,
@@ -21272,8 +21272,8 @@ function uf(e = {}) {
 			]
 		];
 		for (let [n, r, i, a] of e) {
-			let e = Jd(l, u, .25 + a * .5), o = Jd(u, new N("#b4b0aa"), a), s = (t, n) => n.y > .2 ? o : e;
-			for (let [e, a, o, c] of r) for (let r of [1, .6]) t.soft(W(U(n.x + e, n.y + a, n.z + o), [
+			let e = Yd(l, u, .25 + a * .5), o = Yd(u, new N("#b4b0aa"), a), s = (t, n) => n.y > .2 ? o : e;
+			for (let [e, a, o, c] of r) for (let r of [1, .6]) t.soft(U(H(n.x + e, n.y + a, n.z + o), [
 				c * r,
 				c * r * .85,
 				c * r
@@ -21289,45 +21289,45 @@ function uf(e = {}) {
 			2.47,
 			-.2,
 			.013
-		]]) t.part(W(U(e, n, r), [
+		]]) t.part(U(H(e, n, r), [
 			i,
 			i,
 			i
 		], [5, 4]), "head", s, !0);
 	}
 	for (let e of [1, -1]) {
-		t.part(W(U(.5 * e, 1.34, 0), [
+		t.part(U(H(.5 * e, 1.34, 0), [
 			.2,
 			.15,
 			.19
-		], [8, 6]), `armU${e}`, o), t.part(new I(.17, .03, 5, 12).rotateZ(Math.PI / 2).translate(.56 * e, 1.34, 0), `armU${e}`, i), t.part(G(U(.5 * e, 1.3, 0), U(.62 * e, .98, .05), .09, .08, 8), `armU${e}`, o), t.part(W(U(.62 * e, .98, .05), [
+		], [8, 6]), `armU${e}`, o), t.part(new I(.17, .03, 5, 12).rotateZ(Math.PI / 2).translate(.56 * e, 1.34, 0), `armU${e}`, i), t.part(W(H(.5 * e, 1.3, 0), H(.62 * e, .98, .05), .09, .08, 8), `armU${e}`, o), t.part(U(H(.62 * e, .98, .05), [
 			.1,
 			.1,
 			.1
-		], [7, 5]), `armL${e}`, i), t.part(G(U(.62 * e, .98, .05), U(.62 * e, .68, .12), .09, .1, 8), `armL${e}`, o), t.part(W(U(.62 * e, .64, .13), [
+		], [7, 5]), `armL${e}`, i), t.part(W(H(.62 * e, .98, .05), H(.62 * e, .68, .12), .09, .1, 8), `armL${e}`, o), t.part(U(H(.62 * e, .64, .13), [
 			.13,
 			.1,
 			.13
 		], [7, 5]), `fist${e}`, o);
-		for (let n of [-1, 1]) t.part(G(U((.62 + .06 * n) * e, .6, .14), U((.62 + .1 * n) * e, .42, .22), .05, .035, 5), `fist${e}`, i);
+		for (let n of [-1, 1]) t.part(W(H((.62 + .06 * n) * e, .6, .14), H((.62 + .1 * n) * e, .42, .22), .05, .035, 5), `fist${e}`, i);
 	}
-	for (let e of [1, -1]) t.part(G(U(.24 * e, .56, 0), U(.26 * e, .3, .03), .12, .11, 8), `legU${e}`, o), t.part(G(U(.26 * e, .3, .03), U(.26 * e, .1, .04), .11, .12, 8), `legL${e}`, o), t.part(new F(.26, .1, .34).translate(.26 * e, .05, .08), `foot${e}`, i);
+	for (let e of [1, -1]) t.part(W(H(.24 * e, .56, 0), H(.26 * e, .3, .03), .12, .11, 8), `legU${e}`, o), t.part(W(H(.26 * e, .3, .03), H(.26 * e, .1, .04), .11, .12, 8), `legL${e}`, o), t.part(new F(.26, .1, .34).translate(.26 * e, .05, .08), `foot${e}`, i);
 	return {
 		root: t.mesh(e.glow || "#ff8a30", 1.6),
 		clips: []
 	};
 }
-function df(e = {}) {
-	let t = new zd(e.seed || 97);
+function ff(e = {}) {
+	let t = new Bd(e.seed || 97);
 	t.crease = 40 * Math.PI / 180;
-	let n = new N(e.skin || "#76818c"), r = new N("#4e5a6a"), i = new N("#e4eef4"), a = (e, t) => t.y > .72 ? Jd(n, i, (t.y - .72) * 3) : t.y < -.3 ? Jd(n, r, (-t.y - .3) * 2) : n, o = new N(e.robe || "#5e5042"), s = new N("#2e261e"), c = new N("#9a9488"), l = (e, t) => t.y > .75 ? Jd(o, c, (t.y - .75) * 3) : t.y < -.2 ? s : o, u = new N("#dcdcd2"), d = new N("#8a2420"), f = new N("#140806"), p = new N("#ff9a40"), m = new N("#fff0c8"), h = new N("#14171e"), g = new N("#56647a"), _ = new N("#9cc4e0"), v = new N("#3e6a96"), y = (e, t) => t.y > .5 ? Jd(h, g, (t.y - .5) * 2) : h, b = (e, t) => t.y > .3 ? Jd(_, i, t.y - .3) : Jd(v, _, t.y + .7), x = new N("#3a2c20"), S = new N("#b08a3a"), C = new N("#e8c46a"), w = new N("#5a4218"), T = new N("#8a7652"), E = new N("#1e2230"), D = (e, t) => t.y > .4 ? Jd(S, C, (t.y - .4) * 1.6) : t.y < -.4 ? w : S;
-	t.bone("root", null, U(0, .92, 0)), t.bone("spine", t.by.get("root"), U(0, 1.08, -.01)), t.bone("chest", t.by.get("spine"), U(0, 1.3, 0)), t.bone("neck", t.by.get("chest"), U(0, 1.5, .03)), t.bone("head", t.by.get("neck"), U(0, 1.6, .05));
+	let n = new N(e.skin || "#76818c"), r = new N("#4e5a6a"), i = new N("#e4eef4"), a = (e, t) => t.y > .72 ? Yd(n, i, (t.y - .72) * 3) : t.y < -.3 ? Yd(n, r, (-t.y - .3) * 2) : n, o = new N(e.robe || "#5e5042"), s = new N("#2e261e"), c = new N("#9a9488"), l = (e, t) => t.y > .75 ? Yd(o, c, (t.y - .75) * 3) : t.y < -.2 ? s : o, u = new N("#dcdcd2"), d = new N("#8a2420"), f = new N("#140806"), p = new N("#ff9a40"), m = new N("#fff0c8"), h = new N("#14171e"), g = new N("#56647a"), _ = new N("#9cc4e0"), v = new N("#3e6a96"), y = (e, t) => t.y > .5 ? Yd(h, g, (t.y - .5) * 2) : h, b = (e, t) => t.y > .3 ? Yd(_, i, t.y - .3) : Yd(v, _, t.y + .7), x = new N("#3a2c20"), S = new N("#b08a3a"), C = new N("#e8c46a"), w = new N("#5a4218"), T = new N("#8a7652"), E = new N("#1e2230"), D = (e, t) => t.y > .4 ? Yd(S, C, (t.y - .4) * 1.6) : t.y < -.4 ? w : S;
+	t.bone("root", null, H(0, .92, 0)), t.bone("spine", t.by.get("root"), H(0, 1.08, -.01)), t.bone("chest", t.by.get("spine"), H(0, 1.3, 0)), t.bone("neck", t.by.get("chest"), H(0, 1.5, .03)), t.bone("head", t.by.get("neck"), H(0, 1.6, .05));
 	let ee = {};
 	for (let e of [1, -1]) {
-		let n = U(.21 * e, 1.43, 0), r = U(.27 * e, 1.13, .01), i = U(.3 * e, .85, .06), a = t.bone(`armU${e}`, t.by.get("chest"), n), o = t.bone(`armL${e}`, a, r);
+		let n = H(.21 * e, 1.43, 0), r = H(.27 * e, 1.13, .01), i = H(.3 * e, .85, .06), a = t.bone(`armU${e}`, t.by.get("chest"), n), o = t.bone(`armL${e}`, a, r);
 		t.bone(`hand${e}`, o, i);
-		let s = t.bone(`legU${e}`, t.by.get("root"), U(.1 * e, .9, 0)), c = t.bone(`legL${e}`, s, U(.11 * e, .5, .02));
-		t.bone(`foot${e}`, c, U(.12 * e, .08, 0)), ee[e] = {
+		let s = t.bone(`legU${e}`, t.by.get("root"), H(.1 * e, .9, 0)), c = t.bone(`legL${e}`, s, H(.11 * e, .5, .02));
+		t.bone(`foot${e}`, c, H(.12 * e, .08, 0)), ee[e] = {
 			Sh: n,
 			El: r,
 			Wr: i
@@ -21366,15 +21366,15 @@ function df(e = {}) {
 		]
 	], ne = [];
 	te.forEach(([e, n, r, i], a) => {
-		let o = U(e, n, -.13), s = [
+		let o = H(e, n, -.13), s = [
 			o,
-			o.clone().add(U(-r * .08, .12 * i / .6, -.16)),
-			o.clone().add(U(-r * .2, .38 * i / .6, -.22)),
-			o.clone().add(U(-r * .3, .62 * i / .6, -.16)),
-			o.clone().add(U(-r * .34, .8 * i / .6, -.04))
+			o.clone().add(H(-r * .08, .12 * i / .6, -.16)),
+			o.clone().add(H(-r * .2, .38 * i / .6, -.22)),
+			o.clone().add(H(-r * .3, .62 * i / .6, -.16)),
+			o.clone().add(H(-r * .34, .8 * i / .6, -.04))
 		], c = t.by.get("chest"), l = [];
 		for (let e = 0; e < 3; e++) c = t.bone(`ice${a}${e}`, c, s[e]), l.push(`ice${a}${e}`);
-		let u = Ud(s, [
+		let u = Wd(s, [
 			.05,
 			.042,
 			.03,
@@ -21383,72 +21383,72 @@ function df(e = {}) {
 		], l, 6, 18);
 		t.part(u.g, t.skin(u.skin), b, !1, 25 * Math.PI / 180), ne.push(l);
 	});
-	let O = U(0, 1.75, .1), re = .19;
-	t.part(G(U(0, 1.47, .02), U(0, 1.66, .02), .075, .11, 9), "head", a), t.part(W(O.clone().add(U(0, -.02, -.06)), [
+	let O = H(0, 1.75, .1), re = .19;
+	t.part(W(H(0, 1.47, .02), H(0, 1.66, .02), .075, .11, 9), "head", a), t.part(U(O.clone().add(H(0, -.02, -.06)), [
 		.17,
 		.16,
 		.15
 	], [12, 9]), "head", a);
 	let ie = new N("#c07a6a");
-	t.part(W(O, [
+	t.part(U(O, [
 		re,
 		re,
 		re * .96
-	], [16, 12]), "head", (e, t) => t.z < .1 ? a(e, t) : t.z < .75 ? Jd(ie, u, (t.z - .2) / .55) : u);
+	], [16, 12]), "head", (e, t) => t.z < .1 ? a(e, t) : t.z < .75 ? Yd(ie, u, (t.z - .2) / .55) : u);
 	for (let e = 0; e < 14; e++) {
-		let n = e / 14 * Yd + .3, r = [];
+		let n = e / 14 * Xd + .3, r = [];
 		for (let t = 0; t <= 3; t++) {
 			let i = .1 + t * .032, a = .25 * Math.sin(e * 3.1 + t * 1.7), o = Math.cos(n + a * .3) * i, s = Math.sin(n + a * .3) * i, c = Math.sqrt(Math.max(0, re * re - o * o - s * s));
-			r.push(O.clone().add(U(o, s, c * .97 + .004)));
+			r.push(O.clone().add(H(o, s, c * .97 + .004)));
 		}
-		for (let e = 0; e < 3; e++) t.part(G(r[e], r[e + 1], .008 - e * .0015, .006 - e * .0015, 4), "head", d);
+		for (let e = 0; e < 3; e++) t.part(W(r[e], r[e + 1], .008 - e * .0015, .006 - e * .0015, 4), "head", d);
 	}
-	t.part(new I(.112, .012, 6, 28).translate(O.x, O.y, O.z + re * .82), "head", new N("#3a1206")), t.part(W(O.clone().add(U(0, 0, re * .84)), [
+	t.part(new I(.112, .012, 6, 28).translate(O.x, O.y, O.z + re * .82), "head", new N("#3a1206")), t.part(U(O.clone().add(H(0, 0, re * .84)), [
 		.112,
 		.112,
 		.045
-	], [16, 6]), "head", p, !0), t.part(W(O.clone().add(U(0, 0, .1996)), [
+	], [16, 6]), "head", p, !0), t.part(U(O.clone().add(H(0, 0, .1996)), [
 		.034,
 		.062,
 		.012
-	], [10, 6]), "head", f), t.part(W(O.clone().add(U(.04, .045, .1996)), [
+	], [10, 6]), "head", f), t.part(U(O.clone().add(H(.04, .045, .1996)), [
 		.016,
 		.016,
 		.008
 	], [6, 4]), "head", m, "#fff0c8"), t.part(new I(re * .99, .022, 8, 30).scale(1, 1, .6).translate(O.x, O.y, O.z - .02), "head", a);
-	let ae = (e, t) => Jd(r, n, Math.max(0, t.y) * .6);
-	t.part(new j(re * 1.04, 22, 6, -Math.PI * .95, Math.PI * .9, Math.PI * .06, Math.PI * .2).rotateX(Math.PI / 2 + .25).translate(O.x, O.y, O.z + .004), "head", ae), t.part(new I(re * .7, .026, 6, 22, Math.PI * .8).rotateZ(Math.PI * .1).translate(O.x, O.y - .005, O.z + re * .72), "head", ae), t.part(new j(re * 1.02, 18, 6, 0, Yd, Math.PI * .86, Math.PI * .14).rotateX(-.25).translate(O.x, O.y, O.z + .002), "head", a);
+	let ae = (e, t) => Yd(r, n, Math.max(0, t.y) * .6);
+	t.part(new j(re * 1.04, 22, 6, -Math.PI * .95, Math.PI * .9, Math.PI * .06, Math.PI * .2).rotateX(Math.PI / 2 + .25).translate(O.x, O.y, O.z + .004), "head", ae), t.part(new I(re * .7, .026, 6, 22, Math.PI * .8).rotateZ(Math.PI * .1).translate(O.x, O.y - .005, O.z + re * .72), "head", ae), t.part(new j(re * 1.02, 18, 6, 0, Xd, Math.PI * .86, Math.PI * .14).rotateX(-.25).translate(O.x, O.y, O.z + .002), "head", a);
 	for (let e = 0; e < 13; e++) {
-		let n = Math.PI / 2 + (e - 6) / 6 * Math.PI * .8, r = U(Math.cos(n), Math.sin(n), 0), i = Math.max(0, r.y), a = .14 + .26 * i * i + .05 * Gd(e, 3, 7, 1), o = .035 + .02 * i, s = O.clone().add(r.clone().multiplyScalar(re * .92)).add(U(0, 0, -.08)), c = s.clone().add(r.clone().multiplyScalar(a)).add(U(0, 0, -.08 - .05 * i));
-		t.part(G(s, c, o, .003, 4), "head", y, !1, .3), i > .8 && t.part(G(s.clone().lerp(c, .75), c, o * .32, .002, 4), "head", _, "#a8dcff");
+		let n = Math.PI / 2 + (e - 6) / 6 * Math.PI * .8, r = H(Math.cos(n), Math.sin(n), 0), i = Math.max(0, r.y), a = .14 + .26 * i * i + .05 * Kd(e, 3, 7, 1), o = .035 + .02 * i, s = O.clone().add(r.clone().multiplyScalar(re * .92)).add(H(0, 0, -.08)), c = s.clone().add(r.clone().multiplyScalar(a)).add(H(0, 0, -.08 - .05 * i));
+		t.part(W(s, c, o, .003, 4), "head", y, !1, .3), i > .8 && t.part(W(s.clone().lerp(c, .75), c, o * .32, .002, 4), "head", _, "#a8dcff");
 	}
-	t.part(W(U(0, 1.33, 0), [
+	t.part(U(H(0, 1.33, 0), [
 		.22,
 		.17,
 		.13
-	], [12, 9]), "chest", a), t.part(G(U(0, 1, 0), U(0, 1.24, 0), .13, .17, 10), "spine", a), t.part(W(U(0, 1.3, -.045), [
+	], [12, 9]), "chest", a), t.part(W(H(0, 1, 0), H(0, 1.24, 0), .13, .17, 10), "spine", a), t.part(U(H(0, 1.3, -.045), [
 		.235,
 		.2,
 		.135
-	], [14, 10]), "chest", l), t.part(G(U(0, .98, -.03), U(0, 1.24, -.04), .155, .19, 12).scale(1, 1, .9), "spine", l);
+	], [14, 10]), "chest", l), t.part(W(H(0, .98, -.03), H(0, 1.24, -.04), .155, .19, 12).scale(1, 1, .9), "spine", l);
 	for (let e of [
 		1.25,
 		1.31,
 		1.37
-	]) for (let n of [1, -1]) t.part(G(U(.03 * n, e, .11), U(.15 * n, e - .03, .07), .012, .008, 5), "chest", a);
-	t.part(new I(.13, .055, 8, 18).rotateX(Math.PI / 2 - .25).translate(0, 1.47, -.01), "chest", l), t.part(W(U(0, 1.48, -.13), [
+	]) for (let n of [1, -1]) t.part(W(H(.03 * n, e, .11), H(.15 * n, e - .03, .07), .012, .008, 5), "chest", a);
+	t.part(new I(.13, .055, 8, 18).rotateX(Math.PI / 2 - .25).translate(0, 1.47, -.01), "chest", l), t.part(U(H(0, 1.48, -.13), [
 		.13,
 		.1,
 		.07
-	], [10, 7]), "chest", l), t.part(G(U(.2, 1.46, 0), U(-.14, 1.06, .1), .1, .07, 8).scale(1, 1, .55).translate(0, 0, .04), "chest", l), t.part(G(U(.2, 1.46, -.02), U(-.12, 1.04, -.12), .1, .07, 8).scale(1, 1, .55).translate(0, 0, -.04), "chest", l), t.part(W(U(.21, 1.45, 0), [
+	], [10, 7]), "chest", l), t.part(W(H(.2, 1.46, 0), H(-.14, 1.06, .1), .1, .07, 8).scale(1, 1, .55).translate(0, 0, .04), "chest", l), t.part(W(H(.2, 1.46, -.02), H(-.12, 1.04, -.12), .1, .07, 8).scale(1, 1, .55).translate(0, 0, -.04), "chest", l), t.part(U(H(.21, 1.45, 0), [
 		.1,
 		.07,
 		.1
-	], [9, 6]), "armU1", l), t.part(new I(.155, .02, 6, 22).rotateX(Math.PI / 2).translate(0, 1, 0), "spine", T), t.part(G(U(.06, .99, .14), U(.08, .78, .16), .012, .01, 5), "root", T), t.part(W(U(.17, .86, .1), [
+	], [9, 6]), "armU1", l), t.part(new I(.155, .02, 6, 22).rotateX(Math.PI / 2).translate(0, 1, 0), "spine", T), t.part(W(H(.06, .99, .14), H(.08, .78, .16), .012, .01, 5), "root", T), t.part(U(H(.17, .86, .1), [
 		.055,
 		.07,
 		.055
-	], [9, 7]), "root", new N("#9a7a44")), t.part(W(U(.17, .95, .1), [
+	], [9, 7]), "root", new N("#9a7a44")), t.part(U(H(.17, .95, .1), [
 		.03,
 		.035,
 		.03
@@ -21459,8 +21459,8 @@ function df(e = {}) {
 	});
 	for (let e of [1, -1]) t.part(new k(.17, .26, .68, 16, 3, !0, e > 0 ? 0 : Math.PI, Math.PI).translate(0, .65, 0), A(e), l);
 	for (let e = 0; e < 18; e++) {
-		let n = e / 18 * Yd + .1, r = Math.sin(n) >= 0 ? 1 : -1, i = Math.sin(n), a = Math.cos(n), o = .1 + .14 * Gd(e, 9, 2, 4) + (a < -.3 ? .1 : 0), s = U(i * .255, .33, a * .255);
-		t.part(G(s, s.clone().add(U(i * .03, -o, a * .03)), .055, .008, 3), A(r), l);
+		let n = e / 18 * Xd + .1, r = Math.sin(n) >= 0 ? 1 : -1, i = Math.sin(n), a = Math.cos(n), o = .1 + .14 * Kd(e, 9, 2, 4) + (a < -.3 ? .1 : 0), s = H(i * .255, .33, a * .255);
+		t.part(W(s, s.clone().add(H(i * .03, -o, a * .03)), .055, .008, 3), A(r), l);
 	}
 	for (let e of [1, -1]) {
 		let n = ee[e], r = `armU${e}`, i = `armL${e}`, o = `hand${e}`, s = t.skin((e) => {
@@ -21470,80 +21470,80 @@ function df(e = {}) {
 			let t = Math.max(0, Math.min(1, e.distanceTo(n.El) / .06));
 			return t >= 1 ? [[i, 1]] : [[i, .5 + .5 * t], [r, .5 - .5 * t]];
 		});
-		t.part(W(n.Sh, [
+		t.part(U(n.Sh, [
 			.09,
 			.08,
 			.09
-		], [9, 7]), s, l), t.part(G(n.Sh, n.El, .085, .1, 9), s, l);
+		], [9, 7]), s, l), t.part(W(n.Sh, n.El, .085, .1, 9), s, l);
 		for (let i = 0; i < 5; i++) {
-			let a = i / 5 * Yd, o = n.El.clone().add(U(Math.cos(a) * .075, .02, Math.sin(a) * .075));
-			t.part(G(o, o.clone().add(U(0, -.07 - .05 * Gd(i, e, 1, 1), 0)), .03, .004, 3), r, l);
+			let a = i / 5 * Xd, o = n.El.clone().add(H(Math.cos(a) * .075, .02, Math.sin(a) * .075));
+			t.part(W(o, o.clone().add(H(0, -.07 - .05 * Kd(i, e, 1, 1), 0)), .03, .004, 3), r, l);
 		}
-		if (t.part(G(n.El, n.Wr, .055, .04, 8), c, a), t.part(W(n.El, [
+		if (t.part(W(n.El, n.Wr, .055, .04, 8), c, a), t.part(U(n.El, [
 			.052,
 			.05,
 			.052
-		], [7, 5]), c, a), t.part(W(n.Wr.clone().add(U(0, -.05, .01)), [
+		], [7, 5]), c, a), t.part(U(n.Wr.clone().add(H(0, -.05, .01)), [
 			.04,
 			.06,
 			.035
 		], [8, 6]), o, a), e > 0) for (let e = 0; e < 4; e++) {
-			let r = n.Wr.clone().add(U(.012 * (e - 1.5) + .005, -.1, .02 + .008 * (e - 1.5))), i = r.clone().add(U(.008 * (e - 1.5), -.09, .025));
-			t.part(G(r, i, .011, .006, 5), o, a), t.part(G(i, i.clone().add(U(0, -.025, .02)), .006, .002, 4), o, E);
+			let r = n.Wr.clone().add(H(.012 * (e - 1.5) + .005, -.1, .02 + .008 * (e - 1.5))), i = r.clone().add(H(.008 * (e - 1.5), -.09, .025));
+			t.part(W(r, i, .011, .006, 5), o, a), t.part(W(i, i.clone().add(H(0, -.025, .02)), .006, .002, 4), o, E);
 		}
-		else t.part(W(n.Wr.clone().add(U(0, -.1, .035)), [
+		else t.part(U(n.Wr.clone().add(H(0, -.1, .035)), [
 			.042,
 			.045,
 			.042
 		], [8, 6]), o, a);
 	}
 	for (let e of [1, -1]) {
-		t.part(G(U(.1 * e, .9, 0), U(.11 * e, .5, .02), .09, .065, 9), `legU${e}`, a), t.part(G(U(.11 * e, .5, .02), U(.12 * e, .09, 0), .06, .042, 8), `legL${e}`, a), t.part(W(U(.11 * e, .5, .035), [
+		t.part(W(H(.1 * e, .9, 0), H(.11 * e, .5, .02), .09, .065, 9), `legU${e}`, a), t.part(W(H(.11 * e, .5, .02), H(.12 * e, .09, 0), .06, .042, 8), `legL${e}`, a), t.part(U(H(.11 * e, .5, .035), [
 			.045,
 			.045,
 			.04
-		], [7, 5]), `legL${e}`, a), t.part(W(U(.12 * e, .05, .06), [
+		], [7, 5]), `legL${e}`, a), t.part(U(H(.12 * e, .05, .06), [
 			.05,
 			.035,
 			.11
 		], [9, 6]), `foot${e}`, a);
-		for (let n = 0; n < 4; n++) t.part(W(U((.12 + .022 * (n - 1.5)) * e, .03, .17), [
+		for (let n = 0; n < 4; n++) t.part(U(H((.12 + .022 * (n - 1.5)) * e, .03, .17), [
 			.014,
 			.014,
 			.022
 		], [6, 4]), `foot${e}`, E);
 	}
-	let oe = U(-.33, .03, .16), se = U(-.27, 2, 0), ce = .15, le = se.clone().add(U(0, ce, 0));
-	t.part(G(oe, se, .022, .024, 8), "hand-1", (e, t) => t.y > .6 ? i : x);
+	let oe = H(-.33, .03, .16), se = H(-.27, 2, 0), ce = .15, le = se.clone().add(H(0, ce, 0));
+	t.part(W(oe, se, .022, .024, 8), "hand-1", (e, t) => t.y > .6 ? i : x);
 	for (let e of [
 		0,
 		.62,
 		.97
-	]) t.part(G(oe.clone().lerp(se, e), oe.clone().lerp(se, e + .025), .03, .03, 8), "hand-1", D);
+	]) t.part(W(oe.clone().lerp(se, e), oe.clone().lerp(se, e + .025), .03, .03, 8), "hand-1", D);
 	t.part(new I(ce, .032, 8, 30, Math.PI * 1.12).rotateZ(-Math.PI / 2).rotateY(Math.PI).translate(le.x, le.y, le.z), "hand-1", D);
 	for (let e = 0; e < 7; e++) {
-		let n = -Math.PI / 2 + .35 + e / 6 * Math.PI * .75, r = U(-Math.cos(n), Math.sin(n), 0), i = le.clone().add(r.clone().multiplyScalar(.16999999999999998));
-		t.part(G(i, i.clone().add(r.clone().multiplyScalar(.07 + e % 2 * .03)), .016, .002, 4), "hand-1", D, !1, .3);
+		let n = -Math.PI / 2 + .35 + e / 6 * Math.PI * .75, r = H(-Math.cos(n), Math.sin(n), 0), i = le.clone().add(r.clone().multiplyScalar(.16999999999999998));
+		t.part(W(i, i.clone().add(r.clone().multiplyScalar(.07 + e % 2 * .03)), .016, .002, 4), "hand-1", D, !1, .3);
 	}
-	t.part(G(le.clone().add(U(.04, -.05, 0)), le.clone().add(U(0, .08, 0)), .03, .003, 4), "hand-1", y, !1, .3);
-	let ue = t.mesh(e.glow || "#ff6a1c", 1.6), de = (e, t = 1, n = 1, r = 0) => Object.fromEntries(ne.flatMap((i, a) => i.map((i, o) => [i, K(r * (.1 + .1 * o) + .06 * t * J(n * e - o * .18 + a * .21), .05 * t * Xd(n * e * .5 + a * .3), .07 * t * J(n * e - o * .2 + a * .37))])));
+	t.part(W(le.clone().add(H(.04, -.05, 0)), le.clone().add(H(0, .08, 0)), .03, .003, 4), "hand-1", y, !1, .3);
+	let ue = t.mesh(e.glow || "#ff6a1c", 1.6), de = (e, t = 1, n = 1, r = 0) => Object.fromEntries(ne.flatMap((i, a) => i.map((i, o) => [i, G(r * (.1 + .1 * o) + .06 * t * q(n * e - o * .18 + a * .21), .05 * t * Zd(n * e * .5 + a * .3), .07 * t * q(n * e - o * .2 + a * .37))])));
 	return {
 		root: ue,
 		clips: [
-			q(t, "Idle", 3, (e) => ({ q: de(e) })),
-			q(t, "Walk", 1, (e) => ({ q: de(e, .7, 2, -.15) })),
-			q(t, "Attack", .8, (e) => ({ q: de(e, 1.6, 1, .6 * Y(.2, .5, .9, e)) })),
-			q(t, "Attack2", .8, (e) => ({ q: de(e, 1.6, 1, .5 * Y(.2, .5, .9, e)) })),
-			q(t, "Heavy", 1.2, (e) => ({ q: de(e, 2, 1, -.5 * Y(0, .35, .5, e) + .8 * Y(.4, .6, 1, e)) })),
-			q(t, "Hit", .5, (e) => ({ q: de(e, 2.2, 1, .5 * Y(0, .2, 1, e)) })),
-			q(t, "Death", 1.5, (e) => ({ q: de(e, 1.5 * (1 - e), 1, .9 * Zd(.2, .8, e)) })),
-			q(t, "Cast", 1.5, (e) => ({ q: de(e, 1.2, 1, -.6 * Y(.1, .4, .95, e)) }))
+			K(t, "Idle", 3, (e) => ({ q: de(e) })),
+			K(t, "Walk", 1, (e) => ({ q: de(e, .7, 2, -.15) })),
+			K(t, "Attack", .8, (e) => ({ q: de(e, 1.6, 1, .6 * J(.2, .5, .9, e)) })),
+			K(t, "Attack2", .8, (e) => ({ q: de(e, 1.6, 1, .5 * J(.2, .5, .9, e)) })),
+			K(t, "Heavy", 1.2, (e) => ({ q: de(e, 2, 1, -.5 * J(0, .35, .5, e) + .8 * J(.4, .6, 1, e)) })),
+			K(t, "Hit", .5, (e) => ({ q: de(e, 2.2, 1, .5 * J(0, .2, 1, e)) })),
+			K(t, "Death", 1.5, (e) => ({ q: de(e, 1.5 * (1 - e), 1, .9 * Qd(.2, .8, e)) })),
+			K(t, "Cast", 1.5, (e) => ({ q: de(e, 1.2, 1, -.6 * J(.1, .4, .95, e)) }))
 		]
 	};
 }
-function ff(e, t) {
-	let n = new N(t.brass || "#a07a34"), r = new N("#d0a24c"), i = new N("#4e3818"), a = (e, t) => t.y > .55 ? Jd(n, r, (t.y - .55) * 2.4) : t.y < -.3 ? i : n, o = new N(t.vest || "#2c2a30"), s = new N("#44404a"), c = (e, t) => t.y > .5 ? s : o, l = new N("#2a1c12"), u = new N("#8a6a40"), d = new N("#3a2a18"), f = new N("#2a2826"), p = U(0, .655, .075), m = t.hatR || .145, h = e.parts.length;
-	e.part(W(p, [
+function pf(e, t) {
+	let n = new N(t.brass || "#a07a34"), r = new N("#d0a24c"), i = new N("#4e3818"), a = (e, t) => t.y > .55 ? Yd(n, r, (t.y - .55) * 2.4) : t.y < -.3 ? i : n, o = new N(t.vest || "#2c2a30"), s = new N("#44404a"), c = (e, t) => t.y > .5 ? s : o, l = new N("#2a1c12"), u = new N("#8a6a40"), d = new N("#3a2a18"), f = new N("#2a2826"), p = H(0, .655, .075), m = t.hatR || .145, h = e.parts.length;
+	e.part(U(p, [
 		m,
 		m * .86,
 		m * 1.04
@@ -21556,15 +21556,15 @@ function ff(e, t) {
 		-.12,
 		.71,
 		.11
-	]]) e.part(W(U(t, n, r), [
+	]]) e.part(U(H(t, n, r), [
 		.022,
 		.012,
 		.02
 	], [6, 4]), "head", i);
-	let g = U(0, .735, .225);
+	let g = H(0, .735, .225);
 	e.part(new k(.036, .03, .06, 12).rotateX(Math.PI / 2).translate(g.x, g.y, g.z), "head", a), e.part(new k(.04, .04, .008, 12).rotateX(Math.PI / 2).translate(g.x, g.y, g.z + .03), "head", a), e.part(new k(.03, .03, .01, 12).rotateX(Math.PI / 2).translate(g.x, g.y, g.z + .034), "head", new N("#ffe2a0"), t.lampGlow || "#ffc060"), e.part(new F(.018, .05, .03).translate(0, .7, .2), "head", a);
 	for (let n of e.parts.slice(h)) n.geo.translate(0, -.62, -.08).rotateX(-(t.hatTilt ?? .4)).translate(0, .62, .08);
-	e.part(W(U(0, .448, .028), [
+	e.part(U(H(0, .448, .028), [
 		.092,
 		.066,
 		.07
@@ -21573,25 +21573,25 @@ function ff(e, t) {
 		.47,
 		.445,
 		.42
-	]) e.part(W(U(.022, t, .096), [
+	]) e.part(U(H(.022, t, .096), [
 		.008,
 		.008,
 		.005
 	], [6, 4]), "chest", a);
-	e.part(G(U(-.045, .505, .095), U(0, .43, .118), .004, .004, 4), "chest", l), e.part(G(U(.045, .505, .095), U(0, .43, .118), .004, .004, 4), "chest", l), e.part(new k(.013, .011, .05, 10).rotateZ(Math.PI / 2 - .3).translate(.008, .42, .122), "chest", a);
-	let _ = U(-.168, .226, .09), v = _.clone().add(U(0, -.01, .02)), y = _.clone().add(U(.01, -.04, .2));
-	e.part(G(v, y, .011, .01, 6), "hand-1", u);
+	e.part(W(H(-.045, .505, .095), H(0, .43, .118), .004, .004, 4), "chest", l), e.part(W(H(.045, .505, .095), H(0, .43, .118), .004, .004, 4), "chest", l), e.part(new k(.013, .011, .05, 10).rotateZ(Math.PI / 2 - .3).translate(.008, .42, .122), "chest", a);
+	let _ = H(-.168, .226, .09), v = _.clone().add(H(0, -.01, .02)), y = _.clone().add(H(.01, -.04, .2));
+	e.part(W(v, y, .011, .01, 6), "hand-1", u);
 	for (let t = 1; t <= 5; t++) {
 		let n = v.clone().lerp(y, .25 + t * .13);
-		e.part(G(n.clone().add(U(0, .004, -.002)), n.clone().add(U(0, -.004, .002)), .0125, .0125, 6), "hand-1", d);
+		e.part(W(n.clone().add(H(0, .004, -.002)), n.clone().add(H(0, -.004, .002)), .0125, .0125, 6), "hand-1", d);
 	}
 }
-function pf(e = {}) {
-	let t = new zd(e.seed || 53), n = new N(e.robe || "#2b2f30"), r = new N(e.robeHi || "#38483f"), i = new N("#141617"), a = (e, t) => t.y > .8 ? r : t.y < -.35 ? i : n, o = new N("#b9b4a0"), s = new N("#7d796a"), c = new N("#3f4744"), l = new N("#c8c6b0"), u = new N("#050706"), d = new N("#2a2c2c"), f = new N("#bfffe0"), p = (e, t) => t.y < -.3 ? s : o;
-	t.bone("root", null, U(0, .85, 0)), t.bone("spine", t.by.get("root"), U(0, 1, 0)), t.bone("chest", t.by.get("spine"), U(0, 1.2, .03)), t.bone("neck", t.by.get("chest"), U(0, 1.32, .07)), t.bone("head", t.by.get("neck"), U(0, 1.4, .1)), t.bone("jaw", t.by.get("head"), U(0, 1.375, .15));
+function mf(e = {}) {
+	let t = new Bd(e.seed || 53), n = new N(e.robe || "#2b2f30"), r = new N(e.robeHi || "#38483f"), i = new N("#141617"), a = (e, t) => t.y > .8 ? r : t.y < -.35 ? i : n, o = new N("#b9b4a0"), s = new N("#7d796a"), c = new N("#3f4744"), l = new N("#c8c6b0"), u = new N("#050706"), d = new N("#2a2c2c"), f = new N("#bfffe0"), p = (e, t) => t.y < -.3 ? s : o;
+	t.bone("root", null, H(0, .85, 0)), t.bone("spine", t.by.get("root"), H(0, 1, 0)), t.bone("chest", t.by.get("spine"), H(0, 1.2, .03)), t.bone("neck", t.by.get("chest"), H(0, 1.32, .07)), t.bone("head", t.by.get("neck"), H(0, 1.4, .1)), t.bone("jaw", t.by.get("head"), H(0, 1.375, .15));
 	let m = {};
 	for (let e of [1, -1]) {
-		let n = U(.2 * e, 1.27, .04), r = U(.3 * e, .99, .12), i = U(.35 * e, .7, .29), a = r.clone().sub(n).normalize(), o = i.clone().sub(r).normalize(), s = a.clone().cross(o).normalize(), c = U(-e, 0, .25).normalize(), l = c.clone().cross(o).normalize(), u = i.clone().add(o.clone().multiplyScalar(.07)), d = t.bone(`armU${e}`, t.by.get("chest"), n), f = t.bone(`armL${e}`, d, r), p = t.bone(`hand${e}`, f, i);
+		let n = H(.2 * e, 1.27, .04), r = H(.3 * e, .99, .12), i = H(.35 * e, .7, .29), a = r.clone().sub(n).normalize(), o = i.clone().sub(r).normalize(), s = a.clone().cross(o).normalize(), c = H(-e, 0, .25).normalize(), l = c.clone().cross(o).normalize(), u = i.clone().add(o.clone().multiplyScalar(.07)), d = t.bone(`armU${e}`, t.by.get("chest"), n), f = t.bone(`armL${e}`, d, r), p = t.bone(`hand${e}`, f, i);
 		t.bone(`claw${e}`, p, u), m[e] = {
 			Sh: n,
 			El: r,
@@ -21605,21 +21605,21 @@ function pf(e = {}) {
 		};
 	}
 	let h = [
-		U(0, .95, 0),
-		U(.03, .66, -.02),
-		U(-.03, .4, 0),
-		U(.01, .15, .03)
+		H(0, .95, 0),
+		H(.03, .66, -.02),
+		H(-.03, .4, 0),
+		H(.01, .15, .03)
 	], g = [
 		.13,
 		.15,
 		.11,
 		.06
 	], _ = t.by.get("root");
-	for (let e = 0; e < 3; e++) _ = t.bone(`shroud${e}`, _, h[e]), t.part(G(h[e + 1], h[e], g[e + 1], g[e], 9), `shroud${e}`, a);
-	t.part(G(h[3], U(0, .04, .04), .04, .003, 6), "shroud2", a);
+	for (let e = 0; e < 3; e++) _ = t.bone(`shroud${e}`, _, h[e]), t.part(W(h[e + 1], h[e], g[e + 1], g[e], 9), `shroud${e}`, a);
+	t.part(W(h[3], H(0, .04, .04), .04, .003, 6), "shroud2", a);
 	let v = [];
 	for (let e = 0; e < 6; e++) {
-		let n = e / 6 * Yd + .3, r = .9, i = Gd(e, 2, 5, 13), o = .08 + .12 * i, s = (e, t, i) => U(t * Math.cos(n + r * e), i, t * Math.sin(n + r * e)), c = [
+		let n = e / 6 * Xd + .3, r = .9, i = Kd(e, 2, 5, 13), o = .08 + .12 * i, s = (e, t, i) => H(t * Math.cos(n + r * e), i, t * Math.sin(n + r * e)), c = [
 			s(0, .08, .5 - e % 2 * .12),
 			s(.5, .18, .24 + o * .3),
 			s(.9, .27 + .05 * i, .26 + o * .5),
@@ -21627,7 +21627,7 @@ function pf(e = {}) {
 			s(1.45, .3 + .06 * i, .62 + o * 1.2)
 		], l = t.by.get("root"), u = [];
 		for (let n = 0; n < 3; n++) l = t.bone(`tend${e}${n}`, l, c[n]), u.push(`tend${e}${n}`);
-		let d = Ud(c, [
+		let d = Wd(c, [
 			.09,
 			.08,
 			.06,
@@ -21636,22 +21636,22 @@ function pf(e = {}) {
 		], u, 8, 20);
 		t.part(d.g, t.skin(d.skin), a), v.push(u);
 	}
-	t.part(W(U(0, 1.25, .02), [
+	t.part(U(H(0, 1.25, .02), [
 		.24,
 		.11,
 		.16
-	], [12, 8]), "chest", a), t.part(G(U(0, .96, 0), U(0, 1.2, .02), .13, .2, 10), "spine", a);
-	for (let e of [1, -1]) t.part(G(U(.17 * e, 1.27, .08), U(.03 * e, .95, .15), .085, .01, 3), "chest", a), t.part(G(U(.21 * e, 1.24, .03), U(.12 * e, .9, .09), .07, .006, 3), "chest", a), t.part(G(U(.12 * e, 1.27, -.08), U(.1 * e, .82, -.14), .085, .006, 3), "chest", a);
-	t.part(G(U(0, 1.27, -.1), U(0, .74, -.16), .09, .006, 3), "chest", a), t.part(W(U(0, 1.45, .05), [
+	], [12, 8]), "chest", a), t.part(W(H(0, .96, 0), H(0, 1.2, .02), .13, .2, 10), "spine", a);
+	for (let e of [1, -1]) t.part(W(H(.17 * e, 1.27, .08), H(.03 * e, .95, .15), .085, .01, 3), "chest", a), t.part(W(H(.21 * e, 1.24, .03), H(.12 * e, .9, .09), .07, .006, 3), "chest", a), t.part(W(H(.12 * e, 1.27, -.08), H(.1 * e, .82, -.14), .085, .006, 3), "chest", a);
+	t.part(W(H(0, 1.27, -.1), H(0, .74, -.16), .09, .006, 3), "chest", a), t.part(U(H(0, 1.45, .05), [
 		.14,
 		.16,
 		.13
-	], [12, 9]), "head", a), t.part(W(U(0, 1.53, .14), [
+	], [12, 9]), "head", a), t.part(U(H(0, 1.53, .14), [
 		.11,
 		.04,
 		.08
 	], [8, 5], -.3), "head", a);
-	for (let e of [1, -1]) t.part(G(U(.11 * e, 1.44, .1), U(.15 * e, 1.26, .06), .05, .03, 5), "head", a);
+	for (let e of [1, -1]) t.part(W(H(.11 * e, 1.44, .1), H(.15 * e, 1.26, .06), .05, .03, 5), "head", a);
 	for (let [e, n, r] of [
 		[
 			0,
@@ -21669,43 +21669,43 @@ function pf(e = {}) {
 			-.05
 		]
 	]) {
-		let i = U(e, 1.56, .1), a = U(e + r * .6, 1.56 + n * .55, .09), o = U(e + r * 1.6, 1.56 + n, .06);
-		t.part(G(i, a, .03, .017, 5), "head", d), t.part(G(a, o, .017, .002, 4), "head", d);
+		let i = H(e, 1.56, .1), a = H(e + r * .6, 1.56 + n * .55, .09), o = H(e + r * 1.6, 1.56 + n, .06);
+		t.part(W(i, a, .03, .017, 5), "head", d), t.part(W(a, o, .017, .002, 4), "head", d);
 	}
-	t.part(W(U(0, 1.425, .165), [
+	t.part(U(H(0, 1.425, .165), [
 		.09,
 		.098,
 		.088
-	], [10, 8]), "head", p), t.part(W(U(0, 1.462, .23), [
+	], [10, 8]), "head", p), t.part(U(H(0, 1.462, .23), [
 		.08,
 		.025,
 		.035
 	], [8, 4]), "head", o);
-	for (let e of [1, -1]) t.part(W(U(.037 * e, 1.43, .238), [
+	for (let e of [1, -1]) t.part(U(H(.037 * e, 1.43, .238), [
 		.03,
 		.027,
 		.016
-	], [6, 5]), "head", u), t.part(W(U(.037 * e, 1.43, .25), [
+	], [6, 5]), "head", u), t.part(U(H(.037 * e, 1.43, .25), [
 		.012,
 		.01,
 		.006
-	], [5, 3]), "head", f, !0), t.part(W(U(.063 * e, 1.39, .215), [
+	], [5, 3]), "head", f, !0), t.part(U(H(.063 * e, 1.39, .215), [
 		.024,
 		.02,
 		.027
 	], [6, 4]), "head", o);
-	t.part(W(U(0, 1.4, .252), [
+	t.part(U(H(0, 1.4, .252), [
 		.011,
 		.015,
 		.008
 	], [4, 3]), "head", u);
-	for (let e = -3; e <= 3; e++) t.part(G(U(e * .012, 1.374, .238 - Math.abs(e) * .005), U(e * .012, 1.352, .24 - Math.abs(e) * .005), .006, .002, 3), "head", l);
-	t.part(W(U(0, 1.33, .205), [
+	for (let e = -3; e <= 3; e++) t.part(W(H(e * .012, 1.374, .238 - Math.abs(e) * .005), H(e * .012, 1.352, .24 - Math.abs(e) * .005), .006, .002, 3), "head", l);
+	t.part(U(H(0, 1.33, .205), [
 		.058,
 		.024,
 		.045
 	], [8, 5]), "jaw", p);
-	for (let e = -2; e <= 2; e++) t.part(G(U(e * .013, 1.34, .243 - Math.abs(e) * .005), U(e * .013, 1.36, .244 - Math.abs(e) * .005), .006, .002, 3), "jaw", l);
+	for (let e = -2; e <= 2; e++) t.part(W(H(e * .013, 1.34, .243 - Math.abs(e) * .005), H(e * .013, 1.36, .244 - Math.abs(e) * .005), .006, .002, 3), "jaw", l);
 	for (let e of [1, -1]) {
 		let n = m[e], r = `armU${e}`, i = `armL${e}`, o = `hand${e}`, s = `claw${e}`, d = t.skin((e) => {
 			let t = Math.max(0, Math.min(1, e.distanceTo(n.Sh) / .1));
@@ -21714,35 +21714,35 @@ function pf(e = {}) {
 			let t = Math.max(0, Math.min(1, e.distanceTo(n.El) / .06));
 			return t >= 1 ? [[i, 1]] : [[i, .5 + .5 * t], [r, .5 - .5 * t]];
 		});
-		t.part(W(n.Sh.clone().add(U(0, .01, 0)), [
+		t.part(U(n.Sh.clone().add(H(0, .01, 0)), [
 			.075,
 			.065,
 			.075
-		]), d, a), t.part(G(n.Sh, n.El.clone().add(n.up.clone().multiplyScalar(.03)), .065, .12, 9), d, (e, t) => t.dot(n.up) > .7 ? u : a(e, t));
+		]), d, a), t.part(W(n.Sh, n.El.clone().add(n.up.clone().multiplyScalar(.03)), .065, .12, 9), d, (e, t) => t.dot(n.up) > .7 ? u : a(e, t));
 		for (let i = 0; i < 7; i++) {
-			let o = i / 7 * Yd + .4, s = .105, c = n.El.clone().add(n.up.clone().multiplyScalar(.03)), l = U(e, 0, 0), u = U(0, 0, 1), d = c.clone().add(l.clone().multiplyScalar(Math.cos(o) * s)).add(u.clone().multiplyScalar(Math.sin(o) * s * .9)), f = .1 + .09 * Gd(i, e, 6, 3) + (Math.sin(o) < 0 ? .06 : 0);
-			t.part(G(d, d.clone().add(U(.01 * e * Math.cos(o), -f, -.02)), .032, .003, 3), r, a);
+			let o = i / 7 * Xd + .4, s = .105, c = n.El.clone().add(n.up.clone().multiplyScalar(.03)), l = H(e, 0, 0), u = H(0, 0, 1), d = c.clone().add(l.clone().multiplyScalar(Math.cos(o) * s)).add(u.clone().multiplyScalar(Math.sin(o) * s * .9)), f = .1 + .09 * Kd(i, e, 6, 3) + (Math.sin(o) < 0 ? .06 : 0);
+			t.part(W(d, d.clone().add(H(.01 * e * Math.cos(o), -f, -.02)), .032, .003, 3), r, a);
 		}
-		t.part(G(n.El.clone().add(n.up.clone().multiplyScalar(-.02)), n.Wr, .034, .025, 7), f, c), t.part(W(n.El, [
+		t.part(W(n.El.clone().add(n.up.clone().multiplyScalar(-.02)), n.Wr, .034, .025, 7), f, c), t.part(U(n.El, [
 			.032,
 			.03,
 			.032
-		], [6, 5]), f, c), t.part(W(n.Wr.clone().add(n.fore.clone().multiplyScalar(.035)), [
+		], [6, 5]), f, c), t.part(U(n.Wr.clone().add(n.fore.clone().multiplyScalar(.035)), [
 			.05,
 			.055,
 			.04
 		], [7, 5]), o, c);
 		for (let e = 0; e < 4; e++) {
 			let r = (e - 1.5) * .24, i = n.fore.clone().multiplyScalar(Math.cos(r)).add(n.spread.clone().multiplyScalar(Math.sin(r))).normalize(), a = n.Kn.clone().add(n.spread.clone().multiplyScalar((e - 1.5) * .022)), o = .1 - Math.abs(e - 1.5) * .01, u = a.clone().add(i.clone().multiplyScalar(o)), d = i.clone().add(n.palm.clone().multiplyScalar(.45)).normalize(), f = u.clone().add(d.clone().multiplyScalar(o * .8)), p = d.clone().add(n.palm.clone().multiplyScalar(.5)).normalize();
-			t.part(G(a, u, .015, .012, 5), s, c), t.part(W(u, [
+			t.part(W(a, u, .015, .012, 5), s, c), t.part(U(u, [
 				.013,
 				.013,
 				.013
-			], [5, 4]), s, c), t.part(G(u, f, .012, .009, 5), s, c), t.part(G(f, f.clone().add(p.multiplyScalar(.065)), .009, .001, 4), s, l);
+			], [5, 4]), s, c), t.part(W(u, f, .012, .009, 5), s, c), t.part(W(f, f.clone().add(p.multiplyScalar(.065)), .009, .001, 4), s, l);
 		}
 		{
 			let e = n.Wr.clone().add(n.fore.clone().multiplyScalar(.025)).add(n.palm.clone().multiplyScalar(.025)).add(n.spread.clone().multiplyScalar(-.03)), r = n.fore.clone().multiplyScalar(.5).add(n.palm.clone().multiplyScalar(.55)).add(n.spread.clone().multiplyScalar(-.45)).normalize(), i = e.clone().add(r.clone().multiplyScalar(.07));
-			t.part(G(e, i, .012, .009, 5), o, c), t.part(G(i, i.clone().add(r.add(n.palm.clone().multiplyScalar(.4)).normalize().multiplyScalar(.04)), .008, .001, 4), o, l);
+			t.part(W(e, i, .012, .009, 5), o, c), t.part(W(i, i.clone().add(r.add(n.palm.clone().multiplyScalar(.4)).normalize().multiplyScalar(.04)), .008, .001, 4), o, l);
 		}
 	}
 	let y = t.mesh(e.glow || "#5ff0a0", 1.3), b = (e, t = 1, n = 0) => ({
@@ -21750,15 +21750,15 @@ function pf(e = {}) {
 			0,
 			1,
 			2
-		].map((r) => [`shroud${r}`, K(n * (.12 + .08 * r) + .05 * t * J(e - r * .2), .15 * t * J(e * .5 - r * .25), .05 * t * Xd(e - r * .2))])),
-		...Object.fromEntries(v.flatMap((r, i) => r.map((r, a) => [r, K(n * .3 + .16 * t * J(e + i / 6 + a * .15), .1 * t * Xd(e * .5 + i / 6), .14 * t * J(e * 1.3 + i / 6 - a * .2))])))
-	}), x = U(1, 0, 0), S = U(0, 0, 1), C = (e, { fwd: t = 0, out: n = 0, bend: r = 0, curl: i = 0, wrist: a = 0, twist: o = 0 } = {}) => {
+		].map((r) => [`shroud${r}`, G(n * (.12 + .08 * r) + .05 * t * q(e - r * .2), .15 * t * q(e * .5 - r * .25), .05 * t * Zd(e - r * .2))])),
+		...Object.fromEntries(v.flatMap((r, i) => r.map((r, a) => [r, G(n * .3 + .16 * t * q(e + i / 6 + a * .15), .1 * t * Zd(e * .5 + i / 6), .14 * t * q(e * 1.3 + i / 6 - a * .2))])))
+	}), x = H(1, 0, 0), S = H(0, 0, 1), C = (e, { fwd: t = 0, out: n = 0, bend: r = 0, curl: i = 0, wrist: a = 0, twist: o = 0 } = {}) => {
 		let s = m[e];
 		return {
-			[`armU${e}`]: Wd(Rd, -o * e).multiply(Wd(S, n * e)).multiply(Wd(x, -t)),
-			[`armL${e}`]: Wd(s.hinge, -r),
-			[`hand${e}`]: Wd(s.hinge, -a),
-			[`claw${e}`]: Wd(s.spread, i * e)
+			[`armU${e}`]: Gd(zd, -o * e).multiply(Gd(S, n * e)).multiply(Gd(x, -t)),
+			[`armL${e}`]: Gd(s.hinge, -r),
+			[`hand${e}`]: Gd(s.hinge, -a),
+			[`claw${e}`]: Gd(s.spread, i * e)
 		};
 	}, w = (e, t) => ({
 		...C(1, e),
@@ -21767,8 +21767,8 @@ function pf(e = {}) {
 	return {
 		root: y,
 		clips: [
-			q(t, "Idle", 3, (e) => {
-				let t = (e) => Y(.25, .48, .78, (e % 1 + 1) % 1), n = .06 * J(e);
+			K(t, "Idle", 3, (e) => {
+				let t = (e) => J(.25, .48, .78, (e % 1 + 1) % 1), n = .06 * q(e);
 				return {
 					q: {
 						...b(e),
@@ -21784,38 +21784,38 @@ function pf(e = {}) {
 							curl: .15 + .85 * T(t, e, .12) - .4 * T(t, e, .35) * 0,
 							wrist: .25 * T(t, e, .08)
 						}),
-						head: K(.08 * J(e + .2), .15 * J(e * .5), .05 * J(e)),
-						jaw: K(.3 + .12 * Math.max(0, J(e * 2)), 0, 0),
-						spine: K(.06 + .03 * J(e), 0, 0)
+						head: G(.08 * q(e + .2), .15 * q(e * .5), .05 * q(e)),
+						jaw: G(.3 + .12 * Math.max(0, q(e * 2)), 0, 0),
+						spine: G(.06 + .03 * q(e), 0, 0)
 					},
-					p: { root: U(0, .04 * J(e), 0) }
+					p: { root: H(0, .04 * q(e), 0) }
 				};
 			}),
-			q(t, "Walk", 1.2, (e) => ({
+			K(t, "Walk", 1.2, (e) => ({
 				q: {
 					...b(e * 2, 1.3, .45),
-					root: K(.2, 0, .05 * J(e)),
+					root: G(.2, 0, .05 * q(e)),
 					...w({
-						fwd: -.4 + .18 * J(e),
+						fwd: -.4 + .18 * q(e),
 						out: .12,
-						bend: .3 + .12 * J(e - .1),
-						curl: .3 + .1 * J(e - .2)
+						bend: .3 + .12 * q(e - .1),
+						curl: .3 + .1 * q(e - .2)
 					}, {
-						fwd: -.4 + .18 * J(e + .5),
+						fwd: -.4 + .18 * q(e + .5),
 						out: .12,
-						bend: .3 + .12 * J(e + .4),
-						curl: .3 + .1 * J(e + .3)
+						bend: .3 + .12 * q(e + .4),
+						curl: .3 + .1 * q(e + .3)
 					}),
-					jaw: K(.3, 0, 0)
+					jaw: G(.3, 0, 0)
 				},
-				p: { root: U(0, .03 * J(e * 2), 0) }
+				p: { root: H(0, .03 * q(e * 2), 0) }
 			})),
-			q(t, "Attack", .7, (e) => {
-				let t = Y(0, .3, .45, e), n = Y(.38, .52, .9, e), r = Y(0, .33, .48, e), i = Y(.4, .55, .9, e), a = Y(.46, .6, .95, e);
+			K(t, "Attack", .7, (e) => {
+				let t = J(0, .3, .45, e), n = J(.38, .52, .9, e), r = J(0, .33, .48, e), i = J(.4, .55, .9, e), a = J(.46, .6, .95, e);
 				return {
 					q: {
 						...b(e, 1.5, .2 * n),
-						chest: K(.15 * n, -.45 * t + .5 * n, 0),
+						chest: G(.15 * n, -.45 * t + .5 * n, 0),
 						...w({
 							fwd: .1 + .3 * t - .25 * n,
 							out: .2 * t,
@@ -21828,14 +21828,14 @@ function pf(e = {}) {
 							curl: -.45 * t + 1.1 * a,
 							wrist: .5 * r - .5 * i
 						}),
-						jaw: K(.3 + .4 * n, 0, 0),
-						head: K(.15 * n, .25 * n, 0)
+						jaw: G(.3 + .4 * n, 0, 0),
+						head: G(.15 * n, .25 * n, 0)
 					},
-					p: { root: U(0, .04 * t, .12 * n) }
+					p: { root: H(0, .04 * t, .12 * n) }
 				};
 			}),
-			q(t, "Attack2", .75, (e) => {
-				let t = Y(0, .35, .5, e), n = Y(.42, .56, .92, e), r = Y(.46, .6, .92, e), i = Y(.52, .64, .96, e), a = (e) => ({
+			K(t, "Attack2", .75, (e) => {
+				let t = J(0, .35, .5, e), n = J(.42, .56, .92, e), r = J(.46, .6, .92, e), i = J(.52, .64, .96, e), a = (e) => ({
 					fwd: -.45 * t + 1.55 * n,
 					out: .3 * t - .2 * n + e,
 					bend: .2 + .8 * t - .55 * r,
@@ -21845,14 +21845,14 @@ function pf(e = {}) {
 					q: {
 						...b(e, 1.5, .3 * n),
 						...w(a(0), a(.04)),
-						spine: K(-.2 * t + .4 * n, 0, 0),
-						jaw: K(.3 + .5 * t, 0, 0)
+						spine: G(-.2 * t + .4 * n, 0, 0),
+						jaw: G(.3 + .5 * t, 0, 0)
 					},
-					p: { root: U(0, .08 * t - .04 * n, .1 * n) }
+					p: { root: H(0, .08 * t - .04 * n, .1 * n) }
 				};
 			}),
-			q(t, "Heavy", 1.1, (e) => {
-				let t = Y(0, .35, .55, e), n = Y(.5, .62, .95, e), r = Y(0, .4, .6, e), i = (e) => ({
+			K(t, "Heavy", 1.1, (e) => {
+				let t = J(0, .35, .55, e), n = J(.5, .62, .95, e), r = J(0, .4, .6, e), i = (e) => ({
 					fwd: .45 * t + 1.3 * n,
 					out: 1.65 * t + e - .1 * n,
 					bend: .2 - .55 * r + .15 * n,
@@ -21863,15 +21863,15 @@ function pf(e = {}) {
 					q: {
 						...b(e * 1.5, 2, .6 * n),
 						...w(i(0), i(.06)),
-						spine: K(-.35 * t + .5 * n, 0, 0),
-						head: K(-.5 * t + .3 * n, 0, 0),
-						jaw: K(.3 + .6 * t, 0, 0)
+						spine: G(-.35 * t + .5 * n, 0, 0),
+						head: G(-.5 * t + .3 * n, 0, 0),
+						jaw: G(.3 + .6 * t, 0, 0)
 					},
-					p: { root: U(0, .18 * t - .08 * n, .38 * Zd(.5, .8, e)) }
+					p: { root: H(0, .18 * t - .08 * n, .38 * Qd(.5, .8, e)) }
 				};
 			}),
-			q(t, "Hit", .45, (e) => {
-				let t = Y(0, .2, 1, e), n = Y(0, .26, 1, e), r = {
+			K(t, "Hit", .45, (e) => {
+				let t = J(0, .2, 1, e), n = J(0, .26, 1, e), r = {
 					fwd: .85 * t,
 					out: -.45 * t,
 					bend: .1 + 1.5 * n,
@@ -21881,15 +21881,15 @@ function pf(e = {}) {
 					q: {
 						...b(e * 2, 1 + 2 * t, -.3 * t),
 						...w(r, r),
-						spine: K(-.3 * t, .2 * t, 0),
-						head: K(-.35 * t, -.2 * t, 0),
-						jaw: K(.3 + .3 * t, 0, 0)
+						spine: G(-.3 * t, .2 * t, 0),
+						head: G(-.35 * t, -.2 * t, 0),
+						jaw: G(.3 + .3 * t, 0, 0)
 					},
-					p: { root: U(0, .03 * t, -.08 * t) }
+					p: { root: H(0, .03 * t, -.08 * t) }
 				};
 			}),
-			q(t, "Death", 1.6, (e) => {
-				let t = Y(0, .18, .42, e), n = Zd(.2, .9, e), r = 1 - .72 * n, i = (e) => ({
+			K(t, "Death", 1.6, (e) => {
+				let t = J(0, .18, .42, e), n = Qd(.2, .9, e), r = 1 - .72 * n, i = (e) => ({
 					fwd: 2.3 * t + .35 * n,
 					out: .4 * t - .3 * n + e,
 					bend: .1 - .35 * t + .6 * n,
@@ -21899,16 +21899,16 @@ function pf(e = {}) {
 					q: {
 						...b(e * 2, 2 * t + .3, -.5 * n),
 						...w(i(0), i(.1)),
-						spine: K(.15 * n - .3 * t, 0, 0),
-						head: K(-.5 * t + .5 * n, 0, 0),
-						jaw: K(.3 + .6 * t, 0, 0)
+						spine: G(.15 * n - .3 * t, 0, 0),
+						head: G(-.5 * t + .5 * n, 0, 0),
+						jaw: G(.3 + .6 * t, 0, 0)
 					},
-					p: { root: U(0, .1 * t - .74 * n, 0) },
-					s: { root: U(1 + .3 * n, r, 1 + .3 * n) }
+					p: { root: H(0, .1 * t - .74 * n, 0) },
+					s: { root: H(1 + .3 * n, r, 1 + .3 * n) }
 				};
 			}),
-			q(t, "Cast", 1, (e) => {
-				let t = Y(.05, .4, .9, e), n = Y(.1, .45, .92, e), r = .06 * J(e * 11) * t, i = (e) => ({
+			K(t, "Cast", 1, (e) => {
+				let t = J(.05, .4, .9, e), n = J(.1, .45, .92, e), r = .06 * q(e * 11) * t, i = (e) => ({
 					fwd: .85 * t + r,
 					out: 1.3 * t + e,
 					bend: .15 - .4 * n,
@@ -21919,17 +21919,17 @@ function pf(e = {}) {
 					q: {
 						...b(e * 1.5, 1.5, -.2 * t),
 						...w(i(0), i(.05)),
-						spine: K(-.25 * t, 0, 0),
-						head: K(-.45 * t, 0, 0),
-						jaw: K(.3 + .5 * t, 0, 0)
+						spine: G(-.25 * t, 0, 0),
+						head: G(-.45 * t, 0, 0),
+						jaw: G(.3 + .5 * t, 0, 0)
 					},
-					p: { root: U(0, .1 * t, 0) }
+					p: { root: H(0, .1 * t, 0) }
 				};
 			})
 		]
 	};
 }
-function mf(e, t, n = 0, r = .22, i = [
+function hf(e, t, n = 0, r = .22, i = [
 	0,
 	0,
 	0
@@ -21944,45 +21944,45 @@ function mf(e, t, n = 0, r = .22, i = [
 	].map(([e, t]) => new ke(Math.max(1e-4, e), t)), o = new Xe(a, 8).rotateY(Math.PI / 8), s = o.attributes.position, c = new P(), l = 1 / Math.cos(Math.PI / 8);
 	for (let e = 0; e < s.count; e++) {
 		c.fromBufferAttribute(s, e);
-		let r = 1 + (Gd(Math.round(c.x * 1e3), Math.round(c.y * 1e3), Math.round(c.z * 1e3), n) - .5) * .12;
+		let r = 1 + (Kd(Math.round(c.x * 1e3), Math.round(c.y * 1e3), Math.round(c.z * 1e3), n) - .5) * .12;
 		s.setXYZ(e, c.x * t[0] * l * r, c.y * t[1] * r, c.z * t[2] * l * r);
 	}
 	return o.rotateX(i[0]).rotateY(i[1]).rotateZ(i[2]), o.translate(e.x, e.y, e.z), o;
 }
-function hf(e = {}) {
-	let t = new zd(e.seed || 67), n = e.seed || 67;
+function gf(e = {}) {
+	let t = new Bd(e.seed || 67), n = e.seed || 67;
 	t.crease = 28 * Math.PI / 180;
-	let r = new N(e.stone || "#46525e"), i = new N(e.stoneHi || "#5a6774"), a = new N("#2c343e"), o = new N(e.moss || "#5e6c1e"), s = new N("#7e8c2a"), c = new N("#68761a"), l = new N("#5e3a20"), u = new N("#84552c"), d = new N("#121416"), f = new N("#ffb24a"), p = (e, t) => t.y > .8 && Gd(Math.round(e.x * 18), Math.round(e.y * 18), Math.round(e.z * 18), n) > .72 ? o : t.y > .35 ? Jd(r, i, (t.y - .35) * 2) : t.y < -.35 ? a : r;
-	t.bone("root", null, U(0, .62, 0)), t.bone("spine", t.by.get("root"), U(0, .84, 0)), t.bone("chest", t.by.get("spine"), U(0, 1.22, .02)), t.bone("head", t.by.get("chest"), U(0, 1.5, .12));
+	let r = new N(e.stone || "#46525e"), i = new N(e.stoneHi || "#5a6774"), a = new N("#2c343e"), o = new N(e.moss || "#5e6c1e"), s = new N("#7e8c2a"), c = new N("#68761a"), l = new N("#5e3a20"), u = new N("#84552c"), d = new N("#121416"), f = new N("#ffb24a"), p = (e, t) => t.y > .8 && Kd(Math.round(e.x * 18), Math.round(e.y * 18), Math.round(e.z * 18), n) > .72 ? o : t.y > .35 ? Yd(r, i, (t.y - .35) * 2) : t.y < -.35 ? a : r;
+	t.bone("root", null, H(0, .62, 0)), t.bone("spine", t.by.get("root"), H(0, .84, 0)), t.bone("chest", t.by.get("spine"), H(0, 1.22, .02)), t.bone("head", t.by.get("chest"), H(0, 1.5, .12));
 	for (let e of [1, -1]) {
-		let n = t.bone(`armU${e}`, t.by.get("chest"), U(.48 * e, 1.48, 0)), r = t.bone(`armL${e}`, n, U(.6 * e, 1.08, .05));
-		t.bone(`fist${e}`, r, U(.6 * e, .62, .14));
-		let i = t.bone(`legU${e}`, t.by.get("root"), U(.19 * e, .58, 0)), a = t.bone(`legL${e}`, i, U(.21 * e, .33, .03));
-		t.bone(`foot${e}`, a, U(.21 * e, .09, .02));
+		let n = t.bone(`armU${e}`, t.by.get("chest"), H(.48 * e, 1.48, 0)), r = t.bone(`armL${e}`, n, H(.6 * e, 1.08, .05));
+		t.bone(`fist${e}`, r, H(.6 * e, .62, .14));
+		let i = t.bone(`legU${e}`, t.by.get("root"), H(.19 * e, .58, 0)), a = t.bone(`legL${e}`, i, H(.21 * e, .33, .03));
+		t.bone(`foot${e}`, a, H(.21 * e, .09, .02));
 	}
 	let h = 0, g = (e, r, i, a = .22, o = [
 		0,
 		0,
 		0
-	]) => t.part(mf(e, r, n + ++h, a, o), i, p);
-	g(U(0, .62, 0), [
+	]) => t.part(hf(e, r, n + ++h, a, o), i, p);
+	g(H(0, .62, 0), [
 		.25,
 		.08,
 		.17
-	], "root", .3), g(U(0, .78, .01), [
+	], "root", .3), g(H(0, .78, .01), [
 		.2,
 		.1,
 		.16
-	], "spine", .3), g(U(0, 1.18, 0), [
+	], "spine", .3), g(H(0, 1.18, 0), [
 		.38,
 		.25,
 		.25
-	], "chest", .28), g(U(0, 1.38, -.12), [
+	], "chest", .28), g(H(0, 1.38, -.12), [
 		.3,
 		.14,
 		.15
 	], "chest", .3);
-	for (let e of [1, -1]) g(U(.2 * e, 1.34, .17), [
+	for (let e of [1, -1]) g(H(.2 * e, 1.34, .17), [
 		.15,
 		.1,
 		.08
@@ -21990,7 +21990,7 @@ function hf(e = {}) {
 		.1,
 		0,
 		.08 * e
-	]), g(U(.22 * e, 1.02, .15), [
+	]), g(H(.22 * e, 1.02, .15), [
 		.13,
 		.08,
 		.08
@@ -21999,7 +21999,7 @@ function hf(e = {}) {
 		0,
 		-.06 * e
 	]);
-	t.part(new k(.17, .19, .08, 10).rotateX(Math.PI / 2).translate(0, 1.16, .25), "chest", p), t.part(new I(.115, .016, 4, 14).translate(0, 1.16, .293), "chest", a), t.part(new k(.045, .045, .04, 8).rotateX(Math.PI / 2).translate(0, 1.16, .282), "chest", d), t.part(W(U(0, 1.16, .27), [
+	t.part(new k(.17, .19, .08, 10).rotateX(Math.PI / 2).translate(0, 1.16, .25), "chest", p), t.part(new I(.115, .016, 4, 14).translate(0, 1.16, .293), "chest", a), t.part(new k(.045, .045, .04, 8).rotateX(Math.PI / 2).translate(0, 1.16, .282), "chest", d), t.part(U(H(0, 1.16, .27), [
 		.022,
 		.022,
 		.01
@@ -22008,17 +22008,17 @@ function hf(e = {}) {
 		[-.07, 1.25],
 		[.08, 1.09],
 		[.1, 1.23]
-	]) t.part(W(U(e, n, .295), [
+	]) t.part(U(H(e, n, .295), [
 		.012,
 		.012,
 		.006
 	], [5, 3]), "chest", d);
-	g(U(0, 1.54, .15), [
+	g(H(0, 1.54, .15), [
 		.13,
 		.11,
 		.12
 	], "head", .25);
-	for (let e of [1, -1]) g(U(.1 * e, 1.69, .13), [
+	for (let e of [1, -1]) g(H(.1 * e, 1.69, .13), [
 		.05,
 		.075,
 		.05
@@ -22026,18 +22026,18 @@ function hf(e = {}) {
 		0,
 		0,
 		-.35 * e
-	]), t.part(W(U(.052 * e, 1.565, .268), [
+	]), t.part(U(H(.052 * e, 1.565, .268), [
 		.026,
 		.026,
 		.012
-	], [6, 4]), "head", d), t.part(W(U(.052 * e, 1.565, .272), [
+	], [6, 4]), "head", d), t.part(U(H(.052 * e, 1.565, .272), [
 		.011,
 		.011,
 		.005
 	], [5, 3]), "head", f, !0);
 	t.part(new F(.11, .035, .02).translate(0, 1.485, .266), "head", d);
 	for (let e of [1, -1]) {
-		g(U(.48 * e, 1.5, 0), [
+		g(H(.48 * e, 1.5, 0), [
 			.17,
 			.15,
 			.16
@@ -22045,19 +22045,19 @@ function hf(e = {}) {
 			0,
 			0,
 			.15 * e
-		]), g(U(.55 * e, 1.27, .02), [
+		]), g(H(.55 * e, 1.27, .02), [
 			.11,
 			.14,
 			.11
-		], `armU${e}`, .25), g(U(.6 * e, 1.08, .05), [
+		], `armU${e}`, .25), g(H(.6 * e, 1.08, .05), [
 			.1,
 			.07,
 			.1
-		], `armL${e}`, .3), g(U(.6 * e, .86, .09), [
+		], `armL${e}`, .3), g(H(.6 * e, .86, .09), [
 			.14,
 			.19,
 			.14
-		], `armL${e}`, .25), g(U(.6 * e, .58, .14), [
+		], `armL${e}`, .25), g(H(.6 * e, .58, .14), [
 			.13,
 			.1,
 			.13
@@ -22066,39 +22066,39 @@ function hf(e = {}) {
 			-1,
 			0,
 			1
-		]) g(U((.6 + t * .075) * e, .5, .2), [
+		]) g(H((.6 + t * .075) * e, .5, .2), [
 			.035,
 			.04,
 			.045
 		], `fist${e}`, .35);
 		t.part(new I(.165, .035, 5, 12).rotateX(Math.PI / 2).translate(.6 * e, .76, .09), `armL${e}`, (e, t) => t.y > .3 ? u : l);
 		let n = [
-			U(.73 * e, .72, .16),
-			U(.68 * e, .42, .22),
-			U(.66 * e, .12, .28),
-			U(.6 * e, .03, .4),
-			U(.45 * e, .03, .5)
+			H(.73 * e, .72, .16),
+			H(.68 * e, .42, .22),
+			H(.66 * e, .12, .28),
+			H(.6 * e, .03, .4),
+			H(.45 * e, .03, .5)
 		], r = 0;
 		for (let i = 0; i < n.length - 1; i++) {
 			let a = n[i], o = n[i + 1], s = a.distanceTo(o), c = Math.max(2, Math.round(s / .055));
 			for (let n = 0; n < c; n++) {
 				let i = a.clone().lerp(o, (n + .5) / c), s = o.clone().sub(a).normalize(), d = new I(.03, .01, 3, 6).scale(1, 1.5, 1);
-				r++ % 2 && d.rotateY(Math.PI / 2), d.applyQuaternion(new m().setFromUnitVectors(Rd, s)).translate(i.x, i.y, i.z), t.part(d, `armL${e}`, (e, t) => t.y > .3 ? u : l);
+				r++ % 2 && d.rotateY(Math.PI / 2), d.applyQuaternion(new m().setFromUnitVectors(zd, s)).translate(i.x, i.y, i.z), t.part(d, `armL${e}`, (e, t) => t.y > .3 ? u : l);
 			}
 		}
-		g(U(.19 * e, .47, .02), [
+		g(H(.19 * e, .47, .02), [
 			.12,
 			.11,
 			.12
-		], `legU${e}`, .28), g(U(.21 * e, .33, .04), [
+		], `legU${e}`, .28), g(H(.21 * e, .33, .04), [
 			.1,
 			.06,
 			.1
-		], `legL${e}`, .3), g(U(.21 * e, .2, .04), [
+		], `legL${e}`, .3), g(H(.21 * e, .2, .04), [
 			.11,
 			.1,
 			.11
-		], `legL${e}`, .28), g(U(.21 * e, .055, .08), [
+		], `legL${e}`, .28), g(H(.21 * e, .055, .08), [
 			.13,
 			.055,
 			.17
@@ -22107,230 +22107,230 @@ function hf(e = {}) {
 	let _ = [
 		[
 			"chest",
-			U(-.25, 1.4, .21),
-			U(-.12, 1.02, .25)
+			H(-.25, 1.4, .21),
+			H(-.12, 1.02, .25)
 		],
 		[
 			"chest",
-			U(.3, 1.32, .2),
-			U(.18, .98, .22)
+			H(.3, 1.32, .2),
+			H(.18, .98, .22)
 		],
 		[
 			"chest",
-			U(-.05, 1.34, .25),
-			U(.04, 1.27, .27)
+			H(-.05, 1.34, .25),
+			H(.04, 1.27, .27)
 		],
 		[
 			"spine",
-			U(.1, .86, .17),
-			U(.05, .7, .17)
+			H(.1, .86, .17),
+			H(.05, .7, .17)
 		],
 		[
 			"head",
-			U(-.08, 1.64, .25),
-			U(-.05, 1.5, .27)
+			H(-.08, 1.64, .25),
+			H(-.05, 1.5, .27)
 		]
 	];
 	for (let e of [1, -1]) _.push([
 		`armL${e}`,
-		U(.68 * e, 1, .2),
-		U(.62 * e, .7, .24)
+		H(.68 * e, 1, .2),
+		H(.62 * e, .7, .24)
 	], [
 		`legU${e}`,
-		U(.25 * e, .56, .13),
-		U(.2 * e, .4, .14)
+		H(.25 * e, .56, .13),
+		H(.2 * e, .4, .14)
 	], [
 		`armU${e}`,
-		U(.4 * e, 1.62, .12),
-		U(.5 * e, 1.4, .16)
+		H(.4 * e, 1.62, .12),
+		H(.5 * e, 1.4, .16)
 	]);
 	_.push([
 		"chest",
-		U(.05, 1.42, .22),
-		U(.25, 1.24, .24)
+		H(.05, 1.42, .22),
+		H(.25, 1.24, .24)
 	], [
 		"chest",
-		U(-.3, 1.08, .2),
-		U(-.1, .96, .2)
+		H(-.3, 1.08, .2),
+		H(-.1, .96, .2)
 	]);
 	for (let e of [1, -1]) _.push([
 		`legL${e}`,
-		U(.25 * e, .29, .14),
-		U(.18 * e, .1, .15)
+		H(.25 * e, .29, .14),
+		H(.18 * e, .1, .15)
 	], [
 		`armU${e}`,
-		U(.58 * e, 1.38, .13),
-		U(.52 * e, 1.16, .13)
+		H(.58 * e, 1.38, .13),
+		H(.52 * e, 1.16, .13)
 	]);
 	for (let [e, n, r] of _) {
-		let i = n.clone().lerp(r, .33).add(U(.025, 0, .01)), a = n.clone().lerp(r, .66).add(U(-.02, 0, .01));
-		t.part(G(n, i, .018, .016, 3), e, c), t.part(G(i, a, .016, .013, 3), e, c), t.part(G(a, r, .013, .004, 3), e, c);
+		let i = n.clone().lerp(r, .33).add(H(.025, 0, .01)), a = n.clone().lerp(r, .66).add(H(-.02, 0, .01));
+		t.part(W(n, i, .018, .016, 3), e, c), t.part(W(i, a, .016, .013, 3), e, c), t.part(W(a, r, .013, .004, 3), e, c);
 	}
 	let v = (e, n, r = 1) => {
-		t.part(W(e.clone().add(U(0, .015 * r, 0)), [
+		t.part(U(e.clone().add(H(0, .015 * r, 0)), [
 			.03 * r,
 			.025 * r,
 			.03 * r
 		], [6, 4]), n, o);
 		for (let i = 0; i < 12; i++) {
-			let a = i / 12 * Yd + i % 2 * .3, c = .35 + .5 * (i * 7 % 5) / 5, l = U(Math.cos(a) * Math.cos(c), Math.sin(c) + .3, Math.sin(a) * Math.cos(c)).normalize();
-			t.part(G(e.clone().add(U(0, .012 * r, 0)), e.clone().add(l.clone().multiplyScalar((.045 + i % 3 * .015) * r)), .016 * r, .002, 3), n, i % 3 ? s : o);
+			let a = i / 12 * Xd + i % 2 * .3, c = .35 + .5 * (i * 7 % 5) / 5, l = H(Math.cos(a) * Math.cos(c), Math.sin(c) + .3, Math.sin(a) * Math.cos(c)).normalize();
+			t.part(W(e.clone().add(H(0, .012 * r, 0)), e.clone().add(l.clone().multiplyScalar((.045 + i % 3 * .015) * r)), .016 * r, .002, 3), n, i % 3 ? s : o);
 		}
 	};
-	for (let e of [1, -1]) v(U(.11 * e, 1.77, .13), "head", 1.5), v(U(.46 * e, 1.66, .02), `armU${e}`, 1.9), v(U(.62 * e, 1, .18), `armL${e}`, 1.6), v(U(.21 * e, .4, .12), `legU${e}`, 1.3), v(U(.66 * e, .6, .12), `fist${e}`, 1.2);
-	v(U(-.2, 1.44, .12), "chest", 1.8), v(U(.16, .71, .08), "root", 1.3), v(U(.27, 1.3, .22), "chest", 1.3);
+	for (let e of [1, -1]) v(H(.11 * e, 1.77, .13), "head", 1.5), v(H(.46 * e, 1.66, .02), `armU${e}`, 1.9), v(H(.62 * e, 1, .18), `armL${e}`, 1.6), v(H(.21 * e, .4, .12), `legU${e}`, 1.3), v(H(.66 * e, .6, .12), `fist${e}`, 1.2);
+	v(H(-.2, 1.44, .12), "chest", 1.8), v(H(.16, .71, .08), "root", 1.3), v(H(.27, 1.3, .22), "chest", 1.3);
 	let y = t.mesh(e.glow || "#ff8418", 1), b = {
-		armU1: K(-.1, 0, .12),
-		"armU-1": K(-.1, 0, -.12),
-		armL1: K(-.25, 0, 0),
-		"armL-1": K(-.25, 0, 0)
+		armU1: G(-.1, 0, .12),
+		"armU-1": G(-.1, 0, -.12),
+		armL1: G(-.25, 0, 0),
+		"armL-1": G(-.25, 0, 0)
 	};
 	return {
 		root: y,
 		clips: [
-			q(t, "Idle", 3.2, (e) => ({
+			K(t, "Idle", 3.2, (e) => ({
 				q: {
 					...b,
-					chest: K(.06 + .03 * J(e), .06 * J(e * .5), 0),
-					head: K(.05 * J(e), .25 * J(e * .5 + .2), 0),
-					armU1: K(-.1 + .04 * J(e), 0, .12),
-					"armU-1": K(-.1 + .04 * J(e + .3), 0, -.12)
+					chest: G(.06 + .03 * q(e), .06 * q(e * .5), 0),
+					head: G(.05 * q(e), .25 * q(e * .5 + .2), 0),
+					armU1: G(-.1 + .04 * q(e), 0, .12),
+					"armU-1": G(-.1 + .04 * q(e + .3), 0, -.12)
 				},
-				p: { root: U(0, -.012 + .008 * J(e), 0) }
+				p: { root: H(0, -.012 + .008 * q(e), 0) }
 			})),
-			q(t, "Walk", 1.1, (e) => {
+			K(t, "Walk", 1.1, (e) => {
 				let t = {};
 				for (let n of [1, -1]) {
-					let r = n > 0 ? 0 : .5, i = J(e + r), a = Math.max(0, -Xd(e + r));
-					t[`legU${n}`] = K(-.38 * i - .15 * a, 0, 0), t[`legL${n}`] = K(.65 * a, 0, 0), t[`armU${n}`] = K(-.1 + .3 * J(e + r + .5), 0, .12 * n), t[`armL${n}`] = K(-.3, 0, 0);
+					let r = n > 0 ? 0 : .5, i = q(e + r), a = Math.max(0, -Zd(e + r));
+					t[`legU${n}`] = G(-.38 * i - .15 * a, 0, 0), t[`legL${n}`] = G(.65 * a, 0, 0), t[`armU${n}`] = G(-.1 + .3 * q(e + r + .5), 0, .12 * n), t[`armL${n}`] = G(-.3, 0, 0);
 				}
 				return {
 					q: {
 						...t,
-						root: K(0, .08 * J(e), .06 * J(e)),
-						chest: K(.12, -.1 * J(e), -.04 * J(e))
+						root: G(0, .08 * q(e), .06 * q(e)),
+						chest: G(.12, -.1 * q(e), -.04 * q(e))
 					},
-					p: { root: U(.03 * J(e), -.035 * Math.abs(Xd(e)), 0) }
+					p: { root: H(.03 * q(e), -.035 * Math.abs(Zd(e)), 0) }
 				};
 			}),
-			q(t, "Attack", .9, (e) => {
-				let t = Y(0, .38, .52, e), n = Y(.45, .58, .95, e);
+			K(t, "Attack", .9, (e) => {
+				let t = J(0, .38, .52, e), n = J(.45, .58, .95, e);
 				return {
 					q: {
 						...b,
-						chest: K(.1 + .2 * n, .45 * t - .6 * n, 0),
-						"armU-1": K(.5 * t - 1.6 * n, .4 * n, -.6 * t + .2 * n),
-						"armL-1": K(-1 * t - .2 * n, 0, 0),
-						armU1: K(-.4 * t, 0, .3),
-						head: K(.15 * n, -.2 * n, 0)
+						chest: G(.1 + .2 * n, .45 * t - .6 * n, 0),
+						"armU-1": G(.5 * t - 1.6 * n, .4 * n, -.6 * t + .2 * n),
+						"armL-1": G(-1 * t - .2 * n, 0, 0),
+						armU1: G(-.4 * t, 0, .3),
+						head: G(.15 * n, -.2 * n, 0)
 					},
-					p: { root: U(0, 0, .12 * n) }
+					p: { root: H(0, 0, .12 * n) }
 				};
 			}),
-			q(t, "Attack2", .85, (e) => {
-				let t = Y(0, .35, .5, e), n = Y(.42, .56, .9, e);
+			K(t, "Attack2", .85, (e) => {
+				let t = J(0, .35, .5, e), n = J(.42, .56, .9, e);
 				return {
 					q: {
 						...b,
-						chest: K(.1, -.5 * t + .6 * n, 0),
-						armU1: K(-.5 - .6 * t - .4 * n, .7 * t - 1.2 * n, .4 + .6 * t),
-						armL1: K(-.6 * t, 0, 0)
+						chest: G(.1, -.5 * t + .6 * n, 0),
+						armU1: G(-.5 - .6 * t - .4 * n, .7 * t - 1.2 * n, .4 + .6 * t),
+						armL1: G(-.6 * t, 0, 0)
 					},
-					p: { root: U(0, 0, .06 * n) }
+					p: { root: H(0, 0, .06 * n) }
 				};
 			}),
-			q(t, "Heavy", 1.4, (e) => {
-				let t = Y(0, .4, .55, e), n = Y(.5, .6, 1, e);
+			K(t, "Heavy", 1.4, (e) => {
+				let t = J(0, .4, .55, e), n = J(.5, .6, 1, e);
 				return {
 					q: {
-						armU1: K(-.1 - 2.9 * t + 2.2 * n, 0, .12),
-						"armU-1": K(-.1 - 2.9 * t + 2.2 * n, 0, -.12),
-						armL1: K(-.25 - .3 * t + .15 * n, 0, 0),
-						"armL-1": K(-.25 - .3 * t + .15 * n, 0, 0),
-						chest: K(-.25 * t + .65 * n, 0, 0),
-						spine: K(.25 * n, 0, 0),
-						head: K(-.2 * t + .1 * n, 0, 0),
-						legU1: K(-.4 * n, 0, 0),
-						"legU-1": K(-.4 * n, 0, 0),
-						legL1: K(.7 * n, 0, 0),
-						"legL-1": K(.7 * n, 0, 0)
+						armU1: G(-.1 - 2.9 * t + 2.2 * n, 0, .12),
+						"armU-1": G(-.1 - 2.9 * t + 2.2 * n, 0, -.12),
+						armL1: G(-.25 - .3 * t + .15 * n, 0, 0),
+						"armL-1": G(-.25 - .3 * t + .15 * n, 0, 0),
+						chest: G(-.25 * t + .65 * n, 0, 0),
+						spine: G(.25 * n, 0, 0),
+						head: G(-.2 * t + .1 * n, 0, 0),
+						legU1: G(-.4 * n, 0, 0),
+						"legU-1": G(-.4 * n, 0, 0),
+						legL1: G(.7 * n, 0, 0),
+						"legL-1": G(.7 * n, 0, 0)
 					},
-					p: { root: U(0, .06 * t - .17 * n, .1 * n) }
+					p: { root: H(0, .06 * t - .17 * n, .1 * n) }
 				};
 			}),
-			q(t, "Hit", .5, (e) => {
-				let t = Y(0, .25, 1, e);
+			K(t, "Hit", .5, (e) => {
+				let t = J(0, .25, 1, e);
 				return {
 					q: {
 						...b,
-						chest: K(-.15 * t, .12 * t, 0),
-						head: K(-.2 * t, .15 * t, 0)
+						chest: G(-.15 * t, .12 * t, 0),
+						head: G(-.2 * t, .15 * t, 0)
 					},
-					p: { root: U(0, 0, -.05 * t) }
+					p: { root: H(0, 0, -.05 * t) }
 				};
 			}),
-			q(t, "Death", 1.8, (e) => {
-				let t = Zd(0, .5, e), n = Zd(.3, .85, e), r = Zd(.15, .6, e);
+			K(t, "Death", 1.8, (e) => {
+				let t = Qd(0, .5, e), n = Qd(.3, .85, e), r = Qd(.15, .6, e);
 				return {
 					q: {
-						legU1: K(-.9 * t, 0, .3 * t),
-						"legU-1": K(-.7 * t, 0, -.2 * t),
-						legL1: K(1.3 * t, 0, 0),
-						"legL-1": K(1.1 * t, 0, 0),
-						chest: K(.7 * n, .2 * n, .25 * n),
-						spine: K(.3 * n, 0, 0),
-						head: K(1.2 * r, .8 * r, .5 * r),
-						armU1: K(.6 * n, 0, .5 * n),
-						"armU-1": K(-.3 * n, 0, -.9 * n),
-						armL1: K(.4 * n, 0, 0),
-						"armL-1": K(.3 * n, 0, 0)
+						legU1: G(-.9 * t, 0, .3 * t),
+						"legU-1": G(-.7 * t, 0, -.2 * t),
+						legL1: G(1.3 * t, 0, 0),
+						"legL-1": G(1.1 * t, 0, 0),
+						chest: G(.7 * n, .2 * n, .25 * n),
+						spine: G(.3 * n, 0, 0),
+						head: G(1.2 * r, .8 * r, .5 * r),
+						armU1: G(.6 * n, 0, .5 * n),
+						"armU-1": G(-.3 * n, 0, -.9 * n),
+						armL1: G(.4 * n, 0, 0),
+						"armL-1": G(.3 * n, 0, 0)
 					},
 					p: {
-						root: U(0, -.42 * t, .05 * n),
-						head: U(.12 * r, -.55 * r, .35 * r),
-						armU1: U(.15 * n, -.35 * n, .05 * n),
-						"armU-1": U(-.2 * n, -.3 * n, .1 * n)
+						root: H(0, -.42 * t, .05 * n),
+						head: H(.12 * r, -.55 * r, .35 * r),
+						armU1: H(.15 * n, -.35 * n, .05 * n),
+						"armU-1": H(-.2 * n, -.3 * n, .1 * n)
 					}
 				};
 			}),
-			q(t, "Cast", 1.2, (e) => {
-				let t = Y(.05, .4, .9, e), n = Math.max(0, J(e * 3)) * t;
+			K(t, "Cast", 1.2, (e) => {
+				let t = J(.05, .4, .9, e), n = Math.max(0, q(e * 3)) * t;
 				return {
 					q: {
-						armU1: K(-.6 * t, 0, .12 + 1 * t),
-						"armU-1": K(-.6 * t, 0, -.12 - 1 * t),
-						armL1: K(-.6 * t, 0, 0),
-						"armL-1": K(-.6 * t, 0, 0),
-						chest: K(-.3 * t, 0, 0),
-						head: K(-.4 * t, 0, 0)
+						armU1: G(-.6 * t, 0, .12 + 1 * t),
+						"armU-1": G(-.6 * t, 0, -.12 - 1 * t),
+						armL1: G(-.6 * t, 0, 0),
+						"armL-1": G(-.6 * t, 0, 0),
+						chest: G(-.3 * t, 0, 0),
+						head: G(-.4 * t, 0, 0)
 					},
-					p: { root: U(0, .04 * n, 0) }
+					p: { root: H(0, .04 * n, 0) }
 				};
 			})
 		]
 	};
 }
-function gf(e = {}) {
-	let t = !!e.gulper, n = new zd(e.seed || (t ? 53 : 51)), r = new N(e.skin || (t ? "#4a4e38" : "#5c4430")), i = new N(e.skinHi || (t ? "#686c4e" : "#7e6446")), a = new N(e.blot || (t ? "#2c3020" : "#352416")), o = new N(e.belly || (t ? "#a89a74" : "#d2b886")), s = new N(t ? "#7e7254" : "#a48a5e"), c = new N("#d6cab0"), l = new N("#8e826a"), u = new N("#2a0a0c"), d = new N("#3e1618"), f = new N("#140c08"), p = new N(t ? "#8a4c48" : "#b06c64"), h = new N(t ? "#b07068" : "#d08e84"), g = new N(e.eyes || (t ? "#b0a028" : "#c89430")), _ = (e, t) => t.y < -.3 || t.z > .25 && e.z > .1 && e.y < .25 && Math.abs(e.x) < .13, v = (e, t) => {
+function _f(e = {}) {
+	let t = !!e.gulper, n = new Bd(e.seed || (t ? 53 : 51)), r = new N(e.skin || (t ? "#4a4e38" : "#5c4430")), i = new N(e.skinHi || (t ? "#686c4e" : "#7e6446")), a = new N(e.blot || (t ? "#2c3020" : "#352416")), o = new N(e.belly || (t ? "#a89a74" : "#d2b886")), s = new N(t ? "#7e7254" : "#a48a5e"), c = new N("#d6cab0"), l = new N("#8e826a"), u = new N("#2a0a0c"), d = new N("#3e1618"), f = new N("#140c08"), p = new N(t ? "#8a4c48" : "#b06c64"), h = new N(t ? "#b07068" : "#d08e84"), g = new N(e.eyes || (t ? "#b0a028" : "#c89430")), _ = (e, t) => t.y < -.3 || t.z > .25 && e.z > .1 && e.y < .25 && Math.abs(e.x) < .13, v = (e, t) => {
 		if (_(e, t)) return t.y < -.65 ? s : o;
-		let n = t.y > .5 ? Jd(r, i, (t.y - .5) * 1.8) : r;
-		return Gd(Math.round(e.x * 16), Math.round(e.y * 16), Math.round(e.z * 16), 9) > .6 ? Jd(n, a, .8) : n;
-	}, y = (e, t) => new j(1, 7, 5).scale(t[0], t[1], t[2]).translate(e.x, e.y, e.z), b = n.bone("root", null, U(0, .18, 0)), x = n.bone("pelvis", b, U(0, .15, -.15)), S = n.bone("chest", b, U(0, .2, .1)), C = n.bone("head", S, U(0, .28, .22));
-	n.bone("jaw", C, U(0, .232, .17)), n.bone("throat", S, U(0, .165, .2));
-	let w = t ? .86 : .34, T = U(0, .228, .29), E = n.by.get("jaw"), D = [
+		let n = t.y > .5 ? Yd(r, i, (t.y - .5) * 1.8) : r;
+		return Kd(Math.round(e.x * 16), Math.round(e.y * 16), Math.round(e.z * 16), 9) > .6 ? Yd(n, a, .8) : n;
+	}, y = (e, t) => new j(1, 7, 5).scale(t[0], t[1], t[2]).translate(e.x, e.y, e.z), b = n.bone("root", null, H(0, .18, 0)), x = n.bone("pelvis", b, H(0, .15, -.15)), S = n.bone("chest", b, H(0, .2, .1)), C = n.bone("head", S, H(0, .28, .22));
+	n.bone("jaw", C, H(0, .232, .17)), n.bone("throat", S, H(0, .165, .2));
+	let w = t ? .86 : .34, T = H(0, .228, .29), E = n.by.get("jaw"), D = [
 		0,
 		1,
 		2,
 		3
-	].map((e) => T.clone().add(U(0, 0, w * e / 3)));
+	].map((e) => T.clone().add(H(0, 0, w * e / 3)));
 	D.forEach((e, t) => {
 		E = n.bone(`tongue${t + 1}`, E, e);
 	});
 	for (let e of [1, -1]) {
-		let t = n.bone(`armU${e}`, S, U(.12 * e, .18, .15)), r = n.bone(`armL${e}`, t, U(.17 * e, .09, .2));
-		n.bone(`hand${e}`, r, U(.165 * e, .025, .25));
-		let i = n.bone(`legU${e}`, x, U(.11 * e, .14, -.16)), a = n.bone(`legL${e}`, i, U(.23 * e, .1, -.02));
-		n.bone(`foot${e}`, a, U(.17 * e, .045, -.2));
+		let t = n.bone(`armU${e}`, S, H(.12 * e, .18, .15)), r = n.bone(`armL${e}`, t, H(.17 * e, .09, .2));
+		n.bone(`hand${e}`, r, H(.165 * e, .025, .25));
+		let i = n.bone(`legU${e}`, x, H(.11 * e, .14, -.16)), a = n.bone(`legL${e}`, i, H(.23 * e, .1, -.02));
+		n.bone(`foot${e}`, a, H(.17 * e, .045, -.2));
 	}
 	let ee = [
 		[-.28, 0],
@@ -22367,36 +22367,36 @@ function gf(e = {}) {
 		[.16, "chest"],
 		[.3, "chest"]
 	]));
-	n.part(Kd(ee, 30, ne, te), k, v);
+	n.part(qd(ee, 30, ne, te), k, v);
 	let ie = (e, t, n = 1) => {
 		let r = O(e) * n;
 		return {
-			at: U(Math.sin(t) * r, ne(e) + Math.cos(t) * r * te, e),
-			out: U(Math.sin(t), Math.cos(t) * te, 0).normalize()
+			at: H(Math.sin(t) * r, ne(e) + Math.cos(t) * r * te, e),
+			out: H(Math.sin(t), Math.cos(t) * te, 0).normalize()
 		};
 	};
 	for (let e = 0; e < (t ? 26 : 30); e++) {
-		let o = Gd(e, 3, 1, 11), s = Gd(e, 5, 2, 12), c = Gd(e, 7, 3, 13), { at: l, out: u } = ie(-.22 + .38 * o, (s - .5) * 2.6, .97), d = (t ? .012 : .011) + .012 * c;
+		let o = Kd(e, 3, 1, 11), s = Kd(e, 5, 2, 12), c = Kd(e, 7, 3, 13), { at: l, out: u } = ie(-.22 + .38 * o, (s - .5) * 2.6, .97), d = (t ? .012 : .011) + .012 * c;
 		n.part(y(l.clone().addScaledVector(u, d * .25), [
 			d,
 			d * .7,
 			d
-		]), k, c > .55 ? a : Jd(r, i, .4));
+		]), k, c > .55 ? a : Yd(r, i, .4));
 	}
 	for (let e = 0; e < (t ? 6 : 7); e++) for (let i of [1, -1]) {
-		let o = -.2 + e * (t ? .064 : .055), s = Gd(e, i, 4, 14), { at: u, out: d } = ie(o, i * (.3 + .05 * s), .96), f = (t ? .07 : .036) * (1 - Math.abs(e - 3) * .1) * (.85 + .3 * s), p = d.clone().add(U(0, .35, -.9)).normalize();
-		n.part(G(u.clone().addScaledVector(d, -.01), u.clone().addScaledVector(p, f), t ? .02 : .016, .002, 5), k, t ? (e) => e.distanceTo(u) > f * .5 ? c : l : Jd(a, r, .3));
+		let o = -.2 + e * (t ? .064 : .055), s = Kd(e, i, 4, 14), { at: u, out: d } = ie(o, i * (.3 + .05 * s), .96), f = (t ? .07 : .036) * (1 - Math.abs(e - 3) * .1) * (.85 + .3 * s), p = d.clone().add(H(0, .35, -.9)).normalize();
+		n.part(W(u.clone().addScaledVector(d, -.01), u.clone().addScaledVector(p, f), t ? .02 : .016, .002, 5), k, t ? (e) => e.distanceTo(u) > f * .5 ? c : l : Yd(a, r, .3));
 	}
-	n.part(W(U(0, .288, .235), [
+	n.part(U(H(0, .288, .235), [
 		.152,
 		.076,
 		.132
-	], [14, 9]), "head", v), n.part(W(U(0, .278, .315), [
+	], [14, 9]), "head", v), n.part(U(H(0, .278, .315), [
 		.112,
 		.056,
 		.07
 	], [12, 8]), "head", v);
-	for (let e of [1, -1]) n.part(W(U(.032 * e, .312, .372), [
+	for (let e of [1, -1]) n.part(U(H(.032 * e, .312, .372), [
 		.008,
 		.005,
 		.006
@@ -22404,96 +22404,96 @@ function gf(e = {}) {
 	let ae = [];
 	for (let e = 0; e <= 14; e++) {
 		let t = -1.5 + 3 * e / 14, n = Math.abs(t) / 1.5;
-		ae.push(U(.137 * Math.sin(t), .256 - .02 * n * n, .236 + .141 * Math.cos(t)));
+		ae.push(H(.137 * Math.sin(t), .256 - .02 * n * n, .236 + .141 * Math.cos(t)));
 	}
-	n.part(Ud(ae, [
+	n.part(Wd(ae, [
 		.004,
 		.0048,
 		.0048,
 		.004
-	], ["head"]).g, "head", t ? d : f), n.part(W(U(0, .232, .262), [
+	], ["head"]).g, "head", t ? d : f), n.part(U(H(0, .232, .262), [
 		.136,
 		.044,
 		.118
-	], [12, 7]), "jaw", (e, t) => t.y > .5 ? u : o), n.part(W(U(0, .165, .2), [
+	], [12, 7]), "jaw", (e, t) => t.y > .5 ? u : o), n.part(U(H(0, .165, .2), [
 		.128,
 		.098,
 		.1
 	], [12, 9]), "throat", (e, t) => t.y < -.5 ? s : o);
-	for (let e = 0; e < 4; e++) n.part(Ud([
-		U(-.1, .13 + e * .022, .25 + e * .012),
-		U(0, .122 + e * .022, .29 + e * .008),
-		U(.1, .13 + e * .022, .25 + e * .012)
+	for (let e = 0; e < 4; e++) n.part(Wd([
+		H(-.1, .13 + e * .022, .25 + e * .012),
+		H(0, .122 + e * .022, .29 + e * .008),
+		H(.1, .13 + e * .022, .25 + e * .012)
 	], [.004, .004], ["throat"], 5, 8).g, "throat", s);
 	for (let e of [1, -1]) {
-		let r = U(.104 * e, t ? .336 : .34, .24), i = t ? .03 : .038, a = U(.66 * e, .22, .72).normalize();
-		n.part(W(r.clone().add(U(-.01 * e, -.014, -.008)), [
+		let r = H(.104 * e, t ? .336 : .34, .24), i = t ? .03 : .038, a = H(.66 * e, .22, .72).normalize();
+		n.part(U(r.clone().add(H(-.01 * e, -.014, -.008)), [
 			i * 1.25,
 			i * 1.05,
 			i * 1.25
-		], [10, 7]), "head", v), n.part(W(r.clone().addScaledVector(a, i * .35), [
+		], [10, 7]), "head", v), n.part(U(r.clone().addScaledVector(a, i * .35), [
 			i,
 			i,
 			i
 		], [9, 7]), "head", g, !0);
-		let o = W(U(0, 0, 0), [
+		let o = U(H(0, 0, 0), [
 			i * .16,
 			i * .74,
 			i * .12
 		], [6, 6]);
-		o.applyQuaternion(new m().setFromUnitVectors(U(0, 0, 1), a));
+		o.applyQuaternion(new m().setFromUnitVectors(H(0, 0, 1), a));
 		let s = r.clone().addScaledVector(a, i * 1.3);
-		o.translate(s.x, s.y, s.z), n.part(o, "head", f), n.part(qd(W(U(0, 0, 0), [
+		o.translate(s.x, s.y, s.z), n.part(o, "head", f), n.part(Jd(U(H(0, 0, 0), [
 			i * 1.08,
 			i * .34,
 			i * .95
-		], [10, 5]), .6 * e, r.clone().add(U(.004 * e, i * .66, -i * .05))), "head", v), t && n.part(qd(W(U(0, 0, 0), [
+		], [10, 5]), .6 * e, r.clone().add(H(.004 * e, i * .66, -i * .05))), "head", v), t && n.part(Jd(U(H(0, 0, 0), [
 			.05,
 			.022,
 			.035
-		], [8, 5]), .4 * e, U(.08 * e, .37, .27)), "head", v);
+		], [8, 5]), .4 * e, H(.08 * e, .37, .27)), "head", v);
 	}
 	if (t) {
 		for (let e of [1, -1]) {
 			let t = [
-				U(.1 * e, .33, .22),
-				U(.15 * e, .42, .19),
-				U(.17 * e, .51, .12),
-				U(.13 * e, .57, .04)
+				H(.1 * e, .33, .22),
+				H(.15 * e, .42, .19),
+				H(.17 * e, .51, .12),
+				H(.13 * e, .57, .04)
 			];
-			n.part(Ud(t, [
+			n.part(Wd(t, [
 				.034,
 				.026,
 				.014,
 				.002
-			], ["head"], 8, 16).g, "head", (e) => e.y > .47 ? c : Jd(l, c, (e.y - .33) * 7));
+			], ["head"], 8, 16).g, "head", (e) => e.y > .47 ? c : Yd(l, c, (e.y - .33) * 7));
 			let r = [
-				U(.06 * e, .34, .14),
-				U(.08 * e, .4, .1),
-				U(.07 * e, .45, .04)
+				H(.06 * e, .34, .14),
+				H(.08 * e, .4, .1),
+				H(.07 * e, .45, .04)
 			];
-			n.part(Ud(r, [
+			n.part(Wd(r, [
 				.02,
 				.012,
 				.002
 			], ["head"], 7, 10).g, "head", c);
 		}
-		n.part(W(U(0, .246, .27), [
+		n.part(U(H(0, .246, .27), [
 			.124,
 			.03,
 			.104
 		], [10, 6]), "head", u);
 		for (let e = 0; e <= 10; e++) {
-			let t = -1.25 + 2.5 * e / 10, r = U(.128 * Math.sin(t), .258, .236 + .132 * Math.cos(t)), i = e === 2 || e === 8, a = i ? .075 : .04 + .012 * Gd(e, 1, 1, 15);
-			n.part(G(r, r.clone().add(U(-.08 * Math.sin(t) * a, -a, -.04 * a)), i ? .015 : .011, .001, 5), "head", c);
-			let o = U(.122 * Math.sin(t), .246, .248 + .124 * Math.cos(t));
-			e % 2 == 0 && n.part(G(o, o.clone().add(U(0, .04 + .012 * Gd(e, 2, 2, 16), .006)), .011, .001, 5), "jaw", c);
+			let t = -1.25 + 2.5 * e / 10, r = H(.128 * Math.sin(t), .258, .236 + .132 * Math.cos(t)), i = e === 2 || e === 8, a = i ? .075 : .04 + .012 * Kd(e, 1, 1, 15);
+			n.part(W(r, r.clone().add(H(-.08 * Math.sin(t) * a, -a, -.04 * a)), i ? .015 : .011, .001, 5), "head", c);
+			let o = H(.122 * Math.sin(t), .246, .248 + .124 * Math.cos(t));
+			e % 2 == 0 && n.part(W(o, o.clone().add(H(0, .04 + .012 * Kd(e, 2, 2, 16), .006)), .011, .001, 5), "jaw", c);
 		}
 	}
-	let A = Ud([
-		T.clone().add(U(0, 0, -.03)),
+	let A = Wd([
+		T.clone().add(H(0, 0, -.03)),
 		...D.slice(1),
-		D[3].clone().add(U(0, 0, .02))
+		D[3].clone().add(H(0, 0, .02))
 	], t ? [
 		.03,
 		.026,
@@ -22510,63 +22510,63 @@ function gf(e = {}) {
 		"tongue4"
 	], 8, 20);
 	n.part(A.g, n.skin(A.skin), (e, t) => t.y > .4 ? h : p);
-	let oe = D[3].clone().add(U(0, 0, .02));
+	let oe = D[3].clone().add(H(0, 0, .02));
 	if (t) {
-		n.part(W(oe.clone().add(U(0, 0, .01)), [
+		n.part(U(oe.clone().add(H(0, 0, .01)), [
 			.036,
 			.03,
 			.03
-		], [8, 6]), "tongue4", p), n.part(G(oe.clone().add(U(0, 0, .02)), oe.clone().add(U(0, 0, .13)), .04, .002, 6), "tongue4", c);
+		], [8, 6]), "tongue4", p), n.part(W(oe.clone().add(H(0, 0, .02)), oe.clone().add(H(0, 0, .13)), .04, .002, 6), "tongue4", c);
 		for (let e = 0; e < 6; e++) {
-			let t = e / 6 * Yd + .3, r = oe.clone().add(U(.03 * Math.cos(t), .03 * Math.sin(t), .02 + e % 2 * .035));
-			n.part(G(r, r.clone().add(U(.045 * Math.cos(t), .045 * Math.sin(t), -.04)), .011, .001, 4), "tongue4", c);
+			let t = e / 6 * Xd + .3, r = oe.clone().add(H(.03 * Math.cos(t), .03 * Math.sin(t), .02 + e % 2 * .035));
+			n.part(W(r, r.clone().add(H(.045 * Math.cos(t), .045 * Math.sin(t), -.04)), .011, .001, 4), "tongue4", c);
 		}
-	} else n.part(W(oe.clone().add(U(0, .004, .012)), [
+	} else n.part(U(oe.clone().add(H(0, .004, .012)), [
 		.03,
 		.014,
 		.026
 	], [8, 5]), "tongue4", h);
 	let se = (e, t, a, o, s, c, l = .25) => {
 		for (let u = 0; u < o; u++) {
-			let d = (u - (o - 1) / 2) * .42 + l * a, f = U(Math.sin(d), 0, Math.cos(d)), p = e.clone().addScaledVector(f, .012), m = e.clone().addScaledVector(f, s * (u === 1 || u === 2 ? 1 : .8));
-			m.y = .008, n.part(G(p, m, c, c * .7, 4), t, v), n.part(y(m, [
+			let d = (u - (o - 1) / 2) * .42 + l * a, f = H(Math.sin(d), 0, Math.cos(d)), p = e.clone().addScaledVector(f, .012), m = e.clone().addScaledVector(f, s * (u === 1 || u === 2 ? 1 : .8));
+			m.y = .008, n.part(W(p, m, c, c * .7, 4), t, v), n.part(y(m, [
 				c * 1.25,
 				c * .85,
 				c * 1.25
-			]), t, Jd(r, i, .5));
+			]), t, Yd(r, i, .5));
 		}
 	};
-	for (let e of [1, -1]) n.part(G(U(.12 * e, .19, .15), U(.17 * e, .09, .2), .05, .038, 9), `armU${e}`, v), n.part(W(U(.17 * e, .09, .2), [
+	for (let e of [1, -1]) n.part(W(H(.12 * e, .19, .15), H(.17 * e, .09, .2), .05, .038, 9), `armU${e}`, v), n.part(U(H(.17 * e, .09, .2), [
 		.04,
 		.04,
 		.04
-	], [8, 6]), `armL${e}`, v), n.part(G(U(.17 * e, .09, .2), U(.165 * e, .025, .25), .036, .026, 8), `armL${e}`, v), n.part(W(U(.165 * e, .022, .255), [
+	], [8, 6]), `armL${e}`, v), n.part(W(H(.17 * e, .09, .2), H(.165 * e, .025, .25), .036, .026, 8), `armL${e}`, v), n.part(U(H(.165 * e, .022, .255), [
 		.032,
 		.016,
 		.03
-	], [8, 5]), `hand${e}`, v), se(U(.165 * e, .014, .26), `hand${e}`, e, 4, t ? .075 : .068, .011), n.part(W(U(.16 * e, .13, -.11), [
+	], [8, 5]), `hand${e}`, v), se(H(.165 * e, .014, .26), `hand${e}`, e, 4, t ? .075 : .068, .011), n.part(U(H(.16 * e, .13, -.11), [
 		.085,
 		.095,
 		.13
-	], [12, 9]).rotateY(0), `legU${e}`, v), n.part(G(U(.12 * e, .14, -.16), U(.23 * e, .1, -.02), .075, .05, 9), `legU${e}`, v), n.part(W(U(.23 * e, .1, -.02), [
+	], [12, 9]).rotateY(0), `legU${e}`, v), n.part(W(H(.12 * e, .14, -.16), H(.23 * e, .1, -.02), .075, .05, 9), `legU${e}`, v), n.part(U(H(.23 * e, .1, -.02), [
 		.05,
 		.05,
 		.05
-	], [8, 6]), `legL${e}`, v), n.part(G(U(.23 * e, .1, -.02), U(.17 * e, .045, -.2), .046, .03, 8), `legL${e}`, v), n.part(W(U(.17 * e, .03, -.18), [
+	], [8, 6]), `legL${e}`, v), n.part(W(H(.23 * e, .1, -.02), H(.17 * e, .045, -.2), .046, .03, 8), `legL${e}`, v), n.part(U(H(.17 * e, .03, -.18), [
 		.035,
 		.022,
 		.045
-	], [8, 5]), `foot${e}`, v), se(U(.18 * e, .014, -.15), `foot${e}`, e, 4, t ? .13 : .12, .012, .55), n.part(W(U(.22 * e, .008, -.08), [
+	], [8, 5]), `foot${e}`, v), se(H(.18 * e, .014, -.15), `foot${e}`, e, 4, t ? .13 : .12, .012, .55), n.part(U(H(.22 * e, .008, -.08), [
 		.05,
 		.004,
 		.05
-	], [8, 3]).rotateY(0), `foot${e}`, Jd(r, a, .4));
+	], [8, 3]).rotateY(0), `foot${e}`, Yd(r, a, .4));
 	let ce = n.mesh(g.getStyle(), t ? .8 : .6), le = (e, t = 0) => e <= .001 ? {
-		s: { tongue1: U(.3, .3, .02) },
-		q: { tongue1: K(0, 0, 0) }
+		s: { tongue1: H(.3, .3, .02) },
+		q: { tongue1: G(0, 0, 0) }
 	} : {
-		s: { tongue1: U(.55 + .45 * e, .55 + .45 * e, Math.max(.02, e)) },
-		q: { tongue1: K(-t, 0, 0) }
+		s: { tongue1: H(.55 + .45 * e, .55 + .45 * e, Math.max(.02, e)) },
+		q: { tongue1: G(-t, 0, 0) }
 	}, ue = (e, t) => ({
 		q: {
 			...e.q || {},
@@ -22580,139 +22580,139 @@ function gf(e = {}) {
 			...e.s || {},
 			...t.s || {}
 		}
-	}), de = (e) => ({ s: { throat: U(1 + .25 * e, 1 + .32 * e, 1 + .28 * e) } }), fe = (e, t = 1) => {
-		let n = Y(0, .18, .45, e), r = Y(.12, .35, .6, e), i = Y(.5, .62, .85, e), a = {};
-		for (let e of [1, -1]) a[`legU${e}`] = K(.35 * n * t, e * .95 * n * t, 0), a[`legL${e}`] = K(-.25 * n * t, e * 1.15 * n * t, 0), a[`foot${e}`] = K(.8 * n * t, 0, 0), a[`armU${e}`] = K(-.85 * r * t + .25 * i * t, 0, 0), a[`armL${e}`] = K(.45 * r * t, 0, 0);
+	}), de = (e) => ({ s: { throat: H(1 + .25 * e, 1 + .32 * e, 1 + .28 * e) } }), fe = (e, t = 1) => {
+		let n = J(0, .18, .45, e), r = J(.12, .35, .6, e), i = J(.5, .62, .85, e), a = {};
+		for (let e of [1, -1]) a[`legU${e}`] = G(.35 * n * t, e * .95 * n * t, 0), a[`legL${e}`] = G(-.25 * n * t, e * 1.15 * n * t, 0), a[`foot${e}`] = G(.8 * n * t, 0, 0), a[`armU${e}`] = G(-.85 * r * t + .25 * i * t, 0, 0), a[`armL${e}`] = G(.45 * r * t, 0, 0);
 		return {
 			q: {
 				...a,
-				root: K(-.32 * r * t + .1 * i * t, 0, 0),
-				head: K(.14 * r * t, 0, 0)
+				root: G(-.32 * r * t + .1 * i * t, 0, 0),
+				head: G(.14 * r * t, 0, 0)
 			},
-			p: { root: U(0, (.11 * r - .025 * i) * t, .05 * r * t) }
+			p: { root: H(0, (.11 * r - .025 * i) * t, .05 * r * t) }
 		};
 	}, pe = t ? .22 : .02;
 	return {
 		root: ce,
 		clips: [
-			q(n, "Idle", 5, (e) => {
-				let n = Math.max(0, J(e * 9)), r = Y(.2, .3, .52, e), i = J((e - .2) / .32 * .5 + .25) * r, a = Y(.62, .645, .7, e), o = Y(.8, .84, .92, e), s = Y(.06, .12, .18, e), c = pe + .05 * J(e * 3) * !!t + .25 * a;
+			K(n, "Idle", 5, (e) => {
+				let n = Math.max(0, q(e * 9)), r = J(.2, .3, .52, e), i = q((e - .2) / .32 * .5 + .25) * r, a = J(.62, .645, .7, e), o = J(.8, .84, .92, e), s = J(.06, .12, .18, e), c = pe + .05 * q(e * 3) * !!t + .25 * a;
 				return ue(ue(le(a, c), de(.35 * n + .9 * s)), {
 					q: {
-						head: K(-.05 * s - .06 * a, .35 * i, .06 * i),
-						chest: K(0, .08 * i, 0),
-						jaw: K(c, 0, 0),
-						armU1: K(-.3 * o, 0, .1 * o),
-						armL1: K(.35 * o, 0, 0)
+						head: G(-.05 * s - .06 * a, .35 * i, .06 * i),
+						chest: G(0, .08 * i, 0),
+						jaw: G(c, 0, 0),
+						armU1: G(-.3 * o, 0, .1 * o),
+						armL1: G(.35 * o, 0, 0)
 					},
 					p: {
-						root: U(0, .003 * n, 0),
-						armU1: U(0, .015 * o, 0)
+						root: H(0, .003 * n, 0),
+						armU1: H(0, .015 * o, 0)
 					}
 				});
 			}),
-			q(n, "Walk", .55, (e) => ue(ue(fe(e), le(0)), { q: { jaw: K(pe, 0, 0) } })),
-			q(n, "Attack", t ? .85 : .6, (e) => {
+			K(n, "Walk", .55, (e) => ue(ue(fe(e), le(0)), { q: { jaw: G(pe, 0, 0) } })),
+			K(n, "Attack", t ? .85 : .6, (e) => {
 				if (t) {
-					let t = Y(0, .25, .38, e), n = Zd(.3, .42, e) * (1 - Zd(.58, .85, e)), r = .8 * Y(.15, .32, .7, e);
+					let t = J(0, .25, .38, e), n = Qd(.3, .42, e) * (1 - Qd(.58, .85, e)), r = .8 * J(.15, .32, .7, e);
 					return ue(le(n, pe + r), {
 						q: {
-							root: K(-.12 * t + .06 * n, 0, 0),
-							head: K(-.35 * t + .2 * n, 0, 0),
-							jaw: K(pe + r, 0, 0),
-							armU1: K(.15 * t, 0, 0),
-							"armU-1": K(.15 * t, 0, 0)
+							root: G(-.12 * t + .06 * n, 0, 0),
+							head: G(-.35 * t + .2 * n, 0, 0),
+							jaw: G(pe + r, 0, 0),
+							armU1: G(.15 * t, 0, 0),
+							"armU-1": G(.15 * t, 0, 0)
 						},
-						p: { root: U(0, .01 * t, -.03 * t + .05 * n) }
+						p: { root: H(0, .01 * t, -.03 * t + .05 * n) }
 					});
 				}
-				let n = Y(0, .18, .3, e), r = Y(.22, .4, .75, e), i = Y(.2, .3, .45, e), a = .7 * Y(.15, .32, .55, e);
+				let n = J(0, .18, .3, e), r = J(.22, .4, .75, e), i = J(.2, .3, .45, e), a = .7 * J(.15, .32, .55, e);
 				return ue(le(i, a), {
 					q: {
-						root: K(-.1 * n + .12 * r, 0, 0),
-						head: K(-.2 * n + .15 * r, 0, 0),
-						jaw: K(a, 0, 0),
-						armU1: K(-.4 * r, 0, 0),
-						"armU-1": K(-.4 * r, 0, 0)
+						root: G(-.1 * n + .12 * r, 0, 0),
+						head: G(-.2 * n + .15 * r, 0, 0),
+						jaw: G(a, 0, 0),
+						armU1: G(-.4 * r, 0, 0),
+						"armU-1": G(-.4 * r, 0, 0)
 					},
-					p: { root: U(0, .03 * r, .12 * r - .03 * n) }
+					p: { root: H(0, .03 * r, .12 * r - .03 * n) }
 				});
 			}),
-			q(n, "Attack2", .6, (e) => {
-				let n = Y(.15, .38, .8, e), r = (t ? .7 : .6) * Y(.2, .36, .6, e);
+			K(n, "Attack2", .6, (e) => {
+				let n = J(.15, .38, .8, e), r = (t ? .7 : .6) * J(.2, .36, .6, e);
 				return ue(le(0), {
 					q: {
-						root: K(.14 * n, .1 * n, 0),
-						head: K(.2 * n, 0, 0),
-						jaw: K(pe + r, 0, 0),
-						armU1: K(-.9 * Y(.1, .3, .5, e), 0, .2),
-						armL1: K(.6 * Y(.1, .3, .5, e), 0, 0)
+						root: G(.14 * n, .1 * n, 0),
+						head: G(.2 * n, 0, 0),
+						jaw: G(pe + r, 0, 0),
+						armU1: G(-.9 * J(.1, .3, .5, e), 0, .2),
+						armL1: G(.6 * J(.1, .3, .5, e), 0, 0)
 					},
-					p: { root: U(0, -.015 * n, .05 * n) }
+					p: { root: H(0, -.015 * n, .05 * n) }
 				});
 			}),
-			q(n, "Heavy", t ? 1.1 : .95, (e) => {
-				let t = Y(0, .22, .34, e), n = Y(.28, .48, .72, e), r = Y(.66, .74, .95, e), i = .7 * Y(.3, .5, .8, e);
-				return ue(ue(fe(Math.min(1, Zd(.28, .72, e) * .6), 1.3 * n), le(0)), {
+			K(n, "Heavy", t ? 1.1 : .95, (e) => {
+				let t = J(0, .22, .34, e), n = J(.28, .48, .72, e), r = J(.66, .74, .95, e), i = .7 * J(.3, .5, .8, e);
+				return ue(ue(fe(Math.min(1, Qd(.28, .72, e) * .6), 1.3 * n), le(0)), {
 					q: {
-						root: K(.12 * t - .3 * n + .12 * r, 0, 0),
-						jaw: K(pe + i, 0, 0)
+						root: G(.12 * t - .3 * n + .12 * r, 0, 0),
+						jaw: G(pe + i, 0, 0)
 					},
-					p: { root: U(0, -.035 * t + .2 * n - .03 * r, .36 * Zd(.28, .74, e)) },
-					s: { throat: U(1 + .15 * r, 1 - .2 * r, 1 + .15 * r) }
+					p: { root: H(0, -.035 * t + .2 * n - .03 * r, .36 * Qd(.28, .74, e)) },
+					s: { throat: H(1 + .15 * r, 1 - .2 * r, 1 + .15 * r) }
 				});
 			}),
-			q(n, "Hit", .42, (e) => {
-				let t = Y(0, .22, 1, e);
+			K(n, "Hit", .42, (e) => {
+				let t = J(0, .22, 1, e);
 				return ue(ue(le(0), de(-.2 * t)), {
 					q: {
-						root: K(-.16 * t, .12 * t, .06 * t),
-						head: K(-.25 * t, -.2 * t, 0),
-						jaw: K(pe + .3 * t, 0, 0)
+						root: G(-.16 * t, .12 * t, .06 * t),
+						head: G(-.25 * t, -.2 * t, 0),
+						jaw: G(pe + .3 * t, 0, 0)
 					},
-					p: { root: U(0, .025 * t, -.06 * t) }
+					p: { root: H(0, .025 * t, -.06 * t) }
 				});
 			}),
-			q(n, "Death", 1.3, (e) => {
-				let t = Zd(.05, .55, e), n = Zd(.4, 1, e), r = .3 * J(e * 7) * (1 - n) * t, i = {};
-				for (let e of [1, -1]) i[`legU${e}`] = K(-.5 * t + r, e * .6 * t, 0), i[`legL${e}`] = K(0, e * .8 * t, 0), i[`armU${e}`] = K(-.8 * t - r, 0, e * .3 * t);
+			K(n, "Death", 1.3, (e) => {
+				let t = Qd(.05, .55, e), n = Qd(.4, 1, e), r = .3 * q(e * 7) * (1 - n) * t, i = {};
+				for (let e of [1, -1]) i[`legU${e}`] = G(-.5 * t + r, e * .6 * t, 0), i[`legL${e}`] = G(0, e * .8 * t, 0), i[`armU${e}`] = G(-.8 * t - r, 0, e * .3 * t);
 				return ue(le(.25 * t, .6 * t), {
 					q: {
 						...i,
-						root: K(0, 0, 2.9 * t),
-						head: K(.4 * t, 0, 0),
-						jaw: K(pe + .6 * t, 0, 0)
+						root: G(0, 0, 2.9 * t),
+						head: G(.4 * t, 0, 0),
+						jaw: G(pe + .6 * t, 0, 0)
 					},
-					p: { root: U(0, .16 * Y(.05, .3, .55, e) + .17 * t, 0) }
+					p: { root: H(0, .16 * J(.05, .3, .55, e) + .17 * t, 0) }
 				});
 			}),
-			q(n, "Cast", 1, (e) => {
-				let n = Y(.05, .35, .9, e), r = Math.max(0, J(e * 4)) * n;
+			K(n, "Cast", 1, (e) => {
+				let n = J(.05, .35, .9, e), r = Math.max(0, q(e * 4)) * n;
 				return ue(ue(le(0), de(1.6 * n + .3 * r)), {
 					q: {
-						head: K(-.3 * n, 0, 0),
-						root: K(-.1 * n, 0, 0),
-						jaw: K(pe + (t ? .8 : .15) * n, 0, 0)
+						head: G(-.3 * n, 0, 0),
+						root: G(-.1 * n, 0, 0),
+						jaw: G(pe + (t ? .8 : .15) * n, 0, 0)
 					},
-					p: { root: U(0, .02 * n, 0) }
+					p: { root: H(0, .02 * n, 0) }
 				});
 			})
 		]
 	};
 }
-var _f = {
-	rat: Qd,
-	spider: tf,
-	beetle: nf,
-	goblin: rf,
-	wraith: pf,
-	golem: hf,
-	toad: gf,
-	gulper: (e = {}) => gf({
+var vf = {
+	rat: $d,
+	spider: nf,
+	beetle: rf,
+	goblin: af,
+	wraith: mf,
+	golem: gf,
+	toad: _f,
+	gulper: (e = {}) => _f({
 		...e,
 		gulper: !0
 	}),
-	ratking: (e = {}) => Qd({
+	ratking: (e = {}) => $d({
 		fur: "#3a342e",
 		belly: "#5a5048",
 		furTop: "#544c44",
@@ -22721,7 +22721,7 @@ var _f = {
 		...e,
 		king: !0
 	}),
-	spiderqueen: (e = {}) => tf({
+	spiderqueen: (e = {}) => nf({
 		body: "#1e1622",
 		band: "#6a4864",
 		mark: "#e2d8c2",
@@ -22730,15 +22730,15 @@ var _f = {
 		...e,
 		queen: !0
 	}),
-	hound: af,
-	warhound: sf,
-	wolf: cf,
-	boar: lf,
-	furnace: uf,
-	pilgrim: df
+	hound: of,
+	warhound: cf,
+	wolf: lf,
+	boar: uf,
+	furnace: df,
+	pilgrim: ff
 };
-Object.keys(_f);
-var vf = {
+Object.keys(vf);
+var yf = {
 	armU: "upperarm",
 	armL: "lowerarm",
 	hand: "hand",
@@ -22746,17 +22746,17 @@ var vf = {
 	legU: "upperleg",
 	legL: "lowerleg",
 	foot: "foot"
-}, yf = {
+}, bf = {
 	root: "hips",
 	spine: "spine",
 	chest: "chest",
 	neck: "chest",
 	head: "head"
-}, bf = (e) => {
+}, xf = (e) => {
 	let t = /^(armU|armL|hand|fist|legU|legL|foot)(-?1)$/.exec(e);
-	return t ? vf[t[1]] + (t[2] === "1" ? "l" : "r") : yf[e] || null;
+	return t ? yf[t[1]] + (t[2] === "1" ? "l" : "r") : bf[e] || null;
 };
-async function xf(e, t, n) {
+async function Sf(e, t, n) {
 	let r = await n(`./models/${t.model}.glb`), i = r.scene, a = null;
 	i.traverse((e) => {
 		e.isSkinnedMesh && !a && (a = e);
@@ -22781,7 +22781,7 @@ async function xf(e, t, n) {
 	});
 	let d = s.get("hips"), f = d.position.clone(), p = /* @__PURE__ */ new Map();
 	for (let e of u) {
-		let t = bf(e.name);
+		let t = xf(e.name);
 		t && e.name !== "neck" && (p.set(t, e.userData.at), t.startsWith("hand") && p.set("wrist" + t.slice(-1), e.userData.at));
 	}
 	i.traverse((e) => {
@@ -22794,7 +22794,7 @@ async function xf(e, t, n) {
 	};
 	let h = /* @__PURE__ */ new Map(), g = /* @__PURE__ */ new Map(), _ = new m();
 	for (let e of u) {
-		let t = bf(e.name);
+		let t = xf(e.name);
 		if (t) {
 			h.set(e.name, s.get(t));
 			continue;
@@ -22834,9 +22834,9 @@ async function xf(e, t, n) {
 		rig: t.model
 	};
 }
-async function Sf(e, t) {
-	let { root: n, clips: r } = _f[e.kind](e);
-	return e.rig && t ? xf({
+async function Cf(e, t) {
+	let { root: n, clips: r } = vf[e.kind](e);
+	return e.rig && t ? Sf({
 		root: n,
 		clips: r,
 		kind: e.kind
@@ -22848,7 +22848,7 @@ async function Sf(e, t) {
 		creature: e.kind
 	};
 }
-function Cf(e) {
+function wf(e) {
 	e.traverse((e) => {
 		if (!e.isBone) return;
 		let t = e.userData.fitHips, n = e.userData.fit;
@@ -22860,7 +22860,7 @@ function Cf(e) {
 }
 //#endregion
 //#region ember3d/gear.js
-var wf = (e, t) => kl(e, t), Tf = {
+var Tf = (e, t) => Al(e, t), Ef = {
 	sword: { mesh: ["Knight", "1H_Sword"] },
 	axe: { mesh: ["Barbarian", "1H_Axe"] },
 	greatsword: { mesh: ["Knight", "2H_Sword"] },
@@ -22939,11 +22939,11 @@ var wf = (e, t) => kl(e, t), Tf = {
 		prop: "charm",
 		bone: "hips"
 	}
-}, Ef = {
+}, Df = {
 	weapon: "handslot.r",
 	off: "handslot.l",
 	helm: "head"
-}, Df = [
+}, Of = [
 	{
 		tile: [0, 1],
 		to: ["#f2ecdd", "#a39883"]
@@ -22964,7 +22964,7 @@ var wf = (e, t) => kl(e, t), Tf = {
 		tile: [1, 2],
 		to: ["#8a5a3a", "#3a2016"]
 	}
-], Of = [
+], kf = [
 	{
 		tile: [0, 1],
 		to: ["#8a7a5e", "#2e2618"]
@@ -22989,18 +22989,18 @@ var wf = (e, t) => kl(e, t), Tf = {
 		tile: [2, 2],
 		to: ["#4a5a3a", "#16200e"]
 	}
-], kf = {
+], Af = {
 	plate: { kit: "Knight" },
 	furmail: { kit: "Barbarian" },
 	leathers: { kit: "Rogue" },
 	robes: { kit: "Mage" },
 	vestments: {
 		kit: "Mage",
-		swatches: Df
+		swatches: Of
 	},
 	hiderobes: {
 		kit: "Mage",
-		swatches: Of
+		swatches: kf
 	},
 	sabatons: { kit: "Knight" },
 	furboots: { kit: "Barbarian" },
@@ -23008,65 +23008,65 @@ var wf = (e, t) => kl(e, t), Tf = {
 	slippers: { kit: "Mage" },
 	pilgrimboots: {
 		kit: "Mage",
-		swatches: Df
+		swatches: Of
 	},
 	wrapboots: {
 		kit: "Mage",
-		swatches: Of
+		swatches: kf
 	}
-}, Af = {
+}, jf = {
 	armor: [
 		"Body",
 		"ArmLeft",
 		"ArmRight"
 	],
 	boots: ["LegLeft", "LegRight"]
-}, jf = (e) => e.replace(/_Hooded$/, ""), Mf = {
+}, Mf = (e) => e.replace(/_Hooded$/, ""), Nf = {
 	common: 0,
 	fine: .07,
 	rare: .13,
 	heirloom: .21
-}, Nf = { heirloom: !0 }, Pf = .02, Ff = /* @__PURE__ */ new Map();
-async function If(e, t) {
+}, Pf = { heirloom: !0 }, Ff = .02, If = /* @__PURE__ */ new Map();
+async function Lf(e, t) {
 	if (e.prop) {
-		let t = sl[e.prop]();
+		let t = cl[e.prop]();
 		return !e.bone && !e.head && (t.position.y = .033, t.userData.held = !0), t;
 	}
 	if (e.file) return (await t(`./models/${e.file}`)).scene;
-	let n = e.mesh.join("/"), r = Ff.get(n);
-	r || (r = t(`./models/${e.mesh[0]}.glb`).then((t) => t.scene.getObjectByName(e.mesh[1]) || null), Ff.set(n, r));
+	let n = e.mesh.join("/"), r = If.get(n);
+	r || (r = t(`./models/${e.mesh[0]}.glb`).then((t) => t.scene.getObjectByName(e.mesh[1]) || null), If.set(n, r));
 	let i = await r;
 	if (!i) return null;
 	let a = i.clone();
 	return a.visible = !0, a.position.copy(i.position), a.quaternion.copy(i.quaternion), a.scale.copy(i.scale), a;
 }
-var Lf = { Mage_Hat: {
+var Rf = { Mage_Hat: {
 	rx: -.24,
 	dy: .05,
 	dz: 0
 } };
-function Rf(e, t) {
+function zf(e, t) {
 	let n = e.userData.helm, r = n ? new P(1, t.sy, 1) : new P(t.sx, t.sy, t.sz);
 	if (e.scale.multiply(r), e.position.multiply(r), n) {
 		e.position.z -= .08;
 		for (let t of e.children) t.userData.onFace && (t.name.endsWith("_Band") ? t.scale.y += .08 : t.position.z += .08);
 	}
-	let i = Lf[e.name];
+	let i = Rf[e.name];
 	i && (e.rotateX(i.rx), e.position.y += i.dy, e.position.z += i.dz);
 }
-function zf(e, t) {
-	let n = Math.max(0, Math.min(5, t.up || 0)), r = (Mf[t.r] || 0) + n * Pf;
+function Bf(e, t) {
+	let n = Math.max(0, Math.min(5, t.up || 0)), r = (Nf[t.r] || 0) + n * Ff;
 	r && e.traverse((e) => {
 		if (!e.isMesh || !e.material || !e.material.emissive) return;
 		let n = e.material = e.material.clone();
-		n.map ? (n.emissive = new N(1, 1, 1), n.emissiveMap = n.map) : n.emissive = (n.color || new N(1, 1, 1)).clone(), n.emissiveIntensity = r, n.userData.rarity = r, Nf[t.r] && (n.userData.shine = r), e.userData.glow = !0;
+		n.map ? (n.emissive = new N(1, 1, 1), n.emissiveMap = n.map) : n.emissive = (n.color || new N(1, 1, 1)).clone(), n.emissiveIntensity = r, n.userData.rarity = r, Pf[t.r] && (n.userData.shine = r), e.userData.glow = !0;
 	});
 }
-async function Bf(e, t, n, r, i = {}) {
-	for (let r of ["armor", "boots"]) r in t && await Vf(e, r, t[r], n, i);
-	for (let [a, o] of Object.entries(Ef)) {
+async function Vf(e, t, n, r, i = {}) {
+	for (let r of ["armor", "boots"]) r in t && await Hf(e, r, t[r], n, i);
+	for (let [a, o] of Object.entries(Df)) {
 		if (!(a in t)) continue;
-		let s = t[a], c = s && Tf[s.base];
+		let s = t[a], c = s && Ef[s.base];
 		if (c && (c.keep || c.keepOn && i.model === c.keepOn)) continue;
 		let l = r(e, o);
 		if (!l) continue;
@@ -23076,7 +23076,7 @@ async function Bf(e, t, n, r, i = {}) {
 			t && c && (t.visible = !1);
 		}
 		if (!c) continue;
-		let u = await If(a === "helm" ? {
+		let u = await Lf(a === "helm" ? {
 			...c,
 			head: !0
 		} : c, n);
@@ -23087,14 +23087,14 @@ async function Bf(e, t, n, r, i = {}) {
 			}
 			if (a === "helm") {
 				let e = l.children.find((e) => e.name === "Face" && e.userData.fit)?.userData.fit;
-				e && Rf(u, e);
+				e && zf(u, e);
 			}
-			zf(u, s), l.add(u);
+			Bf(u, s), l.add(u);
 		}
 	}
 	let a = [];
-	"trinket" in t && t.trinket && Tf[t.trinket.base] && Tf[t.trinket.base].bone && a.push([Tf[t.trinket.base], t.trinket]);
-	let o = t.weapon && Tf[t.weapon.base];
+	"trinket" in t && t.trinket && Ef[t.trinket.base] && Ef[t.trinket.base].bone && a.push([Ef[t.trinket.base], t.trinket]);
+	let o = t.weapon && Ef[t.weapon.base];
 	o && o.quiver && a.push([{
 		prop: o.quiver,
 		bone: o.quiver === "quiver" ? "chest" : "hips"
@@ -23102,14 +23102,14 @@ async function Bf(e, t, n, r, i = {}) {
 	for (let [t, i] of a) {
 		let a = r(e, t.bone);
 		if (!a) continue;
-		let o = await If(t, n);
-		o && (zf(o, i), a.add(o));
+		let o = await Lf(t, n);
+		o && (Bf(o, i), a.add(o));
 	}
 }
-async function Vf(e, t, n, r, i) {
-	let a = n && kf[n.base];
+async function Hf(e, t, n, r, i) {
+	let a = n && Af[n.base];
 	if (!a || !i.model) return;
-	let o = jf(i.model);
+	let o = Mf(i.model);
 	if (a.kit === o && JSON.stringify(a.swatches || null) === JSON.stringify(i.swatches || null)) return;
 	let s = /* @__PURE__ */ new Map();
 	e.traverse((e) => {
@@ -23118,16 +23118,16 @@ async function Vf(e, t, n, r, i) {
 	let c = [...s.values()][0];
 	if (!c) return;
 	let l = (await r(`./models/${a.kit}.glb`)).scene;
-	for (let e of Af[t]) {
+	for (let e of jf[t]) {
 		let t = l.getObjectByName(`${a.kit}_${e}`), n = s.get(`${o}_${e}`);
 		if (!t || !t.isSkinnedMesh || !n) continue;
 		let r = new qe(t.geometry, t.material);
-		r.name = t.name, r.position.copy(t.position), r.quaternion.copy(t.quaternion), r.scale.copy(t.scale), r.castShadow = n.castShadow, r.frustumCulled = !1, r.userData.foreign = !0, n.parent.add(r), r.bind(new y(c.skeleton.bones, t.skeleton.boneInverses), t.bindMatrix.clone()), n.visible = !1, a.swatches && (r.userData.foreign = !1, wf(r, a.swatches), r.userData.foreign = !0);
+		r.name = t.name, r.position.copy(t.position), r.quaternion.copy(t.quaternion), r.scale.copy(t.scale), r.castShadow = n.castShadow, r.frustumCulled = !1, r.userData.foreign = !0, n.parent.add(r), r.bind(new y(c.skeleton.bones, t.skeleton.boneInverses), t.bindMatrix.clone()), n.visible = !1, a.swatches && (r.userData.foreign = !1, Tf(r, a.swatches), r.userData.foreign = !0);
 	}
 }
 //#endregion
 //#region ember3d/figure.js
-var Hf = {
+var Uf = {
 	Knight: [
 		"1H_Sword_Offhand",
 		"Badge_Shield",
@@ -23172,7 +23172,7 @@ var Hf = {
 		"Mage_Hat",
 		"Mage_Cape"
 	]
-}, Uf = {
+}, Wf = {
 	scale: { head: .62 },
 	reach: {
 		spine: 1.2,
@@ -23184,15 +23184,15 @@ var Hf = {
 		wrist: 1.3
 	}
 };
-function Wf(e) {
+function Gf(e) {
 	e.traverse((e) => {
 		if (!e.isBone) return;
 		let t = e.name.replace(/\.?(l|r)$/, "");
-		Uf.scale[t] && e.scale.multiplyScalar(Uf.scale[t]), Uf.reach[t] && e.position.multiplyScalar(Uf.reach[t]);
+		Wf.scale[t] && e.scale.multiplyScalar(Wf.scale[t]), Wf.reach[t] && e.position.multiplyScalar(Wf.reach[t]);
 	});
 }
-var Gf = /Sword|Axe|Shield|Crossbow|Knife|Throwable|Spellbook|Wand|Staff|Mug/;
-function Kf(e, t, n) {
+var Kf = /Sword|Axe|Shield|Crossbow|Knife|Throwable|Spellbook|Wand|Staff|Mug/;
+function qf(e, t, n) {
 	if (!t.height) {
 		let t = new He().setFromObject(e);
 		return {
@@ -23201,7 +23201,7 @@ function Kf(e, t, n) {
 		};
 	}
 	let r = new He(), i = (e) => {
-		for (let t = e; t; t = t.parent) if (t.userData.held || t !== e && Gf.test(t.name) || Gf.test(e.name)) return !0;
+		for (let t = e; t; t = t.parent) if (t.userData.held || t !== e && Kf.test(t.name) || Kf.test(e.name)) return !0;
 		return !1;
 	};
 	return e.updateMatrixWorld(!0), e.traverse((e) => {
@@ -23211,8 +23211,8 @@ function Kf(e, t, n) {
 		ppu: n * t.height / (r.max.y - r.min.y)
 	};
 }
-var qf = (e, t) => e.getObjectByName(t) || e.getObjectByName(t.replace(/\./g, ""));
-function Jf(e, t) {
+var Jf = (e, t) => e.getObjectByName(t) || e.getObjectByName(t.replace(/\./g, ""));
+function Yf(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	e.traverse((e) => {
 		if (!e.isMesh || /Eyes/.test(e.name) || !e.material.map) return;
@@ -23228,7 +23228,7 @@ function Jf(e, t) {
 		e.material = r;
 	});
 }
-var Yf = {
+var Xf = {
 	thin: {
 		w: .9,
 		arm: .97
@@ -23245,11 +23245,11 @@ var Yf = {
 		w: 1.17,
 		arm: 1.07
 	}
-}, Xf = {
+}, Zf = {
 	short: .94,
 	average: 1,
 	tall: 1.06
-}, Zf = [
+}, Qf = [
 	"shape",
 	"skin",
 	"eyes",
@@ -23265,57 +23265,57 @@ var Yf = {
 	"frame",
 	"expression"
 ];
-function Qf(e) {
-	let t = e && Yf[e.build] || Yf.normal;
+function $f(e) {
+	let t = e && Xf[e.build] || Xf.normal;
 	return {
 		w: t.w,
-		h: e && Xf[e.height] || 1,
+		h: e && Zf[e.height] || 1,
 		arm: t.arm
 	};
 }
-function $f(e, t) {
+function ep(e, t) {
 	(t.w !== 1 || t.arm !== 1) && e.traverse((e) => {
 		if (!e.isBone) return;
 		let n = e.name.replace(/\.?(l|r)$/, "");
 		n === "head" ? (e.scale.x /= t.w, e.scale.z /= t.w) : n === "upperarm" && (e.position.x *= t.arm);
 	});
 }
-async function ep(e, t) {
+async function tp(e, t) {
 	if (typeof e != "string") return e;
 	let n = await t();
 	if (!n[e]) throw Error(`no face preset "${e}"`);
 	return n[e];
 }
-async function tp(e, t) {
-	if (e.creature) return Sf(e.creature, t.load);
-	let { far: n = !1, load: r, lod: i = "full" } = t, a = await r(`./models/${e.model}.glb`), o = a.scene, s = Hf[e.model] || [];
+async function np(e, t) {
+	if (e.creature) return Cf(e.creature, t.load);
+	let { far: n = !1, load: r, lod: i = "full" } = t, a = await r(`./models/${e.model}.glb`), o = a.scene, s = Uf[e.model] || [];
 	if (o.traverse((t) => {
 		t.isMesh && (t.frustumCulled = !1, s.includes(t.name) && !(e.show || []).includes(t.name) && (t.visible = !1));
 	}), e.body) {
 		let i = {
 			...e.body,
-			face: await ep(e.body.face, t.faces)
+			face: await tp(e.body.face, t.faces)
 		};
 		e.body.shape && (i.face = {
 			...i.face,
 			shape: e.body.shape
-		}), await Id(r, o, i, {
+		}), await Ld(r, o, i, {
 			far: n,
-			findNode: qf
+			findNode: Jf
 		});
 	} else if (e.face || e.appearance) {
-		let a = e.face ? await ep(e.face, t.faces) : {}, s = e.appearance ? {
+		let a = e.face ? await tp(e.face, t.faces) : {}, s = e.appearance ? {
 			...a,
-			...Object.fromEntries(Zf.map((t) => [t, e.appearance[t]]))
-		} : a, { head: c, replaces: l } = await vd(r, e.model, s, {
+			...Object.fromEntries(Qf.map((t) => [t, e.appearance[t]]))
+		} : a, { head: c, replaces: l } = await yd(r, e.model, s, {
 			far: n,
 			lod: i
 		});
 		o.traverse((e) => {
 			e.isMesh && l.includes(e.name) && (e.visible = !1);
 		});
-		let u = qf(o, "head"), d = c.userData.fit, f = d ? [...u.children].filter((e) => e.isMesh && e.visible && !e.userData.face) : [];
-		for (let e of f) Rf(e, d);
+		let u = Jf(o, "head"), d = c.userData.fit, f = d ? [...u.children].filter((e) => e.isMesh && e.visible && !e.userData.face) : [];
+		for (let e of f) zf(e, d);
 		if (f.length) {
 			let e = c.getObjectByName("Hair");
 			e && (e.visible = !1);
@@ -23324,46 +23324,46 @@ async function tp(e, t) {
 	}
 	for (let [t, n] of Object.entries(e.attach || {})) {
 		let e = await r(`./models/${n}`);
-		qf(o, t)?.add(e.scene);
+		Jf(o, t)?.add(e.scene);
 	}
 	for (let [t, n] of Object.entries(e.hold || {})) {
-		let e = sl[n]();
-		e.position.y = .033, e.userData.held = !0, qf(o, t)?.add(e);
+		let e = cl[n]();
+		e.position.y = .033, e.userData.held = !0, Jf(o, t)?.add(e);
 	}
-	for (let [t, n] of Object.entries(e.wear || {})) for (let e of [].concat(n)) qf(o, t)?.add(sl[e]());
+	for (let [t, n] of Object.entries(e.wear || {})) for (let e of [].concat(n)) Jf(o, t)?.add(cl[e]());
 	for (let t of e.hide || []) o.traverse((e) => {
 		e.name === t && (e.visible = !1);
 	});
 	return e.skull && o.traverse((e) => {
 		e.isMesh && (/_Eyes$/.test(e.name) ? e.userData.part = "eye" : /_Head$/.test(e.name) ? e.userData.part = "skin" : /_Jaw$/.test(e.name) && (e.userData.part = "hair"));
-	}), e.gear && await Bf(o, e.gear, r, qf, e), e.swatches && kl(o, e.swatches), e.recolor && Jf(o, e.recolor), e.eyes && o.traverse((t) => {
+	}), e.gear && await Vf(o, e.gear, r, Jf, e), e.swatches && Al(o, e.swatches), e.recolor && Yf(o, e.recolor), e.eyes && o.traverse((t) => {
 		t.isMesh && /Eyes/.test(t.name) && (t.material = t.material.clone(), t.material.emissive = new N(e.eyes), t.material.emissiveIntensity = 3);
 	}), {
 		root: o,
 		mixer: new Je(o),
 		clips: a.animations,
 		frame: e.frame || null,
-		look: e.appearance ? Qf(e.appearance) : null
+		look: e.appearance ? $f(e.appearance) : null
 	};
 }
-var np = new P();
-function rp(e, t) {
+var rp = new P();
+function ip(e, t) {
 	e.traverse((e) => {
 		if (!e.isBone) return;
 		let n = e.name.replace(/\.?(l|r)$/, ""), r = t.scale && t.scale[n];
-		if (Array.isArray(r) ? e.scale.multiply(np.set(r[0], r[1], r[2])) : r && e.scale.multiplyScalar(r), t.reach && t.reach[n] && e.position.multiplyScalar(t.reach[n]), t.bend && t.bend[n]) {
+		if (Array.isArray(r) ? e.scale.multiply(rp.set(r[0], r[1], r[2])) : r && e.scale.multiplyScalar(r), t.reach && t.reach[n] && e.position.multiplyScalar(t.reach[n]), t.bend && t.bend[n]) {
 			let [r, i, a] = t.bend[n];
 			e.quaternion.multiply(new m().setFromEuler(new w(r, i, a)));
 		}
 	});
 }
-var ip = /^(upperleg|lowerleg|foot|toes)(l|r)$/;
-function ap(e, t, n, r, i = null) {
+var ap = /^(upperleg|lowerleg|foot|toes)(l|r)$/;
+function op(e, t, n, r, i = null) {
 	let a = i && e.clips.find((e) => e.name === i.clip);
 	if (a) {
 		let t = e._legs ||= [];
 		t.length || e.root.traverse((e) => {
-			e.isBone && (ip.test(e.name) || e.name === "hips") && t.push({
+			e.isBone && (ap.test(e.name) || e.name === "hips") && t.push({
 				b: e,
 				hips: e.name === "hips",
 				q: new m(),
@@ -23375,20 +23375,20 @@ function ap(e, t, n, r, i = null) {
 	e.mixer.stopAllAction();
 	let o = e.clips.find((e) => e.name === t) || e.clips.find((e) => e.name === "Idle");
 	if (e.mixer.clipAction(o).play(), e.mixer.setTime(n * o.duration), a) for (let t of e._legs) t.hips ? t.b.position.y = t.y : t.b.quaternion.copy(t.q);
-	e.creature && Cf(e.root), r && !e.creature && Wf(e.root), r && e.frame && rp(e.root, e.frame), r && e.look && !e.creature && $f(e.root, e.look), e.root.updateMatrixWorld(!0), up(e.root);
+	e.creature && wf(e.root), r && !e.creature && Gf(e.root), r && e.frame && ip(e.root, e.frame), r && e.look && !e.creature && ep(e.root, e.look), e.root.updateMatrixWorld(!0), dp(e.root);
 }
-var op = new m(), sp = new m(), cp = new m().setFromAxisAngle(new P(1, 0, 0), Math.PI), lp = new P(0, 1, 0);
-function up(e) {
+var sp = new m(), cp = new m(), lp = new m().setFromAxisAngle(new P(1, 0, 0), Math.PI), up = new P(0, 1, 0);
+function dp(e) {
 	let t = [];
 	if (e.traverse((e) => {
 		e.userData.hang && t.push(e);
 	}), !t.length) return;
-	let n = new m().setFromAxisAngle(lp, e.rotation.y);
-	for (let e of t) e.parent.getWorldQuaternion(sp), op.copy(n), e.userData.hang !== "up" && op.multiply(cp), e.quaternion.copy(sp.invert().multiply(op));
+	let n = new m().setFromAxisAngle(up, e.rotation.y);
+	for (let e of t) e.parent.getWorldQuaternion(cp), sp.copy(n), e.userData.hang !== "up" && sp.multiply(lp), e.quaternion.copy(cp.invert().multiply(sp));
 	e.updateMatrixWorld(!0);
 }
-var dp = new rt();
-function fp(e, t, n, r) {
+var fp = new rt();
+function pp(e, t, n, r) {
 	let i = e.geometry.clone();
 	if (!i.index) {
 		let e = i.attributes.position.count, t = e > 65535 ? new Uint32Array(e) : new Uint16Array(e);
@@ -23408,7 +23408,7 @@ function fp(e, t, n, r) {
 	}
 	return i;
 }
-function pp(e, t) {
+function mp(e, t) {
 	e.updateMatrixWorld(!0);
 	let n = (e) => {
 		for (let t = e; t; t = t.parent) if (!t.visible) return !1;
@@ -23462,7 +23462,7 @@ function pp(e, t) {
 	}
 	for (let { bone: n, kind: r, list: i } of s.values()) {
 		if (i.length < 2 && r.startsWith("map")) continue;
-		let a = dp.copy(n.matrixWorld).invert(), o = r.startsWith("map"), s = i.map((e) => fp(e, new rt().multiplyMatrices(a, e.matrixWorld), o, !o));
+		let a = fp.copy(n.matrixWorld).invert(), o = r.startsWith("map"), s = i.map((e) => pp(e, new rt().multiplyMatrices(a, e.matrixWorld), o, !o));
 		if (s.some((e) => !e)) continue;
 		let c = t(s);
 		if (!c) continue;
@@ -23488,7 +23488,7 @@ function pp(e, t) {
 }
 //#endregion
 //#region ember3d/ground.js
-var mp = .25, hp = /* @__PURE__ */ new Set([
+var hp = .25, gp = /* @__PURE__ */ new Set([
 	"dust",
 	"fireflies",
 	"sparkle"
@@ -23497,17 +23497,17 @@ Object.assign(globalThis, { __emberGround: {
 	foliage(e) {
 		return this.scaled += e.length, e.map((e) => ({
 			...e,
-			scale: (e.scale ?? 1) * mp
+			scale: (e.scale ?? 1) * hp
 		}));
 	},
 	scaled: 0,
-	size: mp,
-	keeps: (e) => e?.emberExhibit === !0 || !hp.has(e?.preset),
+	size: hp,
+	keeps: (e) => e?.emberExhibit === !0 || !gp.has(e?.preset),
 	dust: !1
 } });
 //#endregion
 //#region ember3d/shelf.js
-function gp({ max: e, release: t }) {
+function _p({ max: e, release: t }) {
 	let n = /* @__PURE__ */ new Map(), r = "", i = 0, a = 0, o = Promise.resolve(), s = (r, i) => {
 		let a = n.get(r);
 		for (a !== void 0 && (n.delete(r), a !== i && t(a)), n.set(r, i); n.size > e;) {
@@ -23561,36 +23561,36 @@ function gp({ max: e, release: t }) {
 }
 //#endregion
 //#region ember3d/world.js
-typeof location < "u" && new URLSearchParams(location.search).get("faces") === "mesh" && Mu("mesh");
-var _p = "", vp = 1, yp = 3, bp = 16 * Math.SQRT2, xp = {
+typeof location < "u" && new URLSearchParams(location.search).get("faces") === "mesh" && Nu("mesh");
+var vp = "", yp = 1, bp = 3, xp = 16 * Math.SQRT2, Sp = {
 	billboard: "spherical",
 	normalUp: .6,
 	wrap: .6,
 	roundness: .35,
 	emissive: "#ffe9d2",
 	emissiveIntensity: .2
-}, Sp = "en", Cp = null, wp = null, Tp = null, Ep = null, X = null, Dp = null, Op = 0, kp = "soft", Ap = "sharp", jp = "sharp", Mp = 45, Np = 30, Pp = "high", Fp = 0, Ip = null, Lp = [], Rp = 3, zp = () => Pp === "low" ? Rp : 12, Bp = gp({
+}, Cp = "en", wp = null, Tp = null, Ep = null, Dp = null, Y = null, Op = null, kp = 0, Ap = "soft", jp = "sharp", Mp = "sharp", Np = 45, Pp = 30, Fp = "high", Ip = 0, Lp = null, Rp = [], zp = 3, Bp = () => Fp === "low" ? zp : 12, Vp = _p({
 	max: 2,
 	release: (e) => {
-		X.disposeKept(e.kept), y_(e.env, e.made);
+		Y.disposeKept(e.kept), N_(e.env, e.made);
 	}
-}), Vp = .12, Hp = "", Up = !1, Wp = "", Gp = null, Kp = 5, qp = 10;
-function Jp() {
-	Gp && !Gp.done && (Xp(Kp), setTimeout(Jp, Gp?.wait || Up ? 60 : qp));
-}
+}), Hp = .12, Up = "", Wp = !1, Gp = "", Kp = null, qp = 5, Jp = 10;
 function Yp() {
-	if (Gp) {
+	Kp && !Kp.done && (Zp(qp), setTimeout(Yp, Kp?.wait || Wp ? 60 : Jp));
+}
+function Xp() {
+	if (Kp) {
 		try {
-			Gp.world.dispose();
+			Kp.world.dispose();
 		} catch (e) {
 			console.warn("[luminati] a level built ahead:", e);
 		}
-		Gp = null;
+		Kp = null;
 	}
 }
-function Xp(e) {
-	let t = Gp;
-	if (!t || t.done || t.wait || Up) return;
+function Zp(e) {
+	let t = Kp;
+	if (!t || t.done || t.wait || Wp) return;
 	let n = performance.now() + e;
 	try {
 		for (;;) {
@@ -23610,10 +23610,10 @@ function Xp(e) {
 			if (performance.now() >= n) return;
 		}
 	} catch (e) {
-		console.warn("[luminati] building a level ahead:", e), Gp === t && (Gp = null);
+		console.warn("[luminati] building a level ahead:", e), Kp === t && (Kp = null);
 	}
 }
-var Zp = (e) => ({
+var Qp = (e) => ({
 	world: e.world,
 	level: e.level,
 	async finish() {
@@ -23627,39 +23627,39 @@ var Zp = (e) => ({
 			t.value && "wait" in t.value && await t.value.wait;
 		}
 	}
-}), Qp = /* @__PURE__ */ new Map(), $p = /* @__PURE__ */ new Map(), em = (e) => {
-	let t = Qp.get(e);
+}), $p = /* @__PURE__ */ new Map(), em = /* @__PURE__ */ new Map(), tm = (e) => {
+	let t = $p.get(e);
 	return t || (t = new Promise((t, n) => {
 		let r = new Image();
 		r.decoding = "async", r.onload = () => t(r), r.onerror = n, r.src = e;
-	}), Qp.set(e, t)), t;
-}, tm = (e) => {
+	}), $p.set(e, t)), t;
+}, nm = (e) => {
 	let t = 2166136261;
 	for (let n = 0; n < e.length; n++) t = Math.imul(t ^ e.charCodeAt(n), 16777619);
 	return (t >>> 0).toString(36);
-}, nm = (e) => {
-	let t = $p.get(e);
+}, rm = (e) => {
+	let t = em.get(e);
 	return t || (t = fetch(e, { cache: "no-cache" }).then((e) => e.ok ? e.text() : null).then((e) => {
 		if (!e) return null;
 		let t = JSON.parse(e);
-		return Object.defineProperty(t, "_v", { value: tm(e) }), t;
-	}).catch(() => null), $p.set(e, t)), t;
-}, rm = /* @__PURE__ */ new Map();
-function im(e) {
-	return rm.has(e) ? rm.get(e) : (rm.set(e, null), nm(`${_p}actors/${e}.json`).then((t) => t ? em(`${_p}actors/${e}.alb.png?v=${t._v}`).then((e) => [t, e]) : [null, null]).then(([t, r]) => {
+		return Object.defineProperty(t, "_v", { value: nm(e) }), t;
+	}).catch(() => null), em.set(e, t)), t;
+}, im = /* @__PURE__ */ new Map();
+function am(e) {
+	return im.has(e) ? im.get(e) : (im.set(e, null), rm(`${vp}actors/${e}.json`).then((t) => t ? tm(`${vp}actors/${e}.alb.png?v=${t._v}`).then((e) => [t, e]) : [null, null]).then(([t, r]) => {
 		if (!t) {
-			rm.set(e, !1);
+			im.set(e, !1);
 			return;
 		}
 		let i = new n(r);
-		i.magFilter = i.minFilter = D, i.generateMipmaps = !1, i.colorSpace = o, i.wrapS = i.wrapT = Oe, i.needsUpdate = !0, i.name = `ember-actor:${e}`, rm.set(e, {
+		i.magFilter = i.minFilter = D, i.generateMipmaps = !1, i.colorSpace = o, i.wrapS = i.wrapT = Oe, i.needsUpdate = !0, i.name = `ember-actor:${e}`, im.set(e, {
 			meta: t,
 			tex: i,
 			sheets: /* @__PURE__ */ new Map()
 		});
-	}).catch(() => rm.set(e, !1)), null);
+	}).catch(() => im.set(e, !1)), null);
 }
-function am(e, t) {
+function om(e, t) {
 	let n = t.toFixed(3), r = e.sheets.get(n);
 	if (!r) {
 		let i = e.meta;
@@ -23669,7 +23669,7 @@ function am(e, t) {
 			frameHeight: i.ch,
 			columns: i.frames,
 			rows: i.dirs,
-			pixelsPerUnit: bp / t,
+			pixelsPerUnit: xp / t,
 			anchor: [i.ax / i.cw, 0],
 			animations: { idle_down: {
 				frames: [{
@@ -23684,40 +23684,40 @@ function am(e, t) {
 	}
 	return r;
 }
-var om = /* @__PURE__ */ new Map();
-function sm(e, t) {
-	let n = om.get(e);
-	for (n || om.set(e, n = []); n.length <= t;) {
-		let t = new Wt(e, { ...xp });
-		t.visible = !1, X.engine.scene.add(t), n.push(t);
+var sm = /* @__PURE__ */ new Map();
+function cm(e, t) {
+	let n = sm.get(e);
+	for (n || sm.set(e, n = []); n.length <= t;) {
+		let t = new Wt(e, { ...Sp });
+		t.visible = !1, Y.engine.scene.add(t), n.push(t);
 	}
 	return n[t];
 }
-function cm(e, t, n, r, i) {
-	let a = 2 * r / i / Math.SQRT2, o = X.tileMap, s = t + a, c = n + a;
+function lm(e, t, n, r, i) {
+	let a = 2 * r / i / Math.SQRT2, o = Y.tileMap, s = t + a, c = n + a;
 	e.position.set(s, o.getHeight(t, n), c);
 }
-var lm = "models", um = new P(), dm = .4, fm = null, pm = !1, mm = "", hm = (e) => (pm || (pm = !0, nm(`${_p}models/cast.json`).then((e) => {
-	fm = e || !1, e || (mm ||= "models/cast.json unreadable");
-})), fm ? fm.actors[e] || !1 : fm !== !1 && null), gm = new Do(), _m = /* @__PURE__ */ new Map(), vm = (e) => {
-	let t = `${_p}models/${e.replace("./models/", "")}${fm && fm._v ? `?v=${fm._v}` : ""}`, n = _m.get(t);
-	return n || (n = gm.loadAsync(t), _m.set(t, n)), n.then((e) => ({
+var um = "models", dm = new P(), fm = .4, pm = null, mm = !1, hm = "", gm = (e) => (mm || (mm = !0, rm(`${vp}models/cast.json`).then((e) => {
+	pm = e || !1, e || (hm ||= "models/cast.json unreadable");
+})), pm ? pm.actors[e] || !1 : pm !== !1 && null), _m = new Do(), vm = /* @__PURE__ */ new Map(), ym = (e) => {
+	let t = `${vp}models/${e.replace("./models/", "")}${pm && pm._v ? `?v=${pm._v}` : ""}`, n = vm.get(t);
+	return n || (n = _m.loadAsync(t), vm.set(t, n)), n.then((e) => ({
 		scene: To(e.scene),
 		animations: e.animations
 	}));
-}, ym = /* @__PURE__ */ new Map(), bm = /* @__PURE__ */ new Map(), xm = /Helmet|Hat|Hood/, Sm = (e, t) => t ? {
+}, bm = /* @__PURE__ */ new Map(), xm = /* @__PURE__ */ new Map(), Sm = /Helmet|Hat|Hood/, Cm = (e, t) => t ? {
 	...e,
 	...t.appearance ? { appearance: t.appearance } : {},
 	...t.gear ? { gear: t.gear } : {},
-	...t.bare && e.show ? { show: e.show.filter((e) => !xm.test(e)) } : {},
+	...t.bare && e.show ? { show: e.show.filter((e) => !Sm.test(e)) } : {},
 	...t.bare && /_Hooded$/.test(e.model || "") ? { model: e.model.replace(/_Hooded$/, "") } : {}
 } : e;
-function Cm(e, t, n = null, r = "") {
-	let i = r ? `${e}#${r}` : e, a = bm.get(i);
-	return a === void 0 ? (bm.set(i, null), ym.has(e) || nm(`${_p}actors/${e}.json`).then((t) => ym.set(e, t)), tp(Sm(t.v, n), {
+function wm(e, t, n = null, r = "") {
+	let i = r ? `${e}#${r}` : e, a = xm.get(i);
+	return a === void 0 ? (xm.set(i, null), bm.has(e) || rm(`${vp}actors/${e}.json`).then((t) => bm.set(e, t)), np(Cm(t.v, n), {
 		far: !1,
-		load: vm,
-		faces: async () => fm.faces,
+		load: ym,
+		faces: async () => pm.faces,
 		lod: "play"
 	}).then((e) => {
 		let n = [];
@@ -23728,11 +23728,11 @@ function Cm(e, t, n = null, r = "") {
 				e.quaternion.clone(),
 				e.scale.clone()
 			]);
-		}), ap(e, "Idle", 0, !0);
-		let { box: r, ppu: a } = Kf(e.root, t.v, t.px);
+		}), op(e, "Idle", 0, !0);
+		let { box: r, ppu: a } = qf(e.root, t.v, t.px);
 		for (let [e, t, r, i] of n) e.position.copy(t), e.quaternion.copy(r), e.scale.copy(i);
-		let o = pp(e.root, ln);
-		bm.set(i, {
+		let o = mp(e.root, ln);
+		xm.set(i, {
 			root: e.root,
 			clips: e.clips,
 			frame: e.frame,
@@ -23743,32 +23743,32 @@ function Cm(e, t, n = null, r = "") {
 			meshes: o
 		});
 	}).catch((e) => {
-		console.warn("[luminati] figure", i, e), mm ||= `${i}: ${e?.message || e}`, bm.set(i, !1);
+		console.warn("[luminati] figure", i, e), hm ||= `${i}: ${e?.message || e}`, xm.set(i, !1);
 	}), null) : a;
 }
-var wm = typeof location < "u" && new URLSearchParams(location.search).get("headshadow") === "1", Tm = /* @__PURE__ */ new Map(), Em = 0, Dm = 0, Om = null;
-function km() {
-	if (Om) return Om;
+var Tm = typeof location < "u" && new URLSearchParams(location.search).get("headshadow") === "1", Em = /* @__PURE__ */ new Map(), Dm = 0, Om = 0, km = null;
+function Am() {
+	if (km) return km;
 	let e = document.createElement("canvas");
 	e.width = e.height = 64;
 	let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
 	n.addColorStop(0, "rgba(225,210,255,0.95)"), n.addColorStop(.25, "rgba(170,140,255,0.55)"), n.addColorStop(1, "rgba(120,80,230,0)"), t.fillStyle = n, t.fillRect(0, 0, 64, 64);
 	let r = new Te(e);
-	return r.colorSpace = o, Om = new ne({
+	return r.colorSpace = o, km = new ne({
 		map: r,
 		transparent: !0,
 		depthWrite: !1,
 		blending: 2,
 		fog: !1
-	}), Om;
+	}), km;
 }
-function Am(e, t, n) {
-	let r = Tm.get(e);
-	if (r && r.name !== t && (X.engine.scene.remove(r.root), Tm.delete(e), r = null), r) return r;
+function jm(e, t, n) {
+	let r = Em.get(e);
+	if (r && r.name !== t && (Y.engine.scene.remove(r.root), Em.delete(e), r = null), r) return r;
 	let i = To(n.root), a = [];
 	i.traverse((e) => {
 		if (!e.isMesh) return;
-		e.castShadow = !e.userData.face || wm, e.receiveShadow = !0, e.frustumCulled = !1, e.material = e.material.clone(), e.material.isMeshStandardMaterial && (e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
+		e.castShadow = !e.userData.face || Tm, e.receiveShadow = !0, e.frustumCulled = !1, e.material = e.material.clone(), e.material.isMeshStandardMaterial && (e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
 		let t = /Eyes/.test(e.name) || !!e.userData.glow && !e.material.userData.rarity || !e.material.emissive;
 		t || (e.material.emissive = e.material.map ? new N(16771538) : e.material.color.clone(), e.material.map && (e.material.emissiveMap = e.material.map)), !t && e.material.vertexColors && (e.material.onBeforeCompile = (e) => {
 			e.fragmentShader = e.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef USE_COLOR\n	totalEmissiveRadiance *= vColor.rgb;\n#endif");
@@ -23798,7 +23798,7 @@ function Am(e, t, n) {
 		/^Elite_/.test(e.name) && c.push(e);
 	});
 	for (let e of s) {
-		let t = new pe(km());
+		let t = new pe(Am());
 		t.scale.setScalar(.9 / Math.max(.001, e.scale.x)), t.renderOrder = 2, e.add(t), e.scale.multiplyScalar(1.3);
 	}
 	return r = {
@@ -23819,14 +23819,114 @@ function Am(e, t, n) {
 		lit: "",
 		souls: s,
 		elite: c,
-		stack: n.creature === "furnace" ? Nm(i) : null,
+		stack: n.creature === "furnace" ? Pm(i) : null,
 		puff: 0,
 		puffN: 0,
-		eye: n.creature === "pilgrim" ? fb(i) : null
-	}, X.engine.scene.add(i), Tm.set(e, r), r;
+		eye: n.creature === "pilgrim" ? Tb(i) : null
+	}, Y.engine.scene.add(i), Em.set(e, r), r;
 }
-var jm = .14, Mm = 5;
+var Mm = .14, Nm = 5;
 an({
+	emberCornicePowder: {
+		mode: "burst",
+		motion: "emit",
+		texture: "smoke",
+		blending: "normal",
+		variants: 1,
+		lit: 1,
+		pulse: 0,
+		tumble: 0,
+		aspect: 1,
+		streak: 0,
+		fade: [.02, .55],
+		twinkle: 0,
+		blink: 0,
+		nightVisibility: 0,
+		count: 26,
+		life: [1.4, 2.4],
+		size: [.5, .9],
+		sizeEnd: 3.2,
+		spawnSize: [
+			1.6,
+			.2,
+			1.6
+		],
+		burstSpeed: [.3, 1],
+		burstUp: [.4, 1.4],
+		gravity: -3.2,
+		drag: .9,
+		windInfluence: .5,
+		spin: [.2, .7],
+		color: "#f6faff",
+		colorEnd: "#b8cce4",
+		alpha: .9
+	},
+	emberCorniceLumps: {
+		mode: "burst",
+		motion: "emit",
+		texture: "smoke",
+		blending: "normal",
+		variants: 1,
+		lit: 1,
+		pulse: 0,
+		tumble: 0,
+		aspect: 1,
+		streak: 0,
+		fade: [0, .4],
+		twinkle: 0,
+		blink: 0,
+		nightVisibility: 0,
+		count: 10,
+		life: [.8, 1.4],
+		size: [.16, .28],
+		sizeEnd: .4,
+		spawnSize: [
+			1.6,
+			.1,
+			1.6
+		],
+		burstSpeed: [.4, 1.2],
+		burstUp: [.6, 1.6],
+		gravity: -10,
+		drag: .3,
+		color: "#ffffff",
+		colorEnd: "#dce8f6",
+		alpha: 1
+	},
+	emberKnockSnow: {
+		mode: "burst",
+		motion: "emit",
+		texture: "smoke",
+		blending: "normal",
+		variants: 1,
+		lit: 1,
+		pulse: 0,
+		tumble: 0,
+		aspect: 1,
+		streak: 0,
+		fade: [.02, .5],
+		twinkle: 0,
+		blink: 0,
+		nightVisibility: 0,
+		count: 12,
+		life: [.6, 1.1],
+		size: [.3, .5],
+		sizeEnd: 1.3,
+		spawnSize: [
+			.6,
+			.1,
+			.6
+		],
+		burstSpeed: [.8, 1.8],
+		burstUp: [.8, 1.8],
+		gravity: -4,
+		drag: 1.4,
+		windInfluence: .2,
+		spin: [.2, .6],
+		color: "#f4f8ff",
+		colorEnd: "#a8bcd8",
+		alpha: .92
+	},
 	emberSurf: {
 		mode: "burst",
 		motion: "emit",
@@ -24189,7 +24289,7 @@ an({
 		alpha: .5
 	}
 });
-function Nm(e) {
+function Pm(e) {
 	let t = null, n = -Infinity;
 	return e.traverse((e) => {
 		if (!e.isSkinnedMesh || !e.userData.glow) return;
@@ -24200,20 +24300,49 @@ function Nm(e) {
 		});
 	}), t;
 }
-var Pm = new P(), Fm = .75, Im = 2, Lm = Object.freeze({}), Rm = null, zm = null, Bm = null, Vm = (e, t) => e > .001 ? Math.min(Im, 1 + Fm * (t / e - 1)) : 1;
-function Hm(e) {
-	if (Rm !== e && (Rm = e, zm = e._burstConfig ? e._burstConfig("emberStackSmoke", Lm) : null, Bm = zm ? zm._color.clone() : null), !zm) return;
+var Fm = new P(), Im = .75, Lm = 2, Rm = Object.freeze({}), zm = null, Bm = null, Vm = null, Hm = (e, t) => e > .001 ? Math.min(Lm, 1 + Im * (t / e - 1)) : 1;
+function Um(e) {
+	if (zm !== e && (zm = e, Bm = e._burstConfig ? e._burstConfig("emberStackSmoke", Rm) : null, Vm = Bm ? Bm._color.clone() : null), !Bm) return;
 	let t = Dt.uSunColor.value, n = Dt.uNight.value, r = .42 - .36 * n + t.r * .75, i = .45 - .37 * n + t.g * .75, a = .52 - .37 * n + t.b * .75, o = .2126 * r + .7152 * i + .0722 * a;
-	zm._color.setRGB(Bm.r * Vm(r, o), Bm.g * Vm(i, o), Bm.b * Vm(a, o));
+	Bm._color.setRGB(Vm.r * Hm(r, o), Vm.g * Hm(i, o), Vm.b * Hm(a, o));
 }
-function Um(e, t) {
-	let n = X?.particles;
-	if (!n || !e.stack || (e.puff += t, e.puff < jm)) return;
-	Hm(n);
+function Wm(e, t) {
+	let n = Y?.particles;
+	if (!n || !e.stack || (e.puff += t, e.puff < Mm)) return;
+	Um(n);
 	let { mesh: r, idx: i } = e.stack;
-	for (Pm.fromBufferAttribute(r.geometry.attributes.position, i), r.applyBoneTransform(i, Pm), Pm.applyMatrix4(r.matrixWorld); e.puff >= jm; e.puff -= jm) n.burst("emberStackSmoke", Pm, 1), ++e.puffN % Mm === 0 && n.burst("emberStackSpark", Pm, 1);
+	for (Fm.fromBufferAttribute(r.geometry.attributes.position, i), r.applyBoneTransform(i, Fm), Fm.applyMatrix4(r.matrixWorld); e.puff >= Mm; e.puff -= Mm) n.burst("emberStackSmoke", Fm, 1), ++e.puffN % Nm === 0 && n.burst("emberStackSpark", Fm, 1);
 }
-var Wm = new P(), Gm = {
+var Gm = new P(), Km = null, qm = 1.6, Jm = 6, Ym = .9, Xm = new rt(), Zm = new P(), Qm = new P(), $m = new m(), eh = new m(), th = new w(), nh = (e, t) => e.cx >= t[0] && e.cx < t[2] + .001 && e.cz >= t[1] && e.cz < t[3] + .001;
+function rh(e) {
+	Km && Km.falls.push({
+		span: e,
+		t: 0
+	});
+}
+function ih(e, t) {
+	let n = Km;
+	if (!n || !n.im.parent) return;
+	for (let e of n.falls) e.t += Math.min(.1, t);
+	n.falls = n.falls.filter((e) => e.t < 6.9);
+	let r = (e || []).filter((e) => e.kind === "cornice" && e.span && !(e.hit > 0));
+	if (!r.length && !n.falls.length && !n.shiver) return;
+	let i = performance.now() * .001;
+	n.base.forEach((e, t) => {
+		let a = n.falls.find((t) => nh(e, t.span)), o = r.find((t) => nh(e, t.span));
+		if (Zm.copy(e.p), $m.copy(e.q), Qm.copy(e.s), a) {
+			if (a.t < qm) {
+				let t = a.t, n = .08 * e.k, r = Math.max(0, t - n);
+				Zm.x += e.out[0] * (.6 * r + .2 * r * r), Zm.z += e.out[1] * (.6 * r + .2 * r * r), Zm.y -= 6 * r * r, th.set(e.out[1] * r * 2.2, 0, -e.out[0] * r * 2.2), eh.setFromEuler(th), $m.premultiply(eh), Qm.multiplyScalar(Math.max(.05, 1 - .35 * r));
+			} else a.t < Jm ? Qm.setScalar(0) : Qm.multiplyScalar(Math.min(1, (a.t - Jm) / Ym));
+		} else if (o) {
+			let n = o.p, r = Math.sin(i * 38 + t * 1.7) * .014 * n;
+			Zm.y -= .05 * n * n + r, Zm.x += e.out[0] * (.04 * n + r), Zm.z += e.out[1] * (.04 * n - r), th.set(e.out[1] * .16 * n, 0, -e.out[0] * .16 * n), eh.setFromEuler(th), $m.premultiply(eh);
+		}
+		Xm.compose(Zm, $m, Qm), n.im.setMatrixAt(t, Xm);
+	}), n.im.instanceMatrix.needsUpdate = !0, n.shiver = r.length > 0 || n.falls.length > 0;
+}
+var ah = {
 	surf: [[
 		"emberSurf",
 		20,
@@ -24250,23 +24379,40 @@ var Wm = new P(), Gm = {
 		"emberVentSmoke",
 		4,
 		.2
+	]],
+	cornice: [[
+		"emberCornicePowder",
+		26,
+		.1
+	], [
+		"emberCorniceLumps",
+		12,
+		.2
+	]],
+	knock: [[
+		"emberKnockSnow",
+		12,
+		.1
 	]]
 };
-function Km(e) {
-	let t = X?.particles;
+function oh(e) {
+	let t = Y?.particles;
 	if (t && e) for (let n of e) {
-		let e = Gm[n.kind];
-		if (e) for (let [r, i, a] of e) Wm.set(n.x, X.tileMap.getHeight(n.x, n.z) + a, n.z), t.burst(r, Wm, i);
+		n.kind === "cornice" && n.span && rh(n.span);
+		let e = ah[n.kind];
+		if (!e) continue;
+		let r = n.out ? n.out[0] : 0, i = n.out ? n.out[1] : 0;
+		for (let [a, o, s] of e) Gm.set(n.x + r, Y.tileMap.getHeight(n.x, n.z) + s, n.z + i), t.burst(a, Gm, o);
 	}
 }
-var qm = new N(1, .45, .15);
-function Jm(e, t, n, r) {
-	if (lm !== "models") return !1;
-	let i = hm(e.name);
+var sh = new N(1, .45, .15);
+function ch(e, t, n, r) {
+	if (um !== "models") return !1;
+	let i = gm(e.name);
 	if (!i) return !1;
-	let a = Cm(e.name, i, e.look || null, e.lk || ""), o = ym.get(e.name);
+	let a = wm(e.name, i, e.look || null, e.lk || ""), o = bm.get(e.name);
 	if (!a || !o) return !1;
-	a.used = Em, a.usedAt = Dm;
+	a.used = Dm, a.usedAt = Om;
 	let s = null;
 	for (let t in o.clips) {
 		let n = o.clips[t];
@@ -24277,7 +24423,7 @@ function Jm(e, t, n, r) {
 	}
 	let c = s && i.clips[s];
 	if (!c) return !1;
-	let l = Am(t, e.lk ? `${e.name}#${e.lk}` : e.name, a), u = o.clips[s], d = c.frames, f = e.col - u.start;
+	let l = jm(t, e.lk ? `${e.name}#${e.lk}` : e.name, a), u = o.clips[s], d = c.frames, f = e.col - u.start;
 	if (l.key !== s) l.key = s, l.fpos = f;
 	else if (c.once) l.fpos = Math.min(Math.max(l.fpos + n * u.fps, f), Math.min(f + .999, d - 1));
 	else {
@@ -24287,7 +24433,7 @@ function Jm(e, t, n, r) {
 	let p = c.from ?? 0, m = c.to ?? 1, h = c.once ? p + (m - p) * (l.fpos / Math.max(1, d - 1)) : p + (m - p) * (l.fpos / d);
 	for (let [e, t, n, r] of l.bones) e.position.copy(t), e.quaternion.copy(n), e.scale.copy(r);
 	let g = (135 - 45 * e.row) * Math.PI / 180 + r - Math.PI / 4;
-	if (l.yaw === null || l.seen < Em - 1) l.yaw = g;
+	if (l.yaw === null || l.seen < Dm - 1) l.yaw = g;
 	else {
 		let e = g - l.yaw;
 		e -= 2 * Math.PI * Math.round(e / (2 * Math.PI)), l.yaw += e * (1 - Math.exp(-n * 16));
@@ -24295,50 +24441,50 @@ function Jm(e, t, n, r) {
 	l.root.rotation.y = l.yaw;
 	for (let t of l.souls) t.visible = !e.empty;
 	for (let t of l.elite) t.visible = !!e.eliteParts;
-	e.mv && i.moves ? ap(l, e.mv.clip, Math.min(.999, e.mv.t), !0, e.mv.legs ? {
+	e.mv && i.moves ? op(l, e.mv.clip, Math.min(.999, e.mv.t), !0, e.mv.legs ? {
 		clip: e.mv.legs.clip,
 		t: Math.min(.999, e.mv.legs.t)
-	} : null) : ap(l, c.clip, Math.min(.999, h), !0);
-	let _ = (e.cw && o.cw ? e.cw / o.cw : 1) * a.ppu / bp, v = a.look;
-	v ? l.root.scale.set(_ * v.w, _ * v.h, _ * v.w) : l.root.scale.setScalar(_), l.root.position.set(e.x, X.tileMap.getHeight(e.x, e.z) - a.minY * _ * (v ? v.h : 1) + (e.air || 0), e.z), l.root.updateMatrixWorld(!0);
+	} : null) : op(l, c.clip, Math.min(.999, h), !0);
+	let _ = (e.cw && o.cw ? e.cw / o.cw : 1) * a.ppu / xp, v = a.look;
+	v ? l.root.scale.set(_ * v.w, _ * v.h, _ * v.w) : l.root.scale.setScalar(_), l.root.position.set(e.x, Y.tileMap.getHeight(e.x, e.z) - a.minY * _ * (v ? v.h : 1) + (e.air || 0), e.z), l.root.updateMatrixWorld(!0);
 	let y = e.flash || 0, b = y ? 0 : Math.round((e.warn || 0) * 20) / 20, x = 1 - (e.fade || 0);
-	l.stack && x > .5 && Um(l, n);
-	let S = `${F_}|${y}|${b}|${x.toFixed(2)}`;
+	l.stack && x > .5 && Wm(l, n);
+	let S = `${Y_}|${y}|${b}|${x.toFixed(2)}`;
 	if (l.lit !== S) {
 		l.lit = S;
 		for (let e of l.mats) {
-			e.own || (b ? e.m.emissive.copy(e.base).lerp(qm, Math.min(1, b)) : e.m.emissive.copy(e.base), e.m.emissiveIntensity = F_ * dm + e.add + y * 2.6 + b * .9);
+			e.own || (b ? e.m.emissive.copy(e.base).lerp(sh, Math.min(1, b)) : e.m.emissive.copy(e.base), e.m.emissiveIntensity = Y_ * fm + e.add + y * 2.6 + b * .9);
 			let t = x < .999;
 			e.m.transparent !== t && (e.m.transparent = t, e.m.needsUpdate = !0), e.m.opacity = x;
 		}
 	}
 	if (l.shines) {
 		let e = .75 + .25 * Math.sin(performance.now() * .0026 + l.root.id);
-		for (let t of l.mats) t.shine && (t.m.emissiveIntensity = F_ * dm + t.add * e + y * 2.6 + b * .9);
+		for (let t of l.mats) t.shine && (t.m.emissiveIntensity = Y_ * fm + t.add * e + y * 2.6 + b * .9);
 	}
-	return l.root.visible = !0, l.seen = Em, l.seenAt = Dm, !0;
+	return l.root.visible = !0, l.seen = Dm, l.seenAt = Om, !0;
 }
-function Ym() {
-	for (let [e, t] of Tm) t.seen !== Em && (t.root.visible && (t.root.visible = !1), (Em - t.seen > 3600 || Dm - (t.seenAt ?? Dm) > 6e4) && (X.engine.scene.remove(t.root), Tm.delete(e)));
-	if (Em % 120 == 0) for (let [e, t] of bm) {
-		if (!t || !e.includes("#") || Em - (t.used || 0) < 7200 && Dm - (t.usedAt || 0) < 12e4) continue;
+function lh() {
+	for (let [e, t] of Em) t.seen !== Dm && (t.root.visible && (t.root.visible = !1), (Dm - t.seen > 3600 || Om - (t.seenAt ?? Om) > 6e4) && (Y.engine.scene.remove(t.root), Em.delete(e)));
+	if (Dm % 120 == 0) for (let [e, t] of xm) {
+		if (!t || !e.includes("#") || Dm - (t.used || 0) < 7200 && Om - (t.usedAt || 0) < 12e4) continue;
 		let n = !1;
-		for (let t of Tm.values()) if (t.name === e) {
+		for (let t of Em.values()) if (t.name === e) {
 			n = !0;
 			break;
 		}
 		if (n) continue;
 		for (let e of t.root.userData.ownGeos || []) e.dispose();
-		bm.delete(e);
-		let r = Xm(t.root);
+		xm.delete(e);
+		let r = uh(t.root);
 		if (r.size) {
-			for (let e of bm.values()) if (e) for (let t of Xm(e.root)) r.delete(t);
-			for (let e of r) gd(e);
+			for (let e of xm.values()) if (e) for (let t of uh(e.root)) r.delete(t);
+			for (let e of r) _d(e);
 		}
 		break;
 	}
 }
-function Xm(e) {
+function uh(e) {
 	let t = /* @__PURE__ */ new Set();
 	return e.traverse((e) => {
 		if (e.isMesh) for (let n of Array.isArray(e.material) ? e.material : [e.material]) for (let e of ["map", "emissiveMap"]) {
@@ -24347,23 +24493,23 @@ function Xm(e) {
 		}
 	}), t;
 }
-var Zm = [], Qm = "chosen", $m = [], eh = 5, th = 1.3, nh = /* @__PURE__ */ new Map(), rh = /* @__PURE__ */ new Map();
-for (let e of al) e.build && nh.set(e.id, e);
-for (let e of Object.values(ol)) for (let t of e) t.build && nh.set(t.id, t);
-var ih = /* @__PURE__ */ new Set([
+var dh = [], fh = "chosen", ph = [], mh = 5, hh = 1.3, gh = /* @__PURE__ */ new Map(), _h = /* @__PURE__ */ new Map();
+for (let e of ol) e.build && gh.set(e.id, e);
+for (let e of Object.values(sl)) for (let t of e) t.build && gh.set(t.id, t);
+var vh = /* @__PURE__ */ new Set([
 	"vale_keep_1",
 	"ruin",
 	"chapelruin_0"
 ]);
-function ah(e, t, n, r) {
-	let i = rh.get(e.id);
+function yh(e, t, n, r) {
+	let i = _h.get(e.id);
 	if (i) {
 		let e = i.clone();
 		return e.position.set(t, n, r), e;
 	}
-	let a = il(e.build, e.style, e.seed || 1, !!e.faceX);
+	let a = al(e.build, e.style, e.seed || 1, !!e.faceX);
 	e.rotY && (a.rotation.y = e.rotY * Math.PI / 180), e.scale && a.scale.multiplyScalar(e.scale), a.updateMatrixWorld(!0);
-	let o = X.world?.glassMaterial || null, s = /* @__PURE__ */ new Map(), c = new A(), l = e.desat ?? .3, u = th, d = e.tint || [
+	let o = Y.world?.glassMaterial || null, s = /* @__PURE__ */ new Map(), c = new A(), l = e.desat ?? .3, u = hh, d = e.tint || [
 		.95,
 		.92,
 		1
@@ -24396,13 +24542,13 @@ function ah(e, t, n, r) {
 		let r = new M(n, e === o ? e : p(e));
 		r.castShadow = r.receiveShadow = !0, c.add(r);
 	}
-	c.name = `ember:kit:${e.id}`, c.scale.setScalar(eh), rh.set(e.id, c);
+	c.name = `ember:kit:${e.id}`, c.scale.setScalar(mh), _h.set(e.id, c);
 	let m = c.clone();
 	return m.position.set(t, n, r), m;
 }
-var oh = 1.7;
-function sh(e) {
-	let t = X.world.factory, n = t.builder(), r = e.span, i = e.kind === "up" ? 1.55 : 1.35, a = .42, o = .5, s = r / 2 + a / 2, c = e.stone || "stone_brick", l = [
+var bh = 1.7;
+function xh(e) {
+	let t = Y.world.factory, n = t.builder(), r = e.span, i = e.kind === "up" ? 1.55 : 1.35, a = .42, o = .5, s = r / 2 + a / 2, c = e.stone || "stone_brick", l = [
 		.05,
 		.045,
 		.06
@@ -24460,7 +24606,7 @@ function sh(e) {
 		(i + s * .92) / 2,
 		-.2
 	] }));
-	let u = t.finish(n, `ember:arch:${e.kind}`, e.x, e.level * .5, e.z + (e.kind === "up" ? .25 : 0), e.rot || 0), d = new N(e.glow).multiplyScalar(oh), f = new R({
+	let u = t.finish(n, `ember:arch:${e.kind}`, e.x, e.level * .5, e.z + (e.kind === "up" ? .25 : 0), e.rot || 0), d = new N(e.glow).multiplyScalar(bh), f = new R({
 		color: d,
 		fog: !1
 	}), p = s - a / 2 - .02, m = new M(new I(p, .045, 5, 28, Math.PI), f);
@@ -24475,19 +24621,19 @@ function sh(e) {
 		e.isMesh && e.material === f && e.geometry.dispose();
 	}), u;
 }
-var ch = [
+var Sh = [
 	.5,
 	.37,
 	.27
-], lh = [
+], Ch = [
 	.68,
 	.5,
 	.36
-], uh = [
+], wh = [
 	.32,
 	.3,
 	.3
-], dh = [
+], Th = [
 	["quilt_ochre", [
 		.95,
 		.9,
@@ -24513,9 +24659,9 @@ var ch = [
 		.95,
 		.9
 	]]
-], fh = null;
-function ph() {
-	if (fh) return fh;
+], Eh = null;
+function Dh() {
+	if (Eh) return Eh;
 	let e = document.createElement("canvas");
 	e.width = 64, e.height = 64;
 	let t = e.getContext("2d"), n = t.createImageData(64, 64);
@@ -24528,26 +24674,26 @@ function ph() {
 		].map((e) => Math.abs(t / 63 - e))), s = 1 - .55 * Math.exp(-(o * o) / .0012), c = Math.round(255 * Math.max(0, 1 - a) ** 1.6 * s), l = (e * 64 + t) * 4;
 		n.data[l] = n.data[l + 1] = n.data[l + 2] = c, n.data[l + 3] = 255;
 	}
-	return t.putImageData(n, 0, 0), fh = new Te(e), fh.colorSpace = o, fh;
+	return t.putImageData(n, 0, 0), Eh = new Te(e), Eh.colorSpace = o, Eh;
 }
-var mh = .84, hh = [
+var Oh = .84, kh = [
 	.62,
 	.55,
 	.48
-], gh = [
+], Ah = [
 	.38,
 	.35,
 	.32
-], _h = [
+], jh = [
 	.62,
 	.47,
 	.29
-], vh = [
+], Mh = [
 	1.06,
 	.99,
 	.83
-], yh = null, bh = null, xh = null, Sh = null, Ch = null, wh = null, Th = null, Eh = null, Dh = null, Oh = null, kh = null, Ah = null, jh = null;
-function Mh(e, t, n, r, i, a) {
+], Nh = null, Ph = null, Fh = null, Ih = null, Lh = null, Rh = null, zh = null, Bh = null, Vh = null, Hh = null, Uh = null, Wh = null, Gh = null;
+function Kh(e, t, n, r, i, a) {
 	let o = (e, t, n, r) => e.n === "z" ? [
 		e.x + t,
 		n,
@@ -24565,7 +24711,7 @@ function Mh(e, t, n, r, i, a) {
 		n,
 		t
 	];
-	e.tinted(vh, () => {
+	e.tinted(Mh, () => {
 		e.lathe("linen", [
 			{
 				y: -.45 * i,
@@ -24588,12 +24734,12 @@ function Mh(e, t, n, r, i, a) {
 			at: o(t, n, r, a),
 			capTop: !0
 		}), e.box("linen", s(t, 1.2 * i, .55 * i, .9 * i), { at: o(t, n, r - .55 * i, a + .25 * i) });
-	}), yh ||= new R({ color: "#0d0a08" });
-	for (let c of [-1, 1]) e.box(yh, s(t, .36 * i, .34 * i, .05 * i), { at: o(t, n + c * .3 * i, r - .12 * i, a + .72 * i) });
-	e.box(yh, s(t, .16 * i, .24 * i, .05 * i), { at: o(t, n, r - .48 * i, a + .72 * i) });
+	}), Nh ||= new R({ color: "#0d0a08" });
+	for (let c of [-1, 1]) e.box(Nh, s(t, .36 * i, .34 * i, .05 * i), { at: o(t, n + c * .3 * i, r - .12 * i, a + .72 * i) });
+	e.box(Nh, s(t, .16 * i, .24 * i, .05 * i), { at: o(t, n, r - .48 * i, a + .72 * i) });
 }
-var Nh = null, Ph = null, Fh = null, Ih = null, Lh = null, Rh = null, zh = null, Bh = [], Vh = [], Hh = .45, Uh = new rt();
-function Wh(e, t, n) {
+var qh = null, Jh = null, Yh = null, Xh = null, Zh = null, Qh = null, $h = null, eg = [], tg = [], ng = .45, rg = new rt();
+function ig(e, t, n) {
 	e.clock += t;
 	let r = () => {
 		let t = e.rails.map((e, t) => t).filter((t) => e.rails[t].from < 0);
@@ -24608,7 +24754,7 @@ function Wh(e, t, n) {
 	n != null && n !== e.seen && (e.seen >= 0 && r(), e.seen = n), (e.next -= t) <= 0 && (r(), e.next = 2.4 + (Math.imul(e.seed + Math.floor(e.clock * 3), 2246822507) >>> 0) % 1e3 / 1e3 * 2.2);
 	let i = 2 * e.HW / (e.NB + 3), a = e.at;
 	e.rails.forEach((n, r) => {
-		n.from >= 0 && (n.t += t / Hh, n.t >= 1 && (n.left = n.from + 1, n.from = -1));
+		n.from >= 0 && (n.t += t / ng, n.t >= 1 && (n.left = n.from + 1, n.from = -1));
 		for (let t = 0; t < e.NB; t++) {
 			let o = t < n.left ? -e.HW + t * i : e.HW - (e.NB - 1 - t) * i;
 			if (t === n.from) {
@@ -24616,11 +24762,11 @@ function Wh(e, t, n) {
 				o = e.HW - (e.NB - 1 - t) * i + (-e.HW + t * i - (e.HW - (e.NB - 1 - t) * i)) * r;
 			}
 			let [s, , c] = a(o, 0, .02);
-			Uh.makeTranslation(s, n.y, c), e.inst.setMatrixAt(r * e.NB + t, Uh);
+			rg.makeTranslation(s, n.y, c), e.inst.setMatrixAt(r * e.NB + t, rg);
 		}
 	}), e.inst.instanceMatrix.needsUpdate = !0;
 }
-var Gh = null, Kh = null, qh = null, Jh = null, Yh = null, Xh = null, Zh = null, Qh = null, $h = [
+var ag = null, og = null, sg = null, cg = null, lg = null, ug = null, dg = null, fg = null, pg = [
 	[
 		.26,
 		.34,
@@ -24651,14 +24797,14 @@ var Gh = null, Kh = null, qh = null, Jh = null, Yh = null, Xh = null, Zh = null,
 		.2,
 		.52
 	]
-], eg = [
+], mg = [
 	.2,
 	.26,
 	.66
-], tg = null, ng = null, rg = null, ig = -1, ag = () => tg ||= new R({
+], hg = null, gg = null, _g = null, vg = -1, yg = () => hg ||= new R({
 	color: new N("#8fa6c8"),
 	fog: !1
-}), og = [
+}), bg = [
 	[
 		0,
 		"#26334f",
@@ -24704,27 +24850,27 @@ var Gh = null, Kh = null, qh = null, Jh = null, Yh = null, Xh = null, Zh = null,
 		"#26334f",
 		.12
 	]
-], sg = og.map(([, e]) => new N(e)), cg = {
+], xg = bg.map(([, e]) => new N(e)), Sg = {
 	col: new N(),
 	k: 0
 };
-function lg(e) {
-	let t = og, n = 0;
+function Cg(e) {
+	let t = bg, n = 0;
 	for (; n < t.length - 2 && e >= t[n + 1][0];) n++;
 	let r = Math.max(0, Math.min(1, (e - t[n][0]) / Math.max(.001, t[n + 1][0] - t[n][0])));
-	return cg.col.copy(sg[n]).lerp(sg[n + 1], r), cg.k = t[n][2] + (t[n + 1][2] - t[n][2]) * r, cg;
+	return Sg.col.copy(xg[n]).lerp(xg[n + 1], r), Sg.k = t[n][2] + (t[n + 1][2] - t[n][2]) * r, Sg;
 }
-function ug(e) {
-	let t = null, n = X.world.factory, r = n.builder(), i = 1 + Ag, a = [], o = [], s = [], c = [];
-	Gh ||= new R({
+function wg(e) {
+	let t = null, n = Y.world.factory, r = n.builder(), i = 1 + Wg, a = [], o = [], s = [], c = [];
+	ag ||= new R({
 		color: new N("#ffb45e").multiplyScalar(2.2),
 		fog: !1
-	}), yh ||= new R({ color: "#0d0a08" }), Kh ||= new R({
+	}), Nh ||= new R({ color: "#0d0a08" }), og ||= new R({
 		color: "#cfc9bf",
 		transparent: !0,
 		opacity: .45,
 		depthWrite: !1
-	}), qh ||= new R({
+	}), sg ||= new R({
 		color: "#e2dccf",
 		transparent: !0,
 		opacity: .1,
@@ -24763,10 +24909,10 @@ function ug(e) {
 		"herbs"
 	]), m = new Proxy(r, { get: (e, t) => {
 		let n = e[t];
-		return typeof n == "function" ? zg.has(t) ? (t, ...r) => n.call(e, Bg[t] || t, ...r) : n.bind(e) : n;
+		return typeof n == "function" ? $g.has(t) ? (t, ...r) => n.call(e, e_[t] || t, ...r) : n.bind(e) : n;
 	} });
 	for (let h of e) {
-		let e = h.fen && Rg.has(h.k) ? m : r, g = p.has(h.k) || h.k === "plaque" || h.k === "saint" || h.k === "mourner" || h.k === "greattomb" || h.k === "hatchment";
+		let e = h.fen && Qg.has(h.k) ? m : r, g = p.has(h.k) || h.k === "plaque" || h.k === "saint" || h.k === "mourner" || h.k === "greattomb" || h.k === "hatchment";
 		if (g) {
 			let t = h.k === "plaque" ? 1.8 : h.k === "saint" ? 1.45 : h.k === "mourner" ? 1.38 : h.k === "greattomb" || h.k === "hatchment" ? 1.3 : 1.95, n = h.k === "plaque" ? u(h, 0, 2.7, 0) : h.k === "saint" || h.k === "mourner" || h.k === "greattomb" ? [
 				h.x,
@@ -24775,23 +24921,23 @@ function ug(e) {
 			] : u(h, 0, h.y, 0);
 			e.pushMatrix(new rt().makeTranslation(n[0], n[1], n[2]).multiply(new rt().makeScale(t, t, t)).multiply(new rt().makeTranslation(-n[0], -n[1], -n[2])));
 		}
-		if (h.k === "post") e.tinted(ch, () => {
+		if (h.k === "post") e.tinted(Sh, () => {
 			let t = h.end * .13;
-			if (e.box("furniture_wood", d(h, .28, Ag, .2), { at: u(h, t, 1 + Ag / 2, .1) }), e.box("furniture_wood", d(h, .42, .16, .28), { at: u(h, t, 1.08, .14) }), e.box("furniture_wood", d(h, .26, .26, 1.05), { at: u(h, t, i - .3, .52) }), !h.end) for (let t of [-1, 1]) e.box("furniture_wood", d(h, .14, .95, .14), {
+			if (e.box("furniture_wood", d(h, .28, Wg, .2), { at: u(h, t, 1 + Wg / 2, .1) }), e.box("furniture_wood", d(h, .42, .16, .28), { at: u(h, t, 1.08, .14) }), e.box("furniture_wood", d(h, .26, .26, 1.05), { at: u(h, t, i - .3, .52) }), !h.end) for (let t of [-1, 1]) e.box("furniture_wood", d(h, .14, .95, .14), {
 				at: u(h, t * .36, i - .62, .09),
 				rot: f(h, t * .72)
 			});
 		});
-		else if (h.k === "beam") e.tinted(ch, () => {
+		else if (h.k === "beam") e.tinted(Sh, () => {
 			let t = Math.hypot(h.x1 - h.x0, h.z1 - h.z0), n = {
 				...h,
 				x: (h.x0 + h.x1) / 2,
 				z: (h.z0 + h.z1) / 2
 			};
-			e.box("furniture_wood", d(n, t, .3, .2), { at: u(n, 0, h.y, .1) }), e.tinted(lh, () => e.box("furniture_wood", d(n, t, .04, .22), { at: u(n, 0, h.y + .17, .11) })), e.box("furniture_wood", d(n, t, .12, .14), { at: u(n, 0, 2.05, .07) });
+			e.box("furniture_wood", d(n, t, .3, .2), { at: u(n, 0, h.y, .1) }), e.tinted(Ch, () => e.box("furniture_wood", d(n, t, .04, .22), { at: u(n, 0, h.y + .17, .11) })), e.box("furniture_wood", d(n, t, .12, .14), { at: u(n, 0, 2.05, .07) });
 		});
 		else if (h.k === "shield") {
-			let [t, n] = dh[h.look % dh.length], r = h.n === "z" ? [
+			let [t, n] = Th[h.look % Th.length], r = h.n === "z" ? [
 				Math.PI / 2,
 				0,
 				0
@@ -24884,7 +25030,7 @@ function ug(e) {
 			});
 		} else if (h.k === "lantern") {
 			let t = .85, n = h.y - .75;
-			e.tinted(uh, () => {
+			e.tinted(wh, () => {
 				e.box("metal", d(h, .06, .06, .9), { at: u(h, 0, h.y, t / 2) }), e.box("metal", d(h, .05, .4, .05), { at: u(h, 0, h.y - .18, .04) }), e.box("metal", d(h, .05, .05, .5), {
 					at: u(h, 0, h.y - .18, .2),
 					rot: h.n === "z" ? [
@@ -24903,9 +25049,9 @@ function ug(e) {
 					[-.13, .13],
 					[.13, .13]
 				]) e.box("metal", d(h, .03, .44, .03), { at: u(h, r, n, t + i) });
-			}), e.box(Gh, d(h, .22, .38, .22), { at: u(h, 0, n, t) });
+			}), e.box(ag, d(h, .22, .38, .22), { at: u(h, 0, n, t) });
 		} else if (h.k === "board") {
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				e.box("furniture_wood", d(h, 3.4, 1.75, .1), { at: u(h, 0, h.y, .05) });
 			}), e.tinted([
 				1.02,
@@ -24915,7 +25061,7 @@ function ug(e) {
 				e.box("furniture_wood", d(h, 3.8, .32, .18), { at: u(h, 0, h.y + 1, .09) });
 				for (let t of [-1, 1]) e.box("furniture_wood", d(h, .32, .46, .2), { at: u(h, t * 1.95, h.y + 1.05, .1) });
 				e.box("furniture_wood", d(h, .7, .2, .2), { at: u(h, 0, h.y + 1.24, .1) });
-			}), e.tinted(ch, () => {
+			}), e.tinted(Sh, () => {
 				e.box("furniture_wood", d(h, 2.7, .12, .2), { at: u(h, 0, h.y - .9, .1) });
 			}), e.tinted([
 				.72,
@@ -25059,17 +25205,17 @@ function ug(e) {
 				t[1] + (e[1] - t[1]) * n,
 				t[2] + (e[2] - t[2]) * n
 			];
-			for (let r of n) e.tube(Kh, t, r, .018, .014, { segments: 3 });
+			for (let r of n) e.tube(og, t, r, .018, .014, { segments: 3 });
 			for (let t of [
 				.28,
 				.5,
 				.72,
 				.95
-			]) for (let i = 0; i < n.length - 1; i++) e.tube(Kh, r(n[i], t), r(n[i + 1], t), .012, .012, { segments: 3 });
+			]) for (let i = 0; i < n.length - 1; i++) e.tube(og, r(n[i], t), r(n[i + 1], t), .012, .012, { segments: 3 });
 			for (let e = 0; e < n.length - 1; e++) o.push(...t, ...n[e], ...n[e + 1]);
 		} else if (h.k === "surround") {
 			let t = h.w / 2 + .36, n = 2.85;
-			for (let n of [-1, 1]) e.box("tavern_wall", d(h, .72, Ag, 1.2), { at: u(h, n * t, 1 + Ag / 2, .6) }), e.box("tavern_wall", d(h, .86, .2, 1.32), { at: u(h, n * t, 1.1, .66) });
+			for (let n of [-1, 1]) e.box("tavern_wall", d(h, .72, Wg, 1.2), { at: u(h, n * t, 1 + Wg / 2, .6) }), e.box("tavern_wall", d(h, .86, .2, 1.32), { at: u(h, n * t, 1.1, .66) });
 			{
 				let t = i - n;
 				e.tinted([
@@ -25090,7 +25236,7 @@ function ug(e) {
 					1.1
 				], () => e.box("tavern_wall", d(h, h.w * .76, .04, .99), { at: u(h, 0, i + .95, .45) }));
 			}
-			e.tinted(ch, () => e.box("furniture_wood", d(h, h.w + 1.6, .26, .34), { at: u(h, 0, n, 1.12) }));
+			e.tinted(Sh, () => e.box("furniture_wood", d(h, h.w + 1.6, .26, .34), { at: u(h, 0, n, 1.12) }));
 			for (let [t, n] of [
 				[-1.5, "jug"],
 				[-.9, "pot"],
@@ -25163,7 +25309,7 @@ function ug(e) {
 				capBottom: "furniture_wood"
 			}));
 			let t = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-			for (let n = 0; n < 9; n++) e.box(Jh ||= new R({
+			for (let n = 0; n < 9; n++) e.box(cg ||= new R({
 				color: new N("#ff6a1e").multiplyScalar(1.6),
 				fog: !1
 			}), [
@@ -25179,7 +25325,7 @@ function ug(e) {
 				]
 			});
 		} else if (h.k === "tableware") {
-			let t = Math.cos(h.rot || 0), n = Math.sin(h.rot || 0), r = (e, r) => [h.x + e * t + r * n, h.z - e * n + r * t], i = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3, a = 1 + (h.y - jg);
+			let t = Math.cos(h.rot || 0), n = Math.sin(h.rot || 0), r = (e, r) => [h.x + e * t + r * n, h.z - e * n + r * t], i = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3, a = 1 + (h.y - Gg);
 			for (let t = 0; t < 5; t++) {
 				let [n, o] = r(-1.15 + t * .55 + (i(t) - .5) * .2, (i(t + 7) < .5 ? -1 : 1) * (.32 + i(t + 3) * .1));
 				if (Math.abs(-1.15 + t * .55) < .2) continue;
@@ -25268,7 +25414,7 @@ function ug(e) {
 					a,
 					s
 				]
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.1,
 				.05
@@ -25307,7 +25453,7 @@ function ug(e) {
 				segments: 14,
 				at: u(h, 0, 1.4, .85)
 			});
-		}), e.box(Jh ||= new R({
+		}), e.box(cg ||= new R({
 			color: new N("#ff6a1e").multiplyScalar(1.6),
 			fog: !1
 		}), d(h, .6, .02, .6), { at: u(h, 0, 1.95, .85) });
@@ -25320,7 +25466,7 @@ function ug(e) {
 			], () => {
 				e.box("tavern_wall", d(h, 2.3, .4, .4), { at: u(h, 0, h.y + n / 2 + .2, .2) });
 				for (let t of [-1, 1]) e.box("tavern_wall", d(h, .4, 1.75, .36), { at: u(h, t * .8500000000000001, h.y, .18) });
-			}), e.tinted(lh, () => e.box("furniture_wood", d(h, 2.4000000000000004, .12, .48), { at: u(h, 0, h.y - n / 2 - .06, .24) }));
+			}), e.tinted(Ch, () => e.box("furniture_wood", d(h, 2.4000000000000004, .12, .48), { at: u(h, 0, h.y - n / 2 - .06, .24) }));
 			let r = 1.1, i = h.n === "z" ? [
 				0,
 				-1.1,
@@ -25354,14 +25500,14 @@ function ug(e) {
 				.1
 			], () => {
 				e.box("metal", d(h, .95, .12, .07), { at: u(h, .375, h.y + .12, .13) }), e.box("metal", d(h, .08, .2, .1), { at: u(h, .92, h.y + .12, .12) });
-			}), e.box(Yh ||= new R({
+			}), e.box(lg ||= new R({
 				color: new N("#0b1019"),
 				fog: !1
-			}), d(h, t / 2 - .04, 1.51, .02), { at: u(h, -1.3 / 4, h.y, .03) }), e.box(Xh ||= new R({
+			}), d(h, t / 2 - .04, 1.51, .02), { at: u(h, -1.3 / 4, h.y, .03) }), e.box(ug ||= new R({
 				color: new N("#141c2e"),
 				fog: !1
 			}), d(h, t / 2 - .04, n * .3, .02), { at: u(h, -1.3 / 4, h.y + n * .33, .035) });
-			for (let [t, n] of [[-.42, .55], [-.2, .3]]) e.box(Zh ||= new R({
+			for (let [t, n] of [[-.42, .55], [-.2, .3]]) e.box(dg ||= new R({
 				color: new N("#8c97b4"),
 				fog: !1
 			}), d(h, .035, .035, .01), { at: u(h, t, h.y + n, .042) });
@@ -25379,7 +25525,7 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, t / 2 - .15, h.y - n / 2, .3)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.09,
 				.05
@@ -25390,14 +25536,14 @@ function ug(e) {
 				x: (h.x0 + h.x1) / 2,
 				z: (h.z0 + h.z1) / 2
 			};
-			e.box(Qh ||= new R({
+			e.box(fg ||= new R({
 				color: "#0e0a08",
 				transparent: !0,
 				opacity: .34,
 				depthWrite: !1
-			}), d(n, t, .42, .01), { at: u(n, 0, 1.21, .012) }), e.box(Qh, d(n, t, .28, .01), { at: u(n, 0, 1.56, .012) });
+			}), d(n, t, .42, .01), { at: u(n, 0, 1.21, .012) }), e.box(fg, d(n, t, .28, .01), { at: u(n, 0, 1.56, .012) });
 		} else if (h.k === "shelf") {
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				e.box("furniture_wood", d(h, 1.5, .07, .3), { at: u(h, 0, h.y, .15) });
 				for (let t of [-1, 1]) e.box("furniture_wood", d(h, .06, .28, .24), { at: u(h, t * .6, h.y - .17, .12) });
 				e.box("furniture_wood", d(h, 1.5, .04, .04), { at: u(h, 0, h.y + .12, .27) });
@@ -25515,7 +25661,7 @@ function ug(e) {
 				});
 			}
 		});
-		else if (h.k === "pegs") e.tinted(ch, () => {
+		else if (h.k === "pegs") e.tinted(Sh, () => {
 			e.box("furniture_wood", d(h, 1.4, .1, .06), { at: u(h, 0, h.y + .4, .03) });
 			for (let t of [
 				-.45,
@@ -25568,7 +25714,7 @@ function ug(e) {
 				]
 			});
 		});
-		else if (h.k === "slate") e.tinted(lh, () => e.box("furniture_wood", d(h, .9, .7, .06), { at: u(h, 0, h.y, .03) })), e.tinted([
+		else if (h.k === "slate") e.tinted(Ch, () => e.box("furniture_wood", d(h, .9, .7, .06), { at: u(h, 0, h.y, .03) })), e.tinted([
 			.22,
 			.23,
 			.25
@@ -25580,7 +25726,7 @@ function ug(e) {
 			for (let t = 0; t < 3; t++) for (let n = 0; n < 4 + t; n++) e.box("linen", d(h, .018, .1, .01), { at: u(h, -.3 + n * .07 + (n > 3 ? .06 : 0), h.y + .16 - t * .15, .078) });
 		});
 		else if (h.k === "herbs") {
-			e.tinted(ch, () => e.box("furniture_wood", d(h, 1.5, .06, .06), { at: u(h, 0, h.y + .55, .28) }));
+			e.tinted(Sh, () => e.box("furniture_wood", d(h, 1.5, .06, .06), { at: u(h, 0, h.y + .55, .28) }));
 			for (let t = 0; t < 5; t++) e.tinted(t % 2 ? [
 				.75,
 				1,
@@ -25641,13 +25787,13 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, t, h.y, .12)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.04,
 				.08,
 				.04
 			], { at: u(h, t, h.y + n + .06, .12) });
 		} else if (h.k === "ham") {
-			if (e.tinted(uh, () => e.box("metal", d(h, .03, .35, .03), { at: u(h, 0, h.y + .2, .3) })), h.look) e.tinted([
+			if (e.tinted(wh, () => e.box("metal", d(h, .03, .35, .03), { at: u(h, 0, h.y + .2, .3) })), h.look) e.tinted([
 				.85,
 				.55,
 				.4
@@ -25703,7 +25849,7 @@ function ug(e) {
 				at: u(h, t % 2 ? .05 : -.05, h.y - .1 - t * .1, .3)
 			}));
 		} else if (h.k === "casks") {
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				for (let t of [-.5, .5]) e.box("furniture_wood", d(h, 1.9, .16, .14), { at: u(h, 0, 1.08, .35 + t) });
 			});
 			for (let [e, t] of [
@@ -25735,11 +25881,11 @@ function ug(e) {
 					1.25,
 					1.22,
 					1.15
-				], () => e.box("palace_cap", d(h, .82, .06, .5), { at: u(h, t, 1.53, .25) })), e.box("palace_gilt", d(h, .78, .2, .48), { at: u(h, t, Vg + .1, .24) }), e.box("palace_gilt", d(h, .66, .06, .42), { at: u(h, t, Vg - .1, .21) }), e.tinted([
+				], () => e.box("palace_cap", d(h, .82, .06, .5), { at: u(h, t, 1.53, .25) })), e.box("palace_gilt", d(h, .78, .2, .48), { at: u(h, t, t_ + .1, .24) }), e.box("palace_gilt", d(h, .66, .06, .42), { at: u(h, t, t_ - .1, .21) }), e.tinted([
 					1.2,
 					1.18,
 					1.12
-				], () => e.box("palace_cap", d(h, .86, .1, .52), { at: u(h, t, Vg + .25, .26) }));
+				], () => e.box("palace_cap", d(h, .86, .1, .52), { at: u(h, t, t_ + .25, .26) }));
 				continue;
 			}
 			e.tinted([
@@ -25755,7 +25901,7 @@ function ug(e) {
 				1.15,
 				1.08
 			], () => {
-				e.box("crypt_cap", d(h, .72, .16, .44), { at: u(h, t, Vg + .08, .22) }), e.box("crypt_cap", d(h, .62, .1, .38), { at: u(h, t, Vg - .05, .19) });
+				e.box("crypt_cap", d(h, .72, .16, .44), { at: u(h, t, t_ + .08, .22) }), e.box("crypt_cap", d(h, .62, .1, .38), { at: u(h, t, t_ - .05, .19) });
 			});
 		} else if (h.k === "cornice" || h.k === "plinth") {
 			let t = Math.hypot(h.x1 - h.x0, h.z1 - h.z0), n = {
@@ -25795,14 +25941,14 @@ function ug(e) {
 				.86,
 				.84,
 				.82
-			], () => e.box("crypt_cap", d(n, t, .26, .14), { at: u(n, 0, 1.13, .07) })), e.box(bh ||= new R({
+			], () => e.box("crypt_cap", d(n, t, .26, .14), { at: u(n, 0, 1.13, .07) })), e.box(Ph ||= new R({
 				color: "#14120e",
 				transparent: !0,
 				opacity: .36,
 				depthWrite: !1
 			}), d(n, t, .4, .01), { at: u(n, 0, 1.46, .012) }));
 		} else if (h.k === "arcade") {
-			let t = h.w / 2 - .05, n = Math.min(t, (h.top || i) - .42 - Vg), r = (e, r) => [Math.cos(e) * (t + r), Vg + Math.sin(e) * (n + r)], a = h.pal ? "palace_wall" : "crypt_wall", o = h.pal ? "palace_cap" : "crypt_cap";
+			let t = h.w / 2 - .05, n = Math.min(t, (h.top || i) - .42 - t_), r = (e, r) => [Math.cos(e) * (t + r), t_ + Math.sin(e) * (n + r)], a = h.pal ? "palace_wall" : "crypt_wall", o = h.pal ? "palace_cap" : "crypt_cap";
 			e.tinted(h.pal ? [
 				.86,
 				.78,
@@ -25812,7 +25958,7 @@ function ug(e) {
 				.36,
 				.3
 			], () => {
-				e.box(h.pal ? "palace_top" : a, d(h, 2 * t, Vg - 1 - .26, .02), { at: u(h, 0, (Vg + 1 + .26) / 2, .01) }), e.lathe(h.pal ? "palace_top" : a, [
+				e.box(h.pal ? "palace_top" : a, d(h, 2 * t, t_ - 1 - .26, .02), { at: u(h, 0, (t_ + 1 + .26) / 2, .01) }), e.lathe(h.pal ? "palace_top" : a, [
 					{
 						y: 0,
 						r: 0
@@ -25831,7 +25977,7 @@ function ug(e) {
 					}
 				], {
 					segments: 20,
-					at: u(h, 0, Vg, 0),
+					at: u(h, 0, t_, 0),
 					rot: h.n === "z" ? [
 						Math.PI / 2,
 						0,
@@ -25867,11 +26013,11 @@ function ug(e) {
 						rot: f(h, -Math.atan2(l - s, c - a))
 					});
 				}
-			}), h.pal ? e.box("palace_gilt", d(h, .34, .5, .44), { at: u(h, 0, Vg + n + .14, .22) }) : e.tinted([
+			}), h.pal ? e.box("palace_gilt", d(h, .34, .5, .44), { at: u(h, 0, t_ + n + .14, .22) }) : e.tinted([
 				1.62,
 				1.55,
 				1.42
-			], () => e.box("crypt_cap", d(h, .36, .52, .44), { at: u(h, 0, Vg + n + .14, .22) }));
+			], () => e.box("crypt_cap", d(h, .36, .52, .44), { at: u(h, 0, t_ + n + .14, .22) }));
 		} else if (h.k === "loculi") {
 			let t = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
 			for (let n = 0; n < 3; n++) for (let r = 0; r < 3; r++) {
@@ -25880,7 +26026,7 @@ function ug(e) {
 					1.1,
 					1.07,
 					1
-				], () => e.box("crypt_cap", d(h, .96, .1, .24), { at: u(h, a, o - .36, .1) })), s) e.box(yh, d(h, .86, .6, .02), { at: u(h, a, o, .03) }), t(i + 5) < .5 ? e.tinted([
+				], () => e.box("crypt_cap", d(h, .96, .1, .24), { at: u(h, a, o - .36, .1) })), s) e.box(Nh, d(h, .86, .6, .02), { at: u(h, a, o, .03) }), t(i + 5) < .5 ? e.tinted([
 					1.15,
 					1.1,
 					.98
@@ -25922,10 +26068,10 @@ function ug(e) {
 						1.3,
 						1.3
 					]
-				})) : Mh(e, h, a, o - .14, .14, .75);
+				})) : Kh(e, h, a, o - .14, .14, .75);
 				else {
 					let n = t(i + 11) < .2 ? (t(i + 13) - .5) * .5 : 0;
-					e.box(yh, d(h, .9, .62, .02), { at: u(h, a, o, .03) }), e.tinted([
+					e.box(Nh, d(h, .9, .62, .02), { at: u(h, a, o, .03) }), e.tinted([
 						1.18 + (t(i + 7) - .5) * .14,
 						1.13,
 						1.04
@@ -25966,7 +26112,7 @@ function ug(e) {
 					let n = t === 0 ? .36 : .58 - t % 2 * .14;
 					e.box("crypt_cap", d(h, n, .025, .01), { at: u(h, -.29 + n / 2, 2.95 - t * .13, .145) });
 				}
-			}), Mh(e, h, -.22, 1.97, .09, 1), e.tinted([
+			}), Kh(e, h, -.22, 1.97, .09, 1), e.tinted([
 				.9,
 				.86,
 				.8
@@ -25990,7 +26136,7 @@ function ug(e) {
 					at: u(h, .22, 1.8900000000000001, .1)
 				});
 			});
-		} else if (h.k === "saint") e.box(yh, d(h, .76, 1.2, .02), { at: u(h, 0, 2.4, .03) }), e.lathe(yh, [
+		} else if (h.k === "saint") e.box(Nh, d(h, .76, 1.2, .02), { at: u(h, 0, 2.4, .03) }), e.lathe(Nh, [
 			{
 				y: 0,
 				r: 0
@@ -26025,7 +26171,7 @@ function ug(e) {
 			1
 		], () => {
 			e.box("crypt_cap", d(h, .7, .16, .38), { at: u(h, 0, 1.72, .19) }), e.box("crypt_cap", d(h, .5, .18, .28), { at: u(h, 0, 1.56, .14) });
-		}), Sh ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.tinted([
+		}), Ih ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.tinted([
 			.8,
 			.7,
 			.45
@@ -26163,7 +26309,7 @@ function ug(e) {
 			segments: 7,
 			capTop: !0,
 			at: u(h, .26, 1.8, .3)
-		})), e.box(Gh, [
+		})), e.box(ag, [
 			.04,
 			.07,
 			.04
@@ -26173,7 +26319,7 @@ function ug(e) {
 				1,
 				1,
 				1
-			] : uh, () => {
+			] : wh, () => {
 				let t = h.gilt ? "palace_gilt" : "metal";
 				e.box(t, d(h, .2, .42, .04), { at: u(h, 0, h.y, .32) }), e.box(t, d(h, .05, .05, .42), { at: u(h, 0, h.y - .12, .52) }), e.lathe(t, [
 					{
@@ -26223,13 +26369,13 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, t, h.y - .06, .72 + n)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.065,
 				.13,
 				.065
 			], { at: u(h, t, h.y - .06 + r + .08, .72 + n) });
 		} else if (h.k === "lightwell") {
-			e.box(wh ||= new R({
+			e.box(Rh ||= new R({
 				color: new N("#6f8296"),
 				fog: !1
 			}), d(h, 1, .62, .02), { at: u(h, 0, h.y, .03) }), e.tinted([
@@ -26254,9 +26400,9 @@ function ug(e) {
 					.36
 				]) e.box("metal", d(h, .05, .64, .05), { at: u(h, t, h.y, .08) });
 				e.box("metal", d(h, 1, .05, .05), { at: u(h, 0, h.y, .08) });
-			}), xh ||= new R({
+			}), Fh ||= new R({
 				color: new N("#a9b8c8"),
-				map: ph(),
+				map: Dh(),
 				transparent: !0,
 				opacity: .42,
 				depthWrite: !1,
@@ -26264,7 +26410,7 @@ function ug(e) {
 				blending: 2
 			});
 			let t = u(h, -1, 1.02, .5), n = u(h, 1, 1.02, .5), r = u(h, 1, 1.02, 2.7), i = u(h, -1, 1.02, 2.7);
-			e.quad(xh, h.n === "z" ? [
+			e.quad(Fh, h.n === "z" ? [
 				i,
 				r,
 				n,
@@ -26286,7 +26432,7 @@ function ug(e) {
 				[0, 0]
 			]);
 		} else if (h.k === "skullniche") {
-			e.box(yh, d(h, 1.1, 1, .02), { at: u(h, 0, 2.05, .03) }), e.lathe(yh, [
+			e.box(Nh, d(h, 1.1, 1, .02), { at: u(h, 0, 2.05, .03) }), e.lathe(Nh, [
 				{
 					y: 0,
 					r: 0
@@ -26330,7 +26476,7 @@ function ug(e) {
 				[-.15, .24],
 				[.15, .24],
 				[0, .48]
-			]) Mh(e, h, t, 1.7 + n, .12, .3);
+			]) Kh(e, h, t, 1.7 + n, .12, .3);
 			e.tinted([
 				1.2,
 				1.15,
@@ -26345,7 +26491,7 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, .42, 1.59, .32)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.04,
 				.08,
 				.04
@@ -26359,8 +26505,8 @@ function ug(e) {
 				e.box("crypt_cap", d(h, 1.5, .1, .36), { at: u(h, 0, 2.45, .18) });
 				for (let t of [-1, 1]) e.box("crypt_cap", d(h, .1, .24, .26), { at: u(h, t * .6, 2.29, .13) });
 			});
-			for (let t = 0; t < 5; t++) Mh(e, h, -.56 + t * .28, 2.58, .11, .2);
-			e.tinted(vh, () => {
+			for (let t = 0; t < 5; t++) Kh(e, h, -.56 + t * .28, 2.58, .11, .2);
+			e.tinted(Mh, () => {
 				for (let t of [-1, 1]) e.tube("linen", u(h, -.38 * t, 1.8000000000000003, .1), u(h, .38 * t, 2.23, .1), .045, .045, { segments: 6 });
 			});
 		} else if (h.k === "tomb" || h.k === "greattomb") {
@@ -26584,7 +26730,7 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: c(n / 2 - .1, d - .1, r / 2 - .12)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.09,
 				.05
@@ -26766,7 +26912,7 @@ function ug(e) {
 							0
 						]
 					});
-				}), Th ||= new R({ color: new N("#a8853f") }), e.lathe(Th, [
+				}), zh ||= new R({ color: new N("#a8853f") }), e.lathe(zh, [
 					{
 						y: 0,
 						r: .16
@@ -26838,35 +26984,35 @@ function ug(e) {
 				], {
 					segments: 9,
 					at: c(0, s, u + .04)
-				}), Sh ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.box(Sh, [
+				}), Ih ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.box(Ih, [
 					.5,
 					.2,
 					.04
 				], {
 					at: c(0, 4.55, u + .06),
 					rot: l
-				}), e.box(Sh, [
+				}), e.box(Ih, [
 					.04,
 					.2,
 					.04
 				], {
 					at: c(0, 4.71, u + .06),
 					rot: l
-				}), Ch ||= new R({ color: new N("#6e1e20") }), e.box(Ch, [
+				}), Lh ||= new R({ color: new N("#6e1e20") }), e.box(Lh, [
 					.5 * f,
 					.15,
 					.66 * f
 				], {
 					at: c(-n * .37, d + .075, 0),
 					rot: l
-				}), e.box(Th, [
+				}), e.box(zh, [
 					1.4,
 					.06,
 					.09
 				], {
 					at: c(.22, d + .33, .2),
 					rot: l
-				}), e.box(Th, [
+				}), e.box(zh, [
 					.06,
 					.06,
 					.34
@@ -27052,29 +27198,29 @@ function ug(e) {
 			]
 		}));
 		else if (h.k === "hatchment") {
-			Sh ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.tinted([
+			Ih ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.tinted([
 				1.3,
 				1.25,
 				1.14
 			], () => e.box("crypt_cap", d(h, 1.12, 1.12, .04), {
 				at: u(h, 0, h.y, .04),
 				rot: f(h, Math.PI / 4)
-			})), e.box(Sh, d(h, .98, .98, .05), {
+			})), e.box(Ih, d(h, .98, .98, .05), {
 				at: u(h, 0, h.y, .06),
 				rot: f(h, Math.PI / 4)
-			}), Ch ||= new R({ color: new N("#6e1e20") }), e.box(Ch, d(h, .92, .92, .02), {
+			}), Lh ||= new R({ color: new N("#6e1e20") }), e.box(Lh, d(h, .92, .92, .02), {
 				at: u(h, 0, h.y, .095),
 				rot: f(h, Math.PI / 4)
-			}), e.box(Sh, d(h, .6, .26, .03), { at: u(h, 0, h.y - .02, .11) }), e.box(Sh, d(h, .18, .16, .03), {
+			}), e.box(Ih, d(h, .6, .26, .03), { at: u(h, 0, h.y - .02, .11) }), e.box(Ih, d(h, .18, .16, .03), {
 				at: u(h, .34, h.y + .02, .11),
 				rot: f(h, -.4)
-			}), e.box(Sh, d(h, .05, .3, .03), { at: u(h, 0, h.y + .24, .11) });
+			}), e.box(Ih, d(h, .05, .3, .03), { at: u(h, 0, h.y + .24, .11) });
 			for (let t of [
 				-.22,
 				-.12,
 				.1,
 				.2
-			]) e.box(Sh, d(h, .05, .18, .03), { at: u(h, t, h.y - .22, .11) });
+			]) e.box(Ih, d(h, .05, .18, .03), { at: u(h, t, h.y - .22, .11) });
 		} else if (h.k === "ledger") {
 			let t = Math.cos(h.rot || 0), n = Math.sin(h.rot || 0), r = (e, r) => [
 				h.x + e * t + r * n,
@@ -27133,14 +27279,14 @@ function ug(e) {
 					at: r(t, 0),
 					rot: i
 				});
-			}), Th ||= new R({ color: new N("#a8853f") }), e.box(Th, [
+			}), zh ||= new R({ color: new N("#a8853f") }), e.box(zh, [
 				.95,
 				.05,
 				.08
 			], {
 				at: r(-.4, 0),
 				rot: i
-			}), e.box(Th, [
+			}), e.box(zh, [
 				.08,
 				.05,
 				.6
@@ -27154,7 +27300,7 @@ function ug(e) {
 				x: (h.x0 + h.x1) / 2,
 				z: (h.z0 + h.z1) / 2
 			}, r = h.out;
-			h.k === "dockedge" ? (e.tinted(gh, () => e.box("furniture_wood", d(n, t, .3, .1), { at: u(n, 0, .87, r * .05) })), e.tinted([
+			h.k === "dockedge" ? (e.tinted(Ah, () => e.box("furniture_wood", d(n, t, .3, .1), { at: u(n, 0, .87, r * .05) })), e.tinted([
 				.74,
 				.64,
 				.52
@@ -27162,11 +27308,11 @@ function ug(e) {
 				.42,
 				.5,
 				.36
-			], () => e.box("furniture_wood", d(n, t, .07, .12), { at: u(n, 0, .86, r * .04) }))) : e.tinted(hh, () => {
+			], () => e.box("furniture_wood", d(n, t, .07, .12), { at: u(n, 0, .86, r * .04) }))) : e.tinted(kh, () => {
 				for (let i of [1.95, 1.5]) e.box("furniture_wood", d(n, t + .1, .1, .1), { at: u(n, 0, i, r * .12) });
 			});
 		} else if (h.k === "wtrunk" || h.k === "wsnag") {
-			let t = hv(h.seed), n = h.kind === "oak", r = h.k === "wsnag", i = h.h, a = h.r, o = h.y, s = (h.far || 0) > 4.2 ? 1 : 1.35, c = r ? 2 : n ? 4 : 5, l = h.x, u = h.z, d = o - .3, f = a * (n ? 1.18 : 1.06), p = h.lean || 0, m = (t(1) - .5) * (n ? .4 : .06);
+			let t = kv(h.seed), n = h.kind === "oak", r = h.k === "wsnag", i = h.h, a = h.r, o = h.y, s = (h.far || 0) > 4.2 ? 1 : 1.35, c = r ? 2 : n ? 4 : 5, l = h.x, u = h.z, d = o - .3, f = a * (n ? 1.18 : 1.06), p = h.lean || 0, m = (t(1) - .5) * (n ? .4 : .06);
 			for (let g = 0; g < c; g++) {
 				let _ = (g + 1) / c, v = o + i * _, y = i / c * (n ? 1 : .35), b = l + p * y, x = u + m * y, S = a * (n ? 1 - .36 * _ : 1 - .3 * _), C = h.alder ? g === 0 : r || (n ? g < 2 || t(g + 20) < .4 : g < Math.ceil(c / 2)), w = r ? 1 : 1 - .62 * Math.max(0, _ - .3) / .7;
 				e.tinted(C ? [
@@ -27272,7 +27418,7 @@ function ug(e) {
 				}
 			});
 		} else if (h.k === "wbank") {
-			let t = hv(h.seed), n = [
+			let t = kv(h.seed), n = [
 				0,
 				h.rot || 0,
 				0
@@ -27331,7 +27477,7 @@ function ug(e) {
 				}
 			});
 		} else if (h.k === "wboulder") {
-			let t = hv(h.seed), n = h.s, r = [
+			let t = kv(h.seed), n = h.s, r = [
 				0,
 				t(2) * 6.28,
 				0
@@ -27408,7 +27554,7 @@ function ug(e) {
 				radiusFn: a
 			}));
 		} else if (h.k === "wroots") {
-			let t = hv(h.seed);
+			let t = kv(h.seed);
 			e.tinted([
 				.9,
 				1,
@@ -27469,7 +27615,7 @@ function ug(e) {
 				}
 			});
 		} else if (h.k === "wfern") {
-			let t = hv(h.seed), n = h.s, r = 7 + Math.floor(t(1) * 3), i = t(2);
+			let t = kv(h.seed), n = h.s, r = 7 + Math.floor(t(1) * 3), i = t(2);
 			e.tinted([
 				.62 + i * .2,
 				.86 + i * .1,
@@ -27574,32 +27720,32 @@ function ug(e) {
 					transparent: !0,
 					depthWrite: !1
 				});
-				c.push(g, m), cv.add(g);
+				c.push(g, m), Sv.add(g);
 				let _ = new M(new x(n, r), g);
 				_.rotation.x = -Math.PI / 2, _.position.set(e / 2, i, t / 2), _.updateMatrixWorld(!0), a.push(_);
 			}
 		} else if (h.k === "wshaft") {
-			lv ||= (() => {
+			Cv ||= (() => {
 				let e = new R({
 					color: new N("#eef0c8").multiplyScalar(.17),
-					alphaMap: gv(),
+					alphaMap: Av(),
 					transparent: !0,
 					depthWrite: !1,
 					blending: 2,
 					side: 2
 				});
-				return cv.add(e), e;
-			})(), uv ||= (() => {
+				return Sv.add(e), e;
+			})(), wv ||= (() => {
 				let e = new R({
 					color: new N("#f0eabc").multiplyScalar(.3),
-					alphaMap: _v(),
+					alphaMap: jv(),
 					transparent: !0,
 					depthWrite: !1,
 					blending: 2
 				});
-				return cv.add(e), e;
+				return Sv.add(e), e;
 			})();
-			let t = hv(h.seed), n = [
+			let t = kv(h.seed), n = [
 				-.612,
 				-.5,
 				-.612
@@ -27630,7 +27776,7 @@ function ug(e) {
 				let m = f[1] * n[2] - f[2] * n[1], g = f[2] * n[0] - f[0] * n[2], _ = f[0] * n[1] - f[1] * n[0], v = Math.hypot(m, g, _);
 				m /= v, g /= v, _ /= v;
 				let y = t * .75, b = t * .5;
-				e.quad(lv, [
+				e.quad(Cv, [
 					[
 						d[0] - m * y,
 						d[1] - g * y,
@@ -27659,7 +27805,7 @@ function ug(e) {
 				]);
 			}
 			let a = h.w * 1.5;
-			e.quad(uv, [
+			e.quad(wv, [
 				[
 					h.x - a,
 					h.y + .03,
@@ -27771,7 +27917,7 @@ function ug(e) {
 					r + 1.72,
 					h.z + .6
 				] });
-			}), e.box(Gh, [
+			}), e.box(ag, [
 				.18,
 				.3,
 				.18
@@ -27779,7 +27925,7 @@ function ug(e) {
 				h.x,
 				r + 1.42,
 				h.z + .6
-			] }), Ah ||= (() => {
+			] }), Wh ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = e.height = 64;
 				let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -27792,18 +27938,18 @@ function ug(e) {
 				});
 			})();
 			{
-				let e = new pe(Ah);
+				let e = new pe(Wh);
 				e.position.set(h.x, r + 1.42, h.z + .6), e.scale.setScalar(1.6), s.push(e);
 			}
 		} else if (h.k === "bplate" || h.k === "bwpost" || h.k === "bslit" || h.k === "haybay" || h.k === "sheafstack" || h.k === "toolrack") {
-			let t = hv(h.seed || 7);
+			let t = kv(h.seed || 7);
 			if (h.k === "bplate") {
 				let t = Math.hypot(h.x1 - h.x0, h.z1 - h.z0), n = {
 					...h,
 					x: (h.x0 + h.x1) / 2,
 					z: (h.z0 + h.z1) / 2
 				};
-				e.tinted(ch, () => e.box("furniture_wood", d(n, t, .34, .3), { at: u(n, 0, h.y, .15) })), e.tinted(lh, () => e.box("furniture_wood", d(n, t, .04, .32), { at: u(n, 0, h.y + .19, .16) })), e.tinted([
+				e.tinted(Sh, () => e.box("furniture_wood", d(n, t, .34, .3), { at: u(n, 0, h.y, .15) })), e.tinted(Ch, () => e.box("furniture_wood", d(n, t, .04, .32), { at: u(n, 0, h.y + .19, .16) })), e.tinted([
 					.2,
 					.15,
 					.11
@@ -27841,7 +27987,7 @@ function ug(e) {
 				}
 			} else if (h.k === "bwpost") {
 				let t = h.end * .14, n = h.top - 1;
-				e.tinted(ch, () => {
+				e.tinted(Sh, () => {
 					if (e.box("furniture_wood", d(h, .34, n, .26), { at: u(h, t, 1 + n / 2, .13) }), !h.end) for (let t of [-1, 1]) e.box("furniture_wood", d(h, .16, 1.4, .16), {
 						at: u(h, t * .5, h.top - .85, .12),
 						rot: f(h, t * .75)
@@ -27851,10 +27997,10 @@ function ug(e) {
 					.6,
 					.56
 				], () => e.box("tavern_wall", d(h, .5, .22, .42), { at: u(h, t, 1.11, .2) }));
-			} else if (h.k === "bslit") Ih ||= new R({
+			} else if (h.k === "bslit") Xh ||= new R({
 				color: new N("#a6b6d0").multiplyScalar(1.3),
 				fog: !1
-			}), e.box(Ih, d(h, .12, 2.2, .04), { at: u(h, 0, h.y, .02) }), e.tinted(ch, () => {
+			}), e.box(Xh, d(h, .12, 2.2, .04), { at: u(h, 0, h.y, .02) }), e.tinted(Sh, () => {
 				for (let t of [-1, 1]) e.box("furniture_wood", d(h, .1, 2.5, .1), { at: u(h, t * .14, h.y, .05) });
 			});
 			else if (h.k === "haybay") e.tinted([
@@ -27890,7 +28036,7 @@ function ug(e) {
 					1.4 + t(2) * .3,
 					1.45
 				]
-			})), e.tinted(lh, () => {
+			})), e.tinted(Ch, () => {
 				for (let t of [-1, 1]) e.box("furniture_wood", d(h, .08, .9, 1.3), { at: u(h, t * 1.75, 1.45, .65) });
 			});
 			else if (h.k === "sheafstack") {
@@ -28001,7 +28147,7 @@ function ug(e) {
 				] }));
 			}
 		} else if (h.k === "gsheaf") {
-			let t = hv(h.seed);
+			let t = kv(h.seed);
 			e.push([
 				h.x,
 				h.y + .27,
@@ -28175,7 +28321,7 @@ function ug(e) {
 			]
 		})), e.pop();
 		else if (h.k === "gpost") {
-			let t = h.top - h.y, n = hv(h.seed);
+			let t = h.top - h.y, n = kv(h.seed);
 			e.tinted([
 				.62,
 				.6,
@@ -28189,9 +28335,9 @@ function ug(e) {
 				h.y + .12,
 				h.z
 			] })), e.tinted([
-				ch[0] * 1.1,
-				ch[1] * 1.1,
-				ch[2] * 1.1
+				Sh[0] * 1.1,
+				Sh[1] * 1.1,
+				Sh[2] * 1.1
 			], () => e.box("furniture_wood", [
 				.4,
 				t,
@@ -28207,7 +28353,7 @@ function ug(e) {
 					(n(1) - .5) * .1,
 					0
 				]
-			})), e.tinted(lh, () => e.box("furniture_wood", [
+			})), e.tinted(Ch, () => e.box("furniture_wood", [
 				.56,
 				.2,
 				.56
@@ -28217,7 +28363,7 @@ function ug(e) {
 				h.z
 			] }));
 		} else if (h.k === "gdesk") {
-			let t = hv(h.seed), n = h.y;
+			let t = kv(h.seed), n = h.y;
 			e.tinted([
 				.95,
 				.78,
@@ -28230,7 +28376,7 @@ function ug(e) {
 				h.x,
 				n + .11,
 				h.z
-			] })), e.tinted(ch, () => {
+			] })), e.tinted(Sh, () => {
 				for (let [t, r] of [
 					[-.6, -.3],
 					[.6, -.3],
@@ -28337,7 +28483,7 @@ function ug(e) {
 				h.x + .58,
 				n + 1.38,
 				h.z - .2
-			] })), e.box(Gh, [
+			] })), e.box(ag, [
 				.05,
 				.08,
 				.05
@@ -28345,7 +28491,7 @@ function ug(e) {
 				h.x + .58,
 				n + 1.52,
 				h.z - .2
-			] }), e.tinted(ch, () => {
+			] }), e.tinted(Sh, () => {
 				e.box("furniture_wood", [
 					1.9,
 					.1,
@@ -28407,7 +28553,7 @@ function ug(e) {
 				h.x,
 				h.beam,
 				h.z
-			] })), e.tinted(uh, () => {
+			] })), e.tinted(wh, () => {
 				e.box("metal", [
 					.04,
 					h.beam - t - .55,
@@ -28473,7 +28619,7 @@ function ug(e) {
 						h.z + Math.sin(r) * .32
 					] });
 				}
-			}), e.box(Gh, [
+			}), e.box(ag, [
 				.44,
 				.7,
 				.44
@@ -28481,7 +28627,7 @@ function ug(e) {
 				h.x,
 				t,
 				h.z
-			] }), Ah ||= (() => {
+			] }), Wh ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = e.height = 64;
 				let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -28494,7 +28640,7 @@ function ug(e) {
 				});
 			})();
 			{
-				let e = new pe(Ah);
+				let e = new pe(Wh);
 				e.position.set(h.x, t, h.z), e.scale.setScalar(3.4), s.push(e);
 			}
 		} else if (h.k === "barnlamp") {
@@ -28511,7 +28657,7 @@ function ug(e) {
 				h.x,
 				t + .09,
 				h.z
-			] })), e.tinted(ch, () => e.box("furniture_wood", [
+			] })), e.tinted(Sh, () => e.box("furniture_wood", [
 				.24,
 				2.4,
 				.24
@@ -28519,7 +28665,7 @@ function ug(e) {
 				h.x,
 				t + 1.2,
 				h.z
-			] })), e.tinted(uh, () => {
+			] })), e.tinted(wh, () => {
 				e.box("metal", [
 					.05,
 					.05,
@@ -28567,7 +28713,7 @@ function ug(e) {
 					n,
 					h.z + .52 + r
 				] });
-			}), e.box(Gh, [
+			}), e.box(ag, [
 				.17,
 				.32,
 				.17
@@ -28575,7 +28721,7 @@ function ug(e) {
 				h.x,
 				n,
 				h.z + .52
-			] }), Ah ||= (() => {
+			] }), Wh ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = e.height = 64;
 				let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -28588,11 +28734,11 @@ function ug(e) {
 				});
 			})();
 			{
-				let e = new pe(Ah);
+				let e = new pe(Wh);
 				e.position.set(h.x, n, h.z + .52), e.scale.setScalar(1.5), s.push(e);
 			}
 		} else if (h.k === "tiltcart") {
-			let t = hv(h.seed);
+			let t = kv(h.seed);
 			e.push([
 				h.x,
 				h.y,
@@ -28905,7 +29051,7 @@ function ug(e) {
 				1.05,
 				1.55,
 				0
-			] })), e.tinted(ch, () => {
+			] })), e.tinted(Sh, () => {
 				for (let t of [
 					.5,
 					1.55,
@@ -28964,7 +29110,7 @@ function ug(e) {
 					t,
 					.15
 				] });
-			}), e.pop(), h.bar && e.tinted(lh, () => {
+			}), e.pop(), h.bar && e.tinted(Ch, () => {
 				e.box("furniture_wood", [
 					1.4,
 					.2,
@@ -28998,7 +29144,7 @@ function ug(e) {
 				});
 			});
 		} else if (h.k === "bgable") {
-			let t = hv(h.seed || 9), n = h.y, r = h.z - .12, i = h.w / 2, a = 3.4, o = 1.75, s = 3.6, l = Math.atan2(2.5000000000000004, i + .3), u = (e) => a + 2.5000000000000004 * (1 - Math.min(1, Math.abs(e) / i));
+			let t = kv(h.seed || 9), n = h.y, r = h.z - .12, i = h.w / 2, a = 3.4, o = 1.75, s = 3.6, l = Math.atan2(2.5000000000000004, i + .3), u = (e) => a + 2.5000000000000004 * (1 - Math.min(1, Math.abs(e) / i));
 			if (e.tinted([
 				.62,
 				.6,
@@ -29029,7 +29175,7 @@ function ug(e) {
 					r - .11
 				] })), !p && m > 3.4499999999999997)) {
 					let t = c < 0 ? 1 : -1;
-					e.tinted(ch, () => e.box("furniture_wood", [
+					e.tinted(Sh, () => e.box("furniture_wood", [
 						.56,
 						.2,
 						.12
@@ -29065,7 +29211,7 @@ function ug(e) {
 						]
 					}));
 				}
-			}), e.tinted(ch, () => {
+			}), e.tinted(Sh, () => {
 				for (let t of [
 					-i + .3,
 					-3.7,
@@ -29123,7 +29269,7 @@ function ug(e) {
 						n + i[t + 1][1],
 						r
 					], .26 - t * .03, .23 - t * .03, { segments: 7 });
-				}), e.tinted(ch, () => e.box("furniture_wood", [
+				}), e.tinted(Sh, () => e.box("furniture_wood", [
 					5.9,
 					.24,
 					.24
@@ -29140,7 +29286,7 @@ function ug(e) {
 					]
 				}));
 			}
-			yh ||= new R({ color: "#0d0a08" }), e.box(yh, [
+			Nh ||= new R({ color: "#0d0a08" }), e.box(Nh, [
 				o * 2,
 				6.2,
 				.1
@@ -29149,7 +29295,7 @@ function ug(e) {
 				n + s / 2 - 1.3,
 				r - 1.6
 			] });
-			for (let t of [-1, 1]) e.box(yh, [
+			for (let t of [-1, 1]) e.box(Nh, [
 				.1,
 				6.2,
 				1.6
@@ -29215,7 +29361,7 @@ function ug(e) {
 				]
 			}));
 		} else if (h.k === "vroot" || h.k === "vwroot" || h.k === "vfall" || h.k === "vcurtain" || h.k === "greatlamp" || h.k === "soulcage") {
-			let t = hv(h.seed || 5), n = [
+			let t = kv(h.seed || 5), n = [
 				1.45,
 				1.22,
 				.98
@@ -29444,7 +29590,7 @@ function ug(e) {
 				}), e.pop();
 			} else if (h.k === "greatlamp") {
 				let t = h.top || i + .8, n = 3.6;
-				if (e.tinted(uh, () => {
+				if (e.tinted(wh, () => {
 					for (let [n, r] of [
 						[-.6, -.6],
 						[.6, -.6],
@@ -29532,7 +29678,7 @@ function ug(e) {
 							h.z + Math.sin(n) * .95
 						], .04, .005, { segments: 4 });
 					}
-				}), Lh ||= new R({
+				}), Zh ||= new R({
 					color: new N("#ffc458").multiplyScalar(2.2),
 					fog: !1
 				}), h.lit === !1) e.tinted([
@@ -29611,7 +29757,7 @@ function ug(e) {
 					]
 				}));
 				else {
-					e.lathe(Lh, [
+					e.lathe(Zh, [
 						{
 							y: -.85,
 							r: .3
@@ -29635,7 +29781,7 @@ function ug(e) {
 							n,
 							h.z
 						]
-					}), Ah ||= (() => {
+					}), Wh ||= (() => {
 						let e = document.createElement("canvas");
 						e.width = e.height = 64;
 						let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -29648,7 +29794,7 @@ function ug(e) {
 						});
 					})();
 					{
-						let e = new pe(Ah);
+						let e = new pe(Wh);
 						e.position.set(h.x, n, h.z), e.scale.setScalar(5.5), e.name = "ember:greatlamp:halo", s.push(e);
 					}
 				}
@@ -29673,7 +29819,7 @@ function ug(e) {
 					0,
 					.1,
 					0
-				] })), e.tinted(uh, () => {
+				] })), e.tinted(wh, () => {
 					e.box("metal", [
 						.12,
 						3,
@@ -29802,11 +29948,11 @@ function ug(e) {
 							0
 						]
 					});
-				}), e.pop(), Rh ||= new l({
+				}), e.pop(), Qh ||= new l({
 					color: "#2a2622",
 					roughness: .6,
 					metalness: .6
-				}), zh ||= (() => {
+				}), $h ||= (() => {
 					let e = document.createElement("canvas");
 					e.width = e.height = 64;
 					let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -29823,7 +29969,7 @@ function ug(e) {
 				let r = 2 / 10 * Math.PI * 2, i = new A();
 				i.position.set(Math.cos(r) * .42, 1.25, Math.sin(r) * .42), n.add(i);
 				let a = (e, t, n, r, a, o = 0) => {
-					let s = new M(new F(n, r, a), Rh);
+					let s = new M(new F(n, r, a), Qh);
 					return s.position.set(e - i.position.x, o, t - i.position.z), s.castShadow = !0, i.add(s), s;
 				};
 				for (let e of [
@@ -29846,8 +29992,8 @@ function ug(e) {
 					let n = t / 10 * Math.PI * 2, r = (t + 1) / 10 * Math.PI * 2, i = Math.cos(n) * .44, o = Math.sin(n) * .44, s = Math.cos(r) * .44, c = Math.sin(r) * .44, l = a((i + s) / 2, (o + c) / 2, Math.hypot(s - i, c - o) + .03, .06, .06, e);
 					l.rotation.y = -Math.atan2(c - o, s - i);
 				}
-				let o = new pe(zh);
-				o.position.set(0, 1.25, 0), o.scale.set(1, 1.7, 1), n.add(o), s.push(n), Vh.push({
+				let o = new pe($h);
+				o.position.set(0, 1.25, 0), o.scale.set(1, 1.7, 1), n.add(o), s.push(n), tg.push({
 					g: n,
 					hinge: i,
 					soul: o,
@@ -29981,7 +30127,7 @@ function ug(e) {
 				] });
 			}), e.pop();
 		} else if (h.k === "wblock") {
-			let t = hv(h.seed);
+			let t = kv(h.seed);
 			e.push([
 				h.x,
 				h.y + .3,
@@ -30035,7 +30181,7 @@ function ug(e) {
 				]
 			}));
 		} else if (h.k === "wpillar") {
-			let t = hv(h.seed);
+			let t = kv(h.seed);
 			e.tinted([
 				.95,
 				.95,
@@ -30133,7 +30279,7 @@ function ug(e) {
 				]
 			}));
 		} else if (h.k === "warcade") {
-			let t = hv(h.seed), n = h.bays, r = (h.x1 - h.x0) / n, i = h.z, a = h.y, o = 2.9, s = a + .4 + o + .18, c = r - .46, l = s + c * .87 + .32, u = 1 + Math.floor(t(1) * (n - 2)), d = [
+			let t = kv(h.seed), n = h.bays, r = (h.x1 - h.x0) / n, i = h.z, a = h.y, o = 2.9, s = a + .4 + o + .18, c = r - .46, l = s + c * .87 + .32, u = 1 + Math.floor(t(1) * (n - 2)), d = [
 				1.08,
 				1.1,
 				1.08
@@ -30348,7 +30494,7 @@ function ug(e) {
 				});
 			}
 		} else if (h.k === "wgate") {
-			let t = hv(h.seed), n = h.x, r = h.z, i = h.y, a = i + 1.4, o = n - 2.1, s = n - 4.8, c = (o + s) / 2, l = o - s, u = 1.3, d = 1.5, f = a + 2.1, p = f + u + .46;
+			let t = kv(h.seed), n = h.x, r = h.z, i = h.y, a = i + 1.4, o = n - 2.1, s = n - 4.8, c = (o + s) / 2, l = o - s, u = 1.3, d = 1.5, f = a + 2.1, p = f + u + .46;
 			e.pushMatrix(new rt().makeTranslation(n, i, r).multiply(new rt().makeScale(1.45, 1.45, 1.45)).multiply(new rt().makeTranslation(-n, -i, -r))), e.tinted([
 				1.3,
 				1.3,
@@ -30478,7 +30624,7 @@ function ug(e) {
 					p + .81,
 					r - .65
 				] });
-			}), yh ||= new R({ color: "#0d0a08" }), e.box(yh, [
+			}), Nh ||= new R({ color: "#0d0a08" }), e.box(Nh, [
 				l - .2,
 				f - a + u,
 				2 * u
@@ -30489,7 +30635,7 @@ function ug(e) {
 			] });
 			{
 				let t = o - .12, n = (n, r, i) => {
-					e.tri(yh, [
+					e.tri(Nh, [
 						t,
 						n[1],
 						n[0]
@@ -30501,7 +30647,7 @@ function ug(e) {
 						t,
 						i[1],
 						i[0]
-					], [0, 0], [1, 0], [0, 1]), e.tri(yh, [
+					], [0, 0], [1, 0], [0, 1]), e.tri(Nh, [
 						t,
 						n[1],
 						n[0]
@@ -30521,7 +30667,7 @@ function ug(e) {
 					n([r, f], [r + Math.cos(t) * u, f + Math.sin(t) * u], [r + Math.cos(i) * u, f + Math.sin(i) * u]);
 				}
 			}
-			e.box(Gh, [
+			e.box(ag, [
 				.14,
 				.22,
 				.14
@@ -30660,7 +30806,7 @@ function ug(e) {
 				});
 			}), e.pop();
 		} else if (h.k === "wfalls") {
-			let t = hv(h.seed), n = h.w;
+			let t = kv(h.seed), n = h.w;
 			e.push([
 				h.x,
 				h.y,
@@ -30722,7 +30868,7 @@ function ug(e) {
 						-.5 - i * 1.3
 					] });
 				}
-			}), dv ||= (() => {
+			}), Tv ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = 32, e.height = 128;
 				let t = e.getContext("2d");
@@ -30733,7 +30879,7 @@ function ug(e) {
 				}
 				let n = new Te(e);
 				return n.wrapS = n.wrapT = T, n.repeat.set(1, 2), n;
-			})(), fv ||= (() => {
+			})(), Ev ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = 32, e.height = 64;
 				let t = e.getContext("2d"), n = t.createImageData(32, 64);
@@ -30743,14 +30889,14 @@ function ug(e) {
 				}
 				t.putImageData(n, 0, 0);
 				let r = new Te(e), i = new R({
-					map: dv,
+					map: Tv,
 					alphaMap: r,
 					color: "#dce8e2",
 					transparent: !0,
 					depthWrite: !1,
 					side: 2
 				});
-				return cv.add(i), i;
+				return Sv.add(i), i;
 			})();
 			{
 				let t = [
@@ -30792,7 +30938,7 @@ function ug(e) {
 				], n = (e) => 1 + e / (t.length - 1) * .9;
 				for (let [r, i] of [[0, 1], [-.95, .42]]) for (let a = 0; a < t.length - 1; a++) {
 					let o = t[a], s = t[a + 1], c = n(a) * i, l = n(a + 1) * i, u = 1 - a / (t.length - 1), d = 1 - (a + 1) / (t.length - 1);
-					i < 1 && a < 2 || e.quad(fv, [
+					i < 1 && a < 2 || e.quad(Ev, [
 						[
 							r - l / 2,
 							s[1],
@@ -30821,18 +30967,18 @@ function ug(e) {
 					]);
 				}
 			}
-			pv ||= (() => {
+			Dv ||= (() => {
 				let e = new R({ color: "#1c2a22" });
-				return cv.add(e), e;
-			})(), mv ||= (() => {
+				return Sv.add(e), e;
+			})(), Ov ||= (() => {
 				let e = new R({
 					color: "#e8f0ea",
 					transparent: !0,
 					opacity: .55,
 					depthWrite: !1
 				});
-				return cv.add(e), e;
-			})(), e.lathe(pv, [{
+				return Sv.add(e), e;
+			})(), e.lathe(Dv, [{
 				y: 0,
 				r: 0
 			}, {
@@ -30886,7 +31032,7 @@ function ug(e) {
 				[1.7, .05]
 			]) for (let r = 0; r < 18; r++) {
 				let i = r / 18 * 6.283, a = (r + 1) / 18 * 6.283;
-				e.tube(mv, [
+				e.tube(Ov, [
 					Math.cos(i) * t * 1.5,
 					n,
 					.3 + Math.sin(i) * t * .85
@@ -30896,7 +31042,7 @@ function ug(e) {
 					.3 + Math.sin(a) * t * .85
 				], .03, .03, { segments: 3 });
 			}
-			for (let n = 0; n < 6; n++) e.lathe(mv, [
+			for (let n = 0; n < 6; n++) e.lathe(Ov, [
 				{
 					y: 0,
 					r: .4 + t(n + 300) * .25
@@ -30919,7 +31065,7 @@ function ug(e) {
 			});
 			e.pop();
 		} else if (h.k === "wlog") {
-			let t = hv(h.seed), n = Math.cos(h.rot || 0), r = Math.sin(h.rot || 0), i = h.len / 2, a = [
+			let t = kv(h.seed), n = Math.cos(h.rot || 0), r = Math.sin(h.rot || 0), i = h.len / 2, a = [
 				h.x - n * i,
 				h.y + h.r * .55,
 				h.z - r * i
@@ -30960,7 +31106,7 @@ function ug(e) {
 			});
 		} else if (h.k === "pile") {
 			let t = h.back ? 2.12 : 1.62, n = u(h, 0, 0, h.out * .12), r = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-			e.tinted(gh, () => e.tube("furniture_wood", [
+			e.tinted(Ah, () => e.tube("furniture_wood", [
 				n[0],
 				-.4,
 				n[2]
@@ -30980,7 +31126,7 @@ function ug(e) {
 				n[0],
 				.8999999999999999,
 				n[2]
-			], .145, .14, { segments: 8 })), e.tinted(hh, () => e.lathe("furniture_wood", [
+			], .145, .14, { segments: 8 })), e.tinted(kh, () => e.lathe("furniture_wood", [
 				{
 					y: 0,
 					r: .13
@@ -31000,7 +31146,7 @@ function ug(e) {
 					t,
 					n[2]
 				]
-			})), (h.back ? r(1) < .4 : r(1) < .75) && e.tinted(_h, () => {
+			})), (h.back ? r(1) < .4 : r(1) < .75) && e.tinted(jh, () => {
 				for (let t of h.back ? [1.62] : [1.3, 1.44]) e.lathe("linen", [{
 					y: 0,
 					r: .15
@@ -31016,7 +31162,7 @@ function ug(e) {
 					]
 				});
 			});
-		} else if (h.k === "bollard") e.tinted(uh, () => {
+		} else if (h.k === "bollard") e.tinted(wh, () => {
 			e.lathe("metal", [
 				{
 					y: 0,
@@ -31046,7 +31192,7 @@ function ug(e) {
 				segments: 10,
 				at: u(h, 0, 1, -h.out * .3)
 			});
-		}), e.tinted(_h, () => e.lathe("linen", [{
+		}), e.tinted(jh, () => e.lathe("linen", [{
 			y: 0,
 			r: .16
 		}, {
@@ -31057,7 +31203,7 @@ function ug(e) {
 			at: u(h, 0, 1.12, -h.out * .3)
 		}));
 		else if (h.k === "lamppost") {
-			kh ||= new R({ color: "#2a2019" }), e.box(kh, [
+			Uh ||= new R({ color: "#2a2019" }), e.box(Uh, [
 				.2,
 				2.75,
 				.2
@@ -31065,7 +31211,7 @@ function ug(e) {
 				h.x,
 				2.375,
 				h.z
-			] }), e.box(kh, [
+			] }), e.box(Uh, [
 				.34,
 				.3,
 				.34
@@ -31073,7 +31219,7 @@ function ug(e) {
 				h.x,
 				1.15,
 				h.z
-			] }), e.box(kh, [
+			] }), e.box(Uh, [
 				.12,
 				.12,
 				.85
@@ -31081,7 +31227,7 @@ function ug(e) {
 				h.x,
 				3.62,
 				h.z + .38
-			] }), e.box(kh, [
+			] }), e.box(Uh, [
 				.08,
 				.5,
 				.08
@@ -31096,7 +31242,7 @@ function ug(e) {
 					0,
 					0
 				]
-			}), Ah ||= (() => {
+			}), Wh ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = e.height = 64;
 				let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -31109,10 +31255,10 @@ function ug(e) {
 				});
 			})();
 			{
-				let e = new pe(Ah);
+				let e = new pe(Wh);
 				e.position.set(h.x, 3.17, h.z + .68), e.scale.setScalar(1.9), s.push(e);
 			}
-			e.tinted(uh, () => {
+			e.tinted(wh, () => {
 				e.box("metal", [
 					.3,
 					.04,
@@ -31173,7 +31319,7 @@ function ug(e) {
 					3.55,
 					h.z + .68
 				] });
-			}), e.box(Gh, [
+			}), e.box(ag, [
 				.24,
 				.34,
 				.24
@@ -31192,7 +31338,7 @@ function ug(e) {
 				h.rot || 0,
 				0
 			];
-			e.tinted(hh, () => {
+			e.tinted(kh, () => {
 				e.box("furniture_wood", [
 					1.1,
 					.06,
@@ -31402,7 +31548,7 @@ function ug(e) {
 		} else if (h.k === "rowboat") {
 			let t = Math.cos(h.rot || 0), n = Math.sin(h.rot || 0), r = (e, r, i) => [
 				h.x + e * t + i * n,
-				r + mh - .44,
+				r + Oh - .44,
 				h.z - e * n + i * t
 			], i = [
 				0,
@@ -31515,7 +31661,7 @@ function ug(e) {
 					at: r(.1, .62, 0),
 					rot: i
 				});
-			}), e.tinted(hh, () => {
+			}), e.tinted(kh, () => {
 				for (let t of [-1, 1]) e.box("furniture_wood", [
 					2,
 					.04,
@@ -31528,9 +31674,9 @@ function ug(e) {
 						0
 					]
 				});
-			}), e.tinted(_h, () => e.tube("linen", r(-1.3, .72, 0), r(-1.9, .7600000000000001, 0), .03, .03, { segments: 4 }));
+			}), e.tinted(jh, () => e.tube("linen", r(-1.3, .72, 0), r(-1.9, .7600000000000001, 0), .03, .03, { segments: 4 }));
 		} else if (h.k === "crane") {
-			jh ||= new R({ color: "#3a3029" }), e.box(kh ||= new R({ color: "#2a2019" }), [
+			Gh ||= new R({ color: "#3a3029" }), e.box(Uh ||= new R({ color: "#2a2019" }), [
 				1.4,
 				.36,
 				1.4
@@ -31538,7 +31684,7 @@ function ug(e) {
 				h.x,
 				1.18,
 				h.z
-			] }), e.box(kh, [
+			] }), e.box(Uh, [
 				1,
 				.24,
 				1
@@ -31546,7 +31692,7 @@ function ug(e) {
 				h.x,
 				1.48,
 				h.z
-			] }), e.box(jh, [
+			] }), e.box(Gh, [
 				.3,
 				4.4,
 				.3
@@ -31554,7 +31700,7 @@ function ug(e) {
 				h.x,
 				3.5,
 				h.z
-			] }), e.box(jh, [
+			] }), e.box(Gh, [
 				.2,
 				.2,
 				3.4
@@ -31570,7 +31716,7 @@ function ug(e) {
 					0
 				]
 			});
-			for (let t of [-1, 1]) e.box(jh, [
+			for (let t of [-1, 1]) e.box(Gh, [
 				.1,
 				1.5,
 				.1
@@ -31586,7 +31732,7 @@ function ug(e) {
 					t * .25
 				]
 			});
-			e.tinted(_h, () => {
+			e.tinted(jh, () => {
 				e.tube("linen", [
 					h.x,
 					5.76,
@@ -31673,9 +31819,9 @@ function ug(e) {
 				1.14
 			], () => {
 				e.box("rampart_wall", d(n, t, .22, .22), { at: u(n, 0, -.9, 1.08) }), e.box("rampart_wall", d(n, t, .16, .16), { at: u(n, 0, -4.2, 1.05) });
-			}), yh ||= new R({ color: "#0d0a08" });
-			for (let r = 4; r < t - 1; r += 4) for (let i of [-2.4, -6.2]) e.box(yh, d(n, .14, .7, .04), { at: u(n, r - t / 2, i, 1.01) });
-			Oh ||= (() => {
+			}), Nh ||= new R({ color: "#0d0a08" });
+			for (let r = 4; r < t - 1; r += 4) for (let i of [-2.4, -6.2]) e.box(Nh, d(n, .14, .7, .04), { at: u(n, r - t / 2, i, 1.01) });
+			Hh ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = 4, e.height = 64;
 				let t = e.getContext("2d"), n = t.createLinearGradient(0, 0, 0, 64);
@@ -31732,7 +31878,7 @@ function ug(e) {
 					r[2] - a
 				]
 			];
-			e.quad(Oh, o, [
+			e.quad(Hh, o, [
 				[0, 1],
 				[1, 1],
 				[1, 0],
@@ -31846,7 +31992,7 @@ function ug(e) {
 			}));
 			for (let t = 0; t < 2; t++) {
 				let a = (.25 + i(t) * .5) * Math.PI, o = r - 1.5 - t * 2.4;
-				e.box(Gh, [
+				e.box(ag, [
 					.18,
 					.5,
 					.12
@@ -31856,7 +32002,7 @@ function ug(e) {
 					h.z + Math.sin(a) * n
 				] });
 			}
-		} else if (h.k === "torchpole") e.tinted(uh, () => {
+		} else if (h.k === "torchpole") e.tinted(wh, () => {
 			e.tube("metal", [
 				h.x,
 				1,
@@ -31906,7 +32052,7 @@ function ug(e) {
 					h.z
 				]
 			});
-		}), e.box(Gh, [
+		}), e.box(ag, [
 			.22,
 			.3,
 			.22
@@ -31914,7 +32060,7 @@ function ug(e) {
 			h.x,
 			3.48,
 			h.z
-		] }), e.box(Gh, [
+		] }), e.box(ag, [
 			.12,
 			.2,
 			.12
@@ -31967,7 +32113,7 @@ function ug(e) {
 				1.7,
 				h.z
 			]
-		})), yh ||= new R({ color: "#0d0a08" }), e.lathe(yh, [
+		})), Nh ||= new R({ color: "#0d0a08" }), e.lathe(Nh, [
 			{
 				y: 0,
 				r: 0
@@ -31996,7 +32142,7 @@ function ug(e) {
 				0,
 				0
 			]
-		}), e.box(yh, [
+		}), e.box(Nh, [
 			.76,
 			.36,
 			.02
@@ -32004,10 +32150,10 @@ function ug(e) {
 			h.x,
 			1.88,
 			h.z + .99
-		] }), Jh ||= new R({
+		] }), cg ||= new R({
 			color: new N("#ff6a20").multiplyScalar(1.6),
 			fog: !1
-		}), e.box(Jh, [
+		}), e.box(cg, [
 			.62,
 			.22,
 			.03
@@ -32015,7 +32161,7 @@ function ug(e) {
 			h.x,
 			1.8,
 			h.z + .98
-		] }), e.box(Jh, [
+		] }), e.box(cg, [
 			.42,
 			.16,
 			.03
@@ -32090,19 +32236,19 @@ function ug(e) {
 		});
 		else if (h.k === "fleetsea") {
 			let e = h.W, t = h.D;
-			Ph ||= new l({
+			Jh ||= new l({
 				color: "#16222e",
 				roughness: .32,
 				metalness: .1
 			});
-			let n = new M(new x(e + 120, t + 120), Ph);
-			n.rotation.x = -Math.PI / 2, n.position.set(e / 2, h.y, t / 2), n.receiveShadow = !0, n.castShadow = !1, n.updateMatrixWorld(!0), s.push(n), Fh ||= new R({
+			let n = new M(new x(e + 120, t + 120), Jh);
+			n.rotation.x = -Math.PI / 2, n.position.set(e / 2, h.y, t / 2), n.receiveShadow = !0, n.castShadow = !1, n.updateMatrixWorld(!0), s.push(n), Yh ||= new R({
 				color: "#3c4a5a",
 				transparent: !0,
 				opacity: .32,
 				depthWrite: !1
 			});
-			let r = new M(new x(e + 120, t + 120), Fh);
+			let r = new M(new x(e + 120, t + 120), Yh);
 			r.rotation.x = -Math.PI / 2, r.position.set(e / 2, h.y + 1.6, t / 2), r.castShadow = r.receiveShadow = !1, r.updateMatrixWorld(!0), s.push(r);
 		} else if (h.k === "fleethull") {
 			let t = h.s || 1, n = Math.cos(h.ry || 0), r = Math.sin(h.ry || 0);
@@ -32232,7 +32378,7 @@ function ug(e) {
 						0
 					]
 				});
-			}), e.tinted(uh, () => e.tube("metal", [
+			}), e.tinted(wh, () => e.tube("metal", [
 				2.32,
 				1.36,
 				0
@@ -32240,10 +32386,10 @@ function ug(e) {
 				2.32,
 				2.2,
 				0
-			], .035, .03, { segments: 5 })), e.box(h.lit ? Gh ||= new R({
+			], .035, .03, { segments: 5 })), e.box(h.lit ? ag ||= new R({
 				color: new N("#ffb45e").multiplyScalar(2.2),
 				fog: !1
-			}) : yh, [
+			}) : Nh, [
 				.26,
 				.32,
 				.26
@@ -32266,8 +32412,8 @@ function ug(e) {
 			o.putImageData(l, 0, 0);
 			let u = new Te(i);
 			u.magFilter = u.minFilter = Ie;
-			let d = Dh = new R({
-				color: h.coast ? fg : "#46566a",
+			let d = Vh = new R({
+				color: h.coast ? Eg : "#46566a",
 				alphaMap: u,
 				transparent: !0,
 				depthWrite: !1
@@ -32275,30 +32421,30 @@ function ug(e) {
 			c.push(d, u);
 			let f = new M(new x(n, r), d);
 			f.rotation.x = -Math.PI / 2, f.position.set(e / 2, .9199999999999999, t / 2), f.updateMatrixWorld(!0), a.push(f);
-			let p = h.coast ? X?.world?.water?.material : null;
+			let p = h.coast ? Y?.world?.water?.material : null;
 			if (p) {
 				let n = p.clone();
 				for (let e of Object.keys(p.uniforms)) n.uniforms[e] = p.uniforms[e];
-				ev ||= Object.assign(new ie(new Uint8Array([
+				mv ||= Object.assign(new ie(new Uint8Array([
 					255,
 					255,
 					128,
 					128
-				]), 1, 1), { needsUpdate: !0 }), n.uniforms.uShore = { value: ev }, n.uniforms.uShoreRect = { value: new he(0, 0, 0, 0) }, c.push(n);
-				let r = [], i = mh, a = (e, t, n, a) => r.push(e, i, t, e, i, a, n, i, a, e, i, t, n, i, a, n, i, t);
+				]), 1, 1), { needsUpdate: !0 }), n.uniforms.uShore = { value: mv }, n.uniforms.uShoreRect = { value: new he(0, 0, 0, 0) }, c.push(n);
+				let r = [], i = Oh, a = (e, t, n, a) => r.push(e, i, t, e, i, a, n, i, a, e, i, t, n, i, a, n, i, t);
 				a(-40, -40, e + 40, 0), a(-40, t, e + 40, t + 40), a(-40, 0, 0, t), a(e, 0, e + 40, t);
 				let o = new Fe();
 				o.setAttribute("position", new O(r, 3)), o.setAttribute("normal", new O(new Float32Array(r.length).map((e, t) => +(t % 3 == 1)), 3)), o.setAttribute("aTop", new O(new Float32Array(r.length / 3).fill(1), 1));
 				let l = new M(o, n);
-				l.name = "ember:coastsea", l.frustumCulled = !1, l.renderOrder = X.world.water.object?.renderOrder ?? 0, l.receiveShadow = !0, s.push(l);
+				l.name = "ember:coastsea", l.frustumCulled = !1, l.renderOrder = Y.world.water.object?.renderOrder ?? 0, l.receiveShadow = !0, s.push(l);
 			} else {
-				let i = new R({ color: h.coast ? pg : "#141b22" });
+				let i = new R({ color: h.coast ? Dg : "#141b22" });
 				c.push(i);
 				let o = new M(new x(n, r), i);
 				o.rotation.x = -Math.PI / 2, o.position.set(e / 2, .8099999999999999, t / 2), o.updateMatrixWorld(!0), a.push(o);
 			}
 		} else if (h.k === "lampglint") {
-			Eh ||= new R({
+			Bh ||= new R({
 				color: new N("#ffb060").multiplyScalar(.55),
 				transparent: !0,
 				opacity: .5,
@@ -32309,7 +32455,7 @@ function ug(e) {
 			let t = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
 			for (let n = 0; n < 6; n++) {
 				let r = .55 - n * .06 + t(n) * .2, i = n * .3 + t(n + 7) * .08, a = (t(n + 3) - .5) * .3;
-				e.box(Eh, h.along ? [
+				e.box(Bh, h.along ? [
 					r,
 					.01,
 					.07
@@ -32342,7 +32488,7 @@ function ug(e) {
 						o
 					], [
 						a + c,
-						mh + s,
+						Oh + s,
 						o + c * .5
 					], .032, .008, { segments: 3 });
 				}
@@ -32421,7 +32567,7 @@ function ug(e) {
 				h.x,
 				1.018,
 				h.z
-			] })), Th ||= new R({ color: new N("#a8853f") }), e.box(Th, [
+			] })), zh ||= new R({ color: new N("#a8853f") }), e.box(zh, [
 				.07,
 				.03,
 				.62
@@ -32429,7 +32575,7 @@ function ug(e) {
 				h.x,
 				1.036,
 				h.z + .02
-			] }), e.box(Th, [
+			] }), e.box(zh, [
 				.36,
 				.03,
 				.07
@@ -32467,18 +32613,18 @@ function ug(e) {
 				[3, .34],
 				[2, .56],
 				[1, .78]
-			]) for (let i = 0; i < n; i++) Mh(e, h, (i - (n - 1) / 2) * .26, 1 + r, .13, .28 + t++ % 2 * .04);
+			]) for (let i = 0; i < n; i++) Kh(e, h, (i - (n - 1) / 2) * .26, 1 + r, .13, .28 + t++ % 2 * .04);
 		} else if (h.k === "rood") e.tinted([
 			.3,
 			.22,
 			.16
-		], () => e.box("furniture_wood", d(h, 1, 1.4, .05), { at: u(h, 0, h.y, .04) })), Th ||= new R({ color: new N("#a8853f") }), e.tinted([
+		], () => e.box("furniture_wood", d(h, 1, 1.4, .05), { at: u(h, 0, h.y, .04) })), zh ||= new R({ color: new N("#a8853f") }), e.tinted([
 			.42,
 			.33,
 			.2
 		], () => {
 			e.box("metal", d(h, .24, 1.28, .04), { at: u(h, 0, h.y, .075) }), e.box("metal", d(h, .88, .24, .04), { at: u(h, 0, h.y + .24, .075) });
-		}), e.box(Th, d(h, .17, 1.2, .05), { at: u(h, 0, h.y, .09) }), e.box(Th, d(h, .8, .17, .05), { at: u(h, 0, h.y + .24, .09) });
+		}), e.box(zh, d(h, .17, 1.2, .05), { at: u(h, 0, h.y, .09) }), e.box(zh, d(h, .8, .17, .05), { at: u(h, 0, h.y + .24, .09) });
 		else if (h.k === "footcandles") {
 			let t = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
 			e.tinted([
@@ -32520,7 +32666,7 @@ function ug(e) {
 						capTop: !0,
 						at: u(h, r, 1.12, i)
 					});
-				}), e.box(Gh, [
+				}), e.box(ag, [
 					.04,
 					.07,
 					.04
@@ -32551,7 +32697,7 @@ function ug(e) {
 					.34
 				]
 			]) e.tube("linen", u(h, t, 1.06, r), u(h, n, 1.08, i), .05, .045, { segments: 6 });
-		}), Mh(e, h, .28, 1.1400000000000001, .15, .3);
+		}), Kh(e, h, .28, 1.1400000000000001, .15, .3);
 		else if (h.k === "fallenslab") e.tinted([
 			1.25,
 			1.2,
@@ -32590,7 +32736,7 @@ function ug(e) {
 			});
 		});
 		else if (h.k === "candlestand") {
-			e.tinted(uh, () => {
+			e.tinted(wh, () => {
 				e.tube("metal", [
 					h.x,
 					1,
@@ -32675,7 +32821,7 @@ function ug(e) {
 					1.95,
 					h.z + n
 				]
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.065,
 				.13,
 				.065
@@ -32689,7 +32835,7 @@ function ug(e) {
 				1,
 				1,
 				1
-			] : uh, () => {
+			] : wh, () => {
 				let t = h.gilt ? "palace_gilt" : "metal";
 				for (let n = 0; n < 3; n++) {
 					let r = n / 3 * Math.PI * 2;
@@ -32800,7 +32946,7 @@ function ug(e) {
 					2.92,
 					h.z
 				]
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.065,
 				.13,
 				.065
@@ -32885,7 +33031,7 @@ function ug(e) {
 				z: h.z,
 				n: "z"
 			};
-			e.tinted(vh, () => {
+			e.tinted(Mh, () => {
 				for (let n = 0; n < 4; n++) {
 					let r = t(n) * 6.28, i = .26 + t(n + 9) * .1, a = h.x + (t(n + 3) - .5) * .3, o = h.z + (t(n + 5) - .5) * .3;
 					e.tube("linen", [
@@ -32915,7 +33061,7 @@ function ug(e) {
 					0,
 					.3
 				]
-			].slice(0, 2 + +(t(1) < .6))) Mh(e, n, r, 1 + a, .12, i);
+			].slice(0, 2 + +(t(1) < .6))) Kh(e, n, r, 1 + a, .12, i);
 		} else if (h.k === "offering") {
 			e.tinted([
 				1.05,
@@ -32973,7 +33119,7 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, .85, 1.88, .35)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.1,
 				.05
@@ -32995,8 +33141,8 @@ function ug(e) {
 				1.1
 			], () => {
 				e.box("linen", d(h, 2.4, .02, .5), { at: u(h, 0, 2.11, .6) }), e.box("linen", d(h, 1.5, .12, .02), { at: u(h, 0, 2.06, 1.13) });
-			}), Th ||= new R({ color: new N("#a8853f") }), Sh ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.box(Th, d(h, .5, .3, .3), { at: u(h, 0, 2.27, .5) });
-			for (let t of [-1, 1]) e.box(Sh, d(h, .54, .05, .22), {
+			}), zh ||= new R({ color: new N("#a8853f") }), Ih ||= new R({ color: new N("#d4a640").multiplyScalar(.85) }), e.box(zh, d(h, .5, .3, .3), { at: u(h, 0, 2.27, .5) });
+			for (let t of [-1, 1]) e.box(Ih, d(h, .54, .05, .22), {
 				at: u(h, 0, 2.48, .5 + t * .07),
 				rot: h.n === "z" ? [
 					t * .6,
@@ -33046,13 +33192,13 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: u(h, t * .85, 2.65, .55)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.09,
 				.05
 			], { at: u(h, t * .85, 3, .55) });
 		} else if (h.k === "pbanner") {
-			let t = h.look || 0, n = h.big ? 1.12 : 1, r = 1.3 * n, i = Vg + .9, a = 2.5 * n, o = i - a, s = .22, c = $h[t % $h.length];
+			let t = h.look || 0, n = h.big ? 1.12 : 1, r = 1.3 * n, i = t_ + .9, a = 2.5 * n, o = i - a, s = .22, c = pg[t % pg.length];
 			e.box("palace_gilt", d(h, r + .45, .07, .07), { at: u(h, 0, i + .05, s) });
 			for (let t of [-1, 1]) e.lathe("palace_gilt", [
 				{
@@ -33120,10 +33266,10 @@ function ug(e) {
 				]) e.box("palace_gilt", d(h, .07 * n, t ? .16 * n : .22 * n, .025), { at: u(h, t * n, l + (t ? .63 : .66) * n, p) });
 			}
 		} else if (h.k === "pwindow") {
-			let t = 1.15, n = t / 2, r = 1.9, i = 3.9, a = h.lit ? ng ||= new R({
+			let t = 1.15, n = t / 2, r = 1.9, i = 3.9, a = h.lit ? gg ||= new R({
 				color: new N("#ffb060").multiplyScalar(1.15),
 				fog: !1
-			}) : ag();
+			}) : yg();
 			e.box(a, d(h, t, r, .02), { at: u(h, 0, 2.95, .03) }), e.lathe(a, [
 				{
 					y: 0,
@@ -33178,16 +33324,16 @@ function ug(e) {
 						rot: f(h, -Math.atan2(l - s, c - o))
 					});
 				}
-			}), e.box("palace_gilt", d(h, .2, .3, .34), { at: u(h, 0, 4.475 + .14, .17) }), e.tinted($h[0], () => {
+			}), e.box("palace_gilt", d(h, .2, .3, .34), { at: u(h, 0, 4.475 + .14, .17) }), e.tinted(pg[0], () => {
 				for (let t of [-1, 1]) e.box("palace_weave", d(h, .34, 1.6, .1), { at: u(h, t * 1.035, 3.3499999999999996, .32) }), e.box("palace_weave", d(h, .22, 1.25, .1), {
 					at: u(h, t * .9949999999999999, 2, .32),
 					rot: f(h, -t * .12)
 				});
 			});
 			for (let t of [-1, 1]) e.box("palace_gilt", d(h, .3, .06, .13), { at: u(h, t * 1.025, 2.54, .33) }), e.box("palace_gilt", d(h, 2.55, .06, .06), { at: u(h, 0, 4.835, .34) });
-			if (rg ||= new R({
+			if (_g ||= new R({
 				color: new N(h.lit ? "#ffb060" : "#e8d4b0"),
-				map: ph(),
+				map: Dh(),
 				transparent: !0,
 				opacity: .32,
 				depthWrite: !1,
@@ -33195,7 +33341,7 @@ function ug(e) {
 				blending: 2
 			}), !h.lit) {
 				let t = u(h, -.8, 1.02, .45), n = u(h, .8, 1.02, .45), r = u(h, .8, 1.02, 2.3), i = u(h, -.8, 1.02, 2.3);
-				e.quad(rg, h.n === "z" ? [
+				e.quad(_g, h.n === "z" ? [
 					i,
 					r,
 					n,
@@ -33260,7 +33406,7 @@ function ug(e) {
 					1,
 					1
 				]
-			})), e.tinted($h[0], () => {
+			})), e.tinted(pg[0], () => {
 				e.box("palace_weave", d(h, .62, .5, .04), { at: u(h, 0, 3.2, .12) }), e.box("palace_weave", d(h, .44, .44, .04), {
 					at: u(h, 0, 2.95, .12),
 					rot: f(h, Math.PI / 4)
@@ -33284,7 +33430,7 @@ function ug(e) {
 				.2
 			]) e.box("palace_gilt", d(h, .08, t ? .16 : .22, .06), { at: u(h, t, 4.08, .1) });
 		} else if (h.k === "pstandard") {
-			let t = $h[(h.look || 1) % $h.length];
+			let t = pg[(h.look || 1) % pg.length];
 			e.tinted([
 				.55,
 				.45,
@@ -33612,8 +33758,8 @@ function ug(e) {
 				i + s / 2,
 				n.z + a
 			] });
-			e.tinted(eg, () => a("palace_weave", 0, 0, .02, t, h.w));
-			for (let e of [-1, 1]) a("palace_gilt", 0, e * (h.w / 2 - .16), .024, t - .2, .07), a(yh, 0, e * (h.w / 2 - .02), .022, t, .04);
+			e.tinted(mg, () => a("palace_weave", 0, 0, .02, t, h.w));
+			for (let e of [-1, 1]) a("palace_gilt", 0, e * (h.w / 2 - .16), .024, t - .2, .07), a(Nh, 0, e * (h.w / 2 - .02), .022, t, .04);
 			e.tinted([
 				.13,
 				.16,
@@ -33646,7 +33792,7 @@ function ug(e) {
 				n,
 				r + .18,
 				t + a + .005
-			] }), e.tinted(eg, () => {
+			] }), e.tinted(mg, () => {
 				e.box("palace_weave", [
 					.85,
 					.02,
@@ -33674,7 +33820,7 @@ function ug(e) {
 				n,
 				a + .25,
 				i
-			] }), e.tinted($h[0], () => {
+			] }), e.tinted(pg[0], () => {
 				e.box("palace_weave", [
 					.84,
 					.36,
@@ -33700,7 +33846,7 @@ function ug(e) {
 				n,
 				a + 1,
 				i - .38
-			] }), e.tinted($h[0], () => e.box("palace_weave", [
+			] }), e.tinted(pg[0], () => e.box("palace_weave", [
 				.78,
 				1.35,
 				.02
@@ -33806,7 +33952,7 @@ function ug(e) {
 					a + 2.42,
 					i - .38
 				]
-			}), Ch ||= new R({ color: new N("#6e1e20") }), e.box(Ch, [
+			}), Lh ||= new R({ color: new N("#6e1e20") }), e.box(Lh, [
 				.44,
 				.1,
 				.36
@@ -33852,7 +33998,7 @@ function ug(e) {
 				] });
 			}
 			let o = 2.7;
-			e.tinted($h[0], () => e.box("palace_weave", [
+			e.tinted(pg[0], () => e.box("palace_weave", [
 				o,
 				3.35,
 				.04
@@ -33899,7 +34045,7 @@ function ug(e) {
 					]
 				});
 			}
-			e.tinted($h[0], () => {
+			e.tinted(pg[0], () => {
 				e.box("palace_weave", [
 					3,
 					.2,
@@ -34020,7 +34166,7 @@ function ug(e) {
 				h.x,
 				2.1,
 				h.z
-			] }), Ch ||= new R({ color: new N("#6e1e20") }), e.box(Ch, [
+			] }), Lh ||= new R({ color: new N("#6e1e20") }), e.box(Lh, [
 				.5,
 				.08,
 				.38
@@ -34028,7 +34174,7 @@ function ug(e) {
 				h.x,
 				2.17,
 				h.z
-			] }), e.box(yh, [
+			] }), e.box(Nh, [
 				.32,
 				.01,
 				.22
@@ -34091,7 +34237,7 @@ function ug(e) {
 					z: h.wz,
 					n: "z"
 				};
-				e.box(yh, d(t, .8, 1.15, .02), { at: u(t, 0, 3.0300000000000002, .03) }), e.lathe(yh, [
+				e.box(Nh, d(t, .8, 1.15, .02), { at: u(t, 0, 3.0300000000000002, .03) }), e.lathe(Nh, [
 					{
 						y: 0,
 						r: 0
@@ -34149,7 +34295,7 @@ function ug(e) {
 					1,
 					h.z + .5
 				]
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.09,
 				.05
@@ -34163,7 +34309,7 @@ function ug(e) {
 				h.x + e * t + i * n,
 				r,
 				h.z - e * n + i * t
-			], i = 1 + (h.y - jg);
+			], i = 1 + (h.y - Gg);
 			if (h.letters) {
 				for (let t = 0; t < 4; t++) {
 					let n = (t - 1.5) * .18;
@@ -34182,7 +34328,7 @@ function ug(e) {
 							(h.rot || 0) + n,
 							0
 						]
-					})), e.box(Ch ||= new R({ color: new N("#6e1e20") }), [
+					})), e.box(Lh ||= new R({ color: new N("#6e1e20") }), [
 						.07,
 						.015,
 						.07
@@ -34281,7 +34427,7 @@ function ug(e) {
 				segments: 7,
 				capTop: !0,
 				at: r(.5, i + .2, -.2)
-			})), e.box(Gh, [
+			})), e.box(ag, [
 				.05,
 				.09,
 				.05
@@ -34304,7 +34450,7 @@ function ug(e) {
 				0,
 				e
 			];
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				for (let t of [-1, 1]) e.box("furniture_wood", [
 					.09,
 					1.25,
@@ -34392,7 +34538,7 @@ function ug(e) {
 					0
 				]
 			}));
-			e.box(Ch ||= new R({ color: new N("#6e1e20") }), [
+			e.box(Lh ||= new R({ color: new N("#6e1e20") }), [
 				.06,
 				.012,
 				.06
@@ -34401,11 +34547,11 @@ function ug(e) {
 				1.016,
 				h.z + (t(5) - .5) * .6
 			] });
-		} else if (h.k === "bniche" || h.k === "bdoor" || h.k === "bier" || h.k === "menhir" || h.k === "bshore" || h.k === "bpost") Ig(e, h, u, d, f, 1);
-		else if (h.k === "kparapet" || h.k === "kbutt" || h.k === "kslit" || h.k === "kmerlons" || h.k === "hpost" || h.k === "kpier") Lg(e, h, u, d, 1);
+		} else if (h.k === "bniche" || h.k === "bdoor" || h.k === "bier" || h.k === "menhir" || h.k === "bshore" || h.k === "bpost") Xg(e, h, u, d, f, 1);
+		else if (h.k === "kparapet" || h.k === "kbutt" || h.k === "kslit" || h.k === "kmerlons" || h.k === "hpost" || h.k === "kpier") Zg(e, h, u, d, 1);
 		else if (h.k === "eeltraps") {
 			let t = 3.3, n = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				e.box("furniture_wood", d(h, 2, .1, .08), { at: u(h, 0, t, .04) });
 				for (let n of [
 					-.65,
@@ -34419,7 +34565,7 @@ function ug(e) {
 				[2, .65]
 			]) {
 				if (r === 2 && n(5) < .5) {
-					e.tinted(_h, () => {
+					e.tinted(jh, () => {
 						for (let [n, r] of [[.2, -.18], [.17, -.26]]) e.lathe("linen", [{
 							y: 0,
 							r: n
@@ -34524,7 +34670,7 @@ function ug(e) {
 			}
 		} else if (h.k === "nets") {
 			let t = 2.2, n = 1.5, r = (e) => .18 * (1 - (2 * e / t) ** 2);
-			e.tinted(ch, () => {
+			e.tinted(Sh, () => {
 				e.box("furniture_wood", d(h, 2.4000000000000004, .08, .08), { at: u(h, 0, 3.46, .04) });
 			});
 			let i = (e, t) => u(h, e, 3.4 - t - r(e) * (1 - t / n * .5) * (t > 0), .08 + t * .05);
@@ -34684,9 +34830,9 @@ function ug(e) {
 					n(9) * .8,
 					0
 				]
-			})), h.lamp && (e.tinted(uh, () => {
+			})), h.lamp && (e.tinted(wh, () => {
 				e.box("metal", d(h, .04, .04, .5), { at: t(0, 1 + a + .05, .62) }), e.box("metal", d(h, .03, .2, .03), { at: t(0, 1 + a - .06, .86) }), e.box("metal", d(h, .24, .05, .24), { at: t(0, 1 + a - .18, .86) }), e.box("metal", d(h, .22, .05, .22), { at: t(0, 1 + a - .52, .86) });
-			}), e.box(Gh, d(h, .16, .28, .16), { at: t(0, 1 + a - .35, .86) }));
+			}), e.box(ag, d(h, .16, .28, .16), { at: t(0, 1 + a - .35, .86) }));
 		} else if (h.k === "rails") {
 			let t = Math.hypot(h.x1 - h.x0, h.z1 - h.z0), n = {
 				x: (h.x0 + h.x1) / 2,
@@ -34916,7 +35062,7 @@ function ug(e) {
 				1.4,
 				1.25,
 				1.05
-			], () => e.box("furniture_wood", d(h, .2, n, .2), { at: t(0, 1 + n / 2, r) })), e.tinted(uh, () => {
+			], () => e.box("furniture_wood", d(h, .2, n, .2), { at: t(0, 1 + n / 2, r) })), e.tinted(wh, () => {
 				e.box("metal", d(h, .05, .05, .6), { at: t(0, 1 + n - .25, r + .36) }), e.box("metal", d(h, .04, .22, .04), { at: t(0, 1 + n - .37, r + .64) }), e.box("metal", d(h, .26, .05, .26), { at: t(0, 1 + n - .5, r + .64) }), e.box("metal", d(h, .24, .05, .24), { at: t(0, 1 + n - .86, r + .64) });
 				for (let [i, a] of [
 					[-.1, -.1],
@@ -34924,7 +35070,7 @@ function ug(e) {
 					[-.1, .1],
 					[.1, .1]
 				]) e.box("metal", d(h, .025, .36, .025), { at: t(i, 1 + n - .68, r + .64 + a) });
-			}), e.box(Gh, d(h, .17, .3, .17), { at: t(0, 1 + n - .68, r + .64) });
+			}), e.box(ag, d(h, .17, .3, .17), { at: t(0, 1 + n - .68, r + .64) });
 		} else if (h.k === "mladder") {
 			let t = (e, t, n) => u(h, e, t, n * (h.out || 1)), n = h.near ? 1.2 : 2.9;
 			e.tinted([
@@ -35038,7 +35184,7 @@ function ug(e) {
 				.42,
 				.33,
 				.26
-			], () => e.box("furniture_wood", d(n, t, .95, .07), { at: u(n, 0, 1.475, .035) })), e.tinted(lh, () => e.box("furniture_wood", d(n, t, .07, .12), { at: u(n, 0, 1.98, .06) })));
+			], () => e.box("furniture_wood", d(n, t, .95, .07), { at: u(n, 0, 1.475, .035) })), e.tinted(Ch, () => e.box("furniture_wood", d(n, t, .07, .12), { at: u(n, 0, 1.98, .06) })));
 		} else if (h.k === "cpillar") {
 			let t = h.broken ? .7 : 1.75;
 			e.tinted([
@@ -35111,15 +35257,15 @@ function ug(e) {
 				e.box("count_top", d(h, .7, .3, .34), { at: u(h, t, 1.15, .17) }), e.box("count_top", d(h, .68, .16, .34), { at: u(h, t, 1 + n - .35, .17) });
 			});
 		} else if (h.k === "clamp" || h.k === "clampstand") {
-			if (Nh ||= new R({
+			if (qh ||= new R({
 				color: new N("#d6e2f6").multiplyScalar(1.9),
 				fog: !1
 			}), h.k === "clamp") {
 				let t = .7, n = h.y - .55;
-				e.tinted(uh, () => {
+				e.tinted(wh, () => {
 					e.box("metal", d(h, .05, .05, .75), { at: u(h, 0, h.y, t / 2) }), e.box("metal", d(h, .02, .32, .02), { at: u(h, 0, h.y - .17, t) }), e.box("metal", d(h, .3, .05, .3), { at: u(h, 0, n + .2, t) }), e.box("metal", d(h, .26, .05, .26), { at: u(h, 0, n - .18, t) });
-				}), e.box(Nh, d(h, .2, .32, .2), { at: u(h, 0, n, t) });
-			} else e.tinted(uh, () => {
+				}), e.box(qh, d(h, .2, .32, .2), { at: u(h, 0, n, t) });
+			} else e.tinted(wh, () => {
 				e.tube("metal", [
 					h.x,
 					1,
@@ -35158,7 +35304,7 @@ function ug(e) {
 					2.77,
 					h.z
 				] });
-			}), e.box(Nh, [
+			}), e.box(qh, [
 				.22,
 				.32,
 				.22
@@ -35169,7 +35315,7 @@ function ug(e) {
 			] });
 		} else if (h.k === "tally" || h.k === "quotaboard") {
 			let t = h.k === "quotaboard", n = t ? 2.5 : 1.5, r = t ? 1.5 : 1.05, i = h.y + (t ? .15 : 0), a = (e) => (Math.imul(h.seed + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-			e.tinted(lh, () => e.box("furniture_wood", d(h, n + .14, r + .14, .06), { at: u(h, 0, i, .03) })), e.tinted([
+			e.tinted(Ch, () => e.box("furniture_wood", d(h, n + .14, r + .14, .06), { at: u(h, 0, i, .03) })), e.tinted([
 				.2,
 				.21,
 				.23
@@ -35204,7 +35350,7 @@ function ug(e) {
 				h.x + e * t + i * n,
 				r,
 				h.z - e * n + i * t
-			], i = 1 + (h.y - jg);
+			], i = 1 + (h.y - Gg);
 			e.tinted([
 				.5,
 				.3,
@@ -35398,7 +35544,7 @@ function ug(e) {
 				0,
 				(h.rot || 0) + e,
 				0
-			], o = hv(h.seed || 3), c = (t, n, r, i, a) => e.tinted(a, () => e.lathe("count_top", [
+			], o = kv(h.seed || 3), c = (t, n, r, i, a) => e.tinted(a, () => e.lathe("count_top", [
 				{
 					y: -i,
 					r: 0
@@ -35441,7 +35587,7 @@ function ug(e) {
 				.58
 			];
 			if (h.k === "ctrack") {
-				e.tinted(ch, () => {
+				e.tinted(Sh, () => {
 					for (let t of [-1, 1]) e.box("furniture_wood", [
 						.12,
 						2.3,
@@ -35554,7 +35700,7 @@ function ug(e) {
 				}));
 			} else if (h.k === "cabacus") {
 				let t = 2.3;
-				e.tinted(ch, () => {
+				e.tinted(Sh, () => {
 					for (let n of [
 						-2.3,
 						0,
@@ -35577,7 +35723,7 @@ function ug(e) {
 					});
 				});
 				for (let n of [.75, 1.35]) {
-					e.tinted(uh, () => e.box("metal", [
+					e.tinted(wh, () => e.box("metal", [
 						t * 2,
 						.04,
 						.04
@@ -35598,7 +35744,7 @@ function ug(e) {
 					let t = o(e) * Math.PI * 2, n = Math.sqrt(o(e + 20)) * .8, i = Math.max(0, .5 - n * .5), [a, , s] = r(Math.cos(t) * n, 0, Math.sin(t) * n * .8);
 					c(a, 1.15 + i * (.6 + o(e + 40) * .4), s, .15, e % 5 == 2 ? d : u);
 				}
-				e.tinted(uh, () => e.box("metal", [
+				e.tinted(wh, () => e.box("metal", [
 					1.3,
 					.04,
 					.04
@@ -35630,9 +35776,9 @@ function ug(e) {
 						rot: a()
 					});
 				}), e.tinted([
-					ch[0] * .9,
-					ch[1] * .9,
-					ch[2] * .9
+					Sh[0] * .9,
+					Sh[1] * .9,
+					Sh[2] * .9
 				], () => {
 					for (let i of [-1, 1]) e.box("furniture_wood", [
 						.42,
@@ -35686,7 +35832,7 @@ function ug(e) {
 				let c = [], u = 2.4, d = n - .6;
 				for (let n = 0; n < 6; n++) {
 					let i = u + (d - u) * (n / 5);
-					c.push(i), e.tinted(uh, () => e.box("metal", [
+					c.push(i), e.tinted(wh, () => e.box("metal", [
 						t * 2 - .3,
 						.05,
 						.05
@@ -35695,7 +35841,7 @@ function ug(e) {
 						rot: a()
 					}));
 				}
-				yh ||= new R({ color: "#0d0a08" }), e.box(yh, [
+				Nh ||= new R({ color: "#0d0a08" }), e.box(Nh, [
 					1.2,
 					.8,
 					.05
@@ -35749,13 +35895,13 @@ function ug(e) {
 					clock: 0,
 					seed: h.seed || 1
 				};
-				Bh.push(v), Wh(v, 0, null), s.push(m);
+				eg.push(v), ig(v, 0, null), s.push(m);
 			}
 		} else if (h.k === "furn") {
 			let e = n[h.type](h.x, 1, h.z, h.opts || {}), t = e.object || e.group;
 			if (!t) continue;
 			t.rotation.y = h.rot || 0, t.scale.setScalar(h.s || 1), t.updateMatrixWorld(!0), a.push(t);
-		} else dg.has(h.k) && Dg(h, hg.has(h.k) ? t ||= n.builder() : e, {
+		} else Tg.has(h.k) && Vg(h, kg.has(h.k) ? t ||= n.builder() : e, {
 			FL: 1,
 			on: u,
 			sz: d,
@@ -35780,8 +35926,8 @@ function ug(e) {
 		let r = t.length > 1 ? ln(t) : t[0];
 		for (let e of t) e !== r && e.dispose();
 		if (!r) continue;
-		let i = new M(r, e), a = e === Gh || e === Jh || e === Yh || e === Xh || e === Zh || e === Qh || e === yh || e === bh || e === xh || e === Sh || e === Ch || e === wh || e === Th || e === Eh || e === Dh || e === Oh || e === tg || e === ng || e === rg || e === Nh || cv.has(e) || mg.has(e);
-		i.castShadow = !a && e !== Kh, i.receiveShadow = !a, _.add(i);
+		let i = new M(r, e), a = e === ag || e === cg || e === lg || e === ug || e === dg || e === fg || e === Nh || e === Ph || e === Fh || e === Ih || e === Lh || e === Rh || e === zh || e === Bh || e === Vh || e === Hh || e === hg || e === gg || e === _g || e === qh || Sv.has(e) || Og.has(e);
+		i.castShadow = !a && e !== og, i.receiveShadow = !a, _.add(i);
 	}
 	for (let e of s) _.add(e);
 	if (t) {
@@ -35792,7 +35938,7 @@ function ug(e) {
 	}
 	if (o.length) {
 		let e = new Fe();
-		e.setAttribute("position", new O(o, 3)), _.add(new M(e, qh));
+		e.setAttribute("position", new O(o, 3)), _.add(new M(e, sg));
 	}
 	for (let e of [h, ...a]) e.traverse((e) => {
 		e.isMesh && e.geometry.dispose();
@@ -35805,7 +35951,7 @@ function ug(e) {
 		c.length = 0;
 	}, _;
 }
-var dg = /* @__PURE__ */ new Set([
+var Tg = /* @__PURE__ */ new Set([
 	"surf",
 	"marram",
 	"wrack",
@@ -35818,7 +35964,7 @@ var dg = /* @__PURE__ */ new Set([
 	"rockpool",
 	"beacon",
 	"netrack"
-]), fg = "#4c5e70", pg = "#151e34", mg = /* @__PURE__ */ new Set(), hg = /* @__PURE__ */ new Set([
+]), Eg = "#4c5e70", Dg = "#151e34", Og = /* @__PURE__ */ new Set(), kg = /* @__PURE__ */ new Set([
 	"surf",
 	"marram",
 	"wrack",
@@ -35827,36 +35973,36 @@ var dg = /* @__PURE__ */ new Set([
 	"rockpool",
 	"blowhole",
 	"netrack"
-]), gg = null, _g = null, vg = null, yg = null, bg = null, xg = null, Sg = [
+]), Ag = null, jg = null, Mg = null, Ng = null, Pg = null, Fg = null, Ig = [
 	.36,
 	.33,
 	.2
-], Cg = [
+], Lg = [
 	.3,
 	.36,
 	.22
-], wg = [
+], Rg = [
 	1.05,
 	1.02,
 	.96
-], Tg = [
+], zg = [
 	.74,
 	.86,
 	.46
-], Eg = [
+], Bg = [
 	.98,
 	.9,
 	.58
 ];
-function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
-	let o = (t) => (Math.imul((e.seed | 0) + t * 977, 2654435761) >>> 0) % 1e3 / 1e3, s = (e) => (mg.add(e), e);
+function Vg(e, t, { FL: n, on: r, sz: i, loose: a }) {
+	let o = (t) => (Math.imul((e.seed | 0) + t * 977, 2654435761) >>> 0) % 1e3 / 1e3, s = (e) => (Og.add(e), e);
 	if (e.k === "surf") {
-		gg ||= s(new R({
+		Ag ||= s(new R({
 			color: "#e6eef0",
 			transparent: !0,
 			opacity: .78,
 			depthWrite: !1
-		})), _g ||= s(new R({
+		})), jg ||= s(new R({
 			color: "#c8d8dc",
 			transparent: !0,
 			opacity: .4,
@@ -35866,10 +36012,10 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			n: e.n,
 			x: (e.x0 + e.x1) / 2,
 			z: (e.z0 + e.z1) / 2
-		}, c = e.out, l = e.y ?? mh;
+		}, c = e.out, l = e.y ?? Oh;
 		for (let e = 0, s = 0; e < n; s++) {
 			let u = .9 + o(s) * 1.2, d = .05 + o(s + 40) * .3, f = e + u / 2 - n / 2;
-			t.box(gg, i(a, Math.min(u, n - e), .012, .2 + o(s + 7) * .16), { at: r(a, f, l + .03, c * (.16 + o(s + 3) * .12)) }), o(s + 11) < .35 && t.box(_g, i(a, u * .8, .01, .13), { at: r(a, f + .2, l + .025, c * (.55 + o(s + 5) * .3)) }), e += u + d;
+			t.box(Ag, i(a, Math.min(u, n - e), .012, .2 + o(s + 7) * .16), { at: r(a, f, l + .03, c * (.16 + o(s + 3) * .12)) }), o(s + 11) < .35 && t.box(jg, i(a, u * .8, .01, .13), { at: r(a, f + .2, l + .025, c * (.55 + o(s + 5) * .3)) }), e += u + d;
 		}
 	} else if (e.k === "netrack") {
 		let r = Math.cos(e.rot || 0), i = Math.sin(e.rot || 0), a = (t, a, o = 0) => [
@@ -35877,7 +36023,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			n + a,
 			e.z - t * i + o * r
 		];
-		t.tinted(gh, () => {
+		t.tinted(Ah, () => {
 			for (let e of [-1, 1]) t.tube("furniture_wood", a(e * 1, 0), a(e * 1, 1.75), .06, .05, { segments: 6 });
 			t.tube("furniture_wood", a(-1.1, 1.7), a(1.1, 1.7), .04, .04, { segments: 5 });
 		}), t.tinted([
@@ -35922,7 +36068,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 		});
 	} else if (e.k === "marram") {
 		let r = e.y ?? n;
-		t.tinted(o(1) < .35 ? Eg : Tg, () => {
+		t.tinted(o(1) < .35 ? Bg : zg, () => {
 			for (let n = 0; n < 11; n++) {
 				let i = o(n) * 6.28, a = o(n + 20) * .42, s = e.x + Math.cos(i) * a, c = e.z + Math.sin(i) * a, l = .7 + o(n + 5) * .6, u = (o(n + 9) - .3) * .22 * 2;
 				t.tube("linen", [
@@ -35942,7 +36088,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			n + .012,
 			e.z - t * i + a * r
 		];
-		t.tinted(Sg, () => {
+		t.tinted(Ig, () => {
 			for (let n = 0; n < 3; n++) {
 				let r = (o(n) - .5) * .9, i = (o(n + 10) - .5) * .35;
 				t.box("leaves", [
@@ -35977,7 +36123,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			n + .1,
 			e.z - i * a
 		];
-		t.tinted(wg, () => {
+		t.tinted(Rg, () => {
 			t.tube("furniture_wood", s, c, .11 + o(2) * .04, .07, { segments: 7 }), t.tube("furniture_wood", [
 				e.x + r * .3,
 				n + .12,
@@ -36017,7 +36163,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				t.tube("linen", r(s, c, n + .64, .065), r(s, c + .04, n + .64 - l, .09), .03, .014, { segments: 3 });
 			}
 		});
-	} else if (e.k === "kelp") t.tinted(Sg, () => {
+	} else if (e.k === "kelp") t.tinted(Ig, () => {
 		for (let r = 0; r < 5; r++) {
 			let i = (o(r) - .5) * 2.4 + (e.rot || 0), a = o(r + 3) * .2, s = .4 + o(r + 6) * .45, c = e.x + Math.cos(i + 1.6) * a, l = e.z + Math.sin(i + 1.6) * a;
 			t.tube("leaves", [
@@ -36081,16 +36227,16 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 					0
 				]
 			});
-		}), t.tinted(Cg, () => t.box("leaves", i(a, 1.3, .05, .12), { at: r(a, 0, n + .11, .9299999999999999) }));
+		}), t.tinted(Lg, () => t.box("leaves", i(a, 1.3, .05, .12), { at: r(a, 0, n + .11, .9299999999999999) }));
 	} else if (e.k === "blowhole") {
-		vg ||= s(new R({
+		Mg ||= s(new R({
 			color: new N("#b8d4ec").multiplyScalar(.07),
 			transparent: !0,
 			opacity: 1,
 			depthWrite: !1,
 			blending: 2,
 			fog: !1
-		})), yg ||= s(new R({
+		})), Ng ||= s(new R({
 			color: new N("#c8dcf0").multiplyScalar(.16),
 			transparent: !0,
 			opacity: 1,
@@ -36098,7 +36244,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			blending: 2,
 			fog: !1
 		}));
-		for (let r of [1, .55]) t.tube(vg, [
+		for (let r of [1, .55]) t.tube(Mg, [
 			e.x - .8,
 			n + 6.5,
 			e.z - .8
@@ -36107,7 +36253,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			n + .02,
 			e.z
 		], r * 1.2, r, { segments: 10 });
-		t.lathe(yg, [{
+		t.lathe(Ng, [{
 			y: 0,
 			r: 1.25
 		}, {
@@ -36120,7 +36266,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				n + .015,
 				e.z
 			]
-		}), t.lathe(yg, [{
+		}), t.lathe(Ng, [{
 			y: 0,
 			r: .75
 		}, {
@@ -36205,7 +36351,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				at: c(0, .75, e * .5),
 				rot: l()
 			});
-		}), e.keel || t.tinted(hh, () => {
+		}), e.keel || t.tinted(kh, () => {
 			for (let e of [-1, 1]) t.box("furniture_wood", [
 				2,
 				.04,
@@ -36216,14 +36362,14 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			});
 		});
 	} else if (e.k === "rockpool") {
-		bg ||= s(new R({
+		Pg ||= s(new R({
 			color: "#33505a",
 			transparent: !0,
 			opacity: .86,
 			depthWrite: !1
 		}));
 		let r = .45 + o(1) * .25;
-		t.lathe(bg, [{
+		t.lathe(Pg, [{
 			y: 0,
 			r
 		}, {
@@ -36261,7 +36407,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				});
 			}
 		});
-	} else e.k === "beacon" && (xg ||= s(new R({
+	} else e.k === "beacon" && (Fg ||= s(new R({
 		color: new N("#ffc870").multiplyScalar(2.6),
 		fog: !1
 	})), t.tinted([
@@ -36294,7 +36440,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				e.z
 			]
 		});
-	}), t.box(xg, [
+	}), t.box(Fg, [
 		.86,
 		1,
 		.86
@@ -36302,7 +36448,7 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 		e.x,
 		n + 1.38,
 		e.z
-	] }), t.tinted(uh, () => {
+	] }), t.tinted(wh, () => {
 		for (let [r, i] of [
 			[-1, -1],
 			[1, -1],
@@ -36358,19 +36504,19 @@ function Dg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 				e.z
 			]
 		});
-	}), Ah && (() => {
-		let t = new pe(Ah);
+	}), Wh && (() => {
+		let t = new pe(Wh);
 		t.position.set(e.x, n + 1.4, e.z), t.scale.setScalar(4.2), a.push(t);
 	})());
 }
-var Og = [
+var Hg = [
 	"#2c4a52",
 	"#24404a",
 	"#1d3640",
 	"#172c35"
 ];
-function kg() {
-	let e = X?.world, t = e?.water?.uniforms;
+function Ug() {
+	let e = Y?.world, t = e?.water?.uniforms;
 	t && (e.waterBase ? Object.assign(e.waterBase, {
 		glint: 0,
 		brightness: 1
@@ -36382,17 +36528,17 @@ function kg() {
 		"uC1",
 		"uC2",
 		"uC3"
-	].forEach((e, n) => t[e]?.value.set(Og[n])), t.uCrest?.value.set("#6e8e96"), t.uFoam?.value.set("#d8e4e6"), t.uShallowOpacity && (t.uShallowOpacity.value = .66), t.uOpacity && (t.uOpacity.value = .94), t.uSaturation && (t.uSaturation.value = .75), t.uFoamAmount && (t.uFoamAmount.value = 1.4));
+	].forEach((e, n) => t[e]?.value.set(Hg[n])), t.uCrest?.value.set("#6e8e96"), t.uFoam?.value.set("#d8e4e6"), t.uShallowOpacity && (t.uShallowOpacity.value = .66), t.uOpacity && (t.uOpacity.value = .94), t.uSaturation && (t.uSaturation.value = .75), t.uFoamAmount && (t.uFoamAmount.value = 1.4));
 }
-var Ag = 3, jg = 1, Mg = [
+var Wg = 3, Gg = 1, Kg = [
 	.46,
 	.34,
 	.25
-], Ng = [
+], qg = [
 	.66,
 	.5,
 	.36
-], Pg = [
+], Jg = [
 	[
 		1.3,
 		.86,
@@ -36408,16 +36554,16 @@ var Ag = 3, jg = 1, Mg = [
 		.64,
 		.46
 	]
-], Fg = [
+], Yg = [
 	1.5,
 	1.38,
 	1.1
 ];
-function Ig(e, t, n, r, i, a) {
+function Xg(e, t, n, r, i, a) {
 	let o = (e) => (Math.imul((t.seed || 7) + e * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-	yh ||= new R({ color: "#0d0a08" });
+	Nh ||= new R({ color: "#0d0a08" });
 	let s = (t, n, r, i) => {
-		e.tinted(Pg[i % 3], () => e.lathe("crypt_cap", [
+		e.tinted(Jg[i % 3], () => e.lathe("crypt_cap", [
 			{
 				y: 0,
 				r: r * .55
@@ -36562,18 +36708,18 @@ function Ig(e, t, n, r, i, a) {
 	};
 	if (t.k === "bniche") {
 		let o = 1.15, l = a + .46;
-		e.box(yh, r(t, 1.5, o, .04), { at: n(t, 0, l + o / 2, .02) }), e.tinted([
+		e.box(Nh, r(t, 1.5, o, .04), { at: n(t, 0, l + o / 2, .02) }), e.tinted([
 			1.12,
 			1.08,
 			1
 		], () => {
 			e.box("barrow_drystone", r(t, 2, .14, .5), { at: n(t, 0, l - .07, .25) }), e.box("barrow_drystone", r(t, 1.7, .32, .36), { at: n(t, 0, a + .16, .18) });
-		}), e.tinted(Mg, () => {
+		}), e.tinted(Kg, () => {
 			for (let i of [-1, 1]) e.box("furniture_wood", r(t, .22, 1.65, .22), { at: n(t, i * .86, a + 1.65 / 2, .13) });
 			e.box("furniture_wood", r(t, 2.35, .28, .34), { at: n(t, 0, l + o + .14, .17) });
-		}), e.tinted(Ng, () => e.box("furniture_wood", r(t, 2.35, .04, .36), { at: n(t, 0, l + o + .3, .18) }));
+		}), e.tinted(qg, () => e.box("furniture_wood", r(t, 2.35, .04, .36), { at: n(t, 0, l + o + .3, .18) }));
 		let u = t.seed % 4, d = l;
-		(u === 0 || u === 3) && (s(n(t, -.38, d, .2), .42, .2, t.seed), s(n(t, .05, d, .24), .34, .17, t.seed + 1)), (u === 0 || u === 2) && Mh(e, t, u === 0 ? .45 : -.42, d + .14, .13, .2), (u === 1 || u === 3) && c(n(t, u === 1 ? -.15 : .42, d + .43, .16), .4, t.n === "z" ? [
+		(u === 0 || u === 3) && (s(n(t, -.38, d, .2), .42, .2, t.seed), s(n(t, .05, d, .24), .34, .17, t.seed + 1)), (u === 0 || u === 2) && Kh(e, t, u === 0 ? .45 : -.42, d + .14, .13, .2), (u === 1 || u === 3) && c(n(t, u === 1 ? -.15 : .42, d + .43, .16), .4, t.n === "z" ? [
 			Math.PI / 2 - .2,
 			0,
 			0
@@ -36594,7 +36740,7 @@ function Ig(e, t, n, r, i, a) {
 				at: n(t, a * .06, d + 1.15, .06),
 				rot: i(t, a * .45)
 			}));
-		}), u === 2 && (e.tinted(Fg, () => {
+		}), u === 2 && (e.tinted(Yg, () => {
 			let r = [
 				[
 					-.1,
@@ -36659,10 +36805,10 @@ function Ig(e, t, n, r, i, a) {
 			x: (t.x0 + t.x1) / 2,
 			z: (t.z0 + t.z1) / 2
 		}, s = a + 2.45;
-		e.tinted(Mg, () => {
+		e.tinted(Kg, () => {
 			for (let t of [-1, 1]) e.box("furniture_wood", r(o, .34, s - a, .34), { at: n(o, t * (i / 2 - .05), a + (s - a) / 2, .05) }), e.box("barrow_drystone", r(o, .6, .3, .6), { at: n(o, t * (i / 2 - .05), a + .15, .05) });
 			e.box("furniture_wood", r(o, i + .9, .4, .42), { at: n(o, 0, s + .2, .05) });
-		}), e.tinted(Ng, () => e.box("furniture_wood", r(o, i + .9, .05, .44), { at: n(o, 0, s + .42, .05) })), e.tinted([
+		}), e.tinted(qg, () => e.box("furniture_wood", r(o, i + .9, .05, .44), { at: n(o, 0, s + .42, .05) })), e.tinted([
 			1.05,
 			1,
 			.94
@@ -36680,7 +36826,7 @@ function Ig(e, t, n, r, i, a) {
 				a
 			];
 		};
-		e.tinted(Mg, () => {
+		e.tinted(Kg, () => {
 			for (let [t, n] of [
 				[-.9, -.32],
 				[.9, -.32],
@@ -36702,7 +36848,7 @@ function Ig(e, t, n, r, i, a) {
 				at: l(0, a + .55, 0),
 				rot: s
 			});
-		}), e.tinted(Ng, () => {
+		}), e.tinted(qg, () => {
 			for (let t of [-.4, .4]) e.box("furniture_wood", [
 				2.16,
 				.06,
@@ -36728,7 +36874,7 @@ function Ig(e, t, n, r, i, a) {
 					0
 				]
 			});
-		}), e.tinted(vh, () => {
+		}), e.tinted(Mh, () => {
 			for (let n = 0; n < 5; n++) e.box("linen", [
 				.42,
 				.05,
@@ -36911,7 +37057,7 @@ function Ig(e, t, n, r, i, a) {
 				.05
 			]
 		}));
-	} else t.k === "bshore" ? (e.tinted(Mg, () => {
+	} else t.k === "bshore" ? (e.tinted(Kg, () => {
 		for (let o of [-1, 1]) e.box("furniture_wood", r(t, .2, 2.1, .2), {
 			at: n(t, o * .85, a + 1.05, 0),
 			rot: i(t, o * .05)
@@ -36930,7 +37076,7 @@ function Ig(e, t, n, r, i, a) {
 			at: n(t, 0, a + s, -.14),
 			rot: i(t, (o(s * 10) - .5) * .06)
 		});
-	})) : t.k === "bpost" && (e.tinted(Mg, () => {
+	})) : t.k === "bpost" && (e.tinted(Kg, () => {
 		e.box("furniture_wood", r(t, .22, 2, .22), {
 			at: n(t, 0, a + 1, .13),
 			rot: i(t, (o(1) - .5) * .08)
@@ -36943,7 +37089,7 @@ function Ig(e, t, n, r, i, a) {
 		for (let i of [.25, .58]) e.box("wood_planks", r(t, 1.5, .28, .05), { at: n(t, (o(2) - .5) * .3, a + i, .03) });
 	}));
 }
-function Lg(e, t, n, r, i) {
+function Zg(e, t, n, r, i) {
 	if (t.k === "kparapet" || t.k === "kmerlons") {
 		let i = Math.hypot(t.x1 - t.x0, t.z1 - t.z0), a = {
 			n: t.n,
@@ -36991,9 +37137,9 @@ function Lg(e, t, n, r, i) {
 		1.12,
 		1.08,
 		1.02
-	], () => e.box("keep_ashlar", r(t, .5, 1.2, .06), { at: n(t, 0, t.y, .03) })), e.box(yh ||= new R({ color: "#0d0a08" }), r(t, .13, .95, .03), { at: n(t, 0, t.y, .065) }), e.box(yh, r(t, .36, .11, .03), { at: n(t, 0, t.y - .12, .065) });
+	], () => e.box("keep_ashlar", r(t, .5, 1.2, .06), { at: n(t, 0, t.y, .03) })), e.box(Nh ||= new R({ color: "#0d0a08" }), r(t, .13, .95, .03), { at: n(t, 0, t.y, .065) }), e.box(Nh, r(t, .36, .11, .03), { at: n(t, 0, t.y - .12, .065) });
 	else if (t.k === "hpost") {
-		let n = i + Ag;
+		let n = i + Wg;
 		e.tinted([
 			.9,
 			.88,
@@ -37006,14 +37152,14 @@ function Lg(e, t, n, r, i) {
 			t.x,
 			i + .11,
 			t.z
-		] })), e.tinted(ch, () => {
+		] })), e.tinted(Sh, () => {
 			e.box("furniture_wood", [
 				.36,
-				Ag,
+				Wg,
 				.36
 			], { at: [
 				t.x,
-				i + Ag / 2,
+				i + Wg / 2,
 				t.z
 			] });
 			for (let [r, i] of [[1, 0], [-1, 0]]) e.box("furniture_wood", [
@@ -37090,31 +37236,31 @@ function Lg(e, t, n, r, i) {
 		}));
 	}
 }
-var Rg = /* @__PURE__ */ new Set([
+var Qg = /* @__PURE__ */ new Set([
 	"pier",
 	"cornice",
 	"plinth",
 	"arcade",
 	"skullniche",
 	"lightwell"
-]), zg = /* @__PURE__ */ new Set([
+]), $g = /* @__PURE__ */ new Set([
 	"box",
 	"lathe",
 	"tube",
 	"quad",
 	"poly",
 	"tri"
-]), Bg = {
+]), e_ = {
 	crypt_wall: "fen_brick",
 	crypt_cap: "fen_lime",
 	crypt_top: "fen_top"
-}, Vg = 3.25, Hg = [], Ug = 0, Wg = "\nfloat mh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat mn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(mh(i), mh(i + vec2(1.0, 0.0)), f.x), mix(mh(i + vec2(0.0, 1.0)), mh(i + vec2(1.0, 1.0)), f.x), f.y); }";
-function Gg(e) {
+}, t_ = 3.25, n_ = [], r_ = 0, i_ = "\nfloat mh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat mn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\n  return mix(mix(mh(i), mh(i + vec2(1.0, 0.0)), f.x), mix(mh(i + vec2(0.0, 1.0)), mh(i + vec2(1.0, 1.0)), f.x), f.y); }";
+function a_(e) {
 	let t = new A();
 	t.name = "ember:magma";
 	let n = [], r = [], i = [], a = [];
 	for (let [t, o, s] of e) {
-		let e = X.tileMap.getHeight(t, o) + .025, c = n.length / 3;
+		let e = Y.tileMap.getHeight(t, o) + .025, c = n.length / 3;
 		for (let i = 0; i <= 4; i++) for (let a = 0; a <= 4; a++) {
 			let c = a / 4, l = i / 4, u = 1;
 			s & 1 || (u = Math.min(u, l)), s & 4 || (u = Math.min(u, 1 - l)), s & 8 || (u = Math.min(u, c)), s & 2 || (u = Math.min(u, 1 - c)), n.push(t - .25 + c * .5, e, o - .25 + l * .5), r.push(u);
@@ -37125,7 +37271,7 @@ function Gg(e) {
 		}
 		let l = (e, n, r, i) => a.push([
 			e,
-			X.tileMap.getHeight(t, o),
+			Y.tileMap.getHeight(t, o),
 			n,
 			r,
 			i
@@ -37137,12 +37283,12 @@ function Gg(e) {
 	let s = new R({
 		color: 16777215,
 		fog: !0
-	}), c = { value: Ug };
+	}), c = { value: r_ };
 	s.userData.u = c, s.onBeforeCompile = (e) => {
-		e.uniforms.uMagmaT = c, e.vertexShader = "attribute float crust;\nvarying float vCrust;\nvarying vec2 vMW;\n" + e.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vCrust = crust; vMW = (modelMatrix * vec4(position, 1.0)).xz;"), e.fragmentShader = "uniform float uMagmaT;\nvarying float vCrust;\nvarying vec2 vMW;\n" + Wg + "\n" + e.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n  { vec2 p = vMW * 3.2;\n    // (round 1: one flat bright band, a neon tube: cooler now, darker plates of crust drifting on it, the bright only in\n    // the cracks between them)\n    float a = mn(p + vec2(uMagmaT * 0.16, uMagmaT * 0.05)), b = mn(p * 2.4 - vec2(uMagmaT * 0.09, -uMagmaT * 0.17));\n    float heat = 0.6 * a + 0.4 * b;\n    heat *= smoothstep(0.0, 0.5, vCrust);                        // (cooler toward the banks)\n    float cr = smoothstep(0.5, 0.36, heat) * 0.92 + smoothstep(0.14, 0.0, vCrust) * 0.9;   // (crust: the cold plates, and the banks)\n    vec3 hot = mix(vec3(0.42, 0.07, 0.02), vec3(0.95, 0.3, 0.06), smoothstep(0.42, 0.62, heat));\n    hot = mix(hot, vec3(1.45, 0.78, 0.26), smoothstep(0.7, 0.86, heat));\n    diffuseColor.rgb = mix(hot, vec3(0.11, 0.05, 0.035), clamp(cr, 0.0, 1.0)); }");
+		e.uniforms.uMagmaT = c, e.vertexShader = "attribute float crust;\nvarying float vCrust;\nvarying vec2 vMW;\n" + e.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vCrust = crust; vMW = (modelMatrix * vec4(position, 1.0)).xz;"), e.fragmentShader = "uniform float uMagmaT;\nvarying float vCrust;\nvarying vec2 vMW;\n" + i_ + "\n" + e.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n  { vec2 p = vMW * 3.2;\n    // (round 1: one flat bright band, a neon tube: cooler now, darker plates of crust drifting on it, the bright only in\n    // the cracks between them)\n    float a = mn(p + vec2(uMagmaT * 0.16, uMagmaT * 0.05)), b = mn(p * 2.4 - vec2(uMagmaT * 0.09, -uMagmaT * 0.17));\n    float heat = 0.6 * a + 0.4 * b;\n    heat *= smoothstep(0.0, 0.5, vCrust);                        // (cooler toward the banks)\n    float cr = smoothstep(0.5, 0.36, heat) * 0.92 + smoothstep(0.14, 0.0, vCrust) * 0.9;   // (crust: the cold plates, and the banks)\n    vec3 hot = mix(vec3(0.42, 0.07, 0.02), vec3(0.95, 0.3, 0.06), smoothstep(0.42, 0.62, heat));\n    hot = mix(hot, vec3(1.45, 0.78, 0.26), smoothstep(0.7, 0.86, heat));\n    diffuseColor.rgb = mix(hot, vec3(0.11, 0.05, 0.035), clamp(cr, 0.0, 1.0)); }");
 	}, s.customProgramCacheKey = () => "ember-magma-2";
 	let u = new M(o, s);
-	if (u.name = "ember:magma:surface", t.add(u), Hg.push(s), a.length) {
+	if (u.name = "ember:magma:surface", t.add(u), n_.push(s), a.length) {
 		let e = [];
 		for (let [t, n, r, i, o] of a) {
 			let a = new F(i, .09, o);
@@ -37157,21 +37303,21 @@ function Gg(e) {
 		r.castShadow = !1, r.receiveShadow = !0, r.name = "ember:magma:lip", t.add(r);
 	}
 	return t.userData.dispose = () => {
-		let e = Hg.indexOf(s);
-		e >= 0 && Hg.splice(e, 1), o.dispose(), s.dispose();
+		let e = n_.indexOf(s);
+		e >= 0 && n_.splice(e, 1), o.dispose(), s.dispose();
 	}, t;
 }
-var Kg = "#a9bad6", qg = 1, Jg = null, Yg = null, Xg = null, Zg = null, Qg = null, $g = null, e_ = null, t_ = null, n_ = null, r_ = null, i_ = null, a_ = (e) => (t) => (Math.imul(e + t * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-function o_(e) {
-	let t = X.world.factory, n = t.builder(), r = t.builder(), i = t.builder(), a = [], c = [], u = qg;
-	Jg ||= new R({
+var o_ = "#a9bad6", s_ = 1, c_ = null, l_ = null, u_ = null, d_ = null, f_ = null, p_ = null, m_ = null, h_ = null, g_ = null, __ = null, v_ = null, y_ = (e) => (t) => (Math.imul(e + t * 977, 2654435761) >>> 0) % 1e3 / 1e3;
+function b_(e) {
+	let t = Y.world.factory, n = t.builder(), r = t.builder(), i = t.builder(), a = [], c = [], u = s_;
+	c_ ||= new R({
 		color: new N("#9ff6ff").multiplyScalar(2),
 		transparent: !0,
 		opacity: .95,
 		depthWrite: !1,
 		blending: 2,
 		fog: !1
-	}), Yg ||= t.textures.material("pass_ice", { emissiveIntensity: 1.7 }), Xg ||= t.textures.material("pass_ice", { emissiveIntensity: 2 }), Qg ||= new l({
+	}), l_ ||= t.textures.material("pass_ice", { emissiveIntensity: 1.7 }), u_ ||= t.textures.material("pass_ice", { emissiveIntensity: 2 }), f_ ||= new l({
 		color: new N("#bfe6ff"),
 		emissive: new N("#3ea8ff"),
 		emissiveIntensity: .95,
@@ -37179,13 +37325,13 @@ function o_(e) {
 		opacity: .6,
 		roughness: .15,
 		depthWrite: !1
-	}), r_ ||= new l({
+	}), __ ||= new l({
 		color: new N("#8fd4ff"),
 		emissive: new N("#1f8cff"),
 		emissiveIntensity: 1.35,
 		roughness: .25,
 		flatShading: !0
-	}), i_ ||= new l({
+	}), v_ ||= new l({
 		color: new N("#9fd2ff"),
 		emissive: new N("#2c7ad0"),
 		emissiveIntensity: .45,
@@ -37202,7 +37348,7 @@ function o_(e) {
 		let i = new Te(t);
 		return i.magFilter = i.minFilter = Ie, i;
 	};
-	t_ ||= new R({
+	h_ ||= new R({
 		color: new N("#3fb4ff"),
 		alphaMap: d(!0),
 		transparent: !0,
@@ -37210,7 +37356,7 @@ function o_(e) {
 		depthWrite: !1,
 		blending: 2,
 		fog: !1
-	}), n_ ||= new R({
+	}), g_ ||= new R({
 		color: new N("#47d2ff"),
 		alphaMap: d(!1),
 		transparent: !0,
@@ -37220,7 +37366,7 @@ function o_(e) {
 		fog: !1,
 		side: 2
 	});
-	let f = (e, t, r, i = 1.03) => n.quad(t_, [
+	let f = (e, t, r, i = 1.03) => n.quad(h_, [
 		[
 			e - r,
 			i,
@@ -37247,14 +37393,14 @@ function o_(e) {
 		[1, 0],
 		[0, 0]
 	]);
-	Zg ||= (() => {
+	d_ ||= (() => {
 		let e = document.createElement("canvas");
 		e.width = 4, e.height = 64;
 		let t = e.getContext("2d"), n = t.createLinearGradient(0, 0, 0, 64);
 		n.addColorStop(0, "#000"), n.addColorStop(.12, "#333"), n.addColorStop(.45, "#bbb"), n.addColorStop(1, "#fff"), t.fillStyle = n, t.fillRect(0, 0, 4, 64);
 		let r = new Te(e);
 		return r.magFilter = r.minFilter = Ie, new R({
-			color: Kg,
+			color: o_,
 			alphaMap: r,
 			transparent: !0,
 			depthWrite: !1,
@@ -37292,7 +37438,7 @@ function o_(e) {
 		tint: f
 	});
 	for (let l of e) {
-		let e = a_(l.seed || 1);
+		let e = y_(l.seed || 1);
 		if (l.k === "rock") g(l.x, l.y, l.z, l.s, l.seed, {
 			brown: l.brown,
 			detail: l.detail || 0,
@@ -37326,7 +37472,7 @@ function o_(e) {
 				1.08
 			], () => n.box("pass_cap", h(i, t + .1, .1, .22), { at: p(i, 0, 1.03, l.out * .06) }));
 			let a = p(i, 0, 0, l.out * 2), o = -7.5, s = .35, c = t / 2 + 1.5;
-			r.quad(Zg, i.n === "z" ? [
+			r.quad(d_, i.n === "z" ? [
 				[
 					a[0] - c,
 					s,
@@ -37375,7 +37521,7 @@ function o_(e) {
 				[0, 0]
 			]);
 		} else if (l.k === "cloud") {
-			$g ||= (() => {
+			p_ ||= (() => {
 				let e = document.createElement("canvas");
 				e.width = e.height = 128;
 				let t = e.getContext("2d"), n = t.createImageData(128, 128), r = (e, t, n) => {
@@ -37395,7 +37541,7 @@ function o_(e) {
 				return i.wrapS = i.wrapT = T, i.colorSpace = o, i;
 			})();
 			let e = l.W, t = l.D, n = e + 120, r = t + 120, i = new R({
-				map: $g.clone(),
+				map: p_.clone(),
 				color: "#7d93be"
 			});
 			i.map.repeat.set(n / 24, r / 24), i.map.needsUpdate = !0, a.push(i, i.map);
@@ -37425,7 +37571,7 @@ function o_(e) {
 				l.rotation.x = -Math.PI / 2, l.position.set(e / 2, i, t / 2), l.renderOrder = 2, l.updateMatrixWorld(!0), c.push(l);
 			}
 		} else if (l.k === "cloudbank") {
-			e_ ||= new nt({
+			m_ ||= new nt({
 				color: new N("#93a8cf"),
 				emissive: new N("#1c2b4e"),
 				emissiveIntensity: .35
@@ -37436,8 +37582,8 @@ function o_(e) {
 				(.5 + e(a + 14) * .35) * r,
 				(2.2 + e(a + 17) * 1.4) * r
 			], t.rng("pass:cloud", l.x, l.z, (l.seed || 0) + a), {
-				top: e_,
-				side: e_,
+				top: m_,
+				side: m_,
 				detail: 1,
 				rough: .12,
 				flatTop: 0,
@@ -37613,7 +37759,7 @@ function o_(e) {
 			}
 		} else if (l.k === "river") {
 			let e = l.x1 - l.x0, t = l.z1 - l.z0, n = (l.x0 + l.x1) / 2, i = (l.z0 + l.z1) / 2;
-			r.box(Xg, [
+			r.box(u_, [
 				e,
 				.3,
 				t
@@ -37647,7 +37793,7 @@ function o_(e) {
 		} else if (l.k === "pool") {
 			let e = new Set(l.cells.map(([e, t]) => `${e},${t}`)), t = .25;
 			for (let [r, i] of l.cells) {
-				n.box(Yg, [
+				n.box(l_, [
 					.5,
 					.03,
 					.5
@@ -37662,7 +37808,7 @@ function o_(e) {
 					[0, 1],
 					[0, -1]
 				]) if (!e.has(`${r + a * .5},${i + o * .5}`)) {
-					n.box(Jg, a ? [
+					n.box(c_, a ? [
 						.1,
 						.035,
 						.5
@@ -37709,7 +37855,7 @@ function o_(e) {
 							s,
 							i + o * t
 						];
-						n.quad(n_, [
+						n.quad(g_, [
 							c,
 							l,
 							u,
@@ -37748,7 +37894,7 @@ function o_(e) {
 					l.x + Math.cos(a) * u,
 					.95,
 					l.z + Math.sin(a) * u
-				], new m().setFromUnitVectors(d, f)), n.lathe(r_, [
+				], new m().setFromUnitVectors(d, f)), n.lathe(__, [
 					{
 						y: 0,
 						r: c
@@ -37774,10 +37920,10 @@ function o_(e) {
 				x: l.x,
 				z: l.z
 			}, r = (l.top || 4.5) - u;
-			n.box(Xg, h(t, 3.6, r, .4), { at: p(t, 0, u + r / 2, -.15) });
+			n.box(u_, h(t, 3.6, r, .4), { at: p(t, 0, u + r / 2, -.15) });
 			for (let i = 0; i < 13; i++) {
 				let a = -1.8 + i * .3 + (e(i) - .5) * .1, o = .13 + e(i + 3) * .16, s = r * (.5 + e(i + 5) * .5);
-				n.lathe(Xg, [
+				n.lathe(u_, [
 					{
 						y: 0,
 						r: o * 1.4
@@ -37799,7 +37945,7 @@ function o_(e) {
 					at: p(t, a, u, .08 + e(i + 7) * .2)
 				});
 			}
-			n.lathe(Xg, [
+			n.lathe(u_, [
 				{
 					y: 0,
 					r: 2
@@ -37956,7 +38102,7 @@ function o_(e) {
 				.16,
 				.2
 			], (l.seed || 0) + t, { flat: .4 });
-			l.lamp && (n.tinted(uh, () => n.box("metal", [
+			l.lamp && (n.tinted(wh, () => n.box("metal", [
 				.04,
 				.3,
 				.04
@@ -37964,7 +38110,7 @@ function o_(e) {
 				r - .46,
 				3.48,
 				l.z
-			] })), n.tinted(uh, () => n.box("metal", [
+			] })), n.tinted(wh, () => n.box("metal", [
 				.2,
 				.26,
 				.2
@@ -37972,7 +38118,7 @@ function o_(e) {
 				r - .46,
 				3.2,
 				l.z
-			] })), n.box(Gh ||= new R({
+			] })), n.box(ag ||= new R({
 				color: new N("#ffb45e").multiplyScalar(2.2),
 				fog: !1
 			}), [
@@ -37984,6 +38130,63 @@ function o_(e) {
 				3.2,
 				l.z
 			] }));
+		} else if (l.k === "cornice") {
+			let n = l.lip || [], r = new v(.5, 1), i = t.textures.material("pass_cap"), a = new ue(r, i, n.length * 3);
+			a.name = "ember:cornice", a.castShadow = !0, a.receiveShadow = !0;
+			let o = [], s = new rt(), u = new m(), d = new P(), f = new P(), p = new w();
+			n.forEach((t, n) => {
+				let r = t.out[0] ? [0, 1] : [1, 0], i = e(n * 3 + 1), c = e(n * 3 + 2);
+				for (let [e, l, m, h] of [
+					[
+						0,
+						.16,
+						1.08,
+						[
+							.7,
+							.36,
+							.62
+						]
+					],
+					[
+						1,
+						.48,
+						.96,
+						[
+							.62,
+							.32,
+							.54
+						]
+					],
+					[
+						2,
+						.62,
+						.7,
+						[
+							.44,
+							.28,
+							.38
+						]
+					]
+				]) {
+					let g = t.x + t.out[0] * l + r[0] * (i - .5) * .08, _ = t.z + t.out[1] * l + r[1] * (i - .5) * .08;
+					f.set(g, m, _), p.set((c - .5) * .3, (i - .5) * .6, (c - .5) * .2), u.setFromEuler(p);
+					let v = h[0] * (.95 + .25 * i), y = h[2] * (.9 + .3 * c);
+					d.set(t.out[0] ? y : v, h[1] * (.9 + .3 * i), t.out[0] ? v : y), s.compose(f, u, d), a.setMatrixAt(n * 3 + e, s), o.push({
+						p: f.clone(),
+						q: u.clone(),
+						s: d.clone(),
+						out: t.out,
+						cx: t.cx,
+						cz: t.cz,
+						k: e
+					});
+				}
+			}), a.instanceMatrix.needsUpdate = !0, a.computeBoundingSphere(), c.push(a), Km = {
+				im: a,
+				base: o,
+				falls: [],
+				shiver: !1
+			};
 		} else if (l.k === "bellpost") {
 			let t = 1.25, r = l.x, i = l.z, a = .95 * t;
 			n.tinted([
@@ -38095,15 +38298,17 @@ function o_(e) {
 						i
 					]
 				});
-			}), n.tinted([
-				.66,
-				.5,
-				.28
+			});
+			let o = 1.3;
+			n.tinted([
+				1.25,
+				.95,
+				.5
 			], () => {
 				n.box("metal", [
-					.1,
+					.12,
 					.22,
-					.1
+					.12
 				], { at: [
 					r,
 					5.275,
@@ -38111,67 +38316,67 @@ function o_(e) {
 				] }), n.lathe("metal", [
 					{
 						y: 0,
-						r: .52
+						r: .52 * o
 					},
 					{
-						y: .08,
-						r: .44
+						y: .08 * o,
+						r: .44 * o
 					},
 					{
-						y: .36,
-						r: .32
+						y: .36 * o,
+						r: .32 * o
 					},
 					{
-						y: .74,
-						r: .28
+						y: .74 * o,
+						r: .28 * o
 					},
 					{
-						y: .84,
-						r: .2
+						y: .84 * o,
+						r: .2 * o
 					},
 					{
-						y: .86,
+						y: .86 * o,
 						r: 0
 					}
 				], {
-					segments: 14,
+					segments: 16,
 					at: [
 						r,
-						4.305,
+						5.165 - .86 * o,
 						i
 					]
 				});
 			}), n.tinted([
-				.4,
 				.62,
-				.52
+				1,
+				.82
 			], () => n.lathe("metal", [
 				{
 					y: 0,
-					r: .5
+					r: .5 * o
 				},
 				{
 					y: .06,
-					r: .54
+					r: .54 * o
 				},
 				{
 					y: .1,
-					r: .5
+					r: .5 * o
 				}
 			], {
-				segments: 14,
+				segments: 16,
 				at: [
 					r,
-					4.245,
+					5.125 - .86 * o,
 					i
 				]
-			})), n.box(yh ||= new R({ color: "#0d0a08" }), [
-				.62,
+			})), n.box(Nh ||= new R({ color: "#0d0a08" }), [
+				.62 * o,
 				.02,
-				.62
+				.62 * o
 			], { at: [
 				r,
-				4.245,
+				5.125 - .86 * o,
 				i
 			] }), n.tinted([
 				.6,
@@ -38192,11 +38397,11 @@ function o_(e) {
 			], () => n.lathe("pass_cap", [
 				{
 					y: 0,
-					r: .5
+					r: .3 * o
 				},
 				{
 					y: .05,
-					r: .36
+					r: .22 * o
 				},
 				{
 					y: .07,
@@ -38210,7 +38415,7 @@ function o_(e) {
 					i
 				]
 			}));
-			let o = [
+			let s = [
 				[
 					.72,
 					.2,
@@ -38238,15 +38443,15 @@ function o_(e) {
 				]
 			];
 			for (let t of [-1, 1]) for (let a = 0; a < 5; a++) {
-				let s = .5 + e(a + (t > 0 ? 20 : 30)) * .5, c = 2.4 + a * .42, u = (e(a + 40) - .5) * .4;
-				n.tinted(o[(a + (t > 0 ? 2 : 0) + (l.seed || 0)) % o.length], () => n.box("linen", [
+				let o = .5 + e(a + (t > 0 ? 20 : 30)) * .5, c = 2.4 + a * .42, u = (e(a + 40) - .5) * .4;
+				n.tinted(s[(a + (t > 0 ? 2 : 0) + (l.seed || 0)) % s.length], () => n.box("linen", [
 					.16,
-					s,
+					o,
 					.02
 				], {
 					at: [
 						r + t * 1.3175,
-						c - s / 2,
+						c - o / 2,
 						i + .12
 					],
 					rot: [
@@ -38316,7 +38521,7 @@ function o_(e) {
 					2.15,
 					l.z + .1
 				] });
-			}), n.box(yh ||= new R({ color: "#0d0a08" }), [
+			}), n.box(Nh ||= new R({ color: "#0d0a08" }), [
 				.42,
 				.5,
 				.04
@@ -38324,7 +38529,7 @@ function o_(e) {
 				l.x,
 				2.15,
 				l.z + .21
-			] }), n.box(Gh ||= new R({
+			] }), n.box(ag ||= new R({
 				color: new N("#ffb45e").multiplyScalar(2.2),
 				fog: !1
 			}), [
@@ -38432,8 +38637,8 @@ function o_(e) {
 				1.5,
 				.56
 			], t.rng("pass:shell", l.x, l.z, l.seed), {
-				top: Qg,
-				side: Qg,
+				top: f_,
+				side: f_,
 				detail: 0,
 				rough: .25,
 				flatTop: .12,
@@ -38475,7 +38680,7 @@ function o_(e) {
 			};
 			for (let i = .12, a = 0; i < t - .08; i += .22 + e(a) * .24, a++) {
 				let o = .3 + e(a + 3) ** 1.5 * 1.15, s = .06 + e(a + 5) * .07;
-				n.lathe(Xg, [
+				n.lathe(u_, [
 					{
 						y: 0,
 						r: .004
@@ -38493,7 +38698,7 @@ function o_(e) {
 					at: p(r, i - t / 2, l.y - o, l.out * (.06 + s))
 				});
 			}
-			n.box(i_, h(r, t, 1.35, .08), { at: p(r, 0, 1.67, l.out * .04) }), n.tinted([
+			n.box(v_, h(r, t, 1.35, .08), { at: p(r, 0, 1.67, l.out * .04) }), n.tinted([
 				1.05,
 				1.06,
 				1.1
@@ -38503,34 +38708,34 @@ function o_(e) {
 	let _ = n.build("ember:pass").group;
 	_.updateMatrixWorld(!0), _.traverse((e) => {
 		e.isMesh && [
-			Jg,
-			Zg,
-			Yg,
-			Xg,
-			t_,
-			n_,
-			i_
+			c_,
+			d_,
+			l_,
+			u_,
+			h_,
+			g_,
+			v_
 		].includes(e.material) && (e.castShadow = !1);
 	});
-	let v = r.build("ember:pass:below", { castShadow: !1 }).group;
-	v.updateMatrixWorld(!0);
-	let y = i.build("ember:pass:cloud", {
+	let y = r.build("ember:pass:below", { castShadow: !1 }).group;
+	y.updateMatrixWorld(!0);
+	let b = i.build("ember:pass:cloud", {
 		castShadow: !1,
 		receiveShadow: !1
 	}).group;
-	y.updateMatrixWorld(!0);
-	let b = new A();
-	b.name = "ember:pass", b.add(_, v, y);
-	for (let e of c) b.add(e);
-	return b.dispose = () => {
-		b.traverse((e) => {
+	b.updateMatrixWorld(!0);
+	let S = new A();
+	S.name = "ember:pass", S.add(_, y, b);
+	for (let e of c) S.add(e);
+	return S.dispose = () => {
+		S.traverse((e) => {
 			e.isMesh && e.geometry.dispose();
 		});
 		for (let e of a) e.dispose();
 		a.length = 0;
-	}, b;
+	}, S;
 }
-var s_ = .075, c_ = 24, l_ = {
+var x_ = .075, S_ = 24, C_ = {
 	canal: {
 		tint: "#2f7a72",
 		alpha: .55,
@@ -38602,7 +38807,7 @@ var s_ = .075, c_ = 24, l_ = {
 		]
 	}
 };
-l_.ford = {
+C_.ford = {
 	tint: "#16201e",
 	alpha: .8,
 	self: .1,
@@ -38618,7 +38823,7 @@ l_.ford = {
 		"#181c12",
 		"#12160e"
 	]
-}, l_.sea = {
+}, C_.sea = {
 	tint: "#2c5e62",
 	alpha: .58,
 	self: .15,
@@ -38628,20 +38833,20 @@ l_.ford = {
 	scumAmt: 0,
 	sky: "#9fb4c4",
 	line: "#d2e2e2",
-	deep: Og
+	deep: Hg
 };
-var u_ = [], d_ = 0;
-function f_(e) {
+var w_ = [], T_ = 0;
+function E_(e) {
 	let t = new A();
 	t.name = "ember:shallows";
-	let n = l_[e.look] || l_.canal, r = e.cells, i = r.length / 4, a = new Float32Array(i * 12), o = new Float32Array(i * 4), s = new Float32Array(i * 4), c = new Float32Array(i * 4), u = new Float32Array(i * 4), d = new Uint32Array(i * 6), f = [
+	let n = C_[e.look] || C_.canal, r = e.cells, i = r.length / 4, a = new Float32Array(i * 12), o = new Float32Array(i * 4), s = new Float32Array(i * 4), c = new Float32Array(i * 4), u = new Float32Array(i * 4), d = new Uint32Array(i * 6), f = [
 		[-.25, -.25],
 		[.25, -.25],
 		[.25, .25],
 		[-.25, .25]
 	];
 	for (let e = 0; e < i; e++) {
-		let t = r[e * 4], n = r[e * 4 + 1], i = r[e * 4 + 2], l = X.tileMap.getHeight(t, n) + s_;
+		let t = r[e * 4], n = r[e * 4 + 1], i = r[e * 4 + 2], l = Y.tileMap.getHeight(t, n) + x_;
 		for (let d = 0; d < 4; d++) a.set([
 			t + f[d][0],
 			l,
@@ -38667,12 +38872,12 @@ function f_(e) {
 		depthWrite: !1,
 		fog: !0
 	}), h = e.lamps || [], g = [], _ = [];
-	for (let e = 0; e < c_; e++) {
+	for (let e = 0; e < S_; e++) {
 		let t = h[e];
 		g.push(new he(t ? t.x : 0, t ? t.z : 0, t ? t.h : 1, 0)), _.push(t ? new N(t.color).multiplyScalar(Math.min(1.4, .25 + t.i * .14)) : new N(0));
 	}
 	let v = {
-		uWT: { value: d_ },
+		uWT: { value: T_ },
 		uRip: { value: n.rip },
 		uScum: { value: new N(n.scum) },
 		uScumAmt: { value: n.scumAmt },
@@ -38689,18 +38894,18 @@ function f_(e) {
 	m.userData.u = v.uWT, m.onBeforeCompile = (e) => {
 		Object.assign(e.uniforms, v), e.vertexShader = "attribute float aEdge;\nattribute float aWall;\nattribute float aSky;\nattribute float aRefl;\nvarying float vEdge;\nvarying float vWall;\nvarying float vSkyW;\nvarying float vRefl;\nvarying vec2 vWP;\n" + e.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vEdge = aEdge; vWall = aWall; vSkyW = aSky; vRefl = aRefl; vWP = (modelMatrix * vec4(position, 1.0)).xz;"), e.fragmentShader = `uniform float uWT, uRip, uScumAmt, uSkyScum, uSelf, uRimDark, uWY;
 uniform vec3 uScum, uSky, uLine, uTint;
-uniform vec4 uLampP[${c_}];
-uniform vec3 uLampC[${c_}];
+uniform vec4 uLampP[${S_}];
+uniform vec3 uLampC[${S_}];
 varying float vEdge, vWall, vSkyW, vRefl;
 varying vec2 vWP;
-` + Wg + `
+` + i_ + `
 float wRip(vec2 p) { return mn(p * 1.9 + vec2(uWT * 0.16, uWT * 0.1)) * 0.6 + mn(p * 4.1 - vec2(uWT * 0.13, -uWT * 0.21)) * 0.4; }
 float wScum() { float a = mn(vWP * 1.15 + vec2(uWT * 0.012, uWT * 0.008)) * 0.7 + mn(vWP * 3.7 - vec2(uWT * 0.01, 0.0)) * 0.3; return smoothstep(0.5, 0.66, a) * clamp(uScumAmt + vSkyW * uSkyScum, 0.0, 1.0); }
 // each lamp's reflection: the lamp mirrored in the water's plane, where the line from the eye to it crosses the water; a
 // long soft streak there, drawn toward the eye, shaken sideways by the ripples
 vec3 wLamps() {
   vec3 acc = vec3(0.0); vec2 eye = cameraPosition.xz; float ch = cameraPosition.y - uWY;
-  for (int k = 0; k < ${c_}; k++) {
+  for (int k = 0; k < ${S_}; k++) {
     vec4 P = uLampP[k]; vec3 C = uLampC[k]; if (C.r + C.g + C.b < 0.001) continue;
     float t = ch / (ch + max(0.05, P.z));
     vec2 R = eye + (P.xy - eye) * t, d = vWP - R, toEye = normalize(eye - R), side = vec2(-toEye.y, toEye.x);
@@ -38712,30 +38917,30 @@ vec3 wLamps() {
 ` + e.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n  float wsc = wScum();\n  diffuseColor.rgb = mix(diffuseColor.rgb, uSky * 0.55, vSkyW * 0.35);   // (a garth's: the sky in it)\n  diffuseColor.rgb = mix(diffuseColor.rgb, uScum, wsc);\n  // its waterline: bright where it meets a wall or dry floor (a dark ring for a thick water, Vat Seven's)\n  float men = max(clamp(1.0 - abs(vEdge - 0.45) * 3.0, 0.0, 1.0) * step(vEdge, 0.97), smoothstep(0.6, 1.0, vWall));   // (round 6: soft and wide; a hairline read as a selection outline)\n  diffuseColor.rgb *= 1.0 - 0.5 * men * uRimDark;\n  diffuseColor.a = max(diffuseColor.a * mix(0.2, 1.0, smoothstep(0.0, 1.0, vEdge)), max(wsc * 0.92 * vEdge, 0.4 * men));").replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.85, wsc);").replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  { float e = 0.06, h0 = wRip(vWP), hx = wRip(vWP + vec2(e, 0.0)), hz = wRip(vWP + vec2(0.0, e)), k = uRip * (1.0 - wsc);\n    vec3 nw = normalize(vec3(-(hx - h0) / e * k, 1.0, -(hz - h0) / e * k));\n    normal = normalize((viewMatrix * vec4(nw, 0.0)).xyz); }").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  // (its own light: the tint, the lamps' streaks, the wall behind it, the waterline)\n  { vec3 lamps = wLamps() * (1.0 - wsc), wallR = uSky * 0.16 * vRefl * vRefl * (0.75 + 0.5 * mn(vWP * vec2(4.0, 0.8) + uWT * 0.2));\n    totalEmissiveRadiance += uTint * uSelf * (1.0 - wsc) + lamps + wallR * (1.0 - wsc) + uLine * 0.22 * men * (1.0 - uRimDark);\n    diffuseColor.a = max(diffuseColor.a, clamp(dot(lamps, vec3(0.3, 0.59, 0.11)) * 0.9, 0.0, 0.85)); }").replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.4));");
 	}, m.customProgramCacheKey = () => "ember-shallows-2";
 	let y = new M(p, m);
-	return y.name = "ember:shallows:" + e.look, y.renderOrder = 1, y.castShadow = !1, y.receiveShadow = !0, t.add(y), u_.push(m), t.userData.dispose = () => {
-		let e = u_.indexOf(m);
-		e >= 0 && u_.splice(e, 1), p.dispose(), m.dispose();
+	return y.name = "ember:shallows:" + e.look, y.renderOrder = 1, y.castShadow = !1, y.receiveShadow = !0, t.add(y), w_.push(m), t.userData.dispose = () => {
+		let e = w_.indexOf(m);
+		e >= 0 && w_.splice(e, 1), p.dispose(), m.dispose();
 	}, t;
 }
-var p_ = [
+var D_ = [
 	1.85,
 	1.88,
 	1.92
-], m_ = [
+], O_ = [
 	.32,
 	.31,
 	.3
-], h_ = [
+], k_ = [
 	.78,
 	.58,
 	.4
-], g_ = [
+], A_ = [
 	.5,
 	.37,
 	.27
 ];
-function __(e) {
-	let t = X.world.factory.builder(), n = "fen_cap", r = "furniture_wood", i = [], a = (e, r, i) => {
+function j_(e) {
+	let t = Y.world.factory.builder(), n = "fen_cap", r = "furniture_wood", i = [], a = (e, r, i) => {
 		let a = (t, n) => i ? [
 			e[0] + Math.cos(t) * n,
 			e[1] + Math.sin(t) * n,
@@ -38745,7 +38950,7 @@ function __(e) {
 			e[1] + Math.sin(t) * n,
 			e[2] + Math.cos(t) * n
 		];
-		t.tinted(m_, () => {
+		t.tinted(O_, () => {
 			for (let e = 0; e < 14; e++) t.tube(n, a(e / 14 * Math.PI * 2, r), a((e + 1) / 14 * Math.PI * 2, r), .05, .05, { segments: 4 });
 			for (let e = 0; e < 3; e++) {
 				let i = e / 3 * Math.PI;
@@ -38775,7 +38980,7 @@ function __(e) {
 			t,
 			e
 		];
-		t.tinted(p_, () => t.box(n, c(e, .18, .38), { at: s(.19, 1.07) })), t.tinted([
+		t.tinted(D_, () => t.box(n, c(e, .18, .38), { at: s(.19, 1.07) })), t.tinted([
 			.62,
 			.7,
 			.64
@@ -38787,7 +38992,7 @@ function __(e) {
 	} else if (o.k === "wrefl") i.push(o);
 	else if (o.k === "wrail") {
 		let e = Math.hypot(o.x1 - o.x0, o.z1 - o.z0), n = o.n === "z", i = o.out * .08, a = (e) => n ? [Math.min(o.x0, o.x1) + e, o.z0 + i] : [o.x0 + i, Math.min(o.z0, o.z1) + e];
-		t.tinted(h_, () => {
+		t.tinted(k_, () => {
 			for (let n of [
 				.08,
 				e / 2,
@@ -38838,7 +39043,7 @@ function __(e) {
 				1.46,
 				o
 			] });
-		}), t.tinted(g_, () => {
+		}), t.tinted(A_, () => {
 			let [i, o] = a(e / 2);
 			t.box(r, n ? [
 				e,
@@ -38874,14 +39079,14 @@ function __(e) {
 				-u + Math.PI / 2,
 				0
 			];
-			t.tinted(h_, () => t.box(r, [
+			t.tinted(k_, () => t.box(r, [
 				i + .06,
 				s,
 				.3
 			], {
 				at: c(d, 1.025, f),
 				rot: p
-			})), t.tinted(g_, () => {
+			})), t.tinted(A_, () => {
 				for (let e = 0; e < 3; e++) t.box(r, [
 					.12,
 					s,
@@ -38890,7 +39095,7 @@ function __(e) {
 					at: c(d + (e - 1) * i * .33, 1.025, f),
 					rot: p
 				});
-			}), t.tinted(m_, () => {
+			}), t.tinted(O_, () => {
 				for (let e of [
 					.95,
 					1.45,
@@ -38903,7 +39108,7 @@ function __(e) {
 					at: c(d, e, f),
 					rot: p
 				});
-			}), t.tinted(h_, () => {
+			}), t.tinted(k_, () => {
 				t.box(r, [
 					i + .12,
 					.07,
@@ -38927,7 +39132,7 @@ function __(e) {
 					at: c(l * i * e, 2.32, f - .2),
 					rot: p
 				});
-			}), o.ends && o.ends[l < 0 ? 0 : 1] && t.tinted(g_, () => {
+			}), o.ends && o.ends[l < 0 ? 0 : 1] && t.tinted(A_, () => {
 				let n = c(l * (i + .15), 1.9, 0);
 				t.box(r, e ? [
 					.34,
@@ -38946,7 +39151,7 @@ function __(e) {
 					n[1],
 					n[2]
 				] });
-			}), a(c(d, 2.95, f - .05), .36, e), t.tinted(m_, () => t.box(n, [
+			}), a(c(d, 2.95, f - .05), .36, e), t.tinted(O_, () => t.box(n, [
 				.1,
 				.6,
 				.1
@@ -38970,10 +39175,10 @@ function __(e) {
 			n,
 			t
 		], l = 2.15;
-		t.tinted(p_, () => {
+		t.tinted(D_, () => {
 			for (let e of [-1, 1]) t.box(n, c(.36, l, .5), { at: s(e * (i - .18), l / 2) });
 			t.box(n, c(o.span, .24, .5), { at: s(0, 2.27) });
-		}), t.tinted(h_, () => t.box(r, c(o.span - .7, .95, .14), { at: s(0, 1) })), a(s(0, 2.9699999999999998), .58, e), t.tinted(m_, () => {
+		}), t.tinted(k_, () => t.box(r, c(o.span - .7, .95, .14), { at: s(0, 1) })), a(s(0, 2.9699999999999998), .58, e), t.tinted(O_, () => {
 			let e = s(0, 0);
 			t.box(n, [
 				.12,
@@ -39063,8 +39268,8 @@ function __(e) {
 		}), l?.dispose();
 	}, c;
 }
-function v_(e) {
-	let t = X?.world, n = t?.water?.uniforms, r = l_[e];
+function M_(e) {
+	let t = Y?.world, n = t?.water?.uniforms, r = C_[e];
 	n && r && (t.waterBase ? Object.assign(t.waterBase, {
 		glint: 0,
 		brightness: 1.25
@@ -39078,9 +39283,9 @@ function v_(e) {
 		"uC3"
 	].forEach((e, t) => n[e]?.value.set(r.deep[t])), n.uCrest?.value.set(r.deep[0]), n.uFoam?.value.set(r.deep[1]), n.uFoamAmount && (n.uFoamAmount.value = 0), n.uShallowOpacity && (n.uShallowOpacity.value = .97), n.uOpacity && (n.uOpacity.value = .97), n.uSaturation && (n.uSaturation.value = .8));
 }
-function y_(e, t) {
+function N_(e, t) {
 	for (let t of e) {
-		X.engine.scene.remove(t), t.dispose?.(), t.userData?.sheet?.dispose?.(), t.userData?.dispose?.();
+		Y.engine.scene.remove(t), t.dispose?.(), t.userData?.sheet?.dispose?.(), t.userData?.dispose?.();
 		let e = t.userData?.ourSheet;
 		e && e.refs--;
 	}
@@ -39088,10 +39293,10 @@ function y_(e, t) {
 		e.isMesh && e.geometry.dispose();
 	});
 }
-function b_() {
-	for (let [e, t] of Kv) t.refs <= 0 && (t.texture.dispose(), Kv.delete(e));
+function P_() {
+	for (let [e, t] of oy) t.refs <= 0 && (t.texture.dispose(), oy.delete(e));
 }
-var x_ = {
+var F_ = {
 	leaves: "leaves",
 	tint: [
 		.84,
@@ -39106,19 +39311,19 @@ var x_ = {
 	bark: "wood_mossbark",
 	inner: .42
 };
-function S_(e) {
-	let t = X.world.factory, n = t.rng("greatoak", e.x, e.z, e.seed), r = X.tileMap.getHeight(e.x, e.z), { group: i } = ht(t, n, "greatoak", e.h, e.x, r, e.z, n.range(0, Math.PI * 2), {}, x_);
+function I_(e) {
+	let t = Y.world.factory, n = t.rng("greatoak", e.x, e.z, e.seed), r = Y.tileMap.getHeight(e.x, e.z), { group: i } = ht(t, n, "greatoak", e.h, e.x, r, e.z, n.range(0, Math.PI * 2), {}, F_);
 	return i.name = "ember:greatoak", i.userData.dispose = () => {
 		for (let e of i.userData.geometries || []) e.dispose();
 	}, i;
 }
-async function C_(e, t) {
-	if (y_(Zm, rh), $m.length = 0, Zm = [], rh = /* @__PURE__ */ new Map(), !e?.length) {
-		b_();
+async function L_(e, t) {
+	if (N_(dh, _h), ph.length = 0, Km = null, dh = [], _h = /* @__PURE__ */ new Map(), !e?.length) {
+		P_();
 		return;
 	}
-	let n = ["env", `town-${t || "vale"}`], r = Op, i = await Promise.all(n.map((e) => nm(`${_p}env/${e}.json`)));
-	if (r !== Op) return;
+	let n = ["env", `town-${t || "vale"}`], r = kp, i = await Promise.all(n.map((e) => rm(`${vp}env/${e}.json`)));
+	if (r !== kp) return;
 	let a = (e) => {
 		for (let t = 0; t < n.length; t++) {
 			let r = i[t]?.sprites?.[e];
@@ -39128,77 +39333,77 @@ async function C_(e, t) {
 	};
 	for (let t of e) {
 		if (t.canvas) {
-			qv(t);
+			sy(t);
 			continue;
 		}
 		if (t.arch) {
-			let e = sh(t.arch);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = xh(t.arch);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.tavern) {
-			let e = ug(t.tavern.pieces);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = wg(t.tavern.pieces);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.fleet) {
-			let e = ug(t.fleet.pieces.map((e) => e.k === "fleethull" ? {
+			let e = wg(t.fleet.pieces.map((e) => e.k === "fleethull" ? {
 				...e,
 				lit: t.fleet.lit
 			} : e));
-			X.engine.scene.add(e), Zm.push(e);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.seaMask) {
-			tv = t.seaMask, nv && ov(nv, rv, !0);
+			hv = t.seaMask, gv && bv(gv, _v, !0);
 			continue;
 		}
 		if (t.magma) {
-			let e = Gg(t.magma.cells);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = a_(t.magma.cells);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.pass) {
-			let e = o_(t.pass.pieces);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = b_(t.pass.pieces);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.shallows) {
-			let e = f_(t.shallows);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = E_(t.shallows);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.wet) {
-			let e = __(t.wet.pieces);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = j_(t.wet.pieces);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.greatlamp) {
-			let e = ug([{
+			let e = wg([{
 				k: "greatlamp",
 				...t.greatlamp
 			}]);
 			t.greatlamp.lit === !1 && (e.userData.lampOut = {
 				x: t.greatlamp.x,
 				z: t.greatlamp.z
-			}), X.engine.scene.add(e), Zm.push(e);
+			}), Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
 		if (t.greatoak) {
-			let e = S_(t.greatoak);
-			X.engine.scene.add(e), Zm.push(e);
+			let e = I_(t.greatoak);
+			Y.engine.scene.add(e), dh.push(e);
 			continue;
 		}
-		let e = nh.get(t.id);
-		if (e && (Qm === "all" || Qm === "chosen" && !t.card || Qm === "doors" && ih.has(t.id))) {
-			let n = (e, n) => X.tileMap.getHeight(t.x + e, t.z + n), r = t.y ?? (t.here ? n(0, 0) : Math.max(n(0, 0), n(0, 3), n(0, -3), n(3, 0), n(-3, 0))), i = ah(e, t.x, r, t.z);
-			t.ring && (i.userData.ring = t.ring, i.visible = !1, $m.push(i)), X.engine.scene.add(i), Zm.push(i);
+		let e = gh.get(t.id);
+		if (e && (fh === "all" || fh === "chosen" && !t.card || fh === "doors" && vh.has(t.id))) {
+			let n = (e, n) => Y.tileMap.getHeight(t.x + e, t.z + n), r = t.y ?? (t.here ? n(0, 0) : Math.max(n(0, 0), n(0, 3), n(0, -3), n(3, 0), n(-3, 0))), i = yh(e, t.x, r, t.z);
+			t.ring && (i.userData.ring = t.ring, i.visible = !1, ph.push(i)), Y.engine.scene.add(i), dh.push(i);
 			continue;
 		}
 		let s = a(t.id);
 		if (!s) continue;
-		let [c, l] = s, u = await em(`${_p}env/${c}.alb.png?v=${i[n.indexOf(c)]._v}`).catch(() => null);
-		if (!u || r !== Op) return;
+		let [c, l] = s, u = await tm(`${vp}env/${c}.alb.png?v=${i[n.indexOf(c)]._v}`).catch(() => null);
+		if (!u || r !== kp) return;
 		let d = document.createElement("canvas");
 		d.width = l.w, d.height = l.h, d.getContext("2d").drawImage(u, l.x, l.y, l.w, l.h, 0, 0, l.w, l.h);
 		let f = new Te(d);
@@ -39209,7 +39414,7 @@ async function C_(e, t) {
 			frameHeight: l.h,
 			columns: 1,
 			rows: 1,
-			pixelsPerUnit: bp,
+			pixelsPerUnit: xp,
 			anchor: [l.ax / l.w, 0],
 			animations: { idle_down: {
 				frames: [{
@@ -39224,129 +39429,129 @@ async function C_(e, t) {
 				f.dispose();
 			}
 		}, m = new Wt(p, {
-			...xp,
+			...Sp,
 			castShadow: !1,
 			blobShadow: !1
 		});
-		m.name = `ember:${c}:${t.id}`, m.userData.sheet = p, cm(m, t.x, t.z, l.h - l.ay, bp), X.engine.scene.add(m), Zm.push(m), m.update(0, X.engine.camera);
+		m.name = `ember:${c}:${t.id}`, m.userData.sheet = p, lm(m, t.x, t.z, l.h - l.ay, xp), Y.engine.scene.add(m), dh.push(m), m.update(0, Y.engine.camera);
 	}
-	b_();
+	P_();
 }
-var w_ = (e, t) => {
+var R_ = (e, t) => {
 	let n = new N(e), r = n.r * .299 + n.g * .587 + n.b * .114;
 	return n.r += (r - n.r) * t, n.g += (r - n.g) * t, n.b += (r - n.b) * t, "#" + n.getHexString();
-}, T_ = (e, t) => {
+}, z_ = (e, t) => {
 	let n = new N(e);
 	return n.multiplyScalar(t), "#" + n.getHexString();
-}, E_ = Ft.map((e) => {
+}, B_ = Ft.map((e) => {
 	let t = e.night ?? 0;
 	return {
 		...e,
-		top: T_(w_(e.top, .3), .8),
-		horizon: T_(w_(e.horizon, .3), .6),
-		bottom: T_(w_(e.bottom, .3), .75),
-		sun: w_(e.sun, .3),
-		hemiSky: w_(e.hemiSky, .45),
-		hemiGround: w_(e.hemiGround, .3),
+		top: z_(R_(e.top, .3), .8),
+		horizon: z_(R_(e.horizon, .3), .6),
+		bottom: z_(R_(e.bottom, .3), .75),
+		sun: R_(e.sun, .3),
+		hemiSky: R_(e.hemiSky, .45),
+		hemiGround: R_(e.hemiGround, .3),
 		sunI: e.sunI * .72,
 		hemiI: e.hemiI * (.86 - .08 * t) * (e.t >= 18 && e.t <= 20.5 ? 1.4 : 1),
 		exp: e.exp * .97,
 		fog: e.fog * (.5 + .3 * t)
 	};
-}), D_ = {
+}), V_ = {
 	saturation: .92,
 	exposure: .9,
 	contrast: 1.06,
 	vignette: .78
-}, O_ = !1, k_ = !1;
-function A_() {
-	let e = X?.postfx?.settings?.grade, t = X?.lighting?.state?.night ?? 1;
-	if (k_ && e) {
-		e.exposure = (z_?.exposure ?? 1) * j_ * M_;
+}, H_ = !1, U_ = !1;
+function W_() {
+	let e = Y?.postfx?.settings?.grade, t = Y?.lighting?.state?.night ?? 1;
+	if (U_ && e) {
+		e.exposure = ($_?.exposure ?? 1) * G_ * K_;
 		return;
 	}
-	O_ && e && (e.saturation = .74 + .18 * t, e.exposure = (.84 + .06 * t) * j_ * M_);
+	H_ && e && (e.saturation = .74 + .18 * t, e.exposure = (.84 + .06 * t) * G_ * K_);
 }
-var j_ = 1, M_ = 1, N_ = 1.6, P_ = 1, F_ = xp.emissiveIntensity, I_ = 0, L_ = (e) => .2126 * e.r + .7152 * e.g + .0722 * e.b;
-function R_() {
-	let e = X?.lighting, t = e?.hemi, n = e?.sun;
-	return I_ = (t ? L_(t.color) * t.intensity : 0) + (n ? L_(n.color) * n.intensity * .5 : 0), Math.round(Math.min(P_, Math.max(xp.emissiveIntensity, N_ - I_)) * 100) / 100;
+var G_ = 1, K_ = 1, q_ = 1.6, J_ = 1, Y_ = Sp.emissiveIntensity, X_ = 0, Z_ = (e) => .2126 * e.r + .7152 * e.g + .0722 * e.b;
+function Q_() {
+	let e = Y?.lighting, t = e?.hemi, n = e?.sun;
+	return X_ = (t ? Z_(t.color) * t.intensity : 0) + (n ? Z_(n.color) * n.intensity * .5 : 0), Math.round(Math.min(J_, Math.max(Sp.emissiveIntensity, q_ - X_)) * 100) / 100;
 }
-var z_ = null, B_ = "default";
-function V_(e, t) {
-	let n = X?.lighting;
+var $_ = null, ev = "default";
+function tv(e, t) {
+	let n = Y?.lighting;
 	if (!n) return;
-	let r = e.environment || {}, i = X.postfx?.settings?.grade, a = t === "reach" && !r.interior;
-	if (i && (z_ ||= { ...i }, Object.assign(i, z_, r.pass ? K_ : t === "vale" ? D_ : a ? W_ : {}), Ip = {
+	let r = e.environment || {}, i = Y.postfx?.settings?.grade, a = t === "reach" && !r.interior;
+	if (i && ($_ ||= { ...i }, Object.assign(i, $_, r.pass ? ov : t === "vale" ? V_ : a ? iv : {}), Lp = {
 		sharpen: i.sharpen,
 		grain: i.grain,
 		chromaticAberration: i.chromaticAberration
-	}, _y()), O_ = t === "vale" && !r.interior, k_ = a, r.climate === "arid" && !r.interior) {
+	}, jy()), H_ = t === "vale" && !r.interior, U_ = a, r.climate === "arid" && !r.interior) {
 		let e = a ? "ash" : "arid";
-		B_ !== e && (n.setKeyframes(a ? U_ : Oi), B_ = e);
+		ev !== e && (n.setKeyframes(a ? rv : Oi), ev = e);
 	}
-	if (a && bv(), r.harbour && yv(), r.wet && v_(r.wet), r.coast && kg(), ov(e, t), r.pass) {
-		n.setKeyframes(G_), B_ = "pass";
+	if (a && Pv(), r.harbour && Nv(), r.wet && M_(r.wet), r.coast && Ug(), bv(e, t), r.pass) {
+		n.setKeyframes(av), ev = "pass";
 		return;
 	}
 	if (r.greenwood) {
-		vv(), B_ !== "greenwood" && (n.setKeyframes(sv), B_ = "greenwood");
+		Mv(), ev !== "greenwood" && (n.setKeyframes(xv), ev = "greenwood");
 		return;
 	}
 	if (r.interior || r.climate || r.season) return;
 	let o = t === "vale" ? "dusky" : "default";
-	n.setKeyframes(o === "dusky" ? E_ : Ft), B_ = o;
+	n.setKeyframes(o === "dusky" ? B_ : Ft), ev = o;
 }
-var H_ = (e, t, n) => "#" + new N(e).lerp(new N(t), n).getHexString(), U_ = Oi.map((e) => {
+var nv = (e, t, n) => "#" + new N(e).lerp(new N(t), n).getHexString(), rv = Oi.map((e) => {
 	let t = e.night ?? 0, n = +(e.t >= 16.5 && e.t <= 19.5);
 	return {
 		...e,
-		top: T_(H_(e.top, "#6c6a70", .45 * (1 - t)), .85),
-		horizon: H_(w_(e.horizon, n ? .6 : .45), "#9a8a74", .35 * (1 - t)),
-		bottom: T_(w_(e.bottom, .55), .8),
-		sun: n ? H_(w_(e.sun, .35), "#e0a878", .45) : w_(e.sun, .25),
+		top: z_(nv(e.top, "#6c6a70", .45 * (1 - t)), .85),
+		horizon: nv(R_(e.horizon, n ? .6 : .45), "#9a8a74", .35 * (1 - t)),
+		bottom: z_(R_(e.bottom, .55), .8),
+		sun: n ? nv(R_(e.sun, .35), "#e0a878", .45) : R_(e.sun, .25),
 		sunI: e.sunI * (n ? .92 : .96),
-		hemiSky: H_(w_(e.hemiSky, n ? .7 : .5), "#4c4e5a", .75 * t),
-		hemiGround: w_(e.hemiGround, .4),
+		hemiSky: nv(R_(e.hemiSky, n ? .7 : .5), "#4c4e5a", .75 * t),
+		hemiGround: R_(e.hemiGround, .4),
 		hemiI: e.hemiI * (n ? 1.2 : 1.1),
 		...t > .5 ? {
-			sun: w_(e.sun, .75),
-			horizon: H_(e.horizon, "#2c2830", .5)
+			sun: R_(e.sun, .75),
+			horizon: nv(e.horizon, "#2c2830", .5)
 		} : {},
 		fog: e.fog * 1.1,
 		clouds: Math.min(.5, (e.clouds ?? .15) + .15)
 	};
-}), W_ = {
+}), iv = {
 	saturation: .86,
 	contrast: 1.05,
 	vignette: .8
-}, G_ = Ft.map((e) => ({
+}, av = Ft.map((e) => ({
 	...e,
 	top: "#7d95c2",
 	horizon: "#a9bad6",
 	bottom: "#90a4c8",
-	sun: H_(e.sun, "#f6f9ff", .8),
+	sun: nv(e.sun, "#f6f9ff", .8),
 	sunI: e.sunI * .66,
-	hemiSky: H_(e.hemiSky, "#94b4ee", .7),
-	hemiGround: H_(e.hemiGround, "#4a5f92", .8),
+	hemiSky: nv(e.hemiSky, "#94b4ee", .7),
+	hemiGround: nv(e.hemiGround, "#4a5f92", .8),
 	fog: e.fog * .8,
 	clouds: 0
-})), K_ = {
+})), ov = {
 	saturation: 1.14,
 	contrast: 1.06,
 	vignette: .8
-}, q_ = [
+}, sv = [
 	"#6e5440",
 	"#4c3e33",
 	"#30302e",
 	"#1c1e21"
-], J_ = "#8c7c6a", Y_ = "#a89a88", X_ = [
+], cv = "#8c7c6a", lv = "#a89a88", uv = [
 	"#1c262f",
 	"#18212a",
 	"#151d25",
 	"#121920"
-], Z_ = null, Q_ = null, $_ = null, ev = null, tv = null, nv = null, rv = null, iv = 170;
-function av(e, t, n) {
+], dv = null, fv = null, pv = null, mv = null, hv = null, gv = null, _v = null, vv = 170;
+function yv(e, t, n) {
 	if (!e.userData.seaY) {
 		e.userData.seaY = Float32Array.from({ length: t.count }, (e, n) => t.getY(n)), n && (e.userData.seaC = Float32Array.from({ length: n.count }, (e, t) => n.getY(t)));
 		return;
@@ -39356,14 +39561,14 @@ function av(e, t, n) {
 	if (n && i) for (let e = 0; e < n.count; e++) n.setY(e, i[e]);
 	t.needsUpdate = !0, n && (n.needsUpdate = !0);
 }
-function ov(e, t, n = !1) {
-	n || (tv = null), nv = e, rv = t, Z_ &&= (Z_.parent?.remove(Z_), Z_.geometry.dispose(), null), $_ && $_.userData.of !== X?.world?.water?.material && ($_.dispose(), $_ = null);
-	let r = e.environment || {}, i = X?.world, a = X?.tileMap;
+function bv(e, t, n = !1) {
+	n || (hv = null), gv = e, _v = t, dv &&= (dv.parent?.remove(dv), dv.geometry.dispose(), null), pv && pv.userData.of !== Y?.world?.water?.material && (pv.dispose(), pv = null);
+	let r = e.environment || {}, i = Y?.world, a = Y?.tileMap;
 	if (t !== "tidemark" || r.interior || !i || !a || !i.water?.material) return;
 	let o = e.width || a.width, s = e.depth || a.depth, c = e.waterLevel ?? .4, l = (e, t) => {
 		let n = a.tileAt(Math.max(0, Math.min(o - 1, e)), Math.max(0, Math.min(s - 1, t)));
 		return !!(n && (n.water || n.type?.water || /^(sand|wet_sand|dune_sand|pool_bed)$/.test(n.type?.top || "")));
-	}, u = (e, t) => e <= 0 || t <= 0 || e >= o || t >= s, d = (e, t) => l(Math.floor(Math.max(0, Math.min(o - .5, e))), Math.floor(Math.max(0, Math.min(s - .5, t)))), f = tv, p = (e, t) => {
+	}, u = (e, t) => e <= 0 || t <= 0 || e >= o || t >= s, d = (e, t) => l(Math.floor(Math.max(0, Math.min(o - .5, e))), Math.floor(Math.max(0, Math.min(s - .5, t)))), f = hv, p = (e, t) => {
 		if (!f) return null;
 		let n = Math.floor(e) - f.x0, r = Math.floor(t) - f.z0;
 		return n < 0 || r < 0 || n >= f.w || r >= f.d ? null : f.rows[r][n] === "1";
@@ -39371,7 +39576,7 @@ function ov(e, t, n = !1) {
 		let n = p(e, t);
 		return n === null ? d(e, t) : n;
 	};
-	Q_ = {
+	fv = {
 		flat: 0,
 		hid: 0,
 		kept: 0
@@ -39385,8 +39590,8 @@ function ov(e, t, n = !1) {
 			let r = n.geometry.attributes.position;
 			t.copy(n.matrixWorld).invert();
 			let i = 0;
-			av(n, r, null);
-			for (let a = 0; a < r.count; a++) e.fromBufferAttribute(r, a).applyMatrix4(n.matrixWorld), u(e.x, e.z) && m(e.x, e.z) && (e.y = Math.min(e.y, c - .9), e.applyMatrix4(t), r.setXYZ(a, e.x, e.y, e.z), i++, Q_.flat++);
+			yv(n, r, null);
+			for (let a = 0; a < r.count; a++) e.fromBufferAttribute(r, a).applyMatrix4(n.matrixWorld), u(e.x, e.z) && m(e.x, e.z) && (e.y = Math.min(e.y, c - .9), e.applyMatrix4(t), r.setXYZ(a, e.x, e.y, e.z), i++, fv.flat++);
 			i && (r.needsUpdate = !0, n.geometry.computeVertexNormals(), n.geometry.computeBoundingSphere());
 		});
 	}
@@ -39399,11 +39604,11 @@ function ov(e, t, n = !1) {
 	i.root.traverse((e) => {
 		if (!e.isMesh || !g(e)) return;
 		let t = e.geometry.attributes.position, n = e.geometry.attributes.aCenter, r = n || t, i = 0;
-		av(e, t, n);
+		yv(e, t, n);
 		for (let a = 0; a < t.count; a++) _.fromBufferAttribute(r, a).applyMatrix4(e.matrixWorld), u(_.x, _.z) && m(_.x, _.z) && (t.setY(a, -200), n && n.setY(a, -200), i++);
-		i ? (t.needsUpdate = !0, n && (n.needsUpdate = !0), e.geometry.computeBoundingSphere(), Q_.hid += i) : Q_.kept++;
+		i ? (t.needsUpdate = !0, n && (n.needsUpdate = !0), e.geometry.computeBoundingSphere(), fv.hid += i) : fv.kept++;
 	});
-	let v = [], y = (e, t, n, r) => v.push(e, c, t, e, c, r, n, c, r, e, c, t, n, c, r, n, c, t), b = iv;
+	let v = [], y = (e, t, n, r) => v.push(e, c, t, e, c, r, n, c, r, e, c, t, n, c, r, n, c, t), b = vv;
 	if (f) {
 		for (let e = 0; e < f.d; e++) {
 			let t = -1;
@@ -39424,23 +39629,23 @@ function ov(e, t, n = !1) {
 	if (!v.length) return;
 	let x = new Fe();
 	x.setAttribute("position", new O(v, 3)), x.setAttribute("normal", new O(new Float32Array(v.length).map((e, t) => +(t % 3 == 1)), 3)), x.setAttribute("aTop", new O(new Float32Array(v.length / 3).fill(1), 1));
-	let S = i.water.material, C = $_ ||= Object.assign(S.clone(), { userData: { of: S } });
+	let S = i.water.material, C = pv ||= Object.assign(S.clone(), { userData: { of: S } });
 	for (let e of Object.keys(S.uniforms)) C.uniforms[e] = S.uniforms[e];
-	ev ||= Object.assign(new ie(new Uint8Array([
+	mv ||= Object.assign(new ie(new Uint8Array([
 		255,
 		255,
 		128,
 		128
-	]), 1, 1), { needsUpdate: !0 }), C.uniforms.uShore = { value: ev }, C.uniforms.uShoreRect = { value: new he(0, 0, 0, 0) }, Z_ = new M(x, C), Z_.name = "ember:sea", Z_.receiveShadow = !0, Z_.frustumCulled = !1, i.root.add(Z_);
+	]), 1, 1), { needsUpdate: !0 }), C.uniforms.uShore = { value: mv }, C.uniforms.uShoreRect = { value: new he(0, 0, 0, 0) }, dv = new M(x, C), dv.name = "ember:sea", dv.receiveShadow = !0, dv.frustumCulled = !1, i.root.add(dv);
 }
-var sv = Ft.map((e) => {
+var xv = Ft.map((e) => {
 	let t = e.night ?? 0;
 	return {
 		...e,
-		top: H_("#2a3222", "#0c120a", t),
-		horizon: H_("#3a4230", "#1c2016", t),
-		bottom: H_("#2c3a2c", "#101810", t),
-		sun: H_("#e4f0c4", "#9aa8b0", t),
+		top: nv("#2a3222", "#0c120a", t),
+		horizon: nv("#3a4230", "#1c2016", t),
+		bottom: nv("#2c3a2c", "#101810", t),
+		sun: nv("#e4f0c4", "#9aa8b0", t),
 		sunI: 2.2 - 1.4 * t,
 		hemiSky: "#6a8a6c",
 		hemiGround: "#2a3422",
@@ -39452,8 +39657,8 @@ var sv = Ft.map((e) => {
 		shadow: .7,
 		moon: 0
 	};
-}), cv = /* @__PURE__ */ new Set(), lv = null, uv = null, dv = null, fv = null, pv = null, mv = null, hv = (e) => (t) => (Math.imul(e + t * 977, 2654435761) >>> 0) % 1e3 / 1e3;
-function gv() {
+}), Sv = /* @__PURE__ */ new Set(), Cv = null, wv = null, Tv = null, Ev = null, Dv = null, Ov = null, kv = (e) => (t) => (Math.imul(e + t * 977, 2654435761) >>> 0) % 1e3 / 1e3;
+function Av() {
 	let e = document.createElement("canvas");
 	e.width = 32, e.height = 128;
 	let t = e.getContext("2d"), n = t.createImageData(32, 128);
@@ -39465,7 +39670,7 @@ function gv() {
 	let r = new Te(e);
 	return r.magFilter = r.minFilter = Ie, r;
 }
-function _v() {
+function jv() {
 	let e = document.createElement("canvas");
 	e.width = e.height = 64;
 	let t = e.getContext("2d"), n = t.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -39473,8 +39678,8 @@ function _v() {
 	let r = new Te(e);
 	return r.magFilter = r.minFilter = Ie, r;
 }
-function vv() {
-	let e = X?.world;
+function Mv() {
+	let e = Y?.world;
 	if (!e) return;
 	let t = e.outerGround;
 	t && e.textures && !t.userData.wood && (t.material = e.textures.material("wood_ground", {
@@ -39484,8 +39689,8 @@ function vv() {
 	let n = e.emitters?.dust?.uniforms;
 	n && (n.uColor0?.value.set("#d4e8b0"), n.uColor1?.value.set("#a8c088"));
 }
-function yv() {
-	let e = X?.world, t = e?.water?.uniforms;
+function Nv() {
+	let e = Y?.world, t = e?.water?.uniforms;
 	t && (e.waterBase ? Object.assign(e.waterBase, {
 		glint: 0,
 		brightness: .95
@@ -39497,10 +39702,10 @@ function yv() {
 		"uC1",
 		"uC2",
 		"uC3"
-	].forEach((e, n) => t[e]?.value.set(X_[n])), t.uShallowOpacity && (t.uShallowOpacity.value = .97), t.uOpacity && (t.uOpacity.value = .97), t.uSaturation && (t.uSaturation.value = .6));
+	].forEach((e, n) => t[e]?.value.set(uv[n])), t.uShallowOpacity && (t.uShallowOpacity.value = .97), t.uOpacity && (t.uOpacity.value = .97), t.uSaturation && (t.uSaturation.value = .6));
 }
-function bv() {
-	let e = X?.world;
+function Pv() {
+	let e = Y?.world;
 	if (!e) return;
 	let t = e.water?.uniforms;
 	t && ([
@@ -39508,7 +39713,7 @@ function bv() {
 		"uC1",
 		"uC2",
 		"uC3"
-	].forEach((e, n) => t[e]?.value.set(q_[n])), t.uCrest?.value.set(J_), t.uFoam?.value.set(Y_), t.uSaturation && (t.uSaturation.value = .8));
+	].forEach((e, n) => t[e]?.value.set(sv[n])), t.uCrest?.value.set(cv), t.uFoam?.value.set(lv), t.uSaturation && (t.uSaturation.value = .8));
 	let n = e.outerGround;
 	n && e.textures && !n.userData.ash && (n.material = e.textures.material("cinder_earth", {
 		vertexColors: !0,
@@ -39517,7 +39722,7 @@ function bv() {
 	let r = e.emitters?.dust?.uniforms;
 	r && (r.uColor0?.value.set("#b4aca2").multiplyScalar(1.1), r.uColor1?.value.set("#8a847e").multiplyScalar(1.1));
 }
-function xv(e, t, n, r, i, a) {
+function Fv(e, t, n, r, i, a) {
 	let o = e.w, s = e.h, c = new Int32Array(o * s).fill(-1), l = [], u = (e, t) => e[Math.max(0, Math.min(e.length - 1, Math.round(t * (e.length - 1))))];
 	for (let e = 0; e < s / 12; e++) {
 		let r = [], i = 0;
@@ -39559,7 +39764,7 @@ function xv(e, t, n, r, i, a) {
 		e.set(a, s, m.tint ? n.mixColor(b, m.tint, .12) : b), e.hf[f] = .35 + .65 * Math.min(1, v / 2.5) + (d[f] - .5) * .15;
 	}), { normal: 2.2 };
 }
-var Sv = {
+var Iv = {
 	line: 1.7,
 	wet: "#2c4630",
 	mark: "#141c16",
@@ -39570,7 +39775,7 @@ var Sv = {
 		"#345126",
 		"#41602d"
 	]
-}, Cv = {
+}, Lv = {
 	line: 1.95,
 	wet: "#2e4232",
 	mark: "#161d18",
@@ -39582,7 +39787,7 @@ var Sv = {
 		"#3c5a2c"
 	]
 };
-function wv(e, t, n, r) {
+function Rv(e, t, n, r) {
 	let i = e.h, a = i / 16, o = r.weed.map((e) => t.parseColor(e)), s = n.seed + 1201;
 	e.each((n, c, l) => {
 		let u = a * (1 - (c + .5) / i), d = r.line - u, f = e.get(n, c);
@@ -39603,7 +39808,7 @@ function wv(e, t, n, r) {
 		d < m && t.hash2(n + h >> 1, 2, s) < .42 + Math.min(.4, d * .5) && (p = o[Math.min(3, Math.floor(t.hash2(n, c >> 2, s + 3) * 4))], e.hf[l] = .75), e.set(n, c, p);
 	});
 }
-function Tv(e, t, n) {
+function zv(e, t, n) {
 	let r = e.w, i = e.h, a = t.field(r, i, 16, 4, 961, { oct: 3 }), o = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((r, i, s) => {
 		let c = Math.floor(i / 8), l = i % 8, u = Math.floor(t.hash2(c, 1, 963) * 64), d = 20 + Math.floor(t.hash2(c, 2, 965) * 20), f = (r + u) % d, p = Math.floor((r + u) / d);
@@ -39619,7 +39824,7 @@ function Tv(e, t, n) {
 		l === 2 ? m += .08 : l === 7 && (m -= .08), (f === 2 || f === d - 3) && (l === 2 || l === 5) && (m -= .3), t.hash2(r >> 1, c * 7 + l, 969) > .86 && (m -= .07), e.set(r, i, o(Math.max(.15, Math.min(1, m)))), e.hf[s] = .55 + (l === 1 ? .25 : 0) + (a[s] - .5) * .2;
 	}), { normal: 1.6 };
 }
-function Ev(e, t, n, r) {
+function Bv(e, t, n, r) {
 	let i = e.w, a = e.h, o = t.field(i, a, 8, 4, 1401, { oct: 3 }), s = (e, t) => e[Math.max(0, Math.min(e.length - 1, Math.round(t * (e.length - 1))))];
 	if (e.each((r, i, a) => {
 		let c = Math.floor(i / 12), l = i % 12, u = Math.floor(t.hash2(c, 1, 1403) * 64), d = 40 + Math.floor(t.hash2(c, 2, 1405) * 24), f = (r + u) % d, p = Math.floor((r + u) / d);
@@ -39642,7 +39847,7 @@ function Ev(e, t, n, r) {
 	}
 	return { normal: 1.5 };
 }
-function Dv(e, t, n) {
+function Vv(e, t, n) {
 	let r = e.w, i = e.h, a = t.field(r, i, 6, 3, 1421, { oct: 3 }), o = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((r, i, s) => {
 		let c = Math.floor(i / 8), l = i % 8, u = Math.floor(t.hash2(c, 1, 1423) * 48), d = 30 + Math.floor(t.hash2(c, 2, 1425) * 18), f = (r + u) % d, p = Math.floor((r + u) / d);
@@ -39658,7 +39863,7 @@ function Dv(e, t, n) {
 		t.hash2(r >> 1, c * 7 + l, 1429) > .86 && (m -= .08), e.set(r, i, o(Math.max(.12, Math.min(1, m)))), e.hf[s] = .4 + (1 - l / 8) * .5;
 	}), { normal: 1.6 };
 }
-function Ov(e, t, n) {
+function Hv(e, t, n) {
 	e.w, e.h;
 	let r = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((n, i, a) => {
@@ -39666,14 +39871,14 @@ function Ov(e, t, n) {
 		s && (c -= .3), e.set(n, i, r(Math.max(0, Math.min(1, c)))), e.hf[a] = s ? .3 : .6 + o * .3;
 	}), { normal: 1.3 };
 }
-function kv(e, t) {
+function Uv(e, t) {
 	let n = t.parseColor("#0b0f14"), r = t.parseColor("#2f2a25"), i = t.parseColor("#3e372f"), a = t.parseColor("#26301f");
 	return e.each((o, s, c) => {
 		let l = s % 16 < 3, u = s >= e.h - 6 && t.hash2(o, s >> 1, 971) > .35;
 		e.set(o, s, u ? a : l ? s % 16 == 0 ? i : r : n), e.hf[c] = l ? .6 : .05;
 	}), { normal: 1.2 };
 }
-function Av(e, t, n) {
+function Wv(e, t, n) {
 	let r = e.w, i = e.h, a = t.field(r, i, 8, 8, 941, { oct: 3 }), o = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))], s = r - 10, c = i - 4;
 	return e.each((r, i, l) => {
 		if (r < 10 || r > s || i < 4 || i > c) {
@@ -39694,7 +39899,7 @@ function Av(e, t, n) {
 		t.hash2(r >> 2, i >> 2, 945) > .8 && (u -= .06), e.set(r, i, o(Math.max(.15, Math.min(1, u)))), e.hf[l] = d;
 	}), { normal: 2 };
 }
-function jv(e, t) {
+function Gv(e, t) {
 	let n = e.w, r = e.h, i = [
 		"#5a5042",
 		"#706452",
@@ -39719,7 +39924,7 @@ function jv(e, t) {
 		e.set(n, r, o(Math.max(0, Math.min(1, u)))), e.hf[i] = d;
 	}), { normal: 2.4 };
 }
-function Mv(e, t, n, r) {
+function Kv(e, t, n, r) {
 	let i = e.w, a = e.h, o = i / 4, s = [];
 	for (let e = 0; e < 4; e++) for (let n = 0; n < 4; n++) s.push([
 		(n + .15 + t.hash2(n, e, 931) * .7) * o,
@@ -39742,7 +39947,7 @@ function Mv(e, t, n, r) {
 		m < 1.8 && (h -= .1), e.set(t, n, l(Math.max(0, Math.min(1, h)))), e.hf[o] = .4 + .6 * Math.min(1, (m - .9) / 2.5);
 	}), { normal: 2.2 };
 }
-function Nv(e, t, n, r) {
+function qv(e, t, n, r) {
 	let i = e.w, a = e.h, o = new Int32Array(i * a).fill(-1), s = [], c = [
 		12,
 		10,
@@ -39790,7 +39995,7 @@ function Nv(e, t, n, r) {
 		h <= 1 ? _ += .07 : h >= p.h - 2 && (_ -= .06), p.crack && Math.abs(m - p.w * .5 - (h - p.h * .5) * .8) < .6 && (_ -= .25), r && t.hash2(a >> 2, c >> 2, 907) > .78 && (_ -= .1), t.hash2(a, c, 909) > .985 && (_ -= .15), e.set(a, c, d(Math.max(.2, Math.min(1, _)))), e.hf[l] = .45 + .55 * Math.min(1, g / 2.5) + (u[l] - .5) * .1;
 	}), { normal: 2 };
 }
-function Pv(e, t, n, r) {
+function Jv(e, t, n, r) {
 	let i = e.w, a = e.h, o = t.field(i, a, 6, 6, r, { oct: 3 }), s = t.field(i, a, 3, 3, r + 3, { oct: 3 }), c = (e) => n[Math.max(1, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((i, a, l) => {
 		let u = i % 16, d = a % 16, f = Math.min(u, d, 15 - u, 15 - d);
@@ -39802,7 +40007,7 @@ function Pv(e, t, n, r) {
 		m < .015 && (p -= .14 * (1 - m / .015)), f < 1 && (p += u === 1 || d === 1 ? .05 : -.04), e.set(i, a, c(Math.max(0, Math.min(1, p)))), e.hf[l] = .9 + (o[l] - .5) * .06;
 	}), { normal: .6 };
 }
-function Fv(e, t, n, r, i, a, o) {
+function Yv(e, t, n, r, i, a, o) {
 	let s = e.w, c = e.h, l = t.field(s, c, 3, 3, o, { oct: 3 }), u = t.field(s, c, 5, 5, o + 3, { oct: 2 }), d = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((n, s, c) => {
 		let f = Math.floor(s / 4), p = s % 4, m = f % 2 * 5 + Math.floor(t.hash2(f, 1, o + 5) * 2), h = (n + m) % 10, g = Math.floor((n + m) / 10), _ = p === 3 || h === 9, v, y;
@@ -39819,7 +40024,7 @@ function Fv(e, t, n, r, i, a, o) {
 		e.set(n, s, v), e.hf[c] = y;
 	}), { normal: 1.8 };
 }
-function Iv(e, t, n, r, i) {
+function Xv(e, t, n, r, i) {
 	let a = e.w, o = e.h, s = t.field(a, o, 4, 4, i, { oct: 3 }), c = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((n, a, o) => {
 		let l = Math.floor(n / 4), u = Math.floor(a / 4), d = ((l - u) % 4 + 4) % 4, f = n % 4, p = a % 4, m, h, g, _;
@@ -39843,7 +40048,7 @@ function Iv(e, t, n, r, i) {
 		(g === 0 || h === 0) && (b += .07), t.hash2(n >> 2, a >> 2, i + 7) > .84 && (b -= .12), e.set(n, a, c(Math.max(0, Math.min(1, b)))), e.hf[o] = .6 + (g === 0 ? .2 : 0) + (s[o] - .5) * .12;
 	}), { normal: 1.6 };
 }
-function Lv(e, t, n, r) {
+function Zv(e, t, n, r) {
 	let i = e.w, a = e.h, o = t.field(i, a, 8, 3, r, { oct: 3 }), s = t.field(i, a, 24, 4, r + 1, { oct: 2 }), c = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((i, a, l) => {
 		let u = Math.floor(a / 8), d = a % 8, f = Math.floor(t.hash2(u, 3, r + 3) * 16), p = (i + f) % 16;
@@ -39855,17 +40060,17 @@ function Lv(e, t, n, r) {
 		d <= 1 && (m += .12), t.hash2(i, a, r + 9) > .985 && (m += .4), e.set(i, a, c(Math.max(0, Math.min(1, m)))), e.hf[l] = .5 + (o[l] - .5) * .3 + (d <= 1 ? .2 : 0);
 	}), { normal: 1.6 };
 }
-function Rv(e, t, n, r) {
+function Qv(e, t, n, r) {
 	let i = e.w, a = e.h, o = t.field(i, a, 4, 4, r, { oct: 2 }), s = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))];
 	return e.each((n, i, a) => {
 		let c = !(Math.floor(n / 8) + Math.floor(i / 8) & 1), l = c ? i % 2 : n % 2, u = c ? n % 8 : i % 8, d = .5 + (l ? -.18 : .1) + (o[a] - .5) * .25 + (t.hash2(c ? i : n, Math.floor((c ? n : i) / 8), r + 3) - .5) * .18;
 		(u === 0 || u === 7) && (d -= .16), e.set(n, i, s(Math.max(0, Math.min(1, d)))), e.hf[a] = l ? .4 : .75;
 	}), { normal: 1.4 };
 }
-var zv = null;
+var $v = null;
 Xt((e) => {
 	let t = (t) => t.map((t) => e.parseColor(t)), n = (e, t) => e[Math.max(0, Math.min(e.length - 1, Math.round(t * (e.length - 1))))], r = (e) => (.3 * e[0] + .59 * e[1] + .11 * e[2]) / 255, i = (e, t, i = null) => (a, o) => {
-		let s = (zv ||= new Yt({ seed: 7 })).pixels(e);
+		let s = ($v ||= new Yt({ seed: 7 })).pixels(e);
 		if (!s) return {};
 		let { width: c, height: l } = s.color, u = new Float32Array(c * l), d = 1, f = 0;
 		for (let e = 0; e < l; e++) for (let t = 0; t < c; t++) {
@@ -40087,7 +40292,7 @@ Xt((e) => {
 		mole_flag: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#23272a",
 				"#4b4a46",
 				"#57554f",
@@ -40156,7 +40361,7 @@ Xt((e) => {
 		tavern_flag: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#40362c",
 				"#6b5e4f",
 				"#7b6d5c",
@@ -40169,7 +40374,7 @@ Xt((e) => {
 		tavern_flag_worn: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#332c27",
 				"#5a5148",
 				"#675d52",
@@ -40182,7 +40387,7 @@ Xt((e) => {
 		tavern_wall: {
 			px: [48, 48],
 			normalScale: .85,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#3c3631",
 				"#4e4741",
 				"#605850",
@@ -40196,7 +40401,7 @@ Xt((e) => {
 		crypt_wall: {
 			px: [48, 48],
 			normalScale: .75,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#857967",
 				"#998b76",
 				"#ae9e87",
@@ -40226,7 +40431,7 @@ Xt((e) => {
 		crypt_sill: {
 			px: [48, 48],
 			normalScale: .75,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#5e5242",
 				"#6c5f4c",
 				"#7a6a55",
@@ -40256,7 +40461,7 @@ Xt((e) => {
 		dock_deck: {
 			px: [64, 64],
 			normalScale: .85,
-			gen: (n) => Tv(n, e, t([
+			gen: (n) => zv(n, e, t([
 				"#22190f",
 				"#6c5a47",
 				"#776450",
@@ -40269,12 +40474,12 @@ Xt((e) => {
 		dock_side: {
 			px: [32, 32],
 			normalScale: .6,
-			gen: (t) => kv(t, e)
+			gen: (t) => Uv(t, e)
 		},
 		rampart_wall: {
 			px: [48, 48],
 			normalScale: .8,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#4a4c50",
 				"#56585c",
 				"#626468",
@@ -40301,7 +40506,7 @@ Xt((e) => {
 		rampart_top: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#36383b",
 				"#66686b",
 				"#717376",
@@ -40314,7 +40519,7 @@ Xt((e) => {
 		crypt_flag: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#312a23",
 				"#655b4d",
 				"#71675a",
@@ -40327,7 +40532,7 @@ Xt((e) => {
 		crypt_ledger: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Av(n, e, t([
+			gen: (n) => Wv(n, e, t([
 				"#36312b",
 				"#706757",
 				"#82786a",
@@ -40358,12 +40563,12 @@ Xt((e) => {
 		ossuary_wall: {
 			px: [48, 48],
 			normalScale: 1,
-			gen: (t) => jv(t, e)
+			gen: (t) => Gv(t, e)
 		},
 		tavern_rubble: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (n) => Mv(n, e, t([
+			gen: (n) => Kv(n, e, t([
 				"#4a433b",
 				"#5c544a",
 				"#6a6156",
@@ -40387,7 +40592,7 @@ Xt((e) => {
 		palace_flag: {
 			px: [64, 64],
 			normalScale: .35,
-			gen: (n) => Pv(n, e, t([
+			gen: (n) => Jv(n, e, t([
 				"#6a5a48",
 				"#8c7a63",
 				"#98866e",
@@ -40400,7 +40605,7 @@ Xt((e) => {
 		palace_flag2: {
 			px: [64, 64],
 			normalScale: .35,
-			gen: (n) => Pv(n, e, t([
+			gen: (n) => Jv(n, e, t([
 				"#5e4e46",
 				"#76645c",
 				"#806d65",
@@ -40413,7 +40618,7 @@ Xt((e) => {
 		palace_yard: {
 			px: [64, 64],
 			normalScale: .75,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#3a342c",
 				"#6e665a",
 				"#797064",
@@ -40426,7 +40631,7 @@ Xt((e) => {
 		palace_wall: {
 			px: [48, 48],
 			normalScale: .7,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#86705a",
 				"#977f65",
 				"#a88f72",
@@ -40456,7 +40661,7 @@ Xt((e) => {
 		palace_sill: {
 			px: [48, 48],
 			normalScale: .6,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#6e5e4c",
 				"#7c6a56",
 				"#8a7660",
@@ -40539,7 +40744,7 @@ Xt((e) => {
 		fen_wall: {
 			px: [48, 96],
 			normalScale: .8,
-			gen: (n, r) => (xv(n, r, e, t([
+			gen: (n, r) => (Fv(n, r, e, t([
 				"#4c555c",
 				"#5a646c",
 				"#68727b",
@@ -40548,12 +40753,12 @@ Xt((e) => {
 				"#929ba3",
 				"#a0a8af",
 				"#adb4ba"
-			]), ["#3c444a", "#343b40"], ["#7f8b78", "#8a909c"]), wv(n, e, r, Sv), { normal: 2.2 })
+			]), ["#3c444a", "#343b40"], ["#7f8b78", "#8a909c"]), Rv(n, e, r, Iv), { normal: 2.2 })
 		},
 		abbey_wall: {
 			px: [48, 96],
 			normalScale: .75,
-			gen: (n, r) => (xv(n, r, e, t([
+			gen: (n, r) => (Fv(n, r, e, t([
 				"#6c6962",
 				"#7c7870",
 				"#8c877e",
@@ -40562,7 +40767,7 @@ Xt((e) => {
 				"#b8b3a8",
 				"#c5c0b5",
 				"#d1ccc1"
-			]), ["#66625b", "#5a5650"], ["#a9a690", "#9aa0a4"]), wv(n, e, r, Cv), { normal: 2.2 })
+			]), ["#66625b", "#5a5650"], ["#a9a690", "#9aa0a4"]), Rv(n, e, r, Lv), { normal: 2.2 })
 		},
 		fen_cap: {
 			px: [32, 32],
@@ -40615,7 +40820,7 @@ Xt((e) => {
 		fen_brick: {
 			px: [48, 48],
 			normalScale: .8,
-			gen: (n) => Fv(n, e, t([
+			gen: (n) => Yv(n, e, t([
 				"#3a1c16",
 				"#4a231b",
 				"#5a2b20",
@@ -40627,7 +40832,7 @@ Xt((e) => {
 		fen_lime: {
 			px: [32, 32],
 			normalScale: .6,
-			gen: (n) => Fv(n, e, t([
+			gen: (n) => Yv(n, e, t([
 				"#4a2a20",
 				"#5c3326",
 				"#6c3d2d",
@@ -40652,7 +40857,7 @@ Xt((e) => {
 		fen_paver: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Iv(n, e, t([
+			gen: (n) => Xv(n, e, t([
 				"#4c3c32",
 				"#58463a",
 				"#634f42",
@@ -40664,7 +40869,7 @@ Xt((e) => {
 		fen_peat: {
 			px: [32, 32],
 			normalScale: .8,
-			gen: (n) => Lv(n, e, t([
+			gen: (n) => Zv(n, e, t([
 				"#1a120d",
 				"#251a12",
 				"#302217",
@@ -40676,7 +40881,7 @@ Xt((e) => {
 		fen_peat_top: {
 			px: [32, 32],
 			normalScale: .5,
-			gen: (n) => Lv(n, e, t([
+			gen: (n) => Zv(n, e, t([
 				"#221911",
 				"#2c2117",
 				"#36291c",
@@ -40689,7 +40894,7 @@ Xt((e) => {
 			px: [48, 48],
 			normalScale: 1,
 			gen: (n) => {
-				let r = jv(n, e), i = t(["#221810", "#2c2016"]);
+				let r = Gv(n, e), i = t(["#221810", "#2c2016"]);
 				return n.each((t, r, a) => {
 					n.hf[a] <= .2 && n.set(t, r, i[+(e.hash2(t >> 1, r >> 1, 1117) > .5)]);
 				}), r;
@@ -40698,7 +40903,7 @@ Xt((e) => {
 		reed_mat: {
 			px: [32, 32],
 			normalScale: .6,
-			gen: (n) => Rv(n, e, t([
+			gen: (n) => Qv(n, e, t([
 				"#4e4230",
 				"#5e5038",
 				"#6e5e42",
@@ -40710,7 +40915,7 @@ Xt((e) => {
 		count_wall: {
 			px: [48, 48],
 			normalScale: .6,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#77777a",
 				"#88888a",
 				"#99989a",
@@ -40724,7 +40929,7 @@ Xt((e) => {
 		count_sill: {
 			px: [48, 48],
 			normalScale: .6,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#56565a",
 				"#626266",
 				"#6e6e72",
@@ -40754,7 +40959,7 @@ Xt((e) => {
 		count_flag: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#2e2c2a",
 				"#575350",
 				"#615d59",
@@ -40767,7 +40972,7 @@ Xt((e) => {
 		count_flag_worn: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#2a2826",
 				"#4e4b48",
 				"#585552",
@@ -40779,7 +40984,7 @@ Xt((e) => {
 		}
 	};
 });
-function Bv(e, t, n, r, i = 0) {
+function ey(e, t, n, r, i = 0) {
 	let a = e.w, o = e.h, s = new Int32Array(a * o).fill(-1), c = [], l = [
 		[3, 5],
 		[5, 3],
@@ -40855,7 +41060,7 @@ function Bv(e, t, n, r, i = 0) {
 	}
 	return { normal: 2.4 };
 }
-function Vv(e, t, n, r = 0) {
+function ty(e, t, n, r = 0) {
 	let i = e.w, a = e.h, o = t.field(i, a, 4, 3, n, { oct: 3 }), s = t.field(i, a, 8, 8, n + 1, { oct: 2 }), c = [
 		[
 			"#2c2118",
@@ -40901,7 +41106,7 @@ function Vv(e, t, n, r = 0) {
 	}
 	return { normal: 2 };
 }
-function Hv(e, t, n, r) {
+function ny(e, t, n, r) {
 	let i = e.w, a = e.h, o = i / 3, s = [];
 	for (let e = 0; e < 3; e++) for (let n = 0; n < 3; n++) s.push([
 		(n + .2 + t.hash2(n, e, 1171) * .6) * o,
@@ -40927,7 +41132,7 @@ function Hv(e, t, n, r) {
 }
 Xt((e) => {
 	let t = (t) => t.map((t) => e.parseColor(t)), n = (e, t) => e[Math.max(0, Math.min(e.length - 1, Math.round(t * (e.length - 1))))], r = (e) => (.3 * e[0] + .59 * e[1] + .11 * e[2]) / 255, i = (e, t) => (i) => {
-		let a = (zv ||= new Yt({ seed: 7 })).pixels(e);
+		let a = ($v ||= new Yt({ seed: 7 })).pixels(e);
 		if (!a) return {};
 		let { width: o, height: s } = a.color, c = new Float32Array(o * s), l = 1, u = 0;
 		for (let e = 0; e < s; e++) for (let t = 0; t < o; t++) {
@@ -40951,22 +41156,22 @@ Xt((e) => {
 		barrow_drystone: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (t) => Bv(t, e, a, 1101)
+			gen: (t) => ey(t, e, a, 1101)
 		},
 		barrow_turf: {
 			px: [48, 16],
 			normalScale: .9,
-			gen: (t) => Bv(t, e, a, 1101, 4)
+			gen: (t) => ey(t, e, a, 1101, 4)
 		},
 		barrow_cut: {
 			px: [48, 48],
 			normalScale: .8,
-			gen: (t) => Vv(t, e, 1131)
+			gen: (t) => ty(t, e, 1131)
 		},
 		barrow_cutturf: {
 			px: [48, 16],
 			normalScale: .8,
-			gen: (t) => Vv(t, e, 1131, 4)
+			gen: (t) => ty(t, e, 1131, 4)
 		},
 		barrow_earth: {
 			px: [64, 64],
@@ -40984,7 +41189,7 @@ Xt((e) => {
 		barrow_slab: {
 			px: [64, 64],
 			normalScale: .7,
-			gen: (n) => Hv(n, e, t([
+			gen: (n) => ny(n, e, t([
 				"#5a554c",
 				"#6a6359",
 				"#787066",
@@ -41002,7 +41207,7 @@ Xt((e) => {
 		keep_ashlar: {
 			px: [48, 48],
 			normalScale: .8,
-			gen: (n, r) => xv(n, r, e, t([
+			gen: (n, r) => Fv(n, r, e, t([
 				"#544c42",
 				"#665d51",
 				"#786e60",
@@ -41062,7 +41267,7 @@ Xt((e) => {
 		keep_flag: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Nv(n, e, t([
+			gen: (n) => qv(n, e, t([
 				"#2e2a26",
 				"#5a554e",
 				"#666058",
@@ -41076,7 +41281,7 @@ Xt((e) => {
 			px: [64, 64],
 			normalScale: .8,
 			gen: (n) => {
-				let r = Nv(n, e, t([
+				let r = qv(n, e, t([
 					"#2e2a26",
 					"#5a554e",
 					"#666058",
@@ -41214,7 +41419,7 @@ Xt((e) => {
 			px: [64, 64],
 			normalScale: .9,
 			gen: (i) => {
-				let a = Nv(i, e, t([
+				let a = qv(i, e, t([
 					"#2a2d27",
 					"#4c4f46",
 					"#575a51",
@@ -41235,7 +41440,7 @@ Xt((e) => {
 		barn_boards: {
 			px: [64, 64],
 			normalScale: .85,
-			gen: (n) => Ev(n, e, t([
+			gen: (n) => Bv(n, e, t([
 				"#24190f",
 				"#5a4330",
 				"#6c5340",
@@ -41249,7 +41454,7 @@ Xt((e) => {
 		barn_straw: {
 			px: [64, 64],
 			normalScale: .9,
-			gen: (n) => Ev(n, e, t([
+			gen: (n) => Bv(n, e, t([
 				"#24190f",
 				"#5a4330",
 				"#6c5340",
@@ -41269,7 +41474,7 @@ Xt((e) => {
 		barn_wall: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (n) => Dv(n, e, t([
+			gen: (n) => Vv(n, e, t([
 				"#140e0a",
 				"#2a1e15",
 				"#3a2a1e",
@@ -41283,7 +41488,7 @@ Xt((e) => {
 		barn_sill: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (n) => Dv(n, e, t([
+			gen: (n) => Vv(n, e, t([
 				"#100b08",
 				"#221812",
 				"#2e2219",
@@ -41297,7 +41502,7 @@ Xt((e) => {
 		barn_old_boards: {
 			px: [64, 64],
 			normalScale: .85,
-			gen: (n) => Ev(n, e, t([
+			gen: (n) => Bv(n, e, t([
 				"#120c08",
 				"#2a2018",
 				"#33281e",
@@ -41311,7 +41516,7 @@ Xt((e) => {
 		barn_old_straw: {
 			px: [64, 64],
 			normalScale: .9,
-			gen: (n) => Ev(n, e, t([
+			gen: (n) => Bv(n, e, t([
 				"#120c08",
 				"#2a2018",
 				"#33281e",
@@ -41330,7 +41535,7 @@ Xt((e) => {
 		barn_old_wall: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (n) => Dv(n, e, t([
+			gen: (n) => Vv(n, e, t([
 				"#0c0806",
 				"#1a130e",
 				"#241a13",
@@ -41344,7 +41549,7 @@ Xt((e) => {
 		barn_old_sill: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (n) => Dv(n, e, t([
+			gen: (n) => Vv(n, e, t([
 				"#0a0604",
 				"#161009",
 				"#1e1610",
@@ -41358,7 +41563,7 @@ Xt((e) => {
 		barn_sheaf: {
 			px: [32, 32],
 			normalScale: .9,
-			gen: (n) => Ov(n, e, t([
+			gen: (n) => Hv(n, e, t([
 				"#5e4a22",
 				"#7a6230",
 				"#94783c",
@@ -41434,7 +41639,7 @@ Xt((e) => {
 			px: [48, 48],
 			normalScale: .85,
 			gen: (t, i) => {
-				let a = xv(t, i, e, f, ["#1c2418", "#18201a"], ["#4a5440", "#4a4c56"]), o = e.field(t.w, t.h, 4, 4, 1301, { oct: 3 });
+				let a = Fv(t, i, e, f, ["#1c2418", "#18201a"], ["#4a5440", "#4a4c56"]), o = e.field(t.w, t.h, 4, 4, 1301, { oct: 3 });
 				return t.each((i, a, c) => {
 					t.hf[c] < .12 ? t.set(i, a, n(s, r(.3 + (o[c] - .5) * .6))) : o[c] > .7 && t.set(i, a, e.mixColor(t.get(i, a), s[4], Math.min(.7, (o[c] - .7) * 3)));
 				}), a;
@@ -41467,7 +41672,7 @@ Xt((e) => {
 		}
 	};
 });
-function Uv(e, t, n, r, i) {
+function ry(e, t, n, r, i) {
 	let a = e.w, o = e.h, s = Math.round(a / 4.6), c = a / s, l = [];
 	for (let e = 0; e < s; e++) for (let n = 0; n < s; n++) l.push([
 		(n + .2 + t.hash2(n, e, 1101) * .6) * c,
@@ -41492,7 +41697,7 @@ function Uv(e, t, n, r, i) {
 }
 Xt((e) => {
 	let t = (t) => t.map((t) => e.parseColor(t)), n = (e, t) => e[Math.max(0, Math.min(e.length - 1, Math.round(t * (e.length - 1))))], r = (e) => (.3 * e[0] + .59 * e[1] + .11 * e[2]) / 255, i = (e, t, i = null) => (a, o) => {
-		let s = (zv ||= new Yt({ seed: 7 })).pixels(e);
+		let s = ($v ||= new Yt({ seed: 7 })).pixels(e);
 		if (!s) return {};
 		let { width: c, height: l } = s.color, u = new Float32Array(c * l), d = 1, f = 0;
 		for (let e = 0; e < l; e++) for (let t = 0; t < c; t++) {
@@ -41541,7 +41746,7 @@ Xt((e) => {
 		sea_shingle: {
 			px: [64, 64],
 			normalScale: .8,
-			gen: (n) => Uv(n, e, t([
+			gen: (n) => ry(n, e, t([
 				"#464d50",
 				"#4f5659",
 				"#585f62",
@@ -41603,7 +41808,7 @@ Xt((e) => {
 		pool_bed: {
 			px: [48, 48],
 			normalScale: .6,
-			gen: (n) => Uv(n, e, t([
+			gen: (n) => ry(n, e, t([
 				"#1a2420",
 				"#22302a",
 				"#2a3a32",
@@ -41615,7 +41820,7 @@ Xt((e) => {
 		}
 	};
 });
-function Wv(e, t, n, { cells: r = 3, seed: i = 0, ink: a = "#141922", strata: o = 0, snow: s = null, rim: c = null } = {}) {
+function iy(e, t, n, { cells: r = 3, seed: i = 0, ink: a = "#141922", strata: o = 0, snow: s = null, rim: c = null } = {}) {
 	let l = e.w, u = e.h, d = l / r, f = u / r, p = [];
 	for (let e = 0; e < r; e++) for (let n = 0; n < r; n++) p.push({
 		x: (n + .15 + t.hash2(n, e, i + 1) * .7) * d,
@@ -41648,7 +41853,7 @@ function Wv(e, t, n, { cells: r = 3, seed: i = 0, ink: a = "#141922", strata: o 
 		e.set(n, r, m(Math.max(0, Math.min(1, C)))), e.hf[a] = .35 + .65 * Math.min(1, x / 3.5) + (g[a] - .5) * .1;
 	}), { normal: 2.4 };
 }
-function Gv(e, t, n, r, { seed: i = 0, scour: a = .22 } = {}) {
+function ay(e, t, n, r, { seed: i = 0, scour: a = .22 } = {}) {
 	let o = e.w, s = e.h, c = t.field(o, s, 4, 4, i + 1, { oct: 3 }), l = t.field(o, s, 6, 4, i + 2, { oct: 3 }), u = (e) => n[Math.max(0, Math.min(n.length - 1, Math.round(e * (n.length - 1))))], d = r.map((e) => t.parseColor(e));
 	return e.each((n, r, s) => {
 		let f = .62 + (c[s] - .5) * .34, p = l[s] < a ? 1 : l[s] < a + .06 ? .5 : 0;
@@ -41700,7 +41905,7 @@ Xt((e) => {
 		pass_snow: {
 			px: [64, 64],
 			normalScale: .5,
-			gen: (n) => Gv(n, e, t(r), ["#2a2826", "#4a4641"], {
+			gen: (n) => ay(n, e, t(r), ["#2a2826", "#4a4641"], {
 				seed: 2101,
 				scour: .24
 			})
@@ -41708,7 +41913,7 @@ Xt((e) => {
 		pass_scour: {
 			px: [64, 64],
 			normalScale: .6,
-			gen: (n) => Gv(n, e, t([
+			gen: (n) => ay(n, e, t([
 				"#5f77ad",
 				"#7590c4",
 				"#8ba5d4",
@@ -41724,7 +41929,7 @@ Xt((e) => {
 		pass_rock: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (t) => Wv(t, e, i, {
+			gen: (t) => iy(t, e, i, {
 				cells: 2,
 				seed: 2121,
 				ink: "#0a0e1a",
@@ -41735,7 +41940,7 @@ Xt((e) => {
 		pass_brown: {
 			px: [48, 48],
 			normalScale: .9,
-			gen: (t) => Wv(t, e, a, {
+			gen: (t) => iy(t, e, a, {
 				cells: 2,
 				seed: 2131,
 				ink: "#1a0f0b",
@@ -41762,7 +41967,7 @@ Xt((e) => {
 			px: [64, 64],
 			normalScale: .85,
 			gen: (n) => {
-				let r = Tv(n, e, t([
+				let r = zv(n, e, t([
 					"#15120f",
 					"#3a342e",
 					"#443d36",
@@ -41828,7 +42033,7 @@ Xt((e) => {
 			px: [64, 64],
 			normalScale: .7,
 			gen: (n) => {
-				let r = Nv(n, e, t([
+				let r = qv(n, e, t([
 					"#2e343c",
 					"#5c636c",
 					"#677079",
@@ -41846,7 +42051,7 @@ Xt((e) => {
 			px: [48, 48],
 			normalScale: .8,
 			gen: (n, r) => {
-				let i = xv(n, r, e, t([
+				let i = Fv(n, r, e, t([
 					"#3c4450",
 					"#4a535f",
 					"#58616e",
@@ -41868,9 +42073,9 @@ Xt((e) => {
 		}
 	};
 });
-var Kv = /* @__PURE__ */ new Map();
-function qv(e) {
-	let t = Kv.get(e.canvas);
+var oy = /* @__PURE__ */ new Map();
+function sy(e) {
+	let t = oy.get(e.canvas);
 	if (!t) {
 		let n = new Te(e.canvas);
 		n.magFilter = n.minFilter = D, n.generateMipmaps = !1, n.colorSpace = o, t = {
@@ -41879,7 +42084,7 @@ function qv(e) {
 			frameHeight: e.canvas.height,
 			columns: 1,
 			rows: 1,
-			pixelsPerUnit: bp,
+			pixelsPerUnit: xp,
 			anchor: [e.ax / e.canvas.width, 0],
 			animations: { idle_down: {
 				frames: [{
@@ -41892,38 +42097,38 @@ function qv(e) {
 			name: `ember-prop:${e.id}`,
 			canvas: e.canvas,
 			refs: 0
-		}, Kv.set(e.canvas, t);
+		}, oy.set(e.canvas, t);
 	}
 	t.refs++;
 	let n = new Wt(t, {
-		...xp,
+		...Sp,
 		emissiveIntensity: .3,
 		castShadow: !1,
 		blobShadow: !e.flat
 	});
-	n.name = `ember:prop:${e.id}`, n.userData.ourSheet = t, cm(n, e.x, e.z, e.canvas.height - e.ay, bp), e.flat && n.traverse((e) => {
+	n.name = `ember:prop:${e.id}`, n.userData.ourSheet = t, lm(n, e.x, e.z, e.canvas.height - e.ay, xp), e.flat && n.traverse((e) => {
 		e.renderOrder = -1, e.material && (e.material.depthWrite = !1);
-	}), X.engine.scene.add(n), Zm.push(n), n.update(0, X.engine.camera);
+	}), Y.engine.scene.add(n), dh.push(n), n.update(0, Y.engine.camera);
 }
-var Jv = /* @__PURE__ */ new Map(), Yv = "vale";
-function Xv(e) {
-	if (Jv.has(e)) return Jv.get(e);
-	Jv.set(e, null);
-	let t = ["env", `town-${Yv}`];
-	return Promise.all(t.map((e) => nm(`${_p}env/${e}.json`))).then(async (n) => {
+var cy = /* @__PURE__ */ new Map(), ly = "vale";
+function uy(e) {
+	if (cy.has(e)) return cy.get(e);
+	cy.set(e, null);
+	let t = ["env", `town-${ly}`];
+	return Promise.all(t.map((e) => rm(`${vp}env/${e}.json`))).then(async (n) => {
 		for (let r = 0; r < t.length; r++) {
 			let i = n[r]?.sprites?.[e];
 			if (!i) continue;
-			let a = await em(`${_p}env/${t[r]}.alb.png?v=${n[r]._v}`), s = document.createElement("canvas");
+			let a = await tm(`${vp}env/${t[r]}.alb.png?v=${n[r]._v}`), s = document.createElement("canvas");
 			s.width = i.w, s.height = i.h, s.getContext("2d").drawImage(a, i.x, i.y, i.w, i.h, 0, 0, i.w, i.h);
 			let c = new Te(s);
-			c.magFilter = c.minFilter = D, c.generateMipmaps = !1, c.colorSpace = o, Jv.set(e, {
+			c.magFilter = c.minFilter = D, c.generateMipmaps = !1, c.colorSpace = o, cy.set(e, {
 				texture: c,
 				frameWidth: i.w,
 				frameHeight: i.h,
 				columns: 1,
 				rows: 1,
-				pixelsPerUnit: bp,
+				pixelsPerUnit: xp,
 				anchor: [i.ax / i.w, 0],
 				below: i.h - i.ay,
 				animations: { idle_down: {
@@ -41938,12 +42143,12 @@ function Xv(e) {
 			});
 			return;
 		}
-		Jv.set(e, !1);
-	}).catch(() => Jv.set(e, !1)), null;
+		cy.set(e, !1);
+	}).catch(() => cy.set(e, !1)), null;
 }
-var Zv = /* @__PURE__ */ new WeakMap();
-function Qv(e) {
-	let t = Zv.get(e.canvas);
+var dy = /* @__PURE__ */ new WeakMap();
+function fy(e) {
+	let t = dy.get(e.canvas);
 	if (!t) {
 		let n = new Te(e.canvas);
 		n.magFilter = n.minFilter = D, n.generateMipmaps = !1, n.colorSpace = o, t = {
@@ -41952,7 +42157,7 @@ function Qv(e) {
 			frameHeight: e.canvas.height,
 			columns: 1,
 			rows: 1,
-			pixelsPerUnit: bp,
+			pixelsPerUnit: xp,
 			anchor: [e.ax / e.canvas.width, 0],
 			animations: { idle_down: {
 				frames: [{
@@ -41963,70 +42168,70 @@ function Qv(e) {
 				loop: !1
 			} },
 			name: "ember-bit"
-		}, Zv.set(e.canvas, t);
+		}, dy.set(e.canvas, t);
 	}
 	return t;
 }
-function $v(e, t) {
-	let n = om.get(e);
-	for (n || om.set(e, n = []); n.length <= t;) {
+function py(e, t) {
+	let n = sm.get(e);
+	for (n || sm.set(e, n = []); n.length <= t;) {
 		let t = new Wt(e, {
-			...xp,
+			...Sp,
 			castShadow: !1,
 			blobShadow: !1
 		});
-		t.visible = !1, X.engine.scene.add(t), n.push(t);
+		t.visible = !1, Y.engine.scene.add(t), n.push(t);
 	}
 	return n[t];
 }
-var ey = {
+var my = {
 	mesh: null,
 	id: "",
 	cap: 0
-}, ty = 2.3, ny = .07, ry = /* @__PURE__ */ new Map(), iy = new F(1, 1, 1);
-function ay(e) {
+}, hy = 2.3, gy = .07, _y = /* @__PURE__ */ new Map(), vy = new F(1, 1, 1);
+function yy(e) {
 	let t = e.cells.length * 5, n = new l({
 		color: 2894383,
 		roughness: .48,
 		metalness: .65,
 		emissive: 1182984
-	}), r = new ue(iy, n, t);
+	}), r = new ue(vy, n, t);
 	r.name = "ember:gate", r.castShadow = !0, r.frustumCulled = !1;
 	let i = new rt(), a = new m(), o = new P(), s = new P(), c = new P(0, 1, 0), u = 0;
 	for (let [t, n, l, d] of e.cells) {
-		let e = X.tileMap.getHeight(t, n), f = t + l * .22, p = n + d * .22, m = l ? Math.PI / 2 : 0;
+		let e = Y.tileMap.getHeight(t, n), f = t + l * .22, p = n + d * .22, m = l ? Math.PI / 2 : 0;
 		a.setFromAxisAngle(c, m);
 		for (let t of [
 			-.17,
 			0,
 			.17
-		]) o.set(f + (l ? 0 : t), e + ty / 2, p + (l ? t : 0)), s.set(ny, ty, ny), i.compose(o, a, s), r.setMatrixAt(u++, i);
-		for (let t of [.55, 1.75]) o.set(f, e + t, p), s.set(.52, ny * 1.4, ny * 1.2), i.compose(o, a, s), r.setMatrixAt(u++, i);
+		]) o.set(f + (l ? 0 : t), e + hy / 2, p + (l ? t : 0)), s.set(gy, hy, gy), i.compose(o, a, s), r.setMatrixAt(u++, i);
+		for (let t of [.55, 1.75]) o.set(f, e + t, p), s.set(.52, gy * 1.4, gy * 1.2), i.compose(o, a, s), r.setMatrixAt(u++, i);
 	}
 	return r.instanceMatrix.needsUpdate = !0, r;
 }
-var oy = /* @__PURE__ */ new Set();
-function sy(e) {
-	if (oy.clear(), X) for (let t of e || []) {
-		let e = ry.get(t.id);
-		(!e || !e.parent) && (e && (e.material.dispose(), e.dispose?.()), e = ay(t), X.engine.scene.add(e), ry.set(t.id, e));
+var by = /* @__PURE__ */ new Set();
+function xy(e) {
+	if (by.clear(), Y) for (let t of e || []) {
+		let e = _y.get(t.id);
+		(!e || !e.parent) && (e && (e.material.dispose(), e.dispose?.()), e = yy(t), Y.engine.scene.add(e), _y.set(t.id, e));
 		let n = Math.max(0, Math.min(1, t.drop));
-		e.visible = n < 1, e.position.y = -2.4 * n * n, oy.add(t.id);
+		e.visible = n < 1, e.position.y = -2.4 * n * n, by.add(t.id);
 	}
-	for (let [e, t] of ry) oy.has(e) || (t.removeFromParent(), t.material.dispose(), t.dispose?.(), ry.delete(e));
+	for (let [e, t] of _y) by.has(e) || (t.removeFromParent(), t.material.dispose(), t.dispose?.(), _y.delete(e));
 }
-function cy(e) {
+function Sy(e) {
 	if (!e || !e.cells.length) {
-		ey.mesh && (ey.mesh.visible = !1), ey.id = "";
+		my.mesh && (my.mesh.visible = !1), my.id = "";
 		return;
 	}
-	if (e.id === ey.id && ey.mesh) {
-		ey.mesh.visible = !0;
+	if (e.id === my.id && my.mesh) {
+		my.mesh.visible = !0;
 		return;
 	}
 	let t = e.cells.length / 3;
-	if (!ey.mesh || ey.cap < t) {
-		ey.mesh && (X.engine.scene.remove(ey.mesh), ey.mesh.geometry.dispose(), ey.mesh.material.dispose());
+	if (!my.mesh || my.cap < t) {
+		my.mesh && (Y.engine.scene.remove(my.mesh), my.mesh.geometry.dispose(), my.mesh.material.dispose());
 		let e = new x(.5, .5);
 		e.rotateX(-Math.PI / 2);
 		let n = new R({
@@ -42038,21 +42243,21 @@ function cy(e) {
 			polygonOffsetUnits: -2,
 			toneMapped: !1
 		});
-		ey.cap = Math.max(256, Math.ceil(t * 1.5)), ey.mesh = new ue(e, n, ey.cap), ey.mesh.renderOrder = 2, ey.mesh.frustumCulled = !1, X.engine.scene.add(ey.mesh);
+		my.cap = Math.max(256, Math.ceil(t * 1.5)), my.mesh = new ue(e, n, my.cap), my.mesh.renderOrder = 2, my.mesh.frustumCulled = !1, Y.engine.scene.add(my.mesh);
 	}
 	let n = new rt(), r = new N().setRGB(16 / 255, 54 / 255, 64 / 255, o), i = new N().setRGB(40 / 255, 92 / 255, 104 / 255, o);
 	for (let a = 0; a < t; a++) {
 		let t = e.cells[a * 3], o = e.cells[a * 3 + 1];
-		n.makeTranslation(t, X.tileMap.getHeight(t, o) + .035, o), ey.mesh.setMatrixAt(a, n), ey.mesh.setColorAt(a, e.cells[a * 3 + 2] ? i : r);
+		n.makeTranslation(t, Y.tileMap.getHeight(t, o) + .035, o), my.mesh.setMatrixAt(a, n), my.mesh.setColorAt(a, e.cells[a * 3 + 2] ? i : r);
 	}
-	ey.mesh.count = t, ey.mesh.instanceMatrix.needsUpdate = !0, ey.mesh.instanceColor && (ey.mesh.instanceColor.needsUpdate = !0), ey.mesh.visible = !0, ey.id = e.id;
+	my.mesh.count = t, my.mesh.instanceMatrix.needsUpdate = !0, my.mesh.instanceColor && (my.mesh.instanceColor.needsUpdate = !0), my.mesh.visible = !0, my.id = e.id;
 }
-var ly = [];
-function uy(e, t) {
-	let n = ly[e];
-	return n && n.sheet !== t && (X.engine.scene.remove(n), n.dispose?.(), n = null), n || (n = new Wt(t, { ...xp }), X.engine.scene.add(n), ly[e] = n), n.material.emissiveIntensity !== F_ && (n.material.emissiveIntensity = F_), n;
+var Cy = [];
+function wy(e, t) {
+	let n = Cy[e];
+	return n && n.sheet !== t && (Y.engine.scene.remove(n), n.dispose?.(), n = null), n || (n = new Wt(t, { ...Sp }), Y.engine.scene.add(n), Cy[e] = n), n.material.emissiveIntensity !== Y_ && (n.material.emissiveIntensity = Y_), n;
 }
-var dy = "uniform vec4 uRect; uniform vec2 uView; varying vec2 vUv;\nvoid main() { vUv = position.xy; vec2 p = uRect.xy + position.xy * uRect.zw; gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0); }", fy = "uniform sampler2D tEmi, tDepth; uniform vec2 uTexel, uBuf; uniform mat4 uInvVP; uniform vec4 uKey; uniform float uFloor; varying vec2 vUv;\nvoid main() {\n  vec4 e = texture2D(tEmi, vUv); vec3 c = e.rgb * 2.4, g = vec3(0.0); float own = e.a;\n  for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 d = vec2(cos(a), sin(a)) * uTexel;\n    vec4 n = texture2D(tEmi, vUv + d * 2.0), f = texture2D(tEmi, vUv + d * 4.5); g += n.rgb + f.rgb * 0.6; own = max(own, max(n.a, f.a)); }\n  float k = 1.0;\n  if (uKey.w > 0.5 && own > 0.002) {\n    vec2 suv = gl_FragCoord.xy / uBuf; float z = texture2D(tDepth, suv).x;\n    if (z < 1.0) {\n      vec4 w = uInvVP * vec4(suv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); w.xyz /= w.w;\n      float scene = 2.0 * (w.x + w.z) + uKey.z, eff = uKey.x + own * 255.0 * uKey.y;\n      if (w.y > uFloor && scene > eff + 1.5) k = 0.22;\n    }\n  }\n  gl_FragColor = vec4((c + g * 0.12) * k, 1.0);\n}", py = {
+var Ty = "uniform vec4 uRect; uniform vec2 uView; varying vec2 vUv;\nvoid main() { vUv = position.xy; vec2 p = uRect.xy + position.xy * uRect.zw; gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0); }", Ey = "uniform sampler2D tEmi, tDepth; uniform vec2 uTexel, uBuf; uniform mat4 uInvVP; uniform vec4 uKey; uniform float uFloor; varying vec2 vUv;\nvoid main() {\n  vec4 e = texture2D(tEmi, vUv); vec3 c = e.rgb * 2.4, g = vec3(0.0); float own = e.a;\n  for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 d = vec2(cos(a), sin(a)) * uTexel;\n    vec4 n = texture2D(tEmi, vUv + d * 2.0), f = texture2D(tEmi, vUv + d * 4.5); g += n.rgb + f.rgb * 0.6; own = max(own, max(n.a, f.a)); }\n  float k = 1.0;\n  if (uKey.w > 0.5 && own > 0.002) {\n    vec2 suv = gl_FragCoord.xy / uBuf; float z = texture2D(tDepth, suv).x;\n    if (z < 1.0) {\n      vec4 w = uInvVP * vec4(suv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); w.xyz /= w.w;\n      float scene = 2.0 * (w.x + w.z) + uKey.z, eff = uKey.x + own * 255.0 * uKey.y;\n      if (w.y > uFloor && scene > eff + 1.5) k = 0.22;\n    }\n  }\n  gl_FragColor = vec4((c + g * 0.12) * k, 1.0);\n}", Dy = {
 	scene: null,
 	cam: null,
 	mat: null,
@@ -42060,14 +42265,14 @@ var dy = "uniform vec4 uRect; uniform vec2 uView; varying vec2 vUv;\nvoid main()
 	on: !1,
 	keyed: !1
 };
-function my() {
-	if (!py.on || !X) return;
-	let e = X.engine.renderer, t = e.autoClear, n = py.mat.uniforms, r = X.engine.camera;
-	n.tDepth.value = X.postfx?.depthTexture || null, n.uKey.value.w = py.keyed && n.tDepth.value ? 1 : 0, e.getDrawingBufferSize(n.uBuf.value), n.uInvVP.value.multiplyMatrices(r.matrixWorld, r.projectionMatrixInverse), e.autoClear = !1, e.setRenderTarget(null), e.render(py.scene, py.cam), e.autoClear = t;
+function Oy() {
+	if (!Dy.on || !Y) return;
+	let e = Y.engine.renderer, t = e.autoClear, n = Dy.mat.uniforms, r = Y.engine.camera;
+	n.tDepth.value = Y.postfx?.depthTexture || null, n.uKey.value.w = Dy.keyed && n.tDepth.value ? 1 : 0, e.getDrawingBufferSize(n.uBuf.value), n.uInvVP.value.multiplyMatrices(r.matrixWorld, r.projectionMatrixInverse), e.autoClear = !1, e.setRenderTarget(null), e.render(Dy.scene, Dy.cam), e.autoClear = t;
 }
-function hy(e) {
+function ky(e) {
 	if (!e || !e.emi) {
-		py.on = !1;
+		Dy.on = !1;
 		return;
 	}
 	let t = new Uint32Array(e.emi.buffer, e.emi.byteOffset, e.emi.byteLength >> 2), n = !1;
@@ -42075,11 +42280,11 @@ function hy(e) {
 		n = !0;
 		break;
 	}
-	if (py.on = n, n) {
-		if (!py.scene) {
-			py.scene = new p(), py.cam = new xe(), py.mat = new oe({
-				vertexShader: dy,
-				fragmentShader: fy,
+	if (Dy.on = n, n) {
+		if (!Dy.scene) {
+			Dy.scene = new p(), Dy.cam = new xe(), Dy.mat = new oe({
+				vertexShader: Ty,
+				fragmentShader: Ey,
 				transparent: !0,
 				depthTest: !1,
 				depthWrite: !1,
@@ -42118,108 +42323,108 @@ function hy(e) {
 				2,
 				3
 			]);
-			let t = new M(e, py.mat);
-			t.frustumCulled = !1, py.scene.add(t), X.engine.events.on("afterRender", my);
+			let t = new M(e, Dy.mat);
+			t.frustumCulled = !1, Dy.scene.add(t), Y.engine.events.on("afterRender", Oy);
 		}
-		(!py.tex || py.tex.image.width !== e.w || py.tex.image.height !== e.h || py.tex.image.data !== e.emi) && (py.tex?.dispose(), py.tex = new ie(e.emi, e.w, e.h, fe), py.tex.flipY = !1, py.tex.magFilter = py.tex.minFilter = Ie, py.tex.generateMipmaps = !1, py.mat.uniforms.tEmi.value = py.tex, py.mat.uniforms.uTexel.value.set(1 / e.w, 1 / e.h)), py.tex.needsUpdate = !0, py.mat.uniforms.uRect.value.set(e.x, e.y, e.w * e.px, e.h * e.px), py.mat.uniforms.uView.value.set(innerWidth, innerHeight), py.keyed = !!e.key, e.key && py.mat.uniforms.uKey.value.set(e.key.base, e.key.step, e.key.origin, 1);
+		(!Dy.tex || Dy.tex.image.width !== e.w || Dy.tex.image.height !== e.h || Dy.tex.image.data !== e.emi) && (Dy.tex?.dispose(), Dy.tex = new ie(e.emi, e.w, e.h, fe), Dy.tex.flipY = !1, Dy.tex.magFilter = Dy.tex.minFilter = Ie, Dy.tex.generateMipmaps = !1, Dy.mat.uniforms.tEmi.value = Dy.tex, Dy.mat.uniforms.uTexel.value.set(1 / e.w, 1 / e.h)), Dy.tex.needsUpdate = !0, Dy.mat.uniforms.uRect.value.set(e.x, e.y, e.w * e.px, e.h * e.px), Dy.mat.uniforms.uView.value.set(innerWidth, innerHeight), Dy.keyed = !!e.key, e.key && Dy.mat.uniforms.uKey.value.set(e.key.base, e.key.step, e.key.origin, 1);
 	}
 }
-function gy() {
-	let e = X?.engine?.renderer;
+function Ay() {
+	let e = Y?.engine?.renderer;
 	if (!e) return;
-	let t = Pp === "low" ? 0 : 1;
-	e.shadowMap.type !== t && (e.shadowMap.type = t, e.shadowMap.needsUpdate = !0, X.engine.scene.traverse((e) => {
+	let t = Fp === "low" ? 0 : 1;
+	e.shadowMap.type !== t && (e.shadowMap.type = t, e.shadowMap.needsUpdate = !0, Y.engine.scene.traverse((e) => {
 		if (e.material) for (let t of [].concat(e.material)) t.needsUpdate = !0;
-	})), _y(), vy(zp()), yy();
+	})), jy(), My(Bp()), Ny();
 }
-function _y() {
-	let e = X?.postfx?.settings?.grade;
-	e && Ip && Object.assign(e, Pp === "low" ? {
+function jy() {
+	let e = Y?.postfx?.settings?.grade;
+	e && Lp && Object.assign(e, Fp === "low" ? {
 		sharpen: 0,
 		grain: 0,
 		chromaticAberration: 0
-	} : Ip);
+	} : Lp);
 }
-function vy(e) {
-	let t = X?.lightPool;
-	if (!t || Fp === e || !X.lighting) return;
-	Bp.clear(), b_(), Yp();
-	let n = new Ht(X.lighting, [], {
+function My(e) {
+	let t = Y?.lightPool;
+	if (!t || Ip === e || !Y.lighting) return;
+	Vp.clear(), P_(), Xp();
+	let n = new Ht(Y.lighting, [], {
 		size: e,
 		fixed: !0
 	});
-	X.lightPool = n, Fp = e;
-	let r = X.world;
+	Y.lightPool = n, Ip = e;
+	let r = Y.world;
 	r && (r._sharedPool = n, r._wireLights()), t.dispose();
 }
-function yy() {
-	let e = X?.vfxLights?._slots;
-	if (e) for (let t of e) t.handle.light.visible = Pp !== "low" || Lp.includes(t);
+function Ny() {
+	let e = Y?.vfxLights?._slots;
+	if (e) for (let t of e) t.handle.light.visible = Fp !== "low" || Rp.includes(t);
 }
-var by = () => new Set((X?.vfxLights?._slots || []).filter((e) => e.loan)), xy = {
+var Py = () => new Set((Y?.vfxLights?._slots || []).filter((e) => e.loan)), Fy = {
 	x: 0,
 	y: 1,
 	z: 0,
 	ppu: 22,
 	ready: !1
 };
-function Sy() {
-	let e = X.rig, t = X.engine.camera, n = innerHeight / (2 * xy.ppu * Math.tan(vp / 2 * Math.PI / 180));
-	e.target = null, e.bounds = null, e.lift = 0, e.minDistance = 1, e.maxDistance = 1e6, e.minPitch = 0, e.maxPitch = Math.PI / 2, e.freeYaw = !0, e.yaw = e.yawTarget = Mp * Math.PI / 180, e.pitch = e.pitchTarget = Np * Math.PI / 180, e.distance = e.distanceTarget = n, e.focusPoint.set(xy.x, xy.y, xy.z), (Math.abs(t.fov - vp) > 1e-6 || Math.abs(t.far - (n + 600)) > 1) && (t.fov = vp, t.near = Math.max(1, n - 300), t.far = n + 600, t.updateProjectionMatrix()), e._apply(0), Ha(n - 7);
-	let r = X.postfx?.settings?.dof;
+function Iy() {
+	let e = Y.rig, t = Y.engine.camera, n = innerHeight / (2 * Fy.ppu * Math.tan(yp / 2 * Math.PI / 180));
+	e.target = null, e.bounds = null, e.lift = 0, e.minDistance = 1, e.maxDistance = 1e6, e.minPitch = 0, e.maxPitch = Math.PI / 2, e.freeYaw = !0, e.yaw = e.yawTarget = Np * Math.PI / 180, e.pitch = e.pitchTarget = Pp * Math.PI / 180, e.distance = e.distanceTarget = n, e.focusPoint.set(Fy.x, Fy.y, Fy.z), (Math.abs(t.fov - yp) > 1e-6 || Math.abs(t.far - (n + 600)) > 1) && (t.fov = yp, t.near = Math.max(1, n - 300), t.far = n + 600, t.updateProjectionMatrix()), e._apply(0), Ha(n - 7);
+	let r = Y.postfx?.settings?.dof;
 	r && (r.autoFocus = !1, r.focusDistance = n);
 }
-async function Cy(e) {
-	await wp, Object.assign(globalThis, {
-		__emberUiRoot: Ep,
+async function Ly(e) {
+	await Tp, Object.assign(globalThis, {
+		__emberUiRoot: Dp,
 		__emberInputTarget: new EventTarget(),
 		__emberSilent: !0,
-		__emberPixelRatio: yp
-	}), X = new wo({
-		container: Tp,
+		__emberPixelRatio: bp
+	}), Y = new wo({
+		container: Ep,
 		level: e,
 		source: "emberfall",
 		autostart: !0,
-		lang: Sp,
-		fonts: Cp,
+		lang: Cp,
+		fonts: wp,
 		look: "diorama"
 	});
 	let t = null;
-	Object.defineProperty(X, "lightPool", {
+	Object.defineProperty(Y, "lightPool", {
 		configurable: !0,
 		enumerable: !0,
 		get: () => t,
 		set: (e) => {
-			t = e || t || (X.lighting ? new Ht(X.lighting, [], {
-				size: Fp = zp(),
+			t = e || t || (Y.lighting ? new Ht(Y.lighting, [], {
+				size: Ip = Bp(),
 				fixed: !0
 			}) : null);
 		}
-	}), await X.init(() => {}), X.audio && (X.audio.muted = !0), X._updatePlayCamera = () => {}, X._updateCameraBounds = () => {}, X.start(), await X.warmedUp, X.engine.stop(), X._frames = (e) => {
+	}), await Y.init(() => {}), Y.audio && (Y.audio.muted = !0), Y._updatePlayCamera = () => {}, Y._updateCameraBounds = () => {}, Y.start(), await Y.warmedUp, Y.engine.stop(), Y._frames = (e) => {
 		for (let t = 0; t < e; t++) try {
-			X.engine.step(1 / 60);
+			Y.engine.step(1 / 60);
 		} catch (e) {
 			console.warn("[luminati] a warm-up frame:", e);
 			break;
 		}
 		return Promise.resolve(void 0);
-	}, X.engine.events.on("lateUpdate", () => {
-		X && Sy();
-	}), X.engine.events.on("update", A_), X.engine.events.on("update", () => {
-		let e = Rb, t = X?.lighting;
+	}, Y.engine.events.on("lateUpdate", () => {
+		Y && Iy();
+	}), Y.engine.events.on("update", W_), Y.engine.events.on("update", () => {
+		let e = Zb, t = Y?.lighting;
 		e && t?.hemi && (t.hemi.color.setRGB(e.sky[0], e.sky[1], e.sky[2]), t.hemi.groundColor.setRGB(e.ground[0], e.ground[1], e.ground[2]), t.hemi.intensity = e.i, t.sun && (t.sun.intensity *= e.sun));
-	}), X.lighting && (X.lighting._shadowExtent = Math.max(X.lighting._shadowExtent || 22, 34)), Dx.settings({});
+	}), Y.lighting && (Y.lighting._shadowExtent = Math.max(Y.lighting._shadowExtent || 22, 34)), Bx.settings({});
 }
-function wy() {
-	let e = X.player;
+function Ry() {
+	let e = Y.player;
 	e && (e.sprite && (e.sprite.visible = !1), e.visible = !1);
 }
-var Ty = new u(.46, .6, 40), Ey = new Le(1, 40), Dy = new u(.8, 1, 40), Oy = (() => {
+var zy = new u(.46, .6, 40), By = new Le(1, 40), Vy = new u(.8, 1, 40), Hy = (() => {
 	let e = [];
 	for (let t = 0; t < 4; t++) e.push(new u(.7, .8, 10, 1, t * Math.PI / 2 + .25, Math.PI / 2 - .5));
-	return ky(e);
+	return Uy(e);
 })();
-function ky(e) {
+function Uy(e) {
 	let t = [], n = [], r = 0;
 	for (let i of e) {
 		let e = i.getAttribute("position"), a = i.getIndex();
@@ -42230,7 +42435,7 @@ function ky(e) {
 	let i = new Fe();
 	return i.setAttribute("position", new O(t, 3)), i.setIndex(n), i;
 }
-var Ay = new u(.88, 1, 40), jy = new x(1, 1).translate(.5, 0, 0), My = 2 * Math.PI / 3, Ny = new Le(1, 36, -My / 2, My), Py = new u(.93, 1, 36, 1, -My / 2, My), Fy = new u(.965, 1, 72), Iy = new u(.88, 1, 72), Ly = (() => {
+var Wy = new u(.88, 1, 40), Gy = new x(1, 1).translate(.5, 0, 0), Ky = 2 * Math.PI / 3, qy = new Le(1, 36, -Ky / 2, Ky), Jy = new u(.93, 1, 36, 1, -Ky / 2, Ky), Yy = new u(.965, 1, 72), Xy = new u(.88, 1, 72), Zy = (() => {
 	let e = [], t = [];
 	for (let t = 0; t <= 120; t++) {
 		let n = t / 120 * Math.PI * 2, r = 1 + .022 * Math.sin(16 * n);
@@ -42239,21 +42444,21 @@ var Ay = new u(.88, 1, 40), jy = new x(1, 1).translate(.5, 0, 0), My = 2 * Math.
 	for (let e = 0; e < 120; e++) t.push(2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 1, 2 * e + 3, 2 * e + 2);
 	let n = new Fe();
 	return n.setAttribute("position", new O(e, 3)), n.setIndex(t), n;
-})(), Ry = (() => {
+})(), Qy = (() => {
 	let e = [];
 	for (let t = 0; t < 9; t++) {
 		let n = t / 9 * Math.PI * 2 + .12 * Math.sin(t * 2.3);
 		e.push(new u(.9, 1, 8, 1, n, Math.PI * 2 / 9 - .22 - t % 3 * .06));
 	}
-	return ky(e);
-})(), zy = () => new R({
+	return Uy(e);
+})(), $y = () => new R({
 	transparent: !0,
 	depthWrite: !1,
 	polygonOffset: !0,
 	polygonOffsetFactor: -2,
 	polygonOffsetUnits: -2,
 	toneMapped: !1
-}), By = {
+}), eb = {
 	ring: [],
 	disc: [],
 	rim: [],
@@ -42267,98 +42472,98 @@ var Ay = new u(.88, 1, 40), jy = new x(1, 1).translate(.5, 0, 0), My = 2 * Math.
 	band: [],
 	wave: [],
 	shard: []
-}, Vy = {
-	ring: Ty,
-	disc: Ey,
-	rim: Dy,
-	focus: Oy,
-	wfill: Ey,
-	wrim: Ay,
-	lane: jy,
-	cone: Ny,
-	crim: Py,
-	thin: Fy,
-	band: Iy,
-	wave: Ly,
-	shard: Ry
-}, Hy = [
+}, tb = {
+	ring: zy,
+	disc: By,
+	rim: Vy,
+	focus: Hy,
+	wfill: By,
+	wrim: Wy,
+	lane: Gy,
+	cone: qy,
+	crim: Jy,
+	thin: Yy,
+	band: Xy,
+	wave: Zy,
+	shard: Qy
+}, nb = [
 	255,
 	200,
 	96
-], Uy = [
-	255,
-	240,
-	190
-], Wy = /* @__PURE__ */ new Set(["wave", "shard"]);
-function Gy(e, t) {
-	let n = By[e];
-	for (; n.length <= t;) {
-		let t = new M(Vy[e], zy());
-		Wy.has(e) && (t.material.side = 2), t.rotation.x = -Math.PI / 2, t.renderOrder = 2, t.visible = !1, X.engine.scene.add(t), n.push(t);
-	}
-	return n[t];
-}
-function Ky(e, t, n, r, i, a) {
-	e.visible = a > .01, e.visible && (e.position.set(t, X.tileMap.getHeight(t, n) + .03, n), e.scale.setScalar(r), e.material.color.setRGB(i[0] / 255, i[1] / 255, i[2] / 255, o), e.material.opacity = a);
-}
-function qy(e, t, n, r, i, a, s, c, l) {
-	let u = r - t, d = i - n, f = Math.hypot(u, d) * a;
-	e.visible = l > .01 && f > .02, e.visible && (e.position.set(t, Math.max(X.tileMap.getHeight(t, n), X.tileMap.getHeight(r, i)) + .05, n), e.rotation.z = Math.atan2(-d, u), e.scale.set(f, s, 1), e.material.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, o), e.material.opacity = l);
-}
-var Jy = [
-	255,
-	86,
-	30
-], Yy = [
-	255,
-	238,
-	220
-], Xy = [
-	24,
-	6,
-	4
-], Zy = [
-	255,
-	222,
-	150
-], Qy = [
-	255,
-	246,
-	222
-], $y = [
-	44,
-	32,
-	12
-], eb = [
-	120,
-	150,
-	176
-], tb = [
-	214,
-	232,
-	240
-], nb = [
-	240,
-	206,
-	120
 ], rb = [
 	255,
 	240,
+	190
+], ib = /* @__PURE__ */ new Set(["wave", "shard"]);
+function X(e, t) {
+	let n = eb[e];
+	for (; n.length <= t;) {
+		let t = new M(tb[e], $y());
+		ib.has(e) && (t.material.side = 2), t.rotation.x = -Math.PI / 2, t.renderOrder = 2, t.visible = !1, Y.engine.scene.add(t), n.push(t);
+	}
+	return n[t];
+}
+function ab(e, t, n, r, i, a) {
+	e.visible = a > .01, e.visible && (e.position.set(t, Y.tileMap.getHeight(t, n) + .03, n), e.scale.setScalar(r), e.material.color.setRGB(i[0] / 255, i[1] / 255, i[2] / 255, o), e.material.opacity = a);
+}
+function ob(e, t, n, r, i, a, s, c, l) {
+	let u = r - t, d = i - n, f = Math.hypot(u, d) * a;
+	e.visible = l > .01 && f > .02, e.visible && (e.position.set(t, Math.max(Y.tileMap.getHeight(t, n), Y.tileMap.getHeight(r, i)) + .05, n), e.rotation.z = Math.atan2(-d, u), e.scale.set(f, s, 1), e.material.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, o), e.material.opacity = l);
+}
+var sb = [
+	255,
+	86,
+	30
+], cb = [
+	255,
+	238,
+	220
+], lb = [
+	24,
+	6,
+	4
+], ub = [
+	255,
+	222,
+	150
+], db = [
+	255,
+	246,
+	222
+], fb = [
+	44,
+	32,
+	12
+], pb = [
+	120,
+	150,
+	176
+], mb = [
+	214,
+	232,
+	240
+], hb = [
+	240,
+	206,
+	120
+], gb = [
+	255,
+	240,
 	196
-], ib = [
+], _b = [
 	255,
 	150,
 	50
-], ab = [
+], vb = [
 	235,
 	36,
 	28
-], ob = [
+], yb = [
 	255,
 	92,
 	60
-], sb = 4.3, cb = .45, lb = null, ub = 0, db = [];
-function fb(e) {
+], bb = 4.3, xb = .45, Sb = null, Cb = 0, wb = [];
+function Tb(e) {
 	let t = null;
 	if (e.traverse((e) => {
 		!t && e.isSkinnedMesh && /^Eyes$/.test(e.name) && (t = e);
@@ -42373,47 +42578,47 @@ function fb(e) {
 		idx: r
 	};
 }
-var pb = new P();
-function mb() {
-	for (let e of Tm.values()) if (e.eye && e.root.visible) {
+var Eb = new P();
+function Db() {
+	for (let e of Em.values()) if (e.eye && e.root.visible) {
 		let { m: t, idx: n } = e.eye;
-		return pb.fromBufferAttribute(t.geometry.attributes.position, n), t.applyBoneTransform(n, pb), pb.applyMatrix4(t.matrixWorld);
+		return Eb.fromBufferAttribute(t.geometry.attributes.position, n), t.applyBoneTransform(n, Eb), Eb.applyMatrix4(t.matrixWorld);
 	}
 	return null;
 }
-function hb(e) {
-	for (lb ||= new k(1, 1, 1, 10, 1, !0).translate(0, .5, 0).rotateX(Math.PI / 2); db.length <= e;) {
-		let e = new M(lb, new R({
+function Ob(e) {
+	for (Sb ||= new k(1, 1, 1, 10, 1, !0).translate(0, .5, 0).rotateX(Math.PI / 2); wb.length <= e;) {
+		let e = new M(Sb, new R({
 			transparent: !0,
 			depthWrite: !1,
 			blending: 2,
 			toneMapped: !1
 		}));
-		e.renderOrder = 3, e.visible = !1, e.frustumCulled = !1, X.engine.scene.add(e), db.push(e);
+		e.renderOrder = 3, e.visible = !1, e.frustumCulled = !1, Y.engine.scene.add(e), wb.push(e);
 	}
-	return db[e];
+	return wb[e];
 }
-var gb = new P(), _b = new P();
-function vb(e, t, n, r, i, a, s, c) {
+var kb = new P(), Ab = new P();
+function jb(e, t, n, r, i, a, s, c) {
 	if (e.visible = c > .01, !e.visible) return;
-	let l = r - t, u = i - n, d = Math.hypot(l, u) || 1, f = mb();
-	f ? gb.copy(f) : gb.set(t + l / d * cb, X.tileMap.getHeight(t, n) + sb, n + u / d * cb), _b.set(r, X.tileMap.getHeight(r, i) + .05, i), e.position.copy(gb), e.lookAt(_b), e.scale.set(a, a, gb.distanceTo(_b)), e.material.color.setRGB(s[0] / 255 * c, s[1] / 255 * c, s[2] / 255 * c, o), e.material.opacity = 1;
+	let l = r - t, u = i - n, d = Math.hypot(l, u) || 1, f = Db();
+	f ? kb.copy(f) : kb.set(t + l / d * xb, Y.tileMap.getHeight(t, n) + bb, n + u / d * xb), Ab.set(r, Y.tileMap.getHeight(r, i) + .05, i), e.position.copy(kb), e.lookAt(Ab), e.scale.set(a, a, kb.distanceTo(Ab)), e.material.color.setRGB(s[0] / 255 * c, s[1] / 255 * c, s[2] / 255 * c, o), e.material.opacity = 1;
 }
-var yb = [
+var Mb = [
 	255,
 	122,
 	24
-], bb = [
+], Nb = [
 	255,
 	206,
 	96
-], xb = [
+], Pb = [
 	232,
 	186,
 	92
-], Sb = 2.8, Cb = null, wb = null, Tb = [];
-function Eb() {
-	if (Cb) return Cb;
+], Fb = 2.8, Ib = null, Lb = null, Rb = [];
+function zb() {
+	if (Ib) return Ib;
 	let e = [], t = [
 		[0, 0],
 		[.55, .015],
@@ -42434,13 +42639,13 @@ function Eb() {
 		for (let e of Object.keys(t.attributes)) e !== "position" && e !== "normal" && t.deleteAttribute(e);
 		return t.attributes.normal || t.computeVertexNormals(), t;
 	});
-	Cb = ln(i);
-	for (let t of [...e, ...i]) t !== Cb && t.dispose();
-	return Cb;
+	Ib = ln(i);
+	for (let t of [...e, ...i]) t !== Ib && t.dispose();
+	return Ib;
 }
-function Db(e) {
-	for (; Tb.length <= e;) {
-		wb ||= new l({
+function Bb(e) {
+	for (; Rb.length <= e;) {
+		Lb ||= new l({
 			color: new N("#b8893a"),
 			metalness: .55,
 			roughness: .42,
@@ -42448,16 +42653,16 @@ function Db(e) {
 			emissiveIntensity: .12,
 			side: 2
 		});
-		let e = new M(Eb(), wb.clone());
-		e.castShadow = !0, e.receiveShadow = !1, e.visible = !1, e.name = "ember:pan", X.engine.scene.add(e), Tb.push(e);
+		let e = new M(zb(), Lb.clone());
+		e.castShadow = !0, e.receiveShadow = !1, e.visible = !1, e.name = "ember:pan", Y.engine.scene.add(e), Rb.push(e);
 	}
-	return Tb[e];
+	return Rb[e];
 }
-var Ob = (e) => e * e * e, kb = new i(), Ab = /* @__PURE__ */ new WeakMap();
-function jb(e, t) {
+var Vb = (e) => e * e * e, Hb = new i(), Ub = /* @__PURE__ */ new WeakMap();
+function Wb(e, t) {
 	let n = e && e.map, r = n && n.image;
 	if (!t || !r || !r.width) return null;
-	let i = Ab.get(r);
+	let i = Ub.get(r);
 	if (!i) {
 		try {
 			let e = document.createElement("canvas");
@@ -42471,14 +42676,14 @@ function jb(e, t) {
 		} catch {
 			return null;
 		}
-		Ab.set(r, i);
+		Ub.set(r, i);
 	}
 	let a = n.offset.x + t.x * n.repeat.x, o = n.offset.y + t.y * n.repeat.y;
 	a -= Math.floor(a), o -= Math.floor(o);
 	let s = Math.min(i.w - 1, Math.floor(a * i.w)), c = Math.min(i.h - 1, Math.floor((n.flipY ? 1 - o : o) * i.h));
 	return i.px[(c * i.w + s) * 4 + 3];
 }
-var Mb = 6, Nb = 1.6, Pb = null, Fb = null, Ib = -1, Lb = 0, Rb = null, zb = !1, Bb = {
+var Gb = 6, Kb = 1.6, qb = null, Jb = null, Yb = -1, Xb = 0, Zb = null, Qb = !1, $b = {
 	body: [
 		1.15,
 		.8,
@@ -42504,7 +42709,7 @@ var Mb = 6, Nb = 1.6, Pb = null, Fb = null, Ib = -1, Lb = 0, Rb = null, zb = !1,
 		.56,
 		.1
 	]
-}, Vb = {
+}, ex = {
 	body: [
 		.32,
 		.85,
@@ -42515,33 +42720,33 @@ var Mb = 6, Nb = 1.6, Pb = null, Fb = null, Ib = -1, Lb = 0, Rb = null, zb = !1,
 		1.65,
 		.25
 	]
-}, Hb = [
+}, tx = [
 	.45,
 	.75,
 	1.4
-], Ub = [
+], nx = [
 	1.6,
 	.85,
 	.25
-], Wb = [
+], rx = [
 	1.6,
 	.8,
 	.3
-], Z = (e) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e), Gb = (e) => e < 0 ? 0 : e > 1 ? 1 : e, Kb = (e) => e <= 0 ? 0 : e < .55 ? 1.15 * (1 - (1 - e / .55) ** 3) : e < 1 ? 1.15 - .15 * Z((e - .55) / .45) : 1, qb = null, Jb = null, Yb = /* @__PURE__ */ new Map(), Xb = {}, Zb = new P();
-function Qb() {
-	if (qb || !X?.engine) return qb;
-	let e = X.engine.scene, t = new ti({ capacity: 48 }), n = new ni({
+], Z = (e) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e), ix = (e) => e < 0 ? 0 : e > 1 ? 1 : e, ax = (e) => e <= 0 ? 0 : e < .55 ? 1.15 * (1 - (1 - e / .55) ** 3) : e < 1 ? 1.15 - .15 * Z((e - .55) / .45) : 1, ox = null, sx = null, cx = /* @__PURE__ */ new Map(), lx = {}, ux = new P();
+function dx() {
+	if (ox || !Y?.engine) return ox;
+	let e = Y.engine.scene, t = new ti({ capacity: 48 }), n = new ni({
 		capacity: 4,
 		heightField: {
-			sample: (e, t) => X.tileMap.getHeight(e, t),
-			surface: (e, t) => X.tileMap._surface(e, t),
+			sample: (e, t) => Y.tileMap.getHeight(e, t),
+			surface: (e, t) => Y.tileMap._surface(e, t),
 			minX: 0,
 			minZ: 0,
 			get maxX() {
-				return X.tileMap.width;
+				return Y.tileMap.width;
 			},
 			get maxZ() {
-				return X.tileMap.depth;
+				return Y.tileMap.depth;
 			}
 		}
 	}), r = new It({
@@ -42559,7 +42764,7 @@ function Qb() {
 		mode: "billboard",
 		a: 1,
 		halo: 1
-	}), qb = {
+	}), ox = {
 		crystals: t,
 		frost: n,
 		quads: r,
@@ -42570,44 +42775,44 @@ function Qb() {
 		warmQuad: c,
 		warmN: 4,
 		domeOf: null
-	}, qb;
+	}, ox;
 }
 function Q(e, t) {
-	for (let e in Xb) delete Xb[e];
-	Object.assign(Xb, t), qb.quads.set(e, Xb);
+	for (let e in lx) delete lx[e];
+	Object.assign(lx, t), ox.quads.set(e, lx);
 }
-function $b(e) {
-	for (let t of e.blades || []) qb.blades.free(t);
-	for (let t of e.rocks || []) qb.rocks.free(t);
-	for (let t of e.bells || []) qb.bells.free(t);
-	e.dome && qb.domeOf === e && (qb.dome.hide(), qb.domeOf = null);
-	for (let t of e.crystals) qb.crystals.free(t);
-	for (let t of e.quads) qb.quads.free(t);
-	e.gf >= 0 && qb.frost.free(e.gf);
+function fx(e) {
+	for (let t of e.blades || []) ox.blades.free(t);
+	for (let t of e.rocks || []) ox.rocks.free(t);
+	for (let t of e.bells || []) ox.bells.free(t);
+	e.dome && ox.domeOf === e && (ox.dome.hide(), ox.domeOf = null);
+	for (let t of e.crystals) ox.crystals.free(t);
+	for (let t of e.quads) ox.quads.free(t);
+	e.gf >= 0 && ox.frost.free(e.gf);
 }
-var ex = [], tx = /* @__PURE__ */ new Map(), nx = [], rx = null;
-function ix(e) {
-	if (!nx[e]) {
-		rx ||= new l({
+var px = [], mx = /* @__PURE__ */ new Map(), hx = [], gx = null;
+function _x(e) {
+	if (!hx[e]) {
+		gx ||= new l({
 			color: 3816002,
 			roughness: .45,
 			metalness: .5
 		});
-		let t = new M(new j(.17, 8, 6), rx);
-		t.castShadow = !0, X.engine.scene.add(t), nx[e] = t;
+		let t = new M(new j(.17, 8, 6), gx);
+		t.castShadow = !0, Y.engine.scene.add(t), hx[e] = t;
 	}
-	return nx[e];
+	return hx[e];
 }
-function ax(e, t) {
-	let n = e.length || tx.size ? Qb() : null;
+function vx(e, t) {
+	let n = e.length || mx.size ? dx() : null;
 	if (!n) {
-		for (let e of nx) e.visible &&= !1;
+		for (let e of hx) e.visible &&= !1;
 		return;
 	}
 	let r = /* @__PURE__ */ new Set(), i = { n: 0 };
 	for (let t of e) {
 		r.add(t.key);
-		let e = tx.get(t.key);
+		let e = mx.get(t.key);
 		e || (e = {
 			flash: n.quads.alloc(),
 			smoke: [
@@ -42626,11 +42831,11 @@ function ax(e, t) {
 			seed: Math.abs(Math.round(t.x * 37 + t.z * 91 + t.dx * 53)) % 97,
 			t,
 			L: null
-		}, tx.set(t.key, e)), e.t = t, e.L = t.land, ox(e, t, t.land, i);
+		}, mx.set(t.key, e)), e.t = t, e.L = t.land, yx(e, t, t.land, i);
 	}
-	for (let [e, a] of tx) if (!r.has(e)) {
+	for (let [e, a] of mx) if (!r.has(e)) {
 		if (a.L != null && a.L < 3.2) {
-			a.L += t, ox(a, a.t, a.L, i);
+			a.L += t, yx(a, a.t, a.L, i);
 			continue;
 		}
 		for (let e of [
@@ -42638,12 +42843,12 @@ function ax(e, t) {
 			...a.smoke,
 			...a.kicks
 		]) n.quads.free(e);
-		tx.delete(e);
+		mx.delete(e);
 	}
-	for (let e = i.n; e < nx.length; e++) nx[e].visible && (nx[e].visible = !1);
+	for (let e = i.n; e < hx.length; e++) hx[e].visible && (hx[e].visible = !1);
 }
-function ox(e, t, n, r) {
-	let i = X.tileMap.getHeight(t.x, t.z), a = t.r;
+function yx(e, t, n, r) {
+	let i = Y.tileMap.getHeight(t.x, t.z), a = t.r;
 	if (n == null) {
 		Q(e.flash, {
 			frame: "dragonEmbers",
@@ -42711,19 +42916,19 @@ function ox(e, t, n, r) {
 		});
 	});
 	for (let i = 0; i < 3; i++) {
-		let o = n - i * .08 - e.seed % 5 * .01, s = ix(r.n++);
+		let o = n - i * .08 - e.seed % 5 * .01, s = _x(r.n++);
 		if (o <= 0) {
 			s.visible = !1;
 			continue;
 		}
 		let c = a - i * .6, l = Math.min(c, o * 26 * Math.exp(-o * .55)), u = 1.6, d = l % u / u, f = Math.floor(l / u), p = (i - 1) * t.w * .45, m = t.x + t.dx * l - t.dz * p, h = t.z + t.dz * l + t.dx * p, g = .55 * Math.exp(-f * .55) * Math.sin(Math.PI * d) * (l < c - .05);
-		s.visible = o < 3, s.position.set(m, X.tileMap.getHeight(m, h) + .17 + g * 1.4, h);
-		let _ = e.kicks[i * 2 + f % 2], v = t.x + t.dx * f * u - t.dz * p, y = t.z + t.dz * f * u + t.dx * p, b = X.tileMap.getHeight(v, y) < .5;
+		s.visible = o < 3, s.position.set(m, Y.tileMap.getHeight(m, h) + .17 + g * 1.4, h);
+		let _ = e.kicks[i * 2 + f % 2], v = t.x + t.dx * f * u - t.dz * p, y = t.z + t.dz * f * u + t.dx * p, b = Y.tileMap.getHeight(v, y) < .5;
 		Q(_, {
 			frame: "dust",
 			index: Math.min(2, Math.floor(d * 3)),
 			x: v,
-			y: X.tileMap.getHeight(v, y) + .25 + .3 * d,
+			y: Y.tileMap.getHeight(v, y) + .25 + .3 * d,
 			z: y,
 			mode: "billboard",
 			scale: .9 + .9 * d,
@@ -42734,14 +42939,14 @@ function ox(e, t, n, r) {
 		});
 	}
 }
-var sx = /* @__PURE__ */ new Map(), cx = /* @__PURE__ */ new Set();
-function lx(e, t, n, r, i) {
-	cx.clear();
+var bx = /* @__PURE__ */ new Map(), xx = /* @__PURE__ */ new Set();
+function Sx(e, t, n, r, i) {
+	xx.clear();
 	let a = null;
 	for (let o of e || []) {
 		if (o.kind !== "pitch") continue;
-		cx.add(o.key);
-		let e = sx.get(o.key);
+		xx.add(o.key);
+		let e = bx.get(o.key);
 		e || (e = {
 			quads: [
 				0,
@@ -42754,7 +42959,7 @@ function lx(e, t, n, r, i) {
 			splash: t.quads.alloc(),
 			smoke: t.quads.alloc(),
 			seed: Math.abs(Math.round(o.x * 97 + o.z * 31)) % 97 + 1
-		}, sx.set(o.key, e));
+		}, bx.set(o.key, e));
 		let s = n(o.x, o.z), c = o.a, l = o.age, u = e.seed;
 		e.quads.forEach((e, t) => {
 			let n = t / 5 * Math.PI * 2 + u * .7, a = o.r * (t ? .55 : .05) * (.8 + .2 * ((u + t) % 3)), d = .8 + .25 * Math.sin(l * 7 + t * 1.9 + u);
@@ -42826,35 +43031,35 @@ function lx(e, t, n, r, i) {
 			]
 		});
 	}
-	for (let [e, n] of sx) if (!cx.has(e)) {
+	for (let [e, n] of bx) if (!xx.has(e)) {
 		for (let e of [
 			...n.quads,
 			n.embers,
 			n.splash,
 			n.smoke
 		]) t.quads.free(e);
-		sx.delete(e);
+		bx.delete(e);
 	}
 	return a;
 }
-function ux(e, t, n, r, i) {
-	if (!qb && !r && !e.length) return;
-	let a = Qb();
+function Cx(e, t, n, r, i) {
+	if (!ox && !r && !e.length) return;
+	let a = dx();
 	if (!a) return;
 	a.warmN > 0 && --a.warmN === 0 && (a.crystals.unwarm(), a.frost.unwarm(), a.dome.unwarm(), a.blades.unwarm(), a.rocks.unwarm(), a.bells.unwarm(), a.quads.free(a.warmQuad));
-	let o = /* @__PURE__ */ new Set(), s = (e, t) => X.tileMap.getHeight(e, t);
-	X.engine.camera.getWorldDirection(Zb);
-	let c = Math.hypot(Zb.x, Zb.z) || 1, l = -Zb.x / c, u = -Zb.z / c, d = null;
+	let o = /* @__PURE__ */ new Set(), s = (e, t) => Y.tileMap.getHeight(e, t);
+	Y.engine.camera.getWorldDirection(ux);
+	let c = Math.hypot(ux.x, ux.z) || 1, l = -ux.x / c, u = -ux.z / c, d = null;
 	for (let n of e) {
 		o.add(n.key);
-		let e = Yb.get(n.key);
+		let e = cx.get(n.key);
 		e || (e = {
 			crystals: [],
 			quads: [],
 			gf: -1,
 			landed: !1,
 			seed: (n.seed >>> 0) % 8192
-		}, Yb.set(n.key, e));
+		}, cx.set(n.key, e));
 		let r = n.land;
 		if (n.id === "frost_nova") {
 			if (e.gf < 0 && (e.gf = a.frost.add({
@@ -42909,7 +43114,7 @@ function ux(e, t, n, r, i) {
 				if (n.h < 0) continue;
 				let e = (r - n.start) / .13, i = Z((r - .55) / .3), o = Z((r - .88) / .3);
 				a.crystals.set(n.h, {
-					rise: Kb(e) * (1 - o),
+					rise: ax(e) * (1 - o),
 					crack: i,
 					glint: Z((r - .08 - n.start) / .38),
 					glow: 1 + .35 * Math.exp(-Math.max(0, r - n.start - .07) / .1) + .2 * t + .5 * i
@@ -42937,9 +43142,9 @@ function ux(e, t, n, r, i) {
 				mode: "flat",
 				scale: 2 * n.r / 8 * (.35 + .65 * t),
 				rot: n.age * .9,
-				r: Bb.glyph[0],
-				g: Bb.glyph[1],
-				b: Bb.glyph[2],
+				r: $b.glyph[0],
+				g: $b.glyph[1],
+				b: $b.glyph[2],
 				a: .85 * t * i * (r != null && r < .12 ? 1.25 : 1)
 			}), r != null) {
 				e.landed || (e.landed = !0, e.ring = a.quads.alloc(), e.over = a.quads.alloc(), e.quads.push(e.ring, e.over), e.dead = n.reached.slice(0, 6).map((t) => {
@@ -42962,9 +43167,9 @@ function ux(e, t, n, r, i) {
 					z: n.z,
 					mode: "flat",
 					scale: 2.2 * n.r / 6 * (.15 + .85 * t),
-					r: Bb.ring[0],
-					g: Bb.ring[1],
-					b: Bb.ring[2],
+					r: $b.ring[0],
+					g: $b.ring[1],
+					b: $b.ring[2],
 					a: .9 * (1 - Z((r - .2) / .3))
 				}), Q(e.over, {
 					frame: "partySunburst",
@@ -42974,9 +43179,9 @@ function ux(e, t, n, r, i) {
 					z: n.z + u * .3,
 					mode: "billboard",
 					scale: 1.5,
-					r: Bb.burst[0],
-					g: Bb.burst[1],
-					b: Bb.burst[2],
+					r: $b.burst[0],
+					g: $b.burst[1],
+					b: $b.burst[2],
 					a: 1 - Z((r - .15) / .2),
 					halo: 1
 				});
@@ -43003,9 +43208,9 @@ function ux(e, t, n, r, i) {
 						z: t.z + u * .15,
 						mode: "billboard",
 						scale: i,
-						r: Bb.body[0],
-						g: Bb.body[1],
-						b: Bb.body[2],
+						r: $b.body[0],
+						g: $b.body[1],
+						b: $b.body[2],
 						a: .9 * Math.max(0, Math.min(1, (.32 - e) / .14))
 					}), Q(t.core, {
 						frame: "partyPillar",
@@ -43015,9 +43220,9 @@ function ux(e, t, n, r, i) {
 						z: t.z + u * .17,
 						mode: "billboard",
 						scale: i,
-						r: Bb.core[0],
-						g: Bb.core[1],
-						b: Bb.core[2],
+						r: $b.core[0],
+						g: $b.core[1],
+						b: $b.core[2],
 						a: Math.max(0, Math.min(1, (.24 - e) / .1)),
 						halo: 1
 					}), Q(t.foot, {
@@ -43029,9 +43234,9 @@ function ux(e, t, n, r, i) {
 						mode: "flat",
 						scale: 1.1,
 						rot: e * 2,
-						r: Bb.burst[0],
-						g: Bb.burst[1],
-						b: Bb.burst[2],
+						r: $b.burst[0],
+						g: $b.burst[1],
+						b: $b.burst[2],
 						a: Math.max(0, 1 - e / .4),
 						halo: 1
 					});
@@ -43056,7 +43261,7 @@ function ux(e, t, n, r, i) {
 			].map(() => a.quads.alloc()), e.body = a.quads.alloc(), e.core = a.quads.alloc(), e.foot = a.quads.alloc(), e.quads.push(...e.orbs, e.body, e.core, e.foot));
 			let t = s(n.x, n.z) + 1.2, i = s(n.tx, n.tz) + .9;
 			e.orbs.forEach((e, a) => {
-				let o = Gb((r - a * .05) / .3), s = Math.sin(o * Math.PI) * .6;
+				let o = ix((r - a * .05) / .3), s = Math.sin(o * Math.PI) * .6;
 				Q(e, {
 					frame: "partyHolyOrb",
 					index: Math.floor(r * 12) % 2,
@@ -43065,9 +43270,9 @@ function ux(e, t, n, r, i) {
 					z: n.z + (n.tz - n.z) * o + u * .2,
 					mode: "billboard",
 					scale: 1.2,
-					r: Vb.core[0],
-					g: Vb.core[1],
-					b: Vb.core[2],
+					r: ex.core[0],
+					g: ex.core[1],
+					b: ex.core[2],
 					a: +(o > 0 && o < 1),
 					halo: 1
 				});
@@ -43081,10 +43286,10 @@ function ux(e, t, n, r, i) {
 				z: n.tz + u * .3,
 				mode: "billboard",
 				scale: f,
-				r: Vb.body[0],
-				g: Vb.body[1],
-				b: Vb.body[2],
-				a: o > 0 ? .85 * Gb((.45 - o) / .18) : 0
+				r: ex.body[0],
+				g: ex.body[1],
+				b: ex.body[2],
+				a: o > 0 ? .85 * ix((.45 - o) / .18) : 0
 			}), Q(e.core, {
 				frame: "partyPillar",
 				index: 0,
@@ -43093,10 +43298,10 @@ function ux(e, t, n, r, i) {
 				z: n.tz + u * .32,
 				mode: "billboard",
 				scale: f,
-				r: Vb.core[0],
-				g: Vb.core[1],
-				b: Vb.core[2],
-				a: o > 0 ? Gb((.28 - o) / .1) : 0,
+				r: ex.core[0],
+				g: ex.core[1],
+				b: ex.core[2],
+				a: o > 0 ? ix((.28 - o) / .1) : 0,
 				halo: 1
 			}), Q(e.foot, {
 				frame: "partySunburst",
@@ -43107,9 +43312,9 @@ function ux(e, t, n, r, i) {
 				mode: "flat",
 				scale: 1,
 				rot: o * 2,
-				r: Vb.core[0],
-				g: Vb.core[1],
-				b: Vb.core[2],
+				r: ex.core[0],
+				g: ex.core[1],
+				b: ex.core[2],
 				a: o > 0 ? Math.max(0, 1 - o / .5) : 0,
 				halo: 1
 			});
@@ -43135,9 +43340,9 @@ function ux(e, t, n, r, i) {
 				mode: "flat",
 				scale: .32 + .14 * Z(r / .3),
 				rot: r * .8,
-				r: Bb.glyph[0],
-				g: Bb.glyph[1],
-				b: Bb.glyph[2],
+				r: $b.glyph[0],
+				g: $b.glyph[1],
+				b: $b.glyph[2],
 				a: .9 * t
 			}), e.bursts.forEach((e, t) => {
 				let i = n.reached[t], a = r - .15;
@@ -43149,9 +43354,9 @@ function ux(e, t, n, r, i) {
 					z: i.z + u * .2,
 					mode: "billboard",
 					scale: .9,
-					r: Bb.burst[0],
-					g: Bb.burst[1],
-					b: Bb.burst[2],
+					r: $b.burst[0],
+					g: $b.burst[1],
+					b: $b.burst[2],
 					a: a > 0 ? Math.max(0, 1 - a / .4) : 0,
 					halo: 1
 				});
@@ -43203,7 +43408,7 @@ function ux(e, t, n, r, i) {
 				});
 			});
 		} else if (n.id === "shield_wall" && r != null) e.snaps || (e.snaps = n.reached.slice(0, 8).map(() => a.quads.alloc()), e.quads.push(...e.snaps)), e.snaps.forEach((e, t) => {
-			let i = n.reached[t], a = Gb(r / .35);
+			let i = n.reached[t], a = ix(r / .35);
 			Q(e, {
 				frame: "partyRing",
 				index: a < .5 ? 0 : 1,
@@ -43212,14 +43417,14 @@ function ux(e, t, n, r, i) {
 				z: i.z,
 				mode: "flat",
 				scale: .25 + .2 * a,
-				r: Ub[0],
-				g: Ub[1],
-				b: Ub[2],
+				r: nx[0],
+				g: nx[1],
+				b: nx[2],
 				a: 1 - a
 			});
 		});
 		else if (n.id === "aura_wall") {
-			if ((!a.domeOf || !Yb.has(a.domeOf.key)) && (a.dome.show({
+			if ((!a.domeOf || !cx.has(a.domeOf.key)) && (a.dome.show({
 				x: n.x,
 				y: s(n.x, n.z),
 				z: n.z,
@@ -43229,7 +43434,7 @@ function ux(e, t, n, r, i) {
 				let r = e.t * .6 % 1;
 				a.dome.set({
 					rise: Z(e.t / .35),
-					dissolve: 1 - Gb(n.k / .8),
+					dissolve: 1 - ix(n.k / .8),
 					sweepA: r,
 					sweepB: (r + .5) % 1
 				});
@@ -43242,9 +43447,9 @@ function ux(e, t, n, r, i) {
 			mode: "flat",
 			scale: .85 + .05 * Math.sin(e.t * 4),
 			rot: e.t * .5,
-			r: Hb[0],
-			g: Hb[1],
-			b: Hb[2],
+			r: tx[0],
+			g: tx[1],
+			b: tx[2],
 			a: .9 * Z(e.t / .25),
 			halo: 1
 		});
@@ -43255,7 +43460,7 @@ function ux(e, t, n, r, i) {
 				2,
 				3
 			].map(() => a.quads.alloc()), e.quads.push(e.pot, e.fire, ...e.smoke), e.t = 0), e.t += t;
-			let r = Gb(n.k), i = .45 + .28 * Math.hypot(n.tx - n.fx, n.tz - n.fz), o = (e) => {
+			let r = ix(n.k), i = .45 + .28 * Math.hypot(n.tx - n.fx, n.tz - n.fz), o = (e) => {
 				let t = n.fx + (n.tx - n.fx) * e, r = n.fz + (n.tz - n.fz) * e;
 				return [
 					t,
@@ -43335,9 +43540,9 @@ function ux(e, t, n, r, i) {
 			z: n.z + u * .2,
 			mode: "billboard",
 			scale: 1.5,
-			r: Wb[0],
-			g: Wb[1],
-			b: Wb[2],
+			r: rx[0],
+			g: rx[1],
+			b: rx[2],
 			a: 1,
 			halo: 1
 		});
@@ -43361,9 +43566,9 @@ function ux(e, t, n, r, i) {
 					z: n.tz + Math.sin(s) * c,
 					mode: "billboard",
 					scale: .9 + .3 * t,
-					r: Wb[0],
-					g: Wb[1],
-					b: Wb[2],
+					r: rx[0],
+					g: rx[1],
+					b: rx[2],
 					a: t,
 					halo: 1
 				});
@@ -43381,65 +43586,65 @@ function ux(e, t, n, r, i) {
 				a: +(r < .3),
 				halo: 1
 			});
-		} else if (wx[n.id]) {
-			let i = wx[n.id](n, e, r, a, s, l, u, t);
+		} else if (Lx[n.id]) {
+			let i = Lx[n.id](n, e, r, a, s, l, u, t);
 			i && (!d || i.k > d.k) && (d = i);
 		}
 	}
-	for (let [e, t] of Yb) o.has(e) || ($b(t), Yb.delete(e));
+	for (let [e, t] of cx) o.has(e) || (fx(t), cx.delete(e));
 	{
-		let e = lx(i, a, s, l, u);
+		let e = Sx(i, a, s, l, u);
 		e && (!d || e.k > d.k) && (d = e);
 	}
-	Jb && (d && d.k > .02 ? Jb.set(d.x, s(d.x, d.z) + 1.4, d.z, {
+	sx && (d && d.k > .02 ? sx.set(d.x, s(d.x, d.z) + 1.4, d.z, {
 		color: d.color,
 		intensity: 2.6 * d.k / (n ?? 1),
 		distance: 6.5,
 		decay: 1.5,
 		flicker: .08
-	}) : Jb.off()), a.domeOf && !Yb.has(a.domeOf.key) && (a.dome.hide(), a.domeOf = null), a.crystals.update(t), a.frost.update(t), a.blades.update(t), a.rocks.update(t), a.bells.update(t), a.quads.update();
+	}) : sx.off()), a.domeOf && !cx.has(a.domeOf.key) && (a.dome.hide(), a.domeOf = null), a.crystals.update(t), a.frost.update(t), a.blades.update(t), a.rocks.update(t), a.bells.update(t), a.quads.update();
 }
-var dx = [
+var wx = [
 	1.6,
 	1.3,
 	.85
-], fx = [
+], Tx = [
 	2,
 	1.85,
 	1.45
-], px = [
+], Ex = [
 	1.7,
 	.22,
 	.32
-], mx = [
+], Dx = [
 	.45,
 	1.5,
 	.6
-], hx = [
+], Ox = [
 	.75,
 	.72,
 	.8
-], gx = [
+], kx = [
 	.55,
 	.75,
 	1.7
-], _x = [
+], Ax = [
 	.55,
 	.95,
 	1.9
-], vx = [
+], jx = [
 	.35,
 	1.45,
 	1.25
-], yx = [
+], Mx = [
 	.75,
 	1.55,
 	.3
-], bx = [
+], Nx = [
 	1.15,
 	.45,
 	1.65
-], xx = [
+], Px = [
 	.7,
 	.58,
 	.42
@@ -43448,26 +43653,26 @@ var dx = [
 	g: e[1] * t,
 	b: e[2] * t
 });
-function Sx(e, t, n) {
+function Fx(e, t, n) {
 	if (!e[t]) {
 		e[t] = [];
 		for (let r = 0; r < n; r++) {
-			let n = qb.quads.alloc();
+			let n = ox.quads.alloc();
 			n >= 0 && (e[t].push(n), e.quads.push(n));
 		}
 	}
 	return e[t];
 }
-var Cx = (e, t) => {
+var Ix = (e, t) => {
 	let n = Math.hypot(e, t) || 1;
 	return {
 		dirX: t / n,
 		dirZ: -e / n
 	};
-}, wx = {
+}, Lx = {
 	vault(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = e.air || .3, c = e.hit == null ? n >= s + .25 ? n - s : null : e.hit, [l, u, d, f, ...p] = Sx(t, "q", 11), m = p.slice(0, 5), h = p.slice(5), g = i(e.tx, e.tz), _ = i(e.fx, e.fz), v = Z(n / s), y = c == null ? 1 : 1 - Z((c - .3) / .4);
+		let s = e.air || .3, c = e.hit == null ? n >= s + .25 ? n - s : null : e.hit, [l, u, d, f, ...p] = Fx(t, "q", 11), m = p.slice(0, 5), h = p.slice(5), g = i(e.tx, e.tz), _ = i(e.fx, e.fz), v = Z(n / s), y = c == null ? 1 : 1 - Z((c - .3) / .4);
 		Q(l, {
 			frame: "heroSigil",
 			x: e.tx,
@@ -43476,7 +43681,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: .1 + .14 * v,
 			rot: n * 2.2,
-			...$(dx, .5 + .6 * v),
+			...$(wx, .5 + .6 * v),
 			a: .95 * y
 		}), h.forEach((t, r) => {
 			let i = r * 3.1416 + .8, a = n, o = .25 + .45 * Z(a / .35);
@@ -43488,7 +43693,7 @@ var Cx = (e, t) => {
 				z: e.fz + Math.sin(i) * o,
 				mode: "billboard",
 				scale: 1.6,
-				...$(xx),
+				...$(Px),
 				a: .8 * (1 - Z(a / .45))
 			});
 		});
@@ -43500,7 +43705,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .62 * Z(b / .1),
-			...$(dx, .9),
+			...$(wx, .9),
 			a: b >= 0 ? 1 - Z((b - .45) / .4) : 0
 		}), Q(d, {
 			frame: "impact",
@@ -43510,7 +43715,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 2.8,
-			...$(fx),
+			...$(Tx),
 			a: +(b >= 0 && b < .25),
 			halo: 1
 		}), Q(f, {
@@ -43521,7 +43726,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .15 + .5 * Z(b / .35),
-			...$(xx, 1.2),
+			...$(Px, 1.2),
 			a: b >= 0 ? .8 * (1 - Z(b / .45)) : 0
 		}), m.forEach((n, r) => {
 			let i = r * 1.2566 + t.seed % 5 * .2, a = .35 + .9 * Z(b / .45);
@@ -43533,7 +43738,7 @@ var Cx = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: 2.3,
-				...$(xx),
+				...$(Px),
 				a: b >= 0 ? 1 - Z(b / .6) : 0
 			});
 		}), c == null ? {
@@ -43558,7 +43763,7 @@ var Cx = (e, t) => {
 	},
 	cutting_wave(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = Sx(t, "q", 3), u = e.tx - e.fx, d = e.tz - e.fz, f = Math.hypot(u, d) || 1, p = u / f, m = d / f, h = 3 * Z(n / .35), g = 1 - Z((n - .45) / .35), _ = e.fx + p * h, v = e.fz + m * h, y = i(_, v), b = Cx(u, d);
+		let [s, c, l] = Fx(t, "q", 3), u = e.tx - e.fx, d = e.tz - e.fz, f = Math.hypot(u, d) || 1, p = u / f, m = d / f, h = 3 * Z(n / .35), g = 1 - Z((n - .45) / .35), _ = e.fx + p * h, v = e.fz + m * h, y = i(_, v), b = Ix(u, d);
 		return Q(s, {
 			frame: "heroWaveLit",
 			index: Math.floor(n * 24) % 4,
@@ -43568,7 +43773,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			...b,
 			scale: .75,
-			...$(fx),
+			...$(Tx),
 			a: g,
 			halo: 1
 		}), Q(c, {
@@ -43580,7 +43785,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			...b,
 			scale: .6,
-			...$(dx),
+			...$(wx),
 			a: .8 * g
 		}), Q(l, {
 			frame: "heroFangCrestLit",
@@ -43590,7 +43795,7 @@ var Cx = (e, t) => {
 			z: v + o * .2,
 			mode: "billboard",
 			scale: .85,
-			...$(fx),
+			...$(Tx),
 			a: g,
 			halo: 1
 		}), {
@@ -43606,7 +43811,7 @@ var Cx = (e, t) => {
 	},
 	earthshatter(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = i(e.x, e.z), [c, l, ...u] = Sx(t, "q", 8);
+		let s = i(e.x, e.z), [c, l, ...u] = Fx(t, "q", 8);
 		if (!t.rocks) {
 			t.rocks = [], t.spec = [];
 			for (let n = 0; n < 12; n++) {
@@ -43629,7 +43834,7 @@ var Cx = (e, t) => {
 			}
 		}
 		for (let e of t.spec) r.rocks.set(e.h, {
-			rise: Kb((n - e.start) / .14) * (1 - Z((n - 1) / .35)),
+			rise: ax((n - e.start) / .14) * (1 - Z((n - 1) / .35)),
 			crack: Z((n - .65) / .3)
 		});
 		return Q(c, {
@@ -43640,7 +43845,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: .35 * Z(n / .15),
 			rot: t.seed % 7 * .4,
-			...$(xx, 1.1),
+			...$(Px, 1.1),
 			a: 1 - Z((n - 1) / .35)
 		}), Q(l, {
 			frame: "partyRing",
@@ -43650,7 +43855,7 @@ var Cx = (e, t) => {
 			z: e.z,
 			mode: "flat",
 			scale: .2 + .4 * Z(n / .3),
-			...$(dx, .9),
+			...$(wx, .9),
 			a: 1 - Z((n - .1) / .3)
 		}), u.forEach((t, r) => {
 			let i = r * 1.047 + .3, a = n - .12, o = .6 + .8 * Z(a / .5);
@@ -43662,7 +43867,7 @@ var Cx = (e, t) => {
 				z: e.z + Math.sin(i) * o,
 				mode: "billboard",
 				scale: 2.4,
-				...$(xx),
+				...$(Px),
 				a: a > 0 ? 1 - Z(a / .7) : 0
 			});
 		}), {
@@ -43691,7 +43896,7 @@ var Cx = (e, t) => {
 			palette: 0,
 			seed: t.seed + n * 13
 		}));
-		let [s] = Sx(t, "q", 1), c = i(e.x, e.z) + .6, l = Z(n / .25), u = Z((n - 4.6) / .45), d = .8;
+		let [s] = Fx(t, "q", 1), c = i(e.x, e.z) + .6, l = Z(n / .25), u = Z((n - 4.6) / .45), d = .8;
 		return t.blades.forEach((t, i) => {
 			if (t < 0) return;
 			let a = n * 5.2 + i * Math.PI * 2 / 3, o = Math.cos(a), s = Math.sin(a);
@@ -43720,7 +43925,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: .32,
 			rot: -n * 6,
-			...$(dx, .75),
+			...$(wx, .75),
 			a: .75 * l * (1 - u)
 		}), {
 			x: e.x,
@@ -43735,7 +43940,7 @@ var Cx = (e, t) => {
 	},
 	kidney_shot(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = Sx(t, "q", 2), l = i(e.tx, e.tz);
+		let [s, c] = Fx(t, "q", 2), l = i(e.tx, e.tz);
 		return Q(s, {
 			frame: "crit",
 			index: Math.min(3, Math.floor(n * 12)),
@@ -43744,7 +43949,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 2.4,
-			...$(px, 1.2),
+			...$(Ex, 1.2),
 			a: +(n < .35),
 			halo: 1
 		}), Q(c, {
@@ -43773,7 +43978,7 @@ var Cx = (e, t) => {
 	},
 	fan_of_knives(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = Sx(t, "q", 5), c = Sx(t, "h", Math.min(4, e.reached.length)), l = Math.atan2(e.tz - e.z, e.tx - e.x), u = 3 * Z(n / .28), d = i(e.x, e.z) + .6;
+		let s = Fx(t, "q", 5), c = Fx(t, "h", Math.min(4, e.reached.length)), l = Math.atan2(e.tz - e.z, e.tx - e.x), u = 3 * Z(n / .28), d = i(e.x, e.z) + .6;
 		return s.forEach((t, r) => {
 			let i = l + (r - 2) * .26, a = Math.cos(i), o = Math.sin(i);
 			Q(t, {
@@ -43783,9 +43988,9 @@ var Cx = (e, t) => {
 				y: d,
 				z: e.z + o * (.3 + u),
 				mode: "flat",
-				...Cx(a, o),
+				...Ix(a, o),
 				scale: .6,
-				...$(mx, 1.2),
+				...$(Dx, 1.2),
 				a: +(n < .3),
 				halo: 1
 			});
@@ -43799,7 +44004,7 @@ var Cx = (e, t) => {
 				z: s.z + o * .3,
 				mode: "billboard",
 				scale: 2,
-				...$(mx, 1.3),
+				...$(Dx, 1.3),
 				a: +(c > 0 && c < .28),
 				halo: 1
 			});
@@ -43807,7 +44012,7 @@ var Cx = (e, t) => {
 	},
 	shadowstep(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = e.air || 0, c = (e.hit == null ? n >= s + .25 ? n - s : null : e.hit) ?? -1, l = Sx(t, "p", 8), [u, d] = Sx(t, "q", 2), f = i(e.tx, e.tz);
+		let s = e.air || 0, c = (e.hit == null ? n >= s + .25 ? n - s : null : e.hit) ?? -1, l = Fx(t, "p", 8), [u, d] = Fx(t, "q", 2), f = i(e.tx, e.tz);
 		return l.forEach((t, r) => {
 			let a = r < 4 ? {
 				x: e.fx,
@@ -43840,7 +44045,7 @@ var Cx = (e, t) => {
 			mode: "billboard",
 			scale: 1.1,
 			rot: .6,
-			...$(px, 1.3),
+			...$(Ex, 1.3),
 			a: +(c >= 0 && c < .28),
 			halo: 1
 		}), Q(d, {
@@ -43851,7 +44056,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .32,
 			mode: "billboard",
 			scale: 2.4,
-			...$(px, 1.4),
+			...$(Ex, 1.4),
 			a: +(c > .02 && c < .38),
 			halo: 1
 		}), c >= 0 ? {
@@ -43867,9 +44072,9 @@ var Cx = (e, t) => {
 	},
 	caltrops(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = Sx(t, "q", 14), [c] = Sx(t, "r", 1), l = 1 - Z((n - 5.4) / .6), u = Math.max(.6, e.r);
+		let s = Fx(t, "q", 14), [c] = Fx(t, "r", 1), l = 1 - Z((n - 5.4) / .6), u = Math.max(.6, e.r);
 		return s.forEach((r, a) => {
-			let o = (a * 137.5 + t.seed) % 360 * Math.PI / 180, s = u * .85 * Math.sqrt((a * 61 + t.seed) % 97 / 97), c = e.tx + Math.cos(o) * s, d = e.tz + Math.sin(o) * s, f = Gb((n - a * .015) / .25), p = .6 + .4 * Math.sin(n * 6 + a * 1.7);
+			let o = (a * 137.5 + t.seed) % 360 * Math.PI / 180, s = u * .85 * Math.sqrt((a * 61 + t.seed) % 97 / 97), c = e.tx + Math.cos(o) * s, d = e.tz + Math.sin(o) * s, f = ix((n - a * .015) / .25), p = .6 + .4 * Math.sin(n * 6 + a * 1.7);
 			Q(r, {
 				frame: "partyIceShard",
 				index: a % 4,
@@ -43878,7 +44083,7 @@ var Cx = (e, t) => {
 				z: d,
 				mode: "billboard",
 				scale: .55,
-				...$(hx, .8 + .6 * p),
+				...$(Ox, .8 + .6 * p),
 				a: f > 0 ? l : 0
 			});
 		}), Q(c, {
@@ -43889,13 +44094,13 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * u / 6,
-			...$(px, .5),
+			...$(Ex, .5),
 			a: .7 * Z(n / .3) * l
 		}), null;
 	},
 	flare(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u, ...d] = Sx(t, "q", 10), f = i(e.tx, e.tz), p = n - .7;
+		let [s, c, l, u, ...d] = Fx(t, "q", 10), f = i(e.tx, e.tz), p = n - .7;
 		return Q(s, {
 			frame: "heroSigil",
 			x: e.tx,
@@ -43904,7 +44109,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: .1 + .12 * Z(n / .7),
 			rot: n * 2.2,
-			...$(Wb, .9),
+			...$(rx, .9),
 			a: n < .7 ? .8 + .2 * Math.sin(n * 30) : 1 - Z(p / .3)
 		}), Q(c, {
 			frame: "pillar",
@@ -43914,7 +44119,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .2,
 			mode: "billboard",
 			scale: 1.4,
-			...$(Wb, 1.1),
+			...$(rx, 1.1),
 			a: p > 0 ? 1 - Z((p - .25) / .3) : 0,
 			halo: 1
 		}), Q(l, {
@@ -43928,7 +44133,7 @@ var Cx = (e, t) => {
 			r: 2,
 			g: 1.5,
 			b: .7,
-			a: p > 0 ? Gb((.25 - p) / .1) : 0,
+			a: p > 0 ? ix((.25 - p) / .1) : 0,
 			halo: 1
 		}), Q(u, {
 			frame: "impact",
@@ -43953,7 +44158,7 @@ var Cx = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: 1,
-				...$(Wb),
+				...$(rx),
 				a: p > 0 ? 1 - Z((p - .25) / .35) : 0,
 				halo: 1
 			});
@@ -43970,7 +44175,7 @@ var Cx = (e, t) => {
 	},
 	gather(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = Sx(t, "q", 2), l = Sx(t, "p", Math.min(5, e.reached.length)), u = i(e.tx, e.tz), d = 1 - Z((n - .5) / .35);
+		let [s, c] = Fx(t, "q", 2), l = Fx(t, "p", Math.min(5, e.reached.length)), u = i(e.tx, e.tz), d = 1 - Z((n - .5) / .35);
 		return Q(s, {
 			frame: "partySwirl",
 			index: Math.floor(n * 8) % 2,
@@ -43980,7 +44185,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: e.r * 2 / 5 * (1 - .6 * Z(n / .5)),
 			rot: n * 7,
-			...$(gx, 1.1),
+			...$(kx, 1.1),
 			a: d
 		}), Q(c, {
 			frame: "partySwirl",
@@ -43991,7 +44196,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: e.r * 2 / 7 * (1 - .6 * Z(n / .5)),
 			rot: -n * 9,
-			...$(gx, 1.4),
+			...$(kx, 1.4),
 			a: .8 * d,
 			halo: 1
 		}), l.forEach((t, r) => {
@@ -44003,9 +44208,9 @@ var Cx = (e, t) => {
 				y: i(s, c) + .4,
 				z: c,
 				mode: "flat",
-				...Cx(e.tx - a.x, e.tz - a.z),
+				...Ix(e.tx - a.x, e.tz - a.z),
 				scale: .45,
-				...$(gx, 1.3),
+				...$(kx, 1.3),
 				a: +(n < .45)
 			});
 		}), {
@@ -44040,7 +44245,7 @@ var Cx = (e, t) => {
 				1.9
 			]
 		};
-		let s = Sx(t, "s", Math.min(5, e.reached.length)), c = Z((n - 2.4) / .3);
+		let s = Fx(t, "s", Math.min(5, e.reached.length)), c = Z((n - 2.4) / .3);
 		if (!t.spikes) {
 			t.spikes = [];
 			for (let n of e.reached.slice(0, 5)) for (let e = 0; e < 2; e++) {
@@ -44059,7 +44264,7 @@ var Cx = (e, t) => {
 			}
 		}
 		return t.spikes.forEach((e) => r.crystals.set(e, {
-			rise: Kb(n / .13) * (1 - c),
+			rise: ax(n / .13) * (1 - c),
 			crack: Z((n - 2.1) / .3),
 			glint: Z(n / .4),
 			glow: 1.1
@@ -44078,7 +44283,7 @@ var Cx = (e, t) => {
 				z: s.z + o * .12,
 				mode: "billboard",
 				scale: 1.15 - .1 * Z(n / .1),
-				...$(_x, .85),
+				...$(Ax, .85),
 				a: +(n > .05) * (1 - c),
 				halo: 1
 			});
@@ -44095,7 +44300,7 @@ var Cx = (e, t) => {
 	},
 	blizzard(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = Sx(t, "q", 3), u = Sx(t, "f", 18), d = i(e.tx, e.tz), f = Z(n / .4) * (1 - Z((n - 5.4) / .6)), p = Math.max(.6, e.r);
+		let [s, c, l] = Fx(t, "q", 3), u = Fx(t, "f", 18), d = i(e.tx, e.tz), f = Z(n / .4) * (1 - Z((n - 5.4) / .6)), p = Math.max(.6, e.r);
 		return Q(l, {
 			frame: "partyFrostFloor",
 			x: e.tx,
@@ -44104,7 +44309,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 4,
 			rot: .3,
-			...$(_x, .55),
+			...$(Ax, .55),
 			a: .8 * f
 		}), Q(s, {
 			frame: "partySwirl",
@@ -44115,7 +44320,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 5 * 1.1,
 			rot: n * 2.4,
-			...$(_x, .9),
+			...$(Ax, .9),
 			a: .85 * f
 		}), Q(c, {
 			frame: "partySwirl",
@@ -44126,7 +44331,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 5 * .75,
 			rot: -n * 3.6,
-			...$(_x, 1.1),
+			...$(Ax, 1.1),
 			a: .85 * f,
 			halo: 1
 		}), u.forEach((t, r) => {
@@ -44139,7 +44344,7 @@ var Cx = (e, t) => {
 				z: c,
 				mode: "billboard",
 				scale: 1.4,
-				...$(_x, 1.3),
+				...$(Ax, 1.3),
 				a: f * +(i < .95)
 			});
 		}), {
@@ -44155,7 +44360,7 @@ var Cx = (e, t) => {
 	},
 	sanctuary(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s] = Sx(t, "q", 1), c = Sx(t, "m", 8), l = Sx(t, "r", Math.min(3, e.reached.length)), u = i(e.tx, e.tz), d = Z(n / .3) * (1 - Z((n - 3.5) / .5)), f = Math.max(.6, e.r);
+		let [s] = Fx(t, "q", 1), c = Fx(t, "m", 8), l = Fx(t, "r", Math.min(3, e.reached.length)), u = i(e.tx, e.tz), d = Z(n / .3) * (1 - Z((n - 3.5) / .5)), f = Math.max(.6, e.r);
 		return Q(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -44164,7 +44369,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * f / 8,
 			rot: n * .6,
-			...$(Vb.core, .8),
+			...$(ex.core, .8),
 			a: .9 * d,
 			halo: 1
 		}), c.forEach((t, r) => {
@@ -44177,7 +44382,7 @@ var Cx = (e, t) => {
 				z: e.tz + Math.sin(a) * o,
 				mode: "billboard",
 				scale: .9,
-				...$(Vb.core),
+				...$(ex.core),
 				a: d * (1 - i),
 				halo: 1
 			});
@@ -44191,7 +44396,7 @@ var Cx = (e, t) => {
 				mode: "flat",
 				scale: .9,
 				rot: n,
-				...$(Vb.core, .9),
+				...$(ex.core, .9),
 				a: d,
 				halo: 1
 			});
@@ -44208,7 +44413,7 @@ var Cx = (e, t) => {
 	},
 	consecrate(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = Sx(t, "q", 2), l = Sx(t, "s", 5), u = i(e.tx, e.tz), d = Z(n / .4) * (1 - Z((n - 7.4) / .6)), f = Math.max(.6, e.r);
+		let [s, c] = Fx(t, "q", 2), l = Fx(t, "s", 5), u = i(e.tx, e.tz), d = Z(n / .4) * (1 - Z((n - 7.4) / .6)), f = Math.max(.6, e.r);
 		return Q(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -44217,7 +44422,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * f / 8,
 			rot: -n * .3,
-			...$(Bb.glyph, 1),
+			...$($b.glyph, 1),
 			a: .9 * d,
 			halo: 1
 		}), Q(c, {
@@ -44228,7 +44433,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * f / 6,
-			...$(Bb.ring, 1.1),
+			...$($b.ring, 1.1),
 			a: .8 * d
 		}), l.forEach((t, r) => {
 			let i = r * 1.2566 + n * .2, a = f * .6, o = (n * .5 + r * .2) % 1;
@@ -44240,7 +44445,7 @@ var Cx = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: .45,
-				...$(Bb.body, .7),
+				...$($b.body, .7),
 				a: d * .6 * Math.sin(o * Math.PI)
 			});
 		}), {
@@ -44256,7 +44461,7 @@ var Cx = (e, t) => {
 	},
 	revive(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u] = Sx(t, "q", 4), d = Sx(t, "m", 6), f = i(e.tx, e.tz), p = .9, m = 3 * p;
+		let [s, c, l, u] = Fx(t, "q", 4), d = Fx(t, "m", 6), f = i(e.tx, e.tz), p = .9, m = 3 * p;
 		return Q(s, {
 			frame: "partyPillar",
 			index: 1 + Math.min(2, Math.floor(n / .15)),
@@ -44265,8 +44470,8 @@ var Cx = (e, t) => {
 			z: e.tz + o * .2,
 			mode: "billboard",
 			scale: p,
-			...$(Bb.body),
-			a: .95 * Gb((1 - n) / .4)
+			...$($b.body),
+			a: .95 * ix((1 - n) / .4)
 		}), Q(c, {
 			frame: "partyPillar",
 			index: 0,
@@ -44275,8 +44480,8 @@ var Cx = (e, t) => {
 			z: e.tz + o * .22,
 			mode: "billboard",
 			scale: p,
-			...$(Bb.core),
-			a: Gb((.5 - n) / .2),
+			...$($b.core),
+			a: ix((.5 - n) / .2),
 			halo: 1
 		}), Q(l, {
 			frame: "partySunburst",
@@ -44287,7 +44492,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 1.4,
 			rot: n * 2,
-			...$(Bb.burst),
+			...$($b.burst),
 			a: Math.max(0, 1 - n / .6),
 			halo: 1
 		}), Q(u, {
@@ -44298,11 +44503,11 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.4,
-			...$(Bb.burst),
+			...$($b.burst),
 			a: n > .3 ? 1 - Z((n - .45) / .25) : 0,
 			halo: 1
 		}), d.forEach((t, r) => {
-			let i = Gb((n - r * .08) / 1.1), a = r * 1.047;
+			let i = ix((n - r * .08) / 1.1), a = r * 1.047;
 			Q(t, {
 				frame: "partyHolyOrb",
 				index: r % 2,
@@ -44311,7 +44516,7 @@ var Cx = (e, t) => {
 				z: e.tz + Math.sin(a) * .3,
 				mode: "billboard",
 				scale: .9,
-				...$(Bb.core),
+				...$($b.core),
 				a: i > 0 && i < 1 ? 1 - i : 0,
 				halo: 1
 			});
@@ -44328,7 +44533,7 @@ var Cx = (e, t) => {
 	},
 	judgement(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u] = Sx(t, "q", 4), d = Sx(t, "six", 6), f = i(e.tx, e.tz), p = Math.max(.6, e.r), m = n - .8;
+		let [s, c, l, u] = Fx(t, "q", 4), d = Fx(t, "six", 6), f = i(e.tx, e.tz), p = Math.max(.6, e.r), m = n - .8;
 		Q(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -44337,7 +44542,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 8 * (.4 + .6 * Z(n / .4)),
 			rot: n * 1.2,
-			...$(Bb.glyph),
+			...$($b.glyph),
 			a: .9 * (1 - Z((n - 1.2) / .4)),
 			halo: 1
 		}), d.forEach((t, r) => {
@@ -44350,8 +44555,8 @@ var Cx = (e, t) => {
 				z: u + o * .1,
 				mode: "billboard",
 				scale: .5,
-				...$(Bb.body),
-				a: c > 0 ? Gb((.35 - c) / .12) : 0,
+				...$($b.body),
+				a: c > 0 ? ix((.35 - c) / .12) : 0,
 				halo: 1
 			});
 		});
@@ -44364,8 +44569,8 @@ var Cx = (e, t) => {
 			z: e.tz + o * .25,
 			mode: "billboard",
 			scale: h,
-			...$(Bb.body, 1.2),
-			a: m > 0 ? Gb((.45 - m) / .15) : 0
+			...$($b.body, 1.2),
+			a: m > 0 ? ix((.45 - m) / .15) : 0
 		}), Q(l, {
 			frame: "partyPillar",
 			index: 0,
@@ -44374,8 +44579,8 @@ var Cx = (e, t) => {
 			z: e.tz + o * .27,
 			mode: "billboard",
 			scale: h,
-			...$(Bb.core, 1.2),
-			a: m > 0 ? Gb((.3 - m) / .1) : 0,
+			...$($b.core, 1.2),
+			a: m > 0 ? ix((.3 - m) / .1) : 0,
 			halo: 1
 		}), Q(u, {
 			frame: "partySunburst",
@@ -44386,7 +44591,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 1.8,
 			rot: m * 2,
-			...$(Bb.burst),
+			...$($b.burst),
 			a: m > 0 ? Math.max(0, 1 - m / .45) : 0,
 			halo: 1
 		}), {
@@ -44402,7 +44607,7 @@ var Cx = (e, t) => {
 	},
 	binding_roots(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s] = Sx(t, "q", 1), c = Sx(t, "t", Math.min(15, e.reached.length * 3)), l = i(e.tx, e.tz), u = 1 - Z((n - 2.1) / .4);
+		let [s] = Fx(t, "q", 1), c = Fx(t, "t", Math.min(15, e.reached.length * 3)), l = i(e.tx, e.tz), u = 1 - Z((n - 2.1) / .4);
 		return Q(s, {
 			frame: "partyRing",
 			index: n < .15 ? 0 : 1,
@@ -44411,7 +44616,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * Math.max(.6, e.r) / 6 * (.4 + .6 * Z(n / .25)),
-			...$(yx, .9),
+			...$(Mx, .9),
 			a: 1 - Z((n - .3) / .4)
 		}), c.forEach((t, r) => {
 			let s = e.reached[Math.floor(r / 3)], c = r % 3 * 2.094 + .5, l = s.x + Math.cos(c) * .22, d = s.z + Math.sin(c) * .22;
@@ -44441,7 +44646,7 @@ var Cx = (e, t) => {
 	},
 	old_marks(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = Sx(t, "q", 3), u = i(e.tx, e.tz), d = e.k || 1;
+		let [s, c, l] = Fx(t, "q", 3), u = i(e.tx, e.tz), d = e.k || 1;
 		return Q(s, {
 			frame: "heroRunes",
 			index: (d - 1) % 2,
@@ -44450,7 +44655,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: .7 + .15 * d,
-			...$(d >= 3 ? bx : vx, 1.1 + .2 * d),
+			...$(d >= 3 ? Nx : jx, 1.1 + .2 * d),
 			a: 1 - Z((n - .45) / .3),
 			halo: 1
 		}), Q(c, {
@@ -44461,7 +44666,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .32,
 			mode: "billboard",
 			scale: 2.6,
-			...$(bx, 1.3),
+			...$(Nx, 1.3),
 			a: +(d >= 3 && n < .35),
 			halo: 1
 		}), Q(l, {
@@ -44472,7 +44677,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.3,
-			...$(bx, 1.2),
+			...$(Nx, 1.2),
 			a: d >= 3 ? Math.max(0, 1 - n / .4) : 0,
 			halo: 1
 		}), d >= 3 ? {
@@ -44488,7 +44693,7 @@ var Cx = (e, t) => {
 	},
 	spirit_totem(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = i(e.tx, e.tz), c = Z(n / .4), l = Z((n - 7.4) / .6), u = n % 1.5 / 1.5, [d, f] = Sx(t, "q", 2);
+		let s = i(e.tx, e.tz), c = Z(n / .4), l = Z((n - 7.4) / .6), u = n % 1.5 / 1.5, [d, f] = Fx(t, "q", 2);
 		t.bells ||= [r.bells.spawn({
 			x: e.tx,
 			y: -500,
@@ -44519,7 +44724,7 @@ var Cx = (e, t) => {
 			mode: "flat",
 			scale: 2.2,
 			rot: n * .4,
-			...$(vx, .8),
+			...$(jx, .8),
 			a: .85 * c * (1 - l),
 			halo: 1
 		}), Q(f, {
@@ -44530,7 +44735,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .3 + .7 * (1 - u),
-			...$(vx, 1.2),
+			...$(jx, 1.2),
 			a: c * (1 - l) * (1 - Z(u / .8))
 		}), {
 			x: e.tx,
@@ -44545,7 +44750,7 @@ var Cx = (e, t) => {
 	},
 	thunder_drum(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = Sx(t, "q", 3), u = Sx(t, "g", Math.min(5, e.reached.length)), d = i(e.tx, e.tz), f = Z(n / .3), p = Math.max(.6, e.r);
+		let [s, c, l] = Fx(t, "q", 3), u = Fx(t, "g", Math.min(5, e.reached.length)), d = i(e.tx, e.tz), f = Z(n / .3), p = Math.max(.6, e.r);
 		return Q(s, {
 			frame: "partyRing",
 			index: n < .12 ? 0 : 1,
@@ -44554,7 +44759,7 @@ var Cx = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * p / 6 * (.15 + .95 * f),
-			...$(vx, 1.4),
+			...$(jx, 1.4),
 			a: 1 - Z((n - .25) / .3),
 			halo: 1
 		}), Q(c, {
@@ -44579,7 +44784,7 @@ var Cx = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.5,
-			...$(vx, 1.3),
+			...$(jx, 1.3),
 			a: Math.max(0, 1 - n / .3),
 			halo: 1
 		}), u.forEach((t, r) => {
@@ -44591,9 +44796,9 @@ var Cx = (e, t) => {
 				y: i(a.x, a.z) + .4,
 				z: a.z,
 				mode: "flat",
-				...Cx(a.x - e.tx, a.z - e.tz),
+				...Ix(a.x - e.tx, a.z - e.tz),
 				scale: .55,
-				...$(vx, 1.2),
+				...$(jx, 1.2),
 				a: +(o > 0 && o < .4)
 			});
 		}), {
@@ -44608,7 +44813,7 @@ var Cx = (e, t) => {
 		};
 	},
 	aura_stun(e, t, n, r, i, a, o, s) {
-		let [c] = Sx(t, "q", 1);
+		let [c] = Fx(t, "q", 1);
 		return t.t = (t.t || 0) + s, Q(c, {
 			frame: "stun",
 			index: Math.floor(t.t * 10) % 4,
@@ -44625,7 +44830,7 @@ var Cx = (e, t) => {
 		}), null;
 	},
 	aura_frozen(e, t, n, r, i, a, o, s) {
-		let [c] = Sx(t, "q", 1);
+		let [c] = Fx(t, "q", 1);
 		return t.t = (t.t || 0) + s, Q(c, {
 			frame: "partyIceShellLit",
 			index: 0,
@@ -44634,13 +44839,13 @@ var Cx = (e, t) => {
 			z: e.z + o * .12,
 			mode: "billboard",
 			scale: 1.1,
-			...$(_x, .85),
+			...$(Ax, .85),
 			a: Z(t.t / .1),
 			halo: 1
 		}), null;
 	},
 	aura_root(e, t, n, r, i, a, o, s) {
-		let c = Sx(t, "q", 3);
+		let c = Fx(t, "q", 3);
 		return t.t = (t.t || 0) + s, c.forEach((t, n) => {
 			let r = n * 2.094 + .5, s = e.x + Math.cos(r) * .22, c = e.z + Math.sin(r) * .22;
 			Q(t, {
@@ -44659,7 +44864,7 @@ var Cx = (e, t) => {
 		}), null;
 	}
 };
-function Tx(e) {
+function Rx(e) {
 	let t = JSON.stringify(e), n = 2166136261, r = 16777619;
 	for (let e = 0; e < t.length; e++) {
 		let i = t.charCodeAt(e);
@@ -44667,7 +44872,7 @@ function Tx(e) {
 	}
 	return `${t.length}.${(n >>> 0).toString(36)}.${(r >>> 0).toString(36)}`;
 }
-var Ex = (e) => Tx(e.map((e) => [
+var zx = (e) => Rx(e.map((e) => [
 	e.id,
 	e.x,
 	e.z,
@@ -44675,16 +44880,16 @@ var Ex = (e) => Tx(e.map((e) => [
 	+!!e.arch,
 	e.tavern ? e.tavern.pieces.length : 0,
 	e.fleet ? e.fleet.lit ? 1 : 2 : 0
-])), Dx = {
+])), Bx = {
 	ready: !1,
 	prepare(e, t = "vale") {
-		if (!X || Up) return !1;
-		let n = Kn(e).level, r = `${t}|${Tx(n)}`;
-		if (r === Bp.current || Bp.has(r) || Gp?.key === r) return !1;
-		Yp();
+		if (!Y || Wp) return !1;
+		let n = Kn(e).level, r = `${t}|${Rx(n)}`;
+		if (r === Vp.current || Vp.has(r) || Kp?.key === r) return !1;
+		Xp();
 		try {
-			let e = X.prepareWorld(n, () => !0);
-			Gp = {
+			let e = Y.prepareWorld(n, () => !0);
+			Kp = {
 				key: r,
 				level: n,
 				world: e,
@@ -44692,108 +44897,108 @@ var Ex = (e) => Tx(e.map((e) => [
 				wait: null,
 				done: !1,
 				t0: performance.now()
-			}, setTimeout(Jp, qp);
+			}, setTimeout(Yp, Jp);
 		} catch (e) {
-			return console.warn("[luminati] building a level ahead:", e), Gp = null, !1;
+			return console.warn("[luminati] building a level ahead:", e), Kp = null, !1;
 		}
 		return !0;
 	},
 	get game() {
-		return X;
+		return Y;
 	},
 	loadStats() {
-		let e = X?.engine?.renderer;
+		let e = Y?.engine?.renderer;
 		return {
-			swap: X?.loadStats?.lastSwap ?? null,
+			swap: Y?.loadStats?.lastSwap ?? null,
 			programs: e?.info?.programs?.length ?? 0,
 			geometries: e?.info?.memory?.geometries ?? 0,
 			textures: e?.info?.memory?.textures ?? 0,
-			kept: Bp.size,
-			ahead: Gp ? Gp.done ? "ready" : "building" : "",
-			last: Wp
+			kept: Vp.size,
+			ahead: Kp ? Kp.done ? "ready" : "building" : "",
+			last: Gp
 		};
 	},
 	async load(e, t = [], n = "vale") {
-		let r = ++Op, i = Kn(e).level, a = `${n}|${Tx(i)}`, o = Ex(t);
-		Up = !0, Dp = Bp.swap(a, async ({ back: e, keep: s }) => {
+		let r = ++kp, i = Kn(e).level, a = `${n}|${Rx(i)}`, o = zx(t);
+		Wp = !0, Op = Vp.swap(a, async ({ back: e, keep: s }) => {
 			let c = null;
-			if (!X) await Cy(i), Wp = "built";
+			if (!Y) await Ly(i), Gp = "built";
 			else {
-				let t = !e && Gp && Gp.key === a ? Gp : null;
-				t && (Gp = null);
+				let t = !e && Kp && Kp.key === a ? Kp : null;
+				t && (Kp = null);
 				let n = e ? e.kept.level : t ? t.level : i;
-				Wp = e ? "kept" : t ? "ahead" : "built";
-				let { aside: r } = await X.swapLevel(n, {
+				Gp = e ? "kept" : t ? "ahead" : "built";
+				let { aside: r } = await Y.swapLevel(n, {
 					spawn: i.spawn,
 					keep: s,
 					kept: e ? e.kept : null,
-					prepared: t ? Zp(t) : null
+					prepared: t ? Qp(t) : null
 				});
 				if (r) {
-					for (let e of Zm) X.engine.scene.remove(e);
+					for (let e of dh) Y.engine.scene.remove(e);
 					c = {
 						kept: r,
-						env: Zm,
-						made: rh,
-						envKey: Hp
-					}, Zm = [], rh = /* @__PURE__ */ new Map();
+						env: dh,
+						made: _h,
+						envKey: Up
+					}, dh = [], _h = /* @__PURE__ */ new Map();
 				}
 			}
-			if (r === Op && (n !== Yv && (Yv = n, Jv.clear()), wy(), zb = !!i.environment?.interior, Dx.settings({ dof: kp }), V_(i, n)), r === Op && e && e.envKey === o) {
-				y_(Zm, rh), Zm = e.env, rh = e.made;
-				for (let e of Zm) X.engine.scene.add(e), e.update?.(0, X.engine.camera);
-				Hp = o;
-			} else e && y_(e.env, e.made), r === Op && await C_(t, n), r === Op ? Hp = o : (y_(Zm, rh), Zm = [], rh = /* @__PURE__ */ new Map(), Hp = "");
+			if (r === kp && (n !== ly && (ly = n, cy.clear()), Ry(), Qb = !!i.environment?.interior, Bx.settings({ dof: Ap }), tv(i, n)), r === kp && e && e.envKey === o) {
+				N_(dh, _h), dh = e.env, _h = e.made;
+				for (let e of dh) Y.engine.scene.add(e), e.update?.(0, Y.engine.camera);
+				Up = o;
+			} else e && N_(e.env, e.made), r === kp && await L_(t, n), r === kp ? Up = o : (N_(dh, _h), dh = [], _h = /* @__PURE__ */ new Map(), Up = "");
 			return c;
 		});
 		try {
-			await Dp, b_();
+			await Op, P_();
 		} finally {
-			Up = Bp.busy;
+			Wp = Vp.busy;
 		}
-		return r === Op;
+		return r === kp;
 	},
 	settings(e = {}) {
-		if (e.dof && (kp = e.dof), (e.res === "sharp" || e.res === "balanced" || e.res === "fast") && (Ap = e.res), X?.engine && (Ap !== "sharp" || jp !== "sharp")) {
-			let e = X.engine, t = Math.min(globalThis.devicePixelRatio || 1, e.maxPixelRatio || yp), n = Ap === "fast" ? 1.5 : Ap === "balanced" ? 2 : 0;
-			X.resolution && (X.resolution.manual = n > 0), e.renderScale = n > 0 ? Math.min(1, n / t) : 1, jp = Ap;
+		if (e.dof && (Ap = e.dof), (e.res === "sharp" || e.res === "balanced" || e.res === "fast") && (jp = e.res), Y?.engine && (jp !== "sharp" || Mp !== "sharp")) {
+			let e = Y.engine, t = Math.min(globalThis.devicePixelRatio || 1, e.maxPixelRatio || bp), n = jp === "fast" ? 1.5 : jp === "balanced" ? 2 : 0;
+			Y.resolution && (Y.resolution.manual = n > 0), e.renderScale = n > 0 ? Math.min(1, n / t) : 1, Mp = jp;
 		}
-		e.bright > 0 && (j_ = e.bright), e.figLit > 0 && (N_ = e.figLit), e.carryUp > 0 && (Mb = e.carryUp), e.carryGain > 0 && (Nb = e.carryGain), e.figMax > 0 && (P_ = e.figMax), (e.figures === "models" || e.figures === "sprites") && (lm = e.figures), [
+		e.bright > 0 && (G_ = e.bright), e.figLit > 0 && (q_ = e.figLit), e.carryUp > 0 && (Gb = e.carryUp), e.carryGain > 0 && (Kb = e.carryGain), e.figMax > 0 && (J_ = e.figMax), (e.figures === "models" || e.figures === "sprites") && (um = e.figures), [
 			"chosen",
 			"doors",
 			"all",
 			"sprites"
-		].includes(e.landmarks) && (Qm = e.landmarks);
-		let t = X?.postfx?.settings;
+		].includes(e.landmarks) && (fh = e.landmarks);
+		let t = Y?.postfx?.settings;
 		t?.dof && Object.assign(t.dof, {
-			enabled: kp !== "off" && !zb,
+			enabled: Ap !== "off" && !Qb,
 			focusRange: 1e4,
 			tiltShift: .45,
 			tiltCenter: .5,
 			tiltWidth: .7,
 			tiltFeather: .15
-		}), (e.quality === "high" || e.quality === "low") && (Pp = e.quality), gy();
+		}), (e.quality === "high" || e.quality === "low") && (Fp = e.quality), Ay();
 	},
 	frame(e) {
-		if (!X || !X.engine) return;
-		if (M_ = e.bright > 0 ? e.bright : 1, xy.x = e.focus[0], xy.y = e.focus[1], xy.z = e.focus[2], xy.ppu = e.ppu, Number.isFinite(e.hour) && Math.abs((X.lighting?.timeOfDay ?? -1) - e.hour) > .004 && X.setTime(e.hour), e.weather && X.weather?.weather !== e.weather && X.setWeather(e.weather), tg && Number.isFinite(e.hour) && Math.abs(e.hour - ig) > .02) {
-			ig = e.hour;
-			let t = lg(e.hour);
-			tg.color.copy(t.col).multiplyScalar(.4 + 1.1 * t.k), rg && (rg.color.copy(t.col), rg.opacity = t.k);
+		if (!Y || !Y.engine) return;
+		if (K_ = e.bright > 0 ? e.bright : 1, Fy.x = e.focus[0], Fy.y = e.focus[1], Fy.z = e.focus[2], Fy.ppu = e.ppu, Number.isFinite(e.hour) && Math.abs((Y.lighting?.timeOfDay ?? -1) - e.hour) > .004 && Y.setTime(e.hour), e.weather && Y.weather?.weather !== e.weather && Y.setWeather(e.weather), hg && Number.isFinite(e.hour) && Math.abs(e.hour - vg) > .02) {
+			vg = e.hour;
+			let t = Cg(e.hour);
+			hg.color.copy(t.col).multiplyScalar(.4 + 1.1 * t.k), _g && (_g.color.copy(t.col), _g.opacity = t.k);
 		}
-		X.lighting?.settings && (X.lighting.settings.fogMul = 1 + .6 * (e.fog || 0), X.lighting.settings.pointLightMul = e.ambient?.lamps ?? 1), e.hero && X.player && (wy(), X.player.position.set(e.hero[0], X.tileMap.getHeight(e.hero[0], e.hero[1]), e.hero[1])), F_ = R_();
-		let t = /* @__PURE__ */ new Map(), n = X.engine.camera, r = /* @__PURE__ */ new Map();
-		Em++, Dm = performance.now(), n.getWorldDirection(um);
-		let i = Math.atan2(-um.x, -um.z);
+		Y.lighting?.settings && (Y.lighting.settings.fogMul = 1 + .6 * (e.fog || 0), Y.lighting.settings.pointLightMul = e.ambient?.lamps ?? 1), e.hero && Y.player && (Ry(), Y.player.position.set(e.hero[0], Y.tileMap.getHeight(e.hero[0], e.hero[1]), e.hero[1])), Y_ = Q_();
+		let t = /* @__PURE__ */ new Map(), n = Y.engine.camera, r = /* @__PURE__ */ new Map();
+		Dm++, Om = performance.now(), n.getWorldDirection(dm);
+		let i = Math.atan2(-dm.x, -dm.z);
 		for (let a of e.actors) {
 			let o = r.get(a.name) || 0;
-			if (r.set(a.name, o + 1), Jm(a, a.key ?? `${a.name}#${o}`, Math.max(0, Math.min(.1, e.dt || 0)), i)) continue;
-			let s = im(a.name);
+			if (r.set(a.name, o + 1), ch(a, a.key ?? `${a.name}#${o}`, Math.max(0, Math.min(.1, e.dt || 0)), i)) continue;
+			let s = am(a.name);
 			if (!s) continue;
-			let c = a.cw ? a.cw / s.meta.cw : 1, l = am(s, c), u = t.get(l) || 0;
+			let c = a.cw ? a.cw / s.meta.cw : 1, l = om(s, c), u = t.get(l) || 0;
 			t.set(l, u + 1);
-			let d = sm(l, u);
-			d.visible = !0, d.material.emissiveIntensity !== F_ && (d.material.emissiveIntensity = F_), (d._col !== a.col || d._row !== a.row) && d.setFrame(a.col, a.row), cm(d, a.x, a.z, (s.meta.ch - s.meta.ay) * c, l.pixelsPerUnit * c);
+			let d = cm(l, u);
+			d.visible = !0, d.material.emissiveIntensity !== Y_ && (d.material.emissiveIntensity = Y_), (d._col !== a.col || d._row !== a.row) && d.setFrame(a.col, a.row), lm(d, a.x, a.z, (s.meta.ch - s.meta.ay) * c, l.pixelsPerUnit * c);
 			let f = a.flash || 0, p = f ? 0 : Math.round((a.warn || 0) * 20) / 20;
 			if (d._emberFlash !== f || d._emberWarn !== p) {
 				d._emberFlash = f, d._emberWarn = p;
@@ -44804,10 +45009,10 @@ var Ex = (e) => Tx(e.map((e) => [
 			Math.abs(d.opacity - m) > .01 && (d.opacity = m), d.update(0, n);
 		}
 		for (let r of e.bits || []) {
-			let e = Qv(r), i = t.get(e) || 0;
+			let e = fy(r), i = t.get(e) || 0;
 			t.set(e, i + 1);
-			let a = $v(e, i), o = r.glow ? 1.6 : .3;
-			a.visible = !0, a.material.emissiveIntensity !== o && (a.material.emissiveIntensity = o), cm(a, r.x, r.z, r.canvas.height - r.ay - r.lift, bp);
+			let a = py(e, i), o = r.glow ? 1.6 : .3;
+			a.visible = !0, a.material.emissiveIntensity !== o && (a.material.emissiveIntensity = o), lm(a, r.x, r.z, r.canvas.height - r.ay - r.lift, xp);
 			let s = r.flash || 0;
 			if (a._emberFlash !== s) {
 				a._emberFlash = s;
@@ -44816,11 +45021,11 @@ var Ex = (e) => Tx(e.map((e) => [
 			}
 			a.update(0, n);
 		}
-		for (let [e, n] of om) {
+		for (let [e, n] of sm) {
 			let r = t.get(e) || 0;
 			for (let e = r; e < n.length; e++) n[e].visible && (n[e].visible = !1);
 		}
-		Ym();
+		lh();
 		let a = {
 			ring: 0,
 			disc: 0,
@@ -44836,27 +45041,27 @@ var Ex = (e) => Tx(e.map((e) => [
 			wave: 0,
 			shard: 0
 		};
-		for (let t of e.rings || []) Ky(Gy("ring", a.ring++), t.x, t.z, 1, t.col, t.a);
+		for (let t of e.rings || []) ab(X("ring", a.ring++), t.x, t.z, 1, t.col, t.a);
 		if (e.mark) {
-			let t = Gy("focus", a.focus++);
-			Ky(t, e.mark.x, e.mark.z, 1, [
+			let t = X("focus", a.focus++);
+			ab(t, e.mark.x, e.mark.z, 1, [
 				255,
 				226,
 				150
-			], .7 + .2 * Math.sin(Lb * 4)), t.rotation.z = Lb, Lb += (e.dt || 0) * .9;
+			], .7 + .2 * Math.sin(Xb * 4)), t.rotation.z = Xb, Xb += (e.dt || 0) * .9;
 		}
 		let o = performance.now() * .001;
 		for (let t of e.cages || []) {
 			if (t.open || !e.shields) continue;
 			let n = .8 + .2 * Math.sin(o * 3.2 + t.x * 1.7);
-			Ky(Gy("wfill", a.wfill++), t.x, t.z, t.r, Hy, .12 * n), Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r, Hy, .8 * n), t.held > 0 && Ky(Gy("disc", a.disc++), t.x, t.z, t.r * (.15 + .85 * t.held), Uy, .42);
+			ab(X("wfill", a.wfill++), t.x, t.z, t.r, nb, .12 * n), ab(X("wrim", a.wrim++), t.x, t.z, t.r, nb, .8 * n), t.held > 0 && ab(X("disc", a.disc++), t.x, t.z, t.r * (.15 + .85 * t.held), rb, .42);
 		}
 		if (e.shields && e.shields.n > 0) {
 			let t = e.shields;
-			Ky(Gy("band", a.band++), t.x, t.z, .9, Hy, .5);
+			ab(X("band", a.band++), t.x, t.z, .9, nb, .5);
 			for (let e = 0; e < t.of; e++) {
 				let n = o * 1.1 + e / t.of * Math.PI * 2;
-				Ky(Gy("disc", a.disc++), t.x + Math.cos(n) * .9, t.z + Math.sin(n) * .9, .15, e < t.n ? Uy : [
+				ab(X("disc", a.disc++), t.x + Math.cos(n) * .9, t.z + Math.sin(n) * .9, .15, e < t.n ? rb : [
 					90,
 					70,
 					40
@@ -44865,7 +45070,7 @@ var Ex = (e) => Tx(e.map((e) => [
 		}
 		for (let t of e.hazards || []) {
 			let e = t.kind === "pitch" ? .8 + .2 * Math.sin(performance.now() * .009 + t.x * 5.3) : 1;
-			Ky(Gy("disc", a.disc++), t.x, t.z, t.r, t.col, (t.kind === "pitch" ? .9 : .82) * t.a), Ky(Gy("rim", a.rim++), t.x, t.z, t.r, t.rim, (t.kind === "pitch" ? .22 * e : .42) * t.a), t.kind === "pitch" && Ky(Gy("wfill", a.wfill++), t.x, t.z, t.r * .85, [
+			ab(X("disc", a.disc++), t.x, t.z, t.r, t.col, (t.kind === "pitch" ? .9 : .82) * t.a), ab(X("rim", a.rim++), t.x, t.z, t.r, t.rim, (t.kind === "pitch" ? .22 * e : .42) * t.a), t.kind === "pitch" && ab(X("wfill", a.wfill++), t.x, t.z, t.r * .85, [
 				255,
 				92,
 				20
@@ -44873,117 +45078,131 @@ var Ex = (e) => Tx(e.map((e) => [
 		}
 		for (let t of e.warns || []) {
 			let e = t.heavy ? 1 : .62, n = t.hit > 0 ? t.hit : 1, r = 1 - (1 - t.p) * (1 - t.p);
-			t.lane ? (qy(Gy("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w * 1.25, Xy, .3 * e * n), qy(Gy("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w, Jy, .16 * e * n), qy(Gy("lane", a.lane++), t.x, t.z, t.tx, t.tz, t.p, t.w * .7, t.hit > 0 ? Yy : Jy, (.22 + .28 * t.p) * e * n), Ky(Gy("wrim", a.wrim++), t.tx, t.tz, t.heavy ? .42 : .3, t.hit > 0 ? Yy : Jy, (.35 + .4 * t.p) * e * n)) : (Ky(Gy("wrim", a.wrim++), t.tx, t.tz, t.r * 1.1, Xy, .5 * n), Ky(Gy("wfill", a.wfill++), t.tx, t.tz, t.r * r, t.hit > 0 ? Yy : Jy, (.26 + .3 * t.p) * n), Ky(Gy("wrim", a.wrim++), t.tx, t.tz, t.r, t.hit > 0 ? Yy : Jy, (.7 + .3 * t.p) * n));
+			t.lane ? (ob(X("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w * 1.25, lb, .3 * e * n), ob(X("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w, sb, .16 * e * n), ob(X("lane", a.lane++), t.x, t.z, t.tx, t.tz, t.p, t.w * .7, t.hit > 0 ? cb : sb, (.22 + .28 * t.p) * e * n), ab(X("wrim", a.wrim++), t.tx, t.tz, t.heavy ? .42 : .3, t.hit > 0 ? cb : sb, (.35 + .4 * t.p) * e * n)) : (ab(X("wrim", a.wrim++), t.tx, t.tz, t.r * 1.1, lb, .5 * n), ab(X("wfill", a.wfill++), t.tx, t.tz, t.r * r, t.hit > 0 ? cb : sb, (.26 + .3 * t.p) * n), ab(X("wrim", a.wrim++), t.tx, t.tz, t.r, t.hit > 0 ? cb : sb, (.7 + .3 * t.p) * n));
 		}
 		let s = 0, c = 0, l = null;
-		ub = 0, ex.length = 0;
+		Cb = 0, px.length = 0;
 		for (let t of e.tells || []) {
 			if (t.kind === "canticle") {
 				let e = t.r, n = Math.max(.2, e * t.p), r = t.hit > 0 ? t.hit : 1;
 				if (t.broke) {
-					let r = 1 - t.hit, i = Gy("shard", a.shard++), o = Gy("shard", a.shard++);
-					Ky(i, t.x, t.z, n + 1.4 * r + .2, r < .15 ? Qy : Zy, .95 * t.hit), i.visible && (i.rotation.z = .5 * r), Ky(o, t.x, t.z, e * (1 + .22 * r), r < .15 ? Qy : Zy, .75 * t.hit), o.visible && (o.rotation.z = -.35 * r + .2), Ky(Gy("disc", a.disc++), t.x, t.z, n, Qy, .12 * t.hit * t.hit);
+					let r = 1 - t.hit, i = X("shard", a.shard++), o = X("shard", a.shard++);
+					ab(i, t.x, t.z, n + 1.4 * r + .2, r < .15 ? db : ub, .95 * t.hit), i.visible && (i.rotation.z = .5 * r), ab(o, t.x, t.z, e * (1 + .22 * r), r < .15 ? db : ub, .75 * t.hit), o.visible && (o.rotation.z = -.35 * r + .2), ab(X("disc", a.disc++), t.x, t.z, n, db, .12 * t.hit * t.hit);
 					continue;
 				}
 				let i = t.hit > 0 ? 0 : 1, o = t.age * .7;
-				Ky(Gy("thin", a.thin++), t.x, t.z, e, Zy, .45 * r), Ky(Gy("disc", a.disc++), t.x, t.z, n, Zy, .06 * r), Ky(Gy("thin", a.thin++), t.x, t.z, n + .08, $y, .45 * r), Ky(Gy("band", a.band++), t.x, t.z, n, i ? Zy : Qy, (.72 + .25 * t.p) * r);
+				ab(X("thin", a.thin++), t.x, t.z, e, ub, .45 * r), ab(X("disc", a.disc++), t.x, t.z, n, ub, .06 * r), ab(X("thin", a.thin++), t.x, t.z, n + .08, fb, .45 * r), ab(X("band", a.band++), t.x, t.z, n, i ? ub : db, (.72 + .25 * t.p) * r);
 				for (let e = 0; e < 3; e++) {
-					let r = (o + e / 3) % 1, s = Gy("wave", a.wave++);
-					Ky(s, t.x, t.z, Math.max(.25, n * r), Zy, .5 * Math.sin(r * Math.PI) * i), s.visible && (s.rotation.z = (e % 2 ? -1 : 1) * t.age * .35);
+					let r = (o + e / 3) % 1, s = X("wave", a.wave++);
+					ab(s, t.x, t.z, Math.max(.25, n * r), ub, .5 * Math.sin(r * Math.PI) * i), s.visible && (s.rotation.z = (e % 2 ? -1 : 1) * t.age * .35);
 				}
-				i || Ky(Gy("band", a.band++), t.x, t.z, e * (1 + .18 * (1 - t.hit)), Qy, .85 * t.hit);
+				i || ab(X("band", a.band++), t.x, t.z, e * (1 + .18 * (1 - t.hit)), db, .85 * t.hit);
 				continue;
 			}
-			let e = 1 - (1 - t.p) * (1 - t.p), n = t.hit > 0, r = n ? Yy : Jy, i = n ? t.hit : 1;
+			if (t.kind === "cornice") {
+				let e = t.x + t.dx * t.r, n = t.z + t.dz * t.r, r = t.hit > 0, i = r ? t.hit : 1, o = 1 - (1 - t.p) * (1 - t.p), s = -t.dz, c = t.dx;
+				if (ob(X("lane", a.lane++), t.x, t.z, e, n, 1, t.w * 1.25, lb, .36 * i), ob(X("lane", a.lane++), t.x, t.z, e, n, 1, t.w, r ? cb : sb, (.16 + .2 * t.p) * i), !r) {
+					let r = t.x - (t.out ? t.out[0] : s) * t.w * .55, i = t.z - (t.out ? t.out[1] : c) * t.w * .55, l = t.out ? t.out[0] : s, u = t.out ? t.out[1] : c;
+					for (let e = 0; e < 8; e++) {
+						let n = e / 8, s = (e + 1) / 8;
+						if (n > o) break;
+						let c = (e % 2 ? 1 : -1) * .07, d = -c, f = [r + t.dx * t.r * n + l * c, i + t.dz * t.r * n + u * c], p = [r + t.dx * t.r * Math.min(s, o) + l * d, i + t.dz * t.r * Math.min(s, o) + u * d];
+						ob(X("lane", a.lane++), f[0], f[1], p[0], p[1], 1, .05 + .05 * t.p, lb, .85);
+					}
+					ob(X("lane", a.lane++), t.x, t.z, e, n, o, t.w * .35, sb, .3 + .4 * t.p);
+				}
+				continue;
+			}
+			let e = 1 - (1 - t.p) * (1 - t.p), n = t.hit > 0, r = n ? cb : sb, i = n ? t.hit : 1;
 			if (t.kind === "gaze" && t.sea) {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r;
-				qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, Xy, .38 * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? Yy : eb, (.12 + .12 * t.p) * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, e, t.w * .45, n ? Yy : tb, (.3 + .4 * t.p) * i), ex.push(t);
+				ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, lb, .38 * i), ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? cb : pb, (.12 + .12 * t.p) * i), ob(X("lane", a.lane++), t.x, t.z, r, o, e, t.w * .45, n ? cb : mb, (.3 + .4 * t.p) * i), px.push(t);
 				continue;
 			}
 			if (t.kind === "gaze" && t.rows) {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r, s = Math.max(3, Math.round(t.r / 1.3));
-				qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, Xy, .42 * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? Yy : Jy, (.12 + .12 * t.p) * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, e, t.w * .6, n ? rb : nb, (.22 + .3 * t.p) * i);
+				ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, lb, .42 * i), ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? cb : sb, (.12 + .12 * t.p) * i), ob(X("lane", a.lane++), t.x, t.z, r, o, e, t.w * .6, n ? gb : hb, (.22 + .3 * t.p) * i);
 				for (let e = 0; e < s; e++) {
-					let c = (e + .5) / s, l = Gb(t.p * 1.4 - c * .6);
-					l <= 0 && !n || Ky(Gy("disc", a.disc++), t.x + (r - t.x) * c, t.z + (o - t.z) * c, t.w * (.2 + .25 * l), n ? rb : nb, (n ? .9 * t.hit : .3 + .4 * l) * i);
+					let c = (e + .5) / s, l = ix(t.p * 1.4 - c * .6);
+					l <= 0 && !n || ab(X("disc", a.disc++), t.x + (r - t.x) * c, t.z + (o - t.z) * c, t.w * (.2 + .25 * l), n ? gb : hb, (n ? .9 * t.hit : .3 + .4 * l) * i);
 				}
 				continue;
 			}
 			if (t.kind === "gaze") {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r;
-				if (qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, Xy, .42 * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? Yy : Jy, (.14 + .12 * t.p) * i), qy(Gy("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? Yy : ib, (.3 + .45 * t.p) * i), !n && t.p > .6) {
+				if (ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, lb, .42 * i), ob(X("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? cb : sb, (.14 + .12 * t.p) * i), ob(X("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? cb : _b, (.3 + .45 * t.p) * i), !n && t.p > .6) {
 					let e = (t.p - .6) / .4;
-					vb(hb(c++), t.x, t.z, r, o, .02 + .03 * e, ib, .25 + .5 * e * (.75 + .25 * Math.sin(performance.now() * .05)));
+					jb(Ob(c++), t.x, t.z, r, o, .02 + .03 * e, _b, .25 + .5 * e * (.75 + .25 * Math.sin(performance.now() * .05)));
 				}
-				n && (vb(hb(c++), t.x, t.z, r, o, .34 * t.hit + .06, ib, .75 * t.hit), vb(hb(c++), t.x, t.z, r, o, .12 * t.hit + .03, Yy, t.hit)), (!l || t.p > l.p) && (l = t), n && (ub = Math.max(ub, t.hit));
+				n && (jb(Ob(c++), t.x, t.z, r, o, .34 * t.hit + .06, _b, .75 * t.hit), jb(Ob(c++), t.x, t.z, r, o, .12 * t.hit + .03, cb, t.hit)), (!l || t.p > l.p) && (l = t), n && (Cb = Math.max(Cb, t.hit));
 				continue;
 			}
 			if (t.kind === "scales") {
-				let e = Db(s++), r = n ? Sb * Ob(Gb((1 - t.hit - .35) / .65)) : Sb * (1 - Ob(t.p));
-				e.visible = !0, e.position.set(t.x, X.tileMap.getHeight(t.x, t.z) + .02 + r, t.z), e.scale.setScalar(t.r * .95), e.rotation.y = t.p * .6, e.material.emissiveIntensity = .12 + .25 * t.p + (n ? 1.6 * t.hit * t.hit : 0), Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r * .9, n ? Yy : xb, (.45 + .4 * t.p) * i);
+				let e = Bb(s++), r = n ? Fb * Vb(ix((1 - t.hit - .35) / .65)) : Fb * (1 - Vb(t.p));
+				e.visible = !0, e.position.set(t.x, Y.tileMap.getHeight(t.x, t.z) + .02 + r, t.z), e.scale.setScalar(t.r * .95), e.rotation.y = t.p * .6, e.material.emissiveIntensity = .12 + .25 * t.p + (n ? 1.6 * t.hit * t.hit : 0), ab(X("wrim", a.wrim++), t.x, t.z, t.r * .9, n ? cb : Pb, (.45 + .4 * t.p) * i);
 			}
 			if (t.kind === "vent") {
 				let r = .85 + .15 * Math.sin(performance.now() * .012 + t.x * 3.1);
-				Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r * 1.08, Xy, .5 * i), Ky(Gy("wfill", a.wfill++), t.x, t.z, t.r * e, n ? Yy : yb, (.28 + .36 * t.p) * r * i), Ky(Gy("wfill", a.wfill++), t.x, t.z, t.r * .5 * e, n ? Yy : bb, .35 * t.p * r * i), Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r, n ? Yy : yb, (.75 + .25 * t.p) * i);
+				ab(X("wrim", a.wrim++), t.x, t.z, t.r * 1.08, lb, .5 * i), ab(X("wfill", a.wfill++), t.x, t.z, t.r * e, n ? cb : Mb, (.28 + .36 * t.p) * r * i), ab(X("wfill", a.wfill++), t.x, t.z, t.r * .5 * e, n ? cb : Nb, .35 * t.p * r * i), ab(X("wrim", a.wrim++), t.x, t.z, t.r, n ? cb : Mb, (.75 + .25 * t.p) * i);
 				continue;
 			}
 			if (t.kind === "sweep") {
 				let o = Math.atan2(-t.dz, t.dx), s = (e, a, s) => {
-					Ky(e, t.x, t.z, a, n ? Yy : s === .5 ? Xy : r, s * i), e.visible && (e.rotation.z = o);
+					ab(e, t.x, t.z, a, n ? cb : s === .5 ? lb : r, s * i), e.visible && (e.rotation.z = o);
 				};
-				s(Gy("cone", a.cone++), t.r * 1.03, .5), s(Gy("cone", a.cone++), t.r * e, .22 + .32 * t.p), s(Gy("crim", a.crim++), t.r, .75 + .25 * t.p);
+				s(X("cone", a.cone++), t.r * 1.03, .5), s(X("cone", a.cone++), t.r * e, .22 + .32 * t.p), s(X("crim", a.crim++), t.r, .75 + .25 * t.p);
 				for (let e of [-1, 1]) {
-					let n = o + e * My / 2;
-					qy(Gy("lane", a.lane++), t.x, t.z, t.x + Math.cos(n) * t.r, t.z - Math.sin(n) * t.r, 1, .06, r, (.7 + .3 * t.p) * i);
+					let n = o + e * Ky / 2;
+					ob(X("lane", a.lane++), t.x, t.z, t.x + Math.cos(n) * t.r, t.z - Math.sin(n) * t.r, 1, .06, r, (.7 + .3 * t.p) * i);
 				}
-			} else Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r * 1.08, Xy, .5 * i), Ky(Gy("wfill", a.wfill++), t.x, t.z, t.r * e, r, (.24 + .32 * t.p) * i), Ky(Gy("wrim", a.wrim++), t.x, t.z, t.r, r, (.75 + .25 * t.p) * i);
+			} else ab(X("wrim", a.wrim++), t.x, t.z, t.r * 1.08, lb, .5 * i), ab(X("wfill", a.wfill++), t.x, t.z, t.r * e, r, (.24 + .32 * t.p) * i), ab(X("wrim", a.wrim++), t.x, t.z, t.r, r, (.75 + .25 * t.p) * i);
 		}
-		ax(ex, e.dt || 0);
-		for (let e = s; e < Tb.length; e++) Tb[e].visible && (Tb[e].visible = !1);
-		for (let e = c; e < db.length; e++) db[e].visible && (db[e].visible = !1);
+		vx(px, e.dt || 0);
+		for (let e = s; e < Rb.length; e++) Rb[e].visible && (Rb[e].visible = !1);
+		for (let e = c; e < wb.length; e++) wb[e].visible && (wb[e].visible = !1);
 		if (l) {
 			let e = l.hit > 0 ? l.hit : .5 + .5 * l.p, t = performance.now() * 6e-4;
-			Ky(Gy("wfill", a.wfill++), l.x, l.z, 2.7, ab, .14 * e), Ky(Gy("wrim", a.wrim++), l.x, l.z, 2.9, Xy, .55 * e), Ky(Gy("wrim", a.wrim++), l.x, l.z, 2.75, ob, .95 * e), Ky(Gy("wrim", a.wrim++), l.x, l.z, 1.9, ab, .75 * e);
-			let n = Gy("focus", a.focus++);
-			Ky(n, l.x, l.z, 3, ob, .85 * e), n.visible && (n.rotation.z = t);
-			let r = Gy("focus", a.focus++);
-			Ky(r, l.x, l.z, 2.2, ab, .75 * e), r.visible && (r.rotation.z = -t * 1.6);
+			ab(X("wfill", a.wfill++), l.x, l.z, 2.7, vb, .14 * e), ab(X("wrim", a.wrim++), l.x, l.z, 2.9, lb, .55 * e), ab(X("wrim", a.wrim++), l.x, l.z, 2.75, yb, .95 * e), ab(X("wrim", a.wrim++), l.x, l.z, 1.9, vb, .75 * e);
+			let n = X("focus", a.focus++);
+			ab(n, l.x, l.z, 3, yb, .85 * e), n.visible && (n.rotation.z = t);
+			let r = X("focus", a.focus++);
+			ab(r, l.x, l.z, 2.2, vb, .75 * e), r.visible && (r.rotation.z = -t * 1.6);
 		}
-		Km(e.puffs), cy(e.water), sy(e.gates);
-		for (let e of Object.keys(By)) for (let t = a[e]; t < By[e].length; t++) By[e][t].visible = !1;
-		if (Ib !== Op) {
-			let e = by();
-			Ib = Op, Fb = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
-			let t = by();
-			Pb = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
-			let n = by();
-			Jb = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null, Lp = [...t].filter((t) => !e.has(t)).concat([...by()].filter((e) => !n.has(e))), yy();
-			for (let e of Yb.values()) qb && $b(e);
-			if (Yb.clear(), qb) for (let e of sx.values()) for (let t of [
+		oh(e.puffs), ih(e.tells, e.dt || 0), Sy(e.water), xy(e.gates);
+		for (let e of Object.keys(eb)) for (let t = a[e]; t < eb[e].length; t++) eb[e][t].visible = !1;
+		if (Yb !== kp) {
+			let e = Py();
+			Yb = kp, Jb = Y.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
+			let t = Py();
+			qb = Y.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
+			let n = Py();
+			sx = Y.world?.acquireSpellLight?.({ minor: !1 }) ?? null, Rp = [...t].filter((t) => !e.has(t)).concat([...Py()].filter((e) => !n.has(e))), Ny();
+			for (let e of cx.values()) ox && fx(e);
+			if (cx.clear(), ox) for (let e of bx.values()) for (let t of [
 				...e.quads,
 				e.embers,
 				e.splash,
 				e.smoke
-			]) qb.quads.free(t);
-			sx.clear();
+			]) ox.quads.free(t);
+			bx.clear();
 		}
-		if (Fb && e.hero) {
-			let t = Math.max(0, Math.min(1, e.carry ?? 0)), n = e.hero[0] + .35, r = e.hero[1] + .35, i = lm === "models" ? Mb : 2.4, a = lm === "models" ? Nb : 1;
-			Fb.set(n, X.tileMap.getHeight(e.hero[0], e.hero[1]) + i, r, {
+		if (Jb && e.hero) {
+			let t = Math.max(0, Math.min(1, e.carry ?? 0)), n = e.hero[0] + .35, r = e.hero[1] + .35, i = um === "models" ? Gb : 2.4, a = um === "models" ? Kb : 1;
+			Jb.set(n, Y.tileMap.getHeight(e.hero[0], e.hero[1]) + i, r, {
 				color: [
 					1.9,
 					1.15,
 					.42
 				],
 				intensity: 4.5 * a * t / (e.ambient?.lamps ?? 1),
-				distance: lm === "models" ? Math.hypot(6.2, i) : 6 + (i - 2.4),
+				distance: um === "models" ? Math.hypot(6.2, i) : 6 + (i - 2.4),
 				decay: 1.4,
 				flicker: 0
 			});
 		}
-		if (Pb) {
-			let t = e.blast, n = ub > .01 ? mb() : null;
-			t && t.k > .01 ? Pb.set(t.x, X.tileMap.getHeight(t.x, t.z) + 1.6, t.z, {
+		if (qb) {
+			let t = e.blast, n = Cb > .01 ? Db() : null;
+			t && t.k > .01 ? qb.set(t.x, Y.tileMap.getHeight(t.x, t.z) + 1.6, t.z, {
 				color: [
 					2,
 					.95,
@@ -44993,56 +45212,56 @@ var Ex = (e) => Tx(e.map((e) => [
 				distance: 7,
 				decay: 1.6,
 				flicker: .25
-			}) : n ? Pb.set(n.x, n.y, n.z, {
+			}) : n ? qb.set(n.x, n.y, n.z, {
 				color: [
 					2,
 					1.05,
 					.4
 				],
-				intensity: 12 * ub / (e.ambient?.lamps ?? 1),
+				intensity: 12 * Cb / (e.ambient?.lamps ?? 1),
 				distance: 9,
 				decay: 1.4,
 				flicker: .1
-			}) : Pb.off();
+			}) : qb.off();
 		}
-		ux(e.spells || [], e.dt || 0, e.ambient?.lamps, !!(e.rings && e.rings.length), e.hazards);
-		for (let t of $m) t.visible = t.userData.ring === (e.ringOn || null);
-		if (Hg.length) {
-			Ug += Math.min(.1, e.dt || 0);
-			for (let e of Hg) e.userData.u && (e.userData.u.value = Ug);
+		Cx(e.spells || [], e.dt || 0, e.ambient?.lamps, !!(e.rings && e.rings.length), e.hazards);
+		for (let t of ph) t.visible = t.userData.ring === (e.ringOn || null);
+		if (n_.length) {
+			r_ += Math.min(.1, e.dt || 0);
+			for (let e of n_) e.userData.u && (e.userData.u.value = r_);
 		}
-		if (u_.length) {
-			d_ += Math.min(.1, e.dt || 0);
-			for (let e of u_) e.userData.u && (e.userData.u.value = d_);
+		if (w_.length) {
+			T_ += Math.min(.1, e.dt || 0);
+			for (let e of w_) e.userData.u && (e.userData.u.value = T_);
 		}
-		if (zb) for (let e of X.lighting?._pointLights || []) e.flicker > Vp && (e.flicker = Vp);
-		for (let e of Zm) {
+		if (Qb) for (let e of Y.lighting?._pointLights || []) e.flicker > Hp && (e.flicker = Hp);
+		for (let e of dh) {
 			let t = e.userData?.lampOut;
-			if (t) for (let e of X.lighting?._pointLights || []) Math.abs(e.light.position.x - t.x) < .3 && Math.abs(e.light.position.z - t.z) < .3 && (e.intensity = 0);
+			if (t) for (let e of Y.lighting?._pointLights || []) Math.abs(e.light.position.x - t.x) < .3 && Math.abs(e.light.position.z - t.z) < .3 && (e.intensity = 0);
 		}
 		let u = 0;
 		for (let t of e.beasts || []) {
-			let e = Xv(t.id);
+			let e = uy(t.id);
 			if (!e) continue;
-			let r = uy(u++, e);
-			r.visible = !0, cm(r, t.x, t.z, e.below, bp), r.update(0, n);
+			let r = wy(u++, e);
+			r.visible = !0, lm(r, t.x, t.z, e.below, xp), r.update(0, n);
 		}
-		for (let e = u; e < ly.length; e++) ly[e]?.visible && (ly[e].visible = !1);
-		Rb = e.ambient || null;
-		for (let t = Bh.length - 1; t >= 0; t--) {
-			let n = Bh[t], r = n.inst;
+		for (let e = u; e < Cy.length; e++) Cy[e]?.visible && (Cy[e].visible = !1);
+		Zb = e.ambient || null;
+		for (let t = eg.length - 1; t >= 0; t--) {
+			let n = eg[t], r = n.inst;
 			for (; r.parent;) r = r.parent;
-			if (r !== X.engine.scene) {
-				Bh.length > 6 && Bh.splice(t, 1);
+			if (r !== Y.engine.scene) {
+				eg.length > 6 && eg.splice(t, 1);
 				continue;
 			}
-			Wh(n, Math.min(.1, e.dt || 0), e.beads ?? null);
+			ig(n, Math.min(.1, e.dt || 0), e.beads ?? null);
 		}
-		for (let t = Vh.length - 1; t >= 0; t--) {
-			let n = Vh[t], r = n.g;
+		for (let t = tg.length - 1; t >= 0; t--) {
+			let n = tg[t], r = n.g;
 			for (; r.parent;) r = r.parent;
-			if (r !== X.engine.scene) {
-				Vh.length > 24 && Vh.splice(t, 1);
+			if (r !== Y.engine.scene) {
+				tg.length > 24 && tg.splice(t, 1);
 				continue;
 			}
 			let i = (e.cages || []).find((e) => Math.abs(e.x - n.x) < .8 && Math.abs(e.z - n.z) < .8);
@@ -45053,45 +45272,45 @@ var Ex = (e) => Tx(e.map((e) => [
 				let e = n.open, t = 1 - (1 - e) * (1 - e) * (1 - e);
 				n.hinge.rotation.y = -t * 1.95, n.soul.visible = e < .98, n.soul.scale.set(1 * (1 - e) + .01, 1.7 * (1 - e * .5), 1), n.soul.position.y = 1.25 + e * .9;
 			}
-			for (let e of X.lighting?._pointLights || []) Math.abs(e.light.position.x - n.x) < .3 && Math.abs(e.light.position.z - n.z) < .3 && (n.open > .5 ? (e._cageI ??= e.intensity, e.intensity = 0) : e._cageI != null && (e.intensity = e._cageI, e._cageI = null));
+			for (let e of Y.lighting?._pointLights || []) Math.abs(e.light.position.x - n.x) < .3 && Math.abs(e.light.position.z - n.z) < .3 && (n.open > .5 ? (e._cageI ??= e.intensity, e.intensity = 0) : e._cageI != null && (e.intensity = e._cageI, e._cageI = null));
 		}
-		dv && (dv.offset.y = (dv.offset.y + Math.max(0, Math.min(.1, e.dt || 0)) * 1.1) % 1);
-		for (let e of Zm) e.update?.(0, n);
-		hy(e.light), X.engine.step(Math.max(0, Math.min(.1, e.dt)), { render: e.draw !== !1 });
+		Tv && (Tv.offset.y = (Tv.offset.y + Math.max(0, Math.min(.1, e.dt || 0)) * 1.1) % 1);
+		for (let e of dh) e.update?.(0, n);
+		ky(e.light), Y.engine.step(Math.max(0, Math.min(.1, e.dt)), { render: e.draw !== !1 });
 	},
 	sprites(e) {
-		if (X) {
-			let t = Ex(e), n = Op;
-			Hp = "", C_(e, Yv).then(() => {
-				n === Op && (Hp = t);
+		if (Y) {
+			let t = zx(e), n = kp;
+			Up = "", L_(e, ly).then(() => {
+				n === kp && (Up = t);
 			});
 		}
 	},
 	project(e, t, n) {
-		if (!X) return null;
-		let r = new P(e, t, n).project(X.engine.camera);
+		if (!Y) return null;
+		let r = new P(e, t, n).project(Y.engine.camera);
 		return [(r.x + 1) / 2 * innerWidth, (1 - r.y) / 2 * innerHeight];
 	},
 	occluded(e) {
-		if (!X) return e.map(() => null);
-		let t = X.engine.camera, n = /* @__PURE__ */ new Set(), r = [];
-		for (let e of Tm.values()) n.add(e.root);
-		for (let e of om.values()) for (let t of e) n.add(t);
-		for (let e of ly) e && n.add(e);
-		for (let e of Object.keys(By)) for (let t of By[e]) n.add(t);
+		if (!Y) return e.map(() => null);
+		let t = Y.engine.camera, n = /* @__PURE__ */ new Set(), r = [];
+		for (let e of Em.values()) n.add(e.root);
+		for (let e of sm.values()) for (let t of e) n.add(t);
+		for (let e of Cy) e && n.add(e);
+		for (let e of Object.keys(eb)) for (let t of eb[e]) n.add(t);
 		let i = (e) => {
 			if (n.has(e) || !e.visible || e.parent && e.parent.shadowProxy === e) return;
 			let t = e.material, a = Array.isArray(t) ? t[0] : t;
 			(e.isMesh || e.isInstancedMesh) && !e.isPoints && a && a.colorWrite !== !1 && a.depthWrite !== !1 && !(a.transparent && a.opacity < .5) && r.push(e);
 			for (let t of e.children) i(t);
 		};
-		i(X.engine.scene);
-		let a = kb, o = new P(), s = new P(), c = new P();
+		i(Y.engine.scene);
+		let a = Hb, o = new P(), s = new P(), c = new P();
 		return a.camera = t, e.map(([e, n, i]) => {
 			o.set(e, n, i), t.isOrthographicCamera ? (t.getWorldDirection(c).multiplyScalar(-1), a.far = 400) : (t.getWorldPosition(s), c.copy(s).sub(o), a.far = c.length(), c.normalize()), a.set(o.clone().addScaledVector(c, .05), c);
 			for (let e of a.intersectObjects(r, !1)) {
 				if (e.object.name === "Sprite3D.mesh") {
-					let t = jb(e.object.material, e.uv);
+					let t = Wb(e.object.material, e.uv);
 					if (t === null ? e.uv && (e.uv.x < .15 || e.uv.x > .85 || e.uv.y > .92) : t < 128) continue;
 					return e.object.parent?.name || "card";
 				}
@@ -45101,64 +45320,64 @@ var Ex = (e) => Tx(e.map((e) => [
 		});
 	},
 	ground(e, t) {
-		return X?.tileMap ? X.tileMap.getHeight(e, t) : null;
+		return Y?.tileMap ? Y.tileMap.getHeight(e, t) : null;
 	},
 	get stats() {
-		let e = (e) => By[e].filter((e) => e.visible).length;
+		let e = (e) => eb[e].filter((e) => e.visible).length;
 		return {
-			bits: [...om.entries()].filter(([e]) => e.name === "ember-bit").reduce((e, [, t]) => e + t.filter((e) => e.visible).length, 0),
-			water: ey.mesh && ey.mesh.visible ? ey.mesh.count : 0,
-			fig: F_,
-			lit: Math.round(I_ * 100) / 100,
-			beasts: ly.filter((e) => e?.visible).length,
-			light: +!!py.on,
-			lightDepth: py.on && py.keyed && X?.postfx?.depthTexture ? 1 : 0,
+			bits: [...sm.entries()].filter(([e]) => e.name === "ember-bit").reduce((e, [, t]) => e + t.filter((e) => e.visible).length, 0),
+			water: my.mesh && my.mesh.visible ? my.mesh.count : 0,
+			fig: Y_,
+			lit: Math.round(X_ * 100) / 100,
+			beasts: Cy.filter((e) => e?.visible).length,
+			light: +!!Dy.on,
+			lightDepth: Dy.on && Dy.keyed && Y?.postfx?.depthTexture ? 1 : 0,
 			rings: e("ring"),
 			hazards: e("disc"),
 			warns: e("wrim"),
 			lanes: e("lane"),
-			pans: Tb.filter((e) => e.visible).length,
-			spells: Yb.size,
-			dome: qb && qb.domeOf ? 1 : 0,
-			blades: qb ? qb.blades.count - (qb.warmN > 0 ? 2 : 0) : 0,
-			crystals: qb ? qb.crystals.count - +(qb.warmN > 0) : 0,
-			frost: qb ? qb.frost.count - +(qb.warmN > 0) : 0,
-			spellLight: Jb && qb ? 1 : 0,
+			pans: Rb.filter((e) => e.visible).length,
+			spells: cx.size,
+			dome: ox && ox.domeOf ? 1 : 0,
+			blades: ox ? ox.blades.count - (ox.warmN > 0 ? 2 : 0) : 0,
+			crystals: ox ? ox.crystals.count - +(ox.warmN > 0) : 0,
+			frost: ox ? ox.frost.count - +(ox.warmN > 0) : 0,
+			spellLight: sx && ox ? 1 : 0,
 			focus: e("focus"),
-			carry: +!!Fb,
-			level: Op,
-			actors: [...om.values()].reduce((e, t) => e + t.filter((e) => e.visible).length, 0) + [...Tm.values()].filter((e) => e.root.visible).length,
-			models: [...Tm.values()].filter((e) => e.root.visible).length,
-			modelNames: [...new Set([...Tm.values()].filter((e) => e.root.visible).map((e) => e.name))],
-			figErr: mm,
-			figFailed: [...bm.values()].filter((e) => e === !1).length,
-			pr: X?.engine?.pixelRatio ?? null,
+			carry: +!!Jb,
+			level: kp,
+			actors: [...sm.values()].reduce((e, t) => e + t.filter((e) => e.visible).length, 0) + [...Em.values()].filter((e) => e.root.visible).length,
+			models: [...Em.values()].filter((e) => e.root.visible).length,
+			modelNames: [...new Set([...Em.values()].filter((e) => e.root.visible).map((e) => e.name))],
+			figErr: hm,
+			figFailed: [...xm.values()].filter((e) => e === !1).length,
+			pr: Y?.engine?.pixelRatio ?? null,
 			dpr: devicePixelRatio || 1,
-			modelMeshes: [...bm.values()].filter(Boolean).map((e) => e.meshes.after).reduce((e, t) => e + t, 0),
-			modelMeshesBefore: [...bm.values()].filter(Boolean).map((e) => e.meshes.before).reduce((e, t) => e + t, 0),
-			figures: lm,
-			atlases: rm.size,
-			env: Zm.length,
-			sky: B_,
-			sea: Q_,
-			ours: Zm.filter((e) => e.name.startsWith("ember:prop:")).length,
-			programs: X?.engine?.renderer?.info?.programs?.length ?? null
+			modelMeshes: [...xm.values()].filter(Boolean).map((e) => e.meshes.after).reduce((e, t) => e + t, 0),
+			modelMeshesBefore: [...xm.values()].filter(Boolean).map((e) => e.meshes.before).reduce((e, t) => e + t, 0),
+			figures: um,
+			atlases: im.size,
+			env: dh.length,
+			sky: ev,
+			sea: fv,
+			ours: dh.filter((e) => e.name.startsWith("ember:prop:")).length,
+			programs: Y?.engine?.renderer?.info?.programs?.length ?? null
 		};
 	}
 };
-function Ox(e) {
-	if (Tp) throw Error("createWorld: one world a page");
-	return Tp = e.container, Ep = e.uiRoot, _p = e.assets, Sp = Bn("en"), Rt(), Cp = Ln({
-		lang: Sp,
+function Vx(e) {
+	if (Ep) throw Error("createWorld: one world a page");
+	return Ep = e.container, Dp = e.uiRoot, vp = e.assets, Cp = Bn("en"), Rt(), wp = Ln({
+		lang: Cp,
 		px: Rn({
 			w: innerWidth,
 			h: innerHeight,
 			dpr: devicePixelRatio || 1
 		}).px
-	}), wp = Qr(Sp, {}), Dx.ready = !0, Dx;
+	}), Tp = Qr(Cp, {}), Bx.ready = !0, Bx;
 }
-function kx(e, t) {
-	_p ||= t.assets;
+function Hx(e, t) {
+	vp ||= t.assets;
 	let n = new ct({
 		canvas: e,
 		alpha: !0,
@@ -45212,11 +45431,11 @@ function kx(e, t) {
 		let o = k("idle"), c = y.fig;
 		if (te) {
 			let e = k(te.k) || k("attack"), t = e && c.clips.find((t) => t.name === e.clip);
-			te.t += r, !t || te.t >= t.duration * (e.to || 1) ? (te = null, ne = ee + 5 + ee % 3) : ap(c, e.clip, te.t / t.duration, !0);
+			te.t += r, !t || te.t >= t.duration * (e.to || 1) ? (te = null, ne = ee + 5 + ee % 3) : op(c, e.clip, te.t / t.duration, !0);
 		}
 		if (!te) {
 			let e = c.clips.find((e) => e.name === (o ? o.clip : "Idle")) || c.clips[0];
-			ap(c, e.name, ee % e.duration / e.duration, !0);
+			op(c, e.name, ee % e.duration / e.duration, !0);
 		}
 		for (let e of y.shine) e.emissiveIntensity = e.userData.shine * (.75 + .25 * Math.sin(t * .0026));
 		n.render(i, a), !document.hidden && e.isConnected && (T = requestAnimationFrame(oe));
@@ -45251,12 +45470,12 @@ function kx(e, t) {
 			if (!!r.close !== h && (h = !!r.close, _(!1), se()), i === b && y) return !0;
 			let a = ++x;
 			b = i;
-			let o = await nm(`${_p}models/cast.json`);
-			o && !fm && (fm = o);
+			let o = await rm(`${vp}models/cast.json`);
+			o && !pm && (pm = o);
 			let c = o && o.actors[e];
 			if (!c || E || a !== x) return !1;
 			try {
-				let e = Sm(c.v, {
+				let e = Cm(c.v, {
 					appearance: n,
 					gear: r.gear || null,
 					bare: !!r.bare
@@ -45265,15 +45484,15 @@ function kx(e, t) {
 					...e.gear,
 					helm: null
 				});
-				let t = await tp(e, {
+				let t = await np(e, {
 					far: !1,
-					load: vm,
-					faces: async () => fm.faces
+					load: ym,
+					faces: async () => pm.faces
 				});
 				if (E || a !== x) return !1;
 				t.root.traverse((e) => {
 					e.isMesh && e.material && e.material.isMeshStandardMaterial && (e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
-				}), ap(t, "Idle", 0, !0);
+				}), op(t, "Idle", 0, !0);
 				let i = new He();
 				t.root.updateMatrixWorld(!0), t.root.traverse((e) => {
 					e.isMesh && e.visible && i.expandByObject(e);
@@ -45315,35 +45534,35 @@ function kx(e, t) {
 		e.preventDefault(), E || t.onError?.(/* @__PURE__ */ Error("preview: the WebGL context was lost"));
 	}), de;
 }
-var Ax = 96, jx = 112, Mx = 3, Nx = [
+var Ux = 96, Wx = 112, Gx = 3, Kx = [
 	8,
 	5,
 	14
-], Px = null, Fx = 0;
-function Ix() {
-	clearTimeout(Fx), Fx = setTimeout(() => {
-		Px &&= (Px.dispose(), Px.forceContextLoss(), null);
+], qx = null, Jx = 0;
+function Yx() {
+	clearTimeout(Jx), Jx = setTimeout(() => {
+		qx &&= (qx.dispose(), qx.forceContextLoss(), null);
 	}, 4e3);
 }
-async function Lx(e, t = null, n = {}) {
-	!_p && n.assets && (_p = n.assets);
-	let i = await nm(`${_p}models/cast.json`);
-	i && !fm && (fm = i);
+async function Xx(e, t = null, n = {}) {
+	!vp && n.assets && (vp = n.assets);
+	let i = await rm(`${vp}models/cast.json`);
+	i && !pm && (pm = i);
 	let a = i && i.actors[e];
 	if (!a) return null;
-	let s = await tp(Sm(a.v, t), {
+	let s = await np(Cm(a.v, t), {
 		far: !1,
-		load: vm,
-		faces: async () => fm.faces
+		load: ym,
+		faces: async () => pm.faces
 	});
 	s.root.traverse((e) => {
 		e.isMesh && e.material && e.material.isMeshStandardMaterial && (e.material = e.material.clone(), e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
-	}), ap(s, "Idle", 0, !0);
+	}), op(s, "Idle", 0, !0);
 	let c = s.look;
 	c && s.root.scale.set(c.w, c.h, c.w), s.root.rotation.y = ge.degToRad(22), s.root.updateMatrixWorld(!0);
-	let l = qf(s.root, "head");
+	let l = Jf(s.root, "head");
 	if (!l) return null;
-	let u = l.localToWorld(new P(0, 1.08, 0)), d = l.localToWorld(new P(0, 0, .1)), m = u.y - d.y, h = m / .6, g = u.y + m * .1 - h / 2, _ = (u.x + d.x) / 2, v = ge.degToRad(8), y = new ee(-(h * Ax / jx) / 2, h * Ax / jx / 2, h / 2, -h / 2, .1, 100);
+	let u = l.localToWorld(new P(0, 1.08, 0)), d = l.localToWorld(new P(0, 0, .1)), m = u.y - d.y, h = m / .6, g = u.y + m * .1 - h / 2, _ = (u.x + d.x) / 2, v = ge.degToRad(8), y = new ee(-(h * Ux / Wx) / 2, h * Ux / Wx / 2, h / 2, -h / 2, .1, 100);
 	y.position.set(_, g + 20 * Math.sin(v), 20 * Math.cos(v)), y.lookAt(_, g, 0), y.updateMatrixWorld(!0);
 	let b = new p();
 	b.add(s.root), b.add(new f(12101848, 2760752, 1.25));
@@ -45352,24 +45571,24 @@ async function Lx(e, t = null, n = {}) {
 	let S = new r(9413887, .55);
 	S.position.set(2.2, .4, 1.2), b.add(S);
 	let C = new r(12624127, 1.6);
-	C.position.set(1.5, 2.2, -2.6), b.add(C), Px || (Px = new ct({
+	C.position.set(1.5, 2.2, -2.6), b.add(C), qx || (qx = new ct({
 		alpha: !0,
 		antialias: !1,
 		preserveDrawingBuffer: !0
-	}), Px.outputColorSpace = o, Px.toneMapping = 4, Px.toneMappingExposure = 1), Px.setPixelRatio(1), Px.setSize(288, 336, !1), Px.setClearColor(0, 0), Px.render(b, y), Ix();
+	}), qx.outputColorSpace = o, qx.toneMapping = 4, qx.toneMappingExposure = 1), qx.setPixelRatio(1), qx.setSize(288, 336, !1), qx.setClearColor(0, 0), qx.render(b, y), Yx();
 	let w = document.createElement("canvas");
 	w.width = 288, w.height = 336;
 	let T = w.getContext("2d", { willReadFrequently: !0 });
-	T.drawImage(Px.domElement, 0, 0);
-	let E = T.getImageData(0, 0, 288, 336).data, D = /* @__PURE__ */ new Uint8ClampedArray(43008), te = Mx;
-	for (let e = 0; e < jx; e++) for (let t = 0; t < Ax; t++) {
+	T.drawImage(qx.domElement, 0, 0);
+	let E = T.getImageData(0, 0, 288, 336).data, D = /* @__PURE__ */ new Uint8ClampedArray(43008), te = Gx;
+	for (let e = 0; e < Wx; e++) for (let t = 0; t < Ux; t++) {
 		let n = 0, r = 0, i = 0, a = 0;
 		for (let o = 0; o < te; o++) for (let s = 0; s < te; s++) {
 			let c = ((e * te + o) * 288 + t * te + s) * 4;
 			E[c + 3] < 128 || (n++, r += E[c] * E[c], i += E[c + 1] * E[c + 1], a += E[c + 2] * E[c + 2]);
 		}
 		if (n * 2 < 9) continue;
-		let o = (e * Ax + t) * 4;
+		let o = (e * Ux + t) * 4;
 		D[o] = Math.sqrt(r / n), D[o + 1] = Math.sqrt(i / n), D[o + 2] = Math.sqrt(a / n), D[o + 3] = 255;
 	}
 	for (let e = 0; e < D.length; e += 4) {
@@ -45377,13 +45596,13 @@ async function Lx(e, t = null, n = {}) {
 		let t = D[e], n = D[e + 1], r = D[e + 2], i = .3 * t + .59 * n + .11 * r, a = (e) => Math.max(0, Math.min(255, 128 + (e - 128) * 1.08));
 		D[e] = a(t + (i - t) * .14) * .9, D[e + 1] = a(n + (i - n) * .14) * .91, D[e + 2] = a(r + (i - r) * .14) * .98;
 	}
-	let ne = new Uint8ClampedArray(D), O = (e, t) => e >= 0 && t >= 0 && e < Ax && t < jx && D[(t * Ax + e) * 4 + 3] > 0;
-	for (let e = 0; e < jx; e++) for (let t = 0; t < Ax; t++) {
-		let n = (e * Ax + t) * 4;
-		!D[n + 3] && e < 111 && (O(t + 1, e) || O(t - 1, e) || O(t, e + 1) || O(t, e - 1)) && (ne[n] = Nx[0], ne[n + 1] = Nx[1], ne[n + 2] = Nx[2], ne[n + 3] = 255);
+	let ne = new Uint8ClampedArray(D), O = (e, t) => e >= 0 && t >= 0 && e < Ux && t < Wx && D[(t * Ux + e) * 4 + 3] > 0;
+	for (let e = 0; e < Wx; e++) for (let t = 0; t < Ux; t++) {
+		let n = (e * Ux + t) * 4;
+		!D[n + 3] && e < 111 && (O(t + 1, e) || O(t - 1, e) || O(t, e + 1) || O(t, e - 1)) && (ne[n] = Kx[0], ne[n + 1] = Kx[1], ne[n + 2] = Kx[2], ne[n + 3] = 255);
 	}
 	let re = document.createElement("canvas");
-	return re.width = Ax, re.height = jx, re.getContext("2d").putImageData(new ImageData(ne, Ax, jx), 0, 0), re;
+	return re.width = Ux, re.height = Wx, re.getContext("2d").putImageData(new ImageData(ne, Ux, Wx), 0, 0), re;
 }
 //#endregion
-export { kx as createPreview, Ox as createWorld, Lx as renderPortrait };
+export { Hx as createPreview, Vx as createWorld, Xx as renderPortrait };

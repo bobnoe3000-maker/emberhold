@@ -110,6 +110,12 @@ export const NPCS = {
   // (G6, §4e) Lirien, an elf of the old Accord, waiting at the Antler Stones to see the barns opened, once Act V is done
   // (`afield` after Paid in Full)
   lirien: { region: 'greenwood', afield: { region: 'greenwood', at: [80, 33], after: 'ch5_paid_in_full', place: 'the Antler Stones' }, spots: [], knot: 'lirien_hub', flags: ['met_lirien'], kin: ['moth'] },
+  // (H2, docs/heights-plan.md §3–§4) the Heights: Prior Anselm of Frosthold's monks at the chapel's door, Act VI's first
+  // giver (The Frozen Hospice); Sister Hild, the Frozen Hospice's infirmarian, out on the land in its court by the north-
+  // east gate (`afield`, as Thane Ivo at the Antler Stones: there once the Heights open at Act V's end), who takes it in
+  // and gives The Pilgrims' Stair; she reads whether Brannoc's with you
+  prior_anselm: { region: 'heights', spots: [['temple', [-2, 10]]], knot: 'anselm_hub', flags: ['met_anselm'] },
+  sister_hild: { region: 'heights', afield: { region: 'heights', at: [156, 197], after: 'ch5_paid_in_full', place: 'the Frozen Hospice' }, spots: [], knot: 'hild_hub', flags: ['met_hild'], kin: ['brannoc'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).

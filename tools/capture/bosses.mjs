@@ -54,12 +54,18 @@ const CASES = [
   // (the Greenwood's Hollin Ford Barn, v1.167: the Reeve's Clerk's mark from its telling, through its landing 1.5 s on, to
   // its end 6 s after that)
   { boss: 'reeves_clerk', site: 'hollin_ford_barn', depth: 1, ev: 'bossMark', at: [0, 700, 1400, 1600, 3000, 7600] },
+  // (the Heights' Pilgrims' Stair, H2: the rearguard's cornice from its telling, through the snow going over the drop 2 s on,
+  // to the stretch gone and the one stood on it knocked down)
+  { boss: 'rearguard', site: 'pilgrims_stair', depth: 1, ev: 'bossCornice', at: [0, 800, 1600, 1950, 2150, 2500, 3200] },
   // (v1.168, the rest of the Greenwood: the Tally's bead from its telling through the tallyman stepping out of the frame,
   // the Green Warden's rings from their marking through the roots holding, the Tithe-Reeve 4 s into his fight, his cages
   // round the hall)
   { boss: 'the_tally', site: 'tally_house', depth: 1, ev: 'bossBeads', at: [0, 700, 1400, 1600, 2200, 3000] },
   { boss: 'green_warden', site: 'root_granary', depth: 0, ev: 'bossRoots', at: [0, 800, 1500, 1700, 2600, 4000] },
   { boss: 'tithe_reeve', site: 'root_granary', depth: 1, hold: 4000 },
+  // (H2, the Heights' Pilgrims' Stair: the rearguard's cornice from its telling, through the snow going over the drop 2 s
+  // on, to whoever it knocked down getting up 1.5 s after)
+  { boss: 'rearguard', site: 'pilgrims_stair', depth: 1, ev: 'bossCornice', at: [0, 800, 1600, 2000, 2400, 3600] },
   // (the art pass's round 2) the Tithe-Reeve's cage opening (`when`: the 'bossCage' that opens one, not the first, which
   // only counts them; `toCage`: the hero stood at the nearest shut cage until it opens, as a player would go, behind it from
   // the camera so the cage stays in view), its shield going; and his fall, the great lamp breaking ('lampBroken'; `fell`:

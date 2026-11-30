@@ -181,6 +181,9 @@ Object.assign(LEGEND, {
   'გ': { top: 'pass_cap', side: 'pass_rock', walkable: false }, 'დ': { top: 'pass_cap', side: 'pass_brown', walkable: false },
   'ე': { top: 'pass_plank', side: 'pass_truss', walkable: true },
   'ვ': { top: 'pass_cap', side: 'frost_wall', walkable: false }, 'ზ': { top: 'frost_flag', side: 'frost_wall', walkable: true }, 'თ': { top: 'pass_snow', side: 'frost_wall', walkable: true },
+  // (H2) the cut steps (stairs() cutUp, cutDown): treads of trodden snow, risers the pass's rock, climbing toward their side
+  'ი': { top: 'pass_scour', side: 'pass_rock', riser: 'pass_rock', stairs: 'N', walkable: true }, 'კ': { top: 'pass_scour', side: 'pass_rock', riser: 'pass_rock', stairs: 'S', walkable: true },
+  'ლ': { top: 'pass_scour', side: 'pass_rock', riser: 'pass_rock', stairs: 'W', walkable: true }, 'მ': { top: 'pass_scour', side: 'pass_rock', riser: 'pass_rock', stairs: 'E', walkable: true },
 });
 // a town's walls by its region (the owner, 2026-11-02: "bring back the wooden walls to thornwick? Save stone walls for
 // another town"): the Vale's are Thornwick's timber palisade on an earth bank, with its watchtowers and gatehouse (world
@@ -687,17 +690,22 @@ const FLOOR = 2;
 const UP_GLOW = { out: { color: '#ffe6b0', intensity: 5, distance: 7 }, up: { color: '#ffc27a', intensity: 4, distance: 6 } };
 const DOWN_GLOW = { color: '#a274ff', intensity: 11, distance: 10 };
 function stairs(w, x0, y0, W, D, tiles, heights, arch = false) {
-  /** @type {any[] & { arches?: any[] }} */
+  /** @type {any[] & { arches?: any[], cut?: any }} */
   const lights = [], arches = [];
   lights.arches = arches;
   const up = (w.depth || 0) === 0 ? UP_GLOW.out : UP_GLOW.up;   // torches (ours) beside the way up's top step and at the well's foot; the glows
   const set = (i, j, ch, h) => { if (i >= 0 && j >= 0 && i < W && j < D) { tiles[j][i] = ch; heights[j][i] = String(h); } };
   const cols = (a, b) => { const o = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c >= a && c < b) o.push(i); } return o; };
   const rows = (a, b) => { const o = []; for (let j = 0; j < D; j++) { const c = y0 + 2 * j + 1; if (c >= a && c < b) o.push(j); } return o; };
+  // (H2, docs/heights-plan.md §4: a climbing site's cut steps, sim/world.js `cut_stair` on the stairs' struct) the way on up
+  // is steps cut up the rock (cutUp: the Lower Stair's Cloud Ledge), the way back down the same steps going down the face
+  // (cutDown: the Upper Stair's Switchbacks); no arch over either, the mountain's own
+  const cutOf = (pre) => (w.structs || []).some((s) => s.id.startsWith(pre) && s.look === 'cut_stair');
   for (const st of w.structs || []) {
     // (GDD v1.57: the flight three tiles wide, two abreast, over the sim's own footprint for the stairs, 5.2 of ours
     // across, and only where the room's floor is: never over a wall)
     const open = (i, j) => heights[j]?.[i] === String(FLOOR);
+    if (st.look === 'cut_stair' && st.id.startsWith('stairsup')) { cutDown(st); continue; }
     if (st.id === 'stairsup_0') {                                // against a north wall: x the middle of its 3, y its first row
       const x = Math.round(st.x - 0.5), y = Math.round(st.y - 3.1), js = rows(y, y + 6);
       const is = (arch ? cols(x - 2, x + 4) : cols(x - 1, x + 2)).filter((i) => !arch || js.every((j) => open(i, j)));
@@ -713,7 +721,8 @@ function stairs(w, x0, y0, W, D, tiles, heights, arch = false) {
     }
   }
   const wl = w.stairwell;
-  if (wl) {
+  if (wl && cutOf('stairsdown')) cutUp(wl);
+  else if (wl) {
     const js = rows(wl.y0, wl.y1), n = js.length;                // from the far (−y) side: the landing, then the steps up
     for (const i of cols(wl.x0, wl.x1)) js.forEach((j, k) => k === 0 ? set(i, j, 'k', FLOOR - (n - 1)) : set(i, j, 'v', FLOOR - (n - k)));
     lights.push({ x: (wl.x0 + wl.x1) / 2, y: wl.y0 + 0.5, dy: 0.7 });   // (its bottom lit: unlit, the well read as more floor)
@@ -724,7 +733,40 @@ function stairs(w, x0, y0, W, D, tiles, heights, arch = false) {
     set(i, j, 'v', FLOOR - 1);
   }
   return lights;
+  // the way on up (the climbing site's descent room's stairwell, at the ledge's back over the crevasse): the first steps
+  // rising out of the snow in the room, then on up a crag of the pass's rock stood up out of the cloud behind it, its
+  // cheeks either side above the steps and its top over them, so the flight goes up the face and out of sight; the
+  // daylight at its head (UP_GLOW.out), a lamp-post at its foot (`post`: convert's pass pieces)
+  function cutUp(S) {
+    const js = rows(S.y0, S.y1), is = cols(S.x0, S.x1), n = js.length; if (!is.length || !n) return;
+    const jt = js[0], ia = is[0], ib = is[is.length - 1], top = FLOOR + n + 4;
+    for (const i of is) js.forEach((j, k) => set(i, j, 'ი', FLOOR + n - k));                        // (far highest)
+    for (let s = 1; s <= 3; s++) for (const i of is) set(i, jt - s, 'ი', FLOOR + n + s);
+    for (let s = 1; s <= 4; s++) for (const i of [ia - 1, ib + 1]) set(i, jt - s, 'გ', Math.min(top + 1, FLOOR + n + s + 2));   // the crag's cheeks
+    for (const i of [ia - 2, ib + 2]) for (let s = 2; s <= 4; s++) set(i, jt - s, 'გ', FLOOR + n + s);
+    for (let s = 4; s <= 5; s++) for (let i = ia - 2; i <= ib + 2; i++) set(i, jt - s, 'გ', top - (s - 4));   // its top, the steps' head
+    lights.push({ x: (S.x0 + S.x1) / 2, y: S.y0 - 7, dy: 1.8, glow: UP_GLOW.out }, { x: S.x1 + 1.2, y: S.y1 - 0.8, dy: 1.4, post: true });
+    lights.cut = { up: true, ia, ib, ja: jt - 5, jb: js[n - 1] };
+  }
+  // the way back down (the climbing site's floor-2 entrance, its stairs up's struct against the ledge's back): the steps
+  // going down the face behind the ledge, a cut through the rock with its cheeks either side, the drop and the cloud
+  // past their foot; a lamp-post at their head, the cloud's cold light up out of the cut
+  function cutDown(st) {
+    const v = st.id === 'stairsup_90', x = Math.round(st.x - (v ? 3.1 : 0.5)), y = Math.round(st.y - (v ? 0.5 : 3.1));
+    const down = v ? cols(x, x + 6) : rows(y, y + 6), n = down.length, fl = (a, d) => (v ? heights[a]?.[d] : heights[d]?.[a]) === String(FLOOR);
+    const across = (v ? rows(y - 2, y + 4) : cols(x - 2, x + 4)).filter((a) => down.every((d) => fl(a, d))); if (!across.length || !n) return;   // (round 1: three wide, a dark slot at the ledge's back)
+    const at = (a, d, ch, h) => (v ? set(d, a, ch, h) : set(a, d, ch, h)), a0 = across[0], a1 = across[across.length - 1], d0 = down[0];
+    // (the flight in the room's own footprint: its head at the floor, a step down a row; then out past the ledge through
+    // the rock, the drop under it)
+    for (const a of across) down.forEach((d, k) => at(a, d, v ? 'მ' : 'კ', Math.max(1, FLOOR - (n - 1 - k))));
+    for (let s = 1; s <= 3; s++) for (const a of across) at(a, d0 - s, ' ', 0);
+    for (let s = 1; s <= 3; s++) for (const a of [a0 - 1, a1 + 1]) at(a, d0 - s, 'გ', FLOOR + 3 + (s > 1 ? 1 : 0));   // the cut's cheeks, standing over the steps
+    lights.push(v ? { x: x + 5.5, y: y + 3.6, dy: 1.4, post: true } : { x: x + 3.6, y: y + 5.5, dy: 1.4, post: true }, v ? { x: x - 1, y: y + 0.5, dy: 0.4, glow: CUT_GLOW } : { x: x + 0.5, y: y - 1, dy: 0.4, glow: CUT_GLOW });
+    lights.cut = { up: false, v, a0, a1, d0: d0 - 3, d1: down[n - 1] };
+  }
 }
+/** (H2) the cold light up out of a cut down the face: the cloud's, not the well's violet */
+const CUT_GLOW = { color: '#bfe4ff', intensity: 5, distance: 7 };
 
 // ── a dungeon floor ─────────────────────────────────────────────────────────────────────────────────────────────────
 // Port step 3, "dungeons dressed" (the Vale first): each floor in its kit's stone, at its kit's hour, its furniture
@@ -2816,6 +2858,19 @@ function passDress(W, D, { F, rock }, heights, looks, add, ptrim, bridges, clear
 /** the pass's pieces (sim/world.js, the pass's dressing): the pilgrims' prayer posts, the doorways' lanterns hung from
  *  them, cairns, snow-laden pines, the blue ice's crystals (Luminati's own ice, glowing), the frozen fall, the shrine, the
  *  packs the pilgrims left (a frozen pool's ice is gathered: dungeon()) */
+/** (H2, the Pilgrims' Stair's Last Ledge: sim/world.js `cornice`, the ledge's south and east rows two tiles deep) the
+ *  cornice's lip for world.js: each of its tiles on the outer edge (nothing of the cornice past it toward the drop), in
+ *  Luminati's units, with the way out over the drop from it ([1, 0] east, [0, 1] south). Its tiles are the sim's, so a
+ *  stretch the rearguard marks (battle.js corniceSpans: sim tiles) finds its own pieces of the lip
+ *  @param {[number, number][]} cells sim tiles @param {(v: number) => number} X @param {(v: number) => number} Z */
+function corniceLip(cells, X, Z) {
+  const has = new Set(cells.map(([x, y]) => `${x},${y}`)), lip = [];
+  for (const [x, y] of cells) {
+    if (!has.has(`${x},${y + 1}`)) lip.push({ x: r2(X(x + 0.5)), z: r2(Z(y + 1)), out: [0, 1], cx: X(x + 0.5), cz: Z(y + 0.5) });
+    if (!has.has(`${x + 1},${y}`)) lip.push({ x: r2(X(x + 1)), z: r2(Z(y + 0.5)), out: [1, 0], cx: X(x + 0.5), cz: Z(y + 0.5) });
+  }
+  return { k: 'cornice', lip };
+}
 const PASS_3D = {
   pass_post: (x, z, h, k, { ptrim }) => ptrim.push({ k: 'post', x, z, seed: h % 997 }),
   lantern: (x, z, h, k, { ptrim, add }) => { ptrim.push({ k: 'post', x, z, seed: h % 997, lamp: true }); add({ type: 'light', x: r2(x - 0.46), z, dy: 1.9, color: '#ffb45e', intensity: 2.6, distance: 4.5, flicker: 0.12, nightOnly: false }); },
@@ -3032,7 +3087,7 @@ function dungeon(w, o = {}) {
   const add = (ob) => { count[ob.type] = (count[ob.type] || 0) + 1; const o = { id: `${ob.type}_${count[ob.type]}`, ...ob }; objects.push(o); return o; };
   const drop = (o) => { const i = objects.indexOf(o); if (i >= 0) objects.splice(i, 1); };   // (a lantern's light gone with it: a corner's stores take its bay)
   const trim = inside || wholeFaces || barrowy || look.forest || coast ? [] : null;
-  const ptrim = look.pass || look.frost ? [] : null, passIce = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
+  const ptrim = look.pass || look.frost ? [] : null, passIce = /** @type {[number, number][]} */ ([]), cornice = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
   // (the room a floor tile of Luminati's is in: a palace's bays dress by what their room was for, palaceRun)
   const roomAt = (i, j) => { if (!L.plan) return null; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = cells.get(`${x0 + 2 * i + dx},${y0 + 2 * j + dy}`); if (c && c.room >= 0) return L.rooms[c.room]; } return null; };
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
@@ -3057,11 +3112,12 @@ function dungeon(w, o = {}) {
     if (L.plan) for (const r of L.rooms) if (r !== L.entrance && (KIT_LOOK[r.kit]?.barrow || KIT_LOOK[r.kit]?.wall === 'Ø') && r.shape !== 'cave') { const hall = KIT_LOOK[r.kit]?.wall === 'Ø'; add({ type: 'light', x: r2((r.cx - x0) / 2), z: r2((r.cy - y0) / 2), dy: 3.2, color: '#ffc488', intensity: hall ? 6.5 : 3.4, distance: hall ? 10 : Math.min(12, Math.max(6, Math.min(r.rw, r.rh) * 0.45)), flicker: 0, nightOnly: false }); }   // (round 5: the hall's under the dungeon's violet fill, a stronger pool)
     sprites.push({ tavern: { pieces: trim } });
   }
-  if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
+  const cutAt = stairLights.cut ? (stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)
+  if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...cutAt, ...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
   if (look.frost) frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt);
   if (wet) { if (wet.trim.length) sprites.push({ wet: { pieces: wet.trim } }); for (const sh of wet.sheets) sprites.push({ shallows: sh }); for (const l of wet.lights) add(l); }
   if (crown) for (const c of crown) if (heights[c.j]?.[c.i] === c.h && !(coast && c.sprite)) { add({ ...c.ob(X, Z), onWall: true }); if (c.sprite) sprites.push(c.sprite); }   // (onWall: on a wall's top, not the room's own)   // (what stands on the walls' tops, where the stairs didn't take the wall; a coast floor's rock takes no candles)
-  for (const l of stairLights) add(l.glow ? { type: 'light', x: X(l.x), z: Z(l.y), dy: l.dy, color: l.glow.color, intensity: l.glow.intensity * (look.fill && look.inside ? 0.45 : 1), distance: l.glow.distance * (look.fill && look.inside ? 0.7 : 1), flicker: 0.08, nightOnly: false }
+  for (const l of stairLights) if (l.post) { if (ptrim) PASS_3D.lantern(X(l.x), Z(l.y), hash('cutpost', l.x, l.y), 'lantern', { ptrim, add }); } else add(l.glow ? { type: 'light', x: X(l.x), z: Z(l.y), dy: l.dy, color: l.glow.color, intensity: l.glow.intensity * (look.fill && look.inside ? 0.45 : 1), distance: l.glow.distance * (look.fill && look.inside ? 0.7 : 1), flicker: 0.08, nightOnly: false }
     : { type: 'wallTorch', x: X(l.x), z: Z(l.y), rotation: 0, dy: l.dy ?? 1.4, opts: { embers: true } });
   const magma = /** @type {[number, number][]} */ ([]);   // (the Magma Vault's magma tiles, of ours: built as one flow below)
   // (the Cold Seam's: its pieces' batch, its rails' tiles, of ours, and the kit a tile's in: its room's, else the floor's)
@@ -3081,7 +3137,8 @@ function dungeon(w, o = {}) {
     if (coast && coastProp(kind, x, z, h, looks[Math.floor(z) * W + Math.floor(x)], { add, trim, open, room: roomAtProp(w, k) })) continue;
     if (WET_PROPS.has(kind)) continue;                              // (deep water: the floor's own, wetGround)
     if (MAGMA_3D[kind]) { MAGMA_3D[kind](tx, ty, h, { X, Z, add, sprites, props: w.props }); continue; }
-    if (look.pass && kind === 'pass_ice') { passIce.push([x, z]); continue; }   // (a frozen pool's ice, gathered: one pool, its rim lit)
+    if (look.pass && kind === 'pass_ice') { passIce.push([x, z]); continue; }
+    if (look.pass && kind === 'cornice') { cornice.push([tx, ty]); continue; }   // (H2: the Last Ledge's snow lip, gathered: corniceLip)   // (a frozen pool's ice, gathered: one pool, its rim lit)
     if (inside && look.pass && PASS_3D[kind]) { PASS_3D[kind](x, z, h, kind, { add, trim, ptrim, open, heights, wall: wallOf(open, W, D, x, z) }); continue; }
     if (look.frost && FROST_3D[kind]) { FROST_3D[kind](x, z, h, kind, { ptrim, sprites, tx, ty }); continue; }
     // (the Cold Seam's mine, item 8: its rails gathered into runs below; the rest of its pieces built in the mine's batch)
@@ -3128,7 +3185,7 @@ function dungeon(w, o = {}) {
   if (wet && wet.sheets.length) { const lamps = wetLamps(objects, wet.sheets); for (const sh of wet.sheets) sh.lamps = lamps; }
   if (rails.size) mine.push(...railRuns(rails, X, Z));
   if (mine.length) sprites.push({ tavern: { pieces: mine } });
-  if (ptrim) { if (passIce.length) ptrim.push({ k: 'pool', cells: passIce }); sprites.push({ pass: { pieces: ptrim } }); }
+  if (ptrim) { if (passIce.length) ptrim.push({ k: 'pool', cells: passIce }); if (cornice.length) ptrim.push(corniceLip(cornice, X, Z)); sprites.push({ pass: { pieces: ptrim } }); }
   const level = frame({ name: w.siteName || 'The Old Barrows', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'up' },
     // (black beyond the walls, as Emberlit's: a backdrop colour, which the fog takes too, so the far rooms fade to it)
     environment: look.forest ? { timeOfDay: look.hour, border: 'none', outerScenery: false, godRays: false, interior: false, dust: true, greenwood: true, backdrop: look.backdrop }   // (open air, the air ours: world.js greenwoodAir; past the edges the mist and the gloom, not Luminati's outer woods: round 1, its bright autumn clumps stood at the frame's foot)

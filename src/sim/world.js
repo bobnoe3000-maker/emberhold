@@ -492,11 +492,12 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       // ── the Upper Stair (H2, docs/heights-plan.md §4; plans.js pilgrims_stair floor 2). The pilgrims' bell on its post
       // against the Bell Ledge's rock, west of its middle (a block behind it, the post's footprint); `cut_stair` the
       // stairs' (createWorld: the way on up the rock, the way back down it); the cornice along the Last Ledge's open edges,
-      // the south and the east (the drop: convert.js draws no rock in front of a ledge), two tiles deep, every tile of it
+      // the south and the east (the drop: convert.js draws no rock in front of a ledge), CORNICE_DEEP tiles deep (the rearguard stands on its
+      // outer row: whoever fights him stands on it too), every tile of it
       // but a doorway's mouth (place): built, not set down (dresslines.js BUILT), walked on (FLAT_PROPS)
       case 'bell_post': unit(-L * 0.22, -Wd + 1, 0, 0, -1, 0, 'bell_post'); break;
       case 'cut_stair': break;
-      case 'cornice': for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) if (y >= r.y1 - 1 || x >= r.x1 - 1) place(x, y, 'cornice'); break;
+      case 'cornice': for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) if (y > r.y1 - CORNICE_DEEP || x > r.x1 - CORNICE_DEEP) place(x, y, 'cornice'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open
       case 'frozen_guards': row(-wall, -L * 0.6, L * 0.6, 6, 'frozen_guard'); if (r.role !== 'entrance') for (const s of [-1, 1]) putAt(s * (L - 1.5), Wd * 0.2, 'frozen_guard'); break;
       // ── deep water indoors (docs/water-indoors.md; docs/dungeon-looks-plan.md items 3–5): a channel along a wall, its
@@ -565,6 +566,8 @@ const WATERWAYS = new Set(['canal', 'canal_near', 'drain', 'pond']);
 // Props you walk over (flat on the floor, or underfoot): a dropped cage, a binding circle.
 export const FLAT_PROPS = new Set(['cage', 'circle', 'shaft', 'straw', 'rug', 'scorch', 'cracks', 'coins', 'papers', 'puddle', 'rope', 'net', 'rail']);   // (a wharf's rope coils and nets lie flat on its deck: walked over)   // (the Cold Seam's rails, walked over)
 FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
+/** the cornice's depth in from the Last Ledge's open edge, in tiles (H2) */
+export const CORNICE_DEEP = 4;
 FLAT_PROPS.add('cornice');   // (H2: the Last Ledge's snow lip, stood on: what gives way under the rearguard's fight)
 FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   FLAT_PROPS.add('great_lamp');   // (G5: the Root Vault's great lamp hangs over the Lamp Hall, walked under)   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {

@@ -19,7 +19,7 @@ import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB } from './wallmap.js';
 import { PAR } from '../sim/stars.js';
 import { LANDS } from '../sim/regions.js';
 import { COACH, trip, townOf } from '../sim/coach.js';
-import { SITES, siteOpen, levelBand } from '../sim/sites.js';
+import { SITES, siteOpen, levelBand, floorWords } from '../sim/sites.js';
 import { BOSSES, bossAway } from '../sim/battle.js';
 import { NPCS } from '../sim/npcs.js';
 import { QS } from '../sim/quests.js';
@@ -420,7 +420,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       if (p.id === from && inTown) { info.textContent = 'You are here.'; row.append(info); card.append(row); return; }
       // (v1.142: from anywhere above ground; out on a land the fare adds the way to its town gate: sim/coach.js trip)
       const t = trip(S(), sim.world, p.id);
-      if (!t && sim.world.kind !== 'town' && sim.world.kind !== 'overland') { info.textContent = 'The Guild’s coach'; button('Travel', '', 'Climb out first: the coach waits above ground.', () => {}); return; }
+      if (!t && sim.world.kind !== 'town' && sim.world.kind !== 'overland') { info.textContent = 'The Guild’s coach'; button('Travel', '', floorWords(sim.world.site).up ? 'Go back down first: the coach waits on the road.' : 'Climb out first: the coach waits above ground.', () => {}); return; }   // (H2: out of a climb is down)
       if (!t) { info.textContent = 'No coach goes there yet.'; row.append(info); card.append(row); return; }
       const f = t.fare;
       info.append('The Guild’s coach', el('br'), el('em', '', `${road(t.days)} · ${f} gold`));
@@ -444,7 +444,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       if (w.kind === 'overland' && w.region === G.region) {
         const dx = P.x - C.x, dy = P.y - C.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, C.reach + 3) / d, s = sim.spotNear(C.x + dx * k, C.y + dy * k);
         if (s) { go = { type: 'goto', tx: s.tx, ty: s.ty, near: 0, then: null, label: W.title }; steps = `about ${s.steps} steps`; } else why = 'No way there from here.';
-      } else why = r !== G.region ? W.where : w.kind === 'town' ? 'Take the road out first.' : 'Climb out first.';
+      } else why = r !== G.region ? W.where : w.kind === 'town' ? 'Take the road out first.' : floorWords(w.site).out;
       if (go) info.append('The way', el('br'), el('em', '', steps));
       button('Walk there', 'walk', why, () => { if (go) sim.commands.push(go); close(); });
       return;
@@ -452,7 +452,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     if (p.kind === 'spot') {                               // a tap on open ground (v1.72): the walk there, a plain goto
       const w = sim.world, s = p.spot;
       card.append(el('h3', '', 'This spot'), el('div', 'sub', `open ground in ${lower(LANDS[r].name)}`));
-      const why = w.kind === 'dungeon' ? 'Climb out first.' : w.kind === 'town' ? 'Take the road out first.' : !s ? 'No way there from here.' : '';
+      const why = w.kind === 'dungeon' ? floorWords(w.site).out : w.kind === 'town' ? 'Take the road out first.' : !s ? 'No way there from here.' : '';
       if (s) info.append('The way', el('br'), el('em', '', `about ${s.steps} steps`));
       button('Walk here', 'walk', why, () => { if (s) sim.commands.push({ type: 'goto', tx: s.tx, ty: s.ty, near: 0, then: null, label: 'Walk here' }); close(); });
       return;
@@ -485,7 +485,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       const o = sim.destinations({ inSquare: inSquare() }).find((d) => d.id === 'road-out');
       if (o) { go = { type: 'goto', tx: o.tx, ty: o.ty, near: o.near, then: null, label: SITES[p.id].name, journey: 'delve', site: p.id }; steps = 'by the road out'; }
     } else if (w.kind === 'town') why = p.kind === 'town' ? '' : 'Take the road out first.';
-    else why = 'Climb out first.';
+    else why = floorWords(w.site).out;
     if (p.kind === 'town' && w.kind === 'town') { info.textContent = 'You are here.'; row.append(info); card.append(row); return; }
     if (go) info.append(p.kind === 'site' ? 'On this road' : 'The way', el('br'), el('em', '', steps));
     button('Walk there', 'walk', go ? '' : why || 'No way there from here.', () => { if (go) sim.commands.push(go); close(); });

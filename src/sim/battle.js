@@ -466,7 +466,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
-  rearguard: [1.05, 1.3],   // (H2: tuned below, docs/heights-plan.md §4 as built)
+  rearguard: [1.37, 2.2],   // (H2: boss.mjs at 64, 12 seeds: won 11 of 12 in 134–165 s (the loss a wipe at 34 s, the escort up), the party's lowest 46–69 %, a median 61 %; at 2.4 it folds 2 of 12, as the other halls hold or fold: docs/heights-plan.md §4 as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
 const tuneOf = (k, B) => { if (!B || B.event || B.tower || k.startsWith('warden_')) return null; const t = BOSS_TUNE.by[k]; return { hp: (t ? t[0] : 1) * BOSS_TUNE.hp, atk: (t ? t[1] : 1) * BOSS_TUNE.atk }; };
@@ -539,7 +539,7 @@ export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G
 // the flag the first time sets. The Redhand: two of Nan Ruddock's crossbows (rogues with the heavy crossbow, the Redhand's
 // crossbowman's look), on the Pilgrims' Stair's Bell Ledge
 export const ALLY_BANDS = { redhand: { name: 'Redhand crossbow', cls: ['rogue', 'rogue'], grade: 'steady', weapon: 'heavybow', actor: 'redhand_crossbow', tag: 'redhand', event: 'redhandTurn', flag: 'redhand_turned' } };
-export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.3;   // (H2: the rearguard's cornice)
+export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.45;   // (H2: the rearguard's cornice)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
 /** what more a member takes while marked (v1.167): the Clerk's mark (MARK_K), a tallyman's (TALLY_K), at the sim's time
  *  @param {any} m @param {number} t */
@@ -2621,7 +2621,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     return battle.frame || [e.x, e.y];
   }
   /** the cornice's tiles in the fight's room (H2: world.js `cornice`, the snow lip along the Last Ledge's open edge; a room
-   *  without one, its own edge: the floor within two of a side with no floor past it, south or east, where the drop is),
+   *  without one, its own edge: the floor within four of a side with no floor past it, south or east, where the drop is),
    *  found once a fight @param {any} w */
   function corniceCells(w) {
     if (battle.cornice) return battle.cornice;
@@ -2629,10 +2629,21 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     for (const [k, v] of w.props || []) { if (v !== 'cornice') continue; const c = L.cells.get(k); if (c && c.room === battle.room) out.push(k.split(',').map(Number)); }
     if (!out.length) {
       const floor = (x, y) => { const c = L.cells.get(x + ',' + y); return !!c && c.kind === 'floor'; };
-      for (const [x, y] of battle.cells || []) if (inRoom(x, y) && ((!floor(x, y + 1) || !floor(x, y + 2)) || (!floor(x + 1, y) || !floor(x + 2, y)))) out.push([x, y]);
+      for (const [x, y] of battle.cells || []) { let lip = false; for (let d = 1; d <= 4 && !lip; d++) lip = !floor(x, y + d) || !floor(x + d, y); if (inRoom(x, y) && lip) out.push([x, y]); }
     }
     battle.cornice = out;
     return out;
+  }
+  /** where the rearguard stands (H2): on the cornice, the tile of it nearest the middle of the hall's south edge (the
+   *  lip's outer row: canon, world doc §3.4, "stands on a cornice of old snow over the drop"), found once a fight;
+   *  null with no cornice @param {any} w @returns {[number, number] | null} */
+  function cornicePost(w) {
+    if (battle.post !== undefined) return battle.post;
+    const r = w.level.rooms.find((q) => q.id === battle.room), cells = r ? corniceCells(w) : [];
+    let best = null, bd = Infinity;
+    for (const [x, y] of cells) { const d = hypot(x - r.cx, y - r.y1); if (d < bd && isWalkable(w, x + 0.5, y + 0.5)) { bd = d; best = [x + 0.5, y + 0.5]; } }
+    battle.post = best;
+    return best;
   }
   /** this volley's stretches of the cornice (H2): CORNICE_N runs CORNICE_LEN tiles along it, the first round the tile of it
    *  nearest whoever of the company stands nearest the edge (within CORNICE_NEAR), the rest drawn apart from it
@@ -2655,11 +2666,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const h = Math.floor(CORNICE_LEN / 2);
       if (ax >= ay) {
         const x0 = x - h + 1, x1 = x0 + CORNICE_LEN; let y0 = y, y1 = y;
-        for (let u = x0; u < x1; u++) for (let d = -2; d <= 2; d++) if (has(u, y + d)) { y0 = Math.min(y0, y + d); y1 = Math.max(y1, y + d); }
+        for (let u = x0; u < x1; u++) for (let d = -4; d <= 4; d++) if (has(u, y + d)) { y0 = Math.min(y0, y + d); y1 = Math.max(y1, y + d); }
         return { x0, y0, x1, y1: y1 + 1 };
       }
       const y0 = y - h + 1, y1 = y0 + CORNICE_LEN; let x0 = x, x1 = x;
-      for (let v = y0; v < y1; v++) for (let d = -2; d <= 2; d++) if (has(x + d, v)) { x0 = Math.min(x0, x + d); x1 = Math.max(x1, x + d); }
+      for (let v = y0; v < y1; v++) for (let d = -4; d <= 4; d++) if (has(x + d, v)) { x0 = Math.min(x0, x + d); x1 = Math.max(x1, x + d); }
       return { x0, y0, x1: x1 + 1, y1 };
     });
   }
@@ -3128,6 +3139,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         }
         else if (sing && hypot(sing.x - e.x, sing.y - e.y) > STALL_R) { walk(sing.x, sing.y); if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
         else if (sing) { e.moving = false; if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+        else if (e.boss && BOSSES[e.boss].mech === 'cornice' && cornicePost(w)) {   // (H2: the rearguard keeps to his post on the cornice, and shoots from it: whoever closes on him stands on the snow)
+          const [qx, qy] = cornicePost(w);
+          if (hypot(qx - e.x, qy - e.y) > 0.8) { walk(qx, qy); if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+          else { e.moving = false; if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+        }
         else if (e.bolt) { if (d > (e.swarm ? e.range / 2 : e.range)) walk(t.x, t.y); else { e.moving = false; if (e.cd <= 0) attack(e, t, false, w, e); } }
         else melee(e, t, e, dt, w, false, walk);
       }

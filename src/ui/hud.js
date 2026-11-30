@@ -13,6 +13,7 @@ import { PART_NAMES } from '../render/daylight.js';
 import { SHRINES } from '../sim/shrines.js';
 import { CAGE_KINDS } from '../sim/lamps.js';
 import { PAR } from '../sim/stars.js';
+import { floorWords } from '../sim/sites.js';
 
 export function createHud(sim) {
   // the top bar's bottom edge (the phone's safe area included) as --hud-b, for what stacks under it, and its line 1's
@@ -33,7 +34,7 @@ export function createHud(sim) {
   const setDepth = (d) => {
     if (!depth) return;
     const out = sim.world.kind !== 'dungeon' || !!sim.world.arena;   // (the Bowl: its name, as a place outdoors)
-    depth.parentElement.firstChild.textContent = out ? '' : 'depth ';
+    depth.parentElement.firstChild.textContent = out ? '' : floorWords(sim.world.site).floor + ' ';   // (H2: a climbing site's floors, not its depths)
     depth.textContent = out ? sim.world.name || sim.world.siteName : d + 1;
   };
   setDepth(sim.state.depth);
@@ -53,7 +54,7 @@ export function createHud(sim) {
   // item's own card (sheet.js) follows a find
   const RW = { common: 'Common', fine: 'Fine', rare: 'Rare', heirloom: 'Heirloom' };
   sim.bus.on('chestOpened', (c) => show(c.item ? `Chest · ${c.gold} gold · and ${c.item.name} (${RW[c.item.r] || c.item.r})!` : `Chest · ${c.gold} gold · no gear this time`, c.item ? 3200 : 2600));
-  sim.bus.on('levelChanged', ({ depth: d, theme, up }) => { setDepth(d); if (sim.world.kind === 'dungeon') show((up ? 'climbed · depth ' + (d + 1) + ' · ' : 'descended · ') + (sim.world.level.th.name || theme)); });
+  sim.bus.on('levelChanged', ({ depth: d, theme, up }) => { setDepth(d); if (sim.world.kind === 'dungeon') { const W = floorWords(sim.world.site); show((up ? `${W.backward} · ${W.floor} ${d + 1} · ` : W.up ? `${W.onward} · ${W.floor} ${d + 1} · ` : `${W.onward} · `) + (sim.world.level.th.name || theme)); } });   // (H2: a climbing site climbs on, and goes back down)
   sim.bus.on('outOfReach', () => show('too far'));
   sim.bus.on('refused', (r) => show(r.reason, 1800));                   // a command the rules turned down (heroes.js)
   sim.bus.on('resurrected', (r) => { if (r.how !== 'shrine') show(`Raised · ${r.name} · ${r.cost ? `${r.cost} gold` : 'free today'}`, 3000); });   // (a shrine says its own: above)
