@@ -121,7 +121,11 @@ four textures), on the sim's `runeplate` theme and kit:
 ![The flame going out](img/throne-critic/dark.jpg)
 ![The vessel broken, the faithful freed](img/throne-critic/broken.jpg)
 
-STRIPS_TIMES
+Each strip from the sim's own event in one real fight of the contract's party at 75 (the same seed, so a before and an after
+line up): 4 s into it (its wave at 5.3 s); the first rank told at 4.2 s; the first lane at 7.7 s; a rank walking in, staged
+at 20 s (the party cuts every rank down before the pit, so the sim's event is sent with its own shape at the pit's mouth:
+named so on the sheet); the Kindler walking in at 87.5 s; the verse begun at 146.6 s; the flame out at 166.6 s; the vessel
+broken at 183.3 s.
 
 - **The ranks** (`bossRanks` coming; `boss_ranks_told`): the vessel's light gathering on the floor at the doorway they come
   through, a ring closing, two embers kindling side by side; they get up off the floor and walk up two abreast.
@@ -222,6 +226,8 @@ crypt kit's sandstone, a desert tomb at luma 102 under the Throne: the ossuary, 
 - **Lucan's verse** in a full melee: the ring and the column read; the arcs toward the vessel are thin when the party's
   numbers are over them.
 - **The rite-risen still** after the dark are held in their idle's first frame: they stand, not fall; no lying-down clip.
+- **The vessel's iron** reads a cool grey in the Pit's light and in its own fire's at play size, but under the Stage's warm
+  brazier light it still reads a beige pot; a step cooler again would go blue in the Pit.
 - **Sounds:** no cues of their own for the ranks, the lanes, the verse, the flame going out or the vessel breaking.
 - **`pathing.mjs`** run over all seven maps in one go stalled on the sixth (under-f2) twice; each map run alone finished.
 
