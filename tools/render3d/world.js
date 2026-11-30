@@ -290,6 +290,14 @@ registerPresets({
   emberKnockSnow: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
     count: 12, life: [0.6, 1.1], size: [0.3, 0.5], sizeEnd: 1.3, spawnSize: [0.6, 0.1, 0.6], burstSpeed: [0.8, 1.8], burstUp: [0.8, 1.8], gravity: -4, drag: 1.4, windInfluence: 0.2, spin: [0.2, 0.6],
     color: '#f4f8ff', colorEnd: '#a8bcd8', alpha: 0.92 },
+  // (H3, the Soulcracks' Choir) a glassed pilgrim stepping out (renderer.js puffs 'choir'): shards of the violet-white glass
+  // thrown off him, glinting as they tumble and fall, and the glass's dust hanging after
+  emberGlassShards: { mode: 'burst', motion: 'emit', texture: 'streak', blending: 'additive', variants: 1, lit: 0, pulse: 0, tumble: 1, aspect: 2.2, streak: 0, fade: [0, 0.35], twinkle: 0.5, blink: 0, nightVisibility: 0,
+    count: 22, life: [0.6, 1.1], size: [0.08, 0.14], sizeEnd: 0.1, spawnSize: [0.5, 0.8, 0.5], burstSpeed: [1.4, 3.0], burstUp: [1.4, 3.2], gravity: -9, drag: 0.4,
+    colors: ['#f4eeff', '#cbb8ff', '#9a80ff'], alpha: 1 },
+  emberGlassDust: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 12, life: [0.8, 1.4], size: [0.3, 0.5], sizeEnd: 1.2, spawnSize: [0.6, 0.6, 0.6], burstSpeed: [0.4, 1.0], burstUp: [0.4, 1.0], gravity: -1, drag: 1.4, windInfluence: 0.1, spin: [0.2, 0.5],
+    color: '#d8ccf4', colorEnd: '#6a5c8c', alpha: 0.7 },
   // (v1.157) the Grace's boarders up out of the surf (hybrid.js: a boarder first seen): a burst of white water about
   // their knees, falling back, and a few drops thrown higher
   emberSurf: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
@@ -411,7 +419,8 @@ function corniceFrame(tells, dt) {
   C.im.instanceMatrix.needsUpdate = true; C.shiver = marks.length > 0 || C.falls.length > 0;
 }
 const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]],
-  cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]] };
+  cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]],
+  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]] };   // (H3: a glassed pilgrim steps out of the glass)
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
   for (const q of list) {

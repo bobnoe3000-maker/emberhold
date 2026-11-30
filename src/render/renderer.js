@@ -1283,6 +1283,17 @@ export function createRenderer(canvas, sim, input) {
     for (const s of spans) { const x = (s.x0 + s.x1) / 2, y = (s.y0 + s.y1) / 2; moment('boss_cornice', { x, y, span: s }, { ally: true }); puffs.push({ kind: 'cornice', x, y, span: s }); jolt('stamp', x, y); }
     for (const tid of e.tids || []) { const m = sim.state.party.find((q) => q.id === tid), i = sim.state.party.indexOf(m), a = i === 0 ? sim.state.player : m; if (a) { moment('knock_dust', { by: tid, tid, x: a.x, y: a.y }, { ally: true }); puffs.push({ kind: 'knock', x: a.x, y: a.y }); } }
   });
+  // (H3, the Soulcracks' Choir: battle.js 'bossChoir') the Glass Prior wakes two of his glassed pilgrims: the glass cracks
+  // on them for its wind (skillfx boss_choir_told; the statue shivers and burns: world.js glassFrame, from the sim's 'choir'
+  // tells), then they step out of it, the glass bursting off them (boss_choir; the statue gone with its prop: hybrid.js
+  // glassGone; the glass-touched stand up out of it, renderer RISE_LOOK). Once the last of the eight is up, he stands alone
+  sim.bus.on('bossChoir', (e) => {
+    const wake = e.wake || [];
+    if (e.coming) { banner = { text: `${bossName(e.id)} ${bossLine.choir[0]}`, sub: bossLine.choir[1], until: clock() + 1800, small: true }; for (const s of wake) moment('boss_choir_told', { x: s.x, y: s.y }, { ally: true, life: e.wind || undefined }); return; }
+    if (!e.landed) return;
+    for (const s of wake) { moment('boss_choir', { x: s.x, y: s.y }, { ally: true }); puffs.push({ kind: 'choir', x: s.x, y: s.y }); jolt('stamp', s.x, s.y); }
+    if (e.left === 0) bannerNext = { text: 'His choir is all standing', sub: 'no more in the rows: he stands alone', for: 2200, small: true };   // (after the wake's own banner: the story agent's)
+  });
   // (H2, the Bell Ledge: battle.js roomAllies 'redhandTurn') Nan Ruddock's crossbows turn and fight beside the company (the
   // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
   let posted = null;
@@ -1337,7 +1348,8 @@ export function createRenderer(canvas, sim, input) {
     shieldwall: ['calls his wall', 'shields turn blows from the front: go round, or knock one down'],   // (the Seventh's Champion, v1.154)
     canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'],
     mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'],
-    cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'] };   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'],
+    choir: ['wakes his choir', 'where the glass cracks, a pilgrim steps out to fight'] };   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');

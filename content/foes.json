@@ -193,6 +193,10 @@
     "zealot": {
       "a": "a Cult zealot",
       "elite": "a zealot sworn to hold the Stair"
+    },
+    "glasstouched": {
+      "a": "a glass-touched pilgrim",
+      "elite": "a pilgrim gone wholly to glass"
     }
   }
 }

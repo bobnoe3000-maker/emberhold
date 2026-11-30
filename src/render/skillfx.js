@@ -58,6 +58,8 @@ const C = {
   // laurel's gilt and the shields' steel; Lucan's song a pale gold, never the warnings' red (nothing lands where it goes)
   // (Hollin Ford Barn, v1.167) the Reeve's Clerk's tally: the tithe-lamp's amber, a ledger's ink-brass
   tally: [255, 176, 70], tallyHot: [255, 232, 180],
+  // (H3) the crater's glass, violet-white, and the Ember's light in it
+  glass: [190, 160, 255], glassHot: [240, 232, 255],
   // (the Pilgrims' Stair, H2) the cornice's snow catching the cold sun, its spindrift; the Redhand's red turned friendly
   snow: [200, 232, 255], snowHot: [246, 252, 255], redhand: [255, 110, 80],
   // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
@@ -84,7 +86,9 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   boss_beads_told: 1.5, boss_beads: 1.0, boss_roots_told: 1.6, boss_roots: 1.1, boss_cage: 1.3,
   // (H2, the Pilgrims' Stair: the rearguard's cornice told (its wind) and going over the drop; the snow kicked up round one
   // knocked down off it; a Redhand crossbow turning to the company's side on the Bell Ledge)
-  boss_cornice_told: 2, boss_cornice: 1.4, knock_dust: 1.0, ally_join: 1.2 };
+  boss_cornice_told: 2, boss_cornice: 1.4, knock_dust: 1.0, ally_join: 1.2,
+  // (H3, the Soulcracks' Choir: the glass cracking on a statue the Glass Prior wakes (its wind), and the pilgrim stepping out)
+  boss_choir_told: 1.5, boss_choir: 1.3 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -695,6 +699,35 @@ export function createSkillFX(P) {
       const { t, Tq, seed } = ctx, u = ease(clamp01(t / 0.45)), k = clamp01((MORE.knock_dust - t) / 0.6);
       under(Tq); ring(Tq, 0.35 + 0.9 * u, 0.9 * k, 1.8); pool(Tq, 0.5 + 0.5 * u, 0.25 * k); flush(C.snow, 1.1);
       over(Tq, 0.3); for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU + seed, [x, y] = on(Tq, 0.3 + 0.7 * u, th, 4 + 10 * u * rnd(seed, i)); disc(x, y, 2 + 3 * u, 0.4 * k, 2); } flush(C.snowHot, 1.0);
+    },
+    // (H3, the Choir: battle.js 'bossChoir' coming, a statue in e.x, e.y) the glass cracks on a glassed pilgrim the Prior
+    // wakes: bright cracks running up over it from its foot, branching as they climb, faster as it comes, a cold glow
+    // gathering in it and a ring of light on the floor round it (it shivers and its glass burns up: world.js glassFrame)
+    boss_choir_told(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_choir_told, u = clamp01(t / life), a = P(e.x, e.y);
+      under(a); ring(a, 0.55, 0.5 + 0.7 * u, 1.4); pool(a, 0.6, 0.2 + 0.35 * u * u); flush(C.glass, 1.0);
+      over(a, 0.4);
+      for (let i = 0; i < 6; i++) {
+        const x0 = a.sx + (rnd(seed, i) - 0.5) * 14, hgt = (10 + 26 * rnd(seed, i + 7)) * clamp01(u * 1.4 - i * 0.08), steps = 6;
+        let x = x0, y = a.sy - 2;
+        for (let s2 = 0; s2 < steps; s2++) { const nx = x + (rnd(seed, i * 13 + s2) - 0.5) * 6, ny = y - hgt / steps; seg(x, y, nx, ny, 0.5 + 0.5 * u, 0.5 + 0.5 * u, 0.6); x = nx; y = ny; }
+      }
+      if (u > 0.6) { const f = (u - 0.6) / 0.4; disc(a.sx, a.sy - 16, 6 + 6 * f, 0.6 * f, 2); }
+      flush(C.glassHot, 1.2);
+    },
+    // he steps out ('bossChoir' landed): a white flash where the statue stood, the glass bursting off him in shards thrown
+    // out and falling, a ring running out over the floor
+    boss_choir(ctx) {
+      const { t, e, P, seed } = ctx, a = P(e.x, e.y), k = clamp01((MORE.boss_choir - t) / 0.8);
+      if (t < 0.2) { const f = 1 - t / 0.2; over(a, 0.5); disc(a.sx, a.sy - 16, 10 + 8 * (1 - f), 1.4 * f, 2); column(a.sx, a.sy, 46, 5, 0.8 * f); flush(C.glassHot, 1.4); }
+      under(a); ring(a, 0.4 + 1.6 * ease(clamp01(t / 0.5)), 0.9 * k, 1.6); flush(C.glass, 1.1);
+      over(a, 0.45);
+      for (let i = 0; i < 14; i++) {
+        const th = rnd(seed, i) * TAU, sp = 26 + 40 * rnd(seed, i + 3), tt = Math.min(t, 0.9), L = 2 + 3 * rnd(seed, i + 5);
+        const x = a.sx + Math.cos(th) * sp * tt, y = Math.min(a.sy + 4, a.sy - 18 + Math.sin(th) * sp * tt * 0.5 - 40 * tt + 120 * tt * tt), r2a = th + t * 12;
+        seg(x - Math.cos(r2a) * L, y - Math.sin(r2a) * L * 0.6, x + Math.cos(r2a) * L, y + Math.sin(r2a) * L * 0.6, 0.9 * k + 0.1, 0.9 * k + 0.1, 0.7);
+      }
+      flush(C.glassHot, 1.1);
     },
     // a Redhand crossbow turns to the company's side ('redhandTurn'): the Company's red flaring at their feet and gone
     // into a friend's ring (their ring is the party's after)

@@ -1859,17 +1859,18 @@ const GLASS_KINDS = [
   { name: 'Black', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0x1e1a2a, roughness: 0.14, metalness: 0.35, flatShading: true }) },
   { name: 'Frost', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0xc8c0dc, emissive: 0x3a2c66, emissiveIntensity: 0.5, roughness: 0.4, flatShading: true }) },
 ];
+const flat = (q) => (q.index ? q.toNonIndexed() : q);
 function glassOf(name, crystals, { plates = [], thick = 1 } = {}) {
   const g = new THREE.Group(); g.name = name;
   const parts = GLASS_KINDS.map(() => /** @type {THREE.BufferGeometry[]} */ ([])), up = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
   for (const [x, y, z, dx, dy, dz, r0, h, kind] of crystals) {
     const r = r0 * thick;
-    const body = new THREE.CylinderGeometry(r * 0.8, r, h * 0.74, 5, 1).toNonIndexed(); body.translate(0, h * 0.37, 0);
-    const tip = new THREE.ConeGeometry(r * 0.8, h * 0.26, 5).toNonIndexed(); tip.translate(0, h * 0.87, 0);
+    const body = flat(new THREE.CylinderGeometry(r * 0.8, r, h * 0.74, 5, 1)); body.translate(0, h * 0.37, 0);
+    const tip = flat(new THREE.ConeGeometry(r * 0.8, h * 0.26, 5)); tip.translate(0, h * 0.87, 0);
     M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(dx, dy, dz).normalize()), new THREE.Vector3(1, 1, 1));
     for (const q of [body, tip]) { q.deleteAttribute('uv'); q.applyMatrix4(M); parts[kind].push(q); }
   }
-  for (const [x, y, z, r] of plates) { const q = new THREE.IcosahedronGeometry(r * thick, 0).toNonIndexed(); q.deleteAttribute('uv'); q.scale(1, 0.75, 0.55); q.translate(x, y, z); parts[0].push(q); }
+  for (const [x, y, z, r] of plates) { const q = flat(new THREE.IcosahedronGeometry(r * thick, 0)); q.deleteAttribute('uv'); q.scale(1, 0.75, 0.55); q.translate(x, y, z); parts[0].push(q); }
   GLASS_KINDS.forEach((K, i) => {
     if (!parts[i].length) return;
     const geo = mergeGeometries(parts[i]); if (!geo) return;
