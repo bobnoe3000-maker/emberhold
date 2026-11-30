@@ -121,9 +121,6 @@ export const SITES = {
   // (the owner, 2026-11-23, from a reference: "the reaches, high up on the ramparts": the ramparts kit, plans.js high_ramparts;
   // parked, a prototype for review, on no land yet)
   high_ramparts: { name: 'The High Ramparts', region: 'reach', theme: 'dread', base: 22, perFloor: 0, floors: 1, plan: true, family: 'yards', rooms: [5, 5], layout: 'halls', flat: true, parked: true, mix: 0x4a3b },
-  // (item 10: the `frostkeep` look, the barracks kit's fortress rooms frozen; plans.js praetory. Parked as the Stair is;
-  // Highmarch's legionaries stand in for the Praetorians)
-  praetory: { name: 'The Praetory', region: 'heights', theme: 'dread', base: 70, perFloor: 0, floors: 1, plan: true, family: 'siege', rooms: [5, 5], layout: 'halls', flat: true, parked: true, dress: ['frostkeep'], mix: 0x9a70 },
   scrag_warren: { name: 'The Scrag Warren', region: 'reach', theme: 'warren', base: 2, perFloor: 1, floors: 2, family: 'goblin', rooms: [6, 6], parked: true, mix: 0x6b1d },
   // (2026-11-27, docs/dungeon-looks-plan.md item 12, the owner's two references; docs/greenwood-dungeon.md) the Root
   // Granary's way in under the great oaks, a prototype on the greenwood kit; (G5, docs/greenwood-plan.md §4d) un-parked as
@@ -147,6 +144,18 @@ export const SITES = {
   // The `glasscrack` kit on the chasm theme's stone. Its door at the end of the track to the Soulcracks' edge (outdoor.js
   // HEIGHTS.cracks)
   soulcracks: { name: 'The Soulcracks', region: 'heights', theme: 'chasm', themes: ['chasm', 'chasm'], base: 65, perFloor: 2, floors: 2, span: 4, plan: true, family: 'split', families: ['split', 'deep'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'glass_prior' }, dress: ['glasscrack', 'glasscrack'], mix: 0x5c3a },
+  // (item 10: the `frostkeep` look, the barracks kit's fortress rooms frozen; plans.js praetory, parked as the Stair was;
+  // H4, docs/heights-plan.md §4c) un-parked as the Heights' third band (69–72): the Guard House (the prototype made a band
+  // floor, its Mess the Barracks Chapel, where the guard-lamp burns over the altar: the floor's boss, `standing`) and the
+  // Glass Keep (the parked `glass_keep` plan's rooms, the palace kit frozen; the Glass Legate in its last hall,
+  // `attention`). The Empress's bound guard, the Praetorians, hold both. Its door at the ruin's north-east corner, off the
+  // track on round to the Glass Keep (outdoor.js PRAETORY_DOOR: HEIGHTS.praetory stood inside the heights_praetory camp's arena)
+  praetory: { name: 'The Praetory', region: 'heights', theme: 'dread', themes: ['dread', 'crypt'], base: 69, perFloor: 2, floors: 2, span: 4, plan: true, family: 'praetory', families: ['praetory', 'glasskeep'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 1: 'guard_lamp', 2: 'glass_legate' }, dress: ['frostkeep', 'palace'], mix: 0x9a70 },
+  // (H5, docs/heights-plan.md §4c) the Hospice Charnel (75): the Heights' secret, the Frozen Hospice's charnel under its Long
+  // Dormitory, where the house laid its dead and the pilgrims' who never went home; found by the Heights' Chronicle set
+  // (lore.js SET_REVEALS); the ossuary kit frozen, no boss, its vault the story's keepsake. Its door a cellar door at the
+  // dormitory's west end, off the Hospice's court (outdoor.js CHARNEL_DOOR)
+  hospice_charnel: { name: 'The Hospice Charnel', region: 'heights', theme: 'crypt', base: 75, perFloor: 0, floors: 1, plan: true, family: 'charnel', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_hospice_keepsake', dress: ['ossuary'], mix: 0xc4a7 },
 };
 export const SITE_IDS = Object.keys(SITES);
 
