@@ -3,7 +3,9 @@
 // level, with every skill learned, on Emberlit and on Luminati. The sim is deterministic, so the same mechanic fires at
 // the same moment on every checkout: a before and an after line up frame for frame.
 //
-//   node tools/capture/bosses.mjs [--out dir] [--base url] [--secs 90] [--only id,id] [--warn] [--dpr 2]
+//   node tools/capture/bosses.mjs [--out dir] [--base url] [--secs 90] [--only id,id] [--warn] [--dpr 2] [--crop 390x700]
+// (--crop: each frame's size round the spot, CSS px; 300x300 by default, a phone's width and most of its height to see a
+// whole hall: the Lamp Hall's lamp and cages round the fight)
 //
 // --warn: the foes' warnings instead (the telegraph grammar): the first heavy blow, archer's shot and heavy shot in three
 // halls, at +0 … 0.54 s (out tools/capture/out/warn/).
@@ -24,7 +26,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
 // &renderer=luminati, so a --base checkout from before draws on Luminati too, for a before and an after)
 const RENDERERS = ['luminati'];
 const WARN = args.includes('--warn');
-const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/' + (WARN ? 'warn' : 'bosses')))), SECS = +opt('--secs', 90), ONLY = opt('--only', ''), DPR = +opt('--dpr', 1);   // (--dpr 2: the strips at twice the pixels, for a close look)
+const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/' + (WARN ? 'warn' : 'bosses')))), SECS = +opt('--secs', 90), ONLY = opt('--only', ''), DPR = +opt('--dpr', 1), [CW, CH] = opt('--crop', '300x300').split('x').map(Number);   // (--dpr 2: the strips at twice the pixels, for a close look)
 const AT = WARN ? [0, 100, 200, 300, 400, 540] : [0, 200, 400, 700, 1000, 1400];
 // each boss: its site and floor (sites.js bosses: floor n is depth n − 1), the event its mechanic fires, or a moment of
 // the fight for one that holds (`hold`, ms after the boss's wave)
@@ -58,6 +60,12 @@ const CASES = [
   { boss: 'the_tally', site: 'tally_house', depth: 1, ev: 'bossBeads', at: [0, 700, 1400, 1600, 2200, 3000] },
   { boss: 'green_warden', site: 'root_granary', depth: 0, ev: 'bossRoots', at: [0, 800, 1500, 1700, 2600, 4000] },
   { boss: 'tithe_reeve', site: 'root_granary', depth: 1, hold: 4000 },
+  // (the art pass's round 2) the Tithe-Reeve's cage opening (`when`: the 'bossCage' that opens one, not the first, which
+  // only counts them; `toCage`: the hero stood at the nearest shut cage until it opens, as a player would go, behind it from
+  // the camera so the cage stays in view), its shield going; and his fall, the great lamp breaking ('lampBroken'; `fell`:
+  // his health put at 1 four seconds in, staged, so the strip is of the lamp and not of a long fight)
+  { boss: 'tithe_reeve', name: 'tithe_reeve (cage opened)', site: 'root_granary', depth: 1, ev: 'bossCage', when: 'opened', toCage: true, at: [0, 200, 450, 700, 1000, 1300] },
+  { boss: 'tithe_reeve', name: 'tithe_reeve (falls)', site: 'root_granary', depth: 1, ev: 'lampBroken', fell: true, at: [0, 300, 700, 1200, 1800, 2600] },
 ];
 // --warn (the telegraph grammar, docs/combat-fx.md): a foe's first heavy blow, shot or heavy shot in a hall, found by its
 // attack starting (the sim's atkN and atkKind, there on a checkout before the warnings too, so a before lines up)
@@ -82,7 +90,7 @@ if (!base) {
 
 // ── in the page ─────────────────────────────────────────────────────────────────────────────────────────────────────
 // to the boss's floor, the party (fighter, rogue, cleric) at the hall's level with every trial, at the hall's door
-async function stagePage({ site, depth, ev, keep }) {
+async function stagePage({ site, depth, ev, keep, when }) {
   const sim = globalThis.__sim, { makeHero, makeMember, statsFor } = await import('/src/sim/party.js'), { autoAllocate } = await import('/src/sim/attributes.js'), { starterKit } = await import('/src/sim/items.js');
   if (depth) sim.restore({ ...JSON.parse(JSON.stringify(sim.snapshot())), scene: 'dungeon', site, depth });
   for (let i = 0; i < 4; i++) globalThis.__frame(16);
@@ -97,7 +105,8 @@ async function stagePage({ site, depth, ev, keep }) {
   // at the sim's own mark under where he started, ANVIL_SPOIL of it and a little more, 2 s in)
   if (keep) { const f0 = globalThis.__frame; globalThis.__frame = (ms) => { f0(ms); for (const e of sim.world.enemies || []) if (e.forging > 0) { if (keep === 'spoil') { if (e.forging < 2 && e.hp > e.forgeHp - e.maxHp * 0.06) e.hp = Math.max(1, Math.floor(e.forgeHp - e.maxHp * 0.06)); } else if (e.hp < e.forgeHp) e.hp = e.forgeHp; } }; }
   globalThis.__anvil = null; sim.bus.on('bossAnvil', (e) => { globalThis.__anvil ??= e.spoiled ? 'the piece spoiled' : 'a wight armed'; });   // (Oruth's work's end, named on its line)
-  if (ev) sim.bus.on(ev, (e) => { if (!globalThis.__bossEv && (ev !== 'bossFlood' || e.level > 0)) globalThis.__bossEv = { t: sim.state.t, x: e.x ?? P.x, y: e.y ?? P.y }; });
+  globalThis.__cages = null; sim.bus.on('bossCage', (e) => { if (e.cages) globalThis.__cages = e.cages.map((q) => ({ ...q })); if (e.opened && globalThis.__cages) globalThis.__cages = globalThis.__cages.filter((q) => Math.hypot(q.x - e.x, q.y - e.y) > 0.5); });   // (the Tithe-Reeve's shut cages: toCage)
+  if (ev) sim.bus.on(ev, (e) => { if (!globalThis.__bossEv && (!when || e[when]) && (ev !== 'bossFlood' || e.level > 0)) globalThis.__bossEv = { t: sim.state.t, x: e.x ?? P.x, y: e.y ?? P.y }; });
   return { lv, hall: hall.id };
 }
 // step the fight a frame at a time until a foe starts the attack asked for: where it's meant to land (between the two for
@@ -118,10 +127,10 @@ function untilAttack(kind, ms) {
   return null;
 }
 function advance(ms) { globalThis.__lumDraw = false; for (let t = 0; t < ms; t += 33) globalThis.__frame(33); globalThis.__lumDraw = true; }
-// a 300 × 300 crop round a screen point (CSS px), from every full-window canvas
-function take(cx, cy) {
+// a W × H crop (--crop) round a screen point (CSS px), from every full-window canvas
+function take(cx, cy, W, H) {
   globalThis.__frame(16);
-  const W = 300, H = 300, d = devicePixelRatio, c = document.createElement('canvas'); c.width = W * d; c.height = H * d;
+  const d = devicePixelRatio, c = document.createElement('canvas'); c.width = W * d; c.height = H * d;
   const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   for (const cv of document.querySelectorAll('canvas')) {
     const st = getComputedStyle(cv), r = cv.getBoundingClientRect();
@@ -151,7 +160,12 @@ async function run(renderer) {
       await p.evaluate((ms) => globalThis.__advance(ms), 250);
       got = await p.evaluate((C) => {
         const s = globalThis.__sim, P = s.state.player;
-        if (C.ev) return globalThis.__bossEv;
+        const w0 = globalThis.__waveAt;
+        // (toCage: the hero to the nearest shut cage, held there, behind it from the camera; fell: the boss's health put at 1
+        // four seconds in)
+        if (C.toCage && w0 != null && globalThis.__cages && globalThis.__cages.length && !globalThis.__bossEv) { const q = globalThis.__cages.reduce((a, b) => (Math.hypot(b.x - P.x, b.y - P.y) < Math.hypot(a.x - P.x, a.y - P.y) ? b : a)); P.x = P.px = q.x - 1.1; P.y = P.py = q.y - 1.0; }
+        if (C.fell && w0 != null && (s.state.t - w0) > 4) for (const e of s.world.enemies || []) if (e.boss === C.boss && e.hp > 1) { e.hp = 1; globalThis.__staged = true; }
+        if (C.ev) return globalThis.__bossEv && { ...globalThis.__bossEv, staged: !!globalThis.__staged };
         const w = globalThis.__waveAt; if (w == null || (s.state.t - w) * 1000 < C.hold) return null;
         const boss = (s.world.enemies || []).find((e) => e.boss === C.boss && e.hp > 0); return boss ? { t: s.state.t, x: boss.x, y: boss.y } : { t: s.state.t, x: P.x, y: P.y };
       }, C);
@@ -166,7 +180,7 @@ async function run(renderer) {
     const frames = []; let last = 0;
     for (const at of C.at || AT) {
       await p.evaluate((ms) => globalThis.__advance(ms), at - last); last = at;
-      frames.push(await p.evaluate(({ x, y }) => { const [sx, sy] = globalThis.__renderer.screenAt(x, y); return globalThis.__take(sx, sy - 20); }, got));
+      frames.push(await p.evaluate(({ x, y, CW, CH }) => { const [sx, sy] = globalThis.__renderer.screenAt(x, y); return globalThis.__take(sx, sy - 20, CW, CH); }, { ...got, CW, CH }));
     }
     rows.push({ name: (C.name || C.boss) + (got.staged ? ' (staged)' : ''), frames, at: C.at || null });
     const strip = await p.evaluate(async (fr) => { const ims = await Promise.all(fr.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
@@ -184,8 +198,8 @@ const all = {};
 await Promise.all(RENDERERS.map(async (r) => { all[r] = await run(r).catch((e) => { console.log(r, e.message); return []; }); }));
 const b = await chromium.launch(), p = await b.newPage();
 const names = [...new Set(RENDERERS.flatMap((r) => all[r].map((q) => q.name)))];
-const jpg = await p.evaluate(async ({ names, all, rs, at }) => {
-  const W = 300, H = 300, k = 0.5, cw = W * k, ch = H * k, lab = 120, gap = 12;
+const jpg = await p.evaluate(async ({ names, all, rs, at, W, H }) => {
+  const k = 0.5, cw = W * k, ch = H * k, lab = 120, gap = 12;
   const c = document.createElement('canvas'); c.width = lab + rs.length * (at.length * cw + gap); c.height = 24 + names.length * (ch + 4);
   const g = c.getContext('2d'); g.fillStyle = '#100c16'; g.fillRect(0, 0, c.width, c.height); g.font = '12px ui-monospace, Menlo, monospace';
   rs.forEach((r, ri) => { g.fillStyle = '#c8baa2'; g.fillText(`${r} · +${at.map((a) => a / 1000).join(' · ')} s`, lab + ri * (at.length * cw + gap), 15); });
@@ -196,7 +210,7 @@ const jpg = await p.evaluate(async ({ names, all, rs, at }) => {
       for (const [fi, u] of row.frames.entries()) { const im = new Image(); im.src = u; await im.decode(); g.drawImage(im, lab + ri * (at.length * cw + gap) + fi * cw, y, cw, ch); } }
   }
   return c.toDataURL('image/jpeg', 0.86);
-}, { names, all, rs: RENDERERS, at: AT });
+}, { names, all, rs: RENDERERS, at: AT, W: CW, H: CH });
 await writeFile(join(OUT, 'sheet.jpg'), Buffer.from(jpg.split(',')[1], 'base64'));
 await b.close(); srv?.close();
 console.log(`done: ${names.length} bosses · ${join(OUT, 'sheet.jpg')}`);

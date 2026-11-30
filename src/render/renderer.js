@@ -1309,7 +1309,7 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossMud', ({ id }) => { banner = { text: `${bossName(id)} stamps`, sub: bossLine.mud[1], until: clock() + 1800, small: true }; });
   sim.bus.on('bossCage', (e) => {
     if (e.id === 'teague') { banner = { text: "Teague's cage breaks", sub: "a soul goes free · he's only a man now", until: clock() + 2400, small: true }; return; }
-    if (e.opened) moment('boss_cage', { ...e, tid: null }, { ally: true });   // (G5: a Tithe-Reeve's soul-cage opened, a shield of his gone: skillfx.js; the fight's first, his cages counted, draws nothing)
+    if (e.opened) { moment('boss_cage', { ...e, tid: null }, { ally: true }); banner = { text: 'A soul-cage opens', sub: e.left ? `a soul goes free · ${e.left} ${e.left === 1 ? 'cage' : 'cages'} still shut` : 'a soul goes free · his last shield is gone', until: clock() + 2000, small: true }; }   // (G5: a Tithe-Reeve's soul-cage opened, a shield of his gone: skillfx.js; the art pass's round 2: the opening read as nothing in the fight, a banner as Teague's cage has; the fight's first, his cages counted, draws nothing)
   });
   sim.bus.on('bossVespers', () => { banner = { text: 'Another sister stands to sing', sub: bossLine.vespers[1], until: clock() + 2000, small: true }; });
   sim.bus.on('bossFlood', ({ level }) => { banner = level ? { text: 'A bell · the water rises', sub: bossLine.bells[1], until: clock() + 2000, small: true } : { text: 'The water goes down', until: clock() + 1800, small: true }; });

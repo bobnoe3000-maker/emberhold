@@ -39,7 +39,7 @@ import { createOutdoor } from '../sim/outdoor.js';
 import { shrineKind } from '../sim/shrines.js';
 import { hash2 } from '../sim/rng.js';
 import { WARN_R, fightMoment } from '../render/skillfx.js';
-import { PITCH_R } from '../sim/battle.js';
+import { PITCH_R, CAGE_AT, CAGE_OPEN } from '../sim/battle.js';
 
 // the sim's four parts of the day (dawn · day · dusk · night, PART_S each) on Luminati's clock: where each part begins
 // (dusk is Luminati's golden hour and sunset: Emberlit's dusk is a warm low sun, the game's old fixed look; held across
@@ -101,6 +101,15 @@ const propState = (w, list) => list.map((it) => propAt(w, it.tx, it.ty) || '-').
 const bitCanvases = new WeakMap();
 /** the Kingstone's tells for Luminati (battle.js ringTells, GDD §19 v1.105), from the sim's clock: its stamp and the
  *  falling stones a circle, its sweep a fan from its middle toward dir @param {any} sim @param {{ x: number, y: number }} origin */
+/** the Tithe-Reeve's arrears (G5, battle.js 'arrears'; world.js draws them): each soul-cage of the fight, shut or opened,
+ * its ring where one of the company stands to open it (r, CAGE_AT) and how far they've held it (held, 0..1); and the shields
+ * he still has, round his feet */
+function cagesOf(sim, origin) {
+  const b = sim.battle; if (!b || !b.cages || !b.cages.length) return { cages: null, shields: null };
+  const cages = b.cages.map((c) => ({ x: (c.x - origin.x) / 2, z: (c.y - origin.y) / 2, r: CAGE_AT / 2, open: !!c.open, held: Math.min(1, (c.held || 0) / CAGE_OPEN) }));
+  const e = (sim.world.enemies || []).find((o) => o.boss && o.shields > 0 && o.hp > 0 && !o.dead);
+  return { cages, shields: e ? { x: (e.x - origin.x) / 2, z: (e.y - origin.y) / 2, n: e.shields, of: b.cages.length } : null };
+}
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
   return b.tells.map((t) => {
@@ -316,7 +325,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         }
       }
       // (the Seventh Tower: the drowned fleet's lanterns go out as Lucan sits down, and stay out: convert.js fleetPieces)
-      if (fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.greatlamp); if (i >= 0 && kept[i].greatlamp.lit !== greatLit()) { kept[i] = { greatlamp: { ...kept[i].greatlamp, lit: greatLit() } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }   // (G5: the great lamp broken as the Tithe-Reeve falls)
+      { const i = kept.findIndex((q) => q.greatlamp); if (i >= 0 && kept[i].greatlamp.lit !== greatLit()) { kept[i] = { greatlamp: { ...kept[i].greatlamp, lit: greatLit() } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }   // (G5: the great lamp broken as the Tithe-Reeve falls; the art pass's round 2: looked for every frame, its light out the frame it breaks, not up to a third of a second on)
       if (++fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.fleet); if (i >= 0 && kept[i].fleet.lit !== fleetLit(sim.world)) { kept[i] = { fleet: { ...kept[i].fleet, lit: !kept[i].fleet.lit } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }
       if (ours.length && ++oursCheck % 20 === 0) {                 // (a chest opened, a shrine used: its prop as it is now)
         const st = propState(sim.world, ours);
@@ -396,6 +405,8 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // the Kingstone's tells (battle.js ringTells: battle.tells), each its share wound (p) and, landed, its flash fading
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
+        ...cagesOf(sim, origin),                                // (the Tithe-Reeve's soul-cages and his shields, G5)
+        cagesFree: !greatLit(),                                 // (his lamp broken, every soul-cage stands open out of a fight)
         ringOn: ringOn(renderer, sim),
         beads: beadN,   // (the Tally's beads moved: world.js stepAbacus)   // (a region boss whose window is open in this land: its set piece stands, world.js)
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a
