@@ -86,7 +86,12 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // on the hound's bones) and the thorn-wardens (the reeves' Ashbound door-wardens, the wood grown over them); the Tally
   // chained to his great frame, the Green Warden under his branches, the Tithe-Reeve with his ledger and hook; the Unpaid,
   // the Greenwood's region boss, the Root Granary's host bound as one great sheaf
-  boar: 'enemy_boar', thornwarden: 'enemy_thornwarden', the_tally: 'boss_the_tally', green_warden: 'boss_green_warden', tithe_reeve: 'boss_tithe_reeve', the_unpaid: 'boss_unpaid' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  boar: 'enemy_boar', thornwarden: 'enemy_thornwarden', the_tally: 'boss_the_tally', green_warden: 'boss_green_warden', tithe_reeve: 'boss_tithe_reeve', the_unpaid: 'boss_unpaid',
+  // (the Pilgrims' Stair, docs/heights-plan.md §3, §4; variants PS1–PS4, PSB1) the frost revenants (the Ashbound warrior rimed,
+  // ice on the bone), the snow-wolves (the wood's wolf in a white coat, a blue-grey saddle), the Cult's inner circle (the
+  // furnace-priest in coal-red and gold under black bearskin, a censer), its zealots (hooded, the ember-edged brand) and the
+  // rearguard on the Last Ledge (the inner priest grown grand, the iron crown tipped in embers, the great censer)
+  revenant: 'enemy_revenant', snowwolf: 'enemy_snowwolf', inner_priest: 'enemy_inner_priest', zealot: 'enemy_zealot', rearguard: 'boss_rearguard' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -111,7 +116,7 @@ const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 // holly hybrid.js ELITE_PARTS); its bar kept as an elite's, over its head
 const ELITE_BIG = /** @type {Record<string, number>} */ ({ thornwarden: 1.22 });
 const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.kind]) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
-const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid']));   // (they rise from the ground and shamble)
+const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid', 'enemy_revenant']));   // (they rise from the ground and shamble)
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
 const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });

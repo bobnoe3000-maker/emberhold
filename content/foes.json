@@ -180,6 +180,19 @@
     },
     "boar": {
       "a": "a wild boar"
+    },
+    "revenant": {
+      "a": "a frost revenant"
+    },
+    "snowwolf": {
+      "a": "one of the Stair's snow-wolves"
+    },
+    "inner_priest": {
+      "a": "a priest of the Cult's inner circle"
+    },
+    "zealot": {
+      "a": "a Cult zealot",
+      "elite": "a zealot sworn to hold the Stair"
     }
   }
 }

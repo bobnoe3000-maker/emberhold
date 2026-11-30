@@ -1352,5 +1352,81 @@
   "shape": "oblong",
   "frame": "soft",
   "expression": "neutral"
+ },
+ "inner_priest": {
+  "skin": "fair",
+  "hair": "bald",
+  "brows": "straight",
+  "eyes": "narrow",
+  "iris": "amber",
+  "mouth": "line",
+  "nose": "long",
+  "marks": [
+   "soot"
+  ],
+  "shape": "oblong"
+ },
+ "zealot": {
+  "skull": "own",
+  "skin": "fair",
+  "brows": "angry",
+  "eyes": "narrow",
+  "iris": "amber",
+  "mouth": "grim",
+  "nose": "broad",
+  "shape": "thick"
+ },
+ "rearguard": {
+  "skin": "porcelain",
+  "hair": "bald",
+  "brows": "heavy",
+  "browColor": "grey",
+  "eyes": "sharp",
+  "iris": "amber",
+  "mouth": "grim",
+  "nose": "hook",
+  "marks": [
+   "wrinkles",
+   "scar"
+  ],
+  "shape": "thin",
+  "frame": "strong",
+  "expression": "stern"
+ },
+ "prior_anselm": {
+  "skin": "fair",
+  "hair": "receding",
+  "hairColor": "white",
+  "brows": "thin",
+  "browColor": "white",
+  "eyes": "tired",
+  "iris": "blue",
+  "mouth": "line",
+  "nose": "long",
+  "beard": "short",
+  "beardColor": "white",
+  "marks": [
+   "wrinkles"
+  ],
+  "shape": "thin",
+  "frame": "strong",
+  "expression": "neutral"
+ },
+ "sister_hild": {
+  "skin": "rose",
+  "hair": "bald",
+  "brows": "straight",
+  "browColor": "brown",
+  "eyes": "round",
+  "iris": "hazel",
+  "mouth": "line",
+  "nose": "broad",
+  "marks": [
+   "freckles",
+   "blush"
+  ],
+  "shape": "round",
+  "frame": "soft",
+  "expression": "neutral"
  }
 }

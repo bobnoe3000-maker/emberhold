@@ -1,0 +1,42 @@
+{
+  "id": "ch6_the_frozen_hospice",
+  "kind": "chapter",
+  "title": "The Frozen Hospice",
+  "giver": "prior_anselm",
+  "turnin": "sister_hild",
+  "region": "heights",
+  "level": [
+    60,
+    75
+  ],
+  "after": [
+    "ch5_paid_in_full"
+  ],
+  "summary": "The Cult has camped in the yard of the Frozen Hospice, at the foot of the Pilgrims' Stair, round the dray that brought its crate up the Sol. Prior Anselm wants the yard back, and word from Sister Hild, kept indoors with her patients.",
+  "steps": [
+    {
+      "id": "yard",
+      "journal": "Go down the pass road from Frosthold and over the bridge on the Sol to the Frozen Hospice. Beat the Cult's camp round the dray in its yard.",
+      "objectives": [
+        {
+          "type": "camp",
+          "camp": "hospice_yard",
+          "count": 1,
+          "label": "The camp in the Frozen Hospice's yard"
+        }
+      ]
+    }
+  ],
+  "ready": "The Hospice's yard is clear of the Cult. Talk to Sister Hild at the Frozen Hospice: she saw who went up the Stair.",
+  "done": "The Cult went up the Pilgrims' Stair with its crate, the carts' dead and Lucan Varro, and left a deacon to hold it.",
+  "rewards": {
+    "share": 0.45,
+    "lv": 61,
+    "gold": 1340
+  },
+  "dialogue": {
+    "file": "anselm",
+    "offer": "anselm_hospice_offer",
+    "turnin": "hild_hospice_turnin"
+  }
+}

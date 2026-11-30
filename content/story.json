@@ -18,6 +18,10 @@
     "greenwood": {
       "title": "Act V is done",
       "text": "The Tithe-Reeve's light is out and the great lamp under the oldest oak is broken. The Unpaid lay down in their rows, and the clans are carrying their grandparents home. A few carts got out first, north from Solmere up the frozen Sol. The Pale Heights are open."
+    },
+    "heights": {
+      "title": "The Pilgrims' Stair is done",
+      "text": "Deacon Sumner is down on the Last Ledge, and the Redhand hold the Stair behind you, for nothing. Lucan went on up past the Lip with the Kindler, the vessel and the carts' dead, to the Ember Throne. The rest of Act VI comes in a later update."
     }
   },
   "leadsTitle": {
@@ -25,7 +29,8 @@
     "fens": "Still in the Fens",
     "reach": "Still in the Reach",
     "tidemark": "Still on the Tidemark",
-    "greenwood": "Still in the Greenwood"
+    "greenwood": "Still in the Greenwood",
+    "heights": "Still in the Heights"
   },
   "leads": {
     "brannoc": "Wickham Keep: someone is still chained in the Old Cellars' last hall, where Captain Garrow kept him. Go down and see.",
@@ -70,7 +75,10 @@
     "firstbarn": "The First Barn is open: low and plain under the brambles, in the wood's south-west. Step over the threshold, not on it.",
     "courtesies": "Grandmother Yew has something of Moth's she wants seen to: the courtesies to the grandparents. Ask her under the oak in Rookstead.",
     "greenboard": "The Lantern Guild's board, inside the Antler in Rookstead, has new Greenwood jobs every day.",
-    "lirien": "Someone is sitting at the Antler Stones who wasn't there before: an elf, waiting to see the barns open. Go and tell her they are."
+    "lirien": "Someone is sitting at the Antler Stones who wasn't there before: an elf, waiting to see the barns open. Go and tell her they are.",
+    "hospice": "The Frozen Hospice, at the foot of the Pilgrims' Stair where the road comes up the Sol: the Cult has camped in its yard round a dray, and Sister Hild is shut in with her patients.",
+    "stair": "The Pilgrims' Stair, from the Frozen Hospice's north-east gate: climb the cut steps at the Cloud Ledge to the Upper Stair. The Cult left a man at the top to hold it.",
+    "rearguard": "The Pilgrims' Stair's Upper Stair: on up past the Bell Ledge to the Last Ledge, under the Lip. Deacon Sumner holds it, standing on the snow over the drop."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}.",
