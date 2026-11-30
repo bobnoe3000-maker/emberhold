@@ -1210,7 +1210,12 @@ function clearStairs(world) {
 // Find a stretch of the entrance room's north (−y) or west (−x) wall with room for the
 // stair (3 wide × 7 deep of plain room floor in front of a standing wall), nearest the
 // room's middle. Places the 'stairsup' structure and the exit trigger at its foot.
+// (H2) A climbing site's way back down (`cut_stair` in its entrance's dress: the Upper Stair's Switchbacks) goes down the
+// ledge's open south edge instead, where the camera sees the cliff face it's cut in ('stairsup_180': the steps' head on the
+// edge's row, the footprint the north flight's mirrored, 3 wide × 7 deep of the room's floor back from an edge with no
+// floor past it); a north or west wall as before if no stretch of that edge has room.
 function placeStairsUp(world, level) {
+  if (level.entrance && level.entrance.dress && level.entrance.dress.includes('cut_stair') && placeStairsDownEdge(world, level)) return;
   const r = level.entrance, cells = level.cells, isFloor = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'floor' && !c.corridor && c.room === r.id; };
   const isWall = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'wall' && (c.wz ?? WALL_Z) >= WALL_Z - 1; };
   let best = null;
@@ -1232,6 +1237,25 @@ function placeStairsUp(world, level) {
   else { world.structs.push({ id: 'stairsup_90', x: x + 3.1, y: y + 0.5 }); world.exitAt = { x: x + 5.6, y: y + 0.5 }; }
   // arrive a few steps out from the foot of the stair, facing into the room
   world.stairArrive = side === 'n' ? { x: x + 0.5, y: y + 10.5 } : { x: x + 10.5, y: y + 0.5 };
+}
+/** (H2) the way back down a climbing site's ledge, at its open south edge (placeStairsUp): true if placed @param {any} world @param {any} level */
+function placeStairsDownEdge(world, level) {
+  const r = level.entrance, cells = level.cells, isFloor = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'floor' && !c.corridor && c.room === r.id; };
+  const open = (x, y) => { const c = cells.get(K(x, y)); return !c || c.kind !== 'floor'; };
+  let best = null;
+  const y0 = r.y0 ?? r.cy - r.rh, y1 = r.y1 ?? r.cy + r.rh + 1, x0 = r.x0 ?? r.cx - r.rw, x1 = r.x1 ?? r.cx + r.rw;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    let ok = true;
+    for (let a = -1; a <= 1 && ok; a++) { if (!open(x + a, y + 1)) ok = false; for (let d = 0; d < 7 && ok; d++) if (!isFloor(x + a, y - d)) ok = false; }
+    if (!ok) continue;
+    const score = Math.abs(x - r.cx);
+    if (!best || score < best.score) best = { x, y, score };
+  }
+  if (!best) return false;
+  const { x, y } = best, face = y + 1;
+  world.structs.push({ id: 'stairsup_180', x: x + 0.5, y: face - 3.1 }); world.exitAt = { x: x + 0.5, y: face - 5.6 };
+  world.stairArrive = { x: x + 0.5, y: face - 10.5 };
+  return true;
 }
 
 // Elevation: floor platforms sit at FLOOR_Z, walls tower at WALL_Z, the abyss is 0.

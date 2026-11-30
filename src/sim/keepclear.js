@@ -49,10 +49,11 @@ export function mouths(level) {
  * @param {any} world @returns {Set<string>} */
 export function stairZone(world) {
   const out = new Set(), add = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.add(K(x, y)); }, C = STAIR_CLEAR;
-  const up = (world.structs || []).find((s) => s.id === 'stairsup_0' || s.id === 'stairsup_90');
+  const up = (world.structs || []).find((s) => s.id === 'stairsup_0' || s.id === 'stairsup_90' || s.id === 'stairsup_180');
   if (up && world.exitAt && world.stairArrive) {
     const ax = Math.floor(up.x), ay = Math.floor(up.y), ex = Math.floor(world.stairArrive.x), ey = Math.floor(world.stairArrive.y);
     if (up.id === 'stairsup_0') add(ax - 1 - C, ay - 3, ax + 1 + C, ey + 1);   // (north wall: the flight runs down +y to the foot, then the run out)
+    else if (up.id === 'stairsup_180') add(ax - 1 - C, ey - 1, ax + 1 + C, ay + 3);   // (H2: a climbing ledge's open south edge, mirrored: the run out north of it)
     else add(ax - 3, ay - 1 - C, ex + 1, ay + 1 + C);
   }
   const S = world.stairwell;
