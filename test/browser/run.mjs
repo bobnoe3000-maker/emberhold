@@ -1933,7 +1933,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       G.__gear.close();
       const pm = await import('./src/render3d/preview.js'), drawn = await pm.portraitOf(s.state.party[0].actor || 'hero_barbarian', null);   // (a portrait: its renderer made)
       const madeP = G.__gl.filter((q) => q.c.className !== 'gl' && !q.c.isConnected).length;
-      await sleep(6000);   // (its renderer idle 4 s, then let go)
+      { const until = performance.now() + 6000 * slow; await sleep(4500); while (performance.now() < until && G.__gl.some((q) => q.c.className !== 'gl' && !q.c.isConnected && !q.lost)) await sleep(250); }   // (its renderer idle 4 s, then let go; polled to 6 s × SLOW, a slow machine's timers late)
       const portraits = G.__gl.filter((q) => q.c.className !== 'gl' && !q.c.isConnected), portraitsLive = portraits.filter((q) => !q.lost).length;
       return { during, back, w0, wAway, wBack, orphans, made, drawn: !!drawn, madeP, portraits: portraits.length, portraitsLive, figsLive: liveFigs().length, kind: s.world.kind };
     }, SLOW);
