@@ -40,6 +40,17 @@ const markSeen = () => { try { localStorage.setItem(SEEN, '1'); } catch { /* (pr
 
 /** markdown to plain text: no emphasis, code ticks or links, one line @param {string} s */
 export const plain = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+// the repo's notes taken out of a credit for a player's screen (the final critic: paths, decision ids and URLs showed):
+// a list after the prose, a parenthesis holding a link, a path, a date or an architecture row, a clause naming the file
+// that built it ("baked by tools/…"); the names, works and licences stay
+const PATH = String.raw`(?:tools|src|assets|docs|mods)\/[\w./-]*[\w/]`;
+/** @param {string} s */
+export const forPlayers = (s) => s.split(/\s+-\s+/)[0]
+  .replace(new RegExp(String.raw`\s*\((?=[^()]*(?:https?:\/\/|${PATH}|architecture|\b20\d\d-\d\d))[^()]*\)`, 'g'), '')
+  .replace(new RegExp(String.raw`,?\s+(?:and\s+)?(?:\w+\s+)?(?:by|into|in)\s+${PATH}`, 'g'), '')
+  .split(/(?<=[.;])\s+/).filter((t) => !new RegExp(PATH + '|\\.(?:mjs|cjs|json)\\b|^\\(.*\\)[.;]?$').test(t)).join(' ')
+  .replace(/\s+([,.;:])/g, '$1').replace(/;\s*$/, '.').trim();
+
 /** the sources the credits list (pure, for the test): each `## ` section of assets/CREDITS.md as its heading (before the
  *  em dash) and its first paragraph's first two sentences, the not-yet-played music left out; then the vendored code's
  *  table rows of src/vendor/README.md, "package version (licence)" @param {string} credits @param {string} vendor
@@ -49,7 +60,7 @@ export function sourcesOf(credits, vendor) {
   for (const sec of credits.split(/^## /m).slice(1)) {
     const [h, ...body] = sec.split('\n'), head = plain(h.split(' — ')[0]);
     if (/^music/i.test(head)) continue;                              // (the Aria pack isn't played yet: the story's note)
-    const para = plain(body.join('\n').split(/\n\s*\n/).find((p) => p.trim()) || '');
+    const para = forPlayers(plain(body.join('\n').split(/\n\s*\n/).find((p) => p.trim()) || ''));
     const text = para.replace(/^- /, '').split(/(?<=\.)\s+(?=[A-Z(])/).slice(0, 2).join(' ').trim();   // (its first two sentences: a full stop before a capital, not a version's)
     if (text) out.push({ head, text });
   }

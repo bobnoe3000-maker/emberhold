@@ -3389,6 +3389,13 @@ const underLook = (theme) => plainLook(theme === 'crypt' ? 'ossuary' : 'glasscra
 const UNDER_K = { crypt: 0.6 };
 /** how much of a floor's fill the Undervaults leave it at its depth (0-based): a twentieth less a floor, to a third */
 const UNDER_DIM = (d) => Math.max(0.34, 1 - 0.05 * (d || 0));
+// (after the final critic, docs/art-final-fixes.md "After the critic: the nights graded") the darkest first rooms as played,
+// each site under its own region's grade (hybrid.js regionOfWorld): Toadking's Mound, the Mere Tower and the First Barn at
+// 20–22 mean luma in the frame's middle half, under where a figure's ring and bar stop reading. Their fill lifted, a channel
+// at a time (sky and ground both), the blue least: the Mound's mud and the tower's flags out of the navy, the barn's black
+// boards a little more seen in its lanterns' light. [r, g, b, lamps]: the lamps' pools a little brighter with it, so they
+// still lead
+const SITE_LIFT = { toadking_mound: [1.6, 1.55, 1.15, 1.25], mere_tower: [1.5, 1.4, 1.0, 1], first_barn: [1.35, 1.32, 1.2, 1.2] };
 /** the runeplate dressing: the glass flowed in over the floors and the walls' tops; the walls' faces carrying their plates,
  *  their pale iron, the glass and (deeper) the lava's seams on an uneven beat (§4.6, beats); the lava's cracks across the
  *  Pit's fighting floors; each fighting room's middle lit (`pool`) */
@@ -3764,7 +3771,8 @@ function dungeon(w, o = {}) {
     water: look.water ? { flow: [0.03, 0.05], reflect: 0.45, neutral: 0.7 } : wet && wet.deep ? { flow: [0.01, 0.02], reflect: 0.12, neutral: 0.5 } : coast ? COAST_WATER : null, waterLevel: look.water || coast ? DOCK_WL : wet && wet.deep ? WET_WL : 0.4 });   // (a harbour's water nearly still, the fog's colour in it: world.js harbourAir)
   if (look.vents) vents(W, D, heights, open, add, look.vents);   // (the vault's and the deep forges' ember beds)
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
-  const uk = w.site === 'undervaults' ? UNDER_DIM(w.depth) * (UNDER_K[w.theme] || 1) : 1, amb = uk !== 1 ? { ...amb0, sky: amb0.sky.map((v) => r2(v * uk)), ground: amb0.ground.map((v) => r2(v * uk)) } : amb0;   // (T5: darker the deeper)
+  const uk = w.site === 'undervaults' ? UNDER_DIM(w.depth) * (UNDER_K[w.theme] || 1) : 1, lift = SITE_LIFT[w.site] || [1, 1, 1], ki = (i) => uk * lift[i];   // (T5: darker the deeper)
+  const amb = ki(0) !== 1 || ki(1) !== 1 || ki(2) !== 1 ? { ...amb0, sky: amb0.sky.map((v, i) => r2(v * ki(i))), ground: amb0.ground.map((v, i) => r2(v * ki(i))), lamps: r2(amb0.lamps * (lift[3] ?? 1)) } : amb0;
   return { level, sprites, ambient: amb, ...(look.held != null ? { hour: look.held } : {}), origin: { x: x0, y: y0 }, stats: { ...count, ours: sprites.length, size: W * 1000 + D, ...(wet ? { deep: wet.deep, deepPartial: wet.partial, shallow: wet.sheets.reduce((n, q) => n + q.cells.length / 4, 0) } : {}) } };   // (hour: a look's held hour, the pass's day: hybrid.js)
 }
 

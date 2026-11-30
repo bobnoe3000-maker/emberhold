@@ -4021,8 +4021,44 @@ function heightsSky() {
     return { ...f, hemiSky: grey(f.hemiSky, 0.7 * n), hemiGround: grey(f.hemiGround, 0.5 * n), sun: grey(f.sun, 0.6 * n), top: grey(f.top, 0.4 * n), horizon: grey(f.horizon, 0.45 * n), bottom: grey(f.bottom, 0.45 * n) }; };
   L.setKeyframes(L.keyframes.map(cool)); heightsKF = L.keyframes;
 }   // (gradeByHour: the Heights' land at night, its grade's saturation that share of the day's)
+// (after the final critic, docs/art-final-fixes.md "After the critic: the nights graded") the Fens', the Tidemark's and the
+// Greenwood's land and towns kept Luminati's own dusk and night: a magenta dusk ((57,35,57) at Saltmere's gate, (70,38,73)
+// over the Tidemark's sea) and a saturated navy night (0.90–0.93; the Tidemark's (10,28,88)), beside the Vale's golden hour
+// and the Heights' grey-blue moon. Each keeps Luminati's day; its dusk keyframes (the window heightsSky cools) taken off
+// violet toward its own air, its night's sky fill and moon toward its own grey, and its grade's saturation down by night as
+// the Heights' is. The Fens wet and green-grey, the Tidemark sea-grey, the Greenwood's own mossy gloom.
+//   dusk: the sky's fill, the ground's bounce, the low sun and the far sky (horizon, bottom) mixed toward these;
+//   night: the fill, the moon and the far sky (top, horizon, bottom) toward these; sat: the grade's saturation at night,
+//   a share of the day's; day: the Fens' by day, the grade's exposure (the land's, the town's) and saturation (a share), full
+//   from 8 to 15.5 and gone by 6.5 and 17.5 (dayShare). The Fens critic set the land a tenth darker than the Vale, grey water
+//   and wet timber (docs/fens-critic-pass.md); on Luminati's raw day it measured 119 at Saltmere's gate against the Vale's 75
+const LAND_NIGHTS = {
+  fens: { dusk: { sky: '#6c7a6e', ground: '#5a5440', sun: '#eab47c', far: '#7e8a7c' }, night: { sky: '#4c5e56', ground: '#1c2220', moon: '#a6b8ac', far: '#22302c' }, sat: 0.6,
+    day: { exposure: [0.6, 0.72], sat: 0.85 } },
+  tidemark: { dusk: { sky: '#6a788a', ground: '#5a4e46', sun: '#f0ac7c', far: '#808a96' }, night: { sky: '#4a586c', ground: '#1c2026', moon: '#a8b6c8', far: '#202a36' }, sat: 0.62 },
+  greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: 0.6 },
+};
+const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
+const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
+  const R = LAND_NIGHTS[r];
+  const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? 1 - 0.5 * n : 0;   // (the dusk's share: the blue hour more night's than dusk's)
+  if (n <= 0 && d <= 0) return f;
+  const g = { ...f };
+  if (d > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.dusk.sky, 0.6 * d), hemiGround: mixHex(g.hemiGround, R.dusk.ground, 0.55 * d), sun: mixHex(g.sun, R.dusk.sun, 0.45 * d),
+    horizon: mixHex(g.horizon, R.dusk.far, 0.35 * d), bottom: mixHex(g.bottom, R.dusk.far, 0.55 * d) });
+  if (n > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.night.sky, 0.72 * n), hemiGround: mixHex(g.hemiGround, R.night.ground, 0.6 * n), sun: mixHex(g.sun, R.night.moon, 0.65 * n),
+    top: mixHex(g.top, R.night.far, 0.45 * n), horizon: mixHex(g.horizon, R.night.far, 0.5 * n), bottom: mixHex(g.bottom, R.night.far, 0.5 * n) });
+  return g;
+}));
+let gradedLand = /** @type {any} */ (null), landDay = { exposure: 1, sat: 1 };
+const dayShare = (t) => (t <= 6.5 || t >= 17.5 ? 0 : t < 8 ? (t - 6.5) / 1.5 : t > 15.5 ? (17.5 - t) / 2 : 1);
 function gradeByHour() {
   const G = game?.postfx?.settings?.grade, n = game?.lighting?.state?.night ?? 1;
+  if (gradedLand && G) {
+    const d = dayShare(game.lighting.timeOfDay ?? 12);
+    G.saturation = (gradeOwn?.saturation ?? 1) * (1 - (1 - gradedLand.sat) * n) * (1 - (1 - landDay.sat) * d);
+    G.exposure = (gradeOwn?.exposure ?? 1) * (1 - (1 - landDay.exposure) * d); return;
+  }
   // (the Reach: its own grade held, the exposure the game's brightness by the hour: hybrid.js REACH_BRIGHT)
   if (gradedReach && G) { G.exposure = (gradeOwn?.exposure ?? 1) * bright * brightHour; return; }
   // (H6, the Heights' art pass: out on the Heights' snow the dusk and the night went a saturated violet and blue, 0.67 and
@@ -4056,6 +4092,9 @@ function skyFor(lv, region) {
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
+  const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
+  gradedLand = land ? LAND_NIGHTS[land] : null;
+  const D = gradedLand?.day; landDay = D ? { exposure: D.exposure[env.godRays ? 1 : 0], sat: D.sat } : { exposure: 1, sat: 1 };   // (godRays: on in a town alone, convert.js outdoor)
   // (the Reach: the arid climate's sky graded to ash; any other arid level, the Bowl, its own again)
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();
@@ -4067,8 +4106,8 @@ function skyFor(lv, region) {
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
   if (env.greenwood) { greenwoodAir(); if (skyShown !== 'greenwood') { L.setKeyframes(WOOD_KEYFRAMES); skyShown = 'greenwood'; } return; }   // (the greenwood: its own gloom, docs/greenwood-dungeon.md)
   if (env.interior || env.climate || env.season) return;                 // (underground: the ambient's ours; a climate's sky its own)
-  const want = region === 'vale' ? 'dusky' : 'default';
-  L.setKeyframes(want === 'dusky' ? DUSKY : DEFAULT_KEYFRAMES); skyShown = want;   // (each outdoor level: a climate before may have set its own)
+  const want = region === 'vale' ? 'dusky' : land || 'default';
+  L.setKeyframes(want === 'dusky' ? DUSKY : land ? landKF(land) : DEFAULT_KEYFRAMES); skyShown = want;   // (each outdoor level: a climate before may have set its own)
 }
 
 // ── the Cinder Reach's air (docs/art-critic-pass-reach.md) ──────────────────────────────────────────────────────────

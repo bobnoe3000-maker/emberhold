@@ -8,7 +8,7 @@ import { DAY_S } from '../src/sim/heroes.js';
 import { PART_S } from '../src/sim/npcs.js';
 
 // (hybrid.js touches the DOM only when it's attached: its hour mapping imports under node)
-const { hourOf, brightAt, BRIGHT } = await import('../src/render3d/hybrid.js');
+const { hourOf, brightAt, BRIGHT, regionOfWorld } = await import('../src/render3d/hybrid.js');
 
 const SEED = 20260807;
 const worlds = [
@@ -438,4 +438,17 @@ test('convert: the final pass: the beach shelf, the dunes, the Mound\'s hulls, t
   const vt = createSim(SEED, undefined, { scene: 'town', region: 'vale' }), houses = convertWorld(vt.world, { region: 'vale' }).level.objects.filter((o) => o.type === 'house');
   assert.ok(!houses.some((o) => o.opts.roof === 'roof_red') && houses.some((o) => o.opts.roof === 'roof_oldtile'), 'Thornwick\'s red tile weathered');
   assert.ok(vt.world.services.every((sv) => houses.some((o) => o.name === sv.name)), 'every service\'s house named, for its plaque on its roof (hybrid.js serviceTop)');
+});
+
+test('a dungeon is drawn as its own site\'s land, not the page\'s (the final critic\'s H1: every dungeon lit as the Vale\'s in play)', () => {
+  assert.equal(regionOfWorld({ kind: 'dungeon', site: 'drowned_abbey' }, 'vale'), 'fens');
+  assert.equal(regionOfWorld({ kind: 'dungeon', site: 'ember_throne' }, 'vale'), 'heights');
+  assert.equal(regionOfWorld({ kind: 'dungeon', site: 'barrows' }, 'fens'), 'vale');
+  assert.equal(regionOfWorld({ kind: 'overland', region: 'reach' }, 'vale'), 'reach');
+  assert.equal(regionOfWorld({ kind: 'stage' }, 'tidemark'), 'tidemark');   // (no site, no region: the page's)
+});
+
+test('a number over a fighter is short past 10,000 (the final critic: endgame hits ran to 7 digits)', async () => {
+  const { shortNum } = await import('../src/render/renderer.js');
+  assert.deepEqual([7, 9999, 10000, 34405, 121841, 3852157, -45000].map(shortNum), ['7', '9999', '10k', '34.4k', '121k', '3.85M', '-45k']);
 });

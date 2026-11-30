@@ -174,6 +174,16 @@ const TRANSIT_FADE = 320;
 // the quest markers' colours (quests.js markKinds): a side quest's gold, the main story's blue, any quest done green
 const QUEST_SIDE = '#ffc840', QUEST_MAIN = '#6fb4ff', QUEST_DONE = '#8fe07a';
 const VIEW_TILES = 25;             // tiles across the screen (was ~16, then 20; each step zooms out 20%)
+/** a number over a fighter's head, short (the final critic: endgame hits ran to 5–7 digits, three to five stacked over a
+ *  boss, unreadable and over his tell): as it is under 10,000, then 12.3k / 123k, then 1.23M / 12.3M
+ *  @param {number} n @returns {string} */
+export function shortNum(n) {
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a < 1e4) return '' + n;
+  const [d, u] = a < 1e6 ? [1e3, 'k'] : [1e6, 'M'], v = a / d;
+  return s + (v < 10 ? (Math.floor(v * 100) / 100) : v < 100 ? (Math.floor(v * 10) / 10) : Math.floor(v)) + u;
+}
+
 /** the player's zoom range, a factor on the default (pinch, the wheel, Graphics): a third and more each way */
 export const ZOOM_MIN = 0.67, ZOOM_MAX = 1.5;
 const PHONE_CSS = 390 / (VIEW_TILES * 16); // an iPhone 13 upright: CSS px per native px (≈ 0.98), the size of things elsewhere
@@ -1270,19 +1280,19 @@ export function createRenderer(canvas, sim, input) {
       if (st && st.burn) blast(c.x, c.y, clock(), 0.22, 1.3);                // (v1.59) a fire beetle's spit bursts into light where it lands
     }
     if (c.t === 'hit') {
-      addFloat(c.x, c.y, (c.crit ? c.amount + '!' : '' + c.amount), c.party ? '#ff6a5a' : c.crit ? '#ffd24a' : '#f2ece0', c.crit ? 15 : 12);
+      addFloat(c.x, c.y, shortNum(c.amount) + (c.crit ? '!' : ''), c.party ? '#ff6a5a' : c.crit ? '#ffd24a' : '#f2ece0', c.crit ? 15 : 12);
       const kind = c.party ? (c.boss ? 'struckBoss' : c.heavy ? 'struckHeavy' : c.crit ? 'struck' : null) : c.heavy ? (c.crit ? 'heavyCrit' : 'heavy') : c.crit ? 'crit' : null;
       if (kind) jolt(kind, c.x, c.y, c.ax, c.ay);
     }
     else if (c.t === 'miss') addFloat(c.x, c.y, 'miss', '#9a93a8', 10);
-    else if (c.t === 'xp') addFloat(c.x, c.y, '+' + c.amount + ' xp', '#c8a0ff', 10, 30);
+    else if (c.t === 'xp') addFloat(c.x, c.y, '+' + shortNum(c.amount) + ' xp', '#c8a0ff', 10, 30);
     else if (c.t === 'cinders') addFloat(c.x, c.y, '+' + c.amount + ' ✦', '#ff9440', 11, 36);   // an elite's or a boss's cinders, for the smith
     else if (c.t === 'ability') addFloat(c.x, c.y, c.name, '#ffb060', 11, 16);
     else if (c.t === 'down') { addFloat(c.x, c.y, c.name + ' falls', '#ff6a5a', 12, 26); jolt('down', c.x, c.y); }
     else if (c.t === 'rise') addFloat(c.x, c.y, c.name + ' rises', '#8fd08f', 12, 26);
     else if (c.t === 'fallen') addFloat(c.x, c.y, c.name + ' is slain', '#b8c4d8', 12, 30);
-    else if (c.t === 'heal') addFloat(c.x, c.y, '+' + c.amount, '#8fe07a', 12, 20);
-    else if (c.t === 'ward') addFloat(c.x, c.y, 'ward ' + c.amount, '#8fc8ff', 11, 20);
+    else if (c.t === 'heal') addFloat(c.x, c.y, '+' + shortNum(c.amount), '#8fe07a', 12, 20);
+    else if (c.t === 'ward') addFloat(c.x, c.y, 'ward ' + shortNum(c.amount), '#8fc8ff', 11, 20);
     else if (c.t === 'warded') addFloat(c.x, c.y, 'warded', '#8fc8ff', 10);
     else if (c.t === 'wardBreak') moment('ward_break', { by: c.id, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true });   // a ward spent: it shatters (skillfx.js)
     else if (c.t === 'hex') addFloat(c.x, c.y, 'hexed', '#b8e070', 11, 20);
@@ -1680,14 +1690,18 @@ export function createRenderer(canvas, sim, input) {
     if (!banner || now > banner.until) return;
     const k = vw / window.innerWidth, a = Math.min(1, (banner.until - now) / 600);
     const size = banner.small ? 16 : 20, y = (hudB + (banner.small ? 68 : 100)) * k;   // (under the room pill and a boss's bar)
+    // beside the minimap it keeps to the room left of it, centred there and wrapped, as the room pill does (the final
+    // critic: "The Seventh's Champion calls his wall" and the Kindler's lines ran across the map)
+    const mmL = vw - (MM_CSS + 2 * MM_PAD + MM_RIGHT + safeR + 8) * k, mmB = (mmTop() + MM_CSS + MM_PAD + 4) * k;
+    const beside = (sim.world.kind === 'dungeon' || camT < 0.5) && y - size * k < mmB, cx = beside ? mmL / 2 + 4 * k : vw / 2, max = beside ? mmL - 20 * k : vw - 28 * k;
+    const wrap = (text) => { const out = []; let cur = ''; for (const w of text.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && octx.measureText(t).width > max) { out.push(cur); cur = w; } else cur = t; } out.push(cur); return out; };
     octx.font = `600 ${Math.round(size * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
-    octx.fillStyle = `rgba(8,5,14,${0.75 * a})`; octx.fillText(banner.text, vw / 2 + 1.5 * k, y + 1.5 * k);
-    octx.fillStyle = `rgba(240,200,130,${a})`; octx.fillText(banner.text, vw / 2, y);
+    const heads = wrap(banner.text), lh = (size + 4) * k;
+    heads.forEach((l, i) => { octx.fillStyle = `rgba(8,5,14,${0.75 * a})`; octx.fillText(l, cx + 1.5 * k, y + i * lh + 1.5 * k); octx.fillStyle = `rgba(240,200,130,${a})`; octx.fillText(l, cx, y + i * lh); });
     // (T6: a spoken line longer than the screen is wide, the Kindler's from the rim, wraps onto a second and third line)
     if (banner.sub) { octx.font = `${Math.round(12 * k)}px Georgia, serif`; octx.fillStyle = `rgba(200,190,176,${a})`;
-      const lines = [], max = vw - 28 * k; let cur = '';
-      for (const w of banner.sub.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && octx.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t; }
-      lines.push(cur); lines.forEach((l, i) => octx.fillText(l, vw / 2, y + (22 + 15 * i) * k)); }
+      const y0 = y + (heads.length - 1) * lh;
+      wrap(banner.sub).forEach((l, i) => octx.fillText(l, cx, y0 + (22 + 15 * i) * k)); }
   }
   // Tap-to-move destination: a small gold iso ring that pulses in, with a faint dot trail
   // along the remaining path; gone the moment the hero arrives or the stick takes over.
