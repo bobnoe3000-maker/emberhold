@@ -79,6 +79,7 @@ export function createEnding({ sim, setPaused }) {
   function paint() {
     const P = pages(), pg = P[step]; el.textContent = '';
     if (!pg) return;
+    dispatchEvent(new CustomEvent('ending-card', { detail: { kind: pg.kind, i: step } }));   // (the sound's cue for the page: audio/listen.js)
     const box = node('div', 'box');
     if (pg.kind === 'card') {
       box.append(node('div', 'kicker', data.name), node('h2', '', pg.title));

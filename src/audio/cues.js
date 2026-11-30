@@ -171,43 +171,43 @@ const FIGHT_SOUND = {
   // gap would drop the second)
   bossCornice: {
     coming: [['ice', 0.5, 0.5], ['quake', 1.8, 0.3]],                             // the snow lip cracking, the ledge creaking
-    landed: [['rush', 0.62, 0.9], ['quake', 0.75, 0.7]],                          // it gives way: snow pouring over the drop
+    landed: [['rush', 0.62, 0.8], ['quake', 0.75, 0.55]],                          // it gives way: snow pouring over the drop
   },
   redhandTurn: [['volley', 1, 0.85], ['man_cry', 0.82, 0.4]],                     // Nan Ruddock's crossbows loosed on the Cult
   bossChoir: {
     coming: [['ice', 1.4, 0.6], ['ward', 2.1, 0.22]],                             // the glass cracking on a pilgrim, a ring in it
-    landed: [['ice', 0.8, 0.85], ['quake', 1.55, 0.45], ['bone_rise', 1.25, 0.3]], // it bursts; a stone foot down, a breath
+    landed: [['ice', 0.8, 0.75], ['quake', 1.55, 0.45], ['bone_rise', 1.25, 0.3]], // it bursts; a stone foot down, a breath
   },
   bossLampDown: {
     coming: [['chain', 1, 0.8]],                                                  // Cobb's key: the chain running out (1.4 s of the 1.5)
-    landed: [['quake', 0.82, 0.9], ['guard', 0.55, 0.65], ['coins', 0.55, 0.3]],  // the lamp lands: the thud, its iron, the last links
+    landed: [['quake', 0.82, 0.65], ['guard', 0.55, 0.55], ['coins', 0.55, 0.3]],  // the lamp lands: the thud, its iron, the last links
   },
   bossStanding: {
-    coming: [['spirit', 0.48, 0.3]],                                              // the lamp's light drawn to him where he lies
+    coming: [['spirit', 0.48, 0.9]],                                              // the lamp's light drawn to him where he lies
     landed: [['bone_rise', 0.82, 0.55], ['step_metal', 0.7, 0.5]],               // up again, his harness
   },
-  bossLampBroken: [['ice', 0.62, 0.9], ['guard', 0.48, 0.6], ['heal', 0.72, 0.4, 0.35]],   // its glass bursting, the iron; the guard let go
+  bossLampBroken: [['ice', 0.62, 0.75], ['guard', 0.48, 0.55], ['heal', 0.72, 0.4, 0.35]],   // its glass bursting, the iron; the guard let go
   bossAttention: {
-    coming: [['horn', 1, 0.8]],                                                   // the Legate's horn
-    landed: [['quake', 1.4, 0.75], ['step_metal', 0.6, 0.6], ['guard', 0.95, 0.35]],   // the halt stamped, harness, shields grounded
+    coming: [['horn', 1, 0.58]],                                                   // the Legate's horn
+    landed: [['quake', 1.4, 0.55], ['step_metal', 0.6, 0.45], ['guard', 0.95, 0.3]],   // the halt stamped, harness, shields grounded
   },
   bossRanks: {
-    coming: [['spirit', 0.52, 0.45], ['levelup', 0.42, 0.3]],                    // the vessel's light gathering, a low toll
+    coming: [['spirit', 0.52, 0.45], ['levelup', 0.5, 0.3]],                    // the vessel's light gathering, a low toll
     landed: [['bone_rise', 0.72, 0.6], ['step_echo', 0.7, 0.55]],                // the rank coming on
   },
   bossFed: [['fire', 0.52, 0.8], ['spirit', 0.66, 0.4]],                          // one walks into the fire; his soul drawn up
-  bossFlare: { on: [['rush', 0.85, 0.95], ['fire', 0.45, 0.6]] },                 // the flame flaring
+  bossFlare: { on: [['rush', 0.85, 0.8], ['fire', 0.45, 0.6]] },                 // the flame flaring
   bossKindlerIn: {
     walking: [['cult_cry', 0.72, 0.5]],                                           // the Kindler's last word as he goes
-    landed: [['rush', 0.55, 0.95], ['quake', 0.62, 0.75]],                        // the column standing up out of the mouth
+    landed: [['rush', 0.55, 0.8], ['quake', 0.62, 0.55]],                        // the column standing up out of the mouth
   },
   bossVerse: {
     start: [['hymn', 1, 0.75]],                                                   // Lucan's verse beginning
-    broken: [['man_hurt', 0.92, 0.6], ['ice', 1.7, 0.35]],                        // cut off: a gasp, a crack through it
+    broken: [['man_hurt', 0.92, 0.85], ['ice', 1.7, 0.5]],                        // cut off: a gasp, a crack through it
     stood: [['heal', 0.82, 0.35]],                                                // breath back (his 'start' follows)
   },
-  bossVerseDone: [['snuff', 1, 0.95], ['levelup', 0.66, 0.35, 0.5]],             // the flame going out; a bell in the dark after
-  bossVesselBroken: [['quake', 0.5, 0.95], ['guard', 0.42, 0.7], ['ice', 0.55, 0.55], ['levelup', 0.78, 0.5, 0.45], ['heal', 0.8, 0.4, 0.6]],   // its iron flying; the faithful freed
+  bossVerseDone: [['snuff', 1, 0.8], ['levelup', 0.66, 0.35, 0.5]],             // the flame going out; a bell in the dark after
+  bossVesselBroken: [['quake', 0.5, 0.45], ['guard', 0.42, 0.45], ['ice', 0.55, 0.5], ['levelup', 0.78, 0.4, 0.45], ['heal', 0.8, 0.35, 0.6]],   // its iron flying; the faithful freed
 };
 /** every event with a fight sound (listen.js hears each; for checks) */
 export const FIGHT_SOUNDS = Object.freeze(Object.keys(FIGHT_SOUND));

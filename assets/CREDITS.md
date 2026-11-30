@@ -75,8 +75,10 @@ artists including rubberduck, Iwan "qubodup" Gabovitch and Ljudbank. They are li
 - **Licence of the copies:** the adapted files in `assets/audio/` are shared under the same licence, CC-BY-SA 3.0.
   The share-alike covers the sound files, not the game's code.
 - **Synthesised in code** (`src/audio/engine.js`): the blows (filtered noise) and the crit's crack. These are ours.
-- **Synthesised by `tools/audio/synth.mjs`** (2026-11-09): `ice_1`–`ice_3.mp3`, ice cracking (Frost Nova, Glacial Tomb).
-  Made from seeded noise and sines, no recording: ours, CC0.
+- **Synthesised by `tools/audio/synth.mjs`** (2026-11-09): `ice_1`–`ice_3.mp3`, ice cracking (Frost Nova, Glacial Tomb);
+  (2026-11-30) `volley_1` (a crossbow volley), `chain_1` (a chain running out), `horn_1` (a brass horn), `rush_1`–`rush_2`
+  (a rush of fire or snow), `hymn_1` (a voice beginning a verse) and `snuff_1.mp3` (a flame going out), for the Heights'
+  bosses and the finale. Made from seeded noise and sines, no recording: ours, CC0.
 
 ## Music — `assets/audio/music/aria/`
 - **Aria Sound Library** (free sample) by **Out of Tokens Studio** (https://outoftokensstudio.itch.io/aria-sound-library),

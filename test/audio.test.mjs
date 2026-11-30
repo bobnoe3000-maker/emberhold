@@ -127,7 +127,7 @@ test('calls: a drip, a bird, an owl, each single and never closer than 10 s (the
   assert.ok(has(dripOf(0.3)));
 });
 
-test('the sound fits its budget: every file in the bank is there, ≤ 800 KB in all (750 until the wind came; 622 since the birds, the owl and the drips became single calls)', () => {
+test('the sound fits its budget: every file in the bank is there, ≤ 800 KB in all (750 until the wind came; 622 since the birds, the owl and the drips became single calls; 755 with the Heights’ and the finale’s synth cues)', () => {
   let bytes = 0;
   for (const list of Object.values(bank.shots)) for (const v of list) bytes += statSync(new URL(`../assets/audio/${v.f}`, import.meta.url)).size;
   for (const v of Object.values(bank.loops)) bytes += statSync(new URL(`../assets/audio/${v.f}`, import.meta.url)).size;
