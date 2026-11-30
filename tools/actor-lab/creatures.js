@@ -1800,7 +1800,7 @@ function guardlamp(o = {}) {
 // up its seam and the two halves falling apart off their feet).
 function vessel(o = {}) {
   const R = new Rig(o.seed || 75); R.crease = (36 * Math.PI) / 180; R.mottle = 0.07;
-  const iron = new THREE.Color(o.iron || '#7c8086'), ironHi = new THREE.Color('#a4a8ae'),   /* (round 1 in the Pit: at #a6 warm it read as a white drum; round 2 on the Stage, a clay pot under the fire's light: a cool grey) */ ironLo = new THREE.Color('#3c3e42'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
+  const iron = new THREE.Color(o.iron || '#88909c'), ironHi = new THREE.Color('#b0b8c4'),   /* (final art pass: #7c8086 still read a beige pot under the Stage's warm brazier light: a cold iron, its blue a share over its red 1.14 where it was 1.08, and a step paler) */   /* (round 1 in the Pit: at #a6 warm it read as a white drum; round 2 on the Stage, a clay pot under the fire's light: a cool grey) */ ironLo = new THREE.Color('#3a3e46'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
   const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.35 ? ironLo : p.y > 1.02 && n.y > 0.1 ? mixC(iron, soot, 0.55) : iron);   // (soot up round its mouth)
   const fire = '#ff8a30', gold = '#ffc860', soul = '#c8b4ff', FIRE = new THREE.Color(fire), GOLD = new THREE.Color(gold), SOUL = new THREE.Color(soul), HEART = new THREE.Color('#fff4dc');
   R.bone('root', null, V(0, 0, 0)); const body = R.bone('body', R.by.get('root'), V(0, 0.1, 0));

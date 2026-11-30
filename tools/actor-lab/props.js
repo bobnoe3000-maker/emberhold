@@ -1937,7 +1937,8 @@ export const PROPS = {
   // the Guard's tower shield: the legion's, its face the Guard's purple-black, the rim and wings gilt and a gilt laurel round
   // the boss (the Empress's own guard), and snow along its top edge with icicles off it
   praetorshield: () => {
-    const g = towerShield({ name: 'Praetor_Shield', face: 0x2e1a30, back: 0x2a2018, metal: 0xc4a04c, wings: 0xe0c070, laurel: true });
+    const g = towerShield({ name: 'Praetor_Shield', face: 0x46183a,   // (final art pass: 0x2e1a30 read navy under Luminati's cold fill; a redder plum keeps the Guard's purple-black purple)
+      back: 0x2a2018, metal: 0xc4a04c, wings: 0xe0c070, laurel: true });
     const snow = mat(0xf2f6fa, 0, 0.82), ice = new THREE.MeshStandardMaterial({ color: 0xd0eaf8, roughness: 0.16, metalness: 0.1 });
     for (let k = 0; k < 7; k++) { const x = -0.45 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.65, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), snow); c.scale.set(1.3, 0.55, 0.9); c.position.set(x, 0.84, z); c.name = 'Praetor_Shield'; g.add(c); }
     for (let k = 0; k < 6; k++) { const x = -0.38 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.63, len = 0.12 + (k % 3) * 0.07, t = new THREE.Mesh(new THREE.ConeGeometry(0.028, len, 4), ice); t.rotation.x = Math.PI; t.position.set(x, 0.8 - len / 2, z); t.name = 'Praetor_Shield'; g.add(t); }
