@@ -505,7 +505,7 @@ function outdoor(w, region) {
     if (reach && id === 'mine_0') { sprites.push({ id: 'reach_pithead', x: X(s.x), z: Z(s.y) }); continue; }
     // (T6) the Ember Throne: not the Vale's keep with its blue roofs but the flame's palace, half-swallowed by the crater's
     // glass (world.js 'tpalace'), on the sim's own footprint
-    if (region === 'heights' && /^heights_keep_\d/.test(id)) { sprites.push({ rune: { pieces: [{ k: 'tpalace', x: p.cx, z: p.cz, seed: 75 }] } }); continue; }
+    if (region === 'heights' && /^heights_keep_\d/.test(id)) { sprites.push({ tavern: { pieces: [{ k: 'tpalace', x: p.cx, z: p.cz, seed: 75, rune: true }] } }); continue; }
     // (part 2: the other sites' doors, on the sim's own footprints: the Yards' counting house with the Assay's gate, the
     // Forgehall's bronze doors in their hill, the Ninth Vault's strongroom door in the volcano's flank, the Magma Vault's
     // mouth; each door on its +y face, where the sim's other doors are)
@@ -710,7 +710,7 @@ const FLOOR = 2;
 const UP_GLOW = { out: { color: '#ffe6b0', intensity: 5, distance: 7 }, up: { color: '#ffc27a', intensity: 4, distance: 6 } };
 const DOWN_GLOW = { color: '#a274ff', intensity: 11, distance: 10 };
 function stairs(w, x0, y0, W, D, tiles, heights, arch = false) {
-  /** @type {any[] & { arches?: any[], cut?: any }} */
+  /** @type {any[] & { arches?: any[], cut?: any, pit?: any }} */
   const lights = [], arches = [];
   lights.arches = arches;
   const up = (w.depth || 0) === 0 ? UP_GLOW.out : UP_GLOW.up;   // torches (ours) beside the way up's top step and at the well's foot; the glows
@@ -2415,7 +2415,7 @@ function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
     for (const s2 of [-1, 1]) pieces.push({ k: 'plamp', x: r2(gx + s2 * ((E.x1 - E.x0) / 4 + 2.0)), z: r2(gz + 0.9), seed: 74 + s2 });
     add({ type: 'light', x: gx, z: r2(gz + 0.8), dy: 2.4, color: '#c8b8ff', intensity: 2.4, distance: 5, flicker: 0.04, nightOnly: false });
   }
-  if (pieces.length) sprites.push({ rune: { pieces } });
+  if (pieces.length) sprites.push({ tavern: { pieces: pieces.map((q) => ({ ...q, rune: true })) } });   // (`rune`: built as the Throne's, world.js placeEnv)
 }
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
@@ -3684,7 +3684,7 @@ function dungeon(w, o = {}) {
   // on down the face are drawn past it, ours: world.js 'cutsteps', its slabs going down into the cloud between tall cheeks)
   if (ptrim && stairLights.cut && !stairLights.cut.up) { const c = stairLights.cut; ptrim.push(c.south ? { k: 'cutsteps', n: 'z', south: true, x: (c.a0 + c.a1 + 1) / 2, z: c.edge, w: c.a1 - c.a0 + 1, seed: 7 } : { k: 'cutsteps', n: c.v ? 'x' : 'z', x: c.v ? c.far : (c.a0 + c.a1 + 1) / 2, z: c.v ? (c.a0 + c.a1 + 1) / 2 : c.far, w: c.a1 - c.a0 + 1, seed: 7 }); }
   if (gtrim && gtrim.length) sprites.push({ glass: { pieces: gtrim } });
-  if (rtrim && rtrim.length) sprites.push({ rune: { pieces: rtrim, open: !!w.pitOpen } });
+  if (rtrim && rtrim.length) sprites.push({ tavern: { pieces: rtrim.map((q) => ({ ...q, rune: true })) } });   // (T6: the Throne's own, `rune`: world.js buildRune)
   if (ptrim) { if (passIce.length) ptrim.push({ k: 'pool', cells: passIce }); if (cornice.length) ptrim.push(corniceLip(cornice, X, Z)); sprites.push({ pass: { pieces: ptrim } }); }
   const level = frame({ name: w.siteName || 'The Old Barrows', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'up' },
     // (black beyond the walls, as Emberlit's: a backdrop colour, which the fog takes too, so the far rooms fade to it)

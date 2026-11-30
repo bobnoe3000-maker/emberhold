@@ -3853,8 +3853,9 @@ async function placeEnv(list, region) {
     if (p.tavern) {
       // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
       // (H3: and the Soulcracks' glass, `glass: true`: the splits on the Heights' land, convert.js cracksLand)
-      const pp = p.tavern.pieces.filter((q) => q.pass), gp = p.tavern.pieces.filter((q) => q.glass), rest = pp.length || gp.length ? p.tavern.pieces.filter((q) => !q.pass && !q.glass) : p.tavern.pieces;
+      const pp = p.tavern.pieces.filter((q) => q.pass), gp = p.tavern.pieces.filter((q) => q.glass), rp = p.tavern.pieces.filter((q) => q.rune), rest = pp.length || gp.length || rp.length ? p.tavern.pieces.filter((q) => !q.pass && !q.glass && !q.rune) : p.tavern.pieces;
       if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
+      if (rp.length) { const g4 = buildRune(rp); game.engine.scene.add(g4); envSprites.push(g4); }   // (T6: the Throne's pieces, `rune`)
       if (gp.length) { const g3 = buildGlass(gp); game.engine.scene.add(g3); envSprites.push(g3); }
       if (rest.length) { const g = buildTavern(rest, !!p.tavern.ice); game.engine.scene.add(g); envSprites.push(g); }   // (H4: a frozen floor's, ice)
       continue;

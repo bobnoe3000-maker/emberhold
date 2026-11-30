@@ -44034,17 +44034,21 @@ async function Bv(e, t) {
 			continue;
 		}
 		if (t.tavern) {
-			let e = t.tavern.pieces.filter((e) => e.pass), n = t.tavern.pieces.filter((e) => e.glass), r = e.length || n.length ? t.tavern.pieces.filter((e) => !e.pass && !e.glass) : t.tavern.pieces;
+			let e = t.tavern.pieces.filter((e) => e.pass), n = t.tavern.pieces.filter((e) => e.glass), r = t.tavern.pieces.filter((e) => e.rune), i = e.length || n.length || r.length ? t.tavern.pieces.filter((e) => !e.pass && !e.glass && !e.rune) : t.tavern.pieces;
 			if (e.length) {
 				let t = M_(e);
 				Y.engine.scene.add(t), yh.push(t);
+			}
+			if (r.length) {
+				let e = Sv(r);
+				Y.engine.scene.add(e), yh.push(e);
 			}
 			if (n.length) {
 				let e = cv(n);
 				Y.engine.scene.add(e), yh.push(e);
 			}
-			if (r.length) {
-				let e = Mg(r, !!t.tavern.ice);
+			if (i.length) {
+				let e = Mg(i, !!t.tavern.ice);
 				Y.engine.scene.add(e), yh.push(e);
 			}
 			continue;
