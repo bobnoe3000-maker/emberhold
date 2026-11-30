@@ -182,7 +182,8 @@
       "a": "a wild boar"
     },
     "revenant": {
-      "a": "a frost revenant"
+      "a": "a frost revenant",
+      "elite": "the oldest of the frost revenants"
     },
     "snowwolf": {
       "a": "one of the Stair's snow-wolves"
