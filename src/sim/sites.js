@@ -35,7 +35,7 @@
 
 import { PLANS } from './plans.js';
 
-/** @typedef {{ name: string, region: string, theme: string | null, base: number, perFloor: number, floors: number, span?: number, plan?: boolean, family: string, rooms: [number, number] | null, layout?: 'caverns' | 'halls', flat?: boolean, hidden?: boolean, minLevel?: number, bosses?: Record<number, string>, families?: string[], themes?: string[], dress?: string[], vault?: string, band?: boolean, secret?: boolean, side?: boolean, parked?: boolean, arena?: boolean, menu?: boolean, climb?: boolean, mix: number }} SiteDef */   // (menu: reached from ☰, no way in on its land: the Mere Tower, v1.112)
+/** @typedef {{ name: string, region: string, theme: string | null, base: number, perFloor: number, floors: number, span?: number, plan?: boolean, family: string, rooms: [number, number] | null, layout?: 'caverns' | 'halls', flat?: boolean, hidden?: boolean, minLevel?: number, bosses?: Record<number, string>, families?: string[], themes?: string[], dress?: string[], vault?: string, band?: boolean, secret?: boolean, side?: boolean, parked?: boolean, arena?: boolean, menu?: boolean, climb?: boolean, noRaid?: boolean, under?: string, above?: string, every?: number, cycle?: boolean, bossEvery?: number, mix: number }} SiteDef */   // (menu: reached from ☰, no way in on its land: the Mere Tower, v1.112)
 /** @type {Record<string, SiteDef>} */
 export const SITES = {
   // the Hollow Vale, 1–9: a crypt, a fort that goes down into a cave, a drowned chapel; the Ninth Milestone its secret
@@ -156,13 +156,28 @@ export const SITES = {
   // (lore.js SET_REVEALS); the ossuary kit frozen, no boss, its vault the story's keepsake. Its door a cellar door at the
   // dormitory's west end, off the Hospice's court (outdoor.js CHARNEL_DOOR)
   hospice_charnel: { name: 'The Hospice Charnel', region: 'heights', theme: 'crypt', base: 75, perFloor: 0, floors: 1, plan: true, family: 'charnel', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_quiet_sisters_slate', dress: ['ossuary'], mix: 0xc4a7 },
+  // (T2, docs/ember-throne-plan.md §2) the Ember Throne (73–75), the finale: the flame's palace half-sunk in the crater's
+  // black glass, rune plates everywhere (the `runeplate` theme and kit), three authored floors, a level a floor: the Plated
+  // Court, the Throne Room, the Pit; the Vessel in the Ember Pit (battle.js `verse`). Hidden until Into Her Hand's hand-in
+  // opens its gate (quests.js reveal); its door at the end of a causeway of plates across the glass (outdoor.js
+  // THRONE_DOOR). Gates and stars; no raid (the finale is fought once; replayed as any hall after). Under its Pit, open
+  // once the Vessel is broken (core.js), the Undervaults (`under`)
+  ember_throne: { name: 'The Ember Throne', region: 'heights', theme: 'runeplate', themes: ['runeplate', 'runeplate', 'runeplate'], base: 73, perFloor: 1, floors: 3, span: 3, plan: true, family: 'throne', families: ['throne', 'throne', 'pit'], rooms: [5, 5], layout: 'halls', band: true, hidden: true, noRaid: true, under: 'undervaults', bosses: { 3: 'the_vessel' }, dress: ['runeplate', 'runeplate', 'runeplate'], mix: 0xe7b3 },
+  // (T5, docs/ember-throne-plan.md §6) the Undervaults, the post-game: beneath the Throne, no bottom (`floors` 0), every
+  // floor generated (no plan) on the runeplate kit and the crypt's and the chasm's stone by turns (`cycle`), its foes the pit's
+  // and the throne's by turns; a level every two floors from 75 (`every`), a boss hall every fifth floor (`bossEvery`: the
+  // bosses already built, the Heights' first, at the floor's level, DEEP_BOSSES). Its way in the stair down out of the
+  // Ember Pit (`above`), hidden till the Vessel is broken (core.js reveals it); the best depth kept per slot (state.deep, core.js). Never a band (it competes with none), no stars
+  undervaults: { name: 'The Undervaults', region: 'heights', theme: 'runeplate', themes: ['runeplate', 'crypt', 'chasm'], base: 75, perFloor: 0, floors: 0, every: 2, cycle: true, family: 'pit', families: ['pit', 'throne'], rooms: [5, 6], layout: 'halls', hidden: true, above: 'ember_throne', bossEvery: 5, dress: ['runeplate', null, null], mix: 0x0d3e },
 };
 export const SITE_IDS = Object.keys(SITES);
 
 /** @param {string | undefined | null} id */
 export const siteOf = (id) => SITES[id || 'barrows'] || SITES.barrows;
 /** is there a floor below this one? @param {string} id @param {number} depth (0 = the first floor) */
-export const hasFloorBelow = (id, depth) => { const s = siteOf(id); return !s.floors || depth + 1 < s.floors; };
+export const hasFloorBelow = (id, depth) => { const s = siteOf(id); return !s.floors || depth + 1 < s.floors || (!!s.under && depth + 1 === s.floors); };   // (T5: the Ember Throne's last floor goes on down, its Pit the stair into the Undervaults: core.js)
+/** (T5) is this the site's last floor, whose stair down leads into another site (`under`)? @param {string} id @param {number} depth */
+export const underAt = (id, depth) => { const s = siteOf(id); return s.under && s.floors && depth + 1 === s.floors ? s.under : null; };
 /** a band's top level (a planned band spans its three levels over two floors) @param {SiteDef} s */
 export const bandTop = (s) => s.base + (s.span || s.floors) - 1;
 /** a planned site's floor (plans.js), or null: generated as before @param {string} id @param {number} depth */
@@ -172,24 +187,33 @@ export const planFloor = (id, depth) => { const s = siteOf(id), P = s.plan ? PLA
 export function roomLevelAt(id, depth, rank, count = 0) {
   const s = siteOf(id);
   if (s.flat) return s.base;
+  if (s.every) return deepLevel(id, depth);
   if (s.band) { const lv = s.base + (s.perFloor || 1) * depth, before = count >= 3 && (rank === count - 2 || rank === count - 3); return Math.min(bandTop(s), lv + (before ? 1 : 0)); }
   return s.base + s.perFloor * depth + Math.floor(rank / 2);
 }
-/** the boss in this floor's stairs-down hall, if any @param {string} id @param {number} depth */
-export const bossAt = (id, depth) => (siteOf(id).bosses || {})[depth + 1] || null;
+/** the boss in this floor's stairs-down hall, if any (T5: an endless site's every `bossEvery`th floor, DEEP_BOSSES in turn)
+ *  @param {string} id @param {number} depth */
+export const bossAt = (id, depth) => { const s = siteOf(id); if (s.bossEvery) return (depth + 1) % s.bossEvery === 0 ? DEEP_BOSSES[((depth + 1) / s.bossEvery - 1) % DEEP_BOSSES.length] : null; return (s.bosses || {})[depth + 1] || null; };
+/** (T5) the Undervaults' boss halls, in turn every fifth floor: the bosses already built, the Heights' first (docs/ember-throne-plan.md
+ *  §6), then the Greenwood's, the Tidemark's and the Reach's; each at its floor's level (every one fights without its own
+ *  hall's pieces: the choir with no rows fights alone, the cornice falls on the hall's own edge, the cages stand at its edge) */
+export const DEEP_BOSSES = ['rearguard', 'glass_prior', 'glass_legate', 'green_warden', 'tithe_reeve', 'champion', 'harbourmaster', 'stoker', 'weighmaster', 'abbess_below'];
+/** (T5) an endless site's floor level: its base, a level every `every` floors @param {string} id @param {number} depth */
+export const deepLevel = (id, depth) => { const s = siteOf(id); return s.base + Math.floor(depth / (s.every || 1)); };
 /** a site's levels, for the compass ("LV 4–6") @param {string} id */
 export function levelBand(id) {
   const s = siteOf(id);
   if (s.flat) return `${s.base}`;
+  if (s.every) return `${s.base}`;   // (T5: the Undervaults' first floor's: it goes on from there)
   if (s.band) return `${s.base}–${bandTop(s)}`;
   const top = s.floors ? s.base + s.perFloor * (s.floors - 1) + Math.floor(((s.rooms ? s.rooms[1] : 6) - 2) / 2) : s.base + 3;   // (the hall is the last ranked room)
   return `${s.base}–${top}`;
 }
 /** a floor's look (level.js THEMES) and foes (battle.js FAMILIES) @param {string} id @param {number} depth */
-export const themeAt = (id, depth) => { const s = siteOf(id); return (s.themes && s.themes[depth]) || s.theme; };
-export const familyAt = (id, depth) => { const s = siteOf(id); return (s.families && s.families[depth]) || s.family; };
+export const themeAt = (id, depth) => { const s = siteOf(id); return (s.themes && s.themes[s.cycle ? depth % s.themes.length : depth]) || s.theme; };
+export const familyAt = (id, depth) => { const s = siteOf(id); return (s.families && s.families[s.cycle ? depth % s.families.length : depth]) || s.family; };
 /** a floor's dressing kit (world.js DRESS), or null: dressed by its family, as before @param {string} id @param {number} depth */
-export const dressAt = (id, depth) => { const s = siteOf(id); return (s.dress && s.dress[depth]) || null; };
+export const dressAt = (id, depth) => { const s = siteOf(id); return (s.dress && s.dress[s.cycle ? depth % s.dress.length : depth]) || null; };
 /** does this site climb (its way on up, not down)? @param {string | undefined | null} id */
 export const climbs = (id) => !!(id && SITES[id] && SITES[id].climb);
 /** the words a site's floors and ways take (H2): a climbing site's floors are climbed to, its way on goes up, its way back

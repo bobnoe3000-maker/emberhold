@@ -27,7 +27,7 @@
 /** @typedef {{ name: string, spaces: Space[], halls: Hall[] }} Floor */
 /** @typedef {{ site: string, name: string, kind: string, base: number, step?: number, flat?: boolean, floors: Floor[] }} Plan */
 
-export const PLAN_RULES = Object.freeze({ maxSpaces: 5, maxFloors: 2, hallMinW: 10, hallMaxLen: 14, small: [18, 26], medium: [28, 38], large: [40, 62], gallery: [60, 80] });
+export const PLAN_RULES = Object.freeze({ maxSpaces: 5, maxFloors: 2, finaleFloors: 3, hallMinW: 10, hallMaxLen: 14, small: [18, 26], medium: [28, 38], large: [40, 62], gallery: [60, 80] });
 
 /** @type {Record<string, Plan>} */
 export const PLANS = {
@@ -1137,6 +1137,62 @@ export const PLANS = {
     ] },
   ] },
 
+
+  // ── The Ember Throne (73–75; the finale, docs/ember-throne-plan.md §2, T2). The flame's palace half-swallowed by the
+  //    crater, rune plates everywhere, the dark pit where the Ember burned: the `runeplate` kit (the renderer's look). The
+  //    one site of three floors (`finale`), a level a floor, the two rooms before each floor's last hall a level up as a
+  //    band's: the Plated Court (73), where the faithful took the Rite; the Throne Room (74), the empire's six Voices'
+  //    stalls and its dark lamps, the Empty Seat half in the glass; the Pit (75), the Ranks where the faithful stood to walk
+  //    in, and the Ember Pit itself: the Vessel in its mouth, Lucan bound at the rim, the Kindler preaching (battle.js
+  //    `verse`). The Pit is the floor's stairwell (`ember_pit`: the stairs' look), the way down into the Undervaults once
+  //    the Vessel is broken (sites.js `under`, core.js).
+  ember_throne: { site: 'ember_throne', name: 'The Ember Throne', kind: 'keep', base: 73, finale: true, floors: [
+    { name: 'The Plated Court', spaces: [
+      { id: 'the_crater_gate', name: 'The Crater Gate', role: 'entrance', x: 0, y: 40, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'runeplate',
+        dress: ['rune_plates', 'pale_lamps', 'glass_drifts'], note: 'The Throne\'s half-sunk gate off the causeway, its lamps dark, the crater\'s glass drifted in over the step.' },
+      { id: 'the_court_of_plates', name: 'The Court of Plates', role: 'room', x: 42, y: 30, w: 50, h: 44, shape: 'rect', lv: 0, kit: 'runeplate', foes: 'throne',
+        dress: ['rune_floor', 'braziers'], note: 'The court\'s floor one rune plate after another, each faintly lit; the Cult\'s braziers burning on them.' },
+      { id: 'the_ember_stores', name: 'The Ember Stores', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'runeplate', foes: 'throne',
+        dress: ['lantern_racks', 'chest'], note: 'The Soulcracks\' lanterns on their racks, full, where the Cult brought them.' },
+      { id: 'the_rite_hall', name: 'The Rite Hall', role: 'room', x: 102, y: 36, w: 36, h: 32, shape: 'rect', lv: 1, kit: 'runeplate', foes: 'throne',
+        dress: ['rite_altar', 'rune_plates'], note: 'Where the faithful took the Rite, one at a time, at the altar.' },
+      { id: 'the_throne_stair', name: 'The Throne Stair', role: 'descent', x: 96, y: 78, w: 48, h: 40, shape: 'rect', lv: 1, kit: 'runeplate', foes: 'throne',
+        dress: ['pale_lamps', 'rune_plates', 'stair_back'], note: 'The way down into the palace, under the empire\'s dark lamps.' },
+    ], halls: [
+      { from: 'the_crater_gate', to: 'the_court_of_plates', x: 32, y: 46, w: 10, h: 10 },
+      { from: 'the_court_of_plates', to: 'the_ember_stores', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_court_of_plates', to: 'the_rite_hall', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_rite_hall', to: 'the_throne_stair', x: 110, y: 68, w: 10, h: 10 },
+    ] },
+    { name: 'The Throne Room', spaces: [
+      { id: 'the_undercroft_of_plates', name: 'The Undercroft of Plates', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 1, kit: 'runeplate',
+        dress: ['rune_plates', 'pale_lamps', 'stair_up'], note: 'Under the court, the plates on the walls too; the stair back up behind you.' },
+      { id: 'the_hall_of_voices', name: 'The Hall of Voices', role: 'room', x: 42, y: 30, w: 52, h: 40, shape: 'rect', lv: 1, kit: 'runeplate', foes: 'throne',
+        dress: ['voice_stalls', 'rune_plates'], note: 'The six Voices\' carved stalls, each empty, each with its name cut out.' },
+      { id: 'the_empty_seat', name: 'The Empty Seat', role: 'offshoot', x: 52, y: 0, w: 28, h: 20, shape: 'rect', lv: 2, kit: 'runeplate', foes: 'throne',
+        dress: ['empty_seat', 'chest'], note: 'The Ember Throne itself, empty, half in the glass.' },
+      { id: 'the_lamp_gallery', name: 'The Lamp Gallery', role: 'room', x: 104, y: 40, w: 66, h: 24, shape: 'rect', lv: 2, kit: 'runeplate', foes: 'throne',
+        dress: ['pale_lamp_rows'], note: 'The empire\'s lamps of pale iron in rows, every one dark.' },
+      { id: 'the_pit_stair', name: 'The Pit Stair', role: 'descent', x: 112, y: 74, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'runeplate', foes: 'throne',
+        dress: ['rune_plates', 'braziers', 'stair_back'], note: 'The way down to the pit, the glow coming up it.' },
+    ], halls: [
+      { from: 'the_undercroft_of_plates', to: 'the_hall_of_voices', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_hall_of_voices', to: 'the_empty_seat', x: 58, y: 20, w: 10, h: 10 },
+      { from: 'the_hall_of_voices', to: 'the_lamp_gallery', x: 94, y: 46, w: 10, h: 10 },
+      { from: 'the_lamp_gallery', to: 'the_pit_stair', x: 130, y: 64, w: 10, h: 10 },
+    ] },
+    { name: 'The Pit', spaces: [
+      { id: 'the_pits_rim', name: 'The Pit\'s Rim', role: 'entrance', x: 0, y: 40, w: 34, h: 30, shape: 'rect', lv: 2, kit: 'runeplate',
+        dress: ['rune_plates', 'stair_up'], note: 'The rim of the pit\'s cavern, the glow from below on the plates.' },
+      { id: 'the_ranks', name: 'The Ranks', role: 'room', x: 44, y: 34, w: 44, h: 42, shape: 'rect', lv: 2, kit: 'runeplate', foes: 'pit',
+        dress: ['rite_altar', 'robes'], note: 'Where the faithful stood in ranks to walk in. Some robes are still on the floor.' },
+      { id: 'the_ember_pit', name: 'The Ember Pit', role: 'end', x: 98, y: 30, w: 56, h: 50, shape: 'rect', lv: 2, kit: 'runeplate', foes: 'pit', boss: 'the_vessel',
+        dress: ['ember_pit', 'rune_plates', 'stair_back'], note: 'The pit where the Ember burned. The vessel in its mouth; Lucan bound at the rim; the Kindler preaching.' },
+    ], halls: [
+      { from: 'the_pits_rim', to: 'the_ranks', x: 34, y: 48, w: 10, h: 10 },
+      { from: 'the_ranks', to: 'the_ember_pit', x: 88, y: 50, w: 10, h: 10 },
+    ] },
+  ] },
 };
 
 /** a space's size class by its sides (PLAN_RULES) @param {{ w: number, h: number }} s */
@@ -1155,7 +1211,8 @@ export function sizeOf(s) {
  */
 export function checkPlan(p) {
   const R = PLAN_RULES, out = [];
-  if (p.floors.length > R.maxFloors) out.push(`${p.site}: ${p.floors.length} floors (at most ${R.maxFloors})`);
+  const most = p.finale ? R.finaleFloors : R.maxFloors;   // (T2: the Ember Throne, the finale, is the one site of three: docs/ember-throne-plan.md §2)
+  if (p.floors.length > most) out.push(`${p.site}: ${p.floors.length} floors (at most ${most})`);
   p.floors.forEach((f, fi) => {
     const at = `${p.site} floor ${fi + 1}`, byId = new Map(f.spaces.map((s) => [s.id, s]));
     if (f.spaces.length > R.maxSpaces) out.push(`${at}: ${f.spaces.length} spaces (at most ${R.maxSpaces})`);

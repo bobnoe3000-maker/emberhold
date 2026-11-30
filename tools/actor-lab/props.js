@@ -1995,6 +1995,31 @@ export const PROPS = {
     g.add(glassOf('Legate_Sword_Glass', [[0.02, 0.32, 0, 0.6, 1, 0.1, 0.04, 0.2, 0], [-0.02, 0.44, 0.01, -0.5, 1, 0.2, 0.035, 0.18, 2], [0.03, 0.56, -0.01, 0.4, 1, -0.3, 0.03, 0.14, 0]], {}));
     return g;
   },
+
+  // ── the Ember Throne (docs/ember-throne-plan.md §3, §4; world doc §3.5) ──
+  // the Rite's mark on the risen faithful (the chest's space: the front at z ≈ 0.39): the soul's light in the breast where
+  // the Rite put it, violet-white and lit (userData.glow), cracks of it spread out through the robe from it, and over it the
+  // Rite's token on a cord, a little plate of pale iron with its rune cut through, the light behind it
+  ritesoul: () => {
+    const g = new THREE.Group(); g.name = 'Rite_Soul';
+    const soul = new THREE.MeshStandardMaterial({ color: 0xd8ccff, emissive: 0x7a58e0, emissiveIntensity: 1.2, roughness: 0.3 });
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), soul); core.scale.set(1, 1.15, 0.6); core.position.set(0, -0.04, 0.37); core.name = 'Rite_Soul_Core'; core.userData.glow = 0xc8b4ff; g.add(core);
+    for (const [a, l] of [[0.3, 0.2], [1.2, 0.16], [2.1, 0.22], [2.9, 0.15], [3.8, 0.2], [4.7, 0.17], [5.5, 0.21]]) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.018, l, 0.02), soul); c.position.set(Math.sin(a) * (0.08 + l / 2), -0.04 + Math.cos(a) * (0.08 + l / 2), 0.375 - Math.abs(Math.sin(a)) * 0.04); c.rotation.z = -a; c.name = 'Rite_Soul_Crack'; c.userData.glow = 0xc8b4ff; g.add(c);
+    }
+    const iron = mat(0xc4c2ba, 0.8, 0.35), cord = mat(0x3a3430, 0, 0.9);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.02), iron); plate.position.set(0, 0.06, 0.41); g.add(plate);
+    for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.24, 0.016), cord); c.position.set(s * 0.09, 0.2, 0.36); c.rotation.z = s * 0.5; g.add(c); }
+    return g;
+  },
+  // Lucan bound (the chest's space): the Cult's rope round his chest and arms twice, knotted at the front, a lead hanging off it
+  lucanbonds: () => {
+    const g = new THREE.Group(); g.name = 'Lucan_Bonds'; const rope = mat(0x8a7454, 0, 0.95);
+    for (const [y, r] of [[-0.02, 0.5], [-0.24, 0.47]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 22), rope); t.rotation.x = Math.PI / 2; t.scale.set(1.12, 0.84, 1); t.position.set(0, y, 0.02); g.add(t); }
+    const knot = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), rope); knot.position.set(0.04, -0.13, 0.42); g.add(knot);
+    const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), rope); lead.position.set(0.06, -0.4, 0.43); lead.rotation.z = 0.1; g.add(lead);
+    return g;
+  },
 };
 
 // the crater's glass (the Soulcracks: the glass-touched, the Glass Prior): prisms grown from a root, each a five-sided

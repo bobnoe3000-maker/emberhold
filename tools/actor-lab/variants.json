@@ -12090,5 +12090,284 @@
     "chest": 1.08
    }
   }
+ },
+ {
+  "id": "TR1",
+  "cls": "Heights",
+  "label": "Rite-risen \u00b7 the Ember Throne (the Cult's faithful, risen Ashbound by the Rite they took, new to it: the cultist's hood and robe gone ash-grey, the coal-red only a stain at the sash, the face ash, the soul's light in the breast where the Rite put it, cracks of it through the robe, the Rite's token of pale iron on a cord over it, the Rite's knife; docs/ember-throne-plan.md \u00a73)",
+  "model": "Rogue_Hooded",
+  "show": [
+   "Knife",
+   "Rogue_Cape"
+  ],
+  "wear": {
+   "chest": "ritesoul"
+  },
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#8e8a84",
+     "#2a2826"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#a29e96",
+     "#33302c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#7e7a74",
+     "#262420"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#6e6a64",
+     "#201e1c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#6a3a30",
+     "#1e100c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#8a867c",
+     "#2a2824"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#8a867c",
+     "#2a2824"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#7e7a74",
+     "#262420"
+    ]
+   }
+  ],
+  "face": "rite_risen",
+  "height": 1.0
+ },
+ {
+  "id": "TRB1",
+  "cls": "Boss",
+  "label": "The vessel \u00b7 the Ember Pit (the greatest new lamp since the Throne's own pit: pale iron the size of a cart, cast at Kell's Rest, with room inside for the Ember; a squat round-bellied crucible on four clawed feet, banded, the casting's seam up its sides, four dray rings, eight rune plates round its belly lit the soul's violet-white and slots of fire between them, the flame in its mouth the Ember's orange-gold with violet-white tongues; creatures.js vessel)",
+  "creature": {
+   "kind": "vessel"
+  },
+  "height": 1.6
+ },
+ {
+  "id": "N42",
+  "cls": "NPC",
+  "label": "Lucan Varro \u00b7 bound at the Pit's rim (the Cult's Voice, taken from Highmarch: his circlet and sword gone, the black coat, the Cult's rope twice round his chest and arms, knotted, a lead off it)",
+  "model": "Knight",
+  "show": [
+   "Knight_Cape"
+  ],
+  "wear": {
+   "hips": "lucancoat",
+   "chest": "lucanbonds"
+  },
+  "swatches": [
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#d0a848",
+     "#4a3410"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#3a1a24",
+     "#0c0608"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#2a2020",
+     "#0c0808"
+    ]
+   },
+   {
+    "tile": [
+     4,
+     0
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   }
+  ],
+  "face": "lucan",
+  "height": 1.02
+ },
+ {
+  "id": "N43",
+  "cls": "NPC",
+  "label": "Lucan Varro \u00b7 the last verse (his guards down, the rope cut: he sings the Canticle's last verse to the flame, and it takes his voice)",
+  "model": "Knight",
+  "show": [
+   "Knight_Cape"
+  ],
+  "wear": {
+   "hips": "lucancoat"
+  },
+  "swatches": [
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#d0a848",
+     "#4a3410"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#3a1a24",
+     "#0c0608"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#2a2020",
+     "#0c0808"
+    ]
+   },
+   {
+    "tile": [
+     4,
+     0
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2a2a30",
+     "#0a0a0c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#b4bac4",
+     "#3a3e46"
+    ]
+   }
+  ],
+  "face": "lucan",
+  "height": 1.02
  }
 ]

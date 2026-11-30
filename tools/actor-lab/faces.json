@@ -1480,5 +1480,19 @@
   ],
   "shape": "round",
   "expression": "neutral"
+ },
+ "rite_risen": {
+  "skin": "#9c9892",
+  "hair": "bald",
+  "brows": "thin",
+  "browColor": "grey",
+  "eyes": "tired",
+  "iris": "#c8b4ff",
+  "mouth": "line",
+  "nose": "long",
+  "marks": [
+   "wrinkles"
+  ],
+  "shape": "thin"
  }
 }

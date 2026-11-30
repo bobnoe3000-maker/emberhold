@@ -1,0 +1,66 @@
+{
+  "id": "ch6_the_last_verse",
+  "kind": "chapter",
+  "title": "The Last Verse",
+  "giver": "prior_anselm",
+  "region": "heights",
+  "level": [
+    72,
+    75
+  ],
+  "after": [
+    "ch6_the_glass_keep"
+  ],
+  "summary": "Lucan has the whole Canticle, last verse and all, and he's up at the Ember Throne with the Kindler, the vessel and the Cult's full lanterns. Prior Anselm asks the company to go up and stand between them.",
+  "steps": [
+    {
+      "id": "throne",
+      "journal": "Climb the Stair track to the Lip, and cross the crater's glass on the road of plates to the Ember Throne's gate. Go into the Ember Throne dungeon.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "ember_throne",
+          "count": 1,
+          "label": "Into the Ember Throne"
+        }
+      ]
+    },
+    {
+      "id": "pit",
+      "journal": "Go down through the Plated Court and the Throne Room, and take the Pit Stair to the dungeon's third floor, the Ember Pit, where the Kindler has set the vessel.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "ember_throne",
+          "count": 3,
+          "label": "Down to the Ember Pit"
+        }
+      ]
+    },
+    {
+      "id": "vessel",
+      "journal": "Cut the faithful down before they walk into the vessel's fire. Free Lucan from his guards, and keep him standing while he sings. Then break the vessel.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "ember_throne",
+          "boss": "the_vessel",
+          "count": 1,
+          "label": "The vessel in the Ember Pit"
+        }
+      ]
+    }
+  ],
+  "ready": "The flame is out and the vessel is broken. Go down to Prior Anselm at Frosthold's chapel and tell the house.",
+  "done": "Lucan sang the last verse, and it took his voice. The vessel is broken, and the faithful are free.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 75,
+    "gold": 1800
+  },
+  "dialogue": {
+    "file": "anselm",
+    "offer": "anselm_verse_offer",
+    "turnin": "anselm_verse_turnin"
+  }
+}

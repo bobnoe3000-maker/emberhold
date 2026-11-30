@@ -1,0 +1,10 @@
+{
+  "id": "undervaults",
+  "region": "heights",
+  "name": "The Undervaults",
+  "levels": "75",
+  "floors": 0,
+  "hidden": true,
+  "summary": "Under the Ember Pit the empire's iron-cuts go on down, past the last of its own surveyors' marks, and the light the Fall drove into the rock goes down with them. Nobody has found the bottom.",
+  "shut": "A stair down out of the Ember Pit, under the vessel's mouth. Nobody goes down it while the vessel burns."
+}
