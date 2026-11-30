@@ -3395,7 +3395,7 @@ const UNDER_DIM = (d) => Math.max(0.34, 1 - 0.05 * (d || 0));
 // at a time (sky and ground both), the blue least: the Mound's mud and the tower's flags out of the navy, the barn's black
 // boards a little more seen in its lanterns' light. [r, g, b, lamps]: the lamps' pools a little brighter with it, so they
 // still lead
-const SITE_LIFT = { toadking_mound: [1.6, 1.55, 1.15, 1.25], mere_tower: [1.5, 1.4, 1.0, 1], first_barn: [1.35, 1.32, 1.2, 1.2] };
+const SITE_LIFT = { toadking_mound: [1.8, 1.72, 1.22, 1.35], mere_tower: [1.5, 1.4, 1.0, 1], first_barn: [1.5, 1.45, 1.3, 1.3] };
 /** the runeplate dressing: the glass flowed in over the floors and the walls' tops; the walls' faces carrying their plates,
  *  their pale iron, the glass and (deeper) the lava's seams on an uneven beat (§4.6, beats); the lava's cracks across the
  *  Pit's fighting floors; each fighting room's middle lit (`pool`) */

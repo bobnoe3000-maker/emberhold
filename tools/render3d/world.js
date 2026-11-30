@@ -4027,37 +4027,49 @@ function heightsSky() {
 // and the Heights' grey-blue moon. Each keeps Luminati's day; its dusk keyframes (the window heightsSky cools) taken off
 // violet toward its own air, its night's sky fill and moon toward its own grey, and its grade's saturation down by night as
 // the Heights' is. The Fens wet and green-grey, the Tidemark sea-grey, the Greenwood's own mossy gloom.
-//   dusk: the sky's fill, the ground's bounce, the low sun and the far sky (horizon, bottom) mixed toward these;
+//   dusk: the sky's fill, the ground's bounce, the low sun and the far sky (horizon, bottom) mixed toward these (dk: that
+//   much harder: the Tidemark's sea took the sky's rose);
 //   night: the fill, the moon and the far sky (top, horizon, bottom) toward these; sat: the grade's saturation at night,
-//   a share of the day's; day: the Fens' by day, the grade's exposure (the land's, the town's) and saturation (a share), full
+//   a share of the day's (the land's, the town's: a town's lamps hold their own colour); lift: its exposure at night (the
+//   land's, the town's: the Greenwood's land crushed 13–15 % of the frame under luma 12);
+//   shade: the split toning's shadows outside the day. Most of the navy was there, not in the sky: Luminati's game grade
+//   adds (-0.04, 0.05, 0.15) to every near-black after the saturation, and at night nearly all of the land is near black;
+//   day: the Fens' by day, the grade's exposure (the land's, the town's) and saturation (a share), full
 //   from 8 to 15.5 and gone by 6.5 and 17.5 (dayShare). The Fens critic set the land a tenth darker than the Vale, grey water
 //   and wet timber (docs/fens-critic-pass.md); on Luminati's raw day it measured 119 at Saltmere's gate against the Vale's 75
 const LAND_NIGHTS = {
-  fens: { dusk: { sky: '#6c7a6e', ground: '#5a5440', sun: '#eab47c', far: '#7e8a7c' }, night: { sky: '#4c5e56', ground: '#1c2220', moon: '#a6b8ac', far: '#22302c' }, sat: 0.6,
-    day: { exposure: [0.6, 0.72], sat: 0.85 } },
-  tidemark: { dusk: { sky: '#6a788a', ground: '#5a4e46', sun: '#f0ac7c', far: '#808a96' }, night: { sky: '#4a586c', ground: '#1c2026', moon: '#a8b6c8', far: '#202a36' }, sat: 0.62 },
-  greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: 0.6 },
+  fens: { dusk: { sky: '#6c7a6e', ground: '#5a5440', sun: '#eab47c', far: '#7e8a7c' }, night: { sky: '#4c5e56', ground: '#1c2220', moon: '#a6b8ac', far: '#22302c' }, sat: [0.74, 0.66],
+    lift: [1.25, 1.2], shade: [0.02, 0.04, 0.035], day: { exposure: [0.5, 0.64], sat: 0.75 } },
+  tidemark: { dusk: { sky: '#6a788a', ground: '#5a4e46', sun: '#f0ac7c', far: '#808a96' }, night: { sky: '#4a586c', ground: '#1c2026', moon: '#a8b6c8', far: '#202a36' }, sat: [0.66, 0.66],
+    lift: [1.2, 1.2], shade: [0.015, 0.035, 0.055], dk: 1.6 },
+  greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: [0.82, 0.62],
+    lift: [1.45, 1.15], shade: [0.02, 0.035, 0.02] },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
   const R = LAND_NIGHTS[r];
-  const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? 1 - 0.5 * n : 0;   // (the dusk's share: the blue hour more night's than dusk's)
+  const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? (1 - 0.5 * n) * (R.dk || 1) : 0;   // (the dusk's share: the blue hour more night's than dusk's; dk: a region's dusk pulled harder)
   if (n <= 0 && d <= 0) return f;
   const g = { ...f };
-  if (d > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.dusk.sky, 0.6 * d), hemiGround: mixHex(g.hemiGround, R.dusk.ground, 0.55 * d), sun: mixHex(g.sun, R.dusk.sun, 0.45 * d),
-    horizon: mixHex(g.horizon, R.dusk.far, 0.35 * d), bottom: mixHex(g.bottom, R.dusk.far, 0.55 * d) });
+  const k = (v) => Math.min(0.9, v * d);
+  if (d > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.dusk.sky, k(0.6)), hemiGround: mixHex(g.hemiGround, R.dusk.ground, k(0.55)), sun: mixHex(g.sun, R.dusk.sun, k(0.45)),
+    horizon: mixHex(g.horizon, R.dusk.far, k(0.35)), bottom: mixHex(g.bottom, R.dusk.far, k(0.55)) });
   if (n > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.night.sky, 0.72 * n), hemiGround: mixHex(g.hemiGround, R.night.ground, 0.6 * n), sun: mixHex(g.sun, R.night.moon, 0.65 * n),
     top: mixHex(g.top, R.night.far, 0.45 * n), horizon: mixHex(g.horizon, R.night.far, 0.5 * n), bottom: mixHex(g.bottom, R.night.far, 0.5 * n) });
   return g;
 }));
-let gradedLand = /** @type {any} */ (null), landDay = { exposure: 1, sat: 1 };
+let gradedLand = /** @type {any} */ (null), landDay = { exposure: 1, sat: 1 }, landNight = { sat: 1, lift: 1 };
+const landShade = [0, 0, 0];   // (the grade's shadows tint on the land: its own array, gradeOwn's left as it was for the next level)
 const dayShare = (t) => (t <= 6.5 || t >= 17.5 ? 0 : t < 8 ? (t - 6.5) / 1.5 : t > 15.5 ? (17.5 - t) / 2 : 1);
 function gradeByHour() {
   const G = game?.postfx?.settings?.grade, n = game?.lighting?.state?.night ?? 1;
   if (gradedLand && G) {
     const d = dayShare(game.lighting.timeOfDay ?? 12);
-    G.saturation = (gradeOwn?.saturation ?? 1) * (1 - (1 - gradedLand.sat) * n) * (1 - (1 - landDay.sat) * d);
-    G.exposure = (gradeOwn?.exposure ?? 1) * (1 - (1 - landDay.exposure) * d); return;
+    G.saturation = (gradeOwn?.saturation ?? 1) * (1 - (1 - landNight.sat) * n) * (1 - (1 - landDay.sat) * d);
+    G.exposure = (gradeOwn?.exposure ?? 1) * (1 - (1 - landDay.exposure) * d) * (1 + (landNight.lift - 1) * n);
+    const T = gradeOwn?.shadowsTint || landShade, S = gradedLand.shade;
+    for (let i = 0; i < 3; i++) landShade[i] = T[i] + (S[i] - T[i]) * (1 - d);
+    G.shadowsTint = landShade; return;
   }
   // (the Reach: its own grade held, the exposure the game's brightness by the hour: hybrid.js REACH_BRIGHT)
   if (gradedReach && G) { G.exposure = (gradeOwn?.exposure ?? 1) * bright * brightHour; return; }
@@ -4094,7 +4106,8 @@ function skyFor(lv, region) {
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
   gradedLand = land ? LAND_NIGHTS[land] : null;
-  const D = gradedLand?.day; landDay = D ? { exposure: D.exposure[env.godRays ? 1 : 0], sat: D.sat } : { exposure: 1, sat: 1 };   // (godRays: on in a town alone, convert.js outdoor)
+  const D = gradedLand?.day, t = env.godRays ? 1 : 0;   // (godRays: on in a town alone, convert.js outdoor)
+  landDay = D ? { exposure: D.exposure[t], sat: D.sat } : { exposure: 1, sat: 1 }; landNight = gradedLand ? { sat: gradedLand.sat[t], lift: gradedLand.lift[t] } : { sat: 1, lift: 1 };
   // (the Reach: the arid climate's sky graded to ash; any other arid level, the Bowl, its own again)
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();

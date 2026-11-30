@@ -423,3 +423,92 @@ Shelves, the Ember Throne's Court of Plates) at dawn, day, dusk and night: 40 sh
 - **The vessel and the Pit's mouth.** The mouth's far half and its kerb now read past the vessel, but its middle is still
   behind it from the south-east. A brighter glow out of the Pit would fight the vessel's own fire.
 - **The hung lamp's foot** reads from the doorway before the fight. Once the guard closes round the lamp, they cover it.
+
+## After the critic: the nights graded
+
+![Before and after: the Fens', the Tidemark's and the Greenwood's land and towns at dusk and night, the Fens by day, and the three darkest rooms](img/final-critic/nights-after.jpg)
+
+The final critic ([art-critic-pass-final.md](art-critic-pass-final.md), "Light and colour across hours", items 2 and 6 of
+"What I'd do next") found the Fens, the Tidemark and the Greenwood on Luminati's raw dusk and night, and the darkest rooms
+as played under where a figure's ring and bar read. Measured with `tools/capture/rig.mjs` at 390 × 844, both sides from
+the same tree with H1's fix (`hybrid.js regionOfWorld`) in place, the Vale captured as a control (unchanged to ±0.2).
+
+**The land** (`tools/render3d/world.js` `LAND_NIGHTS`, `landKF`, `gradeByHour`; bundle rebuilt). For the three regions'
+land and towns only (environment `border: 'forest'`, never a dungeon):
+- **Most of the navy was the grade, not the sky.** Luminati's game grade adds (−0.04, 0.05, 0.15) to every near-black
+  *after* its saturation; at night nearly the whole land is near black. Outside the day it now fades to each region's own
+  shadow tint (the Fens green-grey, the Tidemark sea-grey, the Greenwood moss).
+- **The keyframes:** the dusk ones (16.8–20.5, as `heightsSky`) have their sky fill, ground bounce, sun and far sky mixed
+  off violet toward the region's air (the Tidemark's harder, `dk`: its sea took the sky's rose); the night ones have their
+  fill, moon and sky toward the region's grey. Day keyframes are untouched.
+- **The grade by night:** saturation to a share of the day's (land 0.74 / 0.66 / 0.82, towns 0.66 / 0.66 / 0.62 for the
+  Fens / Tidemark / Greenwood), exposure lifted (land ×1.25 / 1.2 / 1.45, towns ×1.2 / 1.2 / 1.15: the Greenwood's land
+  had 13–15 % of the frame under luma 12).
+- **The Fens by day** was real as played: 119 at Saltmere's gate against the Vale's 75, on Luminati's raw day, where the
+  Fens critic had set it a tenth darker. Its grade by day (full 8–15.5, gone by 6.5 and 17.5) is now exposure 0.5 on the
+  land and 0.64 in Saltmere, saturation 0.75 of the day's: 71 at the gate (the Vale 75), 71 in the square (Thornwick 75).
+
+Luma / saturation, the middle half of the frame (x and y 25–75 %), and the critic's world band (y 150–700) with its mean rgb:
+
+| Shot | Half, before | Half, after | Band, before | Band, after |
+|---|---|---|---|---|
+| Fens gate, day | 117.8 / 0.50 | 70.9 / 0.44 | 119.4 / 0.50 (97,132,110) | 71.2 / 0.44 (54,78,82) |
+| Fens gate, dusk | 44.8 / 0.55 | 43.6 / 0.49 | 44.8 / 0.56 (57,36,58) | 44.1 / 0.52 (57,40,30) |
+| Fens gate, night | 27.3 / 0.89 | 33.1 / 0.62 | 25.1 / 0.92 (7,26,68) | 31.2 / 0.62 (21,36,33) |
+| Fens, Drowned Abbey door, night | 25.7 / 0.91 | 31.6 / 0.62 | 23.9 / 0.93 (5,27,58) | 29.5 / 0.65 (17,37,27) |
+| Saltmere, day | 104.5 / 0.43 | 75.2 / 0.30 | 97.7 / 0.45 | 70.8 / 0.37 |
+| Saltmere, dusk | 44.3 / 0.60 | 43.5 / 0.57 | 42.4 / 0.60 (59,33,49) | 41.5 / 0.54 (62,35,25) |
+| Saltmere, night | 37.9 / 0.62 | 46.8 / 0.48 | 38.5 / 0.68 (40,34,57) | 46.8 / 0.46 (60,43,32) |
+| Tidemark gate, day | 136.6 / 0.41 | 136.7 / 0.41 | 131.9 / 0.43 | 132.0 / 0.43 |
+| Tidemark gate, dusk | 49.7 / 0.57 | 47.0 / 0.37 | 51.1 / 0.59 (69,38,73) | 47.9 / 0.37 (58,43,47) |
+| Tidemark gate, night | 34.0 / 0.85 | 41.0 / 0.58 | 29.6 / 0.90 (10,28,88) | 35.5 / 0.61 (28,36,54) |
+| Tidemark, Lamp Fort door, dusk | 61.6 / 0.51 | 59.4 / 0.39 | 59.7 / 0.55 (85,45,71) | 57.4 / 0.39 (71,52,50) |
+| Tidemark, Lamp Fort door, night | 33.2 / 0.87 | 41.1 / 0.58 | 29.7 / 0.91 (9,30,85) | 36.3 / 0.60 (27,38,53) |
+| Tollhaven, dusk | 45.8 / 0.61 | 45.3 / 0.46 | 47.8 / 0.59 (64,38,54) | 47.5 / 0.51 (64,42,32) |
+| Tollhaven, night | 48.1 / 0.55 | 58.3 / 0.40 | 51.6 / 0.58 (58,46,64) | 62.6 / 0.44 (79,57,48) |
+| Greenwood gate, day | 102.6 / 0.43 | 102.3 / 0.42 | 100.0 / 0.47 | 99.9 / 0.47 |
+| Greenwood gate, dusk | 38.5 / 0.60 | 36.2 / 0.58 | 37.7 / 0.63 (46,32,46) | 35.1 / 0.58 (49,32,18) |
+| Greenwood gate, night | 24.0 / 0.88 | 29.5 / 0.56 | 21.1 / 0.91 (6,23,51) | 25.2 / 0.58 (19,30,17) |
+| Greenwood, Tally-House door, night | 26.5 / 0.84 | 35.0 / 0.59 | 25.5 / 0.85 (13,26,55) | 33.0 / 0.60 (33,35,22) |
+| Rookstead, dusk | 45.6 / 0.59 | 42.9 / 0.62 | 47.2 / 0.59 (65,38,50) | 44.6 / 0.62 (67,38,22) |
+| Rookstead, night | 52.0 / 0.45 | 59.3 / 0.57 | 54.2 / 0.53 (64,48,58) | 61.1 / 0.56 (80,57,36) |
+
+Each region's spawn on the land matches its gate to ±1.5, and the Tidemark's and the Greenwood's days (land, doors and
+towns) are within ±0.5 of before.
+
+**The darkest rooms** (`src/render3d/convert.js` `SITE_LIFT`). Underground the fill is the converter's (`ambientOf`, per
+kit), not world.js's, so the lift is there: per site, beside the Undervaults' `UNDER_DIM`, each channel of the fill lifted
+(the blue least) and the lamps a little with it, so their pools still lead. Toadking's Mound ×1.8 / 1.72 / 1.22, lamps ×1.35;
+the Mere Tower ×1.5 / 1.4 / 1.0; the First Barn ×1.5 / 1.45 / 1.3, lamps ×1.3. At dusk, middle half:
+
+| Room | Before | After |
+|---|---|---|
+| First Barn f0, room | 26.1 / 0.71 | 32.1 / 0.59 |
+| First Barn f0, medium room | 21.2 / 0.78 | 25.3 / 0.71 |
+| First Barn f0, entrance | 29.2 / 0.67 | 35.6 / 0.64 |
+| Toadking's Mound f0, room | 21.3 / 0.78 | 28.4 / 0.66 |
+| Toadking's Mound f0, entrance | 23.7 / 0.64 | 32.2 / 0.54 |
+| Toadking's Mound f1, room | 19.6 / 0.80 | 25.3 / 0.70 |
+| Toadking's Mound f1, medium room | 21.1 / 0.74 | 30.9 / 0.59 |
+| Mere Tower f0, room | 27.3 / 0.83 | 32.5 / 0.73 |
+| Mere Tower f0, spawn | 24.1 / 0.91 | 29.2 / 0.83 |
+| Undervaults f0, room | 27.9 / 0.54 | 27.9 / 0.54 (unchanged) |
+| Undervaults f0, medium room | 27.5 / 0.63 | 27.4 / 0.63 (unchanged) |
+
+**Checks:** `visibility.mjs` fens-town, tidemark-town, greenwood-town, fens, tidemark, greenwood, mound-f1, mound-f2 and
+firstbarn-f1: 96 subjects, 0 under half. `npm run check` passes.
+
+**Left open:**
+- **The Undervaults' first floor** was not changed. With H1's fix it measures 27–28 in the middle half (the critic's 23 was
+  under the Vale's grade), already over 25. It still has no set pieces.
+- **Dusks are warm now, not grey.** Off magenta, the Fens' and the Greenwood's dusks read amber-brown, (57,40,30) and
+  (49,32,18), from Luminati's own golden sun; the towns' dusks go red-orange under their lamps. The Tidemark's is the
+  greyest, at 0.37.
+- **Dark voids underground.** What's left dark in those rooms is mostly the void past the walls, which the same grade
+  turns navy. It is the region's grade for every dungeon, so it was left alone.
+- **Room-to-room variance.** The rig's `room` shot isn't always the same room between runs: the critic's First Barn
+  frame (21.8 in the middle half) was another room than this pass's (26.1 before). The medium room stands in for it here.
+- The Mere Tower isn't in `visibility.mjs`'s map list.
+- The other "two families" split by day (the Tidemark at 132 and the Greenwood at 100, against the Vale's 75) is untouched.
+  Only the Fens' day was asked for.
+- Raw captures: `tools/capture/out/nights-before`, `nights-after` (gitignored).
