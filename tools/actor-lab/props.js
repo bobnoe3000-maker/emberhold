@@ -2014,8 +2014,8 @@ export const PROPS = {
   },
   // Lucan bound (the chest's space): the Cult's rope round his chest and arms twice, knotted at the front, a lead hanging off it
   lucanbonds: () => {
-    const g = new THREE.Group(); g.name = 'Lucan_Bonds'; const rope = mat(0x8a7454, 0, 0.95);
-    for (const [y, r] of [[-0.02, 0.5], [-0.24, 0.47]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 22), rope); t.rotation.x = Math.PI / 2; t.scale.set(1.12, 0.84, 1); t.position.set(0, y, 0.02); g.add(t); }
+    const g = new THREE.Group(); g.name = 'Lucan_Bonds'; const rope = mat(0xcab68a, 0, 0.95);   // (lab round 1: a dark rope was lost on his dark coat and gilt)
+    for (const [y, r] of [[0.0, 0.58], [-0.2, 0.55]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 6, 24), rope); t.rotation.x = Math.PI / 2; t.scale.set(1.14, 0.86, 1); t.position.set(0, y, 0.02); g.add(t); }
     const knot = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), rope); knot.position.set(0.04, -0.13, 0.42); g.add(knot);
     const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), rope); lead.position.set(0.06, -0.4, 0.43); lead.rotation.z = 0.1; g.add(lead);
     return g;

@@ -1482,8 +1482,8 @@
   "expression": "neutral"
  },
  "rite_risen": {
-  "skin": "#9c9892",
-  "hair": "bald",
+  "skull": "own",
+  "skin": "#aaa69e",
   "brows": "thin",
   "browColor": "grey",
   "eyes": "tired",

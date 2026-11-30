@@ -1,0 +1,81 @@
+{
+  "id": "ending",
+  "name": "Stop",
+  "cards": [
+    {
+      "id": "flame_out",
+      "title": "Stop",
+      "lines": [
+        "The last verse is long, and it ends in one word: stop.",
+        "Lucan sang it to the end. The flame in the vessel heard it, went small, went blue, and went out.",
+        "After that the pit was only a hole in the floor, and very cold."
+      ]
+    },
+    {
+      "id": "the_verse",
+      "title": "His voice",
+      "lines": [
+        "It took his voice, as it always takes the singer's.",
+        "Lucan sat down on the rim and opened his mouth to say something for the histories. Nothing came.",
+        "He shut it again. He didn't seem to mind."
+      ]
+    },
+    {
+      "id": "the_faithful",
+      "title": "Most of them volunteered",
+      "lines": [
+        "With the flame out, the vessel was only pale iron, and the company broke it like old iron.",
+        "The faithful lay down in their ranks, free. The Kindler lay down with them, last, as he had walked in.",
+        "He had left his coat folded on the rim. His name was sewn in the collar: Corvane Vell."
+      ]
+    },
+    {
+      "id": "the_lip",
+      "title": "The Lip at dawn",
+      "lines": [
+        "The company came out on the Lip at dawn, Lucan with them, walking on his own.",
+        "Below, the Stair went down into the cloud, and the bell on its ledge began to ring: once for each of you, and once for him.",
+        "Nobody was paying the Redhand to ring it."
+      ]
+    },
+    {
+      "id": "the_stair",
+      "title": "The Stair",
+      "lines": [
+        "Lucan stayed with the house at Frosthold. The house didn't ask him to, or ask him not to.",
+        "When they asked his name, he wrote Luke on a slate, and took the broom from behind the Hospice door himself.",
+        "Every morning now he sweeps the Stair from the bottom up. Somebody did, once, before him."
+      ]
+    },
+    {
+      "id": "the_canticle",
+      "title": "The Canticle",
+      "lines": [
+        "He had carried the scroll up inside his coat. He let it fall into the pit after the flame.",
+        "The Canticle went down into the dark, and nobody living can sing a word of it. There will be no more Voices.",
+        "The lamps that are left are the Guild's job. The Guild has a board for that."
+      ]
+    }
+  ],
+  "credits": {
+    "title": "Emberfall",
+    "makers": [
+      {
+        "role": "Made by",
+        "names": [
+          "its owner"
+        ]
+      }
+    ],
+    "sources": "Built with the work of others, who are thanked here:",
+    "last": "Thank you for playing. The Undervaults are open."
+  },
+  "after": {
+    "title": "Frosthold",
+    "lines": [
+      "The house has rung the bell twice: once going up, and once coming down.",
+      "Under the Ember Pit a stair goes down where the vessel stood. The Undervaults: nobody has found the bottom.",
+      "Prior Anselm is at the chapel door, waiting to hear it from you."
+    ]
+  }
+}

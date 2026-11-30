@@ -13,6 +13,8 @@
 // (v1.85, Act VI; docs/heights-plan.md §4) Once the Redhand have turned on the Pilgrims' Stair's Bell Ledge (the sim's flag
 // redhand_turned, set when they turn, read here and never set here, as Old Gannet's brine_held), wherever she stands
 // she's done with the robes: nan_stair. The contract broke at the Clearing, so her lads hold the Stair for nothing.
+// (T4, docs/ember-throne-plan.md §5; world doc v1.88) After the finale (flag_finale, the sim's, read-only): the robes' month
+// owed by nobody now, and her lads staying on the Stair to ring the bell for the pilgrims, for nothing, again.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -32,6 +34,7 @@ VAR afield = -1
 VAR q_ch5_charcoal_and_coin = -1
 VAR s_ch5_charcoal_and_coin = 0
 VAR flag_redhand_turned = 0
+VAR flag_finale = 0
 
 // ── Nan Ruddock, at the yard gate ──
 == nan_hub ==
@@ -113,10 +116,20 @@ Nan looks at them for a long moment. "Charcoal," she says.
 
 // ── (v1.85, Act VI) once the Redhand have turned on the Bell Ledge: holding the Pilgrims' Stair for nothing ──
 == nan_stair ==
+{ flag_finale == 1: -> nan_finale }
 {&Nan Ruddock is oiling her crossbow's string, which she does when nobody's paying her to use it.|"Still here. Still not paid. I've told the lads it's a favour. They didn't know the word. I had to explain it."|Nan is watching the road north, the way she used to watch a gate.}
 -> nan_stair_topics
 
+== nan_finale ==
+{&Nan Ruddock has her boots up on a crate and her crossbow unstrung beside her.|"Still here. Still not paid. I've stopped telling the lads it's a favour. They've started telling me."|Nan is mending a crossbow string with her teeth.}
+-> nan_stair_topics
+
 == nan_stair_topics ==
++ { flag_finale == 1 } [It's over up there.]
+    "So I hear. The robes' month is owed by a man in a hole, then, and I'm out of a contract halfway up a mountain."
+    "The lads want to stay on. Ring the bell for the pilgrims when they come up in the spring, walk the old ones down. I asked who's paying. They said nobody. I said that's twice now."
+    "First job we did for free, I said don't tell anyone. I've given up on the second."
+    -> nan_stair_topics
 + [Why did you turn?]
     "The robes' contract came to me with Garrow's debts. A contract's a promise both ways. Theirs said charcoal, at the Clearing, and it was the old folk under the sacking. A contract that lies is no contract."
     "So when their dead came down the Stair at us, there wasn't anything saying which way my lads had to face. I picked."

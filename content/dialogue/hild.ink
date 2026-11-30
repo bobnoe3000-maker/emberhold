@@ -10,6 +10,9 @@
 // (`kin`); core.js boss_<id>; quests.js q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done). Flags: met_hild.
 // (H3) The Soulcracks are Prior Anselm's (anselm.ink): she has a word on the glass once the Stair's held, and reads
 // boss_glass_prior (Prior Gervase down), not the chapter's q_, which isn't bound for her.
+// (T4, docs/ember-throne-plan.md §5; world doc v1.88) After the finale (flag_finale, the sim's, read-only): a greet line,
+// and Brother Luke's feet, which she has seen to twice now (the second time in a dead pilgrim's boots, from the Charnel's
+// Boot Room: hers).
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -24,6 +27,7 @@ VAR boss_rearguard = 0
 VAR boss_glass_prior = 0
 VAR q_ch6_the_frozen_hospice = -1
 VAR q_ch6_the_pilgrims_stair = -1
+VAR flag_finale = 0
 
 == hild_hub ==
 { flag_met_hild == 0: -> hild_first_meet }
@@ -57,6 +61,7 @@ A broad woman in a madder-brown habit, her sleeves pushed up and a scrip of band
 {&Sister Hild is wringing out bandages over a bucket, hard, as if they owed her money.|"Sit. No, there. Where I can see your feet."|Hild is carrying a basin across the court. She doesn't put it down to talk.}
 // (one line at most, the story as it stands now: the first that holds)
 {
+- flag_finale == 1: "Brother Luke came in with a blister on Tuesday. Sat still for it and didn't say a word. Best patient I've ever had."
 - q_ch6_the_frozen_hospice == 1: "The yard. Then me."
 - q_ch6_the_pilgrims_stair == 1: "Up the Stair, to the Last Ledge. Keep off the edge, and come down with all your toes."
 - boss_glass_prior == 1: "The prior rang the chapel bell last night. Once, for one of ours. He said you'd know who."
@@ -74,7 +79,8 @@ A broad woman in a madder-brown habit, her sleeves pushed up and a scrip of band
 + { q_ch6_the_pilgrims_stair == 2 } [The deacon's down. #mark: quest ready] -> hild_stair_turnin
 + { q_ch6_the_pilgrims_stair == 0 } [Who's on the Stair? #mark: quest] -> hild_stair_offer
 + { q_ch6_the_pilgrims_stair == 1 } [About the Stair… #mark: quest active] -> hild_stair_active
-+ { q_ch6_the_frozen_hospice == 3 } [Tell me about the young man.] -> hild_lucan
++ { flag_finale == 1 } [How is Brother Luke?] -> hild_luke
++ { q_ch6_the_frozen_hospice == 3 && flag_finale == 0 } [Tell me about the young man.] -> hild_lucan
 + [What is the Hospice?] -> hild_hospice
 + { boss_rearguard == 1 } [What's down the Soulcracks?] -> hild_cracks
 + [How do we climb the Stair?] -> hild_climb
@@ -128,6 +134,13 @@ You show her the note from the deacon's robe, folded very small: Friend, someone
 == hild_lucan ==
 "Handsome, under the chilblains. He talked like a history read aloud, and then, while I was cutting his stockings off, like anybody. He told me his mother called him Luke. People tell me things while I'm cutting their stockings off."
 "He said he'd come up to tell someone no. I hope he gets the chance. He had the feet of a man who means it."
+-> hild_topics
+
+// (after the finale: Lucan, Brother Luke now, sweeping the Stair)
+== hild_luke ==
+She looks out of the infirmary door at the bottom of the Stair, where someone is sweeping.
+"He swept it for a week in those coronation boots. Thin soles and a bit of gilt. I took them off him and put him in a pair from the boot room below. A pilgrim's. Good boots. They'd done the Stair before."
+"He still has the feet of a man who means it. He's only stopped needing to say so."
 -> hild_topics
 
 == hild_hospice ==

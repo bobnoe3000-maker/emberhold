@@ -1786,11 +1786,11 @@ function vessel(o = {}) {
   const R = new Rig(o.seed || 75); R.crease = (36 * Math.PI) / 180; R.mottle = 0.07;
   const iron = new THREE.Color(o.iron || '#a6a49c'), ironHi = new THREE.Color('#cfccc2'), ironLo = new THREE.Color('#4a4844'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
   const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.35 ? ironLo : p.y > 1.02 && n.y > 0.1 ? mixC(iron, soot, 0.55) : iron);   // (soot up round its mouth)
-  const fire = '#ffa040', soul = '#c8b4ff', FIRE = new THREE.Color(fire), SOUL = new THREE.Color(soul), HEART = new THREE.Color('#fff0d0');
+  const fire = '#ff8a30', gold = '#ffc860', soul = '#c8b4ff', FIRE = new THREE.Color(fire), GOLD = new THREE.Color(gold), SOUL = new THREE.Color(soul), HEART = new THREE.Color('#fff4dc');
   R.bone('root', null, V(0, 0, 0)); const body = R.bone('body', R.by.get('root'), V(0, 0.1, 0));
   R.bone('halfL', body, V(-0.86, 0.1, 0)); R.bone('halfR', body, V(0.86, 0.1, 0));
   R.bone('runesL', R.by.get('halfL'), V(-0.4, 0.6, 0)); R.bone('runesR', R.by.get('halfR'), V(0.4, 0.6, 0));
-  R.bone('flame', body, V(0, 1.12, 0)); R.bone('tongues', R.by.get('flame'), V(0, 1.2, 0));
+  R.bone('flame', body, V(0, 0.86, 0)); R.bone('tongues', R.by.get('flame'), V(0, 0.9, 0));   // (low in its throat: what's left of a flame scaled away hides there)
   const half = (p) => (p.x < 0 ? 'halfL' : 'halfR'), on = R.skin((p) => [[half(p), 1]]), runeOn = R.skin((p) => [[p.x < 0 ? 'runesL' : 'runesR', 1]]);
   // the belly: one turned body, wide and low, drawn in to its mouth; a foot ring under it
   const prof = [[0.08, 0.5], [0.14, 0.62], [0.26, 0.8], [0.44, 0.9], [0.62, 0.92], [0.8, 0.86], [0.96, 0.74], [1.06, 0.62], [1.12, 0.6]];
@@ -1804,13 +1804,13 @@ function vessel(o = {}) {
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * TAU + TAU / 16, ca = Math.cos(a), sa = Math.sin(a), r = 0.93;
     if (Math.abs(ca) < 0.2) continue;   // (none over the seams: the front and back stay plain where it splits)
-    const plate = new THREE.BoxGeometry(0.34, 0.34, 0.04).rotateY(Math.PI / 2 - a).translate(ca * r, 0.58, sa * r);
+    const plate = new THREE.BoxGeometry(0.4, 0.4, 0.04).rotateY(Math.PI / 2 - a).translate(ca * r, 0.58, sa * r);
     R.part(plate, on, ironHi);
-    for (const [dx, dy] of [[-0.13, 0.13], [0.13, 0.13], [-0.13, -0.13], [0.13, -0.13]]) R.part(blob(V(ca * (r + 0.02) - sa * dx, 0.58 + dy, sa * (r + 0.02) + ca * dx), [0.018, 0.018, 0.018], [5, 4]), on, ironLo);
+    for (const [dx, dy] of [[-0.16, 0.16], [0.16, 0.16], [-0.16, -0.16], [0.16, -0.16]]) R.part(blob(V(ca * (r + 0.02) - sa * dx, 0.58 + dy, sa * (r + 0.02) + ca * dx), [0.018, 0.018, 0.018], [5, 4]), on, ironLo);
     // the runes: a stroke down, two across at a slant, a hook (the old tongue's shapes, nothing to read)
-    for (const [x0, y0, x1, y1] of [[0, -0.1, 0, 0.1], [-0.08, 0.06, 0.07, 0.02], [-0.07, -0.04, 0.06, -0.08], [0.05, 0.1, 0.09, 0.04]]) {
+    for (const [x0, y0, x1, y1] of [[0, -0.13, 0, 0.13], [-0.11, 0.08, 0.09, 0.02], [-0.09, -0.05, 0.08, -0.11], [0.06, 0.13, 0.12, 0.05]]) {
       const P = (x, y) => V(ca * (r + 0.026) - sa * x, 0.58 + y, sa * (r + 0.026) + ca * x);
-      R.part(limb(P(x0, y0), P(x1, y1), 0.013, 0.013, 4), runeOn, SOUL, soul);
+      R.part(limb(P(x0, y0), P(x1, y1), 0.022, 0.022, 4), runeOn, SOUL, soul);
     }
     // the slot beside it: the fire through the iron
     const b = a + TAU / 16, cb = Math.cos(b), sb = Math.sin(b);
@@ -1828,17 +1828,21 @@ function vessel(o = {}) {
     R.part(limb(V(ca * 0.55, 0.22, sa * 0.55), V(ca * 0.78, 0.02, sa * 0.78), 0.12, 0.08, 7), on, ironC);
     for (const d of [-0.35, 0, 0.35]) R.part(limb(V(ca * 0.76, 0.05, sa * 0.76), V(Math.cos(a + d) * 0.95, 0.0, Math.sin(a + d) * 0.95), 0.04, 0.02, 5), on, ironLo);
   }
-  // the flame: a tall orange-gold body, a white-hot heart at the mouth, violet-white tongues standing round it
-  R.part(blob(V(0, 1.36, 0), [0.42, 0.5, 0.42], [10, 8]), 'flame', FIRE, fire);
-  R.part(new THREE.ConeGeometry(0.3, 0.7, 10).translate(0, 1.95, 0), 'flame', FIRE, fire);
-  R.part(blob(V(0, 1.18, 0), [0.36, 0.16, 0.36], [10, 6]), 'flame', HEART, fire);
-  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + 0.3, x = Math.cos(a) * 0.34, z = Math.sin(a) * 0.34;
-    R.part(new THREE.ConeGeometry(0.08, 0.5 + (k % 3) * 0.14, 6).translate(x, 1.42 + (k % 3) * 0.07, z), 'tongues', SOUL, soul); }
+  // the flame (round 1: one flat orange blob with violet cones round it read as a crystal in a pot): the Ember's fire in three
+  // skins, an outer orange licking up in three tongues, a gold body inside it, a white heart at the mouth; and among them the
+  // souls' violet-white, thin flames curling up off the lip (each a cone bent along a curve), shorter than the fire
+  R.part(blob(V(0, 1.4, 0), [0.46, 0.46, 0.46], [10, 8]), 'flame', FIRE, fire);
+  for (const [x, z, h, lean] of [[0, 0, 0.95, 0], [0.2, 0.08, 0.62, 0.25], [-0.18, -0.1, 0.7, -0.22], [0.04, -0.22, 0.55, 0.1], [-0.08, 0.22, 0.5, -0.12]]) R.part(new THREE.ConeGeometry(0.22, h, 9).translate(0, h / 2, 0).rotateZ(-lean).translate(x, 1.62, z), 'flame', FIRE, fire);
+  R.part(blob(V(0, 1.36, 0), [0.32, 0.4, 0.32], [10, 8]), 'flame', GOLD, gold); R.part(new THREE.ConeGeometry(0.2, 0.6, 9).translate(0, 1.98, 0), 'flame', GOLD, gold);
+  R.part(blob(V(0, 1.2, 0), [0.3, 0.14, 0.3], [10, 6]), 'flame', HEART, gold);
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU + 0.3, r = 0.46, h = 0.36 + (k % 2) * 0.14;
+    const pts = [V(Math.cos(a) * r, 1.14, Math.sin(a) * r), V(Math.cos(a) * (r + 0.05), 1.14 + h * 0.5, Math.sin(a) * (r + 0.05)), V(Math.cos(a + 0.4) * (r - 0.06), 1.14 + h, Math.sin(a + 0.4) * (r - 0.06))];
+    const { g } = tube(pts, [0.07, 0.045, 0.005], ['tongues'], 6, 10); R.part(g, 'tongues', SOUL, soul); }
   const Z = V(0.001, 0.001, 0.001), I = V(1, 1, 1), sc = (k) => V(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k));
   const burn = (t, k = 1) => ({ flame: V(k * (1 + 0.06 * S(t * 3)), k * (1 + 0.1 * S(t * 2 + 0.3)), k * (1 + 0.06 * C(t * 3))), tongues: V(1 + 0.12 * S(t * 4 + 0.5), 1 + 0.2 * S(t * 3), 1 + 0.12 * C(t * 4)), runesL: I, runesR: I });
   const idle = (t) => ({ s: burn(t) });
   const strike = (t) => { const k = bell(0, 0.3, 1, t); return { s: { ...burn(t, 1 + 0.25 * k), flame: V(1 - 0.15 * k, 1 + 0.5 * k, 1 + 0.2 * k) }, q: { body: qe(0.08 * k, 0, 0), flame: qe(0.55 * k, 0, 0) } }; };
-  const flare = (t) => { const k = bell(0, 0.3, 1, t); return { s: { ...burn(t, 1 + 0.7 * k), tongues: V(1 + 0.6 * k, 1 + 0.9 * k, 1 + 0.6 * k) }, q: { body: qe(0.03 * k * S(t * 5), 0, 0.03 * k * C(t * 5)) } }; };
+  const flare = (t) => { const k = bell(0, 0.3, 1, t); return { s: { ...burn(t, 1 + 0.7 * k), tongues: V(1 + 0.3 * k, 1 + 0.6 * k, 1 + 0.3 * k) }, q: { body: qe(0.03 * k * S(t * 5), 0, 0.03 * k * C(t * 5)) } }; };
   const dark = { flame: Z, tongues: Z, runesL: Z, runesR: Z };
   const clips = [
     clip(R, 'Idle', 2.4, idle), clip(R, 'Walk', 2.4, idle),
@@ -1850,7 +1854,7 @@ function vessel(o = {}) {
     clip(R, 'Sit', 2.4, () => ({ s: dark })),
     // breaking: a shudder, then the two halves go over outward off their feet, a bounce, the seam open between them
     clip(R, 'Death', 1.4, (t) => { const sh = (1 - ease(0.1, 0.3, t)) * 0.03 * S(t * 9), f = ease(0.25, 0.75, t), b = bell(0.72, 0.8, 0.95, t);
-      return { s: dark, q: { body: qe(sh, 0, 0), halfL: qe(0, 0, 0.9 * f - 0.07 * b), halfR: qe(0, 0, -0.9 * f + 0.07 * b) }, p: { halfL: V(-0.12 * f, 0, 0), halfR: V(0.12 * f, 0, 0) } }; }),
+      return { s: dark, q: { body: qe(sh, 0, 0), halfL: qe(0.05 * f, 0, 0.42 * f - 0.05 * b), halfR: qe(-0.04 * f, 0, -0.46 * f + 0.05 * b) }, p: { halfL: V(-0.2 * f, -0.03 * f, 0), halfR: V(0.2 * f, -0.03 * f, 0) } }; }),
   ];
   return { root: R.mesh(soul, 1.0), clips };
 }

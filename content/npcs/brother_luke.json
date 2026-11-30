@@ -1,0 +1,14 @@
+{
+  "id": "brother_luke",
+  "name": "Brother Luke",
+  "role": [
+    "townsfolk"
+  ],
+  "town": "frosthold",
+  "region": "heights",
+  "look": "npc_lucan",
+  "portrait": "npc_lucan",
+  "dialogue": "lucan",
+  "knot": "luke_hub",
+  "note": "Lucan Varro after the finale (world doc v1.88 §3.4, §5, §6; docs/ember-throne-plan.md §5). The last verse took his voice; he stays with the house at Frosthold as a lay brother, the house's name for him the one his mother used, and sweeps the Pilgrims' Stair from its foot at the Frozen Hospice every morning, as the quiet sister once did. Out on the land at the Stair's foot (afield), placed only once the finale is set. Mute: every line of his is what he does; at most a word chalked on the slate at his belt, wiped with his sleeve all but one corner. Sets no flags. Look: Lucan's face in the house's undyed wool, a short tunic kilted to the knee and a rope belt, a pilgrim's boots from the Charnel's boot room, a birch broom, a slate on a cord at his belt; the coronation coat gone (a strip of it binds the broom)."
+}

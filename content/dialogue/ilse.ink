@@ -10,6 +10,7 @@
 // of the Fall from up close, ending in Aurelle's letter (frag_heights_*, frag_heights_count), in ilse_read_heights; the
 // last one found opens the Hospice Charnel. She says what the letter means (it's the "something that says it for me" she
 // waited for at the Tidemark's end), and sends the company to Prior Anselm for the Charnel; she doesn't guess who's in it.
+// (T4, world doc v1.88) flag_finale (the sim's, read-only): Reedholm publishes the rolls, the Kindler's name entered last.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -27,6 +28,7 @@ VAR q_ch2_fog_on_the_canal = -1
 VAR q_ch2_the_last_office = -1
 VAR q_ch3_the_wickham_road = -1
 VAR chapters_done = 0
+VAR flag_finale = 0
 VAR q_ch4_consigned = -1
 VAR q_trial_last_rites = -1
 VAR frag_vale_count = 0
@@ -132,7 +134,8 @@ A Grey Sister sits on the Shrine's step with a writing board on her knees, copyi
 { q_ch3_the_wickham_road == 3 && chapters_done < 16: "Dagny writes. Four lines, every week, all of them about the Assay. I've started to look forward to them, which worries me." }
 { chapters_done >= 16 && q_ch4_consigned < 1: "Dagny sent me Vane's ledger, wrapped in oilcloth, with four words: *You'll want the end.* She was right. I do." }
 { q_ch4_consigned == 1: "Tollhaven, in the Tidemark. Hester Quaile, at the Paid Toll. Show her the page, and don't let her charge you for reading it." }
-{ q_ch4_consigned == 3: "Hester Quaile writes to me now. Her letters come with the postage owing. I pay it. They're worth it." }
+{ flag_finale == 1: "Reedholm is publishing the rolls, every name our mothers wrote down. Frosthold sent us one more for the end: Corvane Vell. I've entered him as freed. Not saved. Freed. I'd like the word to be right." }
+{ q_ch4_consigned == 3 && flag_finale == 0: "Hester Quaile writes to me now. Her letters come with the postage owing. I pay it. They're worth it." }
 { frag_vale_count >= 3 && frag_vale_count < 10: "The Vale's set has more gaps than words. I've read what we have four times. It doesn't get kinder." }
 { frag_vale_count == 10: "The Vale's set is whole. All ten. I've copied it for Reedholm and kept the copy I made first, because I'm not a fool." }
 -> ilse_topics

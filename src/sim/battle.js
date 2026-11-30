@@ -284,6 +284,12 @@ Object.assign(ENEMIES, {
 Object.assign(ENEMIES, {
   praetorian: { ...ENEMIES.legionary },
 });
+// (T2, docs/ember-throne-plan.md §3: the Ember Throne) the rite-risen, the Cult's faithful risen Ashbound by the Rite they
+// took: new to it, still in their robes. The skeleton warrior's numbers; undead in every family that holds them (a broken
+// vessel lays them down, as a lamp does its bound)
+Object.assign(ENEMIES, {
+  rite_risen: { ...ENEMIES.warrior },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -380,6 +386,11 @@ export const FAMILIES = {
   praetory: { melee: ['praetorian', 'revenant'], ranged: ['mage', 'mage'], elite: 'praetorian', undead: (k) => k === 'praetorian' || k === 'revenant' || k === 'mage' },
   glasskeep: { melee: ['glasstouched', 'praetorian'], ranged: ['mage', 'mage'], elite: 'praetorian', undead: (k) => k === 'praetorian' || k === 'mage' },
   charnel: { melee: ['revenant', 'glasstouched'], ranged: ['inner_priest', 'inner_priest'], elite: 'revenant', undead: (k) => k === 'revenant' },
+  // (T2, docs/ember-throne-plan.md §3) the Ember Throne: the Cult's zealots and the faithful risen by the Rite in its
+  // palace, the inner priests behind them, a Praetorian the elite; in the Pit the risen and the Ashbound's revenants, their
+  // mages, a zealot the elite. (T5) the Undervaults hold both, by turns
+  throne: { melee: ['zealot', 'rite_risen'], ranged: ['inner_priest', 'inner_priest'], elite: 'praetorian', undead: (k) => k === 'rite_risen' || k === 'praetorian' },
+  pit: { melee: ['rite_risen', 'revenant'], ranged: ['mage', 'mage'], elite: 'zealot', undead: (k) => k === 'rite_risen' || k === 'revenant' || k === 'mage' },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -496,10 +507,30 @@ export const GOLD_DROP = 0.35;
 //           ended: true, rooted }; `attnUntil`; 'combat' { t: 'immune' } on a blow): the company spends the call on him. Each
 //           call brings ATTN_N of his guard out of the frozen ranks onto the ground while fewer than ATTN_MAX Praetorians
 //           stand (`called`: [{ id, x, y }] on the landing, among the rooted), so the hall is never his alone
+//   verse   (the Vessel, T3: the Ember Throne's Pit, docs/ember-throne-plan.md §4) the finale, its four phases the ending as
+//           told. It stands in the Ember Pit's mouth (world.stairwell's front: the pit is the floor's stair down), never
+//           moves, never strikes but with its flame lanes: every FLAME_S s a lane of fire from it at one of the company
+//           ('bossFlame' { id, by, x, y, tid, n }; a 'tell' kind 'flame' { x, y its own, r, dir, lane FLAME_LANE } FLAME_WIND
+//           s, then FLAME_HURT of max HP on whoever's in it: roomTells). battle.kindler { x, y, state: 'preach' | 'walking' |
+//           'in', tx, ty } is the Kindler at the pit's rim (a figure, never struck); battle.lucan is Lucan (an ally member,
+//           battle.allies: `lucan`, `bound`, `singing`, `verse` 0..1, `standAt`), bound at the rim between his two guards
+//           (its escort: zealots with `guardOf`, holding their posts, `wallAt`). 1, the ranks (100 % → VESSEL_LAST): every
+//           RANKS_S s a rank of RANKS_N rite-risen walks in from the Ranks' doorway toward the pit, told RANKS_WARN s
+//           ('bossRanks' { id, by, x, y, coming: true, wind, n, feed } then { …, landed: true, ids, feed }); a feeder never
+//           strikes, and one that reaches the pit's mouth walks in and feeds it RANKS_FEED of its max HP ('bossFed' { id,
+//           by, eid, x, y, heal }); one cut down first doesn't. 2, the last rank (at VESSEL_LAST): the Kindler walks in last
+//           ('bossKindlerIn' { …, walking: true } then { …, landed: true }); the vessel flares FLARE_T s, its lanes twice as
+//           often ('bossFlare' { on }); its ranks after come to fight, not to feed. 3, the last verse (once both guards are
+//           down, or at VERSE_AT if they already were): Lucan sings VERSE_T s at his place ('bossVerse' { start, t, n }), and
+//           the lanes and every foe go for him; downed, the verse breaks ('bossVerse' { broken, back }) and he stands again
+//           VERSE_BACK s on ('bossVerse' { stood }) and starts over. Until it's sung the vessel holds at VESSEL_FLOOR of its
+//           life (a blow on it there 'combat' { t: 'immune' }). 4, dark (the verse sung: 'bossVerseDone'): the flame out,
+//           battle.dark; the vessel strikes nothing more, every rite-risen stands still (`still`), and it takes DARK_K of
+//           every blow. Broken ('bossVesselBroken' { ids }): lamps.js `the_vessel`, its faithful freed; the finale (core.js)
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir' | 'standing' | 'attention', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir' | 'standing' | 'attention' | 'verse', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -516,6 +547,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
+  the_vessel: [1, 1],   // (T3: tuned below, docs/ember-throne-plan.md "The sim as built")
   guard_lamp: [1, 1.6],   // (H4: the atk its guard's, spawnWave. boss.mjs praetory 70 --floor 1, 12 seeds: won 12 of 12 in 106–149 s, the party's lowest 51–64 %, a median 58 %, the chain down at the second fall 14–19 s in; at [1.1, 1.7] it folds 3 of 12, at [1.15, 1.84] 6 of 12: the hall holds or folds, as the others: docs/heights-plan.md §4c as built)
   glass_legate: [0.85, 2.0],   // (H4: boss.mjs praetory 72 --floor 2, 12 seeds: won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the party's lowest 42–60 %, a median 53 %; at 2.3 it folds 7 of 12; untuned every fight won at 58–66 %)
   glass_prior: [1.1, 2.6],   // (H3: boss.mjs at 68, 12 seeds: won 11 of 12 in 165–178 s (the loss a wipe at 56 s, the choir up round the healer), the party's lowest 51–59 %, a median 56 %, all eight of the choir woken every fight; at 2.7 it folds 3 of 4, at 2.6 none of 4 (1.0–1.5 HP): it holds or folds, as the other halls: docs/heights-plan.md §4b as built)
@@ -578,6 +610,9 @@ export const BOSSES = {
   // Livia at his belt (world doc §6; his heirloom the Legate's Case, the letter the Chronicle's)
   guard_lamp: { name: 'The Guard-Lamp', like: 'praetorian', hp: 40, atk: 1, def: 2.0, speed: 0.01, xp: 17, gold: 52, mech: 'standing', escort: ['praetorian', 'praetorian', 'praetorian', 'praetorian'], heirloom: 'all_posts_kept' },
   glass_legate: { name: 'The Glass Legate', like: 'praetorian', hp: 56, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 52, mech: 'attention', escort: ['praetorian', 'praetorian'], undead: true, heirloom: 'the_legates_case' },
+  // (T3, docs/ember-throne-plan.md §4) the finale: the Vessel in the Ember Pit's mouth, the Kindler's voice in it; it never
+  // moves or strikes but by its flame lanes (its atk theirs); its escort Lucan's two guards; its heirloom a piece of its rim
+  the_vessel: { name: 'The Vessel', like: 'rite_risen', hp: 60, atk: 1.6, def: 2.0, speed: 0.01, xp: 20, gold: 60, mech: 'verse', escort: ['zealot', 'zealot'], heirloom: 'the_vessels_rim' },
   rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
@@ -604,6 +639,11 @@ export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G
 // crossbowman's look), on the Pilgrims' Stair's Bell Ledge
 export const ALLY_BANDS = { redhand: { name: 'Redhand crossbow', cls: ['rogue', 'rogue'], grade: 'steady', weapon: 'heavybow', actor: 'redhand_crossbow', tag: 'redhand', event: 'redhandTurn', flag: 'redhand_turned' } };
 export const STANDING_S = 4, LAMP_KEY_S = 20, LAMP_WARN = 1.5, LAMP_TWICE = 2, LAMP_GUARD_R = 4;   // (H4: the guard-lamp's `standing`)
+// (T3: the Vessel's `verse`) its ranks, the Kindler, the flare, its lanes, the verse and the dark
+export const RANKS_S = 12, RANKS_WARN = 1.5, RANKS_N = 2, RANKS_FEED = 0.04, RANKS_REACH = 1.8, RANKS_FIRST = 4, VESSEL_LAST = 0.6, KINDLER_SPEED = 1.6, FLARE_T = 10;
+export const FLAME_S = 6, FLAME_WIND = 1.6, FLAME_LANE = 1.8, FLAME_HURT = 0.3, FLAME_PAST = 3;
+export const RANKS_WALK = 0.6;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
+export const VERSE_AT = 0.4, VERSE_T = 20, VERSE_BACK = 6, VESSEL_FLOOR = 0.15, DARK_K = 3, LUCAN_GUARD = 1.6, LUCAN_SIDE = 6;
 export const ATTN_S = 12, ATTN_WARN = 1.5, ATTN_T = 4, ATTN_N = 2, ATTN_MAX = 4;   // (H4: the Glass Legate's attention, and the guard it calls out of the ranks)
 export const CHOIR_S = 10, CHOIR_WARN = 1.5, CHOIR_N = 2, CHOIR_MAX = 8;   // (H3: the Glass Prior's choir)
 export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.45;   // (H2: the rearguard's cornice)
@@ -878,9 +918,10 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (b.camp) { spawnCamp(w, b); return; }                     // a spawn point's band (below)
     if (!b.boss && b.hallBoss && !raidRun() && !bossGone(state, b.hallBoss)) { b.boss = b.hallBoss; b.bossUp = false; }   // (his time up mid-visit: his wave next, v1.117)
     if (b.boss && !b.bossUp) {                                   // the hall opens with its boss and an escort (no tide yet)
-      const B = BOSSES[b.boss], lampAt = B.mech === 'standing' ? propIn(w, b.room, 'guard_lamp') : null, [bx, by] = lampAt || spot();   // (H4: the guard-lamp opens where it hangs)
+      const B = BOSSES[b.boss], lampAt = B.mech === 'standing' ? propIn(w, b.room, 'guard_lamp') : B.mech === 'verse' ? pitMouth(w, b.room) : null, [bx, by] = lampAt || spot();   // (H4: the guard-lamp opens where it hangs; T3: the Vessel in the Ember Pit's mouth)
       const boss = foe(w, b.boss, lvl, bx, by, premiumOf(lvl), false, F, B);
-      if (B.mech === 'standing') {                                // (H4) its guard of four round it, at the lamp's tune (it strikes nothing itself); Brother Cobb at the chapel's door
+      if (B.mech === 'verse') vesselOpen(w, boss, lvl, F, B);    // (T3) Lucan bound at the rim between his guards, the Kindler preaching
+      else if (B.mech === 'standing') {                                // (H4) its guard of four round it, at the lamp's tune (it strikes nothing itself); Brother Cobb at the chapel's door
         const T = tuneOf(b.boss, B);
         B.escort.forEach((k, i) => { const [ex, ey] = onFloor(w, bx + (i % 2 ? 2.2 : -2.2), by + (i < 2 ? -1.6 : 2.2), bx, by); const u = foe(w, k, lvl, ex, ey, premiumOf(lvl), false, F); if (T) u.atk *= T.atk; });
         battle.cobb = doorwayOf(w, b.room);
@@ -962,6 +1003,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; u.choirT = 0; }
     if (B && B.mech === 'standing') { u.hung = true; u.lampT = 0; u.lampTold = null; u.lampDue = 0; u.shieldBy = []; u.anchor = true; }   // (H4: up on its chain; once down, ground nobody stands in)
     if (B && B.mech === 'attention') { u.attnT = 0; u.attnTold = null; u.attnOn = null; u.attnEnd = 0; }
+    if (B && B.mech === 'verse') { u.anchor = true; u.v = { phase: 1, rankT: RANKS_S - RANKS_FIRST, rankTold: false, flameT: 0, flareUntil: 0, verseT: 0, verseN: 0, guardsEarly: false, aimN: 0, ranks: 0, fed: 0 }; }   // (T3: the Vessel's phases, battle.js `verse`)
     w.enemies.push(u);
     return u;
   }
@@ -1423,7 +1465,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (t.knock && alive(m)) { m.knocked = Math.max(m.knocked || 0, t.knock); m.moving = false; }   // (H2: the cornice goes from under them: knocked down)
         if (t.volley) t.volley.tids.push(m.id);
       }
-      bus.emit('tellLand', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: null, arc: null, hit });
+      if (t.allies && battle.allies) for (const m of battle.allies) {   // (T3: the Vessel's lanes burn Lucan too, once he's singing)
+        if (!alive(m) || m.bound || !inTell(t, m.x, m.y)) continue;
+        hit++; applyHit(by, m, { dmg: Math.max(1, Math.round(statsFor(m).maxHp * t.hurt)), crit: false, raw: true }, true, w, true);
+      }
+      bus.emit('tellLand', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: t.kind === 'flame' ? t.dir : null, arc: null, ...(t.kind === 'flame' ? { lane: t.lane } : {}), hit });   // (T3: a flame lane says its line)
       if (t.root) { const e = (w.enemies || []).find((o) => o.id === t.by); bus.emit('bossRoots', { id: e ? e.boss : 'green_warden', by: t.by, x: t.x, y: t.y, landed: true, tids: t.tids || [] }); }
       if (t.volley && --t.volley.left === 0) { const V = t.volley; bus.emit('bossCornice', { id: V.id, by: V.by, x: V.x, y: V.y, landed: true, spans: V.spans, tids: V.tids }); }   // (H2: the rearguard's cornice, once every span of it has gone)
     }
@@ -1526,6 +1572,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     isParty = isParty || !!tgt.rival;                           // (a rival is a member: its guards count, and it goes down)
     if (r.miss) { bus.emit('combat', { t: 'miss', x: tgt.x, y: tgt.y, party: isParty }); return; }
     if (!isParty && (tgt.hung || tgt.attnUntil > state.t)) { bus.emit('combat', { t: 'immune', x: tgt.x, y: tgt.y, id: tgt.id }); return; }   // (H4: the guard-lamp up on its chain; a foe at the Glass Legate's attention)
+    if (isParty && tgt.bound) return;                              // (T3: Lucan bound at the rim is nobody's to strike till his verse)
     let dmg = r.dmg;
     { const k = mode().dmg; if (k !== 1) dmg = Math.max(1, Math.round(dmg * k)); }   // (a bout: blows between companies land at BOUT.dmg)
     if (!isParty && battle && guardedHalf(tgt, w)) dmg = Math.max(1, Math.ceil(dmg / 2));   // Garrow's men stand / the Standard holds the line
@@ -1553,6 +1600,10 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         for (const g of gs) { bus.emit('combat', { t: 'shared', x: g.x, y: g.y, id: g.id, by: tgt.id, amount: share }); applyHit(att, g, { dmg: share, crit: false, raw: true }, false, w); }
       }
     }
+    if (!isParty && battle && tgt.v) {                             // (T3) the Vessel: dark, every blow DARK_K; lit, it holds at VESSEL_FLOOR till the verse is sung
+      if (tgt.v.phase === 4) dmg = Math.round(dmg * DARK_K);
+      else { const fl = Math.ceil(tgt.maxHp * VESSEL_FLOOR); if (tgt.hp <= fl) { bus.emit('combat', { t: 'immune', x: tgt.x, y: tgt.y, id: tgt.id }); return; } dmg = Math.min(dmg, tgt.hp - fl); }
+    }
     if (isParty && tgt.main && dmg > 1) {                       // a Bodyguard close by takes a share of what's aimed at the hero
       const g = allies(tgt).find((q) => q !== tgt && alive(q) && has(q, 'bodyguard') && hypot(q.x - tgt.x, q.y - tgt.y) <= FIGHT.bodyguardR);
       if (g) { const share = Math.max(1, Math.round(dmg * FIGHT.bodyguard)); dmg -= share; g.hp = Math.max(1, g.hp - share); g.flash = 0.12; }
@@ -1578,7 +1629,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       tgt.down = true; tgt.downs = (tgt.downs || 0) + 1; tgt.stood = 0; tgt.buff = null; tgt.ward = 0;
       bus.emit('combat', { t: 'down', x: tgt.x, y: tgt.y, name: tgt.name, rival: !!tgt.rival });
       if (tgt.rival && focusId === tgt.id) focusId = 0;
-      if (tgt.downs >= 2 && !tgt.main && mode().fallen) fall(tgt);      // twice in one room visit (the main character stays Downed; nobody's Fallen in the Bowl)
+      if (tgt.downs >= 2 && !tgt.main && !tgt.lucan && mode().fallen) fall(tgt);      // twice in one room visit (T3: Lucan only ever stands again: his verse) (the main character stays Downed; nobody's Fallen in the Bowl)
       if (battle && battle.ring) { if (focusId === tgt.id) focusId = 0; }      // (the Ring: no wipe, they get up at the edge, ringTick)
       else if (battle && battle.side ? !tgt.ally && !state.party.some(alive) : !allies(tgt).some(alive)) { if (battle && battle.bout) boutOver(tgt.rival ? 'won' : 'lost', 'down'); else defeat(w); }   // (a stand: lost when the party's down, the allies or not; an ally down is only an ally down)
     }
@@ -1622,7 +1673,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (e.boss && !M.story) { if (battle) battle.quiet = true; bus.emit('bossDown', { id: e.boss, name: BOSSES[e.boss].name, first: false, x: e.x, y: e.y, lvl: e.lvl, raid: true, room: battle ? battle.room : null }); }   // (a raid's: not the story's, no time away)
     else if (e.boss) { const first = !(state.bosses || {})[e.boss]; (state.bosses ||= {})[e.boss] = ((state.bosses || {})[e.boss] || 0) + 1;
       if (e.spared) { const W = getWorld(), at = stepsOf(W, e); if (W.npcs && !W.npcs.some((n) => n.id === e.boss) && !(state.flags || {})[e.boss + '_gone']) W.npcs.push({ id: e.boss, found: true, visitor: true, boss: e.boss, x: at[0], y: at[1], px: at[0], py: at[1] }); }   // (v1.154: Lucan on his steps, to be spoken to: npcs.js)
-      if (battle) { battle.boss = null; if ((getWorld().npcs || []).some((n) => n.found && n.boss === e.boss)) battle.quiet = true; }   // (one he held waits there to be spoken to: quiet for that)
+      if (battle) { battle.boss = null; if ((getWorld().npcs || []).some((n) => n.found && n.boss === e.boss) || BOSSES[e.boss].mech === 'verse') battle.quiet = true; }   // (T3: the Pit falls quiet once the Vessel's broken: the ending)   // (one he held waits there to be spoken to: quiet for that)
       (state.bossBack ||= {})[e.boss] = state.t + BOSS_BACK;   // (gone for BOSS_BACK: his room's waves the floor's own till then, v1.117)
       bus.emit('bossDown', { id: e.boss, name: BOSSES[e.boss].name, first, x: e.x, y: e.y, lvl: e.lvl, ...(e.fled ? { fled: true } : {}), ...(e.spared ? { spared: true } : {}) }); }   // (core.js pays its heirloom / loot; the room fights on; Vane fled, v1.126)
     else if (battle) battle.lastSlain = { x: e.x, y: e.y };
@@ -1689,6 +1740,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (first) broken.push(lamp);
       tally({ lamps: first ? 1 : 0, souls: first ? LAMPS[lamp].souls : 0 });
       bus.emit('lampBroken', { id: lamp, name: LAMPS[lamp].name, first, freed: bound.length, held: first ? LAMPS[lamp].souls : 0, x: e.x, y: e.y });
+      if (BOSSES[e.boss].mech === 'verse') bus.emit('bossVesselBroken', { id: e.boss, by: e.id, x: e.x, y: e.y, ids: bound.filter((o) => o.kind === 'rite_risen').map((o) => o.id) });   // (T3: the faithful go free, the Kindler with them)
       if (BOSSES[e.boss].mech === 'standing') {                        // (H4) the guard-lamp broken: its guard lying where they fell stay down too
         const lying = (w.enemies || []).filter((o) => o.lying);
         for (const o of lying) { o.lying = false; o.dead = DEATH_T; }
@@ -3043,6 +3095,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (c.held >= CAGE_OPEN) { c.open = true; const left = battle.cages.filter((q) => !q.open).length; bus.emit('bossCage', { id: e.boss, by: e.id, x: c.x, y: c.y, opened: true, left }); }
       }
       e.shields = battle.cages.filter((c) => !c.open).length;
+    } else if (B.mech === 'verse' && battle) {
+      vesselMech(e, w, dt, F, tough);                                 // (T3: the finale's four phases)
     } else if (B.mech === 'standing' && battle) {
       // the guard-lamp (H4): Brother Cobb's key brings the chain down, told; its fallen guard stand up again; down, the
       // Praetorians within LAMP_GUARD_R shield it
@@ -3296,18 +3350,19 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       claims = new Map();
       bodies = [...(alive(H) ? [{ x: p.x, y: p.y, src: H }] : []), ...state.party.slice(1).filter(alive), ...(battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0) && !e.hung)];   // (the Downed take up no room; H4: the guard-lamp up on its chain, walked under)
       // (H4) what the company can strike: not the guard-lamp up on its chain, nor a foe at the Glass Legate's attention
-      const aim = foes.some((e) => e.hung || e.attnUntil > state.t) ? foes.filter((e) => !e.hung && !(e.attnUntil > state.t)) : foes;
+      const aim = foes.some((e) => e.hung || e.attnUntil > state.t || e.still) ? foes.filter((e) => !e.hung && !(e.attnUntil > state.t) && !e.still) : foes;   // (T3: nor the rite-risen standing still in the dark)
       // (H4) the guard-lamp down off its chain: the company goes for it (its guard stands up again while it burns), unless
       // you've set them on something
-      const focus = (focusId && aim.find((e) => e.id === focusId)) || aim.find((e) => e.shieldBy && !e.hung && e.boss) || null;
+      const focus = (focusId && aim.find((e) => e.id === focusId)) || aim.find((e) => e.shieldBy && !e.hung && e.boss) || vesselFocus(aim);   // (T3: the finale's, below)
       // party AI (in a bout the rival company's too, through the same turn: memberTurn, below)
       if (!battle.bout) for (const m of state.party) { if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt); if (m.knocked > 0) m.knocked = Math.max(0, m.knocked - dt); }   // (G5: the Green Warden's roots run out; H2: up off the cornice; a bout's are statusTick's)
       state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, aim, w, dt, p, H, focus); });
       if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, aim, w, dt, lead, lead, null)); }
-      if (battle.allies) { const lead = battle.allies.find(alive); if (lead) battle.allies.forEach((m, i) => { if (alive(m)) memberTurn(m, i + 1, aim, w, dt, lead, lead, null); }); }   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
+      if (battle.allies) { const lead = battle.allies.find((m) => alive(m) && !m.lucan); if (lead) battle.allies.forEach((m, i) => { if (alive(m) && !m.lucan) memberTurn(m, i + 1, aim, w, dt, lead, lead, null); }); }   // (T3: Lucan never walks or strikes: bound, then singing)   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
       // enemy AI (leashed to the room)
-      const living = ours().filter(alive);
-      const hidden = living.filter((q) => !(q.buff && q.buff.smoke > 0)), targets = hidden.length ? hidden : living;   // Smoke Step: foes lose you
+      const living = ours().filter((q) => alive(q) && !q.bound);      // (T3: Lucan bound is nobody's to strike)
+      const hidden = living.filter((q) => !(q.buff && q.buff.smoke > 0)), sung = battle.lucan && battle.lucan.singing && alive(battle.lucan) ? [battle.lucan] : null;
+      const targets = sung || (hidden.length ? hidden : living);   // Smoke Step: foes lose you; (T3) Lucan singing: every foe goes for him
       const taunts = targets.filter((q) => q.buff && q.buff.wall > 0);                                                // Shield Wall: foes turn on you
       const rivals = rivalsOf(), lead = rivals.find(alive);
       for (const e of [...w.enemies]) {
@@ -3322,8 +3377,10 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         }
         if (battle.ring && battle.ring.over) { e.moving = false; continue; }   // (the Ring's over: the Kingstone stands still, fallen or not)
         if (e.boss) bossMech(e, w, dt);
-        if (e.boss && BOSSES[e.boss].mech === 'standing') { statusTick(e, w, dt); e.moving = false; continue; }   // (H4: the guard-lamp neither moves nor strikes, its guard does; its venom and holds still run down)
+        if (e.boss && (BOSSES[e.boss].mech === 'standing' || BOSSES[e.boss].mech === 'verse')) { statusTick(e, w, dt); e.moving = false; continue; }   // (T3: nor the Vessel: its lanes are bossMech's)   // (H4: the guard-lamp neither moves nor strikes, its guard does; its venom and holds still run down)
         if (statusTick(e, w, dt)) continue;                                  // (Downed by its poison, or held)
+        if (e.still) { e.moving = false; continue; }                         // (T3: the flame out, the rite-risen stand still)
+        if (e.feeder) { const V = w.enemies.find((o) => o.v && o.hp > 0 && !o.dead); if (V) chase(e, V.x, V.y, e.speed * RANKS_WALK * memberSlow(e), dt, w); else e.moving = false; continue; }   // (T3: a rank walking into the pit, eyes on it)
         if (e.forging > 0) { e.moving = false; continue; }                  // (Oruth at his anvil: v1.126)
         if (e.singing > 0) { e.moving = false; continue; }                  // (Lucan singing: v1.154)
         if (battle.ring && e.id === battle.ring.boss) { kingTurn(e, w, dt); continue; }   // (the Kingstone: its own walk and its tells)

@@ -17,6 +17,10 @@
 // (cobb.ink: the Praetory and the Glass Keep). He reads boss_guard_lamp and boss_glass_legate for a greet line each (the
 // Praetory's chapters are Cobb's, so their q_ aren't bound for him), and frag_heights_count: once the Heights' Chronicle
 // is whole, anselm_charnel tells the way into the Hospice Charnel (lore.js SET_REVEALS, sites.js hospice_charnel).
+// (T4, docs/ember-throne-plan.md §5; world doc v1.88) The Last Verse (ch6_the_last_verse), the last chapter: his to give
+// once Into Her Hand is in (Cobb sends the company to him with Aurelle's letter), and his to take in after the finale:
+// into the Ember Throne, down to the Ember Pit, the vessel broken (battle.js the_vessel). He reads flag_finale (the sim's,
+// bound read-only for every NPC, never set by Ink): after it, the house's word, and the Undervaults below the pit.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -33,6 +37,8 @@ VAR boss_glass_legate = 0
 VAR frag_heights_count = 0
 VAR q_ch6_the_frozen_hospice = -1
 VAR q_ch6_the_soulcracks = -1
+VAR q_ch6_the_last_verse = -1
+VAR flag_finale = 0
 
 == anselm_hub ==
 { flag_met_anselm == 0: -> anselm_first_meet }
@@ -68,6 +74,10 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 {&Prior Anselm is knocking the snow off the chapel step with his staff. The bell in its crook rings each time, and he lets it.|"You again. Come in out of it. The chapel is no warmer, but the wind is somewhere else."|Anselm is standing at the chapel door, looking east, toward the Stair.}
 // (one line at most, the story as it stands now: the first that holds)
 {
+- flag_finale == 1 && q_ch6_the_last_verse == 3: "The house sleeps better. Not much better. The bell still rings every hour, and nobody has told the Redhand they can stop."
+- q_ch6_the_last_verse == 2 || flag_finale == 1: "You've come down off the Throne. Sit. Tell the house all of it, slowly. We have the time now."
+- q_ch6_the_last_verse == 1: "Up the Stair track to the Lip, and over the glass to the Throne. The house is ringing for you. Once going up."
+- q_ch6_the_last_verse == 0: "The house has read the letter. Come in out of the wind, and we'll tell you what we'd ask of you."
 - boss_glass_legate == 1: "Brother Cobb says you've brought something down from the Glass Keep for the house. Sit down first. We think we'll want to stand up after."
 - boss_guard_lamp == 1: "Brother Cobb has stopped splitting that log. The house is glad. It was a very small log by the end."
 - q_ch6_the_soulcracks == 3: "The house has left Prior Gervase's door open. We walk past it more slowly than we used to."
@@ -88,6 +98,11 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 -> anselm_topics
 
 == anselm_topics ==
++ { q_ch6_the_last_verse == 2 } [The flame is out. #mark: quest ready] -> anselm_verse_turnin
++ { q_ch6_the_last_verse == 0 } [What's at the Throne? #mark: quest] -> anselm_verse_offer
++ { q_ch6_the_last_verse == 1 } [About the Throne… #mark: quest active] -> anselm_verse_active
++ { flag_finale == 1 && q_ch6_the_last_verse == 3 } [What will the house do now?] -> anselm_after_finale
++ { flag_finale == 1 } [What's below the pit?] -> anselm_below
 + { q_ch6_the_frozen_hospice == 0 } [What's at the Hospice? #mark: quest] -> anselm_hospice_offer
 + { q_ch6_the_frozen_hospice == 1 } [About the Hospice… #mark: quest active] -> anselm_hospice_active
 + { q_ch6_the_soulcracks == 2 } [Your pilgrims are still. #mark: quest ready] -> anselm_cracks_turnin
@@ -171,6 +186,51 @@ You tell him they're all sitting still again, the prior with them. You show him 
 "There's a shelf at the far end for the ones who came down off the Lip the night the flame went out. Most of them died that winter, in the infirmary. One didn't. She couldn't speak, and wrote on a slate that she had no name to give, so the house didn't ask her for one. She swept the Stair every morning after, as long as she lived."
 "The Cult went down there while they held the yard, looking for anything with writing on it. The ones the house laid down that first winter got up for them, and some of the Cult are down there still. Will you go and put them back? Mind the shelves."
 "The door is off the Hospice's court, under the dormitory. It isn't locked. It sticks. Put your shoulder to it. The house always has."
+-> anselm_topics
+
+// ── Act VI, the last chapter: The Last Verse (content/quests/ch6_the_last_verse.json): his to give and take in. Into the
+// Ember Throne by the road of plates across the crater's glass; down to the Ember Pit; the vessel (battle.js the_vessel):
+// the faithful walking in rank by rank, the Kindler last, Lucan's verse, and the company breaking it dark. The ending's
+// cards (content/ending.json) play as it breaks; this turn-in comes after, back at the chapel door ──
+== anselm_verse_offer ==
+"The house has read it. Sitting down, as we said, and then standing up, and then sitting down again."
+"Three hundred years we've told pilgrims the flame failed. It didn't fail. She stopped it, and it cost her what it costs. And the young man with the good coat and the bad feet has the same song in him, all of it, up there with the man in the plain coat."
+"The Ember Throne is in the crater past the Lip, half sunk in the glass. The empire burned the tithed there. The house has never been inside it. We go up as far as the Last Ledge, and come down without looking."
+"He has his crate up there now, and his lanterns full, and his own people. Whatever he lights, he'll want a Voice to rule it, and he took one up the Stair between two of his big men. Will you go up and stand between them?"
+"The goatherd says the Throne's gate stood open this morning, for the first time this winter. The man in the plain coat wants it seen, whatever it is."
+"We won't ask what you mean to do when you get there. The house thinks you may not know yet. That's all right. Neither did she, until she did."
++ [We'll go up to the Throne. #mark: quest]
+    "Up the Stair track to the Lip, and over. There's a road of iron plates across the glass from the Lip's foot to the Throne's gate. The house has seen it from the Last Ledge, glinting. Go round the half hour, not on it. You know why." # quest: accept ch6_the_last_verse
+    "The house will ring for you. Once going up. We'll ring again when you come down."
+    -> anselm_topics
++ [Not yet.]
+    "Then the house will put the soup on and pray, and see which is ready first."
+    -> anselm_topics
+
+== anselm_verse_active ==
+"Up to the Lip and over, across the plates to the Throne's gate. Then down, through the palace, to the pit where the flame was. That's where he'll be. He'd want to be near it."
+-> anselm_topics
+
+== anselm_verse_turnin ==
+You tell Anselm about the Throne: the court of plates, the Rite Hall with the Kindler's spark still warm on its altar, the Voices' empty stalls and a new chair at the end of their row, the seat half under the glass, and the pit. The faithful walking up out of their ranks to the vessel, two at a time. The Kindler folding his coat on the rim and going in last. Lucan singing, and the dark after, and the vessel breaking like old iron. # quest: turnin ch6_the_last_verse
+Anselm is quiet for a long time. The bell in his staff's crook doesn't ring.
+"And the young man?"
+You tell him what he already knows: Lucan came down the Stair with you and didn't go any further.
+"The house gave him a cell and asked if he wanted anything. He wrote on the slate that he'd like a broom. We gave him the good one." He almost smiles. "He wrote his name for us too. Luke. The house can manage Luke."
+"We'll go up when the snow lets us, and bring the faithful down. All of them, and the man in the plain coat with them. Nobody is sent away from this house. That goes for after, as well. It goes for him."
+"He'd have called us friend, and meant it. That was the trouble with him, from start to finish. The house will say his name over him. He'd have hated it on a roll."
+"The house rang the bell for you. Twice. We said we would."
+-> anselm_topics
+
+== anselm_after_finale ==
+"What it always does. Feed whoever comes up, bury whoever doesn't go down, and air the cells. There are fewer to air. The house has closed a door or two in the long corridor this week, for the first time anyone can remember."
+"Sister Hild has the faithful's boots. Brother Cobb has a lay brother to split wood with, who doesn't argue. And the pilgrims will come up again in the spring to look at the crater, and there'll be nothing in it to see. The house thinks that's the best thing that's ever been in it."
+-> anselm_topics
+
+== anselm_below ==
+"The goatherd says there's a stair going down out of the pit now, where the vessel stood. The plates go down with it, and then the plates stop and the cutting goes on."
+"The empire dug its pale iron out of the crater for six hundred years, with hands that never got tired. Nobody told them where to stop. The house has always thought it best not to ask how far they got."
+"Some of his people didn't volunteer. Most did. The rest took the last lanterns and went down that stair, and they haven't come up. The house would rather you didn't follow them. The house knows you will."
 -> anselm_topics
 
 // ── about the house and the Stair ──

@@ -20,8 +20,8 @@
       "text": "The Tithe-Reeve's light is out and the great lamp under the oldest oak is broken. The Unpaid lay down in their rows, and the clans are carrying their grandparents home. A few carts got out first, north from Solmere up the frozen Sol. The Pale Heights are open."
     },
     "heights": {
-      "title": "Aurelle's letter is read",
-      "text": "The guard-lamp is broken, and the Glass Legate held out his case at last. Aurelle put the Ember out herself, with the last verse, and it took her voice. Lucan has the last verse too, and he's up at the Ember Throne with the Kindler. The Throne comes in a later update."
+      "title": "The flame is out",
+      "text": "Lucan sang the last verse at the Ember Throne, and it took his voice. The flame went out, the company broke the vessel, and the faithful went free, the Kindler with them. Lucan sweeps the Stair now. Under the Ember Pit the Undervaults go down, and nobody has found the bottom."
     }
   },
   "leadsTitle": {
@@ -87,7 +87,12 @@
     "glasskeep": "The Praetory: the guard-lamp is broken. The Praetor's Door in the Barracks Chapel's back wall goes down to the Glass Keep.",
     "glasslegate": "The Glass Keep, the Praetory's second floor: the Glass Legate holds the Legate's Hall, a case at his belt he won't give up.",
     "heightschronicle": "The Heights' Chronicle: {n} of {of} pieces found, on the Pilgrims' Stair, in the Soulcracks and in the Praetory. Sister Ilse reads them in Thornwick.",
-    "charnel": "The Hospice Charnel is open: a cellar door off the Frozen Hospice's court, under the Long Dormitory. It sticks. Put a shoulder to it."
+    "charnel": "The Hospice Charnel is open: a cellar door off the Frozen Hospice's court, under the Long Dormitory. It sticks. Put a shoulder to it.",
+    "throne": "The Ember Throne, in the crater past the Lip: cross the glass on the road of plates to its gate, and go in. The Kindler has Lucan and the vessel somewhere below.",
+    "pit": "The Ember Throne: down through the Plated Court and the Throne Room, and take the Pit Stair to the third floor, the Ember Pit.",
+    "vessel": "The Ember Pit, the Ember Throne's third floor: the vessel burns in the pit's mouth, the faithful walk up to it in ranks, and Lucan is held at the rim.",
+    "undervaults": "The Undervaults: a stair goes down out of the Ember Pit where the vessel stood. Nobody has followed it to the bottom.",
+    "undervaultsbest": "The Undervaults, under the Ember Pit: your company's best depth is floor {n}. The stair goes on down."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}.",
