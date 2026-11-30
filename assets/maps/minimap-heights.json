@@ -25,6 +25,12 @@
    "id": "pilgrims_stair",
    "x": 171.5,
    "y": 193
+  },
+  {
+   "kind": "site",
+   "id": "soulcracks",
+   "x": 194.5,
+   "y": 140.5
   }
  ]
 }

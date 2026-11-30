@@ -20,8 +20,8 @@
       "text": "The Tithe-Reeve's light is out and the great lamp under the oldest oak is broken. The Unpaid lay down in their rows, and the clans are carrying their grandparents home. A few carts got out first, north from Solmere up the frozen Sol. The Pale Heights are open."
     },
     "heights": {
-      "title": "The Pilgrims' Stair is done",
-      "text": "Deacon Sumner is down on the Last Ledge, and the Redhand hold the Stair behind you, for nothing. Lucan went on up past the Lip with the Kindler, the vessel and the carts' dead, to the Ember Throne. The rest of Act VI comes in a later update."
+      "title": "The Soulcracks are still",
+      "text": "Prior Gervase and his pilgrims sit still in the Soulcracks, and the house will go down when the snow lets it, to say something over each of them. The Cult's lanterns went on up the Stair full of the light in the rock: whatever waits at the Ember Throne is being fed. The rest of Act VI comes in a later update."
     }
   },
   "leadsTitle": {
@@ -78,7 +78,10 @@
     "lirien": "Someone is sitting at the Antler Stones who wasn't there before: an elf, waiting to see the barns open. Go and tell her they are.",
     "hospice": "The Frozen Hospice, at the foot of the Pilgrims' Stair where the road comes up the Sol: the Cult has camped in its yard round a dray, and Sister Hild is shut in with her patients.",
     "stair": "The Pilgrims' Stair, from the Frozen Hospice's north-east gate: climb the cut steps at the Cloud Ledge to the Upper Stair. The Cult left a man at the top to hold it.",
-    "rearguard": "The Pilgrims' Stair's Upper Stair: on up past the Bell Ledge to the Last Ledge, under the Lip. Deacon Sumner holds it, standing on the snow over the drop."
+    "rearguard": "The Pilgrims' Stair's Upper Stair: on up past the Bell Ledge to the Last Ledge, under the Lip. Deacon Sumner holds it, standing on the snow over the drop.",
+    "cracksedge": "The Soulcracks' edge, east off the track from the Frozen Hospice to the Lip: the dead have come up out of the splits, and stand there looking toward Frosthold.",
+    "deepcrack": "The Soulcracks, down the cut at its edge: through the Split to the way down at the Narrows, and on down to the Deep Crack.",
+    "glassprior": "The Soulcracks' Deep Crack: Prior Gervase sits in front of his choir of glassed pilgrims at the bottom, and wakes them two at a time."
   },
   "nextFound": "Next: {title}. {giver} has it for you: tap her card, in the party or on the bench, then Talk.",
   "nextAt": "Next: {title}. {giver} keeps the gate at {place}.",

@@ -91,7 +91,11 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // ice on the bone), the snow-wolves (the wood's wolf in a white coat, a blue-grey saddle), the Cult's inner circle (the
   // furnace-priest in coal-red and gold under black bearskin, a censer), its zealots (hooded, the ember-edged brand) and the
   // rearguard on the Last Ledge (the inner priest grown grand, the iron crown tipped in embers, the great censer)
-  revenant: 'enemy_revenant', snowwolf: 'enemy_snowwolf', inner_priest: 'enemy_inner_priest', zealot: 'enemy_zealot', rearguard: 'boss_rearguard' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  revenant: 'enemy_revenant', snowwolf: 'enemy_snowwolf', inner_priest: 'enemy_inner_priest', zealot: 'enemy_zealot', rearguard: 'boss_rearguard',
+  // (the Soulcracks, heights-plan.md §4b; variants GS1, GSB1) the glass-touched (a pilgrim in an undyed habit and hood, the
+  // crater's glass grown up his left side, the staff's head gone to glass: the Heights' one new silhouette) and the Glass
+  // Prior in the Choir (the house's dark wool, more glass than man, a mantle of prisms behind his head)
+  glasstouched: 'enemy_glasstouched', glass_prior: 'boss_glass_prior' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -117,6 +121,9 @@ const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 const ELITE_BIG = /** @type {Record<string, number>} */ ({ thornwarden: 1.22 });
 const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.kind]) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
 const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid', 'enemy_revenant']));   // (they rise from the ground and shamble)
+// (the Soulcracks, heights-plan.md §4b) a kind that plays its `spawn` clip as it comes in, as the Ashbound rise, but walks
+// at its own stride: the glass-touched stand up out of the glass they sat in (Sit_Floor_StandUp), a choir statue woken too
+const RISE_LOOK = new Set(['enemy_glasstouched']);
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
 const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });
@@ -873,7 +880,7 @@ export function createRenderer(canvas, sim, input) {
       }
       const skelAtlas = enemyAtlas(e.kind);
       if (!skelAtlas) continue;
-      const undead = UNDEAD_LOOK.has(skelAtlas.name);
+      const undead = UNDEAD_LOOK.has(skelAtlas.name), rises = undead || RISE_LOOK.has(skelAtlas.name);
       const es = spreadOf(e), exi = lerp(e, 'x') + es.x, eyi = lerp(e, 'y') + es.y;   // (the melee spread: drawn apart from the blade at it)
       const ez = heightAt(sim.world, Math.floor(exi), Math.floor(eyi));
       const ep = project(exi, eyi, ez), ex = ox + ep.sx, ey = oy + ep.sy;
@@ -881,9 +888,9 @@ export function createRenderer(canvas, sim, input) {
       if (e.fled) continue;                                                      // (Vane ran: gone, no body, battle.js 'flee')
       const dead = e.hp <= 0, deadT = dead ? DEATH_T - Math.max(0, e.dead || 0) : 0;
       const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2,
-        spawnP: e.spawn > 0 && undead ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
+        spawnP: e.spawn > 0 && rises ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
       const fade = dead ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
-      draws.push({ d: exi + eyi, fx: ex, fy: ey, h: ez * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !undead && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead ? 0 : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined });   // (the living walk in out of the dark: a fade, not a rise)
+      draws.push({ d: exi + eyi, fx: ex, fy: ey, h: ez * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !rises && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead ? 0 : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined });   // (the living walk in out of the dark: a fade, not a rise)
     }
     // bolts in flight: small glowing sprites, a little above the ground
     for (const b of sim.world.projectiles || []) {
@@ -1162,7 +1169,7 @@ export function createRenderer(canvas, sim, input) {
       const st = styleOfSrc(c.src, c.party, ENEMY_ACTOR), a = project(c.ax ?? c.x, c.ay ?? c.y, 0), b = project(c.x, c.y, 0);
       let dx = b.sx - a.sx, dy = b.sy - a.sy; const l = Math.hypot(dx, dy); if (l > 1e-3) { dx /= l; dy /= l; } else { dx = 0; dy = -1; }
       const sc = (st && ((c.heavy && st.heavySpark) || st.spark)) || [255, 232, 200];
-      fx.impact(c.x, c.y, dx, dy, sc, { heavy: c.heavy, crit: c.crit, now: clock() });
+      fx.impact(c.x, c.y, dx, dy, sc, { heavy: c.heavy, crit: c.crit, now: clock(), shards: !!(st && st.shards) });
       if (c.heavy || c.crit) fx.shock(c.x, c.y, sc, { now: clock(), big: !!(c.heavy && c.crit) || !!(st && st.quake && c.heavy) });   // (v1.47) the blow thumps the ground
       if (st && st.quake && c.heavy) jolt('stamp', c.x, c.y);                // (v1.59) a golem's heavy blow shakes the room
       if (st && st.burn) blast(c.x, c.y, clock(), 0.22, 1.3);                // (v1.59) a fire beetle's spit bursts into light where it lands
@@ -1276,6 +1283,17 @@ export function createRenderer(canvas, sim, input) {
     for (const s of spans) { const x = (s.x0 + s.x1) / 2, y = (s.y0 + s.y1) / 2; moment('boss_cornice', { x, y, span: s }, { ally: true }); puffs.push({ kind: 'cornice', x, y, span: s }); jolt('stamp', x, y); }
     for (const tid of e.tids || []) { const m = sim.state.party.find((q) => q.id === tid), i = sim.state.party.indexOf(m), a = i === 0 ? sim.state.player : m; if (a) { moment('knock_dust', { by: tid, tid, x: a.x, y: a.y }, { ally: true }); puffs.push({ kind: 'knock', x: a.x, y: a.y }); } }
   });
+  // (H3, the Soulcracks' Choir: battle.js 'bossChoir') the Glass Prior wakes two of his glassed pilgrims: the glass cracks
+  // on them for its wind (skillfx boss_choir_told; the statue shivers and burns: world.js glassFrame, from the sim's 'choir'
+  // tells), then they step out of it, the glass bursting off them (boss_choir; the statue gone with its prop: hybrid.js
+  // glassGone; the glass-touched stand up out of it, renderer RISE_LOOK). Once the last of the eight is up, he stands alone
+  sim.bus.on('bossChoir', (e) => {
+    const wake = e.wake || [];
+    if (e.coming) { banner = { text: `${bossName(e.id)} ${bossLine.choir[0]}`, sub: bossLine.choir[1], until: clock() + 1800, small: true }; for (const s of wake) moment('boss_choir_told', { x: s.x, y: s.y }, { ally: true, life: e.wind || undefined }); return; }
+    if (!e.landed) return;
+    for (const s of wake) { moment('boss_choir', { x: s.x, y: s.y }, { ally: true }); puffs.push({ kind: 'choir', x: s.x, y: s.y }); jolt('stamp', s.x, s.y); }
+    if (e.left === 0) bannerNext = { text: 'His choir is all standing', sub: 'no more in the rows: he stands alone', for: 2200, small: true };   // (after the wake's own banner: the story agent's)
+  });
   // (H2, the Bell Ledge: battle.js roomAllies 'redhandTurn') Nan Ruddock's crossbows turn and fight beside the company (the
   // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
   let posted = null;
@@ -1330,7 +1348,8 @@ export function createRenderer(canvas, sim, input) {
     shieldwall: ['calls his wall', 'shields turn blows from the front: go round, or knock one down'],   // (the Seventh's Champion, v1.154)
     canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'],
     mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'],
-    cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'] };   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'],
+    choir: ['wakes his choir', 'where the glass cracks, a pilgrim steps out to fight'] };   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');

@@ -8,6 +8,8 @@
 // Ruddock after; she gives and takes in The Pilgrims' Stair (up to the Upper Stair, Deacon Sumner on the Last Ledge).
 // Entry: hild_hub. Bound in by src/story/adapter.js from the sim (sim/npcs.js varsFor: with_brannoc 0 / 1, party or bench
 // (`kin`); core.js boss_<id>; quests.js q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done). Flags: met_hild.
+// (H3) The Soulcracks are Prior Anselm's (anselm.ink): she has a word on the glass once the Stair's held, and reads
+// boss_glass_prior (Prior Gervase down), not the chapter's q_, which isn't bound for her.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -19,6 +21,7 @@ VAR day_part = 0
 VAR flag_met_hild = 0
 VAR with_brannoc = 0
 VAR boss_rearguard = 0
+VAR boss_glass_prior = 0
 VAR q_ch6_the_frozen_hospice = -1
 VAR q_ch6_the_pilgrims_stair = -1
 
@@ -56,6 +59,7 @@ A broad woman in a madder-brown habit, her sleeves pushed up and a scrip of band
 {
 - q_ch6_the_frozen_hospice == 1: "The yard. Then me."
 - q_ch6_the_pilgrims_stair == 1: "Up the Stair, to the Last Ledge. Keep off the edge, and come down with all your toes."
+- boss_glass_prior == 1: "The prior rang the chapel bell last night. Once, for one of ours. He said you'd know who."
 - boss_rearguard == 1: "Two of your Redhand came down for soup this morning. They paid for it. I had to sit down."
 }
 -> hild_topics
@@ -72,6 +76,7 @@ A broad woman in a madder-brown habit, her sleeves pushed up and a scrip of band
 + { q_ch6_the_pilgrims_stair == 1 } [About the Stair… #mark: quest active] -> hild_stair_active
 + { q_ch6_the_frozen_hospice == 3 } [Tell me about the young man.] -> hild_lucan
 + [What is the Hospice?] -> hild_hospice
++ { boss_rearguard == 1 } [What's down the Soulcracks?] -> hild_cracks
 + [How do we climb the Stair?] -> hild_climb
 + [I'll be going.] -> hild_bye
 
@@ -133,6 +138,12 @@ You show her the note from the deacon's robe, folded very small: Friend, someone
 == hild_climb ==
 "Hands out of your sleeves. Eat before you're hungry. Don't sit down in the snow, however good it feels. That's how the Stair keeps people."
 "On the high ledges, keep off the edge. The cornice goes when it likes, and it takes whoever's standing on it. When it's going to go, you'll see it crack. Get back."
+-> hild_topics
+
+// (H3: the Soulcracks, Prior Anselm's chapter; she reads only whether the prior's down, boss_glass_prior)
+== hild_cracks ==
+She looks at your boots. "Re-sole those first. Glass goes up through a worn heel, and you won't know till the boot comes off."
+"Wrap your hands, too. Down there the glass grows on anything that keeps still. I've had a goatherd in with it on his fingers from leaning on the edge too long. It came off. So did the skin."
 -> hild_topics
 
 == hild_bye ==

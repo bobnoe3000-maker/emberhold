@@ -141,6 +141,12 @@ export const SITES = {
   // turning on its Bell Ledge, the Cult's rearguard on the Last Ledge. It climbs (`climb`): its floors go up, not down.
   // Its door the Frozen Hospice's north-east gate (outdoor.js HEIGHTS.hospice)
   pilgrims_stair: { name: "The Pilgrims' Stair", region: 'heights', theme: 'dread', themes: ['dread', 'dread'], base: 61, perFloor: 2, floors: 2, span: 4, plan: true, family: 'stair', families: ['stair', 'upper'], rooms: [5, 5], layout: 'halls', band: true, climb: true, bosses: { 2: 'rearguard' }, dress: ['pass', 'pass'], mix: 0x5a17 },
+  // (H3, docs/heights-plan.md §4b) the Soulcracks, the Heights' second band (65–68): the splits the Fall left in the rock
+  // south-east of the Lip, glass grown through them, the Ember's light in their seams. Down, not up (no `climb`): the Split
+  // (its rim the pass's ledges, plans.js the_rim's kit) and the Deep Crack, the Glass Prior and his choir in its last hall.
+  // The `glasscrack` kit on the chasm theme's stone. Its door at the end of the track to the Soulcracks' edge (outdoor.js
+  // HEIGHTS.cracks)
+  soulcracks: { name: 'The Soulcracks', region: 'heights', theme: 'chasm', themes: ['chasm', 'chasm'], base: 65, perFloor: 2, floors: 2, span: 4, plan: true, family: 'split', families: ['split', 'deep'], rooms: [5, 5], layout: 'halls', band: true, bosses: { 2: 'glass_prior' }, dress: ['glasscrack', 'glasscrack'], mix: 0x5c3a },
 };
 export const SITE_IDS = Object.keys(SITES);
 

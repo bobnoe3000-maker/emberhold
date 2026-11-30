@@ -912,7 +912,7 @@
           "cls": "fighter"
         },
         {
-          "name": "Cobb Gorse",
+          "name": "Hamm Gorse",
           "cls": "cleric"
         },
         {
@@ -1407,7 +1407,7 @@
       ],
       "members": [
         {
-          "name": "Cobb Bramble",
+          "name": "Lew Bramble",
           "cls": "fighter"
         },
         {
@@ -1993,7 +1993,7 @@
           "cls": "rogue"
         },
         {
-          "name": "Cobb Inch",
+          "name": "Jem Inch",
           "cls": "shaman"
         }
       ]
@@ -2490,7 +2490,7 @@
           "bow": true
         },
         {
-          "name": "Cobb Dagg",
+          "name": "Dunny Dagg",
           "cls": "rogue"
         },
         {

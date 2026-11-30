@@ -36,6 +36,8 @@ export const MAPS = {
   'tally-f1': { scene: 'dungeon', site: 'tally_house', floor: 0 }, 'tally-f2': { scene: 'dungeon', site: 'tally_house', floor: 1 },
   'granary-f2': { scene: 'dungeon', site: 'root_granary', floor: 1 }, 'firstbarn-f1': { scene: 'dungeon', site: 'first_barn', floor: 0 },
   // (the Heights' Pilgrims' Stair, docs/heights-plan.md §4: the Lower Stair and the Upper Stair, climbing)
+  // (H3, the Soulcracks, docs/heights-plan.md §4b: the Split, its Rim the pass's ledge, and the Deep Crack)
+  'cracks-f1': { scene: 'dungeon', site: 'soulcracks', floor: 0 }, 'cracks-f2': { scene: 'dungeon', site: 'soulcracks', floor: 1 },
   'stair-f1': { scene: 'dungeon', site: 'pilgrims_stair', floor: 0 }, 'stair-f2': { scene: 'dungeon', site: 'pilgrims_stair', floor: 1 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)
@@ -69,7 +71,7 @@ const STAND = () => {
 /** survey one map: its subjects and how much of each is in view @param {string} name */
 export async function survey(page, name) {
   const m = MAPS[name], q = new URLSearchParams({ scene: m.scene, ...(m.region ? { region: m.region } : {}), ...(m.site ? { site: m.site } : {}) });
-  await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}`);
+  await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}`, { timeout: 120000 });   // (the default 30 s ran out loading a second map on a slow machine)
   await page.waitForFunction(() => typeof globalThis.__frame === 'function' && !!globalThis.__sim, null, { timeout: 120000 });
   const built = async (n) => { for (let i = 0; i < 1600; i++) { if (await page.evaluate((n) => { globalThis.__frame(16); const h = globalThis.__world3d; return !!h && h.state.loads >= n && h.world?.stats.level >= n && !globalThis.__renderer.transiting; }, n)) return true; await page.waitForTimeout(120); } return false; };
   if (!(await built(1))) return { name, error: 'the world never built' };

@@ -114,6 +114,10 @@ function cagesOf(sim, origin) {
  *  and which way is out over the drop from it (a stretch along x on the ledge's south edge, along y on its east)
  *  @param {{ x0: number, y0: number, x1: number, y1: number }} S @param {{ x: number, y: number }} origin */
 const spanOf = (S, origin) => ({ span: [(S.x0 - origin.x) / 2, (S.y0 - origin.y) / 2, (S.x1 - origin.x) / 2, (S.y1 - origin.y) / 2], out: S.x1 - S.x0 >= S.y1 - S.y0 ? [0, 0.6] : [0.6, 0] });
+/** (H3) the glassed pilgrims whose props are gone (the Glass Prior has woken them: battle.js choir), into one array kept
+ *  (no allocation a frame) @param {string[]} keys @param {any} w */
+const goneBuf = /** @type {string[]} */ ([]);
+function goneOf(keys, w) { goneBuf.length = 0; for (const k of keys) if (w.props && w.props.get(k) !== 'fused_pilgrim') goneBuf.push(k); return goneBuf; }
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
   return b.tells.map((t) => {
@@ -259,7 +263,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   // A trip there then skips its build; if the sim's world converts to anything else, it's built as before.
   const AHEAD_S = 1.5;
   let aheadFor = null, builtAt = 0;
-  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
+  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], fused = /** @type {string[]} */ ([]), oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
   /** the Seventh Tower's fleet lit: Lucan's song still holding them (not sat down, not spared, not gone north) @param {any} w */
   /** the Root Vault's great lamp lit: not yet broken (G5, sim lamps.js: it breaks when the Tithe-Reeve falls) */
   const greatLit = () => !(sim.state.lampsBroken || []).includes('great_lamp');
@@ -305,6 +309,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         const r = convertWorld(w, { lampsOut: sim.state.lampsBroken || [], region: w.region || region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });   // (?stairs=plain: the stairs before their arches, docs/dungeon-stairs-proposal.md)
         const t1 = performance.now(); state.timing = { convert: Math.round(t1 - t0), load: 0, sprites: 0 };
         origin = r.origin; state.level = `${r.level.width}×${r.level.depth}`; state.sprites = r.sprites.length; state.loads++;
+        fused = r.sprites.filter((q) => q.glass).flatMap((q) => q.glass.pieces.filter((p) => p.k === 'fused').map((p) => p.key));   // (H3: the choir's statues, by their sim tiles)
         ours = r.sprites.filter((q) => q.prop); kept = r.sprites.filter((q) => !q.prop).map((q) => (q.fleet ? { fleet: { ...q.fleet, lit: fleetLit(w) } } : q.greatlamp ? { greatlamp: { ...q.greatlamp, lit: greatLit() } } : q)); oursState = propState(w, ours); ambient = r.ambient || null; held = r.hour ?? null;
         decor = r.figures || []; decorFor = w;
         houses = r.level.objects.filter((o) => o.type === 'house' && o.name).map((o) => ({ o, sv: (w.services || []).find((v) => v.name === o.name) })).filter((q) => q.sv);
@@ -409,6 +414,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // the Kingstone's tells (battle.js ringTells: battle.tells), each its share wound (p) and, landed, its flash fading
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
+        glassGone: fused.length ? goneOf(fused, sim.world) : null,   // (H3: a glassed pilgrim the Glass Prior has woken: its prop gone, its statue too)
         ...cagesOf(sim, origin),                                // (the Tithe-Reeve's soul-cages and his shields, G5)
         cagesFree: !greatLit(),                                 // (his lamp broken, every soul-cage stands open out of a fight)
         ringOn: ringOn(renderer, sim),

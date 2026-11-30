@@ -11561,5 +11561,233 @@
   ],
   "face": "sister_hild",
   "height": 0.96
+ },
+ {
+  "id": "GS1",
+  "cls": "Heights",
+  "label": "Glass-touched \u00b7 the Soulcracks (a pilgrim of long ago who sat down to rest in the splits and was fused with the crater's glass: the human rig in an undyed wool habit and hood with a pilgrim's staff, the glass grown up the left side, shoulder, arm, hip and the hood's crown, violet-white and lit from inside, black glass among it; the right side, the face and the staff hand still a person's, the staff's head gone to glass; heights-plan.md \u00a74b)",
+  "model": "Mage",
+  "show": [],
+  "hold": {
+   "handslot.r": "glassstaff"
+  },
+  "wear": {
+   "head": "glasshood",
+   "chest": "glassgrowth",
+   "upperarm.l": "glassarm",
+   "hips": "glasshem"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#9a8a72",
+     "#2e2418"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#86765e",
+     "#261e14"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#a8987e",
+     "#32281c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#86765e",
+     "#261e14"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#5a4a38",
+     "#1a140e"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#9a8a72",
+     "#2e2418"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#5a4a38",
+     "#1a140e"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#5a4836",
+     "#18120c"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#5a4836",
+     "#18120c"
+    ]
+   }
+  ],
+  "face": "glasstouched",
+  "height": 1.0
+ },
+ {
+  "id": "GSB1",
+  "cls": "Boss",
+  "label": "Prior Gervase, the Glass Prior \u00b7 the Choir (a prior of the Frozen Hospice long ago, who went down after the Fall to bring the pilgrims home and was glassed sitting among them: the house's undyed wool habit and cowl, as Prior Anselm's house wears; the glass from the hem to the breast and down both arms, both shoulders under it, a low mantle of prisms off his back; the cowl still wool; his face pale as the glass with the seam's light behind it; his staff glass up to the crook, the Stair's bell in it)",
+  "model": "Mage",
+  "show": [],
+  "hold": {
+   "handslot.r": "glasscrozier"
+  },
+  "wear": {
+   "head": "priorcowl",
+   "chest": "priorglass",
+   "hips": "priorhem",
+   "upperarm.l": "priorarm",
+   "upperarm.r": "priorarm",
+   "lowerarm.l": "priorarm",
+   "lowerarm.r": "priorarm"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#4e4652",
+     "#14101a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#433c48",
+     "#120e16"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#5a5260",
+     "#1a1620"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#433c48",
+     "#120e16"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#38323e",
+     "#0e0c12"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#4e4652",
+     "#14101a"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#38323e",
+     "#0e0c12"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#3a3240",
+     "#100c14"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#3a3240",
+     "#100c14"
+    ]
+   }
+  ],
+  "face": "glass_prior",
+  "height": 1.06,
+  "frame": {
+   "scale": {
+    "chest": 1.1
+   }
+  }
  }
 ]

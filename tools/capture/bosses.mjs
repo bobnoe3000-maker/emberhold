@@ -66,6 +66,9 @@ const CASES = [
   // (H2, the Heights' Pilgrims' Stair: the rearguard's cornice from its telling, through the snow going over the drop 2 s
   // on, to whoever it knocked down getting up 1.5 s after)
   { boss: 'rearguard', site: 'pilgrims_stair', depth: 1, ev: 'bossCornice', at: [0, 800, 1600, 2000, 2400, 3600] },
+  // (H3, the Heights' Soulcracks: Prior Gervase wakes two of his choir, the glass cracking on them from its telling, through
+  // their stepping out of it 1.5 s on (the statues gone, the glass-touched standing up), to them come for the company)
+  { boss: 'glass_prior', site: 'soulcracks', depth: 1, ev: 'bossChoir', at: [0, 600, 1200, 1450, 1650, 2000, 2800] },
   // (the art pass's round 2) the Tithe-Reeve's cage opening (`when`: the 'bossCage' that opens one, not the first, which
   // only counts them; `toCage`: the hero stood at the nearest shut cage until it opens, as a player would go, behind it from
   // the camera so the cage stays in view), its shield going; and his fall, the great lamp breaking ('lampBroken'; `fell`:

@@ -4,6 +4,7 @@
 //   swatches() repaint whole colour swatches of a KayKit texture (`swatches` in variants.json)
 // Our own models, so no licence beyond the repo's.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';   // (the crater's glass, one mesh a glass: glassOf)
 
 const mat = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
 
@@ -1757,7 +1758,126 @@ export const PROPS = {
     for (const [c, y, a] of [[0xa83a2a, 1.08, 0.2], [0x3a6a9a, 1.02, -0.15], [0xd8c070, 0.98, 0.35]]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.01), mat(c, 0, 0.9)); s.position.set(0.05, y - 0.1, 0.04); s.rotation.z = a; g.add(s); }
     return g;
   },
+
+  // ── the Soulcracks (docs/heights-plan.md §4b; world doc §3.4) ──
+  // The glass-touched: pilgrims fused with the crater's glass where they sat down in the splits. The glass is grown on their
+  // LEFT side (+x), shoulder, arm, hip and the hood's left, so the right side (the cloth, the face, the staff hand) still
+  // reads as a person at play size; violet-white and lit from inside (the Ember's light in it, userData.glow), with black
+  // glass among it (the basalt's own, so it reads as glass and not as the Stair's blue ice). Built along the bones'
+  // spaces as the rest (chest: the front at z 0.39; head: the crown at y ≈ 1.05; the upper arm along +y from the shoulder)
+  glassgrowth: () => glassOf('Glass_Growth', [
+    // the left shoulder: the big crust, prisms standing up and out off it (what reads at play's size)
+    [0.24, 0.2, 0.02, 0.5, 1, 0.05, 0.085, 0.56, 0], [0.32, 0.16, -0.08, 0.9, 0.8, -0.2, 0.075, 0.46, 0], [0.18, 0.24, -0.1, 0.2, 1, -0.4, 0.07, 0.5, 1],
+    [0.34, 0.12, 0.1, 1, 0.5, 0.4, 0.06, 0.36, 1], [0.28, 0.24, 0.12, 0.3, 1, 0.6, 0.055, 0.32, 2], [0.4, 0.08, -0.02, 1, 0.15, 0, 0.06, 0.3, 1],
+    // the left breast and side, set flatter: the glass grown over the cloth
+    [0.2, 0.0, 0.34, 0.5, 0.4, 1, 0.06, 0.24, 0], [0.3, -0.12, 0.3, 0.9, 0.2, 0.7, 0.05, 0.22, 2], [0.14, -0.16, 0.36, 0.2, 0.3, 1, 0.045, 0.18, 0],
+    [0.36, -0.26, 0.12, 1, 0.1, 0.3, 0.055, 0.26, 0], [0.34, -0.36, -0.06, 1, -0.1, -0.2, 0.05, 0.22, 1],
+    // the back: three standing up behind the shoulder blade, as the camera above sees them
+    [0.16, 0.12, -0.32, 0.3, 1, -0.7, 0.07, 0.42, 0], [0.04, 0.04, -0.36, -0.1, 0.8, -1, 0.055, 0.3, 1], [0.26, -0.08, -0.3, 0.6, 0.6, -0.8, 0.05, 0.28, 2],
+  ], { plates: [[0.2, 0.04, 0.3, 0.16], [0.3, -0.18, 0.24, 0.13], [0.26, 0.18, -0.16, 0.15]], thick: 1.35 }),
+  // their left upper arm grown over: the arm along +y from the shoulder, the prisms round it standing out
+  glassarm: () => glassOf('Glass_Arm', [
+    [0.08, 0.08, 0.02, 1, 0.3, 0.2, 0.05, 0.3, 0], [0.06, 0.2, -0.06, 0.9, 0.2, -0.6, 0.05, 0.26, 1], [0.1, 0.3, 0.04, 1, -0.1, 0.4, 0.045, 0.24, 0],
+    [0.02, 0.14, 0.09, 0.3, 0.2, 1, 0.04, 0.2, 2], [0.08, 0.36, -0.04, 1, -0.3, -0.2, 0.04, 0.2, 0],
+  ], { plates: [[0.07, 0.2, 0.0, 0.11]], thick: 1.35 }),
+  // a pilgrim's hood of undyed wool (the head's space), the glass grown up over its left side and crown, the face clear
+  glasshood: () => {
+    const g = hoodShell({ name: 'Glass_Hood', cloth: 0x9a8a70, shade: 0x2e2418, open: 0.78, rz: 0.68, tip: 0.18 });
+    g.add(glassOf('Glass_Hood_Glass', [
+      [0.5, 0.78, -0.06, 0.8, 1, -0.1, 0.075, 0.46, 0], [0.56, 0.56, 0.08, 1, 0.5, 0.3, 0.065, 0.36, 1], [0.4, 0.98, -0.18, 0.4, 1, -0.4, 0.07, 0.42, 1],
+      [0.6, 0.38, -0.12, 1, 0.2, -0.3, 0.055, 0.3, 2], [0.22, 1.06, -0.1, 0.2, 1, -0.2, 0.06, 0.34, 0], [0.46, 0.66, -0.4, 0.6, 0.6, -0.8, 0.06, 0.32, 0],
+    ], { plates: [[0.52, 0.7, 0.0, 0.2], [0.36, 0.9, -0.3, 0.17]], thick: 1.35 }));
+    return g;
+  },
+  // glass grown up their left side from the hem, where they sat in it (the hips' space: the legs go down −y)
+  glasshem: () => glassOf('Glass_Hem', [
+    [0.28, -0.1, 0.08, 1, 0.3, 0.3, 0.06, 0.3, 0], [0.3, -0.34, -0.04, 1, 0.1, -0.2, 0.065, 0.34, 1], [0.24, -0.5, 0.16, 0.8, -0.1, 0.6, 0.055, 0.28, 0],
+    [0.3, -0.62, -0.12, 1, -0.3, -0.4, 0.05, 0.26, 2], [0.16, -0.36, 0.28, 0.4, 0.1, 1, 0.045, 0.2, 0],
+  ], { plates: [[0.26, -0.24, 0.1, 0.15], [0.24, -0.5, -0.06, 0.14]], thick: 1.35 }),
+  // their staff (held, upright as a pilgrim's): plain ash worn dark, its upper third gone to glass, a club of prisms at its
+  // head and shards along it, so the blow they swing it in is glass (fx.js: shards)
+  glassstaff: () => {
+    const g = new THREE.Group(); g.name = 'Glass_Staff'; g.userData.hang = 'up';
+    const wood = mat(0x5a4a38, 0, 0.88);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.0, 7), wood); shaft.position.y = 0.2; g.add(shaft);
+    g.add(glassOf('Glass_Staff_Glass', [
+      [0, 1.12, 0, 0, 1, 0, 0.09, 0.42, 0], [0.04, 1.06, 0.02, 0.8, 1, 0.2, 0.07, 0.34, 0], [-0.04, 1.08, -0.03, -0.7, 1, -0.3, 0.07, 0.32, 1],
+      [0.02, 1.0, -0.05, 0.3, 0.6, -1, 0.06, 0.28, 0], [-0.02, 0.98, 0.06, -0.3, 0.5, 1, 0.055, 0.26, 2], [0.04, 0.8, 0, 1, 0.3, 0, 0.045, 0.2, 0],
+      [-0.04, 0.68, 0.02, -1, 0.4, 0.3, 0.04, 0.18, 1], [0.03, 0.56, -0.03, 0.6, 0.3, -1, 0.035, 0.14, 0],
+    ], { plates: [[0, 0.94, 0, 0.12]] }));
+    return g;
+  },
+  // ── the Glass Prior: a prior of the Frozen Hospice long ago, who went down after the Fall to bring the pilgrims home,
+  // sat down among them and was glassed with them (the story's Prior Gervase). More glass than man: from the hem to the
+  // breast and down both arms, both shoulders under it and a low mantle of prisms off his shoulder blades; the cowl still
+  // the house's wool; the hem grown over where he sat; his staff glass up to the crook
+  priorglass: () => glassOf('Prior_Glass', [
+    ...[-1, 1].flatMap((s) => [
+      [s * 0.24, 0.22, 0.02, s * 0.45, 1, 0.05, 0.1, 0.7, 0], [s * 0.34, 0.16, -0.08, s * 0.9, 0.8, -0.2, 0.09, 0.56, s > 0 ? 0 : 1], [s * 0.4, 0.06, 0.08, s, 0.4, 0.4, 0.07, 0.4, 0],
+      [s * 0.36, -0.3, -0.02, s, 0, -0.2, 0.07, 0.32, 1],
+    ]),
+    // the mantle of prisms behind his head, tallest in the middle, standing a little apart like pipes
+    [0, 0.12, -0.36, 0, 0.8, -0.6, 0.11, 0.62, 0], [0.18, 0.1, -0.32, 0.4, 0.8, -0.6, 0.1, 0.52, 1], [-0.18, 0.1, -0.32, -0.4, 0.8, -0.6, 0.1, 0.5, 0],
+    [0.3, 0.02, -0.26, 0.7, 0.6, -0.5, 0.09, 0.42, 2], [-0.3, 0.02, -0.26, -0.7, 0.6, -0.5, 0.09, 0.4, 0],
+    // his breast, plated (the cloth of the habit still showing between)
+    [-0.12, -0.12, 0.36, -0.3, 0.4, 1, 0.06, 0.22, 1],
+  ], { plates: [[0.12, -0.1, 0.3, 0.17], [-0.16, -0.2, 0.28, 0.15], [0.0, 0.12, -0.3, 0.2]], thick: 1.15 }),
+  // (the story's Prior Gervase: the cowl still the house's wool, no glass on it; his face pale as the glass, the seam's light
+  // behind it: faces.json glass_prior)
+  priorcowl: () => hoodShell({ name: 'Prior_Cowl', cloth: 0x5a5060, shade: 0x1a1620, open: 0.82, rz: 0.68, tip: 0.1 }),
+  // down both arms (the upper and the fore arm, along +y from the joint), the prisms standing out round them
+  priorarm: () => glassOf('Prior_Arm', [
+    [0.1, 0.06, 0.02, 1, 0.4, 0.2, 0.06, 0.32, 0], [0.06, 0.18, -0.08, 0.8, 0.3, -0.7, 0.06, 0.3, 1], [0.1, 0.3, 0.06, 1, 0.1, 0.5, 0.055, 0.28, 0],
+    [-0.04, 0.12, 0.1, -0.2, 0.3, 1, 0.05, 0.24, 2], [0.02, 0.36, -0.06, 0.4, -0.2, -1, 0.05, 0.22, 0],
+  ], { plates: [[0.05, 0.12, 0.0, 0.13], [0.04, 0.3, 0.02, 0.12]], thick: 1.2 }),
+  priorhem: () => glassOf('Prior_Hem', [-1, 1].flatMap((s) => [
+    [s * 0.28, -0.16, 0.1, s, 0.3, 0.3, 0.07, 0.36, 0], [s * 0.3, -0.42, -0.06, s, 0.1, -0.2, 0.075, 0.4, s > 0 ? 1 : 2], [s * 0.22, -0.58, 0.2, s * 0.6, -0.1, 0.8, 0.06, 0.32, 0],
+    [s * 0.12, -0.62, -0.24, s * 0.4, -0.2, -1, 0.06, 0.3, 0],
+  ]), { plates: [[0.26, -0.3, 0.1, 0.17], [-0.26, -0.34, 0.08, 0.17], [0.0, -0.56, 0.26, 0.18]] }),
+  // the prior's crook (held, upright): the Hospice's ash staff gone to glass from the hand up, its crook a hook of clear glass,
+  // the Stair's bell in it glassed over
+  glasscrozier: () => {
+    const g = new THREE.Group(); g.name = 'Glass_Crozier'; g.userData.hang = 'up';
+    const wood = mat(0x4a3c30, 0, 0.88), bronze = mat(0x8a7a6a, 0.6, 0.35);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.2, 7), wood); shaft.position.y = -0.2; g.add(shaft);
+    const glass = new THREE.MeshStandardMaterial({ color: 0xece4ff, emissive: 0x8a64e0, emissiveIntensity: 0.85, roughness: 0.12, flatShading: true });
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.2, 6), glass); upper.position.y = 0.95; upper.name = 'Glass_Crozier_Glass'; upper.userData.glow = 0xc8b4ff; g.add(upper);
+    const crook = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 5, 10, Math.PI * 1.25), wood); crook.position.set(0.17, 1.66, 0); crook.rotation.z = -0.1; g.add(crook);   // (the crook still the ash's: the glass up to it, the story's)
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 0.16, 8), bronze); bell.position.set(0.33, 1.5, 0); g.add(bell);
+    g.add(glassOf('Glass_Crozier_Shards', [[0.04, 0.6, 0, 1, 0.4, 0.1, 0.05, 0.24, 0], [-0.04, 0.9, 0.02, -1, 0.5, 0.3, 0.045, 0.2, 1], [0.02, 1.2, -0.04, 0.4, 0.4, -1, 0.04, 0.18, 0], [0.33, 1.42, 0, 0.3, -1, 0, 0.06, 0.2, 0]], {}));
+    return g;
+  },
 };
+
+// the crater's glass (the Soulcracks: the glass-touched, the Glass Prior): prisms grown from a root, each a five-sided
+// shaft tapering to a point, in three glasses merged one mesh each: clear violet-white lit from inside (its light written
+// to the glow plane: userData.glow), black (the basalt's own glass, the contrast that keeps it from reading as ice), and a
+// milky frosted one; `plates` flattened lumps of the clear grown over the cloth. A crystal: [x, y, z, dx, dy, dz, r, h,
+// glass 0 clear · 1 black · 2 frosted]; plates [x, y, z, r]
+const GLASS_KINDS = [
+  { name: 'Clear', glow: 0xc8b4ff, m: () => new THREE.MeshStandardMaterial({ color: 0xd2c4f6, emissive: 0x6a48d4, emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.15, flatShading: true }) },   // (lab round 1: at 0.9 over near-white the facets went flat white, flakes, not crystal)
+  { name: 'Black', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0x1e1a2a, roughness: 0.14, metalness: 0.35, flatShading: true }) },
+  { name: 'Frost', glow: 0, m: () => new THREE.MeshStandardMaterial({ color: 0xc8c0dc, emissive: 0x3a2c66, emissiveIntensity: 0.5, roughness: 0.4, flatShading: true }) },
+];
+const flat = (q) => (q.index ? q.toNonIndexed() : q);
+function glassOf(name, crystals, { plates = [], thick = 1 } = {}) {
+  const g = new THREE.Group(); g.name = name;
+  const parts = GLASS_KINDS.map(() => /** @type {THREE.BufferGeometry[]} */ ([])), up = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
+  for (const [x, y, z, dx, dy, dz, r0, h, kind] of crystals) {
+    const r = r0 * thick;
+    const body = flat(new THREE.CylinderGeometry(r * 0.8, r, h * 0.74, 5, 1)); body.translate(0, h * 0.37, 0);
+    const tip = flat(new THREE.ConeGeometry(r * 0.8, h * 0.26, 5)); tip.translate(0, h * 0.87, 0);
+    M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(dx, dy, dz).normalize()), new THREE.Vector3(1, 1, 1));
+    for (const q of [body, tip]) { q.deleteAttribute('uv'); q.applyMatrix4(M); parts[kind].push(q); }
+  }
+  for (const [x, y, z, r] of plates) { const q = flat(new THREE.IcosahedronGeometry(r * thick, 0)); q.deleteAttribute('uv'); q.scale(1, 0.75, 0.55); q.translate(x, y, z); parts[0].push(q); }
+  GLASS_KINDS.forEach((K, i) => {
+    if (!parts[i].length) return;
+    const geo = mergeGeometries(parts[i]); if (!geo) return;
+    const m = new THREE.Mesh(geo, K.m()); m.name = `${name}_${K.name}`; if (K.glow) m.userData.glow = K.glow; g.add(m);
+  });
+  return g;
+}
 
 // a mantle of fleece (the chest's space: the shoulders at y ≈ 0.13, the front at z ≈ 0.39): a thick roll round the collar,
 // tufts over each shoulder, a short cape of it down the back; `tails` two long falls of it down the front, as a great

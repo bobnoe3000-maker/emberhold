@@ -153,11 +153,11 @@ export function rollHero(seed, cls, n) {
 
 // (Brannoc was a fighter's name here; he's a found companion now, M5, and there's only one of him)
 const NAMES = {
-  fighter: ['Garruk', 'Dunstan', 'Hulda', 'Torvald', 'Maera', 'Osric'],   // (H2: Hulda, not Hild: Sister Hild of the Frozen Hospice is canon's)
-  rogue: ['Pell', 'Osk', 'Tamsin', 'Lark', 'Vesna', 'Quill'],   // (Wren is the Fens' found companion now: world doc v1.29)
-  mage: ['Sigrun', 'Ilsabet', 'Corwin', 'Aveline', 'Merrow', 'Thane'],
-  cleric: ['Maren', 'Aldous', 'Wenna', 'Cuthbert', 'Edda', 'Rowan'],
-  shaman: ['Gammer Rook', 'Tobin', 'Hesk', 'Old Mab', 'Wilber', 'Sedge'],
+  fighter: ['Halvard', 'Dunstan', 'Hulda', 'Torvald', 'Maera', 'Ingrith'],   // (H2: Hulda, not Hild: Sister Hild of the Frozen Hospice is canon's; H3, copy-review §8 rules 1–2: Halvard for Garruk (the deny list), Ingrith for Osric (Osric Hale))
+  rogue: ['Pell', 'Osk', 'Thessaly', 'Lark', 'Vesna', 'Quill'],   // (Wren is the Fens' found companion now: world doc v1.29; H3: Thessaly for Tamsin, an NPC's)
+  mage: ['Sigrun', 'Ilsabet', 'Corwin', 'Aveline', 'Calder', 'Joscelin'],   // (H3: Calder for Merrow (Morrow Vane), Joscelin for Thane (Thane Ivo))
+  cleric: ['Agathe', 'Aldous', 'Hawise', 'Cuthbert', 'Edda', 'Rowan'],   // (H3: Agathe for Maren (Sister Maren), Hawise for Wenna (Wenna Pike))
+  shaman: ['Gammer Rook', 'Dorcas', 'Grizel', 'Old Mab', 'Wilber', 'Sedge'],   // (H3: Dorcas for Tobin (Tobin Hask), Grizel for Hesk (a boss))
 };
 // No two in a company share a name (the owner, 2026-10-05: "I have 2 Tobins"): a name already taken goes to the next
 // free one in its class's list after it, then any class's, then "the Younger". Deterministic: the same company and

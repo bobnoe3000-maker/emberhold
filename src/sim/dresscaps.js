@@ -5,7 +5,7 @@
 // generated alike: a piece past its cap is simply not placed (the place it would have taken stays floor).
 //
 // Three families of piece, each capped its own way:
-//   · LIGHTS (a brazier, a torch, a lantern, a candelabra, a cluster of candles): each kind capped, and all of them
+//   · LIGHTS (a brazier, a torch, a lantern, a candelabra, a cluster of candles, the Soulcracks' light seam): each kind capped, and all of them
 //     together (LIGHTS_ALL), so a small room is lit by two or three, a hall by half a dozen. A floor's stairwell has its
 //     own pair (world.js, set directly, not counted).
 //   · CLUTTER (barrels, crates, sacks, bones, urns, spoil, cracks, scorch, puddles, straw): a few in a heap or two,
@@ -23,6 +23,7 @@
 export const CAPS = {
   // the lights
   brazier: [2, 2, 4, 4], torch: [2, 3, 4, 4], lantern: [2, 4, 4, 4], candelabra: [1, 3, 3, 3], candles: [3, 4, 4, 4],
+  light_seam: [2, 3, 3, 3],   // (H3: the Soulcracks' veins of the Ember's light in the rock, a light at a wall's foot)
   // the clutter
   barrels: [2, 3, 4, 4], crates: [2, 3, 4, 4], sacks: [2, 2, 3, 3], bones: [2, 3, 4, 4], urns: [2, 3, 4, 4], spoil: [2, 5, 6, 6],
   cracks: [2, 6, 6, 6], scorch: [2, 3, 3, 3], puddle: [2, 3, 4, 4], straw: [2, 3, 4, 4], reeds: [3, 5, 6, 6], hay: [1, 2, 3, 3],
@@ -34,7 +35,7 @@ export const CAPS = {
   pew: [4, 8, 16, 24], bunk: [4, 8, 12, 16], urnshelf: [3, 4, 6, 9], strongbox: [2, 4, 8, 8], bars: [2, 4, 8, 8], bound: [3, 8, 8, 8],
 };
 /** the lights, counted together too */
-export const LIGHT = new Set(['brazier', 'torch', 'lantern', 'candelabra', 'candles']);
+export const LIGHT = new Set(['brazier', 'torch', 'lantern', 'candelabra', 'candles', 'light_seam']);
 /** every light in a room together, by size */
 export const LIGHTS_ALL = { small: 3, medium: 5, large: 7, gallery: 8 };
 /** the pieces with a cap */

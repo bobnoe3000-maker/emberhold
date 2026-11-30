@@ -9777,6 +9777,140 @@
           "to": 0.7
         }
       ]
+    },
+    {
+      "out": "enemy_glasstouched",
+      "variant": "GS1",
+      "glow": 2,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 5
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_B",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "2H_Melee_Attack_Chop",
+          "frames": 8,
+          "fps": 12,
+          "once": true,
+          "impact": 4
+        },
+        {
+          "key": "attack2",
+          "clip": "2H_Melee_Attack_Slice",
+          "frames": 8,
+          "fps": 12,
+          "once": true,
+          "impact": 4
+        },
+        {
+          "key": "heavy",
+          "clip": "2H_Melee_Attack_Spin",
+          "frames": 10,
+          "fps": 11,
+          "once": true,
+          "impact": 6
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 12,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_A",
+          "frames": 8,
+          "fps": 10,
+          "once": true
+        },
+        {
+          "key": "spawn",
+          "clip": "Sit_Floor_StandUp",
+          "frames": 8,
+          "fps": 14,
+          "once": true
+        }
+      ],
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.1,
+        "contrast": 1.12
+      }
+    },
+    {
+      "out": "boss_glass_prior",
+      "variant": "GSB1",
+      "glow": 2,
+      "px": 73,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 5
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_B",
+          "frames": 10,
+          "fps": 8
+        },
+        {
+          "key": "attack",
+          "clip": "2H_Melee_Attack_Chop",
+          "frames": 8,
+          "fps": 13,
+          "once": true,
+          "impact": 4
+        },
+        {
+          "key": "attack2",
+          "clip": "2H_Melee_Attack_Slice",
+          "frames": 8,
+          "fps": 13,
+          "once": true,
+          "impact": 4
+        },
+        {
+          "key": "heavy",
+          "clip": "Spellcast_Raise",
+          "frames": 10,
+          "fps": 11,
+          "once": true,
+          "impact": 6
+        },
+        {
+          "key": "hit",
+          "clip": "Hit_A",
+          "frames": 4,
+          "fps": 12,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death_A",
+          "frames": 8,
+          "fps": 9,
+          "once": true
+        }
+      ],
+      "gain": 0.62,
+      "grade": {
+        "desat": 0.1,
+        "contrast": 1.12
+      }
     }
   ]
 }

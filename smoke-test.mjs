@@ -275,7 +275,14 @@ console.log('the right party holds same-level rooms (L63):', right63Ok, right63.
 const solo63 = roomVisit({ lv: 63, secs: 120 }), up63 = roomVisit({ classes: FRC, lv: 63, rl: 66 });
 const band63Ok = solo63.defeated && solo63.waves <= 2 && up63.defeated;
 console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L63):', band63Ok, [solo63, up63].map(show).join(', '));
-const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok && right5154Ok && band5154Ok && right5760Ok && band5760Ok && right63Ok && band63Ok;
+// (H3) the Heights' second band, the Soulcracks (65–68): the contract at 66 (docs/heights-plan.md §4b)
+const right66 = [20260807, 777].map((seed) => roomVisit({ seed, classes: FRC, lv: 66 }));
+const right66Ok = right66.every((v) => v.waves >= 10 && !v.fallenEarly);
+console.log('the right party holds same-level rooms (L66):', right66Ok, right66.map(show).join(', '));
+const solo66 = roomVisit({ lv: 66, secs: 120 }), up66 = roomVisit({ classes: FRC, lv: 66, rl: 69 });
+const band66Ok = solo66.defeated && solo66.waves <= 2 && up66.defeated;
+console.log('a lone hero is down within 2 waves, and a room 3 up defeats the right party (L66):', band66Ok, [solo66, up66].map(show).join(', '));
+const holdOk = solo1Ok && solo6Ok && rightOk && noHealOk && up3Ok && compOk && gearOk2 && right15Ok && band15Ok && right21Ok && band21Ok && right30Ok && band30Ok && right33Ok && band33Ok && rightIslesOk && bandIslesOk && rightHighOk && bandHighOk && right48Ok && band48Ok && right5154Ok && band5154Ok && right5760Ok && band5760Ok && right63Ok && band63Ok && right66Ok && band66Ok;
 const rl = createSim(20260807, undefined, { scene: 'dungeon' }).world, rlv = [...rl.roomLevels.values()];
 // (2026-11-02, the Vale authored: plans.js) the Old Barrows' first floor: the Cutting and the Breach at 1, the Robbed Tomb
 // (the offshoot) and the hall a level up, at 2; the entrance safe

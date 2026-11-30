@@ -290,6 +290,14 @@ registerPresets({
   emberKnockSnow: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
     count: 12, life: [0.6, 1.1], size: [0.3, 0.5], sizeEnd: 1.3, spawnSize: [0.6, 0.1, 0.6], burstSpeed: [0.8, 1.8], burstUp: [0.8, 1.8], gravity: -4, drag: 1.4, windInfluence: 0.2, spin: [0.2, 0.6],
     color: '#f4f8ff', colorEnd: '#a8bcd8', alpha: 0.92 },
+  // (H3, the Soulcracks' Choir) a glassed pilgrim stepping out (renderer.js puffs 'choir'): shards of the violet-white glass
+  // thrown off him, glinting as they tumble and fall, and the glass's dust hanging after
+  emberGlassShards: { mode: 'burst', motion: 'emit', texture: 'streak', blending: 'additive', variants: 1, lit: 0, pulse: 0, tumble: 1, aspect: 2.2, streak: 0, fade: [0, 0.35], twinkle: 0.5, blink: 0, nightVisibility: 0,
+    count: 22, life: [0.6, 1.1], size: [0.08, 0.14], sizeEnd: 0.1, spawnSize: [0.5, 0.8, 0.5], burstSpeed: [1.4, 3.0], burstUp: [1.4, 3.2], gravity: -9, drag: 0.4,
+    colors: ['#f4eeff', '#cbb8ff', '#9a80ff'], alpha: 1 },
+  emberGlassDust: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 12, life: [0.8, 1.4], size: [0.3, 0.5], sizeEnd: 1.2, spawnSize: [0.6, 0.6, 0.6], burstSpeed: [0.4, 1.0], burstUp: [0.4, 1.0], gravity: -1, drag: 1.4, windInfluence: 0.1, spin: [0.2, 0.5],
+    color: '#d8ccf4', colorEnd: '#6a5c8c', alpha: 0.7 },
   // (v1.157) the Grace's boarders up out of the surf (hybrid.js: a boarder first seen): a burst of white water about
   // their knees, falling back, and a few drops thrown higher
   emberSurf: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
@@ -411,7 +419,8 @@ function corniceFrame(tells, dt) {
   C.im.instanceMatrix.needsUpdate = true; C.shiver = marks.length > 0 || C.falls.length > 0;
 }
 const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]],
-  cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]] };
+  cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]],
+  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]] };   // (H3: a glassed pilgrim steps out of the glass)
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
   for (const q of list) {
@@ -3029,6 +3038,161 @@ function buildPass(pieces) {
   g.dispose = () => { g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); for (const r of own) r.dispose(); own.length = 0; };
   return g;
 }
+// ── the Soulcracks' glass (H3, convert.js glassDress, GLASS_3D; docs/heights-plan.md §4b, docs/art-critic-pass-soulcracks.md)
+// The crater's glass grown through the basalt: violet-white and lit from inside (the Ember's light in it), black glass among
+// it (the basalt's own, so it never reads as the Stair's blue ice), a milky frost on the old. One batch of ours a floor,
+// but for the glassed pilgrims, each its own group keyed by its sim tile (glassFused), so the one the Glass Prior wakes is
+// gone the frame its prop is (frame's glassGone) and, while the glass cracks on it (a 'choir' tell), shivers and burns.
+//   gseam / lseam: a seam of light up a wall's face (lseam the sim's light_seam, a vein the room is lit by); gledge: glass
+//     grown out of the face in ledges; gtop: a cluster on the wall's top; gcrack: a split across the floor, lit;
+//   gshelf: the sim's glass_shelf, tiers of glass out of the back wall; gspire: a spire black and clear; fused: a pilgrim
+//     glassed where he sat; lrack: the Cult's lantern rack, its lanterns half filled.
+let glassClear = null, glassBlack = null, glassFrost = null, glassSeam = null, glassHalo = null, glassWool = null, glassLamp = null;
+const glassFused = new Map();   // key 'x,y' (sim tile) → { g, mats, t }
+const glassR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
+function glassMats() {
+  glassClear ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#e6defe'), emissive: new THREE.Color('#7c5ae4'), emissiveIntensity: 1.15, roughness: 0.14, metalness: 0.05, flatShading: true });
+  glassBlack ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#1c1828'), roughness: 0.1, metalness: 0.45, flatShading: true });
+  glassFrost ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#bcb4d6'), emissive: new THREE.Color('#3c2e74'), emissiveIntensity: 0.55, roughness: 0.38, flatShading: true });
+  glassSeam ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ece2ff').multiplyScalar(2.1), fog: false });
+  glassWool ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#9a8a72'), roughness: 0.95 });
+  glassLamp ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#e6dcff'), emissive: new THREE.Color('#9a7cff'), emissiveIntensity: 1.0, roughness: 0.3 });
+  if (!glassHalo) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, '#888'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter;
+    glassHalo = new THREE.MeshBasicMaterial({ color: new THREE.Color('#8c6cff'), alphaMap: t, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  }
+}
+/** a prism of glass from its root (x, y, z) along dir: five sides tapering to a point */
+function glassPrism(b, mat, x, y, z, dir, r, h, phase = 0) {
+  b.push([x, y, z], new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dir[0], dir[1], dir[2]).normalize()));
+  b.lathe(mat, [{ y: -0.05, r }, { y: h * 0.74, r: r * 0.82 }, { y: h, r: 0.01 }], { segments: 5, phase, smooth: false });
+  b.pop();
+}
+function buildGlass(pieces) {
+  glassMats();
+  const f = game.world.factory, b = f.builder(), bn = f.builder(), FL = 1.0, out = new THREE.Group(); out.name = 'ember:glass';
+  const kinds = [glassClear, glassBlack, glassFrost];
+  const on = (p, u, y, v) => (p.n === 'z' ? [p.x + u, y, p.z + v] : [p.x + v, y, p.z + u]);
+  const dirOn = (p, du, dy, dv) => (p.n === 'z' ? [du, dy, dv] : [dv, dy, du]);
+  const halo = (bb, x, z, r, y = FL + 0.03) => bb.quad(glassHalo, [[x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+  // a cluster: n prisms round a root, the first upright and tallest, the rest leaning out; mixed glasses
+  const cluster = (bb, x, y, z, S, R, n = 5, up = [0, 1, 0], lean = 0.55) => {
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * 6.28 + R(k + 2) * 0.9, l = k === 0 ? 0.1 : 0.3 + R(k + 4) * lean, h = (k === 0 ? 1.0 : 0.45 + R(k + 6) * 0.5) * S, r = (0.09 + R(k + 8) * 0.07) * S, d = k === 0 ? 0 : 0.12 * S;
+      const kd = k === 0 ? 0 : R(k + 12) < 0.3 ? 1 : R(k + 12) < 0.45 ? 2 : 0;
+      glassPrism(bb, kinds[kd], x + Math.cos(a) * d, y, z + Math.sin(a) * d, [up[0] + Math.cos(a) * l, up[1], up[2] + Math.sin(a) * l], r, h, R(k + 10) * 3);
+    }
+  };
+  // a seam of light up a face: a jagged vein, a hand proud of the rock, from the floor to the top; glass at its foot
+  const seam = (p, w, R) => {
+    const top = (p.top || 3) - 0.15; let u = (R(1) - 0.5) * 0.2, y = FL;
+    for (let k = 0; y < top; k++) { const dy = 0.28 + R(k + 3) * 0.3, du = (R(k + 5) - 0.5) * 0.36, y1 = Math.min(top, y + dy), u1 = u + du;
+      const L = Math.hypot(du, y1 - y), a = Math.atan2(du, y1 - y);
+      bn.box(glassSeam, p.n === 'z' ? [w, L, 0.05] : [0.05, L, w], { at: on(p, (u + u1) / 2, (y + y1) / 2, 0.03), rot: p.n === 'z' ? [0, 0, -a] : [a, 0, 0] });
+      u = u1; y = y1; }
+  };
+  for (const p of pieces) {
+    const R = glassR((p.seed || 1) + 17);
+    if (p.k === 'gseam') { seam(p, 0.07, R); cluster(b, ...on(p, (R(9) - 0.5) * 0.3, FL - 0.02, 0.18), 0.5, R, 3, [0, 1, 0], 0.4); }
+    else if (p.k === 'lseam') {
+      // (the sim's light seam: a wide vein, a second beside it, the rock round it dug out (a darker recess), glass heaped at its
+      // foot and its light pooled on the floor)
+      seam(p, 0.16, R); seam({ ...p, x: p.n === 'z' ? p.x + 0.32 : p.x, z: p.n === 'x' ? p.z + 0.32 : p.z, top: (p.top || 3) * 0.7 }, 0.08, glassR((p.seed || 1) + 91));
+      b.tinted([0.55, 0.5, 0.62], () => b.box('glass_basalt', p.n === 'z' ? [1.1, (p.top || 3) - FL, 0.08] : [0.08, (p.top || 3) - FL, 1.1], { at: on(p, 0.1, FL + ((p.top || 3) - FL) / 2, 0.01) }));
+      cluster(b, ...on(p, -0.25, FL - 0.02, 0.28), 0.8, R, 6); cluster(b, ...on(p, 0.4, FL - 0.02, 0.22), 0.55, glassR((p.seed || 1) + 33), 4);
+      halo(bn, ...[on(p, 0, 0, 0.9)].map((q) => [q[0], q[2]])[0], 1.9);
+    }
+    else if (p.k === 'gledge') {
+      const n = 2 + (R(1) < 0.5 ? 1 : 0), top = (p.top || 3);
+      for (let t = 0; t < n; t++) { const y = FL + 0.9 + t * Math.max(0.35, (top - FL - 1.2) / n), w = 0.7 - t * 0.12, d = 0.42 - t * 0.08;
+        b.box(t % 2 ? glassFrost : glassClear, p.n === 'z' ? [w, 0.1, d] : [d, 0.1, w], { at: on(p, (R(t + 3) - 0.5) * 0.3, y, d / 2), rot: (R(t + 5) - 0.5) * 0.3 });
+        for (let q = 0; q < 2; q++) glassPrism(b, q ? glassBlack : glassClear, ...on(p, (R(t * 4 + q + 7) - 0.5) * w, y + 0.04, d * (0.4 + R(q + 9) * 0.5)), dirOn(p, (R(q + 11) - 0.5) * 0.6, 1, 0.5), 0.06, 0.3 + R(q + 13) * 0.25, R(q));
+      }
+    }
+    else if (p.k === 'gtop') cluster(b, p.x, p.top, p.z, 0.75, R, 5);
+    else if (p.k === 'gcrack') {
+      // a split in the floor: a dark lip and the glass's light in it, its light spilled a little round it
+      const P = p.pts; for (let k = 1; k < P.length; k++) { const [x0, z0] = P[k - 1], [x1, z1] = P[k], L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), w = 0.05 + 0.04 * (1 - k / P.length);
+        bn.box(glassSeam, [L + 0.03, 0.02, w], { at: [(x0 + x1) / 2, FL + 0.012, (z0 + z1) / 2], rot: -a });
+        b.tinted([0.3, 0.28, 0.36], () => b.box('glass_basalt', [L + 0.05, 0.03, w + 0.12], { at: [(x0 + x1) / 2, FL + 0.005, (z0 + z1) / 2], rot: -a }));
+        if (k === 1 || R(k) < 0.4) halo(bn, x0, z0, 0.6); }
+    }
+    else if (p.k === 'gshelf') {
+      // the sim's glass_shelf: tiers of glass out of the back wall, a plinth of the basalt under them, prisms off their fronts
+      b.box('glass_basalt', p.n === 'z' ? [1.5, 0.5, 0.9] : [0.9, 0.5, 1.5], { at: on(p, 0, FL + 0.25, -0.05) });
+      for (let t = 0; t < 3; t++) { const y = FL + 0.55 + t * 0.55, d = 0.95 - t * 0.22, w = 1.45 - t * 0.2;
+        b.box(t === 1 ? glassFrost : glassClear, p.n === 'z' ? [w, 0.14, d] : [d, 0.14, w], { at: on(p, (R(t) - 0.5) * 0.2, y, -0.48 + d / 2), rot: (R(t + 2) - 0.5) * 0.12 });
+        for (let q = 0; q < 3; q++) glassPrism(b, kinds[(t + q) % 3], ...on(p, -w / 2 + 0.2 + q * (w - 0.4) / 2, y + 0.05, -0.48 + d * 0.85), dirOn(p, (q - 1) * 0.35, 1, 0.45), 0.08 + R(t * 3 + q) * 0.04, 0.35 + R(t * 3 + q + 5) * 0.35, R(q));
+      }
+      halo(bn, ...[on(p, 0, 0, 0.8)].map((q) => [q[0], q[2]])[0], 1.3);
+    }
+    else if (p.k === 'gspire') {
+      // a spire of black glass, its faces catching the light, clear prisms grown round its foot and a shard part way up
+      const S = p.s || 1;
+      glassPrism(b, glassBlack, p.x, FL - 0.1, p.z, [R(1) * 0.12 - 0.06, 1, R(2) * 0.12 - 0.06], 0.42 * S, 3.4 * S, R(3));
+      glassPrism(b, glassClear, p.x + 0.18 * S, FL - 0.1, p.z - 0.12 * S, [0.18, 1, -0.1], 0.22 * S, 2.4 * S, R(4));
+      cluster(b, p.x, FL - 0.03, p.z, 0.95 * S, R, 6, [0, 1, 0], 0.7);
+      glassPrism(b, glassFrost, p.x - 0.1, FL + 1.3 * S, p.z + 0.15, [-0.7, 0.6, 0.4], 0.1 * S, 0.6 * S, R(5));
+      halo(bn, p.x, p.z, 1.5 * S);
+    }
+    else if (p.k === 'fused') {
+      // a pilgrim glassed where he sat: hunched, hood up, knees drawn up, the habit's wool still showing on his right, the glass
+      // grown up over his left side and his back, prisms through his shoulder and up past his head; its own group
+      const fb = f.builder(), fg = new THREE.Group(), r = p.rot || 0, c = Math.cos(r), s0 = Math.sin(r);
+      const L = (u, y, v) => [u * c + v * s0, y - FL, -u * s0 + v * c], Dv = (u, y, v) => [u * c + v * s0, y, -u * s0 + v * c];
+      fb.lathe(glassWool, [{ y: 0, r: 0.4 }, { y: 0.22, r: 0.36 }, { y: 0.5, r: 0.24 }, { y: 0.7, r: 0.2 }, { y: 0.78, r: 0.08 }], { segments: 8, at: L(0, FL - 0.02, -0.04), scale: [1, 1, 0.85] });
+      fb.lathe(glassWool, [{ y: 0, r: 0.15 }, { y: 0.12, r: 0.17 }, { y: 0.26, r: 0.12 }, { y: 0.33, r: 0 }], { segments: 8, at: L(0, FL + 0.66, 0.06) });   // (the hood)
+      fb.box(glassWool, [0.5, 0.18, 0.3], { at: L(0, FL + 0.12, 0.3), rot: r });   // (the knees drawn up)
+      fb.box(glassFrost, [0.5, 0.12, 0.9], { at: L(0.18, FL + 0.03, 0), rot: r });   // (the glass he sits in)
+      for (const [u, y, v, du, dv, rr, h, kd] of [[0.22, 0.5, -0.02, 0.8, 0.1, 0.09, 0.62, 0], [0.18, 0.7, -0.12, 0.4, -0.5, 0.08, 0.7, 0], [0.26, 0.25, 0.1, 1, 0.5, 0.08, 0.45, 1],
+        [0.08, 0.86, -0.04, 0.2, -0.1, 0.07, 0.55, 0], [-0.05, 0.55, -0.24, -0.1, -1, 0.07, 0.5, 2], [0.3, 0.05, -0.2, 1, -0.6, 0.1, 0.5, 0], [0.12, 0.35, 0.3, 0.5, 1, 0.06, 0.35, 0]])
+        glassPrism(fb, kinds[kd], ...L(u, FL + y, v), Dv(du, 1, dv), rr, h, R(u * 10));
+      const built = fb.build('ember:glass:fused').group; fg.add(built); fg.name = 'ember:glass:fused';
+      const hb = f.builder(); halo(hb, 0, 0, 0.75, 0.03); const hg = hb.build('ember:glass:fused:halo', { castShadow: false, receiveShadow: false }).group; fg.add(hg);
+      fg.userData.at = { x: p.x, z: p.z }; fg.position.set(p.x, FL, p.z); fg.scale.setScalar(1.3);   // (round 1: at a man's sitting height they read as rubble behind a fight)
+      fg.userData.dispose = () => fg.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+      glassFused.set(p.key, { g: fg, t: 0 }); out.add(fg);
+    }
+    else if (p.k === 'glamp') {
+      // a doorway's lamp: a squared post of the basalt, a cage of black iron on it and the glass in the cage, lit
+      const Y = p.y ?? FL;   // (down in a split on the Heights' overland: its bottom, cracksLand)
+      b.box('glass_basalt', [0.22, 1.5, 0.22], { at: [p.x, Y + 0.75, p.z] });
+      b.tinted([0.25, 0.24, 0.28], () => { b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, Y + 1.52, p.z] }); b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, Y + 1.92, p.z] }); });
+      glassPrism(b, glassLamp, p.x, Y + 1.52, p.z, [0, 1, 0], 0.13, 0.42, R(1));
+      halo(bn, p.x, p.z, 1.0, Y + 0.03);
+    }
+    else if (p.k === 'lrack') {
+      // the Cult's lantern rack: two posts and a bar against the wall, the lanterns hung on it half filled from the seam (their
+      // glass lit, dimmer than the seam's), a crate of empties at its foot
+      b.tinted([0.4, 0.34, 0.3], () => { for (const u of [-0.7, 0.7]) b.box('furniture_wood', [0.1, 1.7, 0.1], { at: on(p, u, FL + 0.85, 0.25) }); b.box('furniture_wood', p.n === 'z' ? [1.56, 0.08, 0.08] : [0.08, 0.08, 1.56], { at: on(p, 0, FL + 1.62, 0.25) }); });
+      for (let q = 0; q < 4; q++) { const u = -0.5 + q * 0.33, hang = 0.3 + R(q) * 0.1;
+        b.tinted([0.3, 0.28, 0.3], () => { b.box('furniture_wood', [0.02, hang, 0.02], { at: on(p, u, FL + 1.6 - hang / 2, 0.25) }); b.box('furniture_wood', [0.2, 0.04, 0.2], { at: on(p, u, FL + 1.6 - hang, 0.25) }); b.box('furniture_wood', [0.22, 0.04, 0.22], { at: on(p, u, FL + 1.6 - hang - 0.3, 0.25) }); });
+        b.box(q === 2 ? glassFrost : glassLamp, [0.16, 0.24, 0.16], { at: on(p, u, FL + 1.6 - hang - 0.15, 0.25) }); }
+      b.tinted([0.55, 0.45, 0.36], () => b.box('furniture_wood', [0.5, 0.36, 0.4], { at: on(p, 0.45, FL + 0.18, 0.55), rot: 0.2 }));
+      for (let q = 0; q < 2; q++) b.box(glassFrost, [0.14, 0.2, 0.14], { at: on(p, 0.35 + q * 0.2, FL + 0.46, 0.55) });
+    }
+  }
+  const main = b.build('ember:glass').group; main.updateMatrixWorld(true);
+  const lit = bn.build('ember:glass:lit', { castShadow: false, receiveShadow: false }).group; lit.updateMatrixWorld(true);
+  out.add(main, lit);
+  out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
+  return out;
+}
+/** the glassed pilgrims this frame: one the sim has woken (its prop gone) hidden; one the glass is cracking on (a 'choir'
+ *  tell at its tile) shivering, its glass burning up toward the wake @param {string[] | null} gone @param {any[]} tells @param {number} dt */
+function glassFrame(gone, tells, dt) {
+  if (!glassFused.size) return;
+  let kMax = 0;
+  for (const [key, q] of glassFused) {
+    const g = q.g; g.visible = !(gone && gone.includes(key)); if (!g.visible) continue;
+    let k = -1; for (const t of tells || []) if (t.kind === 'choir' && !(t.hit > 0) && Math.abs(t.x - g.userData.at.x) < 0.7 && Math.abs(t.z - g.userData.at.z) < 0.7) { k = t.p; break; }
+    if (k >= 0) { q.t += dt; kMax = Math.max(kMax, k); const s = 0.012 + 0.05 * k * k; g.position.set(g.userData.at.x + Math.sin(q.t * 61) * s, 1.0, g.userData.at.z + Math.cos(q.t * 47) * s); }
+    else if (q.t) { q.t = 0; g.position.set(g.userData.at.x, 1.0, g.userData.at.z); }
+  }
+  if (glassClear) glassClear.emissiveIntensity = 1.15 + 1.4 * kMax * kMax;   // (the choir's glass all brightening while two crack)
+}
 // ── water indoors (convert.js wetGround; docs/water-indoors.md) ───────────────────────────────────────────────────────
 // Shin-deep water over a floor: one sheet over every wet tile of ours (a quad each, half a unit), a hand over the floor
 // (WET_SHEET), so a figure's feet go a little under it and the floor shows through, plainly under water: a clear tint,
@@ -3263,7 +3427,7 @@ function buildGreatOak(p) {
   return group;
 }
 async function placeEnv(list, region) {
-  dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null;
+  dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null; glassFused.clear();
   envSprites = []; KIT_MADE = new Map();
   if (!list?.length) { sweepSheets(); return; }
   const sets = ['env', `town-${region || 'vale'}`], mine = levelId;
@@ -3275,15 +3439,18 @@ async function placeEnv(list, region) {
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.tavern) {
       // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
-      const pp = p.tavern.pieces.filter((q) => q.pass), rest = pp.length ? p.tavern.pieces.filter((q) => !q.pass) : p.tavern.pieces;
+      // (H3: and the Soulcracks' glass, `glass: true`: the splits on the Heights' land, convert.js cracksLand)
+      const pp = p.tavern.pieces.filter((q) => q.pass), gp = p.tavern.pieces.filter((q) => q.glass), rest = pp.length || gp.length ? p.tavern.pieces.filter((q) => !q.pass && !q.glass) : p.tavern.pieces;
       if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
+      if (gp.length) { const g3 = buildGlass(gp); game.engine.scene.add(g3); envSprites.push(g3); }
       if (rest.length) { const g = buildTavern(rest); game.engine.scene.add(g); envSprites.push(g); }
       continue;
     }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
+    if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (H3: the Soulcracks' glass)   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); if (p.greatlamp.lit === false) g.userData.lampOut = { x: p.greatlamp.x, z: p.greatlamp.z }; game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
@@ -4448,6 +4615,32 @@ registerTextureSet((K) => {
     // the rock: dark blue-grey in big facets, inked; its tops under snow (the cap), the gully's brown banded
     pass_rock: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, ROCK, { cells: 2, seed: 2121, ink: '#0a0e1a', snow: CAP, rim: '#6cc2e8' }) },   // (round 5: cyan-lit edges)
     pass_brown: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, BROWN, { cells: 2, seed: 2131, ink: '#1a0f0b', strata: 9, snow: CAP }) },
+    // (H3, the Soulcracks: convert.js LEGEND ჟ რ ს ტ) the crater's basalt split open, the glass through it. Its flags dark
+    // slate gone violet in the shade, their joints filled with the pale glass (the facets' ink lines lit); a sheet of black
+    // glass grown over them, its gleam in long streaks; the walls columnar basalt, each column its own shade, cracked across
+    // now and then, a vein of the glass up a joint; their tops crusted with glass
+    glass_floor: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, P(['#3a3638', '#444042', '#4e4a4c', '#585456', '#625e60', '#6c686a', '#767274']), { cells: 3, seed: 2301, ink: '#18161c', rim: '#8a82a0' }) },   // (round 2: a warm grey, the basalt's own; at a violet-grey every crack's floor went navy under the dungeon's light, luma 28, saturation 0.85)
+    glass_sheet: { px: [48, 48], normalScale: 0.4, gen: (s) => {
+      const N = K.field(s.w, s.h, 2, 4, 2311, { oct: 3 }), R = P(['#1c1a20', '#242228', '#2c2a32', '#36333c']), HI = K.parseColor('#a898e0'), JN = K.parseColor('#7c6cbc');
+      s.each((x, y, i) => { const n = N[i], streak = Math.abs(((x * 0.7 + y * 0.35 + n * 9) % 11) - 5.5) < 0.5;
+        if (K.hash2(x, y, 2313) > 0.992) { s.set(x, y, JN); s.hf[i] = 0.2; return; }
+        s.set(x, y, streak && n > 0.55 ? K.mixColor(at(R, 3 / 3), HI, 0.35) : at(R, Math.max(0, Math.min(1, 0.3 + (n - 0.5) * 0.9)))); s.hf[i] = 0.5 + (n - 0.5) * 0.1; });
+      return { normal: 0.6 };
+    } },
+    glass_basalt: { px: [48, 48], normalScale: 1.0, gen: (s) => {
+      const R = P(['#1e1c22', '#26242a', '#2e2c32', '#38353c', '#424046', '#4c4a50', '#57545a']), INK = K.parseColor('#0a080e'), VEIN = P(['#6a58b0', '#9a88dc', '#cabaf6']);
+      const cw = 8, col = (x) => Math.floor(x / cw);
+      s.each((x, y, i) => {
+        const c = col(x), u = x - c * cw, jy = Math.floor(K.hash2(c, 0, 2321) * 48), cr = (y + 48 - jy) % 48 < 1 || (y + 48 - jy - 24) % 48 < 1 && K.hash2(c, 1, 2323) < 0.5;
+        if (u === 0) { s.set(x, y, INK); s.hf[i] = 0.05; return; }   // (the joint between two columns)
+        if (cr) { s.set(x, y, INK); s.hf[i] = 0.15; return; }   // (a column cracked across)
+        if (u === 1 && K.hash2(c, 2, 2325) < 0.3 && (y + c * 7) % 48 > 10) { s.set(x, y, VEIN[(y >> 2) % 3]); s.hf[i] = 0.45; return; }   // (the glass up a joint)
+        const t = 0.25 + K.hash2(c, 3, 2327) * 0.35 + (u < 3 ? 0.12 : u > 6 ? -0.1 : 0) + (K.hash2(x, y, 2329) - 0.5) * 0.08;
+        s.set(x, y, at(R, Math.max(0, Math.min(1, t)))); s.hf[i] = 0.5 + (u < 3 ? 0.2 : 0) + (K.hash2(x, y, 2331) - 0.5) * 0.1;
+      });
+      return { normal: 1.6 };
+    } },
+    glass_cap: { px: [32, 32], normalScale: 0.7, gen: (s) => facets(s, K, P(['#2a2638', '#353048', '#433c5a', '#544a70', '#6a5e8c', '#8a7cb0']), { cells: 2, seed: 2341, ink: '#9a8ade', rim: '#c4b6f4' }) },
     pass_cap: { px: [32, 32], normalScale: 0.5, gen: (s) => {
       const N = K.field(s.w, s.h, 3, 3, 2141, { oct: 3 }), R = P(CAP), INK = K.parseColor('#1a1f28');
       s.each((x, y, i) => { const n = N[i]; if (n < 0.2) { s.set(x, y, n < 0.17 ? at(ROCK, 0.35 + K.hash2(x, y, 2143) * 0.3) : INK); s.hf[i] = 0.2; return; }   // (the rock showing through, inked round)
@@ -5800,6 +5993,7 @@ const api = {
     }
     placePuffs(f.puffs);
     corniceFrame(f.tells, f.dt || 0);
+    glassFrame(f.glassGone || null, f.tells, f.dt || 0);   // (H3: the choir's statues: woken gone, cracking shivering)
     placeWater(f.water);
     placeGates(f.gates);
     for (const kind of Object.keys(groundPools)) for (let i = nk[kind]; i < groundPools[kind].length; i++) groundPools[kind][i].visible = false;

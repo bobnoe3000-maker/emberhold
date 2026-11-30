@@ -908,6 +908,52 @@ export const PLANS = {
     ] },
   ] },
 
+  // ── The Soulcracks (65–68; the Heights' second band, docs/heights-plan.md §4b, H3). Down into the splits the Fall left in
+  //    the rock south-east of the Lip: basalt split open, glass grown through it, the Ember's light in its seams (the
+  //    `glasscrack` kit on the chasm theme's stone, built without a reference: a later one changes its dressing, not this
+  //    plan). Floor 1, the Split, the Lower Stair's shape room for room: the Rim its way in, on the pass's ledges (kit
+  //    `pass`, so it reads as of a piece with the Stair), the First Split, the Pilgrims' Rest (the pilgrims fused in the
+  //    glass where they sat down), the Lantern Camp (the Cult's lantern-bearers, filling their lanterns from a seam they
+  //    dug out) and the Narrows, the way down. Floor 2, the Deep Crack, the Upper Stair's: the Crack Floor, the Glass Garden
+  //    (spires and the glassed), the Light Seam (the room lit by the vein in its rock), the Pilgrims' Shelf, and the Choir,
+  //    the Glass Prior among his eight still rows (battle.js `choir`). A band of four: floor 1 at 65–66, floor 2 at 67–68.
+  soulcracks: { site: 'soulcracks', name: 'The Soulcracks', kind: 'chasm', base: 65, step: 2, floors: [
+    { name: 'The Split', spaces: [
+      { id: 'the_rim', name: 'The Rim', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'pass',
+        dress: ['prayer_posts', 'cairns'], note: 'The lip of the first split, where the track from the Stair runs out on a ledge of snow over the dark. The last cairn, the last posts. The way back up is behind you.' },
+      { id: 'the_first_split', name: 'The First Split', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'glasscrack', foes: 'split',
+        dress: ['glass_shelves', 'glass_spires'], note: 'The rock opened like a book, glass grown out of both leaves in shelves, a spire of it standing up black and clear.' },
+      { id: 'the_pilgrims_rest', name: 'The Pilgrims\' Rest', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'glasscrack', foes: 'split',
+        dress: ['fused_pilgrims', 'chest'], note: 'Where the pilgrims who came down after the Fall sat down to rest, and the glass came up round them while they sat.' },
+      { id: 'the_lantern_camp', name: 'The Lantern Camp', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'glasscrack', foes: 'split',
+        dress: ['lantern_racks', 'light_seams', 'crates'], note: 'The Cult\'s lantern-bearers\' camp, the seam dug out of the wall to fill their lanterns from, the racks of them filled and waiting to go up.' },
+      { id: 'the_narrows', name: 'The Narrows', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 1, kit: 'glasscrack', foes: 'split',
+        dress: ['glass_spires', 'light_seams'], note: 'The split closing in, glass spires to either side, the light in the seams brighter the further down. The way down is in its floor.' },
+    ], halls: [
+      { from: 'the_rim', to: 'the_first_split', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_first_split', to: 'the_pilgrims_rest', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_first_split', to: 'the_lantern_camp', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_first_split', to: 'the_narrows', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+    { name: 'The Deep Crack', spaces: [
+      { id: 'the_crack_floor', name: 'The Crack Floor', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 2, kit: 'glasscrack',
+        dress: ['glass_shelves'], note: 'The bottom of the first split, the sky a crack overhead, the glass in shelves up the walls. The way back up is behind you.' },
+      { id: 'the_glass_garden', name: 'The Glass Garden', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 2, kit: 'glasscrack', foes: 'deep',
+        dress: ['glass_garden', 'fused_pilgrims'], note: 'A long crack grown thick with spires, black and clear, and the glassed standing among them where they stopped.' },
+      { id: 'the_pilgrims_shelf', name: 'The Pilgrims\' Shelf', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 3, kit: 'glasscrack', foes: 'deep',
+        dress: ['glass_shelves', 'fused_pilgrims', 'chest'], note: 'A shelf of glass where the pilgrims laid what they had carried down, and then themselves.' },
+      { id: 'the_light_seam', name: 'The Light Seam', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 2, kit: 'glasscrack', foes: 'deep',
+        dress: ['light_seams', 'lantern_racks'], note: 'The vein of the Ember\'s light in the rock, the whole crack lit by it. The Cult\'s racks are empty here: the lanterns have gone on up.' },
+      { id: 'the_choir', name: 'The Choir', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 3, kit: 'glasscrack', foes: 'deep', boss: 'glass_prior',
+        dress: ['choir'], note: 'The pilgrims sat down in rows here to wait for the light, as in chapel, and the glass took them in their rows. The Glass Prior sat down with them.' },
+    ], halls: [
+      { from: 'the_crack_floor', to: 'the_glass_garden', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_glass_garden', to: 'the_pilgrims_shelf', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_glass_garden', to: 'the_light_seam', x: 110, y: 8, w: 10, h: 10 },
+      { from: 'the_light_seam', to: 'the_choir', x: 132, y: 34, w: 10, h: 10 },
+    ] },
+  ] },
+
   // ── The Praetory (a prototype: the frostkeep look, docs/pass-dungeon.md §5; docs/dungeon-looks-plan.md item 10): the
   //    Empress's guard house east of the Lip, frozen through. The barracks kit's fortress rooms in frost cobbles, rime on
   //    the walls, icicles at their tops, snow drifted in at the doors, the bound guard frozen at their posts along the

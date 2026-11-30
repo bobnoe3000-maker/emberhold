@@ -323,13 +323,153 @@ story names it):
 - the choir's tell (the glass cracking on the two to wake) and the stepping out;
 - the door at the Soulcracks' edge; critic rounds on the Stage and in the real rooms.
 
+### The story as built (H3)
+
+- **Canon** (world doc v1.86 §3.4, §5, §6, §8): the light the Fall drove into the splits is still in the rock, and glass
+  grows from it over whatever keeps still; the pilgrims under the Lip that night are glassed where they sat. The Cult's
+  lantern-bearers dug the light out of the seams into pale-iron lanterns (the Greenwood's fuel was short), and the
+  drawing stirred the glassed as a spark stirs the bound: they walk home, toward the house, and the dead come up out of
+  the splits to stand at the edge. The full lanterns went up the Stair by night, the week the bell rang all afternoon:
+  the flame is being fed. The Lantern Camp is left with racks half filled.
+- **The Glass Prior** (`glass_prior`): **Prior Gervase**, prior of the house the first winter after the Fall, who went down
+  on a rope with a sack of bread to bring the pilgrims up, found them glassed in rows, and sat down in front of them as
+  if in choir to keep them company till the light went out. The drawing woke him; he wakes his choir two at a time.
+  Look: an old monk in the house's undyed habit, glass from the hem to the breast and down both arms, the cowl still
+  wool, the face clear as a window with the seam's light behind it, a staff gone to glass to the crook. His heirloom
+  **Gervase's Key** (id `gervases_key`, a charm): *"To the first cell in the long corridor. He meant to be back by
+  supper."* The house never locks a cell; Anselm gives the key back and leaves the door open.
+- ***Home by Supper*** (`content/quests/ch6_the_soulcracks.json`; Anselm's to give and take in; 64–75, after *The
+  Pilgrims' Stair*; steps `rim` (camp `heights_cracks`), `deep` (reach `soulcracks` 2), `prior` (boss `glass_prior`);
+  rewards share 0.5, lv 68, gold 1570). **The site's words:** `content/sites/soulcracks.json` (65–68, two floors).
+- **Prior Anselm** (`anselm.ink`, reads `q_ch6_the_soulcracks`): knots `anselm_cracks_offer` (also reached from the end
+  of `anselm_after` while the chapter's on offer), `anselm_cracks_active`, `anselm_cracks_turnin`, and `anselm_gervase`
+  (once it's taken: the rope that came up without him, the bread a novice ate); four greet lines by the chapter's state.
+  He asks one thing: a pilgrim still sitting, let them sit.
+- **Sister Hild** (`hild.ink`, reads `boss_glass_prior`, not the chapter's `q_`, which isn't bound for her): `hild_cracks`
+  once the Stair's held (re-sole your boots, wrap your hands: the glass grows on whatever keeps still), and a greet
+  line once Gervase is down.
+- **The choir's line** (renderer `bossLine.choir`): `['wakes his choir', 'where the glass cracks, a pilgrim steps out to
+  fight']`; with every one woken, a banner *His choir is all standing* · *"no more in the rows: he stands alone"*.
+- **The Journal** (`story.json`): leads `cracksedge` (step `rim`), `deepcrack` (`deep`), `glassprior` (`prior`); `end.heights`
+  *The Soulcracks are still*.
+- **Names:** the Bowl's four *Cobb*s (`content/arena.json`) became Hamm, Lew, Jem and Dunny, for Brother Cobb (H4).
+
+### The sim as built (H3)
+
+- **The site** (`sites.js`): as the sheet, at the end of `SITES` after the Stair; `themes: ['chasm', 'chasm']`, `dress:
+  ['glasscrack', 'glasscrack']`, no `climb` (every word for its floors the plain "depth", "Stairs down"). The plan's
+  `kind` is `chasm`.
+- **The plan** (`plans.js`): floor 1, the Split, the Lower Stair's shape room for room (the Rim 32 × 30 with kit `pass`, so
+  the renderer draws the pass's ledges there; the First Split; the Pilgrims' Rest; the Lantern Camp; the Narrows, its way
+  down the plain stairwell in its middle); floor 2, the Deep Crack, the Upper Stair's (the Crack Floor, the Glass Garden
+  a 70 × 22 gallery, the Pilgrims' Shelf, the Light Seam, the Choir 58 × 50). Halls as the Stair's, none a bridge. Every
+  room but the Rim on kit `glasscrack`; foes `split` on floor 1, `deep` on floor 2. `checkPlan` clean.
+- **The kit** (`world.js` `DRESS.glasscrack`: rooms `cave`, decor boulder, lantern and bones, obstacles none: `PLAN_OB` empty, so nothing stands
+  out in a crack's middle but its own glass; doorways lit by lanterns). **New pieces**, all blocking (none in
+  `FLAT_PROPS`), in sim tiles:
+  - `glass_shelf`: 3 along the back wall × 2 deep. The anchor is the front middle, with `block` either side and behind it. Two a
+    room, the first two of four places clear of the doorways (`glass_shelves`).
+  - `glass_spire`: 2 × 2, the anchor its south-east tile (`glass_spires`: the corners' thirds and the ends; `glass_garden`:
+    eight along the Glass Garden's back and ends at uneven steps).
+  - `fused_pilgrim`: one tile (`fused_pilgrims`: four, singly at the back and the ends). The Choir's eight are its own: two blocks of two
+    rows either side of the aisle toward the back (u ±0.48, ±0.66 of its half-length; v −0.74, −0.5 of its half-depth),
+    the blocks 26 tiles apart, wider than a run's step (§4.6), and four spires in its corners (`choir`).
+  - `light_seam`: one tile at a wall's foot, and a **light** to the sim (`dresscaps.js` `LIGHT`, cap 2/3/3/3), so it counts
+    toward the room's lights and keeps keep-clear's "by a wall" (`light_seams`: three, the back wall's thirds and one end).
+  - `lantern_rack`: 2 along the back wall (its anchor the east or south tile, one `block` before it; `lantern_racks`: two).
+
+  Caps `DRESS_CAP`: shelf 3, spire 8, pilgrim 8, rack 2. `dress-audit.mjs soulcracks`: 10 rooms, 0 over a cap;
+  `--clear` and `--lines` over 8 seeds: 16 floors, 0 faults, 0 runs. No room's middle has a solid piece, and none is over 2 % solid.
+- **The glass-touched** (`battle.js`): `{ ...golem, interval: 1.7, speed: 2.5 }` (the golem's 1.9 and 2.3), not undead.
+  `split` { melee revenant, glasstouched · ranged inner_priest · elite zealot }, `deep` { melee glasstouched, revenant ·
+  ranged mage (the Ashbound's) · elite glasstouched }; the revenant and the mage undead.
+- **The boss** `glass_prior`, **Prior Gervase**: `like: 'glasstouched'`, hp 44, atk 2.1, def 2.0, speed 2.4, xp 17, gold
+  52, escort `['revenant']`, heirloom `gervases_key` (`items.js`, a charm, hp/def/mpr).
+- **The choir** (`battle.js`): `CHOIR_S` 10, `CHOIR_WARN` 1.5, `CHOIR_N` 2, `CHOIR_MAX` 8.
+  - `battle.choir` holds the hall's `fused_pilgrim` props (eight at most, in the props' order), found once a fight: `{ x, y, key,
+    told, woke }`.
+  - Every 10 s of his time standing he wakes the two still ones nearest him. At 8.5 s: `'bossChoir' { id, by, x, y, coming: true,
+    wind: 1.5, wake: [{ x, y, key }], left }`, and a `tell` kind `choir`, r 1, at each statue (harmless: `roomTells`
+    skips it).
+  - At 10 s each statue's key is **deleted from `world.props`** (the renderer stops drawing it), its tile opened in the
+    fight's walk grid, and a glass-touched at his level steps out on it (`u.choir` his id): `'bossChoir' { …, landed:
+    true, wake: [{ x, y, key, eid }], left }`. Once all eight are up nothing more is told (`left: 0` is the art's "all standing"
+    banner).
+  - A fight that ends with him standing (walked out, a wipe) puts the woken keys back (`endBattle`), so the next fight's choir
+    is whole. Once he's fallen they stay gone for the visit; a floor built again from its seed has all eight. Nothing new is saved.
+- **The door** (`outdoor.js` `CRACKS_DOOR` [194, 140.5]): the exit x 192–196, y 139–141, a cut down between the chain's
+  first two splits. The sheet's ≈ [192, 158], where the track ended, stood 15 tiles inside `heights_cracks`' arena (25).
+  The track now runs on round the first split's west end: [171, 150] → [186, 153] → [188, 145] → the door. The arrival
+  back out is (189.5, 141.5), on the track. The door is 31 from the camp and the arrival 30.7; the door is in the scatter's `keepOut`.
+  `visibility.mjs heights`: 11 subjects, 0 under half (the door and its arrival 100 % in view). The new track moved a
+  little of the scatter (it keeps off roads).
+- **The chapter** `ch6_the_soulcracks` (`quests.js`): as the sheet; rewards share 0.5, lv 68, gold 1570 (the Act's curve,
+  about 33 a level). Journal leads `cracksedge` / `deepcrack` / `glassprior` by its step (`storystatus.js`
+  `heightsLeads`); after it the Journal's `end.heights`.
+- **The hire pool** (`party.js` `NAMES`, copy-review §8 rules 1–2): Garruk → Halvard, Osric → Ingrith, Tamsin → Thessaly,
+  Merrow → Calder, Thane → Joscelin, Maren → Agathe, Wenna → Hawise, Tobin → Dorcas, Hesk → Grizel (each grepped against
+  canon, the world doc, `content/` and the code: none found). The pool's draws are unchanged, so the smoke replay holds.
+- **Balance:**
+  - **The contract** at 66 (`smoke-test.mjs`) passes: the right party 15, 15 waves; a lone hero down at 12 s; the level-69 room
+    beats the party at 197 s (7 waves).
+  - **`roomlv.mjs`** at 66 and 69 (same level, three up, alone; seeds 1 and 2) is the same before and after, to the wave and the
+    second: 66 holds 16 and 15 waves (lowest 58 / 56 %); 69 beats 66 at 167 and 193 s; alone down at 11 and 13 s; 69 holds 15 and 15;
+    72 beats 69 at 146 and 168 s. No curve step past 60.
+  - **The Soulcracks' own rooms:** the First Split at 65 held 14 waves (lowest 60 %), three up down at 67 s, alone at 11 s; the Glass
+    Garden at 67 held 14 (51 %), three up down at 72 s.
+- **The boss** (`boss.mjs soulcracks 68`, 12 seeds): `BOSS_TUNE` [1.1, 2.6]. It won 11 of 12 in 165–178 s, the party's lowest 51–59 % (a
+  median 56 %), all eight of the choir woken in every fight; the loss was a wipe at 56 s with the choir up round the healer.
+  - Untuned, every fight was won at 68–71 %.
+  - At 2.7 it folds 3 of 4, and at 2.9 2 of 4. At 2.6 it held 4 of 4 from 1.0 to 1.5 HP (195–233 s at 1.3–1.5). It holds or folds, as the other halls do.
+  - `boss.mjs` prints `choir woke N`.
+- **Pace** (`pace.mjs soulcracks`, 3 seeds): 9.7–10.4 min, a median 10.1, 31–33 waves, 6 gates, no wipes; par [10, 15].
+
+### The art as built (H3)
+
+The rounds in full: [art-critic-pass-soulcracks.md](./art-critic-pass-soulcracks.md).
+- **The figures** (`tools/actor-lab`, variants GS1, GSB1; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the glass-touched: the human rig in an oatmeal habit and a pilgrim's hood, a staff, the crater's glass grown up his left
+    side (shoulder, arm, hip, the hood's crown), violet-white and lit from inside, black glass among it; his right side, face
+    and staff hand a person's, the staff's head a club of glass. He comes into a fight standing up out of the glass
+    (`Sit_Floor_StandUp` as his spawn, `RISE_LOOK`);
+  - Prior Gervase, the Glass Prior (the story's look): the house's dark wool and cowl, glass from the hem to the breast and
+    down both arms, a low mantle of prisms off his back, a glass-pale face, the crook still ash with the Stair's bell; 1.5×
+    in his hall.
+
+  The glass is merged into three meshes a figure (clear, black, frost: `props.js` `glassOf`). Their blows throw shards of
+  it (`fx.js` `shards`).
+- **The look** (`convert.js` `KIT_LOOK.glasscrack`, `glassrim`; `world.js` `buildGlass` and four textures): columnar basalt
+  with glass in its joints, split flags, black glass over some; seams of light, glass ledges and clusters on the back
+  walls, lit splits across the floors (`glassDress`); the rock rising behind each crack, nothing in front (`glassGround`).
+  The Split is open to the sky in the pass's light, held at 16.6, the cloud under its edges. The Rim is the Stair's own
+  ledge (`rimGround`, `passDress`, `PASS_3D`). The Deep Crack is lit by its seams. Round 1 went navy (luma 21–35,
+  saturation 0.8–0.93): the stone is the basalt's warm grey now, the pools near white (luma 37–64, saturation 0.5–0.69).
+- **The pieces** (`GLASS_3D`):
+  - the shelves, the spires, the glassed pilgrims (1.3×, each its own group);
+  - the light seams (a light each);
+  - the lantern racks (half filled, the story's);
+  - the doorways' lamps of glass.
+- **The choir:**
+  - told: the cracks running up the two statues, a ring of light round each, the statue shivering, all the glass
+    brightening (`boss_choir_told`, `glassFrame`);
+  - landed: a flash, the shards and dust, the statue gone the frame its prop is (`hybrid.js` `glassGone`), the
+    glass-touched standing up;
+  - the story agent's banners, and *His choir is all standing* once the last is up.
+- **The door** (`convert.js` `cracksLand`): the overland's splits drawn as splits, a step down into the basalt, glass lit at
+  their bottoms (they were blue ponds), snow at their lips. The door is cut a step down off the track toward the first
+  split, with the glass's lamp below it. The wall map pins it and the land's minimap carries it.
+- **The audits:**
+  - `visibility.mjs heights cracks-f1 cracks-f2`: 0 under half (11, 8 and 7 subjects);
+  - `pathing.mjs`: cracks-f1 through 247, cracks-f2 46, heights 298, each with 0 walked over;
+  - `dress-audit.mjs --lines soulcracks`: 0 runs.
+
 ## 5. The steps
 
 | Step | What | State |
 |---|---|---|
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
-| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | building (2026-11-30) |
+| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
 | H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | |
 | H5 | The Hospice Charnel (secret, 75) | |
 | H6 | The Heights' art pass | |

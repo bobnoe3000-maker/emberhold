@@ -18,7 +18,7 @@
 // §5; the overlands lose a few tiles of their edges).
 // Pure: reads the world, writes nothing to it (presentation only, AGENTS.md rule 2).
 import { ENV_FOOT, DRAWN_FOOT } from '../sim/envfoot.js';
-import { G, REACH, TIDEMARK, wallCells, bareTree, homeWalls, isHome, reachKitOf } from '../sim/outdoor.js';
+import { G, REACH, TIDEMARK, HEIGHTS, wallCells, bareTree, homeWalls, isHome, reachKitOf } from '../sim/outdoor.js';
 import { FLOOR_Z } from '../sim/level.js';
 import { PROP_LIGHT } from '../render/gsprite.js';
 import { KIT_TINT } from '../render/palette.js';
@@ -310,7 +310,7 @@ const RANK = { c: 4, b: 4, '~': 5, o: 5, '.': 3, F: 2, s: 2, d: 2, G: 1, g: 0 };
  * The world the sim is in, as a Luminati level, and the pieces of our own art to stand in it.
  * @param {any} w the sim's world (sim.world)
  * @param {{ region?: string, stairs?: string, walls?: string, lampsOut?: string[]}} [o]
- * @returns {{ level: any, ambient?: { sky: number[], ground: number[], i: number, sun: number, lamps: number }, hour?: number, sprites: { id?: string, prop?: string, tx?: number, ty?: number, flat?: boolean, here?: boolean, fleet?: { lit: boolean, pieces: any[] }, greatlamp?: any, x: number, z: number }[], figures?: { name: string, x: number, z: number, air: number, row: number }[], origin: { x: number, y: number }, stats: Record<string, number> }}
+ * @returns {{ level: any, ambient?: { sky: number[], ground: number[], i: number, sun: number, lamps: number }, hour?: number, sprites: { id?: string, prop?: string, tx?: number, ty?: number, flat?: boolean, here?: boolean, fleet?: { lit: boolean, pieces: any[] }, greatlamp?: any, glass?: { pieces: any[] }, x: number, z: number }[], figures?: { name: string, x: number, z: number, air: number, row: number }[], origin: { x: number, y: number }, stats: Record<string, number> }}
  */
 export function convertWorld(w, o = {}) {
   return w.arena ? arena(w, o) : w.kind === 'dungeon' ? dungeon(w, o) : outdoor(w, o.region || w.region || 'vale');
@@ -634,6 +634,7 @@ function outdoor(w, region) {
   // wrack and rock pools
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
   if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
+  if (region === 'heights' && w.kind === 'overland') cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (H3: the Soulcracks' splits and their door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -2279,6 +2280,34 @@ function stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add }) {
   add({ type: 'light', x: X(E.x1 + 1), z: Z(E.y0 + 0.5), dy: 1.9, color: '#ffb45e', intensity: 2.6, distance: 4.5, flicker: 0.12, nightOnly: false });
   add({ type: 'light', x: X(fx), z: Z(E.y0) - 1, dy: 2.2, color: UP_GLOW.out.color, intensity: UP_GLOW.out.intensity, distance: UP_GLOW.out.distance, flicker: 0, nightOnly: false });   // (the daylight at the steps' head, as underground)
 }
+/** (H3, docs/heights-plan.md §4b) the Soulcracks on the Heights' overland: the sim's chain of splits (outdoor.js HEIGHTS
+ *  cracks, its pools: nobody walks in them) drawn as splits, not water, a step down into the basalt with the crater's glass
+ *  at their bottoms lit violet-white (the Split's own look, world.js buildGlass), and the door (CRACKS_DOOR's exit): its
+ *  tiles cut down in two steps toward the first split south of it, a lamp of the glass down in the split beside them. The
+ *  steps stand on the door's own tiles only; the rock and the lamp only where the sim has its split (nothing on ground the
+ *  sim walks: the pathing rule) @param {any} w @param {any} c */
+function cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm }) {
+  const [cx, cy] = HEIGHTS.cracks, near = (x, y) => Math.abs(x - cx) < 32 && Math.abs(y - cy) < 32;
+  const split = (i, j) => { let n = 0; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (tm(x0 + 2 * i + dx, y0 + 2 * j + dy) === G.POOL) n++; return n >= 2 && near(x0 + 2 * i + 1, y0 + 2 * j + 1); };
+  const g = [], cells = [];
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (split(i, j)) { tiles[j][i] = 'ჭ'; heights[j][i] = '0'; cells.push([i, j]); }
+  // (round 1: a split's walls are its neighbours' sides, and a scree patch's showed its tan earth: snow at a split's lip)
+  for (const [i, j] of cells) for (const [di, dj] of N8) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < W && jj < D && heights[jj][ii] === '2' && LEGEND[tiles[jj][ii]]?.side !== 'snow_side' && !LEGEND[tiles[jj][ii]]?.stairs) tiles[jj][ii] = 'n'; }
+  // the glass in them: a cluster now and then on the bottom, a few split floors lit, a light every few (the chain's middle)
+  cells.forEach(([i, j], q) => { const h = hash('ck', i, j); if (h % 5 === 0) g.push({ k: 'gtop', x: r2(i + 0.5), z: r2(j + 0.5), top: 0, seed: h % 997 }); });
+  for (let q = 0; q < cells.length; q += 9) { const [i, j] = cells[q]; add({ type: 'light', x: r2(i + 0.5), z: r2(j + 0.5), dy: 0.6, color: '#cfc2ff', intensity: 2.2, distance: 4, flicker: 0.04, nightOnly: false }); }
+  // the door: its tiles a cut going down south toward the first split (each row a step lower), the glass's lamp below
+  const E = (w.exits || []).find((e) => e.site === 'soulcracks');
+  if (E) {
+    const cols = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c > E.x0 && c < E.x1 + 0.5) cols.push(i); }
+    const rows = []; for (let j = 0; j < D; j++) { const c = y0 + 2 * j + 1; if (c > E.y0 && c < E.y1 + 0.5) rows.push(j); }
+    rows.forEach((j, k) => { for (const i of cols) if (heights[j][i] === '2') { tiles[j][i] = 'ჩ'; heights[j][i] = '1'; } });   // (a step down off the track into the cut, the split a step under that)
+    const jb = rows.length ? rows[rows.length - 1] + 1 : 0, mid = cols.length ? cols[(cols.length / 2) | 0] : 0;
+    const lamp = cells.find(([i, j]) => j >= jb && j <= jb + 1 && Math.abs(i - mid) <= 2 && i !== mid);
+    if (lamp) { g.push({ k: 'glamp', x: r2(lamp[0] + 0.5), z: r2(lamp[1] + 0.5), y: 0, seed: 7 }); add({ type: 'light', x: r2(lamp[0] + 0.5), z: r2(lamp[1] + 0.5), dy: 1.6, color: '#e6e0ff', intensity: 2.8, distance: 5, flicker: 0.06, nightOnly: false }); }
+  }
+  if (g.length) sprites.push({ tavern: { pieces: g.map((q) => ({ ...q, glass: true })) } });   // (in a batch of ours, `glass`: built as the Soulcracks' glass, world.js placeEnv)
+}
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -2985,6 +3014,131 @@ const FROST_3D = {
   frozen_guard: (x, z, h, k, { ptrim, sprites, tx, ty }) => { sprites.push({ prop: 'bound', kind: 'bound', tx, ty, x, z }); ptrim.push({ k: 'iceshell', x, z, seed: h % 997 }); },
 };
 
+// ── the Soulcracks' glass (H3, docs/heights-plan.md §4b; docs/art-critic-pass-soulcracks.md) ─────────────────────────────
+// No reference from the owner: built on the chasm theme's stone, so a reference later changes its dressing, not its plan.
+// The crater's basalt split open: dark columnar rock gone violet in its shade, and the glass grown through it, in shelves out
+// of the walls, in spires black and clear, over the pilgrims where they sat, and the Ember's light in seams up the rock,
+// violet-white (what the Cult fills its lanterns from). Behind each crack the rock rises in steps; in front of it, the
+// camera's side, nothing stands (glassGround), as the pass keeps its rock behind its ledges. The Split (floor 1) is high on
+// the Heights: its rock under the Heights' old snow, open to the sky in the pass's cold light going (held), the cloud below,
+// and its way in, the Rim, the pass's own ledge over the drop (rimGround: the Stair's look, its posts and cairns), so the
+// Soulcracks begin where the Stair's world ends. The Deep Crack (floor 2) is lit by its seams alone.
+// Letters (Georgian, clear of the pass's): ჟ the split basalt flags, glass in their joints; რ a sheet of black glass grown
+// over them; ს the walls, columnar basalt with glass in its joints, a crust of glass on its top; ტ the same under snow
+Object.assign(LEGEND, {
+  'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
+  'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
+  // (on the Heights' overland, cracksLand) a split's bottom, black glass, a step under the snow; the door's cut steps down
+  'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
+});
+const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
+const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
+KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 20.2, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
+// (the Split, a floor with the Rim: open to the sky, the pass's cold light going and held, the cloud past the edges)
+KIT_LOOK.glassrim = { ...KIT_LOOK.glasscrack, hour: 16.6, held: 16.6, open: true, rim: true, fill: GLASSRIM_FILL, backdrop: '#8ea3c8' };
+/** the Rim's ground (floor 1's way in, the `pass` kit's room on a glass floor): the pass's ledge (passGround's rule, kept
+ *  to the tiles nearer the Rim than any crack): the rock behind it, the drop in front; everything else left to the glass
+ *  @returns {{ F: Uint8Array, rock: Uint8Array, area: Uint8Array }} */
+function rimGround(W, D, tiles, heights, open, looks) {
+  const inb = (i, j) => i >= 0 && j >= 0 && i < W && j < D, F = new Uint8Array(W * D), rock = new Uint8Array(W * D), area = new Uint8Array(W * D);
+  const rim = (i, j) => inb(i, j) && open(i, j) && !!looks[j * W + i]?.pass, crack = (i, j) => inb(i, j) && open(i, j) && !looks[j * W + i]?.pass;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (rim(i, j)) F[j * W + i] = 1;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const k0 = j * W + i; if (F[k0] || open(i, j)) continue;
+    let nearCrack = false; for (let dj = -3; dj <= 3 && !nearCrack; dj++) for (let di = -3; di <= 3; di++) if (crack(i + di, j + dj)) { nearCrack = true; break; }
+    if (nearCrack) continue;
+    let d = 0; for (let k = 1; k <= 4 && !d; k++) for (const [a, b] of [[0, k], [k, 0], [k, k]]) if (!d && rim(i + a, j + b)) d = k;
+    let front = false; for (let a = 0; a <= 6 && !front; a++) for (let b = 0; b <= 6; b++) if ((a || b) && a + b <= 8 && rim(i - a, j - b)) { front = true; break; }
+    if (!d && !front) continue;
+    area[k0] = 1;
+    if (d && !front) { tiles[j][i] = 'გ'; heights[j][i] = (4 + d + Math.floor(vnoise(i, j, 'pr', 3) * 2.2)).toString(36); rock[k0] = d; continue; }
+    tiles[j][i] = ' '; heights[j][i] = '0';
+  }
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (F[j * W + i]) tiles[j][i] = looks[j * W + i].floor[0];
+  return { F, rock, area };
+}
+/** the rock round the cracks: behind each (north and west of a crack's floor, up to five out) it rises a step a tile, its
+ *  top crusted with glass (or under snow on the Split, `snow`); in front of a crack (a floor within six to its north-west:
+ *  the camera's side) nothing, so no rock stands between the camera and a fight (docs/level-design-rules.md §1.1). The
+ *  Rim's own ground (`skip`) is the pass's */
+function glassGround(W, D, tiles, heights, open, skip, snow) {
+  const inb = (i, j) => i >= 0 && j >= 0 && i < W && j < D, fl = (i, j) => inb(i, j) && open(i, j);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (skip && skip[j * W + i]) continue;
+    if (heights[j][i] !== '0') continue;
+    let d = 0; for (let k = 2; k <= 5 && !d; k++) for (const [a, b] of [[0, k], [k, 0], [k, k], [1, k], [k, 1]]) if (!d && fl(i + a, j + b)) d = k;
+    if (!d) continue;
+    let front = false; for (let a = 0; a <= 6 && !front; a++) for (let b = 0; b <= 6; b++) if ((a || b) && a + b <= 8 && fl(i - a, j - b)) { front = true; break; }
+    if (front) continue;
+    tiles[j][i] = 'ს'; heights[j][i] = Math.min(12, WALL + d - 1 + Math.floor(vnoise(i, j, 'gg', 3) * 2)).toString(36);
+  }
+  if (snow) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (tiles[j][i] === 'ს') tiles[j][i] = 'ტ';
+}
+/** what a crack's walls carry (the faces the camera sees, south and east, as the frost's icicles): along each run, on an
+ *  uneven beat (§4.6, beats), a seam of the Ember's light up the face, a ledge of glass grown out of it, or glass on the
+ *  wall's top; and across each fighting room's floor a split or two, its glass lit, from the wall's foot. The room's own
+ *  light a cool violet pool at its middle (the seams the warmth of nothing) */
+function glassDress(W, D, tiles, heights, open, looks, gtrim, add, clear, L, x0, y0) {
+  const FLR = String(FLOOR), lines = new Map(), push = (key, t) => (lines.get(key) || lines.set(key, []).get(key)).push(t);
+  const glassy = (i, j) => open(i, j) && !!looks[j * W + i]?.glass;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (heights[j][i] === FLR || heights[j][i] === '0' || tiles[j][i] === ' ') continue;
+    const hy = parseInt(heights[j][i], 36); if (hy < WALL - 1) continue;   // (a near wall broken down low: none)
+    if (glassy(i, j + 1)) push(`s|${j + 1}`, [i, hy]);
+    if (glassy(i + 1, j)) push(`e|${i + 1}`, [j, hy]);
+  }
+  const busy = (x, z) => clear.some((c) => Math.abs(x - c.x) < c.r && Math.abs(z - c.z) < c.r);
+  for (const [key, ts] of lines) {
+    ts.sort((a, b) => a[0] - b[0]);
+    const [side, c0] = key.split('|'), c = +c0, along = side === 's', on = beats(ts.length, key, 'gw');
+    ts.forEach(([t, hy], q) => {
+      if (!on[q]) return;
+      const x = along ? t + 0.5 : c, z = along ? c : t + 0.5, h = hash('gw', key, t), top = hy * 0.5;
+      if (busy(x, z)) return;
+      const kind = ['gseam', 'gledge', 'gtop', 'gledge', 'gseam'][h % 5];
+      gtrim.push({ k: kind, x: r2(x), z: r2(z), n: along ? 'z' : 'x', top: r2(top), seed: h % 997 });
+    });
+  }
+  if (!L.plan) return;
+  for (const r of L.rooms) {
+    if (!KIT_LOOK[r.kit]?.glass) continue;
+    const cx = (r.cx - x0) / 2, cz = (r.cy - y0) / 2, hw = r.rw / 4, hh = r.rh / 4;
+    if (r.role !== 'entrance') add({ type: 'light', x: r2(cx), z: r2(cz + hh * 0.2), dy: 3, color: '#ece8ff', intensity: 4.6, distance: r2(Math.min(12, Math.max(6, Math.min(hw, hh) * 1.3))), flicker: 0, nightOnly: false });
+    // a split or two across the floor from the back wall's foot, wandering toward the room's middle and stopping short of it
+    for (let q = 0, n = r.rw * r.rh > 900 ? 2 : 1; q < n; q++) {
+      const h = hash('gc', r.id, q), along = (h & 1) === 0, u = ((h >> 1) % 100) / 100 - 0.5, pts = [];
+      let x = along ? cx + u * hw * 1.4 : cx - hw + 0.3, z = along ? cz - hh + 0.3 : cz + u * hh * 1.4;
+      for (let s = 0, m = 4 + (h % 3); s < m; s++) { pts.push([r2(x), r2(z)]); const a = ((hash('gs', r.id, q, s) % 100) / 100 - 0.5) * 1.2; x += along ? a : 0.8 + Math.abs(a) * 0.3; z += along ? 0.8 + Math.abs(a) * 0.3 : a; }
+      gtrim.push({ k: 'gcrack', pts, seed: h % 997 });
+    }
+  }
+}
+/** the Soulcracks' pieces (sim/world.js, H3; their footprints the sim's): each a set piece of ours (world.js buildGlass) */
+const GLASS_3D = {
+  // the glass grown out of the back wall in shelves (3 along it, 2 deep: the anchor the front middle)
+  glass_shelf: (x, z, h, k, { gtrim, wall }) => { const n = wall?.side === 'w' ? 'x' : 'z'; gtrim.push({ k: 'gshelf', x: n === 'x' ? r2(wall.x + 0.5) : x, z: n === 'z' && wall ? r2(wall.z + 0.5) : z, n, seed: h % 997 }); },
+  // a spire 2 × 2 (the anchor its south-east tile: the middle at the anchor's north-west corner)
+  glass_spire: (x, z, h, k, { gtrim }) => gtrim.push({ k: 'gspire', x: r2(x - 0.25), z: r2(z - 0.25), s: r2(0.9 + (h % 5) * 0.08), seed: h % 997 }),
+  // a pilgrim glassed where he sat: its own piece, keyed by its tile, so the one the Glass Prior wakes goes the frame its
+  // prop does (hybrid.js glassGone) and comes back if the sim puts it back
+  fused_pilgrim: (x, z, h, k, { gtrim, tx, ty }) => gtrim.push({ k: 'fused', key: `${tx},${ty}`, x, z, rot: r2(Math.PI * 0.25 + ((h % 9) - 4) * 0.2), seed: h % 997 }),
+  // a seam of the Ember's light in the rock at a wall's foot, up the face: glowing, a light (the sim's: dresscaps.js LIGHT)
+  light_seam: (x, z, h, k, { gtrim, add, wall, heights }) => {
+    const n = wall?.side === 'w' ? 'x' : 'z', fx = n === 'x' && wall ? r2(wall.x) : x, fz = n === 'z' && wall ? r2(wall.z) : z;
+    const bi = n === 'x' ? Math.floor(fx) - 1 : Math.floor(fx), bj = n === 'z' ? Math.floor(fz) - 1 : Math.floor(fz), top = Math.max(3, (parseInt(heights[bj]?.[bi] || '6', 36) || 6) * 0.5);
+    gtrim.push({ k: 'lseam', x: fx, z: fz, n, top, seed: h % 997 });
+    add({ type: 'light', x: n === 'x' ? r2(fx + 0.8) : fx, z: n === 'z' ? r2(fz + 0.8) : fz, dy: 1.4, color: '#dcd2ff', intensity: 4.2, distance: 5.5, flicker: 0.05, nightOnly: false });
+  },
+  // the Cult's racks (2 along the wall: the anchor its east or south tile), the lanterns on them left half filled from the
+  // seam (the full ones gone on up the Stair: the story's), glowing dimmer; a small light of their own
+  lantern_rack: (x, z, h, k, { gtrim, add, wall }) => {
+    const n = wall?.side === 'w' ? 'x' : 'z', cx = n === 'z' ? r2(x - 0.25) : x, cz = n === 'x' ? r2(z - 0.25) : z;
+    gtrim.push({ k: 'lrack', x: cx, z: cz, n, seed: h % 997 });   // (no light of its own: their glass is lit, and the floor's lights are the seams')
+  },
+  // the doorways' lamps (the sim's lantern): a post of the basalt with a lamp of the glass on it, the Ember's light in it
+  lantern: (x, z, h, k, { gtrim, add }) => { gtrim.push({ k: 'glamp', x, z, seed: h % 997 }); add({ type: 'light', x, z, dy: 1.6, color: '#e6e0ff', intensity: 2.4, distance: 4.5, flicker: 0.06, nightOnly: false }); },
+};
+
 /** @param {any} w @param {{ region?: string, stairs?: string, walls?: string, lampsOut?: string[]}} [o] */
 function dungeon(w, o = {}) {
   const cells = w.level.cells;
@@ -3008,11 +3162,11 @@ function dungeon(w, o = {}) {
   // (a building's inside: its kits all inside ones, the first its floor's; wherever it stands)
   // (a coast floor, coastGround: its kits room by room, the sea round them; with no kit of its own, its sea cave's)
   const coast = one.some((k) => KIT_LOOK[k]?.coast);
-  const kit0 = w.kit || (one.length === 1 && SITES[w.site]?.region === 'reach' ? one[0] : one.length && (one.every((k) => KIT_LOOK[k]?.inside) || one.every((k) => KIT_LOOK[k]?.forest)) ? one[0] : one.length === 1 && SITE_KIT[w.site]?.[one[0]] ? SITE_KIT[w.site][one[0]] : null)   // (the Ninth Milestone: its one kit's own look, SITE_KIT)
+  const kit0 = w.kit || (one.includes('glasscrack') ? 'glasscrack' : one.length === 1 && SITES[w.site]?.region === 'reach' ? one[0] : one.length && (one.every((k) => KIT_LOOK[k]?.inside) || one.every((k) => KIT_LOOK[k]?.forest)) ? one[0] : one.length === 1 && SITE_KIT[w.site]?.[one[0]] ? SITE_KIT[w.site][one[0]] : null)   // (the Ninth Milestone: its one kit's own look, SITE_KIT)
     || (coast ? one.find((k) => KIT_LOOK[k].coast === 'cave') || one.find((k) => KIT_LOOK[k]?.coast) : null);
   const kit = (kit0 && SITE_KIT[w.site]?.[kit0] && KIT_LOOK[SITE_KIT[w.site][kit0]]?.barn) ? SITE_KIT[w.site][kit0] : kit0;   // (the First Barn's own look for the granary kit, G6)
   const gen = KIT_LOOK[kit] ? null : landLook(w);   // (a generated floor outside the Vale: its land's looks, item 11)
-  const look = KIT_LOOK[kit] || gen || THEME_LOOK[w.theme] || DEFAULT_LOOK;
+  const look = (kit === 'glasscrack' && one.includes('pass') ? KIT_LOOK.glassrim : KIT_LOOK[kit]) || gen || THEME_LOOK[w.theme] || DEFAULT_LOOK;   // (the Soulcracks' Split, its Rim the pass's ledge: H3)
   const tiles = grid(W, D, look.wall), heights = grid(W, D, '6'), pools = w.pools || new Set();
   // an authored floor (plans.js) is dressed room by room: each room in its own kit's stone (the Keep's barracks in dressed
   // stone, its cellars' cave in rock), a dug room (a 'cave') walled in rock whatever its kit; the halls in the floor's
@@ -3089,6 +3243,9 @@ function dungeon(w, o = {}) {
     // a wall in the stone of the room it stands by (an authored floor's rooms differ; elsewhere the floor's one look)
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const n = open(i + di, j + dj) ? looks[(j + dj) * W + i + di] : null; if (n && n !== look) { tiles[j][i] = n.wall; dj = di = 2; } }
   }
+  // (H3, the Soulcracks: the Rim's ledge and drop as the pass's, then the rock rising behind each crack)
+  const rimG = look.rim ? rimGround(W, D, tiles, heights, open, looks) : null;
+  if (look.glass) glassGround(W, D, tiles, heights, open, rimG?.area, !!look.rim);
   // (a coast floor: each room's own ground round it, the sea past it all; before the walls are cut and dressed below)
   const propTiles = new Set(); if (coast) for (const [k] of w.props || []) { const [tx, ty] = k.split(',').map(Number); propTiles.add(Math.floor((ty - y0) / 2) * W + Math.floor((tx - x0) / 2)); }
   if (coast) coastGround(W, D, tiles, heights, open, looks, roomOf, propTiles);
@@ -3133,7 +3290,7 @@ function dungeon(w, o = {}) {
   const add = (ob) => { count[ob.type] = (count[ob.type] || 0) + 1; const o = { id: `${ob.type}_${count[ob.type]}`, ...ob }; objects.push(o); return o; };
   const drop = (o) => { const i = objects.indexOf(o); if (i >= 0) objects.splice(i, 1); };   // (a lantern's light gone with it: a corner's stores take its bay)
   const trim = inside || wholeFaces || barrowy || look.forest || coast ? [] : null;
-  const ptrim = look.pass || look.frost ? [] : null, passIce = /** @type {[number, number][]} */ ([]), cornice = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
+  const gtrim = look.glass ? [] : null, ptrim = look.pass || look.frost || look.rim ? [] : null, passIce = /** @type {[number, number][]} */ ([]), cornice = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
   // (the room a floor tile of Luminati's is in: a palace's bays dress by what their room was for, palaceRun)
   const roomAt = (i, j) => { if (!L.plan) return null; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = cells.get(`${x0 + 2 * i + dx},${y0 + 2 * j + dy}`); if (c && c.room >= 0) return L.rooms[c.room]; } return null; };
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
@@ -3161,8 +3318,12 @@ function dungeon(w, o = {}) {
   const cutAt = stairLights.cut ? (stairLights.cut.south ? [{ x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.edge, r: 2 }] : stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)
   if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...cutAt, ...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
   if (look.frost) frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt);
+  // (H3: the Rim's cliff, the cloud and the rock behind it, as the pass's; the cracks' walls and floors dressed in their glass)
+  if (rimG) passDress(W, D, rimG, heights, looks, add, ptrim, [], (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })));
+  if (gtrim) glassDress(W, D, tiles, heights, open, looks, gtrim, add, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1 })), L, x0, y0);
   if (wet) { if (wet.trim.length) sprites.push({ wet: { pieces: wet.trim } }); for (const sh of wet.sheets) sprites.push({ shallows: sh }); for (const l of wet.lights) add(l); }
-  if (crown) for (const c of crown) if (heights[c.j]?.[c.i] === c.h && !(coast && c.sprite)) { add({ ...c.ob(X, Z), onWall: true }); if (c.sprite) sprites.push(c.sprite); }   // (onWall: on a wall's top, not the room's own)   // (what stands on the walls' tops, where the stairs didn't take the wall; a coast floor's rock takes no candles)
+  if (crown) for (const c of crown) if (heights[c.j]?.[c.i] === c.h && !(coast && c.sprite)) { if (gtrim && c.sprite) { gtrim.push({ k: 'gtop', x: r2(c.i + 0.5), z: r2(c.j + 0.5), top: r2(parseInt(c.h, 36) * 0.5), up: true, seed: hash('gp', c.i, c.j) % 997 }); continue; }   // (H3: a pier's candles a cluster of glass on the Soulcracks' walls)
+    add({ ...c.ob(X, Z), onWall: true }); if (c.sprite) sprites.push(c.sprite); }   // (onWall: on a wall's top, not the room's own)   // (what stands on the walls' tops, where the stairs didn't take the wall; a coast floor's rock takes no candles)
   // (H2: the cut steps' post, its lamp's glass lit and no light of its own: the floor's lights kept to the pass's count)
   for (const l of stairLights) if (l.post) { if (ptrim) ptrim.push({ k: 'post', x: X(l.x), z: Z(l.y), seed: hash('cutpost', l.x, l.y) % 997, lamp: true }); } else add(l.glow ? { type: 'light', x: X(l.x), z: Z(l.y), dy: l.dy, color: l.glow.color, intensity: l.glow.intensity * (look.fill && look.inside ? 0.45 : 1), distance: l.glow.distance * (look.fill && look.inside ? 0.7 : 1), flicker: 0.08, nightOnly: false }
     : { type: 'wallTorch', x: X(l.x), z: Z(l.y), rotation: 0, dy: l.dy ?? 1.4, opts: { embers: true } });
@@ -3184,6 +3345,8 @@ function dungeon(w, o = {}) {
     if (coast && coastProp(kind, x, z, h, looks[Math.floor(z) * W + Math.floor(x)], { add, trim, open, room: roomAtProp(w, k) })) continue;
     if (WET_PROPS.has(kind)) continue;                              // (deep water: the floor's own, wetGround)
     if (MAGMA_3D[kind]) { MAGMA_3D[kind](tx, ty, h, { X, Z, add, sprites, props: w.props }); continue; }
+    if (gtrim && GLASS_3D[kind]) { GLASS_3D[kind](x, z, h, kind, { gtrim, add, tx, ty, heights, wall: wallOf(open, W, D, x, z) }); continue; }   // (H3: the Soulcracks' pieces)
+    if (look.rim && PASS_3D[kind] && roomLook(w.level.cells.get(k))?.pass) { PASS_3D[kind](x, z, h, kind, { add, trim, ptrim, open, heights, wall: wallOf(open, W, D, x, z) }); continue; }   // (the Rim's posts and cairns, the pass's)
     if (look.pass && kind === 'pass_ice') { passIce.push([x, z]); continue; }
     if (look.pass && kind === 'cornice') { cornice.push([tx, ty]); continue; }   // (H2: the Last Ledge's snow lip, gathered: corniceLip)   // (a frozen pool's ice, gathered: one pool, its rim lit)
     if (inside && look.pass && PASS_3D[kind]) { PASS_3D[kind](x, z, h, kind, { add, trim, ptrim, open, heights, wall: wallOf(open, W, D, x, z) }); continue; }
@@ -3235,15 +3398,16 @@ function dungeon(w, o = {}) {
   // (H2, round 2 of the cut down: on the Upper Stair the Switchbacks' back is the map's edge, one row of rock, so the steps
   // on down the face are drawn past it, ours: world.js 'cutsteps', its slabs going down into the cloud between tall cheeks)
   if (ptrim && stairLights.cut && !stairLights.cut.up) { const c = stairLights.cut; ptrim.push(c.south ? { k: 'cutsteps', n: 'z', south: true, x: (c.a0 + c.a1 + 1) / 2, z: c.edge, w: c.a1 - c.a0 + 1, seed: 7 } : { k: 'cutsteps', n: c.v ? 'x' : 'z', x: c.v ? c.far : (c.a0 + c.a1 + 1) / 2, z: c.v ? (c.a0 + c.a1 + 1) / 2 : c.far, w: c.a1 - c.a0 + 1, seed: 7 }); }
+  if (gtrim && gtrim.length) sprites.push({ glass: { pieces: gtrim } });
   if (ptrim) { if (passIce.length) ptrim.push({ k: 'pool', cells: passIce }); if (cornice.length) ptrim.push(corniceLip(cornice, X, Z)); sprites.push({ pass: { pieces: ptrim } }); }
   const level = frame({ name: w.siteName || 'The Old Barrows', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'up' },
     // (black beyond the walls, as Emberlit's: a backdrop colour, which the fog takes too, so the far rooms fade to it)
     environment: look.forest ? { timeOfDay: look.hour, border: 'none', outerScenery: false, godRays: false, interior: false, dust: true, greenwood: true, backdrop: look.backdrop }   // (open air, the air ours: world.js greenwoodAir; past the edges the mist and the gloom, not Luminati's outer woods: round 1, its bright autumn clumps stood at the frame's foot)
-      : { timeOfDay: look.hour, border: 'none', outerScenery: false, godRays: false, interior: !look.open, backdrop: look.backdrop || '#040306', ...(look.water ? { harbour: true } : {}), ...(look.pass ? { pass: true } : {}), ...(wet ? { wet: wetLook.wet } : {}), ...(coast ? { coast: true } : {}) },   // (open: the pass, under the sky)
+      : { timeOfDay: look.hour, border: 'none', outerScenery: false, godRays: false, interior: !look.open, backdrop: look.backdrop || '#040306', ...(look.water ? { harbour: true } : {}), ...(look.pass || look.rim ? { pass: true } : {}), ...(wet ? { wet: wetLook.wet } : {}), ...(coast ? { coast: true } : {}) },   // (open: the pass, under the sky)
     // (a channel's water still, its own colours: world.js wetAir)
     water: look.water ? { flow: [0.03, 0.05], reflect: 0.45, neutral: 0.7 } : wet && wet.deep ? { flow: [0.01, 0.02], reflect: 0.12, neutral: 0.5 } : coast ? COAST_WATER : null, waterLevel: look.water || coast ? DOCK_WL : wet && wet.deep ? WET_WL : 0.4 });   // (a harbour's water nearly still, the fog's colour in it: world.js harbourAir)
   if (look.vents) vents(W, D, heights, open, add, look.vents);   // (the vault's and the deep forges' ember beds)
-  const amb = ambientOf(kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
+  const amb = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
   return { level, sprites, ambient: amb, ...(look.held != null ? { hour: look.held } : {}), origin: { x: x0, y: y0 }, stats: { ...count, ours: sprites.length, size: W * 1000 + D, ...(wet ? { deep: wet.deep, deepPartial: wet.partial, shallow: wet.sheets.reduce((n, q) => n + q.cells.length / 4, 0) } : {}) } };   // (hour: a look's held hour, the pass's day: hybrid.js)
 }
 
