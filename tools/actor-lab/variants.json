@@ -11789,5 +11789,182 @@
     "chest": 1.1
    }
   }
+ },
+ {
+  "id": "PR1",
+  "cls": "Heights",
+  "label": "Praetorian \u00b7 the Praetory (the Empress's bound guard at their posts: Highmarch's legion in the Guard's own colours, blackened plate fitted in gilt, the Guard's purple-black, a white crest, a tower shield with a gilt laurel; a mask of pale iron where the face was, its slits lit the guard-lamp's pale gold; snow frozen on the crown, rime on the shoulders, icicles off every brim; heights-plan.md \u00a74c)",
+  "model": "Knight",
+  "show": [
+   "Knight_Cape"
+  ],
+  "hold": {
+   "handslot.r": "praetorsword",
+   "handslot.l": "praetorshield"
+  },
+  "wear": {
+   "head": "praetorhelm",
+   "chest": "praetorrime",
+   "hips": "praetorkilt"
+  },
+  "swatches": [
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#565a64",
+     "#16181c"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     0
+    ],
+    "to": [
+     "#c4a04c",
+     "#3e2e10"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#4e2c4c",
+     "#160a16"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#3a2c24",
+     "#120c08"
+    ]
+   },
+   {
+    "tile": [
+     4,
+     0
+    ],
+    "to": [
+     "#30323a",
+     "#0e0f12"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#30323a",
+     "#0e0f12"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#565a64",
+     "#16181c"
+    ]
+   }
+  ],
+  "face": {
+   "skin": "#8a8c92",
+   "hair": "bald",
+   "eyes": "narrow",
+   "iris": "grey",
+   "mouth": "line",
+   "nose": "long",
+   "shape": "normal",
+   "expression": "stern"
+  },
+  "pose": [
+   "Blocking",
+   0.5
+  ],
+  "height": 1.02
+ },
+ {
+  "id": "PRB1",
+  "cls": "Boss",
+  "label": "The Glass Legate \u00b7 the Legate's Hall (the Ashbound officer Aurelle left to guard her last letter: a legate of the old harness on the skeleton, a gilt cuirass gone dark, the Guard's purple-black cloak frozen stiff, an officer's crest worn side to side and a laurel; the crater's glass grown out of him at every joint, violet-white; the sealed letter-case at his left hip; heights-plan.md \u00a74c)",
+  "model": "Skeleton_Warrior",
+  "hold": {
+   "handslot.r": "legatesword"
+  },
+  "wear": {
+   "head": "legatehelm",
+   "chest": "legatecuirass",
+   "hips": "lettercase",
+   "upperarm.l": "legatejoint",
+   "upperarm.r": "legatejoint",
+   "lowerarm.l": "legatejoint",
+   "lowerarm.r": "legatejoint",
+   "lowerleg.l": "legatejoint",
+   "lowerleg.r": "legatejoint",
+   "upperleg.l": "legatejoint",
+   "upperleg.r": "legatejoint"
+  },
+  "eyes": "0xd8c8ff",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#d8d4cc",
+     "#4a4640"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#4a2a48",
+     "#140a14"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#8a8478",
+     "#2a2620"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#5a4a38",
+     "#1a140e"
+    ]
+   }
+  ],
+  "height": 1.06,
+  "frame": {
+   "scale": {
+    "chest": 1.08
+   }
+  }
  }
 ]
