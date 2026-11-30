@@ -2781,6 +2781,7 @@ function buildMagma(cells) {
 //   post, cairn, shrine: the pilgrims' prayer posts, cairns and the wayside shrine;
 //   iceshell, icicles: the Praetory's guard frozen at his post, the icicles along its walls' tops.
 const PASS_CLOUD = '#a9bad6', PASS_FL = 1.0;
+let wgateDark = null, wgateFlame = null;   // (H4: the Praetory's watch gate's doorway and torches)
 let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null, passBronze = null;
 const passR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
 function buildPass(pieces) {
@@ -3029,6 +3030,34 @@ function buildPass(pieces) {
       const sh = g.build('ember:iceshell', { castShadow: false }).group; sh.traverse((o) => { if (o.isMesh) { o.renderOrder = 3; o.castShadow = false; } }); sh.updateMatrixWorld(true); extra.push(sh);
       b.tinted([1.05, 1.06, 1.1], () => b.lathe('pass_cap', [{ y: 0, r: 0.72 }, { y: 0.05, r: 0.6 }, { y: 0.07, r: 0 }], { segments: 10, at: [p.x, FL, p.z] }));
       halo(p.x, p.z, 1.1, FL + 0.09);   // (round 5: the ice glowing faintly blue round him)
+    } else if (p.k === 'wgate') {
+      // (H4: the Praetory's watch gate on the Heights' overland, convert.js heightsDoors) a gatehouse front of the frostkeep's
+      // dressed stone facing east (+x) onto the spur, `w` wide across z, `d` deep behind it (on the sim's solid tiles there):
+      // two piers and a lintel over a doorway gone black, a pediment with the Guard's badge in gilt (a lamp in a ring), snow
+      // along every top, icicles off the lintel, rime at the piers' feet; a torch on a bracket on each pier's face
+      const tx = p.x, tz = p.z, Wd = p.w || 2, Dp = p.d || 1, PH = 2.4, PW = 0.5, back = tx - Dp / 2;
+      b.tinted([0.92, 0.94, 1.0], () => {
+        for (const s2 of [-1, 1]) b.box('frost_wall', [Dp, PH, PW], { at: [back, FL + PH / 2, tz + s2 * (Wd / 2 - PW / 2)] });
+        b.box('frost_wall', [Dp, 0.62, Wd], { at: [back, FL + PH + 0.31, tz] });
+        b.box('frost_wall', [Dp * 0.8, 0.4, Wd * 0.6], { at: [back, FL + PH + 0.82, tz] });   // (the pediment's block)
+        b.box('frost_wall', [Dp + 0.06, 0.12, Wd + 0.3], { at: [back, FL + PH + 0.62, tz] });
+      });
+      wgateDark ||= new THREE.MeshBasicMaterial({ color: '#08080c' });
+      b.box(wgateDark, [0.06, PH - 0.1, Wd - 2 * PW], { at: [tx - 0.3, FL + (PH - 0.1) / 2, tz] });   // (the doorway: black, a hand's depth in; round 1, at the gate's back, it read as a passage through a block)
+      b.tinted([1.2, 0.98, 0.56], () => { b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.18 }, { y: 0.03, r: 0.15 }, { y: 0.031, r: 0 }], { segments: 12, at: [tx + 0.03, FL + PH + 0.82, tz], rot: [0, 0, -Math.PI / 2] }); b.box('metal', [0.03, 0.16, 0.06], { at: [tx + 0.05, FL + PH + 0.82, tz] }); });   // (the badge)
+      b.tinted([1.05, 1.06, 1.1], () => { b.box('pass_cap', [Dp * 0.8 + 0.06, 0.1, Wd * 0.6 + 0.06], { at: [back, FL + PH + 1.06, tz] }); b.box('pass_cap', [Dp + 0.1, 0.12, Wd + 0.36], { at: [back, FL + PH + 0.71, tz] }); b.lathe('pass_cap', [{ y: 0, r: 0.9 }, { y: 0.05, r: 0.7 }, { y: 0.07, r: 0 }], { segments: 10, at: [tx - 0.2, FL, tz], scale: [0.6, 1, 1.3] }); });
+      for (let k = 0; k < 9; k++) { const L = 0.18 + R(k + 3) ** 1.5 * 0.55, r = 0.04 + R(k + 5) * 0.04; b.lathe(passFall, [{ y: 0, r: 0.004 }, { y: L * 0.7, r: r * 0.65 }, { y: L, r }], { segments: 5, at: [tx + 0.04, FL + PH - L, tz - Wd / 2 + 0.2 + k * (Wd - 0.4) / 8] }); }
+      b.tinted(TAV_IRON, () => { for (const s2 of [-1, 1]) { const zz = tz + s2 * (Wd / 2 - PW / 2); b.box('metal', [0.3, 0.05, 0.05], { at: [tx + 0.15, FL + 1.6, zz] }); b.lathe('metal', [{ y: 0, r: 0.03 }, { y: 0.12, r: 0.08 }, { y: 0.16, r: 0.09 }], { segments: 6, at: [tx + 0.3, FL + 1.6, zz] }); } });
+      wgateFlame ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb050').multiplyScalar(2.2), fog: false });
+      for (const s2 of [-1, 1]) b.lathe(wgateFlame, [{ y: 0, r: 0.07 }, { y: 0.14, r: 0.04 }, { y: 0.24, r: 0 }], { segments: 5, at: [tx + 0.3, FL + 1.76, tz + s2 * (Wd / 2 - PW / 2)] });   // (the torches' flames)
+    } else if (p.k === 'hatch') {
+      // (H5: the Hospice Charnel's cellar door, convert.js heightsDoors) the hatch's two leaves of old boards laid back flat
+      // either side of the steps, iron straps on them and a ring, snow drifted over their edges; the cut's back edge kerbed
+      const tx = p.x, tz = p.z, Wd = p.w || 1.5;
+      b.tinted([0.5, 0.42, 0.34], () => { for (const s2 of [-1, 1]) b.box('furniture_wood', [0.7, 0.08, Wd], { at: [tx + s2 * (Wd / 2 + 0.4), FL + 0.04, tz], rot: [0, 0, s2 * 0.08] }); });
+      b.tinted(TAV_IRON, () => { for (const s2 of [-1, 1]) for (const dz of [-0.35, 0.35]) b.box('metal', [0.66, 0.02, 0.07], { at: [tx + s2 * (Wd / 2 + 0.4), FL + 0.09, tz + dz] }); b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.09 }, { y: 0.02, r: 0.07 }, { y: 0.021, r: 0 }], { segments: 8, at: [tx + Wd / 2 + 0.5, FL + 0.1, tz] }); });
+      b.tinted([0.86, 0.88, 0.94], () => b.box('frost_wall', [Wd + 0.2, 0.12, 0.2], { at: [tx, FL + 0.06, tz - Wd / 2 - 0.1] }));
+      b.tinted([1.05, 1.06, 1.1], () => { for (const s2 of [-1, 1]) b.lathe('pass_snow', [{ y: 0, r: 0.4 }, { y: 0.08, r: 0.2 }, { y: 0.1, r: 0 }], { segments: 7, at: [tx + s2 * (Wd / 2 + 0.75), FL + 0.06, tz + 0.3], scale: [1, 1, 1.4] }); });
     } else if (p.k === 'altar') {
       // (H4, the Praetory's Barracks Chapel: the sim's chapel_altar, 2 along its back wall) the guard's altar: a block of the
       // fort's dressed stone on a step, a frontal of the Guard's purple-black gone stiff with frost hung over its face, the
@@ -4288,7 +4317,7 @@ registerTextureSet((K) => {
     s.each((x, y, i) => {
       const c = s.get(x, y), l = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]);
       let R = c[0] + (l - c[0]) * k, G = c[1] + (l - c[1]) * k, B = c[2] + (l - c[2]) * k;   // (drained)
-      R = R * 0.9 + 14; G = G * 0.96 + 16; B = B * 1.08 + 22;                                // (cooled, a step paler)
+      R = R * 0.88 + 6; G = G * 0.94 + 9; B = B * 1.05 + 15;                                 // (cooled, a touch paler: round 1's step paler and the snow over it went past the warm palace's light)
       const q = K.hash2(x, y, seed + 1), hf = s.hf[i] ?? 0.5;
       let m = 0; if (hf > 0.62 && q < rime * (1 + (N[i] - 0.5) * 2)) m = 0.7; else if (q < rime * 0.25) m = 0.45;   // (rime on what stands proud; a fleck anywhere)
       if (glaze && N[i] > 1 - glaze) m = Math.max(m, 0.35 + (N[i] - (1 - glaze)) * 1.2);                             // (the floor's ice, in drifts)

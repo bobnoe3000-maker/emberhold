@@ -642,6 +642,7 @@ function outdoor(w, region) {
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
   if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
   if (region === 'heights' && w.kind === 'overland') cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (H3: the Soulcracks' splits and their door)
+  if (region === 'heights' && w.kind === 'overland') heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -924,12 +925,12 @@ KIT_LOOK.palace = { floor: ['(', ')'], yard: '/', wall: '|', cave: '|', hour: 19
 // Soulcracks' black glass grown in over the chequer near the walls and up the walls' tops (iceDress, buildGlass), and the
 // sim's glass_shelf and glass_spire props in the Long Gallery and the Legate's Hall (GLASS_3D); a colder light: a cold
 // fill, the rooms' pools a moonlit blue-white, only the candelabra warm against it
-const GLASSKEEP_FILL = { sky: [0.8, 0.86, 1.02], ground: [0.48, 0.48, 0.55], lamps: 1.9 };
+const GLASSKEEP_FILL = { sky: [0.68, 0.74, 0.9], ground: [0.4, 0.4, 0.47], lamps: 1.9 };   // (round 1: at the warm palace's strength the rime and the snow took the rooms' middles to luma 108–126, over the warm palace's 87–105: a cold light is not a brighter one)
 KIT_LOOK.glasskeep = { ...KIT_LOOK.palace, floor: ['ჲ', 'ჱ'], yard: 'ჳ', wall: 'ჴ', cave: 'ჴ', hour: 20.2, fill: GLASSKEEP_FILL, ice: 'palace', iceGlass: 'ჶ' };
 // (H5) the Hospice Charnel: the ossuary kit under the Frozen Hospice's Long Dormitory, the snow blown in at its door and the
 // bones iced to their shelves: its stone and its bones in their rimed twins, icicles along the walls' tops, snow at the
 // way in and along the walls' feet nearest it (iceDress); the candles warm, the fill cold
-const ICECRYPT_FILL = { sky: [0.84, 0.9, 1.04], ground: [0.46, 0.44, 0.48], lamps: 2.2 };
+const ICECRYPT_FILL = { sky: [0.7, 0.76, 0.9], ground: [0.38, 0.37, 0.41], lamps: 2.2 };   // (round 1: 102–129 against the Haddow ossuary's 81)
 KIT_LOOK.iceossuary = { ...KIT_LOOK.ossuary, floor: ['ჷ', 'ჸ'], wall: 'ჹ', cave: 'ჹ', fill: ICECRYPT_FILL, ice: 'ossuary' };
 // (docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13) the pass: the Pilgrims' Stair's ledges in the open air, no
 // walls: the rock at each ledge's back, the drop into the cloud at its front (passGround, passDress), its bridges over
@@ -2330,6 +2331,32 @@ function cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   if (g.length) sprites.push({ tavern: { pieces: g.map((q) => ({ ...q, glass: true })) } });   // (in a batch of ours, `glass`: built as the Soulcracks' glass, world.js placeEnv)
 }
+/** (H4, H5; docs/heights-plan.md §4c) the Praetory's and the Hospice Charnel's doors on the Heights' overland.
+ *  The Praetory: the Guard House's watch gate, a gatehouse front of the frostkeep's dressed stone facing east onto the spur,
+ *  its doorway dark at the exit's west edge, rimed and hung with icicles, a torch either side; its mass behind it to the west
+ *  on the sim's own solid tiles where it has them (nothing on ground the sim walks: the pathing rule), the door's tiles
+ *  trodden snow. The Charnel: the Long Dormitory's cellar, its door's tiles cut a step down into steps of the house's stone,
+ *  the hatch's two leaves laid back flat either side under the snow, a lantern's light down in it
+ *  @param {any} w @param {any} c */
+function heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
+  const g = [], tilesOf = (E) => { const cols = [], rows = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c > E.x0 && c < E.x1 + 0.5) cols.push(i); } for (let j = 0; j < D; j++) { const c = y0 + 2 * j + 1; if (c > E.y0 && c < E.y1 + 0.5) rows.push(j); } return { cols, rows }; };
+  const P = (w.exits || []).find((e) => e.site === 'praetory');
+  if (P) {
+    const { cols, rows } = tilesOf(P);
+    for (const j of rows) for (const i of cols) if (heights[j][i] === '2') tiles[j][i] = 'h';
+    const solid = (x, y) => !isWalkable(w, x + 0.5, y + 0.5), back = solid(Math.floor(P.x0) - 1, Math.floor((P.y0 + P.y1) / 2)) ? 1.0 : 0.3;   // (deep where the sim has the gate's footprint solid)
+    g.push({ k: 'wgate', x: X(P.x0), z: Z((P.y0 + P.y1) / 2), w: r2((P.y1 - P.y0) / 2 + 0.5), d: back, seed: 7, pass: true });
+    for (const s2 of [-1, 1]) add({ type: 'light', x: r2(X(P.x0) + 0.35), z: r2(Z((P.y0 + P.y1) / 2) + s2 * ((P.y1 - P.y0) / 4 + 0.3)), dy: 1.7, color: '#ffb060', intensity: 2.2, distance: 4.5, flicker: 0.12, nightOnly: false });
+  }
+  const C = (w.exits || []).find((e) => e.site === 'hospice_charnel');
+  if (C) {
+    const { cols, rows } = tilesOf(C);
+    for (const j of rows) for (const i of cols) if (heights[j][i] === '2') { tiles[j][i] = 'ჯ'; heights[j][i] = '1'; }   // (a step down: the cellar's steps)
+    g.push({ k: 'hatch', x: X((C.x0 + C.x1) / 2), z: Z((C.y0 + C.y1) / 2), w: r2((C.x1 - C.x0) / 2), seed: 11, pass: true });
+    add({ type: 'light', x: X((C.x0 + C.x1) / 2), z: Z((C.y0 + C.y1) / 2), dy: 0.4, color: '#ffb46a', intensity: 1.8, distance: 3.5, flicker: 0.1, nightOnly: false });
+  }
+  if (g.length) sprites.push({ tavern: { pieces: g } });   // (`pass`: built as the pass's pieces, world.js placeEnv)
+}
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -3102,7 +3129,9 @@ Object.assign(LEGEND, {
   'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
   'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
   // (on the Heights' overland, cracksLand) a split's bottom, black glass, a step under the snow; the door's cut steps down
-  'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
+  'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false },
+  // (H5, heightsDoors) the Hospice Charnel's cellar steps, cut a step down at the Long Dormitory's west end
+  'ჯ': { top: 'frost_flag', side: 'frost_wall', riser: 'frost_wall', stairs: 'N', walkable: true }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
 });
 const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
 const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
