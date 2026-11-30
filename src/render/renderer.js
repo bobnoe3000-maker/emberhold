@@ -1366,7 +1366,9 @@ export function createRenderer(canvas, sim, input) {
   // it held at its post (boss_attention; each held one ringed, battle.js e.attnUntil: skillfx's bossAuras), and gone
   sim.bus.on('bossAttention', (e) => {
     if (e.coming) { banner = { text: `${bossName(e.id)} ${bossLine.attention[0]}`, sub: bossLine.attention[1], until: clock() + 1800, small: true }; moment('boss_attention_told', e, { ally: true, life: e.wind || undefined, ground: e.ground }); return; }
-    if (e.landed) { moment('boss_attention', e, { ally: true, life: (e.hold || 4) + 0.3, ground: e.ground, reached: (e.rooted || []).map((id) => { const g = (sim.world.enemies || []).find((o) => o.id === id); return g ? { id, x: g.x, y: g.y } : null; }).filter(Boolean) }); jolt('stamp', e.x, e.y); return; }
+    if (e.landed) { moment('boss_attention', e, { ally: true, life: (e.hold || 4) + 0.3, ground: e.ground, reached: (e.rooted || []).map((id) => { const g = (sim.world.enemies || []).find((o) => o.id === id); return g ? { id, x: g.x, y: g.y } : null; }).filter(Boolean) }); jolt('stamp', e.x, e.y);
+      for (const c of e.called || []) { moment('praetor_step', { x: c.x, y: c.y, tid: c.id }); puffs.push({ kind: 'frostcrack', x: c.x, y: c.y }); }   // (a Praetorian stepped out of the frozen ranks onto the ground: the rime cracking off him)
+      return; }
     if (e.ended) sfx.end('boss_attention', e.by);
   });
   sim.bus.on('battle', (b) => { if (!b.on) { sfx.endAll(['boss_attention', 'boss_attention_told', 'boss_standing_told', 'boss_lamp_told']); lampTurn = null; } });
