@@ -262,8 +262,10 @@ function figureFor(key, name, T) {
   // a Cult harvester's caught soul (props.js cagepole Cage_Soul): lit only in a cage that holds one (a.empty: the lot's
   // empty cages, dark; the leader's full one burns, the one the Sickpools want broken: lamps.js)
   const souls = []; root.traverse((o) => { if (o.name === 'Cage_Soul') souls.push(o); });
+  // an elite's own parts (props.js `Elite_`: the thorn-warden's holly), hidden but on an elite (a.eliteParts: hybrid.js ELITE_PARTS)
+  const elite = []; root.traverse((o) => { if (/^Elite_/.test(o.name)) elite.push(o); });
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
-  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls,
+  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite,
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
   game.engine.scene.add(root); figs.set(key, f);
   return f;
@@ -390,6 +392,7 @@ function placeFigure(a, key, dt, camAz) {
   else { let df = want - f.yaw; df -= 2 * Math.PI * Math.round(df / (2 * Math.PI)); f.yaw += df * (1 - Math.exp(-dt * 16)); }
   f.root.rotation.y = f.yaw;
   for (const s of f.souls) s.visible = !a.empty;
+  for (const s of f.elite) s.visible = !!a.eliteParts;
   // a Vault in flight (src/render/leap.js): its pose, the chop over the jump's legs, on a model that carries the clips
   if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
   else poseFigure(f, d.clip, Math.min(0.999, u), true);

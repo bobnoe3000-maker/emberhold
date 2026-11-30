@@ -107,7 +107,10 @@ const BIG = /** @type {Record<string, number>} */ ({ kingstone: 2, furnace_nine:
 // party's 88 px cell; a boss's is 114, baked a third taller), so 1.16 for a boss baked at 73 px; never smaller than baked
 const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 /** how much larger than its model a foe is drawn @param {any} e @param {any} [atl] his atlas @param {any} [w] the world */
-const bigOf = (e, atl, w) => BIG[e.kind] || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
+// an elite of these kinds drawn bigger (the thorn-warden gone to holly, the owner: "bigger and heavier than the plain one"; its
+// holly hybrid.js ELITE_PARTS); its bar kept as an elite's, over its head
+const ELITE_BIG = /** @type {Record<string, number>} */ ({ thornwarden: 1.22 });
+const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.kind]) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
 const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid']));   // (they rise from the ground and shamble)
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
@@ -1371,7 +1374,7 @@ export function createRenderer(canvas, sim, input) {
       octx.fillStyle = col; octx.fillRect(sx - bw / 2, sy, bw * Math.max(0, Math.min(1, frac)), bh);
     };
     if (b) {
-      for (const e of w.enemies || []) if (e.hp > 0 && !(e.spawn > 0) && !bigOf(e, null, w)) bar(e.x, e.y, e.hp / e.maxHp, e.elite ? '#ff9a3a' : '#d24a3c', e.elite || e.rival ? 24 : 18);   // (a rival's as long as a party member's)
+      for (const e of w.enemies || []) if (e.hp > 0 && !(e.spawn > 0) && (!bigOf(e, null, w) || (e.elite && !e.boss && ELITE_BIG[e.kind]))) bar(e.x, e.y, e.hp / e.maxHp, e.elite ? '#ff9a3a' : '#d24a3c', e.elite || e.rival ? 24 : 18);   // (a rival's as long as a party member's)
       for (const m of w.allies || []) if (!m.down && m.hp > 0) bar(m.x, m.y, m.hp / maxHpOf(m), '#4f8f74', 14);   // (the Ring's other companies: a cooler green, shorter)
       party.forEach((m, i) => { if (m.down || m.fallen || (i && b.bout && b.bout.alone)) return; const x = i ? (fol[i - 1] || m).x : ix, y = i ? (fol[i - 1] || m).y : iy; const s = sim.state.party[i]; const mx = maxHpOf(s); bar(x, y, s.hp / mx, '#5aa35c', 16); });
       // the room-level · wave pill under the HUD, tinted by how far the room is above you

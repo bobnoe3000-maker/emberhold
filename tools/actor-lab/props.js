@@ -1478,6 +1478,7 @@ export const PROPS = {
     for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2, t = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.24, 4), thorn); const r = 0.6; t.position.set(Math.cos(a) * r, 1.02 + (k % 2) * 0.12, Math.sin(a) * r * 0.9); t.lookAt(Math.cos(a) * 2, 1.4 + (k % 2) * 0.3, Math.sin(a) * 2); t.rotateX(Math.PI / 2); g.add(t); }
     for (let k = 0; k < 6; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 3), leaf); l.scale.z = 0.3; l.position.set((k - 2.5) * 0.06, 1.42 + (k % 2) * 0.06, -0.1 - k * 0.03); l.rotation.set(-0.5 - k * 0.1, k * 0.7, (k - 2.5) * 0.3); g.add(l); }   // the sprig where the plume was
     g.traverse((o) => { if (o.isMesh) o.name = 'Thorn_Helm'; });
+    holly(g, [[-0.45, 1.25, 0.1, 0.2], [0.42, 1.3, -0.1, 1.4], [0.05, 1.5, -0.3, 2.6], [-0.2, 1.1, 0.5, 0.9]], 2.2);   // (the elite's: gone to holly)
     return g;
   },
   // a thorn-warden's bark (the chest's space): plates of bark grown over the dead warden's cuirass, moss in the cracks, the
@@ -1490,6 +1491,7 @@ export const PROPS = {
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4, m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 0), moss); m.scale.set(1, 0.6, 1); m.position.set(Math.sin(a) * 0.4, 0.22 - (k % 3) * 0.14, Math.cos(a) * 0.34); g.add(m); }
     for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + 0.2, t = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.2, 4), thorn); t.position.set(Math.sin(a) * 0.42, -0.12 + (k % 3) * 0.15, Math.cos(a) * 0.36); t.lookAt(Math.sin(a) * 2, t.position.y + 0.3, Math.cos(a) * 2); t.rotateX(Math.PI / 2); g.add(t); }
     for (let k = 0; k < 8; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 3), moss); l.scale.z = 0.3; l.position.set(0.25 - k * 0.05, -0.2 + k * 0.08, 0.3); l.rotation.set(0.4, 0, 0.6 + k * 0.4); g.add(l); }   // (the ivy across the breast)
+    holly(g, [[-0.38, 0.3, 0.05, 0.3], [0.38, 0.32, -0.02, 1.7], [0.0, 0.24, -0.42, 2.9], [-0.2, 0.05, 0.38, 0.6], [0.26, -0.12, 0.34, 2.1], [0.32, 0.1, -0.34, 1.1], [-0.3, -0.1, -0.3, 2.4]], 1.5);   // (the elite's: holly grown out through the bark, shoulders, breast and back)
     return g;
   },
   // a thorn-warden's spear: the warden's own, its shaft gone to a briar stem, thorns all down it, the bronze head green
@@ -1833,6 +1835,21 @@ function formed(geo, form, win = null) {
     form(x, y, z, v); p.setXYZ(i, v.x, v.y, v.z);
   }
   geo.computeVertexNormals(); return geo;
+}
+// the elite thorn-warden's holly (greenwood-plan.md §4d; the owner: "holly grown through the bark, dark glossy leaves, red
+// berries"): sprigs on the helm and the bark plate, `Elite_Holly`, built hidden and shown on an elite alone (world.js
+// placeFigure, hybrid.js ELITE_PARTS: the harvester's caged soul's way). Each prop's holly two meshes, the leaves and the
+// berries; the leaves tipped up off the bark, small (critic round 2: at 0.14 lying flat they read as a green sash, and at
+// 0x1c3a1e they were black at play's size)
+const HOLLY = new THREE.MeshStandardMaterial({ color: 0x2f7030, roughness: 0.25, metalness: 0.1, emissive: 0x0c2208 }), HOLLY_BERRY = new THREE.MeshStandardMaterial({ color: 0xff2a1a, roughness: 0.3, metalness: 0.05, emissive: 0x901208 });
+function holly(g, spots, k = 1) {
+  const leaves = [], berries = [], put = (geo, list, pos, rot, sc) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...sc)); const q = geo.toNonIndexed(); q.applyMatrix4(m); list.push(q); geo.dispose(); };
+  spots.forEach(([x, y, z, a], i) => {
+    for (let q = 0; q < 6; q++) { const t = (q / 6) * Math.PI * 2 + a; put(new THREE.OctahedronGeometry(0.085 * k, 0), leaves, [x + Math.cos(t) * 0.085 * k, y + (q % 2) * 0.06 * k, z + Math.sin(t) * 0.085 * k], [0.9 * Math.sin(t * 3), t, 0.9 * Math.cos(t)], [1.5, 0.35, 0.75]); }
+    for (let q = 0; q < 3 + (i % 2); q++) put(new THREE.SphereGeometry(0.045 * k, 6, 5), berries, [x + (q - 1) * 0.05 * k, y + 0.07 * k, z + 0.05 * k + (q % 2) * 0.03 * k], [0, 0, 0], [1, 1, 1]);
+  });
+  const join = (list) => { const n = list.reduce((a, q) => a + q.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; for (const q of list) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); } const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); return out; };
+  for (const [list, m] of [[leaves, HOLLY], [berries, HOLLY_BERRY]]) { const mesh = new THREE.Mesh(join(list), m); mesh.name = 'Elite_Holly'; mesh.visible = false; g.add(mesh); }
 }
 function hoodShell({ name, cloth, shade, open, rz, tip }) {
   const g = new THREE.Group(); g.name = name; g.userData.helm = true; g.userData.hoodRz = rz;

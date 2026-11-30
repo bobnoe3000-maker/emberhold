@@ -200,10 +200,10 @@ function geoFor(o, toBone, withUv, colour) {
 export function compact(root, merge) {
   root.updateMatrixWorld(true);
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes/.test(o.name); };
+  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes|^Elite_/.test(o.name); };   // (Elite_: shown for an elite alone, world.js placeFigure)
   const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
   const before = meshes.filter(shown).length;
-  for (const o of meshes) if (!shown(o)) o.parent?.remove(o);   // (the loadout's hidden kit: never drawn)
+  for (const o of meshes) if (!shown(o) && !/^Elite_/.test(o.name)) o.parent?.remove(o);   // (the loadout's hidden kit: never drawn; an elite's own parts kept, hidden till one is: world.js placeFigure)
   // the skinned parts, by texture (or material) and bones: KayKit's parts each have a material of their own, one texture,
   // and the loader a skeleton object each, on the same bones
   const skins = new Map();
