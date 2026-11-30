@@ -23,6 +23,7 @@
 // behind Emberlit's black; the sim holds still meanwhile (renderer.transiting), as it does for a bake.
 // Presentation only: reads the sim, writes nothing to it.
 import { convertWorld, GROUND_Y, SIM_FLOOR, ARENA_HOUR } from './convert.js';
+const PLAQUE_PITCH = (41.5 * Math.PI) / 180;   // (a house's roof pitch, the middle of Luminati's 38–45°: serviceTop)
 import { RINGS, paidFor } from '../sim/ring.js';
 import { QS } from '../sim/quests.js';
 import { lookOf } from './looks.js';
@@ -346,6 +347,17 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && (!best || o.x + o.z > best.k)) best = { sv, k: o.x + o.z };
       }
       return best ? best.sv : null;
+    },
+    // (the final pass, pass 19 / luminati-port-plan step 4: the service plaques hung at Emberlit's sprite heights, near
+    // Luminati's roofs, not on them) where a service's plaque hangs as Luminati builds its house: on the front of its roof
+    // just under the ridge (House.js: plinth 0.5, a storey 3, an upper storey 2 jettied 0.25, the roof pitched ~41.5°),
+    // CSS px, or null (no such house drawn)
+    serviceTop: (kind) => {
+      if (!api || built !== sim.world) return null;
+      const hq = houses.find((q) => q.sv.kind === kind); if (!hq) return null;
+      const { o } = hq, op = o.opts, two = (op.stories || 1) > 1, D = op.gableFront ? op.width : op.depth, hs = D / 2 + (two ? 0.25 : 0);
+      const E = (op.plinthHeight ?? 0.5) + (op.storyHeight ?? 3) + (two ? 2 : 0), R = hs * Math.tan(PLAQUE_PITCH);
+      return api.project(o.x, GROUND_Y + E + R * 0.72, o.z + hs * 0.28);   // (on the near slope, a little under the ridge)
     },
     ready: (w) => {
       if (!api) return false;

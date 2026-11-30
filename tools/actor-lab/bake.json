@@ -9839,7 +9839,8 @@
           "clip": "Sit_Floor_StandUp",
           "frames": 8,
           "fps": 14,
-          "once": true
+          "once": true,
+          "to": 0.72
         }
       ],
       "gain": 0.62,

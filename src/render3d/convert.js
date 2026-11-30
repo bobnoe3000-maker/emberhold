@@ -107,6 +107,9 @@ export const LEGEND = {
   // a wharf's decks (docs/docks-dungeon.md): weathered grey planks, and under them only the dark, the piles and the weed
   // at the waterline (round 1: the engine's plank sides read as a stone quay wall)
   _: { top: 'dock_deck', side: 'dock_side', walkable: true },
+  // (the final pass, the water critic: a channel's bridge across a channel running north–south took the deck's planks east–west,
+  // along its way; Luminati never turns a texture: the deck's planks painted the other way, world.js dock_deck_ns)
+  'ӂ': { top: 'dock_deck_ns', side: 'dock_side', walkable: true },
   // the ramparts (docs/ramparts-dungeon.md): the street behind each terrace the houses stand on, and the parapet's stone
   ']': { top: 'rampart_cobble', side: 'rampart_wall', walkable: false }, '[': { top: 'rampart_top', side: 'rampart_wall', walkable: false },
   '{': { top: 'rampart_cobble', side: 'rampart_wall', walkable: true },   // (its terraces' cobbles, quieter than the town's: round 1, "the foes lost in the speckle")
@@ -218,7 +221,9 @@ const HOUSES = [
   [/_farmx?_/, { wall: 'wood_planks_dark', roof: 'roof_thatch', stories: 1 }],
 ];
 const REGION_LOOK = {
-  vale: {},
+  // (the final pass, art-critic-pass-19 #10: Thornwick's red roofs were the most saturated thing in the square against
+  // Emberlit's slate: its tile old and weathered, a brown-red gone dull, lichen in it: world.js roof_oldtile)
+  vale: { redRoof: 'roof_oldtile' },
   fens: { wall: 'wood_planks_dark', upperWall: '', roof: 'roof_thatch' },
   // (the Reach critic, round 1: its houses read as the Heights' blue-slate cottages; Ashgate's are black slag brick under
   // rust tile, the odd roof gone to soot, a timber upper storey dark with it: world doc §3.3)
@@ -516,7 +521,7 @@ function outdoor(w, region) {
     if (reach && /^(wheat|pumpkins)_/.test(id)) continue;      // (Ashgate's fields are the sim's generic town's: nothing grows green in the Reach)
     const house = isHome(w, s) && HOUSES.find(([re]) => re.test(id));
     if (house) {
-      const svc = services.get(id), hh = hash(id, s.x, s.y), { roofs, uppers, stone, ...lk } = look;
+      const svc = services.get(id), hh = hash(id, s.x, s.y), { roofs, uppers, stone, redRoof, ...lk } = look;
       const mine = { ...lk, ...(roofs ? { roof: roofs[hh % roofs.length] } : {}), ...(uppers && (house[1].stories || 1) > 1 ? { upperWall: uppers[(hh >>> 4) % uppers.length] } : {}) };
       // (on exactly the tiles the sim walls for it, its plinth to their edge: outdoor.js homeWalls, the house's size as it
       // was drawn, 82 % by 72 % of the footprint within Luminati's least and most, laid on whole tiles. Walled 12 % in from
@@ -527,7 +532,7 @@ function outdoor(w, region) {
           gableFront: false, sign: false, upperWall: '', ...house[1], ...(/_temple_|_smith_/.test(id) ? { ...mine, wall: stone || 'stone_brick' } : mine), seed: hh % 997,
           // (a service's chimney on its east end, toward the camera: laid on whole tiles the houses moved a little, Luminati
           // drew their chimneys afresh, and Saltmere's chandlery's stood in front of the Stilt House's door, 33 % in view)
-          ...(svc ? { chimneySide: 1 } : {}) } });
+          ...(svc ? { chimneySide: 1 } : {}), ...(redRoof && (mine.roof || house[1].roof) === 'roof_red' ? { roof: redRoof } : {}) } });
       continue;
     }
     const m = /^([a-z]+)_\d/.exec(id), kind = m && m[1];
@@ -964,7 +969,7 @@ KIT_LOOK.pass = { floor: ['ა', 'ბ'], wall: 'გ', cave: 'გ', hour: 10.6, h
 KIT_LOOK.gully = { ...KIT_LOOK.pass, wall: 'დ', cave: 'დ', brown: true };
 // (item 10) the Praetory's frostkeep: the barracks kit's fortress rooms in frost cobbles, walls of dressed stone under
 // rime, icicles along their tops, snow drifted in at the doors, the guard frozen at their posts (frostDress, FROST_3D)
-const FROST_FILL = { sky: [0.66, 0.7, 0.8], ground: [0.36, 0.36, 0.4], lamps: 1.5 };   // (round 1: underground's violet through a cold tint went navy)
+const FROST_FILL = { sky: [0.57, 0.61, 0.71], ground: [0.31, 0.31, 0.35], lamps: 1.5 };   // (the final pass: the Guard House at luma 96–119 was the game's brightest dungeon floor, over the Glass Keep's 93–114: its fill an eighth down, the lamps kept)   // (round 1: underground's violet through a cold tint went navy)
 KIT_LOOK.frostkeep = { floor: ['ზ', 'ზ'],   // (round 2: Luminati's frost cobble, its blue, read navy under the fort's cold fill: our flags, rime in their joints)
    wall: 'ვ', cave: 'ვ', hour: 19.4, mix: 0, frost: true, fill: FROST_FILL };
 // (item 6, docs/art-critic-pass-stone.md) the Reedholm Undercroft: the crypt kit's plan, set pieces and arcade in the reed
@@ -1165,7 +1170,12 @@ const MAGMA_3D = {
     add({ type: 'emitter', x: cx, z: cz, preset: 'embers', dy: 1.4, size: [0.5, 0.3, 0.3], count: 6, params: { life: [0.8, 1.8], velocity: [0, 1.2, 0] } });
   },
   crucible: (tx, ty, h, { X, Z, sprites }) => { sprites.push({ id: 'reach_crucible', x: X(tx + 0.5), z: Z(ty + 0.5), here: true }); },
-  anvil: (tx, ty, h, { X, Z, sprites }) => { sprites.push({ id: h % 2 ? 'reach_anvilx' : 'reach_anvil', x: X(tx + 0.5), z: Z(ty + 0.5), here: true }); },
+  // (the final pass: the Furnace Hall was dark between the furnaces at its ends; each anvil's hot bar now throws a small
+  // forge-warm pool round it, the room's thirds lit where the smiths stood; three a room, inside the light budget)
+  anvil: (tx, ty, h, { X, Z, add, sprites }) => {
+    sprites.push({ id: h % 2 ? 'reach_anvilx' : 'reach_anvil', x: X(tx + 0.5), z: Z(ty + 0.5), here: true });
+    add({ type: 'light', x: X(tx + 0.5), z: Z(ty + 0.5), dy: 1.8, color: '#ff8a3a', intensity: 6.5, distance: 8, flicker: 0.06, nightOnly: false });
+  },
 };
 // ── the Cold Seam a worked mine (item 8; sim/world.js rails, robbed_shoring, tipped_cart; docs/art-critic-pass-stone.md).
 // The pithead's and the warren's pieces in 3D, built by world.js buildTavern into one batch (`mine`, as an inside kit's
@@ -1258,9 +1268,9 @@ Object.assign(COUNT_3D, {
   bead_heap: (x, z, h, k, { trim }) => trim.push({ k: 'cbeads', x, z, rot: r2((h % 11) * 0.57), seed: h % 997 }),
   great_frame: (x, z, h, k, { trim, add, wall }) => {
     const [px, pz] = atWall(wall, x, z, 0.75), rot = wallRot(wall), out = rot ? [1.2, 0] : [0, 1.2];
-    trim.push({ k: 'cframe', x: px, z: pz, rot, top: CR_TOP_Y - 0.25, seed: h % 997 });
+    trim.push({ k: 'cframe', x: px, z: pz, rot, top: CR_TOP_Y - 0.95, seed: h % 997 });   // (the final pass: 0.7 lower than the wall's top, so its top rails clear the boss's bar and the minimap at the Abacus Floor's camera; still over a man's head)
     add({ type: 'light', x: r2(px + out[0] * 0.2), z: r2(pz + out[1] * 0.2), dy: 0.9, color: '#ffb468', intensity: 2.2, distance: 4, flicker: 0.1, nightOnly: false });   // (the way at its foot, lit from inside)
-    add({ type: 'light', x: r2(px + out[0] * 1.8), z: r2(pz + out[1] * 1.8), dy: 3.0, color: COUNT_LIGHT, intensity: 1.8, distance: 5.5, flicker: 0.03, nightOnly: false });   // (the frame's face, lit: round 1, at 3.2 its beads burned white)
+    add({ type: 'light', x: r2(px + out[0] * 1.8), z: r2(pz + out[1] * 1.8), dy: 2.6, color: COUNT_LIGHT, intensity: 1.8, distance: 5.5, flicker: 0.03, nightOnly: false });   // (the frame's face, lit: round 1, at 3.2 its beads burned white)
   },
 });
 /** MAGMA_LIGHT: a light every this many of the flow's tiles (of ours), along a run: the rooms have their braziers and
@@ -2231,9 +2241,20 @@ function coastDress(W, D, tiles, heights, open, looks, roomOf, add, trim, arches
       const runs = []; for (const t of ts) { const r = runs[runs.length - 1]; if (r && t === r[1]) r[1] = t + 1; else runs.push([t, t + 1]); }
       for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'merlons', x0, z0, x1, z1, n: along ? 'z' : 'x' }); }
     } }
+  // (the final pass: the dunes rose in blocks, Luminati's ground a tile a step) a mound of the dune's sand over each dune
+  // tile that steps down to a neighbour, its skirt spilling over the step, so a run of them rolls instead of stairs;
+  // kept inside its tile where the step is to the walked strand
+  const hAt = (i, j) => (i >= 0 && j >= 0 && i < W && j < D ? parseInt(heights[j][i], 36) * 0.5 : 0);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (tiles[j][i] !== 'Φ') continue;
+    const y = hAt(i, j), N = [[0, -1], [1, 0], [0, 1], [-1, 0]], drop = Math.max(0, ...N.map(([di, dj]) => y - hAt(i + di, j + dj)));
+    if (drop <= 0) continue;
+    const walked = N.some(([di, dj]) => { const c = tiles[j + dj]?.[i + di]; return c && LEGEND[c]?.walkable; });
+    trim.push({ k: 'dune', x: r2(i + 0.5), z: r2(j + 0.5), y, r: walked ? 0.78 : 1.12, h: Math.min(0.5, drop), seed: hash('du', i, j) % 997 });
+  }
   // the dunes' marram, a clump on most dune tiles (on the dune's top: its height); a boulder on an outcrop now and then
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
-    const t = tiles[j][i], h = hash('dm', i, j), y = parseInt(heights[j][i], 36) * 0.5;
+    const t = tiles[j][i], h = hash('dm', i, j), y = parseInt(heights[j][i], 36) * 0.5 + (tiles[j][i] === 'Φ' ? 0.12 : 0);   // (on a dune's mound: the final pass)
     if ((t === 'Φ' && h % 5 < 3) || (t === 'G' && heights[j][i] === '7' && h % 4 === 0)) trim.push({ k: 'marram', x: r2(i + 0.08 + (h % 9) * 0.105), z: r2(j + 0.08 + ((h >> 4) % 9) * 0.105), y, seed: h % 997 });   // (anywhere on its tile: on a grid's points the clumps stood in files, §4.6)
     else if (t === 'Ξ' && heights[j][i] !== '7' && h % 13 === 0) add({ type: 'rock', x: r2(i + 0.5), z: r2(j + 0.5), opts: { size: r2(0.7 + (h % 5) * 0.12), stone: 'basalt', seed: h % 97 } });
   }
@@ -2418,6 +2439,9 @@ function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   if (pieces.length) sprites.push({ tavern: { pieces: pieces.map((q) => ({ ...q, rune: true })) } });   // (`rune`: built as the Throne's, world.js placeEnv)
 }
+/** the overland beach's shelf into the sea (world.js coastPiece 'beachshelf'): how far out it runs, units, how far under the
+ *  water its foot goes (the surf is laid where it meets the water) */
+const SHELF = { run: 1.3, under: 0.3 };
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -2453,7 +2477,15 @@ function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
     ts.sort((a, b) => a - b);
     const [side, c0] = key.split('|'), c = +c0, along = side === 'n' || side === 's', out = side === 'n' || side === 'w' ? -1 : 1, P = (t) => (along ? [t, c] : [c, t]);
     const runs = []; for (const t of ts) { const r = runs[runs.length - 1]; if (r && t === r[1]) r[1] = t + 1; else runs.push([t, t + 1]); }
-    for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, seed: hash('so', key, a) % 997 }); }
+    // (the final pass: the sand met the sea in a vertical kerb, the sea's level the level's own) a shelf of wet sand from the
+    // sand's lip down under the water, so the beach runs into the sea; the surf where the shelf goes under (SHELF: its run
+    // out and its foot under the water)
+    for (const [a, b] of runs) {
+      const [x0, z0] = P(a), [x1, z1] = P(b), [si, sj] = side === 's' ? [a, c - 1] : side === 'n' ? [a, c] : side === 'w' ? [c, a] : [c - 1, a];   // (the run's first sand tile)
+      const top = parseInt(heights[sj]?.[si] ?? '2', 36) * 0.5, shelf = top - wl >= 0.2, off = shelf ? ((top - wl) * SHELF.run) / (top - wl + SHELF.under) : 0;
+      trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, off, seed: hash('so', key, a) % 997 });
+      if (shelf) trim.push({ k: 'beachshelf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, top, seed: hash('sf', key, a) % 997 });
+    }
   }
   // the sim's pieces: a fishing hut a tarred plank shed under thatch, a boat drawn up (one keel up), nets on their poles
   (w.shore || []).forEach((s, n) => {
@@ -2502,6 +2534,20 @@ function barrowDress(W, D, tiles, heights, open, trim, arches, roomAt) {
     }
   }
 }
+/** (the final pass, the Fens' dungeons critic: "the Mound's walls are planks along their whole length", the Toadking's
+ * island being of upturned boats) along the Mound's back walls (the faces the camera sees, a floor south or east of them),
+ * a hull laid keel up along the wall's top every third tile: world.js coastPiece 'beachboat' (keel, at the wall's height) */
+function moundHulls(W, D, tiles, heights, open) {
+  const out = [], next = new Map(), seen = new Map();
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (tiles[j][i] !== 'u') continue;
+    const s = open(i, j + 1), e = open(i + 1, j); if (!s && !e) continue;
+    // (every third to fifth tile by a hash, and three to a wall's line at most: §4.6, four along one line a lined-up run)
+    const key = s ? 's' + j : 'e' + i, at = s ? i : j, n = seen.get(key) || 0; if (n >= 3 || at < (next.get(key) ?? -1)) continue; next.set(key, at + 3 + (hash('mg', i, j) % 3)); seen.set(key, n + 1);
+    out.push({ k: 'beachboat', x: r2(i + 0.5), z: r2(j + 0.5), rot: s ? 0 : Math.PI / 2, keel: true, y: r2(parseInt(heights[j][i], 36) * 0.5 - 0.5), seed: hash('mh', i, j) % 997 });
+  }
+  return out;
+}
 /** the barrow's pieces (the sim's: plans.js barrows' dressing), built by world.js buildTavern in one batch: the niches as
  * timber-framed recesses with the dead's grave goods in them, the dead laid out on biers with their shields and spears,
  * the columns standing stones, the dig's shoring as timber sets */
@@ -2512,8 +2558,13 @@ const BARROW_3D = {
   pillar: (x, z, h, k, { trim }) => trim.push({ k: 'menhir', x, z, seed: h % 997 }),
   brokenpillar: (x, z, h, k, { trim }) => trim.push({ k: 'menhir', x, z, fallen: 1, seed: h % 997 }),
   shoring: (x, z, h, k, { trim }) => trim.push({ k: 'bshore', x, z, n: k === 'shoring_y' ? 'x' : 'z', seed: h % 997 }),
+  guardian: (x, z, h, k, { trim }) => trim.push({ k: 'bguard', x, z, face: 1, seed: h % 997 }),
+  // (the final pass: the Muster Hall's racks and standards were the legion's cards against the drystone) a spear rack and a
+  // standard of the barrow's own, built in its oak and cloth, along the wall they stand by
+  rack: (x, z, h, k, { trim }) => trim.push({ k: 'brack', x, z, n: k.endsWith('_y') ? 'x' : 'z', seed: h % 997 }),
+  standard: (x, z, h, k, { trim }) => trim.push({ k: 'bstd', x, z, n: k.endsWith('_y') ? 'x' : 'z', seed: h % 997 }),   // (the Barrow Door's two, either side of the stair down, facing out into the room: the final pass, in place of the voxel statue)
 };
-BARROW_3D.urnshelf_y = BARROW_3D.urnshelf; BARROW_3D.shoring_y = BARROW_3D.shoring;
+BARROW_3D.urnshelf_y = BARROW_3D.urnshelf; BARROW_3D.shoring_y = BARROW_3D.shoring; BARROW_3D.rack_y = BARROW_3D.rack; BARROW_3D.standard_y = BARROW_3D.standard;
 // ── Wickham Keep's bailey (docs/dungeon-looks-plan.md item 2): its curtain walls stand whole, a storey and more over the
 // yard, a crenellated parapet along their tops; a buttress every six tiles, an arrow slit between; their near runs cut to
 // a breast-high parapet with its merlons, so a fight is never behind one (the ramparts kit's, in the keep's stone)
@@ -3187,7 +3238,7 @@ const FROST_3D = {
 // Letters (Georgian, clear of the pass's): ჟ the split basalt flags, glass in their joints; რ a sheet of black glass grown
 // over them; ს the walls, columnar basalt with glass in its joints, a crust of glass on its top; ტ the same under snow
 Object.assign(LEGEND, {
-  'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
+  'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'ჰ': { top: 'glass_floor_rim', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
   'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
   // (on the Heights' overland, cracksLand) a split's bottom, black glass, a step under the snow; the door's cut steps down
   'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false },
@@ -3195,7 +3246,7 @@ Object.assign(LEGEND, {
   'ჯ': { top: 'frost_flag', side: 'frost_wall', riser: 'frost_wall', stairs: 'N', walkable: true }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
 });
 const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
-const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
+const GLASSRIM_FILL = { sky: [0.74, 0.78, 0.98], ground: [0.38, 0.39, 0.54], lamps: 1.6, sun: 0.48 };   // (the final pass: the Rim's snow at luma 144 against the First Split's 52: a fifth less of the held sun on the snow, a step more of the sky in the crack; its flags lighter, 'ჰ')
 KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 20.2, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
 // (the Split, a floor with the Rim: open to the sky, the pass's cold light going and held, the cloud past the edges)
 KIT_LOOK.glassrim = { ...KIT_LOOK.glasscrack, hour: 16.6, held: 16.6, open: true, rim: true, fill: GLASSRIM_FILL, backdrop: '#8ea3c8' };
@@ -3533,6 +3584,10 @@ function dungeon(w, o = {}) {
   }
   // (H3, the Soulcracks: the Rim's ledge and drop as the pass's, then the rock rising behind each crack)
   const rimG = look.rim ? rimGround(W, D, tiles, heights, open, looks) : null;
+  // (the final pass, the Soulcracks critic: from the Rim's snow, luma 144, into the First Split's basalt, 52, was too big a
+  // step into the dark) the Split under the Rim floored in its flags with the Rim's snow blown into their joints and a
+  // frost on them ('ჰ', world.js glass_floor_rim): a step lighter, the Deep Crack below left dark
+  if (rimG) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (tiles[j][i] === 'ჟ') tiles[j][i] = 'ჰ';
   if (look.glass) glassGround(W, D, tiles, heights, open, rimG?.area, !!look.rim);
   // (a coast floor: each room's own ground round it, the sea past it all; before the walls are cut and dressed below)
   const propTiles = new Set(); if (coast) for (const [k] of w.props || []) { const [tx, ty] = k.split(',').map(Number); propTiles.add(Math.floor((ty - y0) / 2) * W + Math.floor((tx - x0) / 2)); }
@@ -3601,11 +3656,15 @@ function dungeon(w, o = {}) {
     // (round 3: a barrow's fighting rooms lit at their middles, a broad low warmth: the candles and the doorways' lanterns
     // left the muster hall's floor, a hall of standing stones, black between them)
     // (and the keep's great hall, its middle lit by its lanterns and its hearth: round 4, the floor a violet slate)
-    if (L.plan) for (const r of L.rooms) if (r !== L.entrance && (KIT_LOOK[r.kit]?.barrow || KIT_LOOK[r.kit]?.wall === 'Ø') && r.shape !== 'cave') { const hall = KIT_LOOK[r.kit]?.wall === 'Ø'; add({ type: 'light', x: r2((r.cx - x0) / 2), z: r2((r.cy - y0) / 2), dy: 3.2, color: '#ffc488', intensity: hall ? 6.5 : 3.4, distance: hall ? 10 : Math.min(12, Math.max(6, Math.min(r.rw, r.rh) * 0.45)), flicker: 0, nightOnly: false }); }   // (round 5: the hall's under the dungeon's violet fill, a stronger pool)
+    if (L.plan) for (const r of L.rooms) if (r !== L.entrance && (KIT_LOOK[r.kit]?.barrow || KIT_LOOK[r.kit]?.wall === 'Ø') && r.shape !== 'cave') { const hall = KIT_LOOK[r.kit]?.wall === 'Ø'; add({ type: 'light', x: r2((r.cx - x0) / 2), z: r2((r.cy - y0) / 2), dy: 3.2, color: '#ffc488', intensity: hall ? 6.5 : 3.4, distance: hall ? 10 : Math.min(12, Math.max(6, Math.min(r.rw, r.rh) * 0.45)), flicker: 0, nightOnly: false });
+      // (the final pass: a barrow's inner rooms read dim between their pools: a big one's long axis gets a softer pool either
+      // side of its middle, half way out, so the floor between the lamps never goes to the fill alone)
+      const big = !hall && Math.max(r.rw, r.rh) >= 12; if (big) { const ax = r.rw >= r.rh, off = (ax ? r.rw : r.rh) * 0.55; for (const sg of [-1, 1]) add({ type: 'light', x: r2((r.cx + (ax ? sg * off : 0) - x0) / 2), z: r2((r.cy + (ax ? 0 : sg * off) - y0) / 2), dy: 3.0, color: '#ffbf80', intensity: 2.4, distance: Math.min(9, Math.max(5, Math.min(r.rw, r.rh) * 0.4)), flicker: 0, nightOnly: false }); } }   // (round 5: the hall's under the dungeon's violet fill, a stronger pool)
     sprites.push({ tavern: { pieces: trim } });
   }
   const cutAt = stairLights.cut ? (stairLights.cut.south ? [{ x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.edge, r: 2 }] : stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)
   if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...cutAt, ...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
+  if (looks.some((l) => l === KIT_LOOK.mound)) { const hulls = moundHulls(W, D, tiles, heights, open); if (hulls.length) sprites.push({ tavern: { pieces: hulls } }); }   // (the final pass)
   if (look.frost) frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt);
   if (look.ice) iceDress(W, D, tiles, heights, open, w, x0, y0, ptrim, gtrim, look);   // (H4, H5)
   // (H3: the Rim's cliff, the cloud and the rock behind it, as the pass's; the cracks' walls and floors dressed in their glass)
@@ -3736,6 +3795,13 @@ function wetGround(w, { x0, y0, W, D, X, Z, tiles, heights, looks, roomLook }) {
     if (n === 4) { deepAt[j * W + i] = 1; piece[j * W + i] = kinds.find((k) => k !== 'channel') || null; tiles[j][i] = 'γ'; heights[j][i] = '0'; deep++; }
     else if (n) partial++;
     else if (ks.filter((k) => bridges.has(k)).length >= 2) { isBridge[j * W + i] = 1; tiles[j][i] = '_'; }
+  }
+  // (the final pass) a bridge over a channel that runs north–south (its water north or south of the bridge, along the
+  // channel) is walked east–west: its planks across that, north–south ('ӂ')
+  const wetAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && deepAt[j * W + i] === 1;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (isBridge[j * W + i]) {
+    let ns = 0, ew = 0; for (let k = 1; k <= 3; k++) { ns += (wetAt(i, j - k) ? 1 : 0) + (wetAt(i, j + k) ? 1 : 0); ew += (wetAt(i - k, j) ? 1 : 0) + (wetAt(i + k, j) ? 1 : 0); }
+    if (ns > ew) tiles[j][i] = 'ӂ';
   }
   const D4 = /** @type {[number, number, string][]} */ ([[0, -1, 'n'], [1, 0, 'e'], [0, 1, 's'], [-1, 0, 'w']]), dAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && deepAt[j * W + i] === 1;
   const floorAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && heights[j][i] === '2' && !STAIR_TILE.test(tiles[j][i]);

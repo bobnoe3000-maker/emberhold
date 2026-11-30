@@ -246,6 +246,46 @@
     "d": 2.04
    }
   ],
+  "volley": [
+   {
+    "f": "volley_1.mp3",
+    "d": 0.73
+   }
+  ],
+  "chain": [
+   {
+    "f": "chain_1.mp3",
+    "d": 1.36
+   }
+  ],
+  "horn": [
+   {
+    "f": "horn_1.mp3",
+    "d": 1.78
+   }
+  ],
+  "rush": [
+   {
+    "f": "rush_1.mp3",
+    "d": 1.54
+   },
+   {
+    "f": "rush_2.mp3",
+    "d": 1.54
+   }
+  ],
+  "hymn": [
+   {
+    "f": "hymn_1.mp3",
+    "d": 2.35
+   }
+  ],
+  "snuff": [
+   {
+    "f": "snuff_1.mp3",
+    "d": 1.46
+   }
+  ],
   "step_cloth": [
    {
     "f": "step_cloth_1.mp3",

@@ -25,6 +25,7 @@ const SOUL = [120, 255, 150], BILE = [190, 230, 110], MUZZLE = [255, 200, 120], 
 const REDHAND = [255, 92, 70], EMBER = [255, 140, 40];   // (art pass 9) the Company's red; the Cult's ember
 
 // a projectile's colour by its kind (the sim's bolt kinds: battle.js), for its trail, halo, floor glow and burst
+const THUD_DUST = [196, 176, 142];   // (an arrow's thud: the floor's dust, burst)
 export const BOLT_RGB = { fire: [255, 130, 40], soul: [170, 130, 255], hex: [150, 240, 90], spirit: [120, 235, 215], marsh: [190, 240, 200], bolt: [200, 210, 230], arrow: [235, 225, 200], web: [232, 230, 214], firespit: [255, 110, 30], pitch: [255, 150, 50], tally: [230, 190, 110] };   // (tally: a tallyman's thrown tally-weight, Hollin Ford Barn: a dull brass glint, not a bolt's light)   // (web: v1.58, a spinner's spat silk; pitch: v1.154, an engineer's pot, lit)
 
 // per atlas: effect per attack clip, colours; spark = the colour of the sparks its blows raise
@@ -381,7 +382,17 @@ export function createFX() {
   // embers that fall)
   // (a fire bolt, the mage's every shot: a small explosion, the owner 2026-11-08, "more explosion fx on hit": a bigger,
   // longer flash, a ring over the floor as well as in the air, more embers)
-  function burst(x, y, col, { now = performance.now(), size = 1, ember = false } = {}) {
+  // (the final pass, art critic pass 17: an arrow's landing was the quarrel's white ring) `thud`: an arrow's, a thud of
+  // dust at the struck's feet, a small flash and a low ring, no ring in the air
+  function burst(x, y, col, { now = performance.now(), size = 1, ember = false, thud = false } = {}) {
+    if (thud) {
+      flashes.push({ x, y, t0: now, life: 0.1, r: 3.2 * size, col, heavy: false });
+      rings.push({ x, y, t0: now, life: 0.26, r0: 2, r1: 10 * size, col: THUD_DUST, lift: 0, a: 0.75 }); if (rings.length > 24) rings.shift();
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + Math.random() * 0.6, sp = 25 + Math.random() * 30;
+        parts.push({ x, y, ox: 0, oy: -3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.5 - 28, t0: now, life: 0.3 + Math.random() * 0.2, col: THUD_DUST, g: 160 }); }
+      if (parts.length > 240) parts.splice(0, parts.length - 240);
+      return;
+    }
     flashes.push({ x, y, t0: now, life: ember ? 0.24 : 0.16, r: (ember ? 7.5 : 5) * size, col, heavy: true });
     rings.push({ x, y, t0: now, life: 0.32, r0: 3, r1: 14 * size, col, lift: 18, a: 1 });
     if (ember) { rings.push({ x, y, t0: now, life: 0.4, r0: 3, r1: 20 * size, col, lift: 0, a: 0.9 }); if (rings.length > 24) rings.shift(); }

@@ -5,7 +5,7 @@
 // "hah!" or Old Skarn's), a gain and a bus. Buses are what the player turns on and off (audio/settings.js):
 //   ambient · combat (attacks, spells, blows and the effects of play) · steps · voices (foes arriving and falling)
 
-/** @typedef {{ cue: string, bus: 'ambient' | 'combat' | 'steps' | 'voices', rate?: number, gain?: number }} Cue */
+/** @typedef {{ cue: string, bus: 'ambient' | 'combat' | 'steps' | 'voices', rate?: number, gain?: number, when?: number }} Cue (when: s after now) */
 
 // ── voices: who cries out when they arrive, flinch and fall ──────────────────────────────────────────────────────────
 // family: gob (the hill goblins), bone (the Ashbound: they rise rattling and moaning), man (the Redhand, Garrow),
@@ -145,8 +145,18 @@ export function skillCue(id, at) {
 }
 /** every skill with a sound of its own (for checks) */
 export const SKILL_SOUNDS = Object.freeze(Object.keys(SKILL_SOUND));
-// the bosses' mechanics, and a ward breaking: heard where they happen
-/** @type {Record<string, [string, number, number][]>} */
+// the bosses' mechanics, and a ward breaking: heard where they happen. A list sounds on every one of its event's
+// payloads; an object picks by the moment the payload says (phaseOf: told, landed, the flare on, the verse begun …), and
+// a moment it doesn't name is silent (a warning's end, the flare's going off). A layer's fourth number delays it, s.
+/** @typedef {[string, number, number, number?]} Layer [cue, rate, gain, delay s] */
+/** @typedef {'coming' | 'landed' | 'ended' | 'walking' | 'start' | 'broken' | 'stood' | 'on' | 'off' | 'any'} Phase */
+/** the moment a boss event's payload is of @param {any} ev @returns {Phase} */
+export function phaseOf(ev) {
+  if (!ev) return 'any';
+  for (const k of /** @type {const} */ (['coming', 'landed', 'ended', 'walking', 'start', 'broken', 'stood'])) if (ev[k]) return k;
+  return 'on' in ev ? (ev.on ? 'on' : 'off') : 'any';
+}
+/** @type {Record<string, Layer[] | Partial<Record<Phase, Layer[]>>>} */
 const FIGHT_SOUND = {
   bossIssue: [['guard', 0.7, 0.75], ['swing', 0.8, 0.5]],      // arms handed out, a blade drawn
   bossCall: [['warcry', 0.72, 0.9]],                            // Garrow's shout
@@ -156,12 +166,72 @@ const FIGHT_SOUND = {
   bossFlood: [['levelup', 0.48, 0.8], ['drip', 0.6, 0.6]],   // a bell's toll, water
   bossMud: [['quake', 1.2, 0.6]],                               // the stamp
   wardBreak: [['ward', 1.75, 0.6], ['swing', 1.9, 0.35]],        // glass going
+  // the Heights (H2–H4) and the finale (T3), 2026-11-30: the critics' "no sound cues". The synth cues (tools/audio/synth.mjs):
+  // volley, chain, horn, rush, hymn, snuff; the rest the bank's own, pitched. No cue twice in one moment (the engine's
+  // gap would drop the second)
+  bossCornice: {
+    coming: [['ice', 0.5, 0.5], ['quake', 1.8, 0.3]],                             // the snow lip cracking, the ledge creaking
+    landed: [['rush', 0.62, 0.8], ['quake', 0.75, 0.55]],                          // it gives way: snow pouring over the drop
+  },
+  redhandTurn: [['volley', 1, 0.85], ['man_cry', 0.82, 0.4]],                     // Nan Ruddock's crossbows loosed on the Cult
+  bossChoir: {
+    coming: [['ice', 1.4, 0.6], ['ward', 2.1, 0.22]],                             // the glass cracking on a pilgrim, a ring in it
+    landed: [['ice', 0.8, 0.75], ['quake', 1.55, 0.45], ['bone_rise', 1.25, 0.3]], // it bursts; a stone foot down, a breath
+  },
+  bossLampDown: {
+    coming: [['chain', 1, 0.8]],                                                  // Cobb's key: the chain running out (1.4 s of the 1.5)
+    landed: [['quake', 0.82, 0.65], ['guard', 0.55, 0.55], ['coins', 0.55, 0.3]],  // the lamp lands: the thud, its iron, the last links
+  },
+  bossStanding: {
+    coming: [['spirit', 0.48, 0.9]],                                              // the lamp's light drawn to him where he lies
+    landed: [['bone_rise', 0.82, 0.55], ['step_metal', 0.7, 0.5]],               // up again, his harness
+  },
+  bossLampBroken: [['ice', 0.62, 0.75], ['guard', 0.48, 0.55], ['heal', 0.72, 0.4, 0.35]],   // its glass bursting, the iron; the guard let go
+  bossAttention: {
+    coming: [['horn', 1, 0.58]],                                                   // the Legate's horn
+    landed: [['quake', 1.4, 0.55], ['step_metal', 0.6, 0.45], ['guard', 0.95, 0.3]],   // the halt stamped, harness, shields grounded
+  },
+  bossRanks: {
+    coming: [['spirit', 0.52, 0.45], ['levelup', 0.5, 0.3]],                    // the vessel's light gathering, a low toll
+    landed: [['bone_rise', 0.72, 0.6], ['step_echo', 0.7, 0.55]],                // the rank coming on
+  },
+  bossFed: [['fire', 0.52, 0.8], ['spirit', 0.66, 0.4]],                          // one walks into the fire; his soul drawn up
+  bossFlare: { on: [['rush', 0.85, 0.8], ['fire', 0.45, 0.6]] },                 // the flame flaring
+  bossKindlerIn: {
+    walking: [['cult_cry', 0.72, 0.5]],                                           // the Kindler's last word as he goes
+    landed: [['rush', 0.55, 0.8], ['quake', 0.62, 0.55]],                        // the column standing up out of the mouth
+  },
+  bossVerse: {
+    start: [['hymn', 1, 0.75]],                                                   // Lucan's verse beginning
+    broken: [['man_hurt', 0.92, 0.85], ['ice', 1.7, 0.5]],                        // cut off: a gasp, a crack through it
+    stood: [['heal', 0.82, 0.35]],                                                // breath back (his 'start' follows)
+  },
+  bossVerseDone: [['snuff', 1, 0.8], ['levelup', 0.66, 0.35, 0.5]],             // the flame going out; a bell in the dark after
+  bossVesselBroken: [['quake', 0.5, 0.45], ['guard', 0.42, 0.45], ['ice', 0.55, 0.5], ['levelup', 0.78, 0.4, 0.45], ['heal', 0.8, 0.35, 0.6]],   // its iron flying; the faithful freed
 };
+/** every event with a fight sound (listen.js hears each; for checks) */
+export const FIGHT_SOUNDS = Object.freeze(Object.keys(FIGHT_SOUND));
+/** @param {Layer[]} L @param {Cue['bus']} bus @returns {Cue[]} */
+const cuesOf = (L, bus) => L.map(([cue, rate, gain, when]) => (when ? { cue, bus, rate, gain, when } : { cue, bus, rate, gain }));
 /** the sound of a boss's mechanic or a ward breaking, or [] @param {string} name @param {any} [ev] @returns {Cue[]} */
 export function fightCue(name, ev) {
   if (name === 'bossFlood' && ev && !(ev.level > 0)) return [];
-  return (FIGHT_SOUND[name] || []).map(([cue, rate, gain]) => ({ cue, bus: 'combat', rate, gain }));
+  const S = FIGHT_SOUND[name]; if (!S) return [];
+  return cuesOf(Array.isArray(S) ? S : S[phaseOf(ev)] || [], 'combat');
 }
+
+// ── the ending (ui/ending.js, T4): the finale's swell as it opens, and a soft cue on each page ────────────────────────
+// 'finale' (core.js, the first time: the ending plays) the verse again, lower and slower, once the vessel's crash has
+// rung out; then each card a low bell, the credits a breath, the last card (home to Frosthold) a brighter bell and a hum
+/** @type {Record<string, Layer[]>} */
+const ENDING_SOUND = {
+  finale: [['hymn', 0.75, 0.45, 1.4]],
+  card: [['levelup', 0.58, 0.16]],
+  credits: [['heal', 0.66, 0.2]],
+  after: [['levelup', 0.78, 0.2], ['heal', 0.9, 0.15, 0.2]],
+};
+/** the ending's sound: 'finale' as it opens, else a page's kind ('card' | 'credits' | 'after'), or [] @param {string} what @returns {Cue[]} */
+export const endingCue = (what) => cuesOf(ENDING_SOUND[what] || [], 'combat');
 
 // ── calls: the sparse sounds, single and never closer than CALL_MIN s apart (the owner, 2026-10-03: "Drip sound should
 // have at least 10 sec between each drop", then "same with birds and owls"; the loops they replace dripped 12 times in

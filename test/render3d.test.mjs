@@ -138,7 +138,8 @@ test('convert: each Vale dungeon floor is dressed in its kit: its stone, its hou
     assert.equal(level.objects.filter((o) => o.type === 'fire' && o.opts.kind === 'brazier' && !o.onWall).length, kinds.get('brazier') || 0, `${w.kit}: braziers`);   // (a pier's flame on a wall's top isn't the room's: convert.js ruinWalls)
     // each piece of its kit stood as one or the other
     for (const [k, n] of kinds) if (!/^stair|^exit$|^brazier$/.test(k)) assert.ok(ours.has(k) || n === 0 || [...types].length > 0, `${w.kit}: ${k}`);
-    for (const k of ['standard', 'banner', 'saint', 'bound', 'font', 'sarcophagus', 'urnshelf', 'tent', 'bunk', 'altar']) if (kinds.has(k) && !(['urnshelf', 'sarcophagus'].includes(k) && site === 'barrows')) assert.ok(ours.has(k), `${w.kit}: ${k} is our prop`);   // (the barrow's niches and biers are built: below)
+    for (const k of ['standard', 'banner', 'saint', 'bound', 'font', 'sarcophagus', 'urnshelf', 'tent', 'bunk', 'altar']) if (kinds.has(k) && !(['urnshelf', 'sarcophagus', 'standard'].includes(k) && site === 'barrows')) assert.ok(ours.has(k), `${w.kit}: ${k} is our prop`);   // (the barrow's niches, biers and standards are built: below)
+    if (site === 'barrows') { const built = new Set(sprites.filter((q) => q.tavern).flatMap((q) => q.tavern.pieces.map((p) => p.k))); for (const [k, b] of [['standard', 'bstd'], ['rack', 'brack'], ['guardian', 'bguard']]) if (kinds.has(k) || kinds.has(k + '_y')) assert.ok(built.has(b), `${w.kit}: ${k} built (${b}), not a card`); }   // (the final pass: the muster's racks and standards, the Barrow Door's guardians)
     for (const [k, t] of [['crates', 'crateStack'], ['barrels', 'barrel'], ['sacks', 'sacks'], ['boulder', 'rock'], ['stalagmite', 'crag'], ['pew', 'bench']]) if (kinds.has(k)) assert.ok(types.has(t), `${w.kit}: ${k} as ${t}`);
     // a light at each prop Emberlit lights
     const lit = ['lantern', 'candles', 'altar', 'circle', 'font'].reduce((n, k) => n + (kinds.get(k) || 0), 0);
@@ -417,4 +418,24 @@ test('convert: the Bowl is the Quarry Ring: sand at floor height, ledges behind,
   assert.equal(level.environment.interior, false); assert.equal(level.environment.climate, 'arid');
   assert.ok(level.environment.timeOfDay > 9 && level.environment.timeOfDay < 14, 'a bright day');
   for (const t of ['fence', 'garland', 'marketStall', 'tree']) assert.ok(level.objects.some((o) => o.type === t), `${t}s round it`);
+});
+
+// (the final art pass, docs/art-final-fixes.md "Places and effects") the pieces that close the critics' open items: the
+// Tidemark's beach running into the sea on a shelf, its surf where the shelf goes under; the Gull Isles' dunes as mounds;
+// the Toadking's Mound's hulls on its walls; the Vale's red tile weathered; Thornwick's plaques' houses named
+test('convert: the final pass: the beach shelf, the dunes, the Mound\'s hulls, the Vale\'s old tile', () => {
+  const pieces = (r) => r.sprites.filter((q) => q.tavern).flatMap((q) => q.tavern.pieces);
+  const tm = createSim(SEED, undefined, { scene: 'overland', region: 'tidemark' }), tp = pieces(convertWorld(tm.world, { region: 'tidemark' }));
+  const shelves = tp.filter((p) => p.k === 'beachshelf'), surf = tp.filter((p) => p.k === 'surf');
+  assert.ok(shelves.length > 50, `the beach shelved into the sea (${shelves.length})`);
+  for (const s of shelves) assert.ok(s.top - s.y >= 0.2 && Number.isFinite(s.x0 + s.z0 + s.x1 + s.z1), 'a shelf over the water, from its sand\'s lip');
+  assert.ok(surf.some((p) => p.off > 0), 'the surf laid out where the shelf goes under');
+  assert.ok(!tp.some((p) => p.k === 'shelf'), 'never the tavern\'s plate shelf\'s kind (its pieces read x, y, z, not a run)');
+  const gi = createSim(SEED, undefined, { scene: 'dungeon', region: 'tidemark', site: 'gull_isles' }), dunes = pieces(convertWorld(gi.world, { region: 'tidemark' })).filter((p) => p.k === 'dune');
+  assert.ok(dunes.length > 20 && dunes.every((d) => d.h > 0 && d.h <= 0.5), `the dunes' steps rounded (${dunes.length})`);
+  const tk = createSim(SEED, undefined, { scene: 'dungeon', region: 'fens', site: 'toadking_mound' }), hulls = pieces(convertWorld(tk.world, { region: 'fens' })).filter((p) => p.k === 'beachboat' && p.keel);
+  assert.ok(hulls.length > 5 && hulls.every((h) => Number.isFinite(h.y)), `upturned hulls on the Mound's walls (${hulls.length})`);
+  const vt = createSim(SEED, undefined, { scene: 'town', region: 'vale' }), houses = convertWorld(vt.world, { region: 'vale' }).level.objects.filter((o) => o.type === 'house');
+  assert.ok(!houses.some((o) => o.opts.roof === 'roof_red') && houses.some((o) => o.opts.roof === 'roof_oldtile'), 'Thornwick\'s red tile weathered');
+  assert.ok(vt.world.services.every((sv) => houses.some((o) => o.name === sv.name)), 'every service\'s house named, for its plaque on its roof (hybrid.js serviceTop)');
 });

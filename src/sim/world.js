@@ -439,7 +439,7 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       // wide, the room's floor left whole (impassable tiles in the fight's ground were taken out, 2026-10-04: it runs where
       // nobody stands); a pool of it in the near far corner; the furnaces built into the back wall, a crucible by each; the
       // anvils in the thirds, low, where the smiths stood
-      case 'magma_channel': for (let u = -L + 2; u <= L - 2 + 0.01; u += 1) putAt(u, -wall, 'magma'); break;
+      case 'magma_channel': for (let u = -L + 2; u <= L - 2 + 0.01; u += 1) { putAt(u, -wall, 'magma'); putAt(u, -wall + 1, 'magma'); } break;   // (two tiles wide: a river at the back wall's foot, not a seam; the final art pass)
       case 'magma_pool': for (const [a, b] of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, -1]]) putAt(L * 0.62 + a, Wd * 0.45 + b, 'magma'); break;
       case 'furnaces': for (const s of [-1, 1]) for (const v of [-Wd + 2, -Wd + 4, -Wd * 0.55]) if (unit(s * L * 0.45, v, -1, 1, -1, 0, 'furnace')) { putAt(s * L * 0.45 + s * 3, v + 1, 'crucible'); break; } break;   // (a cave's back wall curves in: step off it till it stands)
       case 'anvils': for (const [u, v] of [[-0.28, -0.42], [0.3, -0.4], [-0.62, 0.3]]) putAt(u * L, v * Wd, 'anvil'); break;

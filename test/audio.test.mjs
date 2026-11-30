@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { voiceOf, familyOf, swingOf, stepOf, eventCue, skillCue, fightCue, SKILL_SOUNDS, ambienceFor, dripGap, dripOf, DRIP_MIN, callsFor, callGap, callOf, CALL_MIN, RIVER_REACH } from '../src/audio/cues.js';
+import { voiceOf, familyOf, swingOf, stepOf, eventCue, skillCue, fightCue, FIGHT_SOUNDS, phaseOf, endingCue, SKILL_SOUNDS, ambienceFor, dripGap, dripOf, DRIP_MIN, callsFor, callGap, callOf, CALL_MIN, RIVER_REACH } from '../src/audio/cues.js';
 import { cleanSettings, loadSettings, saveSettings, soundSettings, setSoundSettings, onSoundSettings, DEFAULTS, SOUND_KEY } from '../src/audio/settings.js';
 import { masterGain, musicLevel } from '../src/audio/engine.js';
 import { createAnimator } from '../src/render/anim.js';
@@ -74,6 +74,27 @@ test('every class skill sounds its own (no more one war cry for all), from the b
   assert.ok(fightCue('bossFlood', { level: 2 }).length && !fightCue('bossFlood', { level: 0 }).length, 'a bell as the water rises, not as it drains');
 });
 
+test('the Heights’ and the finale’s moments sound (the critics’ “no sound cues”), each by the moment its payload says; the ending’s pages too', () => {
+  const ok = (cs, what) => { assert.ok(cs.length, `${what}: sounds`); for (const c of cs) { assert.ok(has(c), `${what}: ${c.cue} in the bank`); assert.equal(c.bus, 'combat'); }
+    assert.equal(new Set(cs.map((c) => c.cue)).size, cs.length, `${what}: no cue twice in one moment (the engine's gap drops the second)`); };
+  const moments = [
+    ['bossCornice', { coming: true }], ['bossCornice', { landed: true }], ['redhandTurn', { first: true }], ['bossChoir', { coming: true }], ['bossChoir', { landed: true }],
+    ['bossLampDown', { coming: true }], ['bossLampDown', { landed: true }], ['bossStanding', { landed: true }], ['bossLampBroken', { ids: [] }],
+    ['bossAttention', { coming: true }], ['bossAttention', { landed: true }], ['bossRanks', { coming: true }], ['bossRanks', { landed: true }], ['bossFed', { heal: 9 }],
+    ['bossFlare', { on: true }], ['bossKindlerIn', { walking: true }], ['bossKindlerIn', { landed: true }], ['bossVerse', { start: true }], ['bossVerse', { broken: true }],
+    ['bossVerse', { stood: true }], ['bossVerseDone', {}], ['bossVesselBroken', { ids: [] }],
+  ];
+  for (const [n, ev] of moments) ok(fightCue(n, ev), `${n} ${phaseOf(ev)}`);
+  assert.deepEqual(fightCue('bossFlare', { on: false }), [], 'the flare dying down is silent'); assert.deepEqual(fightCue('bossAttention', { ended: true }), [], 'the call’s end is silent');
+  assert.deepEqual(fightCue('bossAttention', { coming: true }).map((c) => c.cue), ['horn']); assert.deepEqual(fightCue('bossLampDown', { coming: true }).map((c) => c.cue), ['chain']);
+  assert.ok(fightCue('bossVerse', { start: true }).some((c) => c.cue === 'hymn') && fightCue('bossVerseDone', {}).some((c) => c.cue === 'snuff'), 'the verse sung, the flame out');
+  assert.ok(fightCue('bossVesselBroken', {}).some((c) => c.when > 0), 'the faithful freed after the iron flies');
+  const sig = new Set(moments.map(([n, ev]) => fightCue(n, ev).map((c) => `${c.cue}@${c.rate}`).join('+'))); assert.equal(sig.size, moments.length, 'no two moments sound alike');
+  for (const n of FIGHT_SOUNDS) if (n !== 'wardBreak') assert.match(readFileSync(new URL('../src/sim/battle.js', import.meta.url), 'utf8'), new RegExp(`'${n}'`), `${n} is an event the sim emits`);
+  ok(endingCue('finale'), 'finale'); for (const k of ['card', 'credits', 'after']) ok(endingCue(k), k);
+  assert.deepEqual(endingCue('nothing'), []);
+});
+
 test('ambience: the creek louder the nearer it runs, silent out of reach; rain and wind by the weather; the dungeons’ draught', () => {
   const at = (d, kind = 'overland') => ambienceFor({ kind, part: 1, waterD: d });
   assert.ok(at(1).amb_river > at(6).amb_river && at(6).amb_river > at(12).amb_river && at(12).amb_river > 0);
@@ -106,7 +127,7 @@ test('calls: a drip, a bird, an owl, each single and never closer than 10 s (the
   assert.ok(has(dripOf(0.3)));
 });
 
-test('the sound fits its budget: every file in the bank is there, ≤ 800 KB in all (750 until the wind came; 622 since the birds, the owl and the drips became single calls)', () => {
+test('the sound fits its budget: every file in the bank is there, ≤ 800 KB in all (750 until the wind came; 622 since the birds, the owl and the drips became single calls; 755 with the Heights’ and the finale’s synth cues)', () => {
   let bytes = 0;
   for (const list of Object.values(bank.shots)) for (const v of list) bytes += statSync(new URL(`../assets/audio/${v.f}`, import.meta.url)).size;
   for (const v of Object.values(bank.loops)) bytes += statSync(new URL(`../assets/audio/${v.f}`, import.meta.url)).size;

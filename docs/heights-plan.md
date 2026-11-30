@@ -758,5 +758,5 @@ The rounds in full: [art-critic-pass-praetory.md](./art-critic-pass-praetory.md)
 | H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
 | H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | **Done** (2026-11-30; §4c as built; still open: the standing tell hard to see in a melee at phone size, the Guard House the brightest dungeon floor, the hung lamp reads as on the wall from the doorway, the Praetorian's shield navy, no sound cues) |
 | H5 | The Hospice Charnel (secret, 75) | **Done** (2026-11-30; §4c, with H4) |
-| H6 | The Heights' art pass | |
-| — | The Ember Throne (73–75), the finale: a plan of its own | |
+| H6 | The Heights' art pass | **Done** (2026-11-30; docs/art-final-fixes.md: the figures, places and effects, sound; the land's dusk and night less saturated outside Frosthold, 0.82 → 0.68; the critic notes above fixed but for those the doc leaves open) |
+| — | The Ember Throne (73–75), the finale: a plan of its own | **Done** (docs/ember-throne-plan.md) |

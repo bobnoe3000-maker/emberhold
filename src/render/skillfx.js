@@ -75,6 +75,7 @@ const C = {
 /** how long each moment lasts, s */
 const LIFE = { shield_wall: 0.95, second_wind: 1.2, backstab: 0.6, smoke_step: 1.3, venom: 0.8, firebolt: 1.3,
   arcane_ward: 0.95, spirit_drain: 0.8, ancestors_breath: 1.3, hex: 1.4 };
+const RAIL0 = 58, RAIL_STEP = 9;   // (the Tally-House's great frame: its first rail over the foot and the step between rails, native px: boss_beads)
 /** the fight's other moments: a foe's warning, a ward breaking, a level gained, each boss's mechanic (a warning's life is
  *  its own: to the blow or the shot's landing, and a flash) */
 const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_call: 1.1, boss_kindle: 1.4, boss_swarm: 1.2, boss_vespers: 1.3, boss_bells: 1.6, boss_mud: 0.8,
@@ -635,8 +636,9 @@ export function createSkillFX(P) {
     // the Tally calls a bead ('bossBeads' coming, at the great frame's foot): a thread of amber up the frame from its foot
     // to the rail the bead will slide on, a tick of light there, and the foot's dark way ringed, the ring closing as the
     // bead comes (where the tallyman will step out)
+    // (RAIL0, RAIL_STEP: the frame's rails over its foot, native px; the final pass set the frame 0.7 lower, its rails closer)
     boss_beads_told(ctx) {
-      const { t, Tq, e, seed } = ctx, life = e.life || MORE.boss_beads_told, u = clamp01(t / life), rail = 70 + (seed % 5) * 12;
+      const { t, Tq, e, seed } = ctx, life = e.life || MORE.boss_beads_told, u = clamp01(t / life), rail = RAIL0 + (seed % 5) * RAIL_STEP;
       // (the art pass's round 2, captured at the great frame on the Abacus Floor: a hair of light up it and a ring at its foot
       // read as a lamp's glint, the frame half under the boss's bar. Now the tallymen's way at its foot lights from inside, a
       // broad column climbs the frame to the rail with a bead of light riding it, and the ring at the foot is wider, closing,
@@ -649,7 +651,7 @@ export function createSkillFX(P) {
     // the bead moves ('bossBeads' landed): a clack of light where it lands on the frame, and at the foot a puff of the frame's
     // dust and a ring thrown out as a tallyman steps out of the dark way (none comes when four are up: the ring alone)
     boss_beads(ctx) {
-      const { t, Tq, e, seed } = ctx, rail = 70 + (seed % 5) * 12;
+      const { t, Tq, e, seed } = ctx, rail = RAIL0 + (seed % 5) * RAIL_STEP;
       if (t < 0.3) { const f = 1 - t / 0.3; over(Tq, 0.7); star(Tq.sx - 14, Tq.sy - 10 - rail, 12 * f + 4, 1.4 * f); star(Tq.sx, Tq.sy - 8, 14 * f + 4, 1.3 * f); flush(C.tallyHot, 1.4); }   // (round 2: the clack at the rail and a flash out of the way at its foot)
       under(Tq); const u = ease(clamp01(t / 0.5)); ring(Tq, 0.5 + 2.0 * u, 1.3 * (1 - u), 2.4); pool(Tq, 0.6 + 0.8 * u, 0.4 * (1 - u)); flush(C.tally, 1.3);
       if (e.landedTid != null) { over(Tq, 0.4); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + seed, d = 6 + 22 * u; disc(Tq.sx + Math.cos(a) * d, Tq.sy - 4 + Math.sin(a) * d * 0.5 - 10 * u, 2.4 * (1 - u) + 0.5, 0.5 * (1 - u), 1); } flush(C.dust, 1.0); }
@@ -831,6 +833,11 @@ export function createSkillFX(P) {
       for (let i = 0; i < n; i++) { const s = (t * (0.35 + 0.5 * u) + rnd(seed, i)) % 1, x = Tq.sx + (rnd(seed, i + 9) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = Tq.sy - 4 - s * (30 + 40 * u); disc(x, y, 1.8 + 0.8 * u, (0.6 + 0.8 * u) * Math.sin(s * Math.PI), 1); }
       if (u > 0.85) { const f = (u - 0.85) / 0.15; column(Tq.sx, Tq.sy, 70 * f, 4, 1.0 * f); star(Tq.sx, Tq.sy - 30, 8 * f, f); }
       flush(C.lampHot, 1.2);
+      // (the final pass, the Praetory critic: in a melee at a phone's size a stood Praetorian was read by the banner, not his
+      // light: the party's numbers rise over the floor round him. A beacon of the lamp's light now beats over the numbers'
+      // height from the first, quickening as he comes, so where he'll stand reads above the fight)
+      const pb = 0.55 + 0.45 * Math.sin(t * (5 + 7 * u)), by = Tq.sy - 66 - 6 * u;
+      over(Tq, 0.6); seg(Tq.sx, Tq.sy - 40, Tq.sx, by + 4, 0.3 + 0.4 * u, 0.25 + 0.35 * u, 0.6 + 0.6 * u); disc(Tq.sx, by, 3 + 2.5 * u, (0.55 + 0.6 * u) * pb, 1); star(Tq.sx, by, 6 + 5 * u, (0.45 + 0.7 * u) * pb); flush(C.lampHot, 1.35);
     },
     // he stands ('bossStanding' landed): a flash at his mask, a star, a ring thrown out over the floor
     boss_standing(ctx) {
@@ -1176,7 +1183,10 @@ export function createSkillFX(P) {
         over(v, 0.5); column(v.sx, v.sy - 10, 46 + 30 * p, 2 + 2 * p, 0.35 + 0.35 * p); flush(C.verseHot, 1.1);
         if (ves) { over(v, 0.5); const n = 2 + Math.floor(p * 4), dx = ves.sx - v.sx, dy = (ves.sy - 40) - (v.sy - 44), L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
           for (let i = 0; i < n; i++) { const q = (t * (0.45 + 0.25 * p) + i / n) % 1, reach = 0.35 + 0.65 * p; if (q > reach) continue; const cx = v.sx + dx * q, cy = v.sy - 44 + dy * q, w = 6 + 10 * q, a = (1.1 - 0.7 * q / reach) * (0.6 + 0.6 * p);
-            for (let j = -6; j <= 6; j++) { const f = j / 6, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 5, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 5; disc(x, y, 2.0, 1.3 * a * (1 - Math.abs(f) * 0.5), 1); } }
+            for (let j = -6; j <= 6; j++) { const f = j / 6, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 5, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 5; disc(x, y, 3.0, 1.15 * a * (1 - Math.abs(f) * 0.5), 1); disc(x, y, 1.3, 1.6 * a * (1 - Math.abs(f) * 0.6), 1); } }
+          // (the final pass, the throne critic: the arcs read thin with the party's numbers over them: each a broad glow with a
+          // hot core now, and a thread of the voice from him to the vessel under them, so its line reads between the arcs)
+          seg(v.sx, v.sy - 44, v.sx + dx * (0.35 + 0.65 * p), v.sy - 44 + dy * (0.35 + 0.65 * p), 0.5 + 0.3 * p, 0.15, 0.8 + 0.6 * p);
           flush(C.verseHot, 1.1); }
         over(v, 0.6); for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1, x = v.sx + Math.sin(q * 8 + i * 1.7) * 8, y = v.sy - 48 - q * 36; disc(x, y, 1.6, 1.2 * Math.sin(q * Math.PI), 1); } flush(C.verse, 1.0);
       } else if (u.bound) {

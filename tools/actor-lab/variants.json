@@ -1315,7 +1315,10 @@
     ]
    }
   ],
-  "face": "cutthroat"
+  "face": "cutthroat",
+  "wear": {
+   "chest": "redhandmark"
+  }
  },
  {
   "id": "RH2",
@@ -1353,7 +1356,8 @@
    0.5
   ],
   "wear": {
-   "head": "kettle"
+   "head": "kettle",
+   "chest": "redhandmark"
   }
  },
  {
@@ -1390,7 +1394,10 @@
   "pose": [
    "2H_Ranged_Aiming",
    0.5
-  ]
+  ],
+  "wear": {
+   "chest": "redhandmark"
+  }
  },
  {
   "id": "CA1",
@@ -1608,7 +1615,7 @@
  {
   "id": "B4",
   "cls": "Boss",
-  "label": "The Quartermaster \u00b7 the Old Barrows: the Third Legion's issuing officer, a legion blade and the stores' keys, eyes like old brass",
+  "label": "The Quartermaster \u00b7 the Old Barrows: the Third Legion's issuing officer, a legion blade and the stores' keys, eyes like old brass; the stores' ochre scarf over his ribs, not the Standard's red",
   "model": "Skeleton_Warrior",
   "attach": {
    "handslot.r": "Skeleton_Blade.gltf"
@@ -1618,7 +1625,29 @@
   },
   "eyes": "0xc89a50",
   "height": 1.04,
-  "skull": true
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#c08a30",
+     "#3a2408"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#c08a30",
+     "#3a2408"
+    ]
+   }
+  ]
  },
  {
   "id": "CP1",
@@ -2785,7 +2814,10 @@
    }
   ],
   "face": "harvester",
-  "height": 1.02
+  "height": 1.02,
+  "wear": {
+   "head": "harvestcowl"
+  }
  },
  {
   "id": "DC1",
@@ -2906,7 +2938,7 @@
   "model": "Barbarian",
   "show": [],
   "hold": {
-   "handslot.r": "hoe",
+   "handslot.r": "mudhoe",
    "handslot.l": "basket"
   },
   "swatches": [
@@ -3196,7 +3228,10 @@
    "2H_Melee_Idle",
    0.5
   ],
-  "height": 1
+  "height": 1,
+  "wear": {
+   "chest": "twinmantle"
+  }
  },
  {
   "id": "W7",
@@ -3249,7 +3284,26 @@
    }
   ],
   "face": "hound",
-  "height": 0.92
+  "height": 0.92,
+  "frame": {
+   "bend": {
+    "spine": [
+     0.3,
+     0,
+     0
+    ],
+    "chest": [
+     0.2,
+     0,
+     0
+    ],
+    "head": [
+     -0.45,
+     0,
+     0
+    ]
+   }
+  }
  },
  {
   "id": "W8",
@@ -3402,7 +3456,7 @@
  {
   "id": "FB1",
   "cls": "Boss",
-  "label": "The Toadking \u00b7 Toadking's Mound: fat, cheerful, bald, in a stolen captain's coat gone green with the mere, a boat-hook",
+  "label": "The Toadking \u00b7 Toadking's Mound: fat, cheerful, bald, in a stolen captain's coat gone green with the mere, a boat-hook; the coat's fur trim gone the mere's green too (final art pass)",
   "model": "Barbarian",
   "show": [],
   "hold": {
@@ -3477,6 +3531,16 @@
     "to": [
      "#a8884a",
      "#3a2a10"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#7e8a5e",
+     "#22281a"
     ]
    }
   ],
@@ -3580,6 +3644,7 @@
   },
   "eyes": "0x9ae8d8",
   "wear": {
+   "head": "choirveil",
    "chest": "habit"
   },
   "skull": true,
@@ -3631,6 +3696,7 @@
   },
   "eyes": "0xc8e0ff",
   "wear": {
+   "head": "abbessveil",
    "chest": "habit"
   },
   "skull": true,
@@ -10552,7 +10618,7 @@
  {
   "id": "GWB3",
   "cls": "Boss",
-  "label": "The Green Warden \u00b7 the Granary Door (the first of the door-wardens, the wood grown over him longest: the thorn-warden's helm under two great branches like a stag's, leafed and hung with mistletoe, a mantle of moss and fern to his knees, the briar spear; the wood's green in his eyes)",
+  "label": "The Green Warden \u00b7 the Granary Door (the first of the door-wardens, the wood grown over him longest: the thorn-warden's helm under two great branches like a stag's, leafed and hung with mistletoe, a mantle of moss and fern to his knees, hung with pale lichen and lit here and there with foxfire, the briar spear; the wood's green in his eyes)",
   "model": "Skeleton_Warrior",
   "hold": {
    "handslot.r": "thornspear"
@@ -10576,8 +10642,8 @@
      1
     ],
     "to": [
-     "#a8a88a",
-     "#343626"
+     "#c0bea0",
+     "#44442e"
     ]
    },
    {
@@ -11003,13 +11069,13 @@
  {
   "id": "PS2",
   "cls": "Creature",
-  "label": "Snow-wolf \u00b7 the Pilgrims' Stair (the Heights' wolves, in packs: the wood's wolf in its winter coat, white with a dark slate saddle down the back and slate legs so it reads on the snow, a heavy pale ruff, the brush hung low, eyes the ice's pale blue; creatures.js wolf)",
+  "label": "Snow-wolf \u00b7 the Pilgrims' Stair (the Heights' wolves, in packs: the wood's wolf in its winter coat, ivory-white with a dark slate saddle down the back and slate legs so it reads on the snow; the coat a warm ivory and the flanks a warm grey, apart from the snow's blue-white (final art pass), a heavy pale ruff, the brush hung low, eyes the ice's pale blue; creatures.js wolf)",
   "creature": {
    "kind": "wolf",
-   "coat": "#d0d6de",
+   "coat": "#dcc8a4",
    "saddle": "#3a4452",
-   "buff": "#808a98",
-   "cream": "#f4f4f0",
+   "buff": "#8a7660",
+   "cream": "#f0e2c4",
    "eyes": "#8ad8ff",
    "seed": 131
   },
