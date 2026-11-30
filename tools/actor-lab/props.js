@@ -1600,7 +1600,7 @@ export const PROPS = {
   // Thane Ivo's hood (the head's space): a deerskin over his head and shoulders, the stag's own antlers left on it, standing
   // up off his brow (round 1: an ochre band round its edge stood off him as a hoop round his shoulders)
   antlerhood: () => {
-    const g = hoodShell({ name: 'Antler_Hood', cloth: 0x8a6a48, shade: 0x3a2a1c, open: 0.78, rz: 0.74, tip: 0.2 });
+    const g = hoodShell({ name: 'Antler_Hood', cloth: 0xa8823a, shade: 0x46300f, open: 0.78, rz: 0.74, tip: 0.2 });   // (the deerskin dressed the clans' ochre, the owner: "ochre and green"; at 0x8a6a48 it read red-brown in the wood's dusk)
     const bone = mat(0xd8c8a4, 0, 0.7);
     const tube = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 10, r, 5, false), bone);
     for (const s of [-1, 1]) {
