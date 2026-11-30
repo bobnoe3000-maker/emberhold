@@ -704,6 +704,51 @@ shut until revealed.
     58–66 %. `boss.mjs` prints `chain down`, `stood`, `shared` and `attention (held)`.
 - **Pace** (`pace.mjs`, 3 seeds): the Praetory 10.6–11.8 min, a median 11.6, 31–35 waves, 6 gates, no wipes, par [11, 16]; the Charnel 3.7–4.1 min, a median 3.7, 13–15 waves, no wipes.
 
+### The art as built (H4, H5)
+
+The rounds in full: [art-critic-pass-praetory.md](./art-critic-pass-praetory.md).
+- **The figures** (`tools/actor-lab`, variants PR1, PRB1, PRB2, N41; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the Praetorian: Highmarch's legionary (the knight, the tower shield, the galea) in the Guard's blackened steel, gilt and
+    purple-black, a white crest; a pale iron mask where the face was, its slits lit the lamp's violet-white; snow on the crown,
+    rime on the pauldrons, icicles off the brim and the shield's top. He lies where he falls (his fall held, never faded) and
+    stands with Lie_StandUp;
+  - the Glass Legate: an Ashbound legate on the skeleton, a dark gilt cuirass, the Guard's cloak frozen stiff, a crested helm
+    worn side to side with a laurel, the crater's glass grown in at every joint, the sealed letter-case at his hip (leather
+    bound in pale iron, its red wax unbroken); 1.5× in his hall;
+  - the guard-lamp, built in code (`creatures.js guardlamp`): a six-sided lantern of pale iron a man and a half tall, its
+    panes the Soulcracks' violet-white (the story's), the Guard's laurel in gilt round its waist, the chain's last links off
+    its ring; its own clips (burning, a flare, a rock, going over on its side with its glass gone);
+  - Brother Cobb (the story's look, on the Barbarian): undyed wool, a rope belt, a leather apron, bare forearms, the great
+    ring of pale-iron keys at his hip, the Praetory's badge at his collar; portrait and character-window figure.
+- **The Barracks Chapel** (`world.js` `altar`, `lampFrame`; `hybrid.js` `lampOf`, `lampStill`): the altar against the back
+  wall; the lamp, the boss's own model, hung 2.6 units over the flags on a chain of thirty instanced links up into the dark,
+  its light a spell light over its glass; out of its fight the same model stood in, hung, or broken on the flags. Cobb stands
+  in the doorway from the Guard Hall on a gold ring (`battle.cobb`) and turns his key as the chain is told.
+- **The effects** (`skillfx.js`, `renderer.js`; the story agent's banners):
+  - standing: the lamp's light gathering in the fallen for his 4 s (a column over him from the first, climbing, motes, a ring
+    closing), a flash as he stands;
+  - the chain: Cobb's key glinting, sparks down the chain, its shiver (`lampDue`), the floor marked under the lamp; the drop
+    (0.32 s), a ring of dust, a jolt;
+  - the shield: a thread of the lamp's light to each guard within 4 tiles and a small shield over him (`shieldBy`); each
+    share a bead run down the thread;
+  - broken: a flash and a column, the glass bursting, a ring over the whole floor; the light sinking out of each guard's mask;
+  - the Legate's call: the marked third's edge in gilt, told and held, a ring and a post at each held foe, the called
+    Praetorians stepping out of the ranks with the rime cracking off them; *at attention* over a blow on a held foe.
+- **The frozen looks** (`convert.js` `SITE_KIT`, `KIT_LOOK.glasskeep`, `.iceossuary`, `iceDress`; `world.js` `rimed`,
+  `ICE_MAT`): the palace's and the crypt's stones, cloths and gilt in rimed twins (drained toward a blue-grey, rime on what
+  stands proud, the floors glazed), a frozen floor's pieces built through a builder that swaps them; icicles along the walls'
+  tops, snow drifted in clumps along their feet and through the doors; in the Glass Keep the crater's black glass over the
+  chequer near the walls and on the walls' tops, the sim's glass shelves and spires; a cold fill, the rooms' pools moonlit,
+  the candelabra warm. The frostkeep's drifts heaped in clumps of four for §4.6 (160 runs → 0).
+- **The doors**: the Praetory's watch gate, a gatehouse front of the fort's stone facing the spur, its doorway black, a torch
+  each side, its mass on the tiles the sim made solid for it (x 218–219, y 92–95); the Charnel's cellar door, its tiles cut a
+  step down into steps, the hatch's leaves laid back flat. The wall map pins the Praetory (the ruin's label kept); the land's
+  minimap carries both pins.
+- **The audits:**
+  - `visibility.mjs heights heights-town praetory-f1 praetory-f2 charnel-f1`: 49 subjects, 0 under half (15, 9, 9, 7, 9);
+  - `pathing.mjs`: PATHING_LINE;
+  - `dress-audit.mjs --lines praetory hospice_charnel --seeds 8`: 24 floors, 0 runs.
+
 ## 5. The steps
 
 | Step | What | State |
