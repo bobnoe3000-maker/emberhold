@@ -2677,8 +2677,8 @@ const ROOT_3D = {
     sprites.push({ greatlamp: { x, z, y: TAV_FLOOR_Y, top: CR_TOP_Y + 0.8, lit: !out, seed: h % 997 } });
   },
   soul_cage: (x, z, h, k, { trim, add }) => {
-    add({ type: 'light', x, z, dy: 1.1, color: '#f0c060', intensity: 1.2, distance: 2.6, flicker: 0.2, nightOnly: false });   // (whoever's in it, faint)
-    trim.push({ k: 'soulcage', x, z, y: TAV_FLOOR_Y, rot: r2((h % 9) * 0.35), seed: h % 997 });
+    add({ type: 'light', x, z, dy: 1.1, color: '#b4a0ff', intensity: 1.4, distance: 2.6, flicker: 0.2, nightOnly: false });   // (whoever's in it, faint: a soul's violet, the art pass's round 2: the gold read as a lantern)
+    trim.push({ k: 'soulcage', x, z, y: TAV_FLOOR_Y, rot: r2(-Math.PI / 4 + ((h % 5) - 2) * 0.15), seed: h % 997 });   // (its door toward the camera, round 2: turned any way, it opened out of sight)
   },
 };
 /** the Root Vault's back walls over the crypt's arcade (cryptRun): the oak's roots come through the arcade, down a pier or

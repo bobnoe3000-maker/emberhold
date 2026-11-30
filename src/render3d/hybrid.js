@@ -39,7 +39,7 @@ import { createOutdoor } from '../sim/outdoor.js';
 import { shrineKind } from '../sim/shrines.js';
 import { hash2 } from '../sim/rng.js';
 import { WARN_R, fightMoment } from '../render/skillfx.js';
-import { PITCH_R } from '../sim/battle.js';
+import { PITCH_R, CAGE_AT, CAGE_OPEN } from '../sim/battle.js';
 
 // the sim's four parts of the day (dawn · day · dusk · night, PART_S each) on Luminati's clock: where each part begins
 // (dusk is Luminati's golden hour and sunset: Emberlit's dusk is a warm low sun, the game's old fixed look; held across
@@ -52,6 +52,9 @@ export function hourOf(t) {
 }
 const NATIVE_PER_UNIT = 16 * Math.SQRT2;                      // (iso.js: a tile's half-width 8 px; two tiles a unit)
 const TEAM_RGB = [null, [214, 176, 92], [196, 58, 46], [236, 128, 48]];
+/** the kinds whose elite wears what the rest don't (the harvesters' full cage is CAGE_KINDS): the thorn-warden gone to holly
+ *  (props.js holly, its Elite_Holly shown on an elite alone, never a boss built on the same kit: world.js placeFigure) */
+const ELITE_PARTS = new Set(['thornwarden']);
 const GUIDE_RGB = [240, 196, 84];                             // (a quest NPC's ring in a dungeon: the party's gold, brighter)   // (renderer.js: the party's gold, foes' red, the elite's orange)
 const CARRY = [0.45, 0, 0.6, 1];                              // the carry light by the part of the day (dawn, day, dusk, night)
 // the brightness outdoors, by the part of the day: the shipped look and the player's dial (render3d/bright.js)
@@ -98,6 +101,15 @@ const propState = (w, list) => list.map((it) => propAt(w, it.tx, it.ty) || '-').
 const bitCanvases = new WeakMap();
 /** the Kingstone's tells for Luminati (battle.js ringTells, GDD §19 v1.105), from the sim's clock: its stamp and the
  *  falling stones a circle, its sweep a fan from its middle toward dir @param {any} sim @param {{ x: number, y: number }} origin */
+/** the Tithe-Reeve's arrears (G5, battle.js 'arrears'; world.js draws them): each soul-cage of the fight, shut or opened,
+ * its ring where one of the company stands to open it (r, CAGE_AT) and how far they've held it (held, 0..1); and the shields
+ * he still has, round his feet */
+function cagesOf(sim, origin) {
+  const b = sim.battle; if (!b || !b.cages || !b.cages.length) return { cages: null, shields: null };
+  const cages = b.cages.map((c) => ({ x: (c.x - origin.x) / 2, z: (c.y - origin.y) / 2, r: CAGE_AT / 2, open: !!c.open, held: Math.min(1, (c.held || 0) / CAGE_OPEN) }));
+  const e = (sim.world.enemies || []).find((o) => o.boss && o.shields > 0 && o.hp > 0 && !o.dead);
+  return { cages, shields: e ? { x: (e.x - origin.x) / 2, z: (e.y - origin.y) / 2, n: e.shields, of: b.cages.length } : null };
+}
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
   return b.tells.map((t) => {
@@ -313,7 +325,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         }
       }
       // (the Seventh Tower: the drowned fleet's lanterns go out as Lucan sits down, and stay out: convert.js fleetPieces)
-      if (fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.greatlamp); if (i >= 0 && kept[i].greatlamp.lit !== greatLit()) { kept[i] = { greatlamp: { ...kept[i].greatlamp, lit: greatLit() } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }   // (G5: the great lamp broken as the Tithe-Reeve falls)
+      { const i = kept.findIndex((q) => q.greatlamp); if (i >= 0 && kept[i].greatlamp.lit !== greatLit()) { kept[i] = { greatlamp: { ...kept[i].greatlamp, lit: greatLit() } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }   // (G5: the great lamp broken as the Tithe-Reeve falls; the art pass's round 2: looked for every frame, its light out the frame it breaks, not up to a third of a second on)
       if (++fleetCheck % 20 === 0) { const i = kept.findIndex((q) => q.fleet); if (i >= 0 && kept[i].fleet.lit !== fleetLit(sim.world)) { kept[i] = { fleet: { ...kept[i].fleet, lit: !kept[i].fleet.lit } }; api.sprites([...kept, ...ours.map((q) => propSprite(sim.world, q)).filter(Boolean)]); } }
       if (ours.length && ++oursCheck % 20 === 0) {                 // (a chest opened, a shrine used: its prop as it is now)
         const st = propState(sim.world, ours);
@@ -355,7 +367,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         const X = (x - origin.x) / 2, Z = (y - origin.y) / 2;
         const lk = d.u ? lookOf(d.u) : null;                   // (GDD v1.65: a member's own face and build)
         if (d.u && d.u.boarder && !boarded.has(d.u)) { boarded.add(d.u); surfs.push({ kind: 'surf', x: X, z: Z }); }   // (v1.157: the Grace's boarders up out of the surf)
-        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : {}) });   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
+        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : {}) });   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
         // a named person met in a dungeon (Wren in the Toadking's Mound…): a gold ring at their feet, fight or no fight
         if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9 });
         // in a fight, a ring at each fighter's feet in its side's colour (Emberlit's footMark), on the ground in 3D
@@ -393,6 +405,8 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // the Kingstone's tells (battle.js ringTells: battle.tells), each its share wound (p) and, landed, its flash fading
         // (hit), at the size it hits (a sim tile is half a unit: no ×√2, what's drawn is what's hit)
         tells: tellsOf(sim, origin),
+        ...cagesOf(sim, origin),                                // (the Tithe-Reeve's soul-cages and his shields, G5)
+        cagesFree: !greatLit(),                                 // (his lamp broken, every soul-cage stands open out of a fight)
         ringOn: ringOn(renderer, sim),
         beads: beadN,   // (the Tally's beads moved: world.js stepAbacus)   // (a region boss whose window is open in this land: its set piece stands, world.js)
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a

@@ -262,8 +262,10 @@ function figureFor(key, name, T) {
   // a Cult harvester's caught soul (props.js cagepole Cage_Soul): lit only in a cage that holds one (a.empty: the lot's
   // empty cages, dark; the leader's full one burns, the one the Sickpools want broken: lamps.js)
   const souls = []; root.traverse((o) => { if (o.name === 'Cage_Soul') souls.push(o); });
+  // an elite's own parts (props.js `Elite_`: the thorn-warden's holly), hidden but on an elite (a.eliteParts: hybrid.js ELITE_PARTS)
+  const elite = []; root.traverse((o) => { if (/^Elite_/.test(o.name)) elite.push(o); });
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
-  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls,
+  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite,
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
   game.engine.scene.add(root); figs.set(key, f);
   return f;
@@ -390,6 +392,7 @@ function placeFigure(a, key, dt, camAz) {
   else { let df = want - f.yaw; df -= 2 * Math.PI * Math.round(df / (2 * Math.PI)); f.yaw += df * (1 - Math.exp(-dt * 16)); }
   f.root.rotation.y = f.yaw;
   for (const s of f.souls) s.visible = !a.empty;
+  for (const s of f.elite) s.visible = !!a.eliteParts;
   // a Vault in flight (src/render/leap.js): its pose, the chop over the jump's legs, on a model that carries the clips
   if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
   else poseFigure(f, d.clip, Math.min(0.999, u), true);
@@ -590,11 +593,13 @@ function skull(b, p, u, y, s, v) {
 }
 let countGlass = null;   // (the counting house's cool lamp glass: buildTavern clamp)
 let fleetWater = null, fleetHaze = null;   // (the Seventh Tower's sea and its haze: buildTavern 'fleetsea')
-let barnSlit = null, greatGlass = null;   // (greatGlass: the Root Vault's great tithe-lamp, G5)
+let barnSlit = null, greatGlass = null, cageIron = null, cageSoul = null;   // (cageIron, cageSoul: the Root Vault's soul-cages' doors and souls, cageLive)   // (greatGlass: the Root Vault's great tithe-lamp, G5)
 // (G4, the Tally-House's great frame: convert.js COUNT_3D great_frame) its beads, live: each rail's left count and the bead
 // sliding over to it. Every few seconds one slides on its own (the count never stops), and one each time the Tally moves a
 // bead (hybrid.js hands the count, 'bossBeads' landed). Only a frame in the scene steps (a level set aside keeps its own)
 /** @type {any[]} */ const abacusLive = [];
+// (G5, the art pass's round 2) the Root Vault's soul-cages, live: their doors and the souls in them (buildTavern 'soulcage')
+/** @type {any[]} */ const cageLive = [];
 const ABACUS_SLIDE = 0.45, _abM = new THREE.Matrix4();
 /** lay a frame's beads for this moment; dt its step, beads the Tally's count (null: none) */
 function stepAbacus(L, dt, beads) {
@@ -1453,14 +1458,28 @@ function buildTavern(pieces) {
         b.tinted([0.62, 0.6, 0.56], () => b.box('crypt_flag', [1.1, 0.2, 1.1], { at: [0, 0.1, 0] }));
         b.tinted(TAV_IRON, () => {
           b.box('metal', [0.12, 3.0, 0.12], { at: [-0.62, 1.5, -0.3] }); b.box('metal', [0.8, 0.1, 0.1], { at: [-0.25, 2.95, -0.3] });   // the post and its arm
-          const cy = 1.25, H2 = 1.8; for (let k2 = 0; k2 < 10; k2++) { const a = (k2 / 10) * Math.PI * 2; b.box('metal', [0.04, H2, 0.04], { at: [Math.cos(a) * 0.42, cy, Math.sin(a) * 0.42] }); }
-          for (const y of [cy - H2 / 2, cy, cy + H2 / 2]) b.lathe('metal', [{ y: -0.03, r: 0.44 }, { y: 0.03, r: 0.44 }], { segments: 10, at: [0, y, 0] });
+          const cy = 1.25, H2 = 1.8; for (let k2 = 2; k2 < 9; k2++) { const a = (k2 / 10) * Math.PI * 2; b.box('metal', [0.04, H2, 0.04], { at: [Math.cos(a) * 0.42, cy, Math.sin(a) * 0.42] }); }   // (its door's three bars built live below)
+          const hp = (k2, y) => [Math.cos((k2 / 10) * Math.PI * 2) * 0.44, y, Math.sin((k2 / 10) * Math.PI * 2) * 0.44];
+          for (const y of [cy - H2 / 2, cy, cy + H2 / 2]) for (let k2 = 2; k2 < 8; k2++) b.tube('metal', hp(k2, y), hp(k2 + 1, y), 0.03, 0.03, { segments: 4 });   // (its hoops open where the door is)
           b.lathe('metal', [{ y: 0, r: 0.44 }, { y: 0.3, r: 0.2 }, { y: 0.38, r: 0 }], { segments: 10, at: [0, cy + H2 / 2, 0] });
           b.box('metal', [0.04, 0.6, 0.04], { at: [0, cy + H2 / 2 + 0.6, 0] });
         });
-        b.tinted([0.95 + R(1) * 0.1, 0.88, 0.72], () => b.lathe('barn_sheaf', [{ y: 0, r: 0.12 }, { y: 0.2, r: 0.24 }, { y: 0.9, r: 0.28 }, { y: 1.3, r: 0.2 }, { y: 1.5, r: 0.27 }, { y: 1.62, r: 0.08 }], { segments: 9, at: [0, 0.4, 0] }));
+        b.tinted([0.66 + R(1) * 0.08, 0.6, 0.5], () => b.lathe('barn_sheaf', [{ y: 0, r: 0.12 }, { y: 0.2, r: 0.24 }, { y: 0.9, r: 0.28 }, { y: 1.3, r: 0.2 }, { y: 1.5, r: 0.27 }, { y: 1.62, r: 0.08 }], { segments: 9, at: [0, 0.4, 0] }));
         b.tinted([0.4, 0.28, 0.18], () => { for (const y of [0.7, 1.2, 1.7]) b.lathe('furniture_wood', [{ y: -0.03, r: 0.29 }, { y: 0.03, r: 0.29 }], { segments: 9, at: [0, y, 0] }); });
         b.pop();
+        // (the art pass's round 2: an opened cage read no different from a shut one, and the sheaf lit gold read as a lantern)
+        // its door, three bars and their straps on a hinge at the fourth, swung out when one of the company opens it
+        // (hybrid.js `cages`), and the one held in it, a pale soul in the sheaf (the harvester's caged souls' violet,
+        // props.js Cage_Soul), gone up and out then: cageLive, stepped in frame()
+        cageIron ||= new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 0.6, metalness: 0.6 });
+        cageSoul ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(232,224,255,0.85)'); gr.addColorStop(0.3, 'rgba(184,160,255,0.32)'); gr.addColorStop(1, 'rgba(160,130,255,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+        const g = new THREE.Group(); g.position.set(p.x, p.y, p.z); g.rotation.y = p.rot || 0; g.name = 'ember:soulcage';
+        const ha = (2 / 10) * Math.PI * 2, hinge = new THREE.Group(); hinge.position.set(Math.cos(ha) * 0.42, 1.25, Math.sin(ha) * 0.42); g.add(hinge);
+        const bar = (x, z, w, h, d, y = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cageIron); m.position.set(x - hinge.position.x, y, z - hinge.position.z); m.castShadow = true; hinge.add(m); return m; };
+        for (const k2 of [-1, 0, 1]) { const a = (k2 / 10) * Math.PI * 2; bar(Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.045, 1.8, 0.045); }
+        for (const y of [-0.9, 0, 0.9]) for (const k2 of [-1, 0, 1]) { const a0 = (k2 / 10) * Math.PI * 2, a1 = ((k2 + 1) / 10) * Math.PI * 2, x0 = Math.cos(a0) * 0.44, z0 = Math.sin(a0) * 0.44, x1 = Math.cos(a1) * 0.44, z1 = Math.sin(a1) * 0.44, m = bar((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.03, 0.06, 0.06, y); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); }
+        const soul = new THREE.Sprite(cageSoul); soul.position.set(0, 1.25, 0); soul.scale.set(1.0, 1.7, 1); g.add(soul);
+        loose.push(g); cageLive.push({ g, hinge, soul, x: p.x, z: p.z, open: 0, want: 0 });
       }
     } else if (p.k === 'wmark') {
       // the reeve's waymark: the empire's milestone for the tithe, a squat column on a square plinth, the miles to the
@@ -3140,7 +3159,7 @@ async function placeEnv(list, region) {
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
+    if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); if (p.greatlamp.lit === false) g.userData.lampOut = { x: p.greatlamp.x, z: p.greatlamp.z }; game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
     if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
@@ -4687,6 +4706,7 @@ const SHARD_GEO = (() => { const g = []; for (let k = 0; k < 9; k++) { const a0 
 const groundMat = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
 const groundPools = { ring: [], disc: [], rim: [], focus: [], wfill: [], wrim: [], lane: [], cone: [], crim: [], thin: [], band: [], wave: [], shard: [] };
 const GEO = { ring: RING_GEO, disc: DISC_GEO, rim: RIM_GEO, focus: FOCUS_GEO, wfill: DISC_GEO, wrim: WRIM_GEO, lane: LANE_GEO, cone: CONE_GEO, crim: CRIM_GEO, thin: THIN_GEO, band: BAND_GEO, wave: WAVE_GEO, shard: SHARD_GEO };
+const CAGE_GOLD = [255, 200, 96], CAGE_HOT = [255, 240, 190];   // (the Tithe-Reeve's arrears on the ground: skillfx.js C.tithe, titheHot)
 const TWO_SIDED = new Set(['wave', 'shard']);   // (built here, their winding not three's: drawn from either side)
 function groundMesh(kind, n) {
   const p = groundPools[kind];
@@ -5483,6 +5503,21 @@ const api = {
     const nk = { ring: 0, disc: 0, rim: 0, focus: 0, wfill: 0, wrim: 0, lane: 0, cone: 0, crim: 0, thin: 0, band: 0, wave: 0, shard: 0 };
     for (const r of f.rings || []) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);
     if (f.mark) { const m = groundMesh('focus', nk.focus++); placeGround(m, f.mark.x, f.mark.z, 1, [255, 226, 150], 0.7 + 0.2 * Math.sin(focusSpin * 4)); m.rotation.z = focusSpin; focusSpin += (f.dt || 0) * 0.9; }
+    // (G5, the art pass's round 2: in the fight the cages read as dressing and his shields not at all) the Tithe-Reeve's
+    // arrears: a gold ring on the floor at each soul-cage still shut, where one of the company stands to open it, filling as
+    // it's held; round his feet a gold band and a bead of gold for each shield he still has, one going dark with each cage
+    const tb = performance.now() * 0.001;
+    for (const c of f.cages || []) {
+      if (c.open || !f.shields) continue;   // (none once he's down)
+      const br = 0.8 + 0.2 * Math.sin(tb * 3.2 + c.x * 1.7);
+      placeGround(groundMesh('wfill', nk.wfill++), c.x, c.z, c.r, CAGE_GOLD, 0.12 * br);
+      placeGround(groundMesh('wrim', nk.wrim++), c.x, c.z, c.r, CAGE_GOLD, 0.8 * br);
+      if (c.held > 0) placeGround(groundMesh('disc', nk.disc++), c.x, c.z, c.r * (0.15 + 0.85 * c.held), CAGE_HOT, 0.42);
+    }
+    if (f.shields && f.shields.n > 0) {
+      const S = f.shields; placeGround(groundMesh('band', nk.band++), S.x, S.z, 0.9, CAGE_GOLD, 0.5);
+      for (let k = 0; k < S.of; k++) { const a = tb * 1.1 + (k / S.of) * Math.PI * 2; placeGround(groundMesh('disc', nk.disc++), S.x + Math.cos(a) * 0.9, S.z + Math.sin(a) * 0.9, 0.15, k < S.n ? CAGE_HOT : [90, 70, 40], k < S.n ? 0.95 : 0.35); }
+    }
     for (const h of f.hazards || []) {
       // (v1.154: burning pitch, a tar pool with a hot rim, its rim breathing as it burns; its flames and its embers Luminati's
       // quads, placeSpells' placePitch)
@@ -5662,6 +5697,10 @@ const api = {
     // hardly moved. The flames still dance; their light steadies. Each frame, as the pool hands its lights on (LightPool
     // sets a light's flicker from the torch it's given).
     if (inside) for (const h of game.lighting?._pointLights || []) if (h.flicker > CALM_FLICKER) h.flicker = CALM_FLICKER;
+    // (G5, the art pass's round 2) a lamp broken where it stands (the Tithe-Reeve's great lamp, `lampOut` on its sprite: the
+    // level's light under it put out, the frame it breaks; a light is never removed: that recompiles every lit shader,
+    // LightingSystem.addPointLight)
+    for (const s of envSprites) { const o = s.userData?.lampOut; if (!o) continue; for (const h of game.lighting?._pointLights || []) if (Math.abs(h.light.position.x - o.x) < 0.3 && Math.abs(h.light.position.z - o.z) < 0.3) h.intensity = 0; }
     // the farm's beasts, in the frame Emberlit chose
     let nb = 0;
     for (const b of f.beasts || []) {
@@ -5672,6 +5711,16 @@ const api = {
     for (let i = nb; i < beastPool.length; i++) if (beastPool[i]?.visible) beastPool[i].visible = false;
     frameAmbient = f.ambient || null;
     for (let i = abacusLive.length - 1; i >= 0; i--) { const L = abacusLive[i]; let o = L.inst; while (o.parent) o = o.parent; if (o !== game.engine.scene) { if (abacusLive.length > 6) abacusLive.splice(i, 1); continue; } stepAbacus(L, Math.min(0.1, f.dt || 0), f.beads ?? null); }   // (the Tally-House's great frame, G4: only one in the scene steps; a level set aside keeps its own, up to six kept)
+    // (G5, the art pass's round 2) the soul-cages: a door swung out and the one held in it gone up, its faint light out, as
+    // one of the company opens it (hybrid.js `cages`, the fight's own); out of a fight each stands as last seen, or open once
+    // the great lamp is broken (`cagesFree`: the Tithe-Reeve fallen, his souls gone free) and he's not standing again
+    for (let i = cageLive.length - 1; i >= 0; i--) {
+      const C = cageLive[i]; let o = C.g; while (o.parent) o = o.parent; if (o !== game.engine.scene) { if (cageLive.length > 24) cageLive.splice(i, 1); continue; }
+      const q = (f.cages || []).find((c) => Math.abs(c.x - C.x) < 0.8 && Math.abs(c.z - C.z) < 0.8); if (f.cagesFree && !f.shields) C.want = 1; else if (q) C.want = q.open ? 1 : 0;
+      const was = C.open, st = Math.min(0.1, f.dt || 0) / 0.55; C.open = C.want > C.open ? Math.min(C.want, C.open + st) : Math.max(C.want, C.open - st);
+      if (C.open !== was || !C.set) { C.set = true; const u = C.open, e = 1 - (1 - u) * (1 - u) * (1 - u); C.hinge.rotation.y = -e * 1.95; C.soul.visible = u < 0.98; C.soul.scale.set(1.0 * (1 - u) + 0.01, 1.7 * (1 - u * 0.5), 1); C.soul.position.y = 1.25 + u * 0.9; }   // (the door outward: + swings it in through the cage)
+      for (const h of game.lighting?._pointLights || []) if (Math.abs(h.light.position.x - C.x) < 0.3 && Math.abs(h.light.position.z - C.z) < 0.3) { if (C.open > 0.5) { if (h._cageI == null) h._cageI = h.intensity; h.intensity = 0; } else if (h._cageI != null) { h.intensity = h._cageI; h._cageI = null; } }
+    }
     if (woodFallTex) woodFallTex.offset.y = (woodFallTex.offset.y + Math.max(0, Math.min(0.1, f.dt || 0)) * 1.1) % 1;   // (the greenwood's falls, running)
     // our art kept standing (env, props) faces the camera: turned each frame as the figures are. Turned once, when it was
     // placed, it kept the camera's angle before the camera was set, and the props read as thin leaning strips
