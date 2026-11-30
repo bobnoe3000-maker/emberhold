@@ -36,6 +36,8 @@ export const MAPS = {
   'tally-f1': { scene: 'dungeon', site: 'tally_house', floor: 0 }, 'tally-f2': { scene: 'dungeon', site: 'tally_house', floor: 1 },
   'granary-f2': { scene: 'dungeon', site: 'root_granary', floor: 1 }, 'firstbarn-f1': { scene: 'dungeon', site: 'first_barn', floor: 0 },
   // (the Heights' Pilgrims' Stair, docs/heights-plan.md §4: the Lower Stair and the Upper Stair, climbing)
+  // (H3, the Soulcracks, docs/heights-plan.md §4b: the Split, its Rim the pass's ledge, and the Deep Crack)
+  'cracks-f1': { scene: 'dungeon', site: 'soulcracks', floor: 0 }, 'cracks-f2': { scene: 'dungeon', site: 'soulcracks', floor: 1 },
   'stair-f1': { scene: 'dungeon', site: 'pilgrims_stair', floor: 0 }, 'stair-f2': { scene: 'dungeon', site: 'pilgrims_stair', floor: 1 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)

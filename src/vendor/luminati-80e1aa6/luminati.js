@@ -40200,42 +40200,44 @@ function I_(e) {
 				g: r,
 				t: 0
 			}), i.add(r);
-		} else if (d.k === "glamp") n.box("glass_basalt", [
-			.22,
-			1.5,
-			.22
-		], { at: [
-			d.x,
-			1.75,
-			d.z
-		] }), n.tinted([
-			.25,
-			.24,
-			.28
-		], () => {
-			n.box("furniture_wood", [
-				.34,
-				.04,
-				.34
+		} else if (d.k === "glamp") {
+			let t = d.y ?? 1;
+			n.box("glass_basalt", [
+				.22,
+				1.5,
+				.22
 			], { at: [
 				d.x,
-				2.52,
+				t + .75,
 				d.z
-			] }), n.box("furniture_wood", [
-				.34,
-				.04,
-				.34
-			], { at: [
-				d.x,
-				2.92,
-				d.z
-			] });
-		}), F_(n, j_, d.x, 2.52, d.z, [
-			0,
-			1,
-			0
-		], .13, .42, e(1)), c(r, d.x, d.z, 1);
-		else if (d.k === "lrack") {
+			] }), n.tinted([
+				.25,
+				.24,
+				.28
+			], () => {
+				n.box("furniture_wood", [
+					.34,
+					.04,
+					.34
+				], { at: [
+					d.x,
+					t + 1.52,
+					d.z
+				] }), n.box("furniture_wood", [
+					.34,
+					.04,
+					.34
+				], { at: [
+					d.x,
+					t + 1.92,
+					d.z
+				] });
+			}), F_(n, j_, d.x, t + 1.52, d.z, [
+				0,
+				1,
+				0
+			], .13, .42, e(1)), c(r, d.x, d.z, 1, t + .03);
+		} else if (d.k === "lrack") {
 			n.tinted([
 				.4,
 				.34,
@@ -40939,13 +40941,17 @@ async function ev(e, t) {
 			continue;
 		}
 		if (t.tavern) {
-			let e = t.tavern.pieces.filter((e) => e.pass), n = e.length ? t.tavern.pieces.filter((e) => !e.pass) : t.tavern.pieces;
+			let e = t.tavern.pieces.filter((e) => e.pass), n = t.tavern.pieces.filter((e) => e.glass), r = e.length || n.length ? t.tavern.pieces.filter((e) => !e.pass && !e.glass) : t.tavern.pieces;
 			if (e.length) {
 				let t = w_(e);
 				Y.engine.scene.add(t), mh.push(t);
 			}
 			if (n.length) {
-				let e = Dg(n);
+				let e = I_(n);
+				Y.engine.scene.add(e), mh.push(e);
+			}
+			if (r.length) {
+				let e = Dg(r);
 				Y.engine.scene.add(e), mh.push(e);
 			}
 			continue;
@@ -43561,18 +43567,18 @@ Xt((e) => {
 			px: [48, 48],
 			normalScale: .9,
 			gen: (n) => xy(n, e, t([
-				"#22212a",
-				"#2a2932",
-				"#33313c",
-				"#3c3a46",
-				"#464350",
-				"#504d5a",
-				"#5a5664"
+				"#3a3638",
+				"#444042",
+				"#4e4a4c",
+				"#585456",
+				"#625e60",
+				"#6c686a",
+				"#767274"
 			]), {
 				cells: 3,
 				seed: 2301,
-				ink: "#121016",
-				rim: "#6e6690"
+				ink: "#18161c",
+				rim: "#8a82a0"
 			})
 		},
 		glass_sheet: {
@@ -43580,10 +43586,10 @@ Xt((e) => {
 			normalScale: .4,
 			gen: (r) => {
 				let i = e.field(r.w, r.h, 2, 4, 2311, { oct: 3 }), a = t([
-					"#14121c",
-					"#1a1724",
-					"#211d2e",
-					"#2a2538"
+					"#1c1a20",
+					"#242228",
+					"#2c2a32",
+					"#36333c"
 				]), o = e.parseColor("#a898e0"), s = e.parseColor("#7c6cbc");
 				return r.each((t, c, l) => {
 					let u = i[l], d = Math.abs((t * .7 + c * .35 + u * 9) % 11 - 5.5) < .5;
@@ -43600,13 +43606,13 @@ Xt((e) => {
 			normalScale: 1,
 			gen: (r) => {
 				let i = t([
-					"#14121c",
-					"#1b1826",
-					"#231f30",
-					"#2c273c",
-					"#353048",
-					"#3f3954",
-					"#4a4362"
+					"#1e1c22",
+					"#26242a",
+					"#2e2c32",
+					"#38353c",
+					"#424046",
+					"#4c4a50",
+					"#57545a"
 				]), a = e.parseColor("#0a080e"), o = t([
 					"#6a58b0",
 					"#9a88dc",

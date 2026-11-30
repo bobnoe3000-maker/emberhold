@@ -424,13 +424,52 @@ story names it):
   - `boss.mjs` prints `choir woke N`.
 - **Pace** (`pace.mjs soulcracks`, 3 seeds): 9.7–10.4 min, a median 10.1, 31–33 waves, 6 gates, no wipes; par [10, 15].
 
+### The art as built (H3)
+
+The rounds in full: [art-critic-pass-soulcracks.md](./art-critic-pass-soulcracks.md).
+- **The figures** (`tools/actor-lab`, variants GS1, GSB1; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the glass-touched: the human rig in an oatmeal habit and a pilgrim's hood, a staff, the crater's glass grown up his left
+    side (shoulder, arm, hip, the hood's crown), violet-white and lit from inside, black glass among it; his right side, face
+    and staff hand a person's, the staff's head a club of glass. He comes into a fight standing up out of the glass
+    (`Sit_Floor_StandUp` as his spawn, `RISE_LOOK`);
+  - Prior Gervase, the Glass Prior (the story's look): the house's dark wool and cowl, glass from the hem to the breast and
+    down both arms, a low mantle of prisms off his back, a glass-pale face, the crook still ash with the Stair's bell; 1.5×
+    in his hall.
+
+  The glass is merged into three meshes a figure (clear, black, frost: `props.js` `glassOf`). Their blows throw shards of
+  it (`fx.js` `shards`).
+- **The look** (`convert.js` `KIT_LOOK.glasscrack`, `glassrim`; `world.js` `buildGlass` and four textures): columnar basalt
+  with glass in its joints, split flags, black glass over some; seams of light, glass ledges and clusters on the back
+  walls, lit splits across the floors (`glassDress`); the rock rising behind each crack, nothing in front (`glassGround`).
+  The Split is open to the sky in the pass's light, held at 16.6, the cloud under its edges. The Rim is the Stair's own
+  ledge (`rimGround`, `passDress`, `PASS_3D`). The Deep Crack is lit by its seams. Round 1 went navy (luma 21–35,
+  saturation 0.8–0.93): the stone is the basalt's warm grey now, the pools near white (luma 37–64, saturation 0.5–0.69).
+- **The pieces** (`GLASS_3D`):
+  - the shelves, the spires, the glassed pilgrims (1.3×, each its own group);
+  - the light seams (a light each);
+  - the lantern racks (half filled, the story's);
+  - the doorways' lamps of glass.
+- **The choir:**
+  - told: the cracks running up the two statues, a ring of light round each, the statue shivering, all the glass
+    brightening (`boss_choir_told`, `glassFrame`);
+  - landed: a flash, the shards and dust, the statue gone the frame its prop is (`hybrid.js` `glassGone`), the
+    glass-touched standing up;
+  - the story agent's banners, and *His choir is all standing* once the last is up.
+- **The door** (`convert.js` `cracksLand`): the overland's splits drawn as splits, a step down into the basalt, glass lit at
+  their bottoms (they were blue ponds), snow at their lips. The door is cut a step down off the track toward the first
+  split, with the glass's lamp below it. The wall map pins it and the land's minimap carries it.
+- **The audits:**
+  - `visibility.mjs heights cracks-f1 cracks-f2`: 0 under half (11, 8 and 7 subjects);
+  - `pathing.mjs`: cracks-f1 through 247, cracks-f2 46, heights 298, each with 0 walked over;
+  - `dress-audit.mjs --lines soulcracks`: 0 runs.
+
 ## 5. The steps
 
 | Step | What | State |
 |---|---|---|
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
-| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | building (2026-11-30) |
+| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
 | H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | |
 | H5 | The Hospice Charnel (secret, 75) | |
 | H6 | The Heights' art pass | |

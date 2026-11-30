@@ -3157,10 +3157,11 @@ function buildGlass(pieces) {
     }
     else if (p.k === 'glamp') {
       // a doorway's lamp: a squared post of the basalt, a cage of black iron on it and the glass in the cage, lit
-      b.box('glass_basalt', [0.22, 1.5, 0.22], { at: [p.x, FL + 0.75, p.z] });
-      b.tinted([0.25, 0.24, 0.28], () => { b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, FL + 1.52, p.z] }); b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, FL + 1.92, p.z] }); });
-      glassPrism(b, glassLamp, p.x, FL + 1.52, p.z, [0, 1, 0], 0.13, 0.42, R(1));
-      halo(bn, p.x, p.z, 1.0);
+      const Y = p.y ?? FL;   // (down in a split on the Heights' overland: its bottom, cracksLand)
+      b.box('glass_basalt', [0.22, 1.5, 0.22], { at: [p.x, Y + 0.75, p.z] });
+      b.tinted([0.25, 0.24, 0.28], () => { b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, Y + 1.52, p.z] }); b.box('furniture_wood', [0.34, 0.04, 0.34], { at: [p.x, Y + 1.92, p.z] }); });
+      glassPrism(b, glassLamp, p.x, Y + 1.52, p.z, [0, 1, 0], 0.13, 0.42, R(1));
+      halo(bn, p.x, p.z, 1.0, Y + 0.03);
     }
     else if (p.k === 'lrack') {
       // the Cult's lantern rack: two posts and a bar against the wall, the lanterns hung on it half filled from the seam (their
@@ -3438,8 +3439,10 @@ async function placeEnv(list, region) {
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.tavern) {
       // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
-      const pp = p.tavern.pieces.filter((q) => q.pass), rest = pp.length ? p.tavern.pieces.filter((q) => !q.pass) : p.tavern.pieces;
+      // (H3: and the Soulcracks' glass, `glass: true`: the splits on the Heights' land, convert.js cracksLand)
+      const pp = p.tavern.pieces.filter((q) => q.pass), gp = p.tavern.pieces.filter((q) => q.glass), rest = pp.length || gp.length ? p.tavern.pieces.filter((q) => !q.pass && !q.glass) : p.tavern.pieces;
       if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
+      if (gp.length) { const g3 = buildGlass(gp); game.engine.scene.add(g3); envSprites.push(g3); }
       if (rest.length) { const g = buildTavern(rest); game.engine.scene.add(g); envSprites.push(g); }
       continue;
     }
@@ -4616,16 +4619,16 @@ registerTextureSet((K) => {
     // slate gone violet in the shade, their joints filled with the pale glass (the facets' ink lines lit); a sheet of black
     // glass grown over them, its gleam in long streaks; the walls columnar basalt, each column its own shade, cracked across
     // now and then, a vein of the glass up a joint; their tops crusted with glass
-    glass_floor: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, P(['#22212a', '#2a2932', '#33313c', '#3c3a46', '#464350', '#504d5a', '#5a5664']), { cells: 3, seed: 2301, ink: '#121016', rim: '#6e6690' }) },
+    glass_floor: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, P(['#3a3638', '#444042', '#4e4a4c', '#585456', '#625e60', '#6c686a', '#767274']), { cells: 3, seed: 2301, ink: '#18161c', rim: '#8a82a0' }) },   // (round 2: a warm grey, the basalt's own; at a violet-grey every crack's floor went navy under the dungeon's light, luma 28, saturation 0.85)
     glass_sheet: { px: [48, 48], normalScale: 0.4, gen: (s) => {
-      const N = K.field(s.w, s.h, 2, 4, 2311, { oct: 3 }), R = P(['#14121c', '#1a1724', '#211d2e', '#2a2538']), HI = K.parseColor('#a898e0'), JN = K.parseColor('#7c6cbc');
+      const N = K.field(s.w, s.h, 2, 4, 2311, { oct: 3 }), R = P(['#1c1a20', '#242228', '#2c2a32', '#36333c']), HI = K.parseColor('#a898e0'), JN = K.parseColor('#7c6cbc');
       s.each((x, y, i) => { const n = N[i], streak = Math.abs(((x * 0.7 + y * 0.35 + n * 9) % 11) - 5.5) < 0.5;
         if (K.hash2(x, y, 2313) > 0.992) { s.set(x, y, JN); s.hf[i] = 0.2; return; }
         s.set(x, y, streak && n > 0.55 ? K.mixColor(at(R, 3 / 3), HI, 0.35) : at(R, Math.max(0, Math.min(1, 0.3 + (n - 0.5) * 0.9)))); s.hf[i] = 0.5 + (n - 0.5) * 0.1; });
       return { normal: 0.6 };
     } },
     glass_basalt: { px: [48, 48], normalScale: 1.0, gen: (s) => {
-      const R = P(['#14121c', '#1b1826', '#231f30', '#2c273c', '#353048', '#3f3954', '#4a4362']), INK = K.parseColor('#0a080e'), VEIN = P(['#6a58b0', '#9a88dc', '#cabaf6']);
+      const R = P(['#1e1c22', '#26242a', '#2e2c32', '#38353c', '#424046', '#4c4a50', '#57545a']), INK = K.parseColor('#0a080e'), VEIN = P(['#6a58b0', '#9a88dc', '#cabaf6']);
       const cw = 8, col = (x) => Math.floor(x / cw);
       s.each((x, y, i) => {
         const c = col(x), u = x - c * cw, jy = Math.floor(K.hash2(c, 0, 2321) * 48), cr = (y + 48 - jy) % 48 < 1 || (y + 48 - jy - 24) % 48 < 1 && K.hash2(c, 1, 2323) < 0.5;
