@@ -1769,7 +1769,93 @@ function guardlamp(o = {}) {
   return { root: R.mesh('#9c84f0', 1.0), clips };   // (round 1 in the chapel: at 1.5 over a near-white pane and pale iron, the lamp burned out white, a ghost of itself)
 }
 
-const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp };
+// ── the vessel (the Ember Throne's Pit: docs/ember-throne-plan.md §4; world doc §2.1, §3.5) ──────────────────────────────
+// "The greatest new lamp since the Throne's own pit: pale iron the size of a cart, with room inside for the Ember." Cast at
+// Kell's Rest, hauled up the Stair on a dray, set in the pit's mouth: a squat round-bellied crucible of pale iron as wide
+// as a cart is long, on four clawed feet, banded at its foot, belly and shoulder, the casting's seam up its side, four
+// dray rings on its shoulder; eight rune plates riveted round its belly, their runes lit the soul's violet-white (the Rite's
+// light: the faithful who walk in), and between them slots in the iron where the fire shows; a thick lip round its mouth
+// and in it the flame: the Ember's orange-gold, a white-hot heart, violet-white tongues among it. It never moves.
+// Its bones: root; body (its foot); halfL and halfR (the two halves it breaks into, pivoting at their outer foot), the runes
+// (the plates' light, on the body: scaled away when it's dark), the flame and its tongues (inside, at the mouth).
+// Its clips: Idle (burning), Walk (the same), Attack and Attack2 (a lane struck: it leans in and the flame stretches out
+// toward the lane), Heavy and Cast (flaring), Hit (it rings, the flame ducking), Sitdown (guttering: the verse sung, the
+// flame shrinking in flickers and the runes going out), Sit (dark: cold iron, nothing lit), Death (breaking: dark, a split
+// up its seam and the two halves falling apart off their feet).
+function vessel(o = {}) {
+  const R = new Rig(o.seed || 75); R.crease = (36 * Math.PI) / 180; R.mottle = 0.07;
+  const iron = new THREE.Color(o.iron || '#a6a49c'), ironHi = new THREE.Color('#cfccc2'), ironLo = new THREE.Color('#4a4844'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
+  const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.35 ? ironLo : p.y > 1.02 && n.y > 0.1 ? mixC(iron, soot, 0.55) : iron);   // (soot up round its mouth)
+  const fire = '#ffa040', soul = '#c8b4ff', FIRE = new THREE.Color(fire), SOUL = new THREE.Color(soul), HEART = new THREE.Color('#fff0d0');
+  R.bone('root', null, V(0, 0, 0)); const body = R.bone('body', R.by.get('root'), V(0, 0.1, 0));
+  R.bone('halfL', body, V(-0.86, 0.1, 0)); R.bone('halfR', body, V(0.86, 0.1, 0));
+  R.bone('runesL', R.by.get('halfL'), V(-0.4, 0.6, 0)); R.bone('runesR', R.by.get('halfR'), V(0.4, 0.6, 0));
+  R.bone('flame', body, V(0, 1.12, 0)); R.bone('tongues', R.by.get('flame'), V(0, 1.2, 0));
+  const half = (p) => (p.x < 0 ? 'halfL' : 'halfR'), on = R.skin((p) => [[half(p), 1]]), runeOn = R.skin((p) => [[p.x < 0 ? 'runesL' : 'runesR', 1]]);
+  // the belly: one turned body, wide and low, drawn in to its mouth; a foot ring under it
+  const prof = [[0.08, 0.5], [0.14, 0.62], [0.26, 0.8], [0.44, 0.9], [0.62, 0.92], [0.8, 0.86], [0.96, 0.74], [1.06, 0.62], [1.12, 0.6]];
+  R.part(new THREE.LatheGeometry(prof.map(([y, r]) => new THREE.Vector2(r, y)), 28), on, ironC);
+  R.part(new THREE.LatheGeometry([[1.1, 0.5], [0.86, 0.46], [0.7, 0.3]].map(([y, r]) => new THREE.Vector2(r, y)), 28), on, soot);   // (its throat, black inside the lip)
+  R.part(new THREE.TorusGeometry(0.62, 0.075, 8, 30).rotateX(Math.PI / 2).translate(0, 1.13, 0), on, ironC);   // the lip
+  for (const [y, r] of [[0.15, 0.6], [0.46, 0.905], [0.92, 0.79]]) R.part(new THREE.TorusGeometry(r, 0.035, 5, 30).rotateX(Math.PI / 2).translate(0, y, 0), on, ironLo);
+  // the casting's seam, up the front and the back (where it splits)
+  for (const z of [1, -1]) R.part(new THREE.BoxGeometry(0.05, 0.86, 0.05).translate(0, 0.56, 0.905 * z), on, seam);
+  // the eight rune plates round the belly (pale iron a shade brighter, riveted), each with its runes lit; slots of fire between
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * TAU + TAU / 16, ca = Math.cos(a), sa = Math.sin(a), r = 0.93;
+    if (Math.abs(ca) < 0.2) continue;   // (none over the seams: the front and back stay plain where it splits)
+    const plate = new THREE.BoxGeometry(0.34, 0.34, 0.04).rotateY(Math.PI / 2 - a).translate(ca * r, 0.58, sa * r);
+    R.part(plate, on, ironHi);
+    for (const [dx, dy] of [[-0.13, 0.13], [0.13, 0.13], [-0.13, -0.13], [0.13, -0.13]]) R.part(blob(V(ca * (r + 0.02) - sa * dx, 0.58 + dy, sa * (r + 0.02) + ca * dx), [0.018, 0.018, 0.018], [5, 4]), on, ironLo);
+    // the runes: a stroke down, two across at a slant, a hook (the old tongue's shapes, nothing to read)
+    for (const [x0, y0, x1, y1] of [[0, -0.1, 0, 0.1], [-0.08, 0.06, 0.07, 0.02], [-0.07, -0.04, 0.06, -0.08], [0.05, 0.1, 0.09, 0.04]]) {
+      const P = (x, y) => V(ca * (r + 0.026) - sa * x, 0.58 + y, sa * (r + 0.026) + ca * x);
+      R.part(limb(P(x0, y0), P(x1, y1), 0.013, 0.013, 4), runeOn, SOUL, soul);
+    }
+    // the slot beside it: the fire through the iron
+    const b = a + TAU / 16, cb = Math.cos(b), sb = Math.sin(b);
+    if (Math.abs(cb) > 0.15) R.part(new THREE.BoxGeometry(0.04, 0.26, 0.05).rotateY(Math.PI / 2 - b).translate(cb * 0.905, 0.6, sb * 0.905), runeOn, FIRE, fire);
+  }
+  // the dray rings on its shoulder, and their lugs
+  for (const a of [TAU / 8, (3 * TAU) / 8, (5 * TAU) / 8, (7 * TAU) / 8]) {
+    const ca = Math.cos(a), sa = Math.sin(a);
+    R.part(new THREE.BoxGeometry(0.1, 0.1, 0.12).rotateY(Math.PI / 2 - a).translate(ca * 0.82, 0.92, sa * 0.82), on, ironLo);
+    R.part(new THREE.TorusGeometry(0.11, 0.025, 5, 12).rotateY(Math.PI / 2 - a).translate(ca * 0.9, 0.84, sa * 0.9), on, ironLo);
+  }
+  // four clawed feet
+  for (const a of [TAU / 8, (3 * TAU) / 8, (5 * TAU) / 8, (7 * TAU) / 8]) {
+    const ca = Math.cos(a), sa = Math.sin(a);
+    R.part(limb(V(ca * 0.55, 0.22, sa * 0.55), V(ca * 0.78, 0.02, sa * 0.78), 0.12, 0.08, 7), on, ironC);
+    for (const d of [-0.35, 0, 0.35]) R.part(limb(V(ca * 0.76, 0.05, sa * 0.76), V(Math.cos(a + d) * 0.95, 0.0, Math.sin(a + d) * 0.95), 0.04, 0.02, 5), on, ironLo);
+  }
+  // the flame: a tall orange-gold body, a white-hot heart at the mouth, violet-white tongues standing round it
+  R.part(blob(V(0, 1.36, 0), [0.42, 0.5, 0.42], [10, 8]), 'flame', FIRE, fire);
+  R.part(new THREE.ConeGeometry(0.3, 0.7, 10).translate(0, 1.95, 0), 'flame', FIRE, fire);
+  R.part(blob(V(0, 1.18, 0), [0.36, 0.16, 0.36], [10, 6]), 'flame', HEART, fire);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + 0.3, x = Math.cos(a) * 0.34, z = Math.sin(a) * 0.34;
+    R.part(new THREE.ConeGeometry(0.08, 0.5 + (k % 3) * 0.14, 6).translate(x, 1.42 + (k % 3) * 0.07, z), 'tongues', SOUL, soul); }
+  const Z = V(0.001, 0.001, 0.001), I = V(1, 1, 1), sc = (k) => V(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k));
+  const burn = (t, k = 1) => ({ flame: V(k * (1 + 0.06 * S(t * 3)), k * (1 + 0.1 * S(t * 2 + 0.3)), k * (1 + 0.06 * C(t * 3))), tongues: V(1 + 0.12 * S(t * 4 + 0.5), 1 + 0.2 * S(t * 3), 1 + 0.12 * C(t * 4)), runesL: I, runesR: I });
+  const idle = (t) => ({ s: burn(t) });
+  const strike = (t) => { const k = bell(0, 0.3, 1, t); return { s: { ...burn(t, 1 + 0.25 * k), flame: V(1 - 0.15 * k, 1 + 0.5 * k, 1 + 0.2 * k) }, q: { body: qe(0.08 * k, 0, 0), flame: qe(0.55 * k, 0, 0) } }; };
+  const flare = (t) => { const k = bell(0, 0.3, 1, t); return { s: { ...burn(t, 1 + 0.7 * k), tongues: V(1 + 0.6 * k, 1 + 0.9 * k, 1 + 0.6 * k) }, q: { body: qe(0.03 * k * S(t * 5), 0, 0.03 * k * C(t * 5)) } }; };
+  const dark = { flame: Z, tongues: Z, runesL: Z, runesR: Z };
+  const clips = [
+    clip(R, 'Idle', 2.4, idle), clip(R, 'Walk', 2.4, idle),
+    clip(R, 'Attack', 0.9, strike), clip(R, 'Attack2', 0.9, strike), clip(R, 'Heavy', 1.2, flare), clip(R, 'Cast', 1.2, flare),
+    clip(R, 'Hit', 0.5, (t) => { const k = bell(0, 0.2, 1, t); return { q: { body: qe(-0.06 * k, 0, 0.04 * k) }, s: burn(t, 1 - 0.3 * k) }; }),
+    // guttering: the flame shrinking in flickers, the tongues first, the runes last
+    clip(R, 'Sitdown', 1.8, (t) => { const f = 1 - ease(0, 0.85, t), fl = f * (0.75 + 0.25 * S(t * 7)), r = 1 - ease(0.5, 1, t);
+      return { s: { flame: sc(fl), tongues: sc(f * f), runesL: sc(r), runesR: sc(r) } }; }),
+    clip(R, 'Sit', 2.4, () => ({ s: dark })),
+    // breaking: a shudder, then the two halves go over outward off their feet, a bounce, the seam open between them
+    clip(R, 'Death', 1.4, (t) => { const sh = (1 - ease(0.1, 0.3, t)) * 0.03 * S(t * 9), f = ease(0.25, 0.75, t), b = bell(0.72, 0.8, 0.95, t);
+      return { s: dark, q: { body: qe(sh, 0, 0), halfL: qe(0, 0, 0.9 * f - 0.07 * b), halfR: qe(0, 0, -0.9 * f + 0.07 * b) }, p: { halfL: V(-0.12 * f, 0, 0), halfR: V(0.12 * f, 0, 0) } }; }),
+  ];
+  return { root: R.mesh(soul, 1.0), clips };
+}
+
+const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp, vessel };
 export const CREATURE_KINDS = Object.keys(KINDS);
 
 // ── the humanoids on KayKit's rig (the owner, 2026-11-10: "goblin and other humanoids NPCs should use the same rigging,
