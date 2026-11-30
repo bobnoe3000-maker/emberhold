@@ -37,7 +37,7 @@ Ember Throne); the Stair first.
 | id | Name | Levels | Floors (kits) | Families | Bosses |
 |---|---|---|---|---|---|
 | `pilgrims_stair` | The Pilgrims' Stair | 61–64 | the Lower Stair (`pass`, `gully`); the Upper Stair (`pass`, `gully`) | `stair`, `upper` | floor 2 `rearguard` |
-| `soulcracks` | The Soulcracks | 65–68 | (H3) `glasscrack`, new | (H3) | (H3) |
+| `soulcracks` | The Soulcracks | 65–68 | the Split (`glasscrack`, `pass` at the rim); the Deep Crack (`glasscrack`) (§4b) | `split`, `deep` | floor 2 `glass_prior` |
 | `praetory` | The Praetory | 69–72 | the Guard House (`frostkeep`); the Glass Keep (`palace`, frozen) | `praetory`, `glasskeep` | floor 1 `guard_lamp`, floor 2 `glass_legate` |
 | `hospice_charnel` | The Hospice Charnel | 75 (secret) | one (`ossuary`, frozen) | (H5) | none: its keepsake |
 
@@ -251,13 +251,85 @@ The rounds in full: [art-critic-pass-heights.md](./art-critic-pass-heights.md).
   - `visibility.mjs heights heights-town stair-f1 stair-f2`: 0 under half;
   - `pathing.mjs`: stair-f1 through 369, stair-f2 through 350, heights through 293, each with 0 walked over.
 
+## 4b. What H3 builds: the Soulcracks (65–68)
+
+*The owner, 2026-11-30: "Go with your recommendations, start H3". Everything below marked **(rec.)** is the
+recommendation taken; the `glasscrack` kit is built without a reference from the owner (new-dungeons-plan.md §8's
+note), on the `chasm` theme's stone, so a later reference changes its dressing, not its plan.*
+
+**The site:** `soulcracks`: theme `chasm`, base 65, `perFloor: 2`, two floors, `span: 4`, `plan: true`,
+`band: true`, families `['split', 'deep']`, `bosses: { 2: 'glass_prior' }`, `dress: ['glasscrack']` (floor 1's
+entrance also `pass`, so the rim reads as of a piece with the Stair). It goes **down** (no `climb`). Its door on the
+Heights' overland is at the end of the track to the Soulcracks' edge (≈ `[HEIGHTS.cracks[0] − 14, HEIGHTS.cracks[1] +
+6]`), a cut down into the first split: clear of the `heights_cracks` camp's arena (186, 172), with nothing tall
+south-east of the door or its arrival (the visibility rule).
+
+**Floor 1, the Split** (65–66), `glasscrack` with the `pass` kit's ledges along the rim:
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_rim` | The Rim | entrance | 0 | `pass` ledges and cloud, `cairns`, `prayer_posts`; the way back up |
+| `the_first_split` | The First Split | room | 0 | `glass_shelf`, `glass_spire` |
+| `the_pilgrims_rest` | The Pilgrims' Rest | offshoot | 1 | `fused_pilgrim` (sitting where they rested), `chest` |
+| `the_lantern_camp` | The Lantern Camp | room | 0 | `lantern_rack`, `light_seam` (dug out), `crates`; the Cult's lantern-bearers' camp |
+| `the_narrows` | The Narrows | descent | 1 | `glass_spire`, `light_seam`; the way down |
+
+**Floor 2, the Deep Crack** (67–68):
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_crack_floor` | The Crack Floor | entrance | 2 | `glass_shelf`; the way back up |
+| `the_glass_garden` | The Glass Garden | room | 2 | `glass_spire` (many), `fused_pilgrim` |
+| `the_light_seam` | The Light Seam | room | 2 | `light_seam` (the light in the rock, the room's glow), `lantern_rack` |
+| `the_pilgrims_shelf` | The Pilgrims' Shelf | offshoot | 3 | `glass_shelf`, `fused_pilgrim`, `chest` |
+| `the_choir` | The Choir | end | 3 | `fused_pilgrim` in rows (the boss's choir), `glass_spire`; boss `glass_prior` |
+
+**New props:** `glass_shelf` (glass grown out of the wall in ledges), `glass_spire` (a spire of black-and-clear
+glass), `fused_pilgrim` (a pilgrim half sunk in glass, still: the choir's and the dressing's), `light_seam` (a vein of
+the Ember's light in the rock, glowing; a light source), `lantern_rack` (the Cult's lanterns, filled from the seam).
+
+**The kind** `glasstouched` **(rec.)**: a pilgrim fused with the crater's glass, the Heights' one new silhouette. Slow,
+heavy melee (numbers `like` the golem's, a little quicker); its blows are glass shards. Art: the human rig in a
+pilgrim's habit with a staff, half encased in crystal growths (actor-lab props), pale violet-white.
+
+**Families (rec.):** `split` (revenant, glasstouched · inner_priest · elite zealot: the Cult's lantern-bearers came
+down on floor 1); `deep` (glasstouched, revenant · the Ashbound mage · elite glasstouched).
+
+**The boss** `glass_prior` **(rec.)**, "the Glass Prior" (his name the story's, to the world doc): a prior of the
+Frozen Hospice long ago, who went down into the Soulcracks after the Fall to bring the pilgrims home, sat down among
+them, and was glassed there with them. The Cult's drawing of the light has woken him. Escort: a revenant. Mechanic
+**`choir`**: the hall's still rows of fused pilgrims (`fused_pilgrim` props, eight); every 10 s he wakes two (told
+1.5 s: the glass cracks on those two, `bossChoir` with `coming` and their places), and they step out as glass-touched
+adds. The choir is finite: once all eight are woken he fights alone. Tuned to the boss contract
+(`boss.mjs soulcracks 68`).
+
+**The chapter (rec.)** `ch6_the_soulcracks`, from **Prior Anselm** after *The Pilgrims' Stair* (levels 64–75; the
+story names it):
+- **Why:** since the Cult went down into the Soulcracks to fill their lanterns with the light in the rock (for the
+  flame), the pilgrims fused in the glass have begun to walk, and the dead have come up out of the splits. They are the
+  house's: the cells it keeps aired. Anselm asks the company to lay them still.
+- **Steps:** `rim` (camp `heights_cracks`, the Soulcracks' dead at the edge, count 1); `deep` (reach `soulcracks`
+  floor 2); `prior` (boss `glass_prior`). Handed in to Anselm.
+- **What it tells:** the lanterns went on up to the Throne (the flame is being fed); the Glass Prior's heirloom
+  (the story's).
+
+**Balance:** the contract at 66 (`smoke-test.mjs`); `roomlv.mjs` at 66 and 69, before and after; `boss.mjs soulcracks
+68`; `pace.mjs soulcracks`; par.
+
+**The art:**
+- the glass-touched (new silhouette), the Glass Prior (1.5× in his hall);
+- the `glasscrack` look on the `chasm` theme (basalt split open, glass grown through it, violet-white light from the
+  seams) and its five props;
+- the choir's tell (the glass cracking on the two to wake) and the stepping out;
+- the door at the Soulcracks' edge; critic rounds on the Stage and in the real rooms.
+
 ## 5. The steps
 
 | Step | What | State |
 |---|---|---|
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
-| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 | |
+| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | building (2026-11-30) |
 | H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | |
 | H5 | The Hospice Charnel (secret, 75) | |
 | H6 | The Heights' art pass | |
