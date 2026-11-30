@@ -597,7 +597,7 @@ shut until revealed.
   Praetory f1, chest), 6 `chain_plate` (f1, the guard-lamp's), 7 `to_my_legate` (f2, chest, the Empress's Study), 8
   `let_them` (f2, the Glass Legate's): **Aurelle's last letter**, canon's word for word. Ilse's `ilse_read_heights`
   (*"There. Something that says it for me."*), which sends the company to Anselm for the Charnel without guessing who's
-  in it. Leads `praetory`, `guardlamp`, `glasskeep`, `legate` (by step), `heightschronicle`, `charnel`.
+  in it. Leads `guardhouse`, `guardlamp`, `glasskeep`, `glasslegate` (by step), `heightschronicle`, `charnel`.
 - **The Hospice Charnel** (`content/sites/hospice_charnel.json`, hidden, a `shut` line): under the Long Dormitory, the
   house's dead and whoever it found on the Stair that first winter. Its five spaces: `the_cold_stair` *The Cold Stair*
   (entrance), `the_iced_shelves` *The Iced Shelves* (room), `the_boot_room` *The Boot Room* (offshoot: the dead's boots,
