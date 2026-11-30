@@ -642,7 +642,7 @@ export const STANDING_S = 4, LAMP_KEY_S = 20, LAMP_WARN = 1.5, LAMP_TWICE = 2, L
 // (T3: the Vessel's `verse`) its ranks, the Kindler, the flare, its lanes, the verse and the dark
 export const RANKS_S = 12, RANKS_WARN = 1.5, RANKS_N = 2, RANKS_FEED = 0.04, RANKS_REACH = 1.8, RANKS_FIRST = 4, VESSEL_LAST = 0.6, KINDLER_SPEED = 1.6, FLARE_T = 10;
 export const FLAME_S = 6, FLAME_WIND = 1.6, FLAME_LANE = 1.8, FLAME_HURT = 0.3, FLAME_PAST = 3;
-export const RANKS_WALK = 0.6;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
+export const RANKS_WALK = 0.6, RANKS_NEAR = 9;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
 export const VERSE_AT = 0.4, VERSE_T = 20, VERSE_BACK = 6, VESSEL_FLOOR = 0.15, DARK_K = 3, LUCAN_GUARD = 1.6, LUCAN_SIDE = 6;
 export const ATTN_S = 12, ATTN_WARN = 1.5, ATTN_T = 4, ATTN_N = 2, ATTN_MAX = 4;   // (H4: the Glass Legate's attention, and the guard it calls out of the ranks)
 export const CHOIR_S = 10, CHOIR_WARN = 1.5, CHOIR_N = 2, CHOIR_MAX = 8;   // (H3: the Glass Prior's choir)
@@ -2818,6 +2818,124 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       for (let v = y0; v < y1; v++) for (let d = -4; d <= 4; d++) if (has(x + d, v)) { x0 = Math.min(x0, x + d); x1 = Math.max(x1, x + d); }
       return { x0, y0, x1: x1 + 1, y1 };
     });
+  }
+  // ── the Vessel (T3, docs/ember-throne-plan.md §4): the finale's four phases (`verse`, above) ─────────────────────────
+  /** (T3) where the Vessel stands: on the open floor before the Ember Pit's mouth (the floor's stairwell, world.js
+   *  `ember_pit`), its front edge's middle two tiles out; a hall without one, null (it stands where a boss would)
+   *  @param {any} w @param {number} room @returns {[number, number] | null} */
+  function pitMouth(w, room) {
+    const W0 = w.stairwell; if (!W0) return null;
+    const c = w.level.cells.get(`${Math.floor((W0.x0 + W0.x1) / 2)},${W0.y1}`); if (!c || c.room !== room) return null;
+    return onFloor(w, (W0.x0 + W0.x1) / 2, W0.y1 + 2.5, (W0.x0 + W0.x1) / 2, W0.y1 + 4);
+  }
+  /** (T3) the fight opens: Lucan bound at the pit's rim east of its mouth between his two guards (the Vessel's escort, at
+   *  their posts: `wallAt`), the Kindler preaching at the rim west of it; the ranks come in at the hall's doorway from the
+   *  Ranks @param {any} w @param {any} e the Vessel @param {number} lvl @param {any} F @param {any} B */
+  function vesselOpen(w, e, lvl, F, B) {
+    const T = tuneOf(e.boss, B), W0 = w.stairwell, mx = W0 ? (W0.x0 + W0.x1) / 2 : e.x, my = W0 ? W0.y1 : e.y - 2.5;
+    const [lx, ly] = onFloor(w, mx + LUCAN_SIDE, my + 1.5, e.x, e.y);
+    const L = /** @type {any} */ (makeRival({ id: 'lucan', name: 'Lucan', cls: 'cleric', level: lvl, grade: 'steady', actor: 'lucan_bound' }));
+    Object.assign(L, { lucan: true, bound: true, singing: false, verse: 0, standAt: 0 });
+    joinAllies(w, [L], lx, ly, { anchor: true });
+    battle.lucan = L;
+    B.escort.forEach((k, i) => {
+      const [gx, gy] = onFloor(w, L.x + (i ? LUCAN_GUARD : -LUCAN_GUARD), L.y + 0.6, L.x, L.y), u = foe(w, k, lvl, gx, gy, premiumOf(lvl), false, F);
+      if (T) u.atk *= T.atk;
+      Object.assign(u, { guardOf: L.id, lucanGuard: true, wallOf: e.id, wallAt: { x: gx, y: gy, fx: 0, fy: 1 } });
+    });
+    const [kx, ky] = onFloor(w, mx - LUCAN_SIDE, my + 1.5, e.x, e.y);
+    battle.kindler = { x: kx, y: ky, state: 'preach', tx: mx, ty: my - 0.5 };
+    battle.ranksAt = doorwayOf(w, battle.room);
+  }
+  /** (T3) a lane of fire from the Vessel at one of the company, by turns (or at Lucan while he sings), told FLAME_WIND s
+   *  @param {any} e @param {any} w */
+  function vesselFlame(e, w) {
+    const L = battle.lucan, at = (m) => (m === state.party[0] ? state.player : m);
+    let tgt = L && L.singing && alive(L) ? L : null;
+    if (!tgt) { const up = state.party.filter(alive); if (!up.length) return; tgt = up[e.v.aimN++ % up.length]; }
+    const p = at(tgt), dx = p.x - e.x, dy = p.y - e.y, d = hypot(dx, dy), dir = atan2(dy, dx);
+    if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
+    const t = { id: ++battle.tellN, kind: 'flame', x: e.x, y: e.y, r: d + FLAME_PAST, dir, lane: FLAME_LANE, from: state.t, at: state.t + FLAME_WIND, hurt: FLAME_HURT, by: e.id, done: false, allies: true };
+    battle.tells.push(t);
+    bus.emit('tell', { id: t.id, kind: 'flame', x: t.x, y: t.y, r: t.r, dir, arc: null, lane: FLAME_LANE, wind: FLAME_WIND });
+    e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+    bus.emit('bossFlame', { id: e.boss, by: e.id, x: e.x, y: e.y, tid: tgt.id, n: 1 });
+  }
+  /** (T3) Lucan's verse begins (again) @param {any} e */
+  function verseStart(e) {
+    const L = battle.lucan; L.bound = false; L.singing = true; L.verse = 0; L.standAt = 0; e.v.verseT = 0; e.v.verseN++;
+    bus.emit('bossVerse', { id: e.boss, by: e.id, lucan: L.id, x: L.x, y: L.y, start: true, t: VERSE_T, n: e.v.verseN });
+  }
+  /** (T3) the Vessel's turn: the Kindler's walk, the ranks feeding it, the phases, the verse, its lanes @param {any} e
+   *  @param {any} w @param {number} dt @param {any} F @param {number} tough */
+  function vesselMech(e, w, dt, F, tough) {
+    const V = e.v, L = battle.lucan, K = battle.kindler, T = tuneOf(e.boss, BOSSES[e.boss]);
+    if (K && K.state === 'walking') {
+      const dx = K.tx - K.x, dy = K.ty - K.y, d = hypot(dx, dy), st = KINDLER_SPEED * dt;
+      if (d <= st) { K.x = K.tx; K.y = K.ty; K.state = 'in'; bus.emit('bossKindlerIn', { id: e.boss, by: e.id, x: K.x, y: K.y, landed: true }); }
+      else { K.x += (dx / d) * st; K.y += (dy / d) * st; }
+    }
+    // a rank at the pit's mouth walks in and feeds it
+    for (const o of w.enemies) {
+      if (!o.feeder || o.hp <= 0 || o.dead || o.spawn > 0 || hypot(o.x - e.x, o.y - e.y) > RANKS_REACH) continue;
+      const heal = V.phase < 4 ? Math.min(e.maxHp - e.hp, Math.round(e.maxHp * RANKS_FEED)) : 0;
+      e.hp += heal; V.fed++; o.feeder = false; o.hp = 0; o.dead = 0; o.fed = true; if (focusId === o.id) focusId = 0;
+      bus.emit('bossFed', { id: e.boss, by: e.id, eid: o.id, x: o.x, y: o.y, heal });
+    }
+    if (V.phase === 4) return;                                        // (dark: nothing more)
+    const frac = e.hp / e.maxHp, guards = L ? w.enemies.filter((o) => o.guardOf === L.id && o.hp > 0 && !o.dead) : [];
+    if (V.phase === 1 && frac <= VESSEL_LAST) {                        // 2: the last rank, the Kindler's own
+      V.phase = 2; V.flareUntil = state.t + FLARE_T; V.guardsEarly = !guards.length;
+      if (K) { K.state = 'walking'; bus.emit('bossKindlerIn', { id: e.boss, by: e.id, x: K.x, y: K.y, tx: K.tx, ty: K.ty, walking: true }); }
+      for (const o of w.enemies) if (o.feeder) o.feeder = false;      // (the ranks still walking turn to fight: the Kindler went in last)
+      bus.emit('bossFlare', { id: e.boss, by: e.id, x: e.x, y: e.y, on: true, t: FLARE_T });
+    }
+    if (V.flareUntil && state.t >= V.flareUntil) { V.flareUntil = 0; bus.emit('bossFlare', { id: e.boss, by: e.id, x: e.x, y: e.y, on: false }); }
+    if (V.phase === 2 && L && !guards.length && (!V.guardsEarly || frac <= VERSE_AT)) { V.phase = 3; verseStart(e); }   // 3: the last verse
+    if (V.phase === 3 && L) {
+      if (L.singing && !alive(L)) {                                   // downed: the verse breaks; he stands again VERSE_BACK s on
+        L.singing = false; L.verse = 0; L.standAt = state.t + VERSE_BACK;
+        bus.emit('bossVerse', { id: e.boss, by: e.id, lucan: L.id, x: L.x, y: L.y, broken: true, back: VERSE_BACK });
+      } else if (!L.singing && L.standAt && state.t >= L.standAt) {
+        L.down = false; L.fallen = false; L.hp = statsFor(L).maxHp; for (const h of HOLDS) L[h] = 0;
+        bus.emit('combat', { t: 'rise', x: L.x, y: L.y, name: L.name });
+        bus.emit('bossVerse', { id: e.boss, by: e.id, lucan: L.id, x: L.x, y: L.y, stood: true });
+        verseStart(e);
+      } else if (!L.singing && !L.standAt && !alive(L)) L.standAt = state.t + VERSE_BACK;
+      else if (L.singing) {
+        V.verseT += dt; L.verse = Math.min(1, V.verseT / VERSE_T);
+        if (V.verseT >= VERSE_T) {                                    // 4: dark. The flame out; the risen stand still
+          V.phase = 4; battle.dark = true; L.singing = false; L.verse = 1;
+          for (const o of w.enemies) if (o.kind === 'rite_risen' && o.hp > 0 && !o.dead) { o.still = true; o.feeder = false; o.moving = false; }
+          for (const t of battle.tells || []) if (t.kind === 'flame' && !t.done) t.done = true;
+          bus.emit('bossVerseDone', { id: e.boss, by: e.id, x: e.x, y: e.y, lucan: L.id });
+          return;
+        }
+      }
+    }
+    // the ranks: told at the Ranks' doorway, then up out of it, every RANKS_S s
+    V.rankT += dt;
+    const R = battle.ranksAt || { x: e.x, y: e.y + 8 }, feed = V.phase === 1;
+    if (!V.rankTold && V.rankT >= RANKS_S - RANKS_WARN) { V.rankTold = true; bus.emit('bossRanks', { id: e.boss, by: e.id, x: R.x, y: R.y, coming: true, wind: RANKS_WARN, n: RANKS_N, feed }); }
+    if (V.rankT >= RANKS_S) {
+      V.rankT = 0; V.rankTold = false; V.ranks++; const ids = [];
+      for (let i = 0; i < RANKS_N; i++) {
+        const [x, y] = onFloor(w, R.x + (i ? 0.9 : -0.9), R.y + (i ? 0.6 : -0.6), e.x, e.y), u = foe(w, 'rite_risen', e.lvl, x, y, tough, false, F);
+        if (T) u.atk *= T.atk; u.rank = true; if (feed) u.feeder = true; ids.push(u.id);
+      }
+      bus.emit('bossRanks', { id: e.boss, by: e.id, x: R.x, y: R.y, landed: true, ids, feed });
+    }
+    V.flameT += dt * (V.flareUntil ? 2 : 1);
+    if (V.flameT >= FLAME_S) { V.flameT = 0; vesselFlame(e, w); }
+  }
+  /** (T3) what the company goes for in the finale unless you've set them on something: the Vessel in the dark; Lucan's
+   *  guards once the Kindler's in; a rank nearing the pit's mouth; else none (each its nearest) @param {any[]} aim */
+  function vesselFocus(aim) {
+    const v = aim.find((o) => o.v); if (!v) return null;
+    if (v.v.phase === 4) return v;
+    if (v.v.phase >= 2) { const g = aim.find((o) => o.lucanGuard); if (g) return g; }
+    let best = null, bd = RANKS_NEAR; for (const o of aim) if (o.feeder) { const d = hypot(o.x - v.x, o.y - v.y); if (d < bd) { bd = d; best = o; } }
+    return best;
   }
   /** (H4) the middle of a prop of this kind in a room (the guard-lamp's spot), or null @param {any} w @param {number} room @param {string} kind */
   function propIn(w, room, kind) {

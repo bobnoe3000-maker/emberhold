@@ -113,6 +113,68 @@ depth** is kept per slot (as stars are) and shown on the Journal and the World m
 stays later work. Balance: a lone 75 can't farm it; the right party at 75 holds the first floors and is beaten
 somewhere past 80.
 
+## The story as built (T1, T4)
+
+- **Canon** (world doc v1.88 §3.4, §3.5, §5, §6, §8): the Throne as told (the road of plates across the glass to the
+  half-sunk gate, barred by the Cult and opened the morning after Aurelle's letter is read, because the Kindler wants it
+  seen; rune plates, pale iron cut with the Rite, a line to a plate); its three floors' places as §2 names them, with one
+  addition, **a seventh seat** at the end of the Hall of Voices' row, a plain chair of new pine with a cushion, the Cult's
+  for Lucan (dressing, optional). The finale as it plays (§4): the faithful bound in the Rite Hall with the order *walk
+  in* (the Rite-risen); the Kindler folds his plain grey coat on the rim and walks in last, **unbound** (*"Most of them
+  volunteered."*); Lucan sings; the flame goes small, blue, out; the vessel broken like old iron; the scroll dropped in
+  the pit after the flame. After: his name, **Corvane Vell**, read for the first time, sewn in the coat's collar; Lucan
+  stays as **Brother Luke**, mute, sweeping the Stair from its foot as the quiet sister did; the house brings the faithful
+  down; Reedholm publishes the rolls, his name entered last, *freed*; the Redhand stay on the Stair for nothing; the Guild
+  writes the vessel into the lamp-book and strikes it through; Lord Pellam's three-page letter. **The Undervaults**: the
+  empire's iron-cuts under the pit, dug for six hundred years by hands nobody told where to stop; the Fall's light in the
+  rock; the faithful who didn't volunteer gone down ahead with the last lanterns. Where the Ember came from: not said.
+- **The sites' words:** `content/sites/ember_throne.json` (73–75, three floors, `hidden` with a `shut` line: the gate
+  barred from inside) and `undervaults.json` (75, `floors: 0`, `hidden`, its `shut` the stair under the vessel's mouth).
+  `ch6_the_glass_keep.json` gains `reveal: ['ember_throne']`.
+- ***The Last Verse*** (`ch6_the_last_verse`, Prior Anselm's, given and taken in at the chapel door, 72–75, after *Into
+  Her Hand*): steps `throne` (reach `ember_throne` 1), `pit` (reach 3), `vessel` (boss `the_vessel`); share 0.5, lv 75,
+  gold 1800. `anselm.ink`: `anselm_verse_offer` (the house has read the letter; the gate stood open this morning; *will you
+  go up and stand between them?*), `_active`, `_turnin` (after the ending: the house rang the bell twice, as it said it
+  would; Brother Luke and his broom; the faithful brought down, the Kindler with them, his name said over him),
+  `anselm_after_finale` (doors closed in the long corridor), `anselm_below` (the Undervaults); four greet lines by the
+  chapter's state. Cobb's turn-in of *Into Her Hand* already sends the company to the prior.
+- **The fight's lines** (for the renderer; the sim's mechanic is `verse`):
+  - `bossLine.verse`: `['burns in the pit\'s mouth', 'cut the faithful down before they reach it; free Lucan and keep
+    him standing while he sings']`;
+  - a rank fed: *A rank walks into the fire* · *"the vessel burns brighter"*;
+  - `bossKindlerIn`: *The Kindler walks in last* · *"Most of them volunteered." The vessel flares: keep out of its fire*;
+  - `bossVerse`: *Lucan sings the last verse* · *"everything in the pit turns on him: keep him standing till it's
+    sung"*; Lucan downed: *Lucan's breath breaks* · *"he'll get up and start the verse again"*;
+  - `bossVerseDone`: *The flame goes out* · *"the vessel is dark and cold: break it"*; after it, small: *Lucan stops
+    singing* · *"he tries to speak, and nothing comes"*;
+  - `bossVesselBroken`: *The vessel is broken* · *"the faithful go free, the Kindler with them"*;
+  - **the Kindler, from the rim** (three, sparing; then the canon line as he walks in): at the fight's start *"Come in,
+    friends, come in. After tonight nobody need ever be tired again. Isn't that worth the climb?"*; the first rank cut
+    down *"Must you, friend? They walked all this way. Let them walk the last of it."*; the first of Lucan's guards down,
+    while the Kindler is still on the rim *"Leave Luke be, friend. He'll sing for us once it's lit. He has the voice for
+    it. Everyone always said so."*;
+  - **Lucan** (bound at the rim), at the fight's start: *"Cut me loose when you can. I know the verse. I'd like to
+    finish something."*; he sings (no words shown: the old tongue); after it he has no voice.
+- **The ending** (`content/ending.json`, the sim's shape: `{ id, name, cards: [{ id, title, lines }], credits: { title,
+  makers, sources, last }, after: { title, lines } }`): named *Stop*; six cards, three lines each, a tap a line:
+  `flame_out` *Stop*, `the_verse` *His voice*, `the_faithful` *Most of them volunteered*, `the_lip` *The Lip at dawn*,
+  `the_stair` *The Stair*, `the_canticle` *The Canticle*. The credits: *Emberfall*, made by its owner; the sources line
+  before the UI's own list from `assets/CREDITS.md`; *Thank you for playing. The Undervaults are open.* After: *Frosthold*
+  (the bell rung twice; the stair under the pit; Anselm waiting at the chapel door).
+- **After the finale** (every speaker reads `flag_finale`, the sim's, bound read-only): **Brother Luke**
+  (`content/npcs/brother_luke.json`, `lucan.ink` `luke_hub`: mute, his lines what he does; the slate at his belt, wiped
+  all but one corner; *SHE DID. I FINISHED IT.*); Anselm (above); Cobb (*"Stand down … Mine's: about time."*,
+  `cobb_luke`: the woodpile Thursdays); Hild (a greet line, `hild_luke`: a dead pilgrim's boots from the boot room); Nan
+  (`kellsrest.ink` `nan_finale`: the robes' month owed by a man in a hole; the lads ring the bell for nothing, twice
+  now); Maudry (Lord Pellam's three-page letter); Ilse (the rolls published, Corvane Vell entered last, *freed*, not
+  *saved*).
+- **The Journal** (`story.json`): `end.heights` is the game's end, *The flame is out*; leads `throne`, `pit`, `vessel`
+  (by step), `undervaults` (open, never entered), `undervaultsbest` (`{n}`, the best depth).
+- **The heirloom:** `the_vessels_rim`, an amulet, *The Vessel's Rim*: *"Pale iron off the vessel's rim, cold through. The
+  Guild will want it sunk in deep water. It can wait."*
+- **Names checked** against canon, `content/creation.json`, `content/arena.json`, `src/sim/party.js` and `raid.js`:
+  Luke, Corvane, Vell, the Vessel's Rim and the Throne's places clash with nothing.
+
 ## 7. The steps
 
 | Step | What | State |
