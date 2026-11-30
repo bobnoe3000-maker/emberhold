@@ -151,8 +151,8 @@ Scores are out of 10, as in [art-critic-pass-greenwood.md](./art-critic-pass-gre
   | Map | Through | Over |
   |---|---|---|
   | stair-f1 | 369 (floor 345, the pass's rock blocks on the ledges' backs) | 0 |
-  | stair-f2 | 310 | 0 |
-  | heights | 304 (the sim's moved wall 302) | 0 (the round-1 stair foot 35) |
+  | stair-f2 | 350 (310 before the way back moved to the south edge) | 0 |
+  | heights | 293 (304 with round 1's stair foot) | 0 (35 with round 1's) |
 
 - **Lights** on the Lower Stair: 16, the pass's cap (test/pass.test.mjs). The cut steps' lamp-post has no light of its
   own, only its lit glass.

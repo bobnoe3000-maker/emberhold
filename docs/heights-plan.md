@@ -249,7 +249,7 @@ The rounds in full: [art-critic-pass-heights.md](./art-critic-pass-heights.md).
   Heights' Solmere way out is clear of Luminati's outer pines, and the wall map pins the door.
 - **The audits:**
   - `visibility.mjs heights heights-town stair-f1 stair-f2`: 0 under half;
-  - `pathing.mjs`: stair-f1 through 369, stair-f2 through 310, heights through 304, each with 0 walked over.
+  - `pathing.mjs`: stair-f1 through 369, stair-f2 through 350, heights through 293, each with 0 walked over.
 
 ## 5. The steps
 
