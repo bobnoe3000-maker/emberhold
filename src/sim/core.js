@@ -217,7 +217,8 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   const smith = createSmith({ state, bus, getWorld: () => world, seed: baseSeed });   // the forge and the shop (in town)
   const road = createRoad({ state, bus, getWorld: () => world });              // the dead on the barrows road (road.js)   // the Chronicle's fragments (lore.js)
   // (Ink may read the count too, count_lamps and count_souls: lamps.js; Ilse keeps it)
-  const talk = createTalk({ state, bus, getWorld: () => world, walkTo, canStand: (x, y) => standable(x, y, x, y), moreVars: (id) => ({ ...quests.varsFor(id), ...lore.varsFor(), ...bossVars(), road_ranks: road.held(), count_lamps: state.count.lamps, count_souls: state.count.souls, flag_finale: state.flags.finale ? 1 : 0, deep_best: state.deep.best || 0 }),   // (T4: the finale, read-only for every NPC: never an NPC's `flags`, which Ink can set) effect: (id, args) => quests.effect(id, args), join: (id) => heroes.join(id) });
+  // (T4: flag_finale, the finale, read-only for every NPC: never an NPC's `flags`, which Ink can set; deep_best the Undervaults')
+  const talk = createTalk({ state, bus, getWorld: () => world, walkTo, canStand: (x, y) => standable(x, y, x, y), moreVars: (id) => ({ ...quests.varsFor(id), ...lore.varsFor(), ...bossVars(), road_ranks: road.held(), count_lamps: state.count.lamps, count_souls: state.count.souls, flag_finale: state.flags.finale ? 1 : 0, deep_best: state.deep.best || 0 }), effect: (id, args) => quests.effect(id, args), join: (id) => heroes.join(id) });
   function bossVars() { /** @type {Record<string, number>} */ const v = {}; for (const k of Object.keys(BOSSES)) v['boss_' + k] = state.bosses[k] ? 1 : 0; return v; }   // Ink: has he fallen?
 
   function tryMove(p, dx, dy) {
