@@ -7,7 +7,8 @@
 //
 // Units: a man stands 1 (fitPpu's `height` sizes a figure against the cast: a rat's is its own height in men). Facing
 // +Z, as the KayKit models do. Deterministic: a seed for the fur's facets, nothing drawn at random.
-// Clips (the cast maps the game's clips onto them): Idle, Walk, Attack, Attack2, Heavy, Hit, Death, Cast.
+// Clips (the cast maps the game's clips onto them): Idle, Walk, Attack, Attack2, Heavy, Hit, Death, Cast (and the vessel's Sitdown
+// and Sit: guttering out and dark, played as a figure sits).
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -1784,7 +1785,7 @@ function guardlamp(o = {}) {
 // up its seam and the two halves falling apart off their feet).
 function vessel(o = {}) {
   const R = new Rig(o.seed || 75); R.crease = (36 * Math.PI) / 180; R.mottle = 0.07;
-  const iron = new THREE.Color(o.iron || '#a6a49c'), ironHi = new THREE.Color('#cfccc2'), ironLo = new THREE.Color('#4a4844'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
+  const iron = new THREE.Color(o.iron || '#8e8c84'), ironHi = new THREE.Color('#b6b3aa'),   /* (round 1 in the Pit: at #a6 it read as a white drum, not iron) */ ironLo = new THREE.Color('#4a4844'), soot = new THREE.Color('#26221e'), seam = new THREE.Color('#6a6660');
   const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.35 ? ironLo : p.y > 1.02 && n.y > 0.1 ? mixC(iron, soot, 0.55) : iron);   // (soot up round its mouth)
   const fire = '#ff8a30', gold = '#ffc860', soul = '#c8b4ff', FIRE = new THREE.Color(fire), GOLD = new THREE.Color(gold), SOUL = new THREE.Color(soul), HEART = new THREE.Color('#fff4dc');
   R.bone('root', null, V(0, 0, 0)); const body = R.bone('body', R.by.get('root'), V(0, 0.1, 0));

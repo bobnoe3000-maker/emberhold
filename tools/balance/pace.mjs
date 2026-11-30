@@ -10,19 +10,30 @@
 // (T5) A site with no bottom (the Undervaults, sites.js floors 0) is walked down until the company's first wipe: the floor
 // it's beaten on and that floor's level; --lv N holds the company at level N everywhere (default: each floor's level);
 // --grade g its kit and skill ranks a rival grade's (rivals.js GRADES: green steady seasoned hardened champion; default
-// the raid's stand-ins', seasoned).
+// the raid's stand-ins', seasoned); --gear rarity+N every worn piece made again at that rarity and +N (raid.mjs's).
 //
-//   node tools/balance/pace.mjs [site,site…] [--seeds N] [--mins 240] [--lv N] [--grade g] [--src dir]
+//   node tools/balance/pace.mjs [site,site…] [--seeds N] [--mins 240] [--lv N] [--grade g] [--gear rarity+N] [--src dir]
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const SRC = path.resolve(opt('--src', path.resolve(import.meta.dirname, '../../src')));
-const N = +opt('--seeds', 3), MINS = +opt('--mins', 240), LV = opt('--lv', null), GRADE = opt('--grade', null);
+const N = +opt('--seeds', 3), MINS = +opt('--mins', 240), LV = opt('--lv', null), GRADE = opt('--grade', null), GEAR = opt('--gear', '');
 const load = (f) => import(pathToFileURL(path.join(SRC, f)).href);
 const { createSim } = await load('sim/core.js'), { statsFor } = await load('sim/party.js'), attrs = await load('sim/attributes.js');
 const { makeRival } = await load('sim/rivals.js'), { RAID } = await load('sim/raid.js'), { SITES, bossAt } = await load('sim/sites.js');
 const { LANDS } = await load('sim/regions.js'), { QS } = await load('sim/quests.js');
+const items = await load('sim/items.js'), { mulberry32 } = await load('sim/rng.js');
+const [GR, GU] = GEAR ? [GEAR.split('+')[0], +(GEAR.split('+')[1] || 0)] : [null, 0];
+/** (T5) --gear rarity+N: every worn piece made again at that rarity and the smith's +N, as raid.mjs's (its base and item level kept) */
+function rekit(m, rng) {
+  for (const [slot, it] of Object.entries(m.gear || {})) {
+    if (!it) continue;
+    const n = GR === 'rare' ? 2 : GR === 'fine' ? 1 : 0, aff = []; for (let i = 0; i < n; i++) aff.push(items.rollAffix(rng, it.ilv, aff.map((a) => a[0])));
+    const mod = GR === 'rare' ? { ab: items.ABILITY_OF[m.cls], k: rng() < 0.5 ? 'cost' : 'power', v: 0 } : null; if (mod) mod.v = mod.k === 'cost' ? 3 : 0.15;
+    const x = items.makeItem(it.base, it.ilv, GR, { uid: it.uid, aff, mod }); if (GU) x.up = GU; m.gear[slot] = x;
+  }
+}
 const SITE_LIST = (args[0] || 'barrows,wickham_keep,sunken_chapel,toadking_mound,canal_locks,drowned_abbey').split(',');
 const CLS = ['fighter', 'rogue', 'cleric'];
 
@@ -37,7 +48,7 @@ function walk(site, seed) {
   const lvOf = (d) => { if (LV) return +LV; const w = sim.world, L = w.level; return (L && L.descentRoom && w.roomLevels.get(L.descentRoom.id)) || S0.base + d; };
   const build = (lv) => S.party.forEach((m, i) => {
     m.cls = CLS[i]; m.level = lv; m.xp = 0; m.attrs = null; attrs.autoAllocate(m);
-    const twin = makeRival({ id: 'p' + i, name: m.name, cls: CLS[i], level: lv, grade: GRADE || RAID.grade }); m.gear = twin.gear; m.skills = twin.skills;
+    const twin = makeRival({ id: 'p' + i, name: m.name, cls: CLS[i], level: lv, grade: GRADE || RAID.grade }); m.gear = twin.gear; m.skills = twin.skills; if (GR) rekit(m, mulberry32(seed + i));
     m.fallen = false; m.down = false; m.weakUntil = 0; m.hp = statsFor(m).maxHp; m.mp = statsFor(m).maxMp;
   });
   let lv = lvOf(0); build(lv);

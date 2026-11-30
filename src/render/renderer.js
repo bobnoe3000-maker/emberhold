@@ -458,7 +458,7 @@ export function createRenderer(canvas, sim, input) {
   const lampWas = new WeakMap(), lainAt = new WeakMap(), stood = new WeakSet(), cobbPres = new WeakMap();
   // (T6, the Ember Pit) the Kindler's figure's own playback, by the fight; Lucan down and up again; the vessel of the fight; which
   // of the Kindler's lines from the rim have been said this fight
-  const kindPres = new WeakMap(), lucanDown = new WeakMap(), lucanUp = new WeakMap(), saidIn = new WeakMap();
+  const kindPres = new WeakMap(), lucanDown = new WeakMap(), lucanUp = new WeakMap(), saidIn = new WeakMap(), vesselDarkAt = new WeakMap();
   const vesselOf = (S) => (S.world.enemies || []).find((o) => o.kind === VESSEL_KIND) || null;
   function finaleLines(e) {
     const B = sim.battle; let said = saidIn.get(B); if (!said) saidIn.set(B, (said = new Set()));
@@ -856,7 +856,7 @@ export function createRenderer(canvas, sim, input) {
       const v = lucan ? vesselOf(sim) : null;
       const a = pickAnim(m, atl, { now, x: rx, y: ry, moving: m.moving, faceX: v ? v.x - rx : m.fx, faceY: v ? v.y - ry : m.fy, facing: lucan || m.act > 0 || !m.moving, dead: m.down, stride: STRIDE.hero, seed: (m.id * 0.37) % 1,
         sit: lucan && !!(sim.battle && sim.battle.dark), spawnP: up });
-      draws.push({ d: rx + ry, fx: ox + rp.sx, fy: oy + rp.sy, h: rz * ZH, k: rx + ry, look: lookOf(m, m.down ? 0.35 : 0), team: m.down ? 0 : 1, atl, a, uid: m.id, u: m });
+      draws.push({ d: rx + ry, fx: ox + rp.sx, fy: oy + rp.sy, h: rz * ZH, k: rx + ry, look: lookOf(m, m.down ? 0.35 : 0), team: m.down ? 0 : 1, atl, a, uid: m.id, u: m, ...(lucan ? { guide: true } : {}) });   // (T6: Lucan on a gold ring, someone you've come down for)
     }
     // named townsfolk (sim world.npcs): idle where they stand, turning to you as you come near, with a
     // gesture now and then. Their playback state is presentation-only, kept here by NPC id.
@@ -963,6 +963,10 @@ export function createRenderer(canvas, sim, input) {
         spawnP: e.spawn > 0 && up2 ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
       if (stood.has(e) && !(e.spawn > 0)) stood.delete(e);
       if (e.still && !dead && skelAtlas.meta.clips.idle) a.frame = skelAtlas.meta.clips.idle.start;   // (T6: the flame out, the faithful fall still)
+      // (T6: the vessel dark: its guttering, then dark and rimed, whatever strikes it: its Hit clip relit the flame for its 0.4 s)
+      if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
+        if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
+        if (dk && Cl.sit && Cl.sitdown) { const t = (now - vesselDarkAt.get(e)) / 1000; a.frame = t < Cl.sitdown.len / Cl.sitdown.fps ? Cl.sitdown.start + Math.min(Cl.sitdown.len - 1, Math.floor(t * Cl.sitdown.fps)) : Cl.sit.start; a.atk = null; } }
       const fade = dead && !lying ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
       const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
       draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
@@ -1559,6 +1563,7 @@ export function createRenderer(canvas, sim, input) {
   // the count (sim lamps.js): a lamp breaks with its keeper, its souls going up in a violet column; a cage breaks underfoot
   const SOUL_FREE = [200, 180, 255];
   sim.bus.on('lampBroken', (l) => {
+    if (l.id === VESSEL_KIND) { fx.rise(l.x, l.y, { now: clock(), life: 2.6, col: SOUL_FREE }); return; }   // (T6: the vessel's own banners, bossVesselBroken)
     banner = { text: `${l.name} breaks`, sub: l.first ? `${l.held} souls go free · its line lies down` : 'its line lies down', until: clock() + 3600 };
     fx.rise(l.x, l.y, { now: clock(), life: 2.6, col: SOUL_FREE });
   });
@@ -1661,7 +1666,11 @@ export function createRenderer(canvas, sim, input) {
     octx.font = `600 ${Math.round(size * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
     octx.fillStyle = `rgba(8,5,14,${0.75 * a})`; octx.fillText(banner.text, vw / 2 + 1.5 * k, y + 1.5 * k);
     octx.fillStyle = `rgba(240,200,130,${a})`; octx.fillText(banner.text, vw / 2, y);
-    if (banner.sub) { octx.font = `${Math.round(12 * k)}px Georgia, serif`; octx.fillStyle = `rgba(200,190,176,${a})`; octx.fillText(banner.sub, vw / 2, y + 22 * k); }
+    // (T6: a spoken line longer than the screen is wide, the Kindler's from the rim, wraps onto a second and third line)
+    if (banner.sub) { octx.font = `${Math.round(12 * k)}px Georgia, serif`; octx.fillStyle = `rgba(200,190,176,${a})`;
+      const lines = [], max = vw - 28 * k; let cur = '';
+      for (const w of banner.sub.split(' ')) { const t = cur ? cur + ' ' + w : w; if (cur && octx.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t; }
+      lines.push(cur); lines.forEach((l, i) => octx.fillText(l, vw / 2, y + (22 + 15 * i) * k)); }
   }
   // Tap-to-move destination: a small gold iso ring that pulses in, with a faint dot trail
   // along the remaining path; gone the moment the hero arrives or the stick takes over.

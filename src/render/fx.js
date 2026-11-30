@@ -154,6 +154,10 @@ export const FX_STYLES = {
   enemy_praetorian:  { col: [225, 232, 245], attack: 'stab', attack2: 'arc', heavy: 'stab', spark: [240, 246, 255], heavySpark: [200, 214, 236], quake: true },
   boss_glass_legate: { col: [215, 200, 255], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.35, quake: true, shards: true },
   boss_guard_lamp:   { col: [214, 200, 255], attack: 'cast', attack2: 'cast', heavy: 'cast', spark: [244, 238, 255], heavySpark: [196, 172, 255], wide: 1.2 },
+  // (T6, the Ember Pit) the rite-risen's Rite knife, its edge catching the vessel's ember light in its breast; the vessel strikes
+  // with its lanes of fire alone (Luminati's, world.js 'flame'), its sparks the Ember's orange if a blow is ever drawn
+  enemy_rite_risen:  { col: [255, 170, 100], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [255, 214, 160], heavySpark: [255, 150, 70] },
+  boss_the_vessel:   { col: [255, 150, 60], attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 220, 150], heavySpark: [255, 130, 40], wide: 1.4 },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },

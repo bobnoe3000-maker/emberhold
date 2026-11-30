@@ -1170,10 +1170,13 @@ export function createSkillFX(P) {
       const ves = foes.find((o) => o.u.kind === 'the_vessel');
       if (u.singing) {
         const p = clamp01(u.verse || 0), br = 0.85 + 0.15 * Math.sin(t * 6);
-        under(v); ring(v, 0.95, 0.35, 1.2); ring(v, 0.95, 1.1 * br, 1.8, 0, -Math.PI / 2, -Math.PI / 2 + TAU * p); flush(C.verse, 1.1);
+        // (round 1: at 0.95 and its arcs a pixel and a half, the voice was lost in the melee round the vessel: wider, brighter,
+        // and a column of it standing over him)
+        under(v); ring(v, 1.25, 0.45, 1.4); ring(v, 1.25, 1.4 * br, 2.4, 0, -Math.PI / 2, -Math.PI / 2 + TAU * p); flush(C.verse, 1.3);
+        over(v, 0.5); column(v.sx, v.sy - 10, 46 + 30 * p, 2 + 2 * p, 0.35 + 0.35 * p); flush(C.verseHot, 1.1);
         if (ves) { over(v, 0.5); const n = 2 + Math.floor(p * 4), dx = ves.sx - v.sx, dy = (ves.sy - 40) - (v.sy - 44), L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
           for (let i = 0; i < n; i++) { const q = (t * (0.45 + 0.25 * p) + i / n) % 1, reach = 0.35 + 0.65 * p; if (q > reach) continue; const cx = v.sx + dx * q, cy = v.sy - 44 + dy * q, w = 6 + 10 * q, a = (1.1 - 0.7 * q / reach) * (0.6 + 0.6 * p);
-            for (let j = -4; j <= 4; j++) { const f = j / 4, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 3, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 3; disc(x, y, 1.3, a * (1 - Math.abs(f) * 0.5), 1); } }
+            for (let j = -6; j <= 6; j++) { const f = j / 6, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 5, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 5; disc(x, y, 2.0, 1.3 * a * (1 - Math.abs(f) * 0.5), 1); } }
           flush(C.verseHot, 1.1); }
         over(v, 0.6); for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1, x = v.sx + Math.sin(q * 8 + i * 1.7) * 8, y = v.sy - 48 - q * 36; disc(x, y, 1.6, 1.2 * Math.sin(q * Math.PI), 1); } flush(C.verse, 1.0);
       } else if (u.bound) {
