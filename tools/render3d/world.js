@@ -2584,7 +2584,7 @@ function coastPiece(p, b, { FL, on, sz, loose }) {
   } else if (p.k === 'beachboat') {
     // a boat drawn up on the sand above the tide, canted on her bilge (or keel up, her bottom tarred), her oars in her
     const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), roll = p.keel ? Math.PI : 0.32, cr = Math.cos(roll), sr = Math.sin(roll);
-    const at = (lx, y, lz) => { const yy = (y - 0.36) * cr - lz * sr, zz = (y - 0.36) * sr + lz * cr; return [p.x + lx * c + zz * s, (p.y ?? FL) + (p.keel ? 0.62 : 0.3) + yy, p.z - lx * s + zz * c]; }   // (y: a hull on the Toadking's Mound's wall top, convert.js moundHulls), rot = (rx = 0, rz = 0) => [rx + roll, p.rot || 0, rz];
+    const at = (lx, y, lz) => { const yy = (y - 0.36) * cr - lz * sr, zz = (y - 0.36) * sr + lz * cr; return [p.x + lx * c + zz * s, (p.y ?? FL) + (p.keel ? 0.62 : 0.3) + yy, p.z - lx * s + zz * c]; }, rot = (rx = 0, rz = 0) => [rx + roll, p.rot || 0, rz];   // (y: a hull on the Toadking's Mound's wall top, convert.js moundHulls), rot = (rx = 0, rz = 0) => [rx + roll, p.rot || 0, rz];
     b.tinted(p.keel ? [0.16, 0.14, 0.13] : [0.3, 0.25, 0.2], () => {
       b.box('furniture_wood', [2.4, 0.08, 0.7], { at: at(0, 0.36, 0), rot: rot() });
       for (const sg of [-1, 1]) b.box('furniture_wood', [2.6, 0.36, 0.07], { at: at(0, 0.55, sg * 0.42), rot: rot(sg * 0.35) });
