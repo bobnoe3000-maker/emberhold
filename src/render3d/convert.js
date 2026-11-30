@@ -633,7 +633,7 @@ function outdoor(w, region) {
   // (dungeon-looks-plan item 7) the Tidemark's shore: the sim's huts, boats and nets, and the renderer's own dunes, surf,
   // wrack and rock pools
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
-  if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });   // (H2: the Pilgrims' Stair's door)
+  if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -2261,7 +2261,7 @@ const SHORE_WALL = 'wood_planks_dark';
  *  own tiles and on north off the track (the overland's own track to the Lip leaves the court west of it), between cheeks of
  *  the pass's rock where the sim has something solid beside them, the daylight at their head and a lamp at their side
  *  @param {any} w @param {any} c */
-function stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
+function stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add }) {
   const E = (w.exits || []).find((e) => e.site === 'pilgrims_stair'); if (!E) return;
   const cols = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c > E.x0 && c < E.x1 + 0.5) cols.push(i); }
   const jE = Math.floor((E.y1 - 1 - y0) / 2), set = (i, j, ch, h) => { if (i >= 0 && j >= 0 && i < W && j < D) { tiles[j][i] = ch; heights[j][i] = h.toString(36); } };
@@ -2274,7 +2274,7 @@ function stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
   let k = 0;
   for (; k < 4; k++) { const j = jE - k; if (!inE(j) && !cols.every((i) => solid(i, j))) break; for (const i of cols) set(i, j, 'ი', 3 + k); }
   for (let s = 0; s < k; s++) for (const i of [ia - 1, ib + 1]) if (solid(i, jE - s)) set(i, jE - s, 'გ', 5 + s);   // its cheeks, where the sim has a wall
-  const fx = (E.x0 + E.x1) / 2, fy = E.y1;
+  const fx = (E.x0 + E.x1) / 2;
   // (round 2: no posts or cairn by it: on the track's ground they were walked through; its lamp hung on the wall's end)
   add({ type: 'light', x: X(E.x1 + 1), z: Z(E.y0 + 0.5), dy: 1.9, color: '#ffb45e', intensity: 2.6, distance: 4.5, flicker: 0.12, nightOnly: false });
   add({ type: 'light', x: X(fx), z: Z(E.y0) - 1, dy: 2.2, color: UP_GLOW.out.color, intensity: UP_GLOW.out.intensity, distance: UP_GLOW.out.distance, flicker: 0, nightOnly: false });   // (the daylight at the steps' head, as underground)

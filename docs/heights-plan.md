@@ -218,6 +218,39 @@ snow goes over the drop. Tuned to the boss contract (`boss.mjs pilgrims_stair 64
   holds or folds, as the Greenwood's do.
 - **Pace** (`pace.mjs pilgrims_stair`, 3 seeds): 9.0–9.7 min, a median 9.1, 31 waves, no wipes; par [9, 14].
 
+### The art as built (H2)
+
+The rounds in full: [art-critic-pass-heights.md](./art-critic-pass-heights.md).
+- **The figures** (`tools/actor-lab`, variants PS1–PS4, PSB1, N39, N40; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the frost revenant, the skeleton warrior rimed (frost-white bone, pale steel, ice on the shoulders, snow on the helm);
+  - the snow-wolf (the wolf's quadruped, a white coat with a dark slate saddle and legs);
+  - the inner priest (the furnace-priest in coal-red and gold under black bearskin, a stole, the censer);
+  - the zealot (the Cultist's hood in coal-red, bearskin, the ember-edged brand);
+  - Deacon Sumner (the inner priest grown grand, the iron crown tipped in embers, the great censer; 1.5× in his hall);
+  - Prior Anselm and Sister Hild, with portraits and character-window figures.
+
+  The inner circle's fur is black, not white: white over the coal-red read as Father Christmas.
+- **The climb** (`convert.js` `stairs()`): the stairs with `look: 'cut_stair'` are steps cut in the pass's rock. The way
+  on climbs a crag stood out of the cloud behind the Cloud Ledge. The way back (`stairsup_180`) goes down the
+  Switchbacks' south face, our slabs (`world.js` `cutsteps`). Neither has an arch. A climbing site's minimap marks its
+  way on with a gold up-arrow, and the title reads "floor N".
+- **The pieces** (`world.js`):
+  - `bellpost`: the bell on its post, our bronze;
+  - the cornice's lip: instanced snow lumps along the Last Ledge's open edge, one a sim tile.
+- **The cornice's effects:**
+  - told: a red lane with a crack running along it, the lip shivering, glints (`skillfx.js`);
+  - landed: the lip breaks away into the cloud with snow powder, and comes back after 6 s;
+  - knocked: snow kicked up and the knockdown's stars.
+- **The Redhand's turn:**
+  - the story agent's banners, queued after the first wave's;
+  - each crossbow's join flare;
+  - the "hold the Stair" banner when the fight ends.
+- **The door:** the stair foot over the exit's tiles (`convert.js` `stairFoot`), its east cheek the Hospice's wall. The
+  Heights' Solmere way out is clear of Luminati's outer pines, and the wall map pins the door.
+- **The audits:**
+  - `visibility.mjs heights heights-town stair-f1 stair-f2`: 0 under half;
+  - `pathing.mjs`: stair-f1 through 369, stair-f2 through 310, heights through 304, each with 0 walked over.
+
 ## 5. The steps
 
 | Step | What | State |

@@ -18,7 +18,7 @@
 // presets: vale-rooms (every space of the Vale's authored dungeon floors, at: "part:<id>"), vale (the Hollow Vale for art critic pass 19: Thornwick and the Vale at each hour, a fighting room on six
 // dungeon floors), vale-hours, vale-dungeons, smoke (one of each). A shots file is a JSON array of
 //   { "name": "barrows-f1", "scene": "dungeon", "site": "barrows", "floor": 1, "region": "vale",
-//     "tod": "dusk", "crop": [w, h] (CSS px round what "at" stood by: a chest), "flags": { id: true } (the story as of the shot: set before it settles), "at": "room" | "medium" | "entrance" | "spawn" | "chest" | "part:<plan space id>[@dx,dy]" | [x, y], "hud": false, "bright": 1.2 }
+//     "tod": "dusk", "crop": [w, h] (CSS px round what "at" stood by: a chest), "flags": { id: true } (the story as of the shot: set before it settles), "done": [quest id, …] (given as done, the world built again), "at": "room" | "medium" | "entrance" | "spawn" | "chest" | "part:<plan space id>[@dx,dy]" | [x, y], "hud": false, "bright": 1.2 }
 // (bright: Luminati's brightness on top of the Vale's grade, world.js settings({ bright }); 1 when left out. set: any
 // other world.js settings for the shot, e.g. { "figLit": 1.2 }. --stats: each shot's world.js stats in the log)
 // Out: <out>/<renderer>/<name>.png, and with --sheet <out>/sheet.jpg (a row a shot, a column a renderer). With no
@@ -76,7 +76,11 @@ const PAGE = {
     const sim = globalThis.__sim, w = sim.world, want = { scene: s.scene, region: s.region || w.region || 'vale', site: s.site || w.site, depth: s.floor ?? 0 };
     const here = sim.state.scene === want.scene && (want.scene === 'dungeon' ? w.site === want.site && w.depth === want.depth : (w.region || 'vale') === want.region);
     const loads = globalThis.__world3d ? globalThis.__world3d.state.loads : 0;
-    if (!here) sim.restore({ ...JSON.parse(JSON.stringify(sim.snapshot())), ...want });
+    // ("done": quests given as done as of the shot, e.g. ["ch5_paid_in_full"]: someone out on the land after it, Sister Hild;
+    // the world built again with them)
+    const snap = JSON.parse(JSON.stringify(sim.snapshot()));
+    if (s.done) { snap.quests ||= {}; for (const q of s.done) snap.quests[q] = [3, 0]; }   // (quests.js snapshot: [state, step, …], 3 done)
+    if (!here || s.done) sim.restore({ ...snap, ...want });
     const done = () => !globalThis.__renderer.transiting && (!globalThis.__world3d || (globalThis.__world3d.state.loads > (here ? loads - 1 : loads) && globalThis.__world3d.world?.stats.level >= globalThis.__world3d.state.loads));
     const end = performance.now() + 120000;
     globalThis.__lumDraw = false;                              // (built, not drawn: the shot's own frames draw it)

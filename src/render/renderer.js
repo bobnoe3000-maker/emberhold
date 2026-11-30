@@ -1280,8 +1280,9 @@ export function createRenderer(canvas, sim, input) {
   // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
   let posted = null;
   sim.bus.on('redhandTurn', (e) => {
-    banner = { text: 'Nan Ruddock\u2019s crossbows turn', sub: '\u201cContract\'s broken. Face up the Stair, lads.\u201d', until: clock() + 3600 };
-    if (sim.state.party.some((m) => m.companion === 'brannoc' || m.id === 'brannoc' || m.look === 'hero_brannoc')) bannerNext = { text: 'Brannoc: \u201cExcuse me staring. They never did that when I was in.\u201d', for: 3400, small: true };
+    // (after the fight's first wave's banner, which the same moment raises: queued, not shown over it)
+    const brannoc = sim.state.party.some((m) => m.id === 'brannoc') ? { text: 'Brannoc: \u201cExcuse me staring. They never did that when I was in.\u201d', for: 3400, small: true } : null;
+    bannerNext = { text: 'Nan Ruddock\u2019s crossbows turn', sub: '\u201cContract\'s broken. Face up the Stair, lads.\u201d', for: 3600, then: brannoc };
     for (const id of e.ids || []) { const m = (sim.world.allies || []).find((q) => q.id === id); if (m) moment('ally_join', { by: id, tid: id, x: m.x, y: m.y }, { ally: true }); }
     posted = { room: e.id, said: false };
   });
@@ -1464,7 +1465,7 @@ export function createRenderer(canvas, sim, input) {
   // had no cleric: the first HP bar drawn in a fight threw, and the frame loop stopped (a freeze).
   const maxHpOf = (m) => statsFor(m).maxHp;
   function drawBanner(now) {
-    if (bannerNext && (!banner || now > banner.until)) { banner = { text: bannerNext.text, until: now + bannerNext.for, small: bannerNext.small }; bannerNext = null; }
+    if (bannerNext && (!banner || now > banner.until)) { banner = { text: bannerNext.text, sub: bannerNext.sub, until: now + bannerNext.for, small: bannerNext.small }; bannerNext = bannerNext.then || null; }   // (then: a banner after it, H2's Redhand turn and Brannoc's line)
     if (!banner || now > banner.until) return;
     const k = vw / window.innerWidth, a = Math.min(1, (banner.until - now) / 600);
     const size = banner.small ? 16 : 20, y = (hudB + (banner.small ? 68 : 100)) * k;   // (under the room pill and a boss's bar)
