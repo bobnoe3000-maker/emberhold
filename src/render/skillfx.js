@@ -833,6 +833,11 @@ export function createSkillFX(P) {
       for (let i = 0; i < n; i++) { const s = (t * (0.35 + 0.5 * u) + rnd(seed, i)) % 1, x = Tq.sx + (rnd(seed, i + 9) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = Tq.sy - 4 - s * (30 + 40 * u); disc(x, y, 1.8 + 0.8 * u, (0.6 + 0.8 * u) * Math.sin(s * Math.PI), 1); }
       if (u > 0.85) { const f = (u - 0.85) / 0.15; column(Tq.sx, Tq.sy, 70 * f, 4, 1.0 * f); star(Tq.sx, Tq.sy - 30, 8 * f, f); }
       flush(C.lampHot, 1.2);
+      // (the final pass, the Praetory critic: in a melee at a phone's size a stood Praetorian was read by the banner, not his
+      // light: the party's numbers rise over the floor round him. A beacon of the lamp's light now beats over the numbers'
+      // height from the first, quickening as he comes, so where he'll stand reads above the fight)
+      const pb = 0.55 + 0.45 * Math.sin(t * (5 + 7 * u)), by = Tq.sy - 66 - 6 * u;
+      over(Tq, 0.6); seg(Tq.sx, Tq.sy - 40, Tq.sx, by + 4, 0.3 + 0.4 * u, 0.25 + 0.35 * u, 0.6 + 0.6 * u); disc(Tq.sx, by, 3 + 2.5 * u, (0.55 + 0.6 * u) * pb, 1); star(Tq.sx, by, 6 + 5 * u, (0.45 + 0.7 * u) * pb); flush(C.lampHot, 1.35);
     },
     // he stands ('bossStanding' landed): a flash at his mask, a star, a ring thrown out over the floor
     boss_standing(ctx) {
@@ -1178,7 +1183,10 @@ export function createSkillFX(P) {
         over(v, 0.5); column(v.sx, v.sy - 10, 46 + 30 * p, 2 + 2 * p, 0.35 + 0.35 * p); flush(C.verseHot, 1.1);
         if (ves) { over(v, 0.5); const n = 2 + Math.floor(p * 4), dx = ves.sx - v.sx, dy = (ves.sy - 40) - (v.sy - 44), L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
           for (let i = 0; i < n; i++) { const q = (t * (0.45 + 0.25 * p) + i / n) % 1, reach = 0.35 + 0.65 * p; if (q > reach) continue; const cx = v.sx + dx * q, cy = v.sy - 44 + dy * q, w = 6 + 10 * q, a = (1.1 - 0.7 * q / reach) * (0.6 + 0.6 * p);
-            for (let j = -6; j <= 6; j++) { const f = j / 6, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 5, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 5; disc(x, y, 2.0, 1.3 * a * (1 - Math.abs(f) * 0.5), 1); } }
+            for (let j = -6; j <= 6; j++) { const f = j / 6, x = cx + nx * w * f + (dx / L) * (1 - f * f) * 5, y = cy + ny * w * f + (dy / L) * (1 - f * f) * 5; disc(x, y, 3.0, 1.15 * a * (1 - Math.abs(f) * 0.5), 1); disc(x, y, 1.3, 1.6 * a * (1 - Math.abs(f) * 0.6), 1); } }
+          // (the final pass, the throne critic: the arcs read thin with the party's numbers over them: each a broad glow with a
+          // hot core now, and a thread of the voice from him to the vessel under them, so its line reads between the arcs)
+          seg(v.sx, v.sy - 44, v.sx + dx * (0.35 + 0.65 * p), v.sy - 44 + dy * (0.35 + 0.65 * p), 0.5 + 0.3 * p, 0.15, 0.8 + 0.6 * p);
           flush(C.verseHot, 1.1); }
         over(v, 0.6); for (let i = 0; i < 4; i++) { const q = (t * 0.6 + i / 4) % 1, x = v.sx + Math.sin(q * 8 + i * 1.7) * 8, y = v.sy - 48 - q * 36; disc(x, y, 1.6, 1.2 * Math.sin(q * Math.PI), 1); } flush(C.verse, 1.0);
       } else if (u.bound) {

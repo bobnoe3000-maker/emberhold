@@ -320,14 +320,15 @@ export const PROPS = {
   // and a long scapular to the knees, front and back, its hem in tatters, waterweed hanging off it
   habit: () => {
     const g = new THREE.Group(); g.name = 'Habit';
-    const cloth = mat(0x8a8c84, 0, 0.95), dark = mat(0x5e605a, 0, 0.95), weed = mat(0x4a6a32, 0, 0.9);
+    const cloth = mat(0x8a8c84, 0, 0.95), dark = mat(0x5e605a, 0, 0.95), weed = mat(0x5e8a38, 0, 0.9);
     const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.09, 6, 12), cloth); cowl.rotation.x = Math.PI / 2; cowl.position.y = 0.2; cowl.name = 'Habit_Cloth'; g.add(cowl);
     for (const [z, tilt] of [[0.22, 0.1], [-0.24, -0.08]]) for (let k = 0; k < 5; k++) {
       const len = 0.62 + ((k * 7) % 5) * 0.06, t = new THREE.Mesh(new THREE.BoxGeometry(0.1, len, 0.03), k % 2 ? dark : cloth);
       t.position.set(-0.2 + k * 0.1, 0.16 - len / 2, z); t.rotation.x = tilt; t.name = 'Habit_Cloth'; g.add(t);
     }
-    for (const [x, z, len] of [[-0.18, 0.25, 0.3], [0.12, 0.25, 0.22], [0.22, -0.27, 0.34], [-0.05, -0.27, 0.26]]) {
-      const w = new THREE.Mesh(new THREE.BoxGeometry(0.035, len, 0.02), weed); w.position.set(x, 0.12 - len / 2, z); w.rotation.z = (x > 0 ? 1 : -1) * 0.12; g.add(w);
+    // (final art pass: the weed at 0.035 was too thin to read at 56 px: broader strands and more of them, a brighter green)
+    for (const [x, z, len] of [[-0.18, 0.25, 0.36], [0.12, 0.25, 0.28], [0.22, -0.27, 0.4], [-0.05, -0.27, 0.32], [0.02, 0.26, 0.42], [-0.22, -0.26, 0.3]]) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.075, len, 0.025), weed); w.position.set(x, 0.12 - len / 2, z); w.rotation.z = (x > 0 ? 1 : -1) * 0.12; g.add(w);
     }
     return g;
   },
@@ -954,6 +955,28 @@ export const PROPS = {
   // a Grey Sister's veil for the quays (the head bone's space): the order's grey, a linen band at the brow, falling to
   // the shoulders behind
   // (final art pass: the Drowned Abbey's two bosses shared the cantors' bare skull. Fens pass: "a hood or veil would help")
+  // the Twins' mantle (the chest's space; the Mere Tower: "half pale and half dark in one figure", final art pass): the
+  // Barbarian's swatches split by part, not by side, so the halves are a mantle's: over the shoulders and down to the belt,
+  // the left half bleached linen, the right half black, the seam straight down the breast and the back
+  twinmantle: () => {
+    const g = new THREE.Group(); g.name = 'Twin_Mantle';
+    const pale = new THREE.MeshStandardMaterial({ color: 0xdcd6c6, roughness: 0.9, side: THREE.DoubleSide }), dark = new THREE.MeshStandardMaterial({ color: 0x1c1a20, roughness: 0.9, side: THREE.DoubleSide });
+    for (const [s, m] of [[1, pale], [-1, dark]]) {
+      const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.5, 0.62, 14, 1, true, s > 0 ? 0 : Math.PI, Math.PI), m); shell.position.set(0, 0.02, 0); shell.name = 'Twin_Mantle_' + (s > 0 ? 'Pale' : 'Dark'); g.add(shell);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), m); cap.scale.set(1.1, 0.7, 1.2); cap.position.set(s * 0.36, 0.3, 0); cap.name = shell.name; g.add(cap);
+    }
+    return g;
+  },
+  // the Mudlark's hoe, carried as a weapon (along +y from the grip, the blade at its head): hung plumb it stood straight up
+  // out of his fist at idle (Fens pass); held as the kits' one-handers are, it leans with his arm and swings with his blows
+  mudhoe: () => {
+    const g = new THREE.Group(); g.name = 'Mud_Hoe'; g.rotation.x = 0.7;   // (leaned back off the fist, toward the shoulder)
+    const wood = mat(0x6a4a2a, 0, 0.85), iron = mat(0x4a4c50, 0.8, 0.45), mud = mat(0x3a3020, 0, 1);
+    const stock = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 1.5, 6), wood); stock.position.y = 0.45; g.add(stock);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.2), iron); blade.position.set(0.1, 1.2, 0); blade.rotation.z = -0.25; g.add(blade);
+    const clod = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 0), mud); clod.position.set(0.16, 1.17, 0.04); g.add(clod);
+    return g;
+  },
   // the Drowned Choir's veil (the head's space, on a skull): a sister's veil gone the mere's sodden green-grey, weed at its hem
   choirveil: () => {
     const g = hoodShell({ name: 'Choir_Veil', cloth: 0x7a8a76, shade: 0x26302a, open: 0.8, rz: 0.66, tip: 0 });
@@ -1873,7 +1896,14 @@ export const PROPS = {
   ], { plates: [[0.12, -0.1, 0.3, 0.17], [-0.16, -0.2, 0.28, 0.15], [0.0, 0.12, -0.3, 0.2]], thick: 1.15 }),
   // (the story's Prior Gervase: the cowl still the house's wool, no glass on it; his face pale as the glass, the seam's light
   // behind it: faces.json glass_prior)
-  priorcowl: () => hoodShell({ name: 'Prior_Cowl', cloth: 0x5a5060, shade: 0x1a1620, open: 0.82, rz: 0.68, tip: 0.1 }),
+  // (final art pass: the story's "face clear as a window with the seam's light behind it" read as a pale face at play's size:
+  // the seam's violet-white lit in the cowl behind his face, a rim of it round the face's edge, so the face is lit from within)
+  priorcowl: () => {
+    const g = hoodShell({ name: 'Prior_Cowl', cloth: 0x5a5060, shade: 0x1a1620, open: 0.82, rz: 0.68, tip: 0.1 });
+    const seam = new THREE.MeshStandardMaterial({ color: 0xd8c8ff, emissive: 0xa88cff, emissiveIntensity: 1.4, roughness: 0.3 });
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 5, 28), seam); rim.scale.set(0.6, 0.64, 0.6); rim.position.set(0, 0.5, 0.12); rim.name = 'Prior_Cowl_Seam'; rim.userData.glow = 0xb89cff; g.add(rim);
+    return g;
+  },
   // down both arms (the upper and the fore arm, along +y from the joint), the prisms standing out round them
   priorarm: () => glassOf('Prior_Arm', [
     [0.1, 0.06, 0.02, 1, 0.4, 0.2, 0.06, 0.32, 0], [0.06, 0.18, -0.08, 0.8, 0.3, -0.7, 0.06, 0.3, 1], [0.1, 0.3, 0.06, 1, 0.1, 0.5, 0.055, 0.28, 0],

@@ -107,6 +107,9 @@ export const LEGEND = {
   // a wharf's decks (docs/docks-dungeon.md): weathered grey planks, and under them only the dark, the piles and the weed
   // at the waterline (round 1: the engine's plank sides read as a stone quay wall)
   _: { top: 'dock_deck', side: 'dock_side', walkable: true },
+  // (the final pass, the water critic: a channel's bridge across a channel running north–south took the deck's planks east–west,
+  // along its way; Luminati never turns a texture: the deck's planks painted the other way, world.js dock_deck_ns)
+  'ӂ': { top: 'dock_deck_ns', side: 'dock_side', walkable: true },
   // the ramparts (docs/ramparts-dungeon.md): the street behind each terrace the houses stand on, and the parapet's stone
   ']': { top: 'rampart_cobble', side: 'rampart_wall', walkable: false }, '[': { top: 'rampart_top', side: 'rampart_wall', walkable: false },
   '{': { top: 'rampart_cobble', side: 'rampart_wall', walkable: true },   // (its terraces' cobbles, quieter than the town's: round 1, "the foes lost in the speckle")
@@ -966,7 +969,7 @@ KIT_LOOK.pass = { floor: ['ა', 'ბ'], wall: 'გ', cave: 'გ', hour: 10.6, h
 KIT_LOOK.gully = { ...KIT_LOOK.pass, wall: 'დ', cave: 'დ', brown: true };
 // (item 10) the Praetory's frostkeep: the barracks kit's fortress rooms in frost cobbles, walls of dressed stone under
 // rime, icicles along their tops, snow drifted in at the doors, the guard frozen at their posts (frostDress, FROST_3D)
-const FROST_FILL = { sky: [0.66, 0.7, 0.8], ground: [0.36, 0.36, 0.4], lamps: 1.5 };   // (round 1: underground's violet through a cold tint went navy)
+const FROST_FILL = { sky: [0.57, 0.61, 0.71], ground: [0.31, 0.31, 0.35], lamps: 1.5 };   // (the final pass: the Guard House at luma 96–119 was the game's brightest dungeon floor, over the Glass Keep's 93–114: its fill an eighth down, the lamps kept)   // (round 1: underground's violet through a cold tint went navy)
 KIT_LOOK.frostkeep = { floor: ['ზ', 'ზ'],   // (round 2: Luminati's frost cobble, its blue, read navy under the fort's cold fill: our flags, rime in their joints)
    wall: 'ვ', cave: 'ვ', hour: 19.4, mix: 0, frost: true, fill: FROST_FILL };
 // (item 6, docs/art-critic-pass-stone.md) the Reedholm Undercroft: the crypt kit's plan, set pieces and arcade in the reed
@@ -1171,7 +1174,7 @@ const MAGMA_3D = {
   // forge-warm pool round it, the room's thirds lit where the smiths stood; three a room, inside the light budget)
   anvil: (tx, ty, h, { X, Z, add, sprites }) => {
     sprites.push({ id: h % 2 ? 'reach_anvilx' : 'reach_anvil', x: X(tx + 0.5), z: Z(ty + 0.5), here: true });
-    add({ type: 'light', x: X(tx + 0.5), z: Z(ty + 0.5), dy: 1.1, color: '#ff8a3a', intensity: 3.4, distance: 5, flicker: 0.06, nightOnly: false });
+    add({ type: 'light', x: X(tx + 0.5), z: Z(ty + 0.5), dy: 1.8, color: '#ff8a3a', intensity: 6.5, distance: 8, flicker: 0.06, nightOnly: false });
   },
 };
 // ── the Cold Seam a worked mine (item 8; sim/world.js rails, robbed_shoring, tipped_cart; docs/art-critic-pass-stone.md).
@@ -2247,7 +2250,7 @@ function coastDress(W, D, tiles, heights, open, looks, roomOf, add, trim, arches
     const y = hAt(i, j), N = [[0, -1], [1, 0], [0, 1], [-1, 0]], drop = Math.max(0, ...N.map(([di, dj]) => y - hAt(i + di, j + dj)));
     if (drop <= 0) continue;
     const walked = N.some(([di, dj]) => { const c = tiles[j + dj]?.[i + di]; return c && LEGEND[c]?.walkable; });
-    trim.push({ k: 'dune', x: r2(i + 0.5), z: r2(j + 0.5), y, r: walked ? 0.62 : 0.95, h: Math.min(0.5, drop) , seed: hash('du', i, j) % 997 });
+    trim.push({ k: 'dune', x: r2(i + 0.5), z: r2(j + 0.5), y, r: walked ? 0.78 : 1.12, h: Math.min(0.5, drop), seed: hash('du', i, j) % 997 });
   }
   // the dunes' marram, a clump on most dune tiles (on the dune's top: its height); a boulder on an outcrop now and then
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
@@ -2530,6 +2533,19 @@ function barrowDress(W, D, tiles, heights, open, trim, arches, roomAt) {
       trim.push({ k: 'bpost', x, z, n, seed: hash('bp', key, t) % 997 });
     }
   }
+}
+/** (the final pass, the Fens' dungeons critic: "the Mound's walls are planks along their whole length", the Toadking's
+ * island being of upturned boats) along the Mound's back walls (the faces the camera sees, a floor south or east of them),
+ * a hull laid keel up along the wall's top every third tile: world.js coastPiece 'beachboat' (keel, at the wall's height) */
+function moundHulls(W, D, tiles, heights, open) {
+  const out = [];
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (tiles[j][i] !== 'u') continue;
+    const s = open(i, j + 1), e = open(i + 1, j); if (!s && !e) continue;
+    const along = s ? i : j; if ((along + (s ? j : i)) % 3) continue;
+    out.push({ k: 'beachboat', x: r2(i + 0.5), z: r2(j + 0.5), rot: s ? 0 : Math.PI / 2, keel: true, y: r2(parseInt(heights[j][i], 36) * 0.5 - 0.5), seed: hash('mh', i, j) % 997 });
+  }
+  return out;
 }
 /** the barrow's pieces (the sim's: plans.js barrows' dressing), built by world.js buildTavern in one batch: the niches as
  * timber-framed recesses with the dead's grave goods in them, the dead laid out on biers with their shields and spears,
@@ -3229,7 +3245,7 @@ Object.assign(LEGEND, {
   'ჯ': { top: 'frost_flag', side: 'frost_wall', riser: 'frost_wall', stairs: 'N', walkable: true }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
 });
 const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
-const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
+const GLASSRIM_FILL = { sky: [0.8, 0.84, 1.04], ground: [0.42, 0.43, 0.58], lamps: 1.6, sun: 0.36 };   // (the final pass: the Rim's snow at luma 144 against the First Split's 52, a step into the dark too far: less of the held sun on the snow, more of the sky's fill in the crack)
 KIT_LOOK.glasscrack = { floor: ['ჟ', 'რ'], wall: 'ს', cave: 'ს', hour: 20.2, mix: 14, glass: true, fill: GLASS_FILL, backdrop: '#0a0812', arch: 'glass_basalt' };
 // (the Split, a floor with the Rim: open to the sky, the pass's cold light going and held, the cloud past the edges)
 KIT_LOOK.glassrim = { ...KIT_LOOK.glasscrack, hour: 16.6, held: 16.6, open: true, rim: true, fill: GLASSRIM_FILL, backdrop: '#8ea3c8' };
@@ -3643,6 +3659,7 @@ function dungeon(w, o = {}) {
   }
   const cutAt = stairLights.cut ? (stairLights.cut.south ? [{ x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.edge, r: 2 }] : stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)
   if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...cutAt, ...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
+  if (looks.some((l) => l === KIT_LOOK.mound)) { const hulls = moundHulls(W, D, tiles, heights, open); if (hulls.length) sprites.push({ tavern: { pieces: hulls } }); }   // (the final pass)
   if (look.frost) frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt);
   if (look.ice) iceDress(W, D, tiles, heights, open, w, x0, y0, ptrim, gtrim, look);   // (H4, H5)
   // (H3: the Rim's cliff, the cloud and the rock behind it, as the pass's; the cracks' walls and floors dressed in their glass)
@@ -3773,6 +3790,13 @@ function wetGround(w, { x0, y0, W, D, X, Z, tiles, heights, looks, roomLook }) {
     if (n === 4) { deepAt[j * W + i] = 1; piece[j * W + i] = kinds.find((k) => k !== 'channel') || null; tiles[j][i] = 'γ'; heights[j][i] = '0'; deep++; }
     else if (n) partial++;
     else if (ks.filter((k) => bridges.has(k)).length >= 2) { isBridge[j * W + i] = 1; tiles[j][i] = '_'; }
+  }
+  // (the final pass) a bridge over a channel that runs north–south (its water north or south of the bridge, along the
+  // channel) is walked east–west: its planks across that, north–south ('ӂ')
+  const wetAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && deepAt[j * W + i] === 1;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (isBridge[j * W + i]) {
+    let ns = 0, ew = 0; for (let k = 1; k <= 3; k++) { ns += (wetAt(i, j - k) ? 1 : 0) + (wetAt(i, j + k) ? 1 : 0); ew += (wetAt(i - k, j) ? 1 : 0) + (wetAt(i + k, j) ? 1 : 0); }
+    if (ns > ew) tiles[j][i] = 'ӂ';
   }
   const D4 = /** @type {[number, number, string][]} */ ([[0, -1, 'n'], [1, 0, 'e'], [0, 1, 's'], [-1, 0, 'w']]), dAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && deepAt[j * W + i] === 1;
   const floorAt = (i, j) => i >= 0 && j >= 0 && i < W && j < D && heights[j][i] === '2' && !STAIR_TILE.test(tiles[j][i]);

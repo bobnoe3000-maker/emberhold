@@ -450,6 +450,9 @@ function placePuffs(list) {
 }
 const WARN_EMI = new THREE.Color(1, 0.45, 0.15);
 /** stand, pose and light a figure as a model: false while its model is still coming (draw the sprite) */
+/** a kind's ceiling on the figures' self-light (figureGlow rises as the hour's light goes: at night a pale body went near
+ *  white): Furnace Nine's pale iron read cream at the Vault's mouth at night (the final pass, art-critic-pass-reach-fx) */
+const GLOW_CAP = /** @type {Record<string, number>} */ ({ boss_furnace_nine: 0.45 });
 function placeFigure(a, key, dt, camAz) {
   if (FIGURES !== 'models') return false;
   const def = castOf(a.name); if (!def) return false;
@@ -487,16 +490,17 @@ function placeFigure(a, key, dt, camAz) {
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
-  const lit = `${figGlow}|${fl}|${wn}|${op.toFixed(2)}`;
+  const glow = GLOW_CAP[a.name] !== undefined ? Math.min(figGlow, GLOW_CAP[a.name]) : figGlow;   // (a kind's own ceiling on the night's self-light: GLOW_CAP)
+  const lit = `${glow}|${fl}|${wn}|${op.toFixed(2)}`;
   if (f.lit !== lit) {
     f.lit = lit;
     for (const q of f.mats) {
-      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = figGlow * FILL + q.add + fl * 2.6 + wn * 0.9; }
+      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = glow * FILL + q.add + fl * 2.6 + wn * 0.9; }
       const tr = op < 0.999; if (q.m.transparent !== tr) { q.m.transparent = tr; q.m.needsUpdate = true; } q.m.opacity = op;
     }
   }
   if (f.shines) { const br = 0.75 + 0.25 * Math.sin(performance.now() * 0.0026 + f.root.id);   // (an heirloom's light pulses: gear.js)
-    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = figGlow * FILL + q.add * br + fl * 2.6 + wn * 0.9; }
+    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = glow * FILL + q.add * br + fl * 2.6 + wn * 0.9; }
   f.root.visible = true; f.seen = figSeen; f.seenAt = figNow;
   return true;
 }
@@ -2512,8 +2516,11 @@ function coastPiece(p, b, { FL, on, sz, loose }) {
     b.tinted([0.92, 0.9, 0.86], () => b.box('wet_sand', sz(q, len + 0.04, 0.06, L), { at: on(q, 0, (top + bot) / 2 - 0.03, o * (run / 2 - 0.05)), rot: q.n === 'z' ? [o * ang, 0, 0] : [0, 0, -o * ang] }));
   } else if (p.k === 'dune') {
     // (the final pass) a dune's mound: a low swell of its sand over its tile, its skirt over the step to the next
-    const r = p.r || 0.9, hh = p.h || 0.4, y0 = p.y - hh;
-    b.tinted([1.0, 0.98, 0.95], () => b.lathe('dune_sand', [{ y: 0, r }, { y: hh * 0.55, r: r * 0.86 }, { y: hh * 0.95, r: r * 0.58 }, { y: hh + 0.14, r: r * 0.22 }, { y: hh + 0.17, r: 0 }], { segments: 9, at: [p.x, y0, p.z], rot: [0, R(1) * 3, 0], scale: [1, 1, 0.9 + R(2) * 0.2] }));
+    const r = p.r || 0.9, hh = p.h || 0.4, y0 = p.y - hh, prof = (r, top) => [{ y: 0, r }, { y: hh * 0.55, r: r * 0.86 }, { y: hh * 0.95, r: r * 0.58 }, { y: hh + top, r: r * 0.22 }, { y: hh + top + 0.03, r: 0 }];
+    b.tinted([1.0, 0.98, 0.95], () => {
+      b.lathe('dune_sand', prof(r, 0.14), { segments: 9, at: [p.x, y0, p.z], rot: [0, R(1) * 3, 0], scale: [1, 1, 0.9 + R(2) * 0.2] });
+      b.lathe('dune_sand', prof(r * 0.6, 0.22 + R(4) * 0.12), { segments: 7, at: [p.x + (R(5) - 0.5) * 0.5, y0, p.z + (R(6) - 0.5) * 0.5], rot: [0, R(7) * 3, 0] });   // (a second swell off its middle: a crest, not a dome)
+    });
   } else if (p.k === 'netrack') {
     // nets drying on the beach: two poles and a bar, the net hung in a sag between them, its cork floats along its foot
     const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), at = (lx, y, lz = 0) => [p.x + lx * c + lz * s, FL + y, p.z - lx * s + lz * c];
@@ -2577,7 +2584,7 @@ function coastPiece(p, b, { FL, on, sz, loose }) {
   } else if (p.k === 'beachboat') {
     // a boat drawn up on the sand above the tide, canted on her bilge (or keel up, her bottom tarred), her oars in her
     const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), roll = p.keel ? Math.PI : 0.32, cr = Math.cos(roll), sr = Math.sin(roll);
-    const at = (lx, y, lz) => { const yy = (y - 0.36) * cr - lz * sr, zz = (y - 0.36) * sr + lz * cr; return [p.x + lx * c + zz * s, FL + (p.keel ? 0.62 : 0.3) + yy, p.z - lx * s + zz * c]; }, rot = (rx = 0, rz = 0) => [rx + roll, p.rot || 0, rz];
+    const at = (lx, y, lz) => { const yy = (y - 0.36) * cr - lz * sr, zz = (y - 0.36) * sr + lz * cr; return [p.x + lx * c + zz * s, (p.y ?? FL) + (p.keel ? 0.62 : 0.3) + yy, p.z - lx * s + zz * c]; }   // (y: a hull on the Toadking's Mound's wall top, convert.js moundHulls), rot = (rx = 0, rz = 0) => [rx + roll, p.rot || 0, rz];
     b.tinted(p.keel ? [0.16, 0.14, 0.13] : [0.3, 0.25, 0.2], () => {
       b.box('furniture_wood', [2.4, 0.08, 0.7], { at: at(0, 0.36, 0), rot: rot() });
       for (const sg of [-1, 1]) b.box('furniture_wood', [2.6, 0.36, 0.07], { at: at(0, 0.55, sg * 0.42), rot: rot(sg * 0.35) });
@@ -3167,10 +3174,10 @@ function buildPass(pieces) {
 // flags. Its light is one of Luminati's spell lights (taken when a level with a lamp is built), the Soulcracks' violet-white,
 // over the lamp's glass wherever it is; out when it's broken.
 const LAMP_LINKS = 30, LAMP_H = 3.3, LAMP_LINK = 0.24;
-let lampChain = null, lampLight = null, lampLevel = -1, lampT = 0;
+let lampChain = null, lampLight = null, lampLevel = -1, lampT = 0, lampFoot = /** @type {any} */ (null);
 function lampFrame(l, dt, lampsK) {
   if (!game?.engine) return;
-  if (!l) { if (lampChain) lampChain.visible = false; if (lampLight) lampLight.off(); return; }
+  if (!l) { if (lampChain) lampChain.visible = false; if (lampFoot) lampFoot.visible = false; if (lampLight) lampLight.off(); return; }
   if (lampLevel !== levelId) { lampLevel = levelId; lampLight = game.world?.acquireSpellLight?.({ minor: false }) ?? null; }
   if (!lampChain) {
     const geo = new THREE.TorusGeometry(0.075, 0.022, 4, 8), mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#9a9c98'), roughness: 0.5, metalness: 0.6 });
@@ -3190,6 +3197,18 @@ function lampFrame(l, dt, lampsK) {
     q.setFromEuler(e); m.compose(_lampP.set(x, y, z), q, sc); lampChain.setMatrixAt(i, m);
   }
   lampChain.instanceMatrix.needsUpdate = true;
+  // (the final pass, the Praetory critic: from the chapel's doorway the hung lamp read as standing on the altar's wall) its
+  // shadow on the flags straight under it and a ring of its light round that, so where it hangs over the floor reads
+  if (!lampFoot) {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#999'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c), plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const dark = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: '#000000', alphaMap: t, transparent: true, opacity: 0.55, depthWrite: false })), pool = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.48, 1.0), alphaMap: t, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    dark.scale.set(1.3, 1, 1.3); pool.scale.set(3.6, 1, 3.6); dark.renderOrder = 2; pool.renderOrder = 1;
+    lampFoot = new THREE.Group(); lampFoot.name = 'ember:lampfoot'; lampFoot.add(pool, dark);
+  }
+  if (lampFoot.parent !== game.engine.scene) game.engine.scene.add(lampFoot);
+  lampFoot.visible = !!(l.hung && l.air > 0.3); lampFoot.position.set(l.x, FL0 + 0.02, l.z); lampFoot.children[0].visible = !!l.lit;
   if (lampLight) {
     if (l.lit) lampLight.set(l.x, FL0 + l.air + LAMP_H * 0.5, l.z, { color: [1.1, 1.0, 1.9], intensity: 4 / lampsK, distance: 8, decay: 1.4, flicker: 0.05 });   // (round 1: at 7 it washed the lamp and the fight under it white)
     else lampLight.off();
@@ -3231,6 +3250,7 @@ const _lampM = new THREE.Matrix4(), _lampQ = new THREE.Quaternion(), _lampE = ne
 //     grown out of the face in ledges; gtop: a cluster on the wall's top; gcrack: a split across the floor, lit;
 //   gshelf: the sim's glass_shelf, tiers of glass out of the back wall; gspire: a spire black and clear; fused: a pilgrim
 //     glassed where he sat; lrack: the Cult's lantern rack, its lanterns half filled.
+let fusedWool = null, fusedFrost = null;   // (the choir's statues' own: the final pass)
 let glassClear = null, glassBlack = null, glassFrost = null, glassSeam = null, glassHalo = null, glassWool = null, glassLamp = null;
 const glassFused = new Map();   // key 'x,y' (sim tile) → { g, mats, t }
 const glassR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
@@ -3325,16 +3345,20 @@ function buildGlass(pieces) {
       // a pilgrim glassed where he sat: hunched, hood up, knees drawn up, the habit's wool still showing on his right, the glass
       // grown up over his left side and his back, prisms through his shoulder and up past his head; its own group
       const fb = f.builder(), fg = new THREE.Group(), r = p.rot || 0, c = Math.cos(r), s0 = Math.sin(r);
+      // (the final pass: at a phone's size the choir read as dark lumps with violet until they woke: the wool a step paler,
+      // the glass on them lit a step more, their pool of light on the floor wider)
+      fusedWool ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#bcac90'), emissive: new THREE.Color('#2c2438'), emissiveIntensity: 0.6, roughness: 0.95 });
+      fusedFrost ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#cfc6ea'), emissive: new THREE.Color('#5a44a8'), emissiveIntensity: 0.95, roughness: 0.38, flatShading: true });
       const L = (u, y, v) => [u * c + v * s0, y - FL, -u * s0 + v * c], Dv = (u, y, v) => [u * c + v * s0, y, -u * s0 + v * c];
-      fb.lathe(glassWool, [{ y: 0, r: 0.4 }, { y: 0.22, r: 0.36 }, { y: 0.5, r: 0.24 }, { y: 0.7, r: 0.2 }, { y: 0.78, r: 0.08 }], { segments: 8, at: L(0, FL - 0.02, -0.04), scale: [1, 1, 0.85] });
-      fb.lathe(glassWool, [{ y: 0, r: 0.15 }, { y: 0.12, r: 0.17 }, { y: 0.26, r: 0.12 }, { y: 0.33, r: 0 }], { segments: 8, at: L(0, FL + 0.66, 0.06) });   // (the hood)
-      fb.box(glassWool, [0.5, 0.18, 0.3], { at: L(0, FL + 0.12, 0.3), rot: r });   // (the knees drawn up)
-      fb.box(glassFrost, [0.5, 0.12, 0.9], { at: L(0.18, FL + 0.03, 0), rot: r });   // (the glass he sits in)
+      fb.lathe(fusedWool, [{ y: 0, r: 0.4 }, { y: 0.22, r: 0.36 }, { y: 0.5, r: 0.24 }, { y: 0.7, r: 0.2 }, { y: 0.78, r: 0.08 }], { segments: 8, at: L(0, FL - 0.02, -0.04), scale: [1, 1, 0.85] });
+      fb.lathe(fusedWool, [{ y: 0, r: 0.15 }, { y: 0.12, r: 0.17 }, { y: 0.26, r: 0.12 }, { y: 0.33, r: 0 }], { segments: 8, at: L(0, FL + 0.66, 0.06) });   // (the hood)
+      fb.box(fusedWool, [0.5, 0.18, 0.3], { at: L(0, FL + 0.12, 0.3), rot: r });   // (the knees drawn up)
+      fb.box(fusedFrost, [0.5, 0.12, 0.9], { at: L(0.18, FL + 0.03, 0), rot: r });   // (the glass he sits in)
       for (const [u, y, v, du, dv, rr, h, kd] of [[0.22, 0.5, -0.02, 0.8, 0.1, 0.09, 0.62, 0], [0.18, 0.7, -0.12, 0.4, -0.5, 0.08, 0.7, 0], [0.26, 0.25, 0.1, 1, 0.5, 0.08, 0.45, 1],
         [0.08, 0.86, -0.04, 0.2, -0.1, 0.07, 0.55, 0], [-0.05, 0.55, -0.24, -0.1, -1, 0.07, 0.5, 2], [0.3, 0.05, -0.2, 1, -0.6, 0.1, 0.5, 0], [0.12, 0.35, 0.3, 0.5, 1, 0.06, 0.35, 0]])
-        glassPrism(fb, kinds[kd], ...L(u, FL + y, v), Dv(du, 1, dv), rr, h, R(u * 10));
+        glassPrism(fb, kd === 1 ? fusedFrost : kinds[kd], ...L(u, FL + y, v), Dv(du, 1, dv), rr, h, R(u * 10));
       const built = fb.build('ember:glass:fused').group; fg.add(built); fg.name = 'ember:glass:fused';
-      const hb = f.builder(); halo(hb, 0, 0, 0.75, 0.03); const hg = hb.build('ember:glass:fused:halo', { castShadow: false, receiveShadow: false }).group; fg.add(hg);
+      const hb = f.builder(); halo(hb, 0, 0, 1.05, 0.03); const hg = hb.build('ember:glass:fused:halo', { castShadow: false, receiveShadow: false }).group; fg.add(hg);
       fg.userData.at = { x: p.x, z: p.z }; fg.position.set(p.x, FL, p.z); fg.scale.setScalar(1.3);   // (round 1: at a man's sitting height they read as rubble behind a fight)
       fg.userData.dispose = () => fg.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
       glassFused.set(p.key, { g: fg, t: 0 }); out.add(fg);
@@ -3610,6 +3634,17 @@ function buildRune(pieces) {
       // iron and its plates round it lit, a drum and a shallow dome of pale iron crowned with iron flames over the dark pit's
       // shaft; a tower at its north-west corner leaning west; the crater's black glass flowed up its west and north flanks
       const x = p.x, z = p.z, G0 = FL - 0.5;
+      // (the final pass, the throne critic: from the Lip at a phone's size the palace was small against the crater, the sim's
+      // keep footprint, 13 tiles. The crater's glass round it is never walked, so the palace now runs on past its footprint
+      // behind and to either side over the glass: a broken west wing, an east wing, a great hall at its back climbing over
+      // the dome, a second tower; its south face, the gate and the causeway where they were)
+      b.box('rune_ashlar', [13.2, 1.0, 10.4], { at: [x, G0 + 0.4, z - 2.0] });
+      b.box('rune_ashlar', [3.6, 3.0, 5.0], { at: [x + 4.6, G0 + 2.3, z - 0.6] }); b.box(runeIron, [3.7, 0.16, 5.1], { at: [x + 4.6, G0 + 3.0, z - 0.6] }); b.box('rune_ashlar', [3.9, 0.3, 5.3], { at: [x + 4.6, G0 + 3.85, z - 0.6] });   // (the east wing)
+      b.push([x - 4.7, G0 + 0.8, z - 0.8], [0.02, 0, 0.12]); b.box('rune_ashlar', [3.4, 2.4, 4.6], { at: [0, 1.2, 0] }); b.box('rune_ashlar', [1.4, 1.2, 4.6], { at: [0.9, 2.9, 0] }); b.box(runeIron, [3.5, 0.14, 4.7], { at: [0, 1.7, 0] }); b.pop();   // (the west wing, half gone into the crater, leaning)
+      b.box('rune_ashlar', [8.6, 6.6, 3.4], { at: [x, G0 + 4.1, z - 5.0] }); b.box(runeIron, [8.7, 0.18, 3.5], { at: [x, G0 + 5.6, z - 5.0] }); b.box('rune_ashlar', [9.0, 0.4, 3.8], { at: [x, G0 + 7.6, z - 5.0] });   // (the great hall behind)
+      for (const gx of [-3, -1, 1, 3]) b.box(runeVoid, [0.5, 1.6, 0.05], { at: [x + gx, G0 + 4.6, z - 3.28] });   // (its tall windows, black)
+      b.box('rune_ashlar', [1.8, 9.2, 1.8], { at: [x + 5.2, G0 + 4.6, z - 5.6] }); b.box(runeIron, [1.9, 0.16, 1.9], { at: [x + 5.2, G0 + 8.0, z - 5.6] });
+      b.lathe(runeIron, [{ y: 0, r: 1.3 }, { y: 1.9, r: 0.02 }], { segments: 4, phase: Math.PI / 4, at: [x + 5.2, G0 + 9.2, z - 5.6] });   // (the second tower, at the east of the hall)
       b.box('rune_ashlar', [6.4, 1.2, 6.4], { at: [x, G0 + 0.6, z] });
       b.box('rune_ashlar', [5.8, 0.6, 5.8], { at: [x, G0 + 1.5, z] });
       b.push([x, G0 + 1.8, z], [-0.03, 0, 0.05]);
@@ -3628,10 +3663,10 @@ function buildRune(pieces) {
       b.lathe(runeIron, [{ y: 0, r: 1.15 }, { y: 1.6, r: 0.02 }], { segments: 4, phase: Math.PI / 4, at: [0, 6.2, 0] });
       b.pop();
       // the glass up its west and north flanks
-      for (const [u, v, w2, h2, d2, ry] of [[-3.3, 0.6, 1.6, 2.4, 4.8, 0.1], [-2.6, -3.1, 4.4, 2.0, 1.6, -0.15], [-3.0, -2.6, 2.0, 3.2, 2.0, 0.5], [0.8, -3.3, 2.6, 1.4, 1.2, 0.2]])
+      for (const [u, v, w2, h2, d2, ry] of [[-6.6, 0.4, 1.8, 2.6, 5.2, 0.1], [-4.4, -6.9, 5.0, 2.4, 1.8, -0.15], [-6.4, -3.6, 2.2, 3.4, 2.4, 0.5], [2.4, -7.0, 3.0, 1.6, 1.4, 0.2], [-3.4, 1.9, 1.6, 1.6, 1.6, 0.3]])
         b.box(glassBlack, [w2, h2, d2], { at: [x + u, G0 + h2 / 2 - 0.2, z + v], rot: [0.12, ry, -0.14] });
-      for (let k = 0; k < 9; k++) { const u = -3.4 + R(k) * 1.4, v = -3.2 + R(k + 9) * 6.0, side = k < 5;
-        glassPrism(b, k % 4 === 0 ? glassClear : glassBlack, x + (side ? u : -3 + R(k + 3) * 6), G0 + 0.4, z + (side ? v : -3.4 + R(k + 5) * 0.8), [side ? -0.5 : 0.1, 1, side ? 0.1 : -0.5], 0.25 + R(k + 7) * 0.2, 1.6 + R(k + 11) * 2.2, R(k)); }
+      for (let k = 0; k < 9; k++) { const u = -6.8 + R(k) * 1.4, v = -3.2 + R(k + 9) * 6.0, side = k < 5;   // (out past the wings and the great hall: the final pass)
+        glassPrism(b, k % 4 === 0 ? glassClear : glassBlack, x + (side ? u : -5 + R(k + 3) * 10), G0 + 0.4, z + (side ? v : -7.4 + R(k + 5) * 0.8), [side ? -0.5 : 0.1, 1, side ? 0.1 : -0.5], 0.25 + R(k + 7) * 0.2, 1.6 + R(k + 11) * 2.2, R(k)); }
     } else if (p.k === 'rpit') {
       // the Ember Pit: a kerb of pale iron round its mouth, plates set in it lit; far down the old fire's glow, a dull red
       // (canon's dark pit; open, the steps go down into it to the Undervaults)
@@ -4185,7 +4220,7 @@ function greenwoodAir() {
 // (the final pass, art-critic-pass-19 #9: the Vale's river and Thornwick's water read a vivid blue with sparkle, against
 // Emberlit's dark river and the Vale's dusky greens) the Vale's water a slate-teal a step darker, less saturated, its
 // glints a third, so it lies in the land as a river rather than a pool in a park
-const VALE_WATER = ['#4a6a70', '#3d5c63', '#314e55', '#273f46'], VALE_CREST = '#6e8a8a', VALE_FOAM = '#a6b6b2';
+const VALE_WATER = ['#527a80', '#456c73', '#395e65', '#2e5056'], VALE_CREST = '#6e8a8a', VALE_FOAM = '#a6b6b2';
 function valeAir() {
   const W = game?.world, u = W?.water?.uniforms; if (!u) return;
   if (W.waterBase) Object.assign(W.waterBase, { glint: 0.35, brightness: 0.95 }); else W.waterBase = { glint: 0.35, brightness: 0.95 };   // (the weather sets the water's glint and brightness every frame from its base: harbourAir)
@@ -4197,6 +4232,15 @@ function harbourAir() {
   if (W.waterBase) Object.assign(W.waterBase, { glint: 0, brightness: 0.95 }); else W.waterBase = { glint: 0, brightness: 0.95 };   // (the weather keeps the water's own glint and brightness and sets them every frame: its base ours; round 2, the specks back)
   ['uC0', 'uC1', 'uC2', 'uC3'].forEach((k, i) => u[k]?.value.set(HARBOUR[i]));   // (and the ripple dashes in the shallowest tone, a step over the body) 
   if (u.uShallowOpacity) u.uShallowOpacity.value = 0.97; if (u.uOpacity) u.uOpacity.value = 0.97; if (u.uSaturation) u.uSaturation.value = 0.6;   // (no bed showing through by the decks: round 3, a riprap strip) if (u.uBrightness) u.uBrightness.value = 0.95; if (u.uGlint) u.uGlint.value = 0; if (u.uFoamAmount) u.uFoamAmount.value = 0; u.uCrest?.value.set(HARBOUR[2]); u.uFoam?.value.set(HARBOUR[1]); if (u.uReflect) u.uReflect.value = 0.3;   // (glints and crests on it read as stars: docks round 1)
+}
+// (the final pass, the Reach critic's "Ashgate's outskirts are the generic farm": the farm's gone from the sim; what read
+// as anywhere-but-the-Reach was Luminati's arid scatter past the level's edge, green junipers on the ash. Their canopies
+// hidden, they stand as the dead wood the rest of the Reach's trees are)
+let reachBare = 0, reachBareOf = null;
+function bareJunipers() {
+  const sc = game?.engine?.scene, g = sc?.getObjectByName('trees:outer'); if (!g || g === reachBareOf) return;
+  for (const m of g.children) if (/foliage:juniper/.test(m.name)) m.visible = false;
+  reachBareOf = g;   // (once a level's scatter is in)
 }
 function reachAir() {
   const W = game?.world; if (!W) return;
@@ -4267,17 +4311,18 @@ function waterlined(s, K, ctx, o) {
 }
 /** a wharf's deck: planks along x, six texels wide (three-eighths of a unit), their ends staggered, a dark seam between, a
  * nail at each end, the grain along them; the tone kept narrow (round 1: "noisy"), a grey-green weathering here and there */
-function dockPlanks(s, K, R) {
+function dockPlanks(s, K, R, ns = false) {
   const w = s.w, h = s.h, PW = 8, N = K.field(w, h, 16, 4, 961, { oct: 3 }), at = (t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
-  s.each((x, y, i) => {
+  s.each((x0, y0, i) => {
+    const x = ns ? y0 : x0, y = ns ? x0 : y0;   // (ns: the planks laid the other way, the texture transposed)
     const row = Math.floor(y / PW), ly = y % PW, off = Math.floor(K.hash2(row, 1, 963) * 64), L = 20 + Math.floor(K.hash2(row, 2, 965) * 20), lx = (x + off) % L, k = Math.floor((x + off) / L);
-    if (ly <= 1) { s.set(x, y, R[0]); s.hf[i] = 0.05; return; }                              // (the seam, two texels: round 2, hairlines read as slate)
-    if (lx === 0) { s.set(x, y, R[1]); s.hf[i] = 0.2; return; }                                // (the butt joint)
+    if (ly <= 1) { s.set(x0, y0, R[0]); s.hf[i] = 0.05; return; }                              // (the seam, two texels: round 2, hairlines read as slate)
+    if (lx === 0) { s.set(x0, y0, R[1]); s.hf[i] = 0.2; return; }                                // (the butt joint)
     let t = 0.5 + (K.hash2(row, k, 967) - 0.5) * 0.36 + (N[i] - 0.5) * 0.14;
     if (ly === 2) t += 0.08; else if (ly === PW - 1) t -= 0.08;
     if ((lx === 2 || lx === L - 3) && (ly === 2 || ly === PW - 3)) t -= 0.3;                 // (the nails)
     if (K.hash2(x >> 1, row * 7 + ly, 969) > 0.86) t -= 0.07;                                  // (the grain)
-    s.set(x, y, at(Math.max(0.15, Math.min(1, t)))); s.hf[i] = 0.55 + (ly === 1 ? 0.25 : 0) + (N[i] - 0.5) * 0.2;
+    s.set(x0, y0, at(Math.max(0.15, Math.min(1, t)))); s.hf[i] = 0.55 + (ly === 1 ? 0.25 : 0) + (N[i] - 0.5) * 0.2;
   });
   return { normal: 1.6 };
 }
@@ -4570,7 +4615,7 @@ registerTextureSet((K) => {
     // (the final pass) Thornwick's clay tile, old: Luminati's red tile's courses in a dulled brown-red, lichen grey-green
     // in patches (convert.js REGION_LOOK vale.redRoof; art-critic-pass-19 #10)
     roof_oldtile: { px: [32, 32], normalScale: 0.7, gen: (s, ctx) => {
-      const r = K.genClayRoof(s, ctx, ['#1f1614', '#33231e', '#4a3029', '#5e3c32', '#714a3d', '#82584a']), N = K.field(s.w, s.h, 3, 3, ctx.seed + 57, { oct: 3 });
+      const r = K.genClayRoof(s, ctx, ['#2e201b', '#47312a', '#5f4136', '#775144', '#8c6150', '#9e715d']), N = K.field(s.w, s.h, 3, 3, ctx.seed + 57, { oct: 3 });
       s.each((x, y, i) => { if (N[i] > 0.62) s.set(x, y, K.mixColor(s.get(x, y), '#5e6250', Math.min(0.45, (N[i] - 0.62) * 1.8))); });
       return r;
     } },
@@ -4629,7 +4674,8 @@ registerTextureSet((K) => {
     crypt_top: { px: [32, 32], normalScale: 0.3, gen: (s) => { const N = K.field(s.w, s.h, 4, 4, 965, { oct: 2 }), R = P(['#8c8474', '#9a917f', '#a89e8b', '#b5ab97', '#c1b7a2']); s.each((x, y, i) => { s.set(x, y, at(R, Math.max(0, Math.min(1, 0.5 + (N[i] - 0.5) * 0.6)))); s.hf[i] = 0.6; }); return { normal: 1 }; } },   // (the walls' coping, pale: round 2, "the tops read flat and dark")
     crypt_sill: { px: [48, 48], normalScale: 0.75, gen: (s, ctx) => ashlar(s, ctx, K, P(['#5e5242', '#6c5f4c', '#7a6a55', '#887661', '#95826c', '#a18d77', '#ab9781', '#b4a08a']), ['#5a4c3c', '#504334'], ['#8a7a5e', '#7e7466']) },   // (round 11: the wall's hue at two-thirds, not a cold grey)   // (the near sills, a quarter darker: round 5)
     crypt_sill_top: { px: [32, 32], normalScale: 0.3, gen: (s) => { const N = K.field(s.w, s.h, 4, 4, 967, { oct: 2 }), R = P(['#867d6c', '#938b78', '#a09784', '#ada390', '#b8ae9a']); s.each((x, y, i) => { s.set(x, y, at(R, Math.max(0, Math.min(1, 0.5 + (N[i] - 0.5) * 0.6)))); s.hf[i] = 0.6; }); return { normal: 1 }; } },
-    dock_deck: { px: [64, 64], normalScale: 0.85, gen: (s) => dockPlanks(s, K, P(['#22190f', '#6c5a47', '#776450', '#826e59', '#8c7762', '#97816b', '#a28b74'])) },   // (round 3: warmer than the water)   // (a wharf's planks, weathered grey-brown, the warmth left to the lamps: docks round 1)
+    dock_deck: { px: [64, 64], normalScale: 0.85, gen: (s) => dockPlanks(s, K, P(['#22190f', '#6c5a47', '#776450', '#826e59', '#8c7762', '#97816b', '#a28b74'])) },
+    dock_deck_ns: { px: [64, 64], normalScale: 0.85, gen: (s) => dockPlanks(s, K, P(['#22190f', '#6c5a47', '#776450', '#826e59', '#8c7762', '#97816b', '#a28b74']), true) },   // (the same planks laid north–south: a bridge walked east–west, convert.js 'ӂ', the final pass)   // (round 3: warmer than the water)   // (a wharf's planks, weathered grey-brown, the warmth left to the lamps: docks round 1)
     dock_side: { px: [32, 32], normalScale: 0.6, gen: (s) => dockUnder(s, K) },
     // the ramparts' parapet (docs/ramparts-dungeon.md): the town wall's grey ashlar, its top flagged
     rampart_wall: { px: [48, 48], normalScale: 0.8, gen: (s, ctx) => ashlar(s, ctx, K, P(['#4a4c50', '#56585c', '#626468', '#6e7074', '#7a7c80', '#86888b', '#909295', '#9a9c9e']), ['#3e3f42', '#35363a'], ['#7e7a72', '#727a80']) },
@@ -6294,6 +6340,7 @@ const api = {
     cam.x = f.focus[0]; cam.y = f.focus[1]; cam.z = f.focus[2]; cam.ppu = f.ppu;
     if (Number.isFinite(f.hour) && Math.abs((game.lighting?.timeOfDay ?? -1) - f.hour) > 0.004) game.setTime(f.hour);
     if (f.weather && game.weather?.weather !== f.weather) game.setWeather(f.weather);
+    if (gradedReach && ((reachBare += 1) % 30) === 1) bareJunipers();   // (the final pass: Luminati's outer scatter grows green junipers round Ashgate; built after the level, so looked for now and then)
     // a palace's windows: the hour's sky in the glass, its light on the floor (docs/art-critic-pass-palace.md); only when
     // the hour has moved, no allocation otherwise
     if (palaceSky && Number.isFinite(f.hour) && Math.abs(f.hour - palaceHour) > 0.02) {

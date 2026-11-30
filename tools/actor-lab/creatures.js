@@ -646,7 +646,7 @@ function hound(o = {}) {
   const R = new Rig(o.seed || 71);
   const hide = new THREE.Color(o.hide || '#3a3430'), hideHi = new THREE.Color(o.hideHi || '#6a625a'), hideLo = new THREE.Color('#161210');   // (round H1: brown-black all over; ash on its back now)
   const hideC = (p, n) => (n.y > 0.6 ? mixC(hide, hideHi, (n.y - 0.6) * 2.5) : n.y < -0.3 ? hideLo : hide);
-  const crack = new THREE.Color('#ffb060'), maw = new THREE.Color('#ff8a3a'), tooth = new THREE.Color('#d8cdb4'), claw = new THREE.Color('#1a1614');
+  const crustC = mixC(hide, hideLo, 0.55), crack = new THREE.Color('#ffb060'), maw = new THREE.Color('#ff8a3a'), tooth = new THREE.Color('#d8cdb4'), claw = new THREE.Color('#1a1614');
   const root = R.bone('root', null, V(0, 0.5, 0)), pelvis = R.bone('pelvis', root, V(0, 0.52, -0.28)), chest = R.bone('chest', root, V(0, 0.54, 0.22));
   const neck = R.bone('neck', chest, V(0, 0.6, 0.36)), head = R.bone('head', neck, V(0, 0.72, 0.46)); R.bone('jaw', head, V(0, 0.67, 0.52));
   let tp = pelvis; const tail = [V(0, 0.56, -0.44), V(0, 0.58, -0.58), V(0, 0.56, -0.72)];
@@ -663,7 +663,7 @@ function hound(o = {}) {
   R.part(hull(prof, 24, cy, 1.25), bodyW, hideC);
   // the crust: shards of ash on the flanks and haunches (round H1: a row of plates down the back read as boards)
   for (let i = 0; i < 14; i++) { const h = hash3(i, 3, 1, 9), h2 = hash3(i, 5, 2, 9), z = -0.3 + h * 0.58, sd = i % 2 ? 1 : -1, a = 0.5 + 0.7 * h2, r = 0.12 + 0.03 * (z > 0 ? 1 : 0);
-    R.part(new THREE.IcosahedronGeometry(0.035 + 0.015 * h2, 0).scale(1.3, 0.5, 1).rotateZ(-a * sd).translate(Math.sin(a) * r * sd, cy(z) + Math.cos(a) * r * 1.2, z), bodyW, hideLo); }   // (round H2: lighter, they read as a piebald's patches)
+    R.part(new THREE.IcosahedronGeometry(0.035 + 0.015 * h2, 0).scale(1.0, 0.4, 2.2).rotateZ(-a * sd).translate(Math.sin(a) * r * sd, cy(z) + Math.cos(a) * r * 1.2, z), bodyW, crustC); }   // (final art pass: round dark shards read as a leopard's spots: long plates now, laid along the body, a shade off the hide)   // (round H2: lighter, they read as a piebald's patches)
   // the hackles: a ridge of jagged ash spines from the nape down the shoulders, raised, their tips lit (the hound's read
   // from the game's camera: a dog's back gone to a row of coals)
   for (let i = 0; i < 7; i++) { const z = 0.3 - i * 0.075, h = hash3(i, 7, 3, 9), len = (0.13 - i * 0.012) * (0.85 + 0.3 * h), at = V((h - 0.5) * 0.03, cy(z) + 0.145 + (z > 0.1 ? 0.03 : 0), z);

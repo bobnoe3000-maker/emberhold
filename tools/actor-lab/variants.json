@@ -2938,7 +2938,7 @@
   "model": "Barbarian",
   "show": [],
   "hold": {
-   "handslot.r": "hoe",
+   "handslot.r": "mudhoe",
    "handslot.l": "basket"
   },
   "swatches": [
@@ -3228,7 +3228,10 @@
    "2H_Melee_Idle",
    0.5
   ],
-  "height": 1
+  "height": 1,
+  "wear": {
+   "chest": "twinmantle"
+  }
  },
  {
   "id": "W7",
@@ -3281,7 +3284,26 @@
    }
   ],
   "face": "hound",
-  "height": 0.92
+  "height": 0.92,
+  "frame": {
+   "bend": {
+    "spine": [
+     0.3,
+     0,
+     0
+    ],
+    "chest": [
+     0.2,
+     0,
+     0
+    ],
+    "head": [
+     -0.45,
+     0,
+     0
+    ]
+   }
+  }
  },
  {
   "id": "W8",
@@ -3434,7 +3456,7 @@
  {
   "id": "FB1",
   "cls": "Boss",
-  "label": "The Toadking \u00b7 Toadking's Mound: fat, cheerful, bald, in a stolen captain's coat gone green with the mere, a boat-hook",
+  "label": "The Toadking \u00b7 Toadking's Mound: fat, cheerful, bald, in a stolen captain's coat gone green with the mere, a boat-hook; the coat's fur trim gone the mere's green too (final art pass)",
   "model": "Barbarian",
   "show": [],
   "hold": {
@@ -3509,6 +3531,16 @@
     "to": [
      "#a8884a",
      "#3a2a10"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#7e8a5e",
+     "#22281a"
     ]
    }
   ],

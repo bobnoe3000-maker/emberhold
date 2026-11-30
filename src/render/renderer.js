@@ -138,6 +138,11 @@ const RISE_LOOK = new Set(['enemy_glasstouched', 'enemy_rite_risen']);   // (T6:
 // idle's first frame). Lucan an ally (battle.lucan): bound, then singing, then sitting on the rim, his hands tied throughout
 // (the story's); the Kindler a point (battle.kindler) preaching at the rim, then walking in in his shirtsleeves
 const VESSEL_KIND = 'the_vessel';
+const STILL_FPS = 6;
+// (the final pass, the throne critic: the vessel, a cart wide in front of the Pit's mouth, hid the hole from the camera in
+// the south-east) drawn a tile further out from the mouth (the sim's spot, battle.js pitMouth, 2.5 tiles south of it) and a
+// step smaller (BIG), so the mouth's far half and its kerb read over it
+const VESSEL_DY = 1.2;   // (the faithful lying back down once the flame's out: their stand-up backwards, slower than they rose)
 // (the Praetory, H4) the guard-lamp hung on its chain over the Barracks Chapel (battle.js e.hung, till Brother Cobb's key):
 // drawn LAMP_AIR over the floor (anim.js; the figure's air, hybrid.js), and coming down in LAMP_FALL s when the chain
 // goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again (Lie_StandUp, his spawn
@@ -321,14 +326,16 @@ export function createRenderer(canvas, sim, input) {
   }
   // an arrow: a short line along its flight on screen (q of 16 headings), steel head forward, pale
   // fletching behind, both glinting; baked once per heading
-  function arrowSprite(q) {
-    const key = 'arrow' + q; if (bolts[key]) return bolts[key];
+  // (the final pass, art critic pass 16: the crossbow's quarrel was a 3-pixel dot) a quarrel: the same line, short and
+  // stubby (7 px, not 13), a dark shaft, a broad steel head glinting, two stiff vanes; q of 16 headings
+  function arrowSprite(q, quarrel = false) {
+    const key = (quarrel ? 'quarrel' : 'arrow') + q; if (bolts[key]) return bolts[key];
     const w = 15, h = 15, sp = { w, h, ax: 7, ay: 7, mask: new Uint8Array(w * h), alb: new Uint8Array(w * h * 3), nrm: new Uint8Array(w * h * 3), emi: new Uint8Array(w * h) };
-    const a = (q / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a);
-    for (let t = -6; t <= 6; t++) {
-      const x = Math.round(7 + dx * t), y = Math.round(7 + dy * t), j = y * w + x;
-      sp.mask[j] = 1; sp.alb.set(t >= 5 ? [215, 220, 230] : t <= -5 ? [240, 232, 214] : [196, 146, 90], j * 3); sp.nrm.set([127, 160, 250], j * 3);
-      if (t >= 5 || t <= -5) sp.emi[j] = 7;               // a frost glint at the head and the fletching: it reads in the dark
+    const a = (q / 16) * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), L = quarrel ? 3 : 6;
+    for (let t = -L; t <= L; t++) for (const o of quarrel && t >= L - 1 ? [-0.5, 0.5] : [0]) {   // (a quarrel's head two pixels broad)
+      const x = Math.round(7 + dx * t - dy * o), y = Math.round(7 + dy * t + dx * o), j = y * w + x;
+      sp.mask[j] = 1; sp.alb.set(t >= L - 1 ? [215, 220, 230] : t <= -L + (quarrel ? 0 : 1) ? [240, 232, 214] : quarrel ? [120, 92, 64] : [196, 146, 90], j * 3); sp.nrm.set([127, 160, 250], j * 3);
+      if (t >= L - 1 || t <= -L + (quarrel ? 0 : 1)) sp.emi[j] = 7;               // a frost glint at the head and the fletching: it reads in the dark
     }
     return (bolts[key] = sp);
   }
@@ -458,7 +465,7 @@ export function createRenderer(canvas, sim, input) {
   const lampWas = new WeakMap(), lainAt = new WeakMap(), stood = new WeakSet(), cobbPres = new WeakMap();
   // (T6, the Ember Pit) the Kindler's figure's own playback, by the fight; Lucan down and up again; the vessel of the fight; which
   // of the Kindler's lines from the rim have been said this fight
-  const kindPres = new WeakMap(), lucanDown = new WeakMap(), lucanUp = new WeakMap(), saidIn = new WeakMap(), vesselDarkAt = new WeakMap();
+  const kindPres = new WeakMap(), lucanDown = new WeakMap(), lucanUp = new WeakMap(), saidIn = new WeakMap(), vesselDarkAt = new WeakMap(), stillAt = new WeakMap();   // (stillAt: when one of the faithful fell still, the final pass)
   const vesselOf = (S) => (S.world.enemies || []).find((o) => o.kind === VESSEL_KIND) || null;
   function finaleLines(e) {
     const B = sim.battle; let said = saidIn.get(B); if (!said) saidIn.set(B, (said = new Set()));
@@ -657,7 +664,7 @@ export function createRenderer(canvas, sim, input) {
     for (const b of liveBolts) if (!nextBolts.has(b)) {
       const t = trails.get(b); if (!t || !t.length) continue;
       const small = b.kind === 'arrow' || b.kind === 'bolt' || b.kind === 'tally';
-      fx.burst(t[t.length - 2], t[t.length - 1], BOLT_RGB[b.kind] || BOLT_RGB.bolt, { now, size: small ? 0.55 : 1, ember: b.kind === 'fire' });
+      fx.burst(t[t.length - 2], t[t.length - 1], BOLT_RGB[b.kind] || BOLT_RGB.bolt, { now, size: small ? 0.55 : 1, ember: b.kind === 'fire', thud: b.kind === 'arrow' });   // (an arrow's a thud of dust, a quarrel's the steel ring: the final pass)
       if (b.kind === 'fire' && b.skill !== 'firebolt') blast(t[t.length - 2], t[t.length - 1], now, 0.3, 0.9);   // (a Firebolt's own: its 'skill' event)
     }
     const o = liveBolts; liveBolts = nextBolts; nextBolts = o; nextBolts.clear();
@@ -949,7 +956,7 @@ export function createRenderer(canvas, sim, input) {
       const skelAtlas = enemyAtlas(e.kind);
       if (!skelAtlas) continue;
       const undead = UNDEAD_LOOK.has(skelAtlas.name), rises = undead || RISE_LOOK.has(skelAtlas.name);
-      const es = spreadOf(e), exi = lerp(e, 'x') + es.x, eyi = lerp(e, 'y') + es.y;   // (the melee spread: drawn apart from the blade at it)
+      const es = spreadOf(e), exi = lerp(e, 'x') + es.x, eyi = lerp(e, 'y') + es.y + (e.kind === VESSEL_KIND ? VESSEL_DY : 0);   // (the melee spread: drawn apart from the blade at it)
       const ez = heightAt(sim.world, Math.floor(exi), Math.floor(eyi));
       const ep = project(exi, eyi, ez), ex = ox + ep.sx, ey = oy + ep.sy;
       if (ex < -60 || ex > nvw + 60 || ey < -40 || ey > nvh + 120) continue;      // offscreen
@@ -965,7 +972,12 @@ export function createRenderer(canvas, sim, input) {
       const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving && !e.still, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2, sit: e.kind === VESSEL_KIND && !!(sim.battle && sim.battle.dark),
         spawnP: e.spawn > 0 && up2 ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
       if (stood.has(e) && !(e.spawn > 0)) stood.delete(e);
-      if (e.still && !dead && skelAtlas.meta.clips.idle) a.frame = skelAtlas.meta.clips.idle.start;   // (T6: the flame out, the faithful fall still)
+      // (T6: the flame out, the faithful fall still. The final pass, the throne critic: they stood in their idle's first frame;
+      // now they lie back down where they stood, their stand-up (Lie_StandUp, the spawn clip they rose by) played backwards
+      // at STILL_FPS and held lying; a kind with no spawn clip still holds its idle)
+      if (e.still && !dead) { const Cl = skelAtlas.meta.clips; if (!stillAt.has(e)) stillAt.set(e, now);
+        if (Cl.spawn) { const k = Math.floor(((now - stillAt.get(e)) / 1000) * STILL_FPS); a.frame = Cl.spawn.start + Math.max(0, Cl.spawn.len - 1 - k); a.atk = null; }
+        else if (Cl.idle) a.frame = Cl.idle.start; } else if (stillAt.has(e)) stillAt.delete(e);
       // (T6: the vessel dark: its guttering, then dark and rimed, whatever strikes it: its Hit clip relit the flame for its 0.4 s)
       if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
         if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
@@ -979,7 +991,7 @@ export function createRenderer(canvas, sim, input) {
       if (!b.kind) continue;
       const bx = lerp(b, 'x'), by = lerp(b, 'y'), bz = heightAt(sim.world, Math.floor(bx), Math.floor(by)), bp = project(bx, by, bz);
       let sp;
-      if (b.kind === 'arrow') { const vx = b.tgt.x - b.sx, vy = b.tgt.y - b.sy, a = Math.atan2((vx + vy) * HH, (vx - vy) * HW); sp = arrowSprite(((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16); }
+      if (b.kind === 'arrow' || b.kind === 'bolt') { const vx = b.tgt.x - b.sx, vy = b.tgt.y - b.sy, a = Math.atan2((vx + vy) * HH, (vx - vy) * HW); sp = arrowSprite(((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16, b.kind === 'bolt'); }   // (a quarrel too, short: the final pass)
       else sp = boltSprite(b.kind);
       draws.push({ d: bx + by + 0.2, sp, fx: ox + bp.sx, fy: oy + bp.sy - 18, h: bz * ZH + 18, k: bx + by + 1.5, lift: 18, glow: b.kind !== 'arrow' && b.kind !== 'bolt' && b.kind !== 'tally' });   // (lift, glow: hybrid.js stands it in Luminati's world, lit by its own light)
     }
