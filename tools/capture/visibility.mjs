@@ -38,6 +38,8 @@ export const MAPS = {
   // (the Heights' Pilgrims' Stair, docs/heights-plan.md §4: the Lower Stair and the Upper Stair, climbing)
   // (H3, the Soulcracks, docs/heights-plan.md §4b: the Split, its Rim the pass's ledge, and the Deep Crack)
   'cracks-f1': { scene: 'dungeon', site: 'soulcracks', floor: 0 }, 'cracks-f2': { scene: 'dungeon', site: 'soulcracks', floor: 1 },
+  // (H4, H5, docs/heights-plan.md §4c: the Praetory's Guard House and the Glass Keep; the Hospice Charnel)
+  'praetory-f1': { scene: 'dungeon', site: 'praetory', floor: 0 }, 'praetory-f2': { scene: 'dungeon', site: 'praetory', floor: 1 }, 'charnel-f1': { scene: 'dungeon', site: 'hospice_charnel', floor: 0 },
   'stair-f1': { scene: 'dungeon', site: 'pilgrims_stair', floor: 0 }, 'stair-f2': { scene: 'dungeon', site: 'pilgrims_stair', floor: 1 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)

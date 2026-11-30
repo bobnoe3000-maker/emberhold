@@ -75,6 +75,18 @@ const CASES = [
   // his health put at 1 four seconds in, staged, so the strip is of the lamp and not of a long fight)
   { boss: 'tithe_reeve', name: 'tithe_reeve (cage opened)', site: 'root_granary', depth: 1, ev: 'bossCage', when: 'opened', toCage: true, at: [0, 200, 450, 700, 1000, 1300] },
   { boss: 'tithe_reeve', name: 'tithe_reeve (falls)', site: 'root_granary', depth: 1, ev: 'lampBroken', fell: true, at: [0, 300, 700, 1200, 1800, 2600] },
+  // (H4, the Praetory: docs/heights-plan.md §4c, docs/art-critic-pass-praetory.md) the guard-lamp's Barracks Chapel on the
+  // Guard House: 4 s into its fight, the lamp hung on its chain over the altar, its guard round it and Brother Cobb at the
+  // door; a fallen Praetorian's 4 s, the lamp's light gathering in him, to his standing; Cobb's key told, the chain
+  // shivering, through the lamp's drop 1.5 s on and its guard closing round it (the shield's threads); and its breaking
+  // (`fell`: its health put at 1 once it's down, staged), the guard lying down
+  { boss: 'guard_lamp', site: 'praetory', depth: 0, hold: 4000 },
+  { boss: 'guard_lamp', name: 'guard_lamp (standing)', site: 'praetory', depth: 0, ev: 'bossStanding', when: 'coming', at: [0, 1000, 2000, 3000, 3700, 4100, 4600] },
+  { boss: 'guard_lamp', name: 'guard_lamp (chain)', site: 'praetory', depth: 0, ev: 'bossLampDown', when: 'coming', at: [0, 500, 1000, 1450, 1600, 1800, 2400, 4000] },
+  { boss: 'guard_lamp', name: 'guard_lamp (broken)', site: 'praetory', depth: 0, ev: 'bossLampBroken', fell: true, at: [0, 300, 700, 1200, 1800, 2600] },
+  // (the Glass Keep's Legate's Hall) the Glass Legate calls the hall to attention: the ground told from its telling, through
+  // the call landing 1.5 s on (his guard held, any called out of the ranks stepping out), to its end 4 s after that
+  { boss: 'glass_legate', site: 'praetory', depth: 1, ev: 'bossAttention', when: 'coming', at: [0, 600, 1200, 1500, 1700, 2600, 4000, 5600] },
 ];
 // --warn (the telegraph grammar, docs/combat-fx.md): a foe's first heavy blow, shot or heavy shot in a hall, found by its
 // attack starting (the sim's atkN and atkKind, there on a checkout before the warnings too, so a before lines up)
@@ -173,7 +185,7 @@ async function run(renderer) {
         // (toCage: the hero to the nearest shut cage, held there, behind it from the camera; fell: the boss's health put at 1
         // four seconds in)
         if (C.toCage && w0 != null && globalThis.__cages && globalThis.__cages.length && !globalThis.__bossEv) { const q = globalThis.__cages.reduce((a, b) => (Math.hypot(b.x - P.x, b.y - P.y) < Math.hypot(a.x - P.x, a.y - P.y) ? b : a)); P.x = P.px = q.x - 1.1; P.y = P.py = q.y - 1.0; }
-        if (C.fell && w0 != null && (s.state.t - w0) > 4) for (const e of s.world.enemies || []) if (e.boss === C.boss && e.hp > 1) { e.hp = 1; globalThis.__staged = true; }
+        if (C.fell && w0 != null && (s.state.t - w0) > 4) for (const e of s.world.enemies || []) if (e.boss === C.boss && e.hp > 1 && !e.hung) { e.hp = 1; globalThis.__staged = true; }   // (H4: the guard-lamp once its chain is down)
         if (C.ev) return globalThis.__bossEv && { ...globalThis.__bossEv, staged: !!globalThis.__staged };
         const w = globalThis.__waveAt; if (w == null || (s.state.t - w) * 1000 < C.hold) return null;
         const boss = (s.world.enemies || []).find((e) => e.boss === C.boss && e.hp > 0); return boss ? { t: s.state.t, x: boss.x, y: boss.y } : { t: s.state.t, x: P.x, y: P.y };

@@ -20,7 +20,7 @@ import { weatherNow, weatherLight, drawWeather, lightOf } from './weatherfx.js';
 import { beastOf, beastFrame } from './beasts.js';
 import { TW, HW, HH, ZH, project, resolveTap } from './iso.js';
 import { buildProps } from './gsprite.js';
-import { createAnimator } from './anim.js';
+import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
@@ -95,7 +95,12 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // (the Soulcracks, heights-plan.md §4b; variants GS1, GSB1) the glass-touched (a pilgrim in an undyed habit and hood, the
   // crater's glass grown up his left side, the staff's head gone to glass: the Heights' one new silhouette) and the Glass
   // Prior in the Choir (the house's dark wool, more glass than man, a mantle of prisms behind his head)
-  glasstouched: 'enemy_glasstouched', glass_prior: 'boss_glass_prior' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  glasstouched: 'enemy_glasstouched', glass_prior: 'boss_glass_prior',
+  // (the Praetory and the Glass Keep, heights-plan.md §4c; variants PR1, PRB1, PRB2) the Praetorians (Highmarch's legion in the
+  // Guard's purple-black and gilt, a pale iron mask lit the lamp's violet-white, rimed), the guard-lamp (a great lantern of pale iron,
+  // built in code: creatures.js guardlamp; it hangs on its chain till Cobb's key, LAMP_AIR) and the Glass Legate (an Ashbound
+  // officer of the old harness, glassed at every joint, the sealed letter-case at his hip)
+  praetorian: 'enemy_praetorian', guard_lamp: 'boss_guard_lamp', glass_legate: 'boss_glass_legate' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -124,6 +129,11 @@ const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 
 // (the Soulcracks, heights-plan.md §4b) a kind that plays its `spawn` clip as it comes in, as the Ashbound rise, but walks
 // at its own stride: the glass-touched stand up out of the glass they sat in (Sit_Floor_StandUp), a choir statue woken too
 const RISE_LOOK = new Set(['enemy_glasstouched']);
+// (the Praetory, H4) the guard-lamp hung on its chain over the Barracks Chapel (battle.js e.hung, till Brother Cobb's key):
+// drawn LAMP_AIR over the floor (anim.js; the figure's air, hybrid.js), and coming down in LAMP_FALL s when the chain
+// goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again (Lie_StandUp, his spawn
+// clip) when the lamp's light has gathered in him
+const LAMP_KIND = 'guard_lamp';
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
 const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });
@@ -433,6 +443,17 @@ export function createRenderer(canvas, sim, input) {
   // v1.47 (the owner: "fx should be a bit more dynamic visually like an arpg"): a bolt streaks (its last few points),
   // bursts where it lands, and a fallen foe's light goes up. Presentation only, keyed by the sim's own objects.
   const trails = new WeakMap(), gone = new WeakSet();
+  // (H4, the Barracks Chapel) the guard-lamp on its chain: how high it hangs now (LAMP_AIR while e.hung; the chain let go, it
+  // drops in LAMP_FALL s, falling as a weight does); the guard lying and standing (the enemy loop); Brother Cobb's figure's
+  // own playback; the chain's telling (bossLampDown coming), for his key and the chain's shiver (hybrid.js lampOf)
+  const lampWas = new WeakMap(), lainAt = new WeakMap(), stood = new WeakSet(), cobbPres = new WeakMap();
+  /** @type {{ at: number, id: number, wind: number } | null} */ let lampTurn = null;
+  function lampAir(e, now) {
+    let s = lampWas.get(e); if (!s) lampWas.set(e, (s = { hung: !!e.hung, drop: e.hung ? null : -1e9 }));
+    if (e.hung) { s.hung = true; s.drop = null; return LAMP_AIR; }
+    if (s.drop == null) s.drop = now;
+    const f = Math.min(1, (now - s.drop) / 1000 / LAMP_FALL); return LAMP_AIR * (1 - f * f);
+  }
   // fire landing (the owner, 2026-11-08: "more explosion fx on hit"): a moment of light thrown on the room round it, in
   // the lighting pass's third slot while it lasts (the nearer lamp keeps the second), and on Luminati one of its own lights
   const blasts = [];
@@ -863,6 +884,14 @@ export function createRenderer(canvas, sim, input) {
       const fid = st.id + beastFrame(bst, now), env = envMeta.sprites[fid] ? fid : envMeta.sprites[st.id] ? st.id : null; if (!env) continue;
       draws.push({ d: st.x + st.y, fx: bxs, fy: bys, h: bz * ZH, k: st.x + st.y, look: null, env });   // (env: the frame's sprite id, for the painter)
     }
+    // (H4) Brother Cobb at the Barracks Chapel's door from the Guard Hall, with his key, while its fight is on (battle.js
+    // battle.cobb: a point, not a party member), looking toward the lamp
+    { const B = sim.battle, cb = B && B.cobb, atl = cb && partyAtlas('npc_brother_cobb');
+      if (atl) { const lamp = (sim.world.enemies || []).find((o) => o.kind === LAMP_KIND), cz = heightAt(sim.world, Math.floor(cb.x), Math.floor(cb.y)), cp = project(cb.x, cb.y, cz);
+        let u = cobbPres.get(B); if (!u) cobbPres.set(B, (u = { fidgetN: 0, lookN: 0, seed: 0.37 }));
+        if (lamp && lampTurn && lampTurn.at > now - 1600 && u.turned !== lampTurn.at) { u.turned = lampTurn.at; u.fidgetN++; }   // (he turns the key as the chain's told)
+        const a = pickAnim(u, atl, { now, x: cb.x, y: cb.y, moving: false, faceX: lamp ? lamp.x - cb.x : 0, faceY: lamp ? lamp.y - cb.y : -1, facing: true, dir0: 2, stride: STRIDE.walk, seed: u.seed });
+        draws.push({ d: cb.x + cb.y, fx: ox + cp.sx, fy: oy + cp.sy, h: cz * ZH, k: cb.x + cb.y, look: null, team: 0, atl, a, who: u, guide: true }); } }
     // enemies: one atlas per kind (ENEMY_ACTOR); the Ashbound rise from the ground, and the slain collapse, lie, then fade
     for (const e of sim.world.enemies || []) {
       if (e.kind === 'lantern') {                                                 // Brother Teague's lit cage (battle.js): the harvester's cage, held up at his side
@@ -886,11 +915,18 @@ export function createRenderer(canvas, sim, input) {
       const ep = project(exi, eyi, ez), ex = ox + ep.sx, ey = oy + ep.sy;
       if (ex < -60 || ex > nvw + 60 || ey < -40 || ey > nvh + 120) continue;      // offscreen
       if (e.fled) continue;                                                      // (Vane ran: gone, no body, battle.js 'flee')
-      const dead = e.hp <= 0, deadT = dead ? DEATH_T - Math.max(0, e.dead || 0) : 0;
+      const dead = e.hp <= 0, lying = dead && e.lying;
+      // (H4: one of the guard lying where he fell while the lamp burns: his fall played from when it began, held there, never
+      // faded; when he stands, his stand-up as a rise)
+      if (lying && !lainAt.has(e)) lainAt.set(e, now); else if (!lying && lainAt.has(e)) { lainAt.delete(e); stood.add(e); }
+      const deadT = lying ? Math.min(DEATH_T - 0.5, (now - lainAt.get(e)) / 1000) : dead ? DEATH_T - Math.max(0, e.dead || 0) : 0;
+      const up2 = rises || (stood.has(e) && e.spawn > 0);
       const a = pickAnim(e, skelAtlas, { now, x: exi, y: eyi, moving: e.moving, faceX: e.fx, faceY: e.fy, facing: true, dead, deadT, dir0: 2,
-        spawnP: e.spawn > 0 && rises ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
-      const fade = dead ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
-      draws.push({ d: exi + eyi, fx: ex, fy: ey, h: ez * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !rises && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead ? 0 : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined });   // (the living walk in out of the dark: a fade, not a rise)
+        spawnP: e.spawn > 0 && up2 ? 1 - e.spawn / 0.5 : undefined, stride: (undead ? STRIDE.skel : strideOf(skelAtlas, STRIDE.walk)) * (bigOf(e, skelAtlas, sim.world) || 1), seed: (e.id * 0.37) % 1 });   // (a figure drawn BIG strides as far for each step: the Kingstone's feet slid at the golem's)
+      if (stood.has(e) && !(e.spawn > 0)) stood.delete(e);
+      const fade = dead && !lying ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
+      const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
+      draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
     }
     // bolts in flight: small glowing sprites, a little above the ground
     for (const b of sim.world.projectiles || []) {
@@ -936,7 +972,7 @@ export function createRenderer(canvas, sim, input) {
     }
     fx.particles(now, fxProj);
     if (hb && hb.flood > 0 && hb.edge) floodGlints(hb, fxProj, now);   // (the painter lays the water itself: its sparse glints as light)
-    sfx.draw(now, fxProj, draws.filter((dr) => dr.u).map((dr) => ({ u: dr.u, foe: !!dr.foe, sx: dr.fx, sy: dr.fy, h: dr.h, key: dr.k })));   // the skills' moments and auras (skillfx.js)
+    sfx.draw(now, fxProj, draws.filter((dr) => dr.u).map((dr) => ({ u: dr.u, foe: !!dr.foe, sx: dr.fx, sy: dr.fy, h: dr.h, key: dr.k, held: dr.foe && dr.u.attnUntil > sim.state.t })));   // the skills' moments and auras (skillfx.js)
     // the Fens' marsh-lights over the meres, as the lamps come up (dusk, night): presentation only, one a mere, kept off the world
     if (sim.world.marsh) fx.wisps(now, fxProj, wispsOf(sim.world), Math.min(1.2, Math.max(0, (sky.lamp - 0.4) / 0.6)));
 
@@ -1193,6 +1229,8 @@ export function createRenderer(canvas, sim, input) {
     else if (c.t === 'hex') addFloat(c.x, c.y, 'hexed', '#b8e070', 11, 20);
     else if (c.t === 'tally') moment('tally_mark', { by: null, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true, life: c.secs || undefined });   // (v1.167: a tallyman's weight marks who it struck)
     else if (c.t === 'freed') fx.beam(c.x, c.y, SOUL_FREE, { now: clock(), life: 1.4 });   // a bound foe laid down by its lamp's breaking: its soul goes up
+    else if (c.t === 'shared') { const L = (sim.world.enemies || []).find((o) => o.id === c.by); moment('boss_share', { x: L ? L.x : c.x, y: L ? L.y : c.y, tx: c.x, ty: c.y, by: c.by, tid: c.id }, { lift: 0 }); }   // (H4: a blow on the lamp, a guard's share of it: a bead of the lamp's light down the thread to him)
+    else if (c.t === 'immune') addFloat(c.x, c.y, 'at attention', '#e8dcb0', 10, 18);   // (H4: a foe held by the Legate's call takes nothing)
     else if (c.t === 'lifeline') addFloat(c.x, c.y, 'Lifeline', '#f0e0a0', 12, 24);
   });
   const LOOT_RGB = { common: [220, 208, 185], fine: [120, 235, 110], rare: [90, 160, 255], heirloom: [255, 165, 50] };
@@ -1294,6 +1332,44 @@ export function createRenderer(canvas, sim, input) {
     for (const s of wake) { moment('boss_choir', { x: s.x, y: s.y }, { ally: true }); puffs.push({ kind: 'choir', x: s.x, y: s.y }); jolt('stamp', s.x, s.y); }
     if (e.left === 0) bannerNext = { text: 'His choir is all standing', sub: 'no more in the rows: he stands alone', for: 2200, small: true };   // (after the wake's own banner: the story agent's)
   });
+  // (H4, the Barracks Chapel: battle.js 'standing') a Praetorian fallen while the guard-lamp burns lies where he fell, the
+  // lamp's violet-white gathering in him for the 4 s (boss_standing_told, the motes rising off him, the column standing up out
+  // of him at the last), and he stands (boss_standing; his stand-up, the enemy loop's `stood`)
+  sim.bus.on('bossStanding', (e) => {
+    if (e.coming) { moment('boss_standing_told', { ...e, tid: e.eid }, { life: e.wind || undefined }); return; }
+    if (e.landed) { moment('boss_standing', { ...e, tid: e.eid }); if (!banner || banner.until < clock()) banner = { text: LAMP_LINES.stands[0], sub: LAMP_LINES.stands[1], until: clock() + 1400, small: true }; }
+  });
+  // Brother Cobb's key brings the chain down: told for its wind (the key's glint at the door, the chain shivering and
+  // running, the floor under the lamp marked: boss_lamp_told; the chain's shiver Luminati's, hybrid.js lampOf), then the
+  // lamp drops (lampAir) and lands burning on the chapel floor (boss_lamp, a jolt, the dust)
+  sim.bus.on('bossLampDown', (e) => {
+    if (e.coming) {
+      lampTurn = { at: clock(), id: e.by, wind: (e.wind || 1.5) * 1000 };
+      banner = { text: LAMP_LINES.told[0], sub: LAMP_LINES.told[1], until: clock() + 2400, small: true }; bannerNext = { text: LAMP_LINES.cobb, for: 2600, small: true };
+      moment('boss_lamp_told', e, { ally: true, life: e.wind || undefined, cobb: e.cobb || null, lift: LAMP_AIR * ZH });
+      return;
+    }
+    if (!e.landed) return;
+    moment('boss_lamp', e, { ally: true }); jolt('stamp', e.x, e.y); puffs.push({ kind: 'lampfall', x: e.x, y: e.y }); blast(e.x, e.y, clock(), 0.4, 1.2);
+  });
+  // the lamp broken (after its own fall and bossDown): its glass bursting and the light going out of every Praetorian as he
+  // lies down at his post (guard_lie at each, the light sinking out of his mask)
+  sim.bus.on('bossLampBroken', (e) => {
+    moment('boss_lamp_broken', e, { ally: true }); jolt('stamp', e.x, e.y); puffs.push({ kind: 'lampbreak', x: e.x, y: e.y });
+    for (const id of e.ids || []) { const g = (sim.world.enemies || []).find((o) => o.id === id); if (g) moment('guard_lie', { x: g.x, y: g.y, tid: id }); }
+    bannerNext = { text: LAMP_LINES.broken[0], sub: LAMP_LINES.broken[1], for: 3400 };
+  });
+  // (the Glass Keep's hall: battle.js 'attention') the Glass Legate calls the hall to attention: the marked ground told for
+  // its wind (its edge drawn and filling, chevrons running in: boss_attention_told), then lit while it holds, every foe on
+  // it held at its post (boss_attention; each held one ringed, battle.js e.attnUntil: skillfx's bossAuras), and gone
+  sim.bus.on('bossAttention', (e) => {
+    if (e.coming) { banner = { text: `${bossName(e.id)} ${bossLine.attention[0]}`, sub: bossLine.attention[1], until: clock() + 1800, small: true }; moment('boss_attention_told', e, { ally: true, life: e.wind || undefined, ground: e.ground }); return; }
+    if (e.landed) { moment('boss_attention', e, { ally: true, life: (e.hold || 4) + 0.3, ground: e.ground, reached: (e.rooted || []).map((id) => { const g = (sim.world.enemies || []).find((o) => o.id === id); return g ? { id, x: g.x, y: g.y } : null; }).filter(Boolean) }); jolt('stamp', e.x, e.y);
+      for (const c of e.called || []) { moment('praetor_step', { x: c.x, y: c.y, tid: c.id }); puffs.push({ kind: 'frostcrack', x: c.x, y: c.y }); }   // (a Praetorian stepped out of the frozen ranks onto the ground: the rime cracking off him)
+      return; }
+    if (e.ended) sfx.end('boss_attention', e.by);
+  });
+  sim.bus.on('battle', (b) => { if (!b.on) { sfx.endAll(['boss_attention', 'boss_attention_told', 'boss_standing_told', 'boss_lamp_told']); lampTurn = null; } });
   // (H2, the Bell Ledge: battle.js roomAllies 'redhandTurn') Nan Ruddock's crossbows turn and fight beside the company (the
   // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
   let posted = null;
@@ -1331,6 +1407,10 @@ export function createRenderer(canvas, sim, input) {
     bannerNext = { text: SL.after, for: 3000, small: true };
   });
   // bosses (battle.js): who stands in the hall, what it does, and its fall
+  // (H4) the guard-lamp's chain and its breaking, a Praetorian standing, the Legate's fall (the story agent's)
+  const LAMP_LINES = { told: ['The guard-lamp comes down on its chain', 'strike the lamp: its guard close round it take a share of every blow'],
+    cobb: 'Brother Cobb: \u201cStand clear! That is, mind your heads.\u201d', stands: ['A Praetorian stands up again', 'while the lamp burns'],
+    broken: ['The guard-lamp is broken', 'the Empress\u2019s guard lie down at their posts'], legate: ['The Glass Legate holds out his case', 'for the Lady Livia, into her hand'] };
   const bossLine = {
     // (the Greenwood's, greenwood-plan.md §4c, §4d: the Tally's beads, the Green Warden's roots, the Tithe-Reeve's arrears)
     beads: ['moves a bead', 'every bead it moves brings a tallyman out of the frame: put it down fast'],
@@ -1349,7 +1429,9 @@ export function createRenderer(canvas, sim, input) {
     canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'],
     mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'],
     cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'],
-    choir: ['wakes his choir', 'where the glass cracks, a pilgrim steps out to fight'] };   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    choir: ['wakes his choir', 'where the glass cracks, a pilgrim steps out to fight'],
+    standing: ['burns over the altar', 'while it burns, its guard get up again: hold them till Brother Cobb\'s key'],
+    attention: ['calls the hall to attention', 'his guard on the marked ground can\'t be hurt: strike the Legate'] };   // (H4: the story agent's)   // (Prior Gervase, H3: the story agent's)   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');
@@ -1368,6 +1450,7 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossKindle', ({ id }) => { banner = { text: `${bossName(id)} kindles the dead`, sub: bossLine.kindle[1], until: clock() + 2000, small: true }; });
   sim.bus.on('bossDown', (e) => { if (e.spared) return; if (e.x !== undefined) jolt('bossDown', e.x, e.y); else jolt('bossDown', sim.state.player.x, sim.state.player.y); });
   // (Vane runs, Lucan sits down: their own banners stand, v1.154)
+  sim.bus.on('bossDown', ({ id, name, raid, fled, spared }) => { if (!fled && !spared && !raid && id === 'glass_legate') bannerNext = { text: LAMP_LINES.legate[0], sub: LAMP_LINES.legate[1], for: 3400 }; });   // (H4: the Legate falls holding out his case: the story agent's)
   sim.bus.on('bossDown', ({ name, first, tower, raid, fled, spared }) => { if (fled || spared) return; if (raid) { banner = { text: `${name} falls`, until: clock() + 2600 }; return; } const back = `back in ${Math.round(BOSS_BACK / 60)} min · the room fights on`; banner = { text: `${name} falls`, sub: tower ? `a landing · the satchel is banked${first ? ' · something was left behind' : ''}` : first ? `${back} · something was left behind` : back, until: clock() + 3200 }; });
   sim.bus.on('tideTurned', () => { banner = { text: 'The room falls back', sub: 'the tide turns: the next climb starts here', until: clock() + 2200, small: true }; });
   sim.bus.on('battle', (b) => { if (b.on && sim.raid) { const R = sim.raid; banner = { text: sim.battle && sim.battle.boss ? bossName(sim.battle.boss) : `Level ${b.level} room`, sub: sim.battle && sim.battle.boss ? 'a raid' : gateRoom() ? `a raid · hold ${R.waves} waves to drop the gate` : `a raid · hold ${R.waves} waves`, until: clock() + 1800 }; return; }

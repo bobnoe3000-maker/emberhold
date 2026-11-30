@@ -1,0 +1,54 @@
+{
+  "id": "ch6_the_praetory",
+  "kind": "chapter",
+  "title": "The Night Key",
+  "giver": "brother_cobb",
+  "region": "heights",
+  "level": [
+    68,
+    75
+  ],
+  "after": [
+    "ch6_the_soulcracks"
+  ],
+  "summary": "One of the Cult's lanterns relit the Praetory's guard-lamp, and the Empress's guard stand at their posts again. Brother Cobb has the key to the lamp's chain, and asks the company to bring it down.",
+  "steps": [
+    {
+      "id": "guardhouse",
+      "journal": "Take the track north from the Frozen Hospice, and the turning east to the Praetory. Go in at the Watch Gate, into the Praetory dungeon's first floor.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "praetory",
+          "count": 1,
+          "label": "Into the Praetory's Guard House"
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "journal": "The guard-lamp hangs in the Barracks Chapel at the Guard House's back. When Brother Cobb lets its chain down, strike the lamp, and pull its guard off it.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "praetory",
+          "boss": "guard_lamp",
+          "count": 1,
+          "label": "The guard-lamp in the Barracks Chapel"
+        }
+      ]
+    }
+  ],
+  "ready": "The guard-lamp is broken, and the Empress's guard lie down. Go back to Brother Cobb at Frosthold's old barracks door.",
+  "done": "The guard-lamp is out and the guard are lying down. The Praetor's Door in the chapel's back wall stands open.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 70,
+    "gold": 1640
+  },
+  "dialogue": {
+    "file": "cobb",
+    "offer": "cobb_praetory_offer",
+    "turnin": "cobb_praetory_turnin"
+  }
+}

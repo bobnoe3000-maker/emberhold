@@ -1722,7 +1722,54 @@ const gulper = (o = {}) => toad({ ...o, gulper: true });
 // the bosses: the rat and the spider grown into kings and queens (their own colours, their own parts: king(), queen())
 const ratking = (o = {}) => rat({ fur: '#3a342e', belly: '#5a5048', furTop: '#544c44', eyes: '#ff3818', seed: 17, ...o, king: true });
 const spiderqueen = (o = {}) => spider({ body: '#1e1622', band: '#6a4864', mark: '#e2d8c2', eyes: '#78c038', seed: 37, ...o, queen: true });
-const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim };
+// ── the guard-lamp (the Praetory's Barracks Chapel: docs/heights-plan.md §4c; world doc §3.4) ──────────────────────────
+// The lamp that stands the Empress's guard up again where they fall: a great lantern of pale iron as tall as a man and a
+// half, six-sided, its panes lit the Soulcracks' violet-white (the story's: the light the Praetorians' masks are lit with), banded at its foot, waist and
+// eave, a crown of spikes round its eave and the Guard's laurel in gilt round its waist, a pyramid roof and a ring at the top
+// with the chain's last links hanging off it (the chain it hung by: Brother Cobb's key let it go). It stands on a three-footed
+// pan. It never moves or strikes: it burns (Idle: the flame and the panes breathing, the lantern still), flares when its
+// guard soaks a blow (Attack, Heavy), rocks when struck (Hit), and broken it goes over on its side, its glass gone and the
+// flame out (Death). Its own bones: root, body (the pivot at its foot), glass (the panes) and flame (inside).
+function guardlamp(o = {}) {
+  const R = new Rig(o.seed || 71); R.crease = (34 * Math.PI) / 180; R.mottle = 0.06;
+  const iron = new THREE.Color(o.iron || '#8a8c88'), ironHi = new THREE.Color('#b4b6b0'), ironLo = new THREE.Color('#3e403e'), gilt = new THREE.Color('#c8a24e'), soot = new THREE.Color('#2a2826');
+  const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.4 ? ironLo : iron);
+  const pane = new THREE.Color(o.pane || '#b0a0e6'), flame = new THREE.Color('#f6f0ff');   // (the story's: it burns the Soulcracks' violet-white, the light the Cult filled its lanterns from)
+  R.bone('root', null, V(0, 0, 0)); R.bone('body', R.by.get('root'), V(0, 0.1, 0)); R.bone('glass', R.by.get('body'), V(0, 0.78, 0)); R.bone('flame', R.by.get('body'), V(0, 0.7, 0));
+  const hex = (r, y, h, top = r) => new THREE.CylinderGeometry(top, r, h, 6, 1).rotateY(Math.PI / 6).translate(0, y + h / 2, 0);
+  // the pan and its three feet (claws of iron)
+  R.part(new THREE.CylinderGeometry(0.46, 0.4, 0.1, 12).translate(0, 0.14, 0), 'body', ironC);
+  for (let k = 0; k < 3; k++) { const a = (k / 3) * TAU + 0.5; R.part(limb(V(Math.cos(a) * 0.34, 0.12, Math.sin(a) * 0.34), V(Math.cos(a) * 0.5, 0.0, Math.sin(a) * 0.5), 0.06, 0.045, 6), 'body', ironLo); }
+  // the lantern: its base, the six posts at its corners, the bands at foot, waist and eave, the panes between
+  R.part(hex(0.4, 0.19, 0.1, 0.38), 'body', ironC);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; R.part(new THREE.BoxGeometry(0.075, 1.0, 0.075).rotateY(-a).translate(Math.cos(a) * 0.37, 0.79, Math.sin(a) * 0.37), 'body', ironC); }
+  for (const [y, r, c] of [[0.3, 0.385, ironLo], [0.78, 0.39, gilt], [1.27, 0.4, ironLo]]) R.part(new THREE.TorusGeometry(r, 0.03, 4, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6).translate(0, y, 0), 'body', c);
+  R.part(hex(0.335, 0.3, 0.97), 'glass', pane, true);   // (the panes: lit, the lamp's light; Death takes them)
+  // the Guard's laurel in gilt round the waist band, a leaf a face
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU + 0.26; R.part(blob(V(Math.cos(a) * 0.41, 0.82 + (k % 2) * 0.04, Math.sin(a) * 0.41), [0.05, 0.022, 0.03], [5, 4]).rotateY(0), 'body', gilt); }
+  // the flame inside, seen through the panes' gold at their tops
+  R.part(blob(V(0, 0.82, 0), [0.14, 0.3, 0.14], [8, 6]), 'flame', flame, true);
+  // the eave, its crown of spikes, the pyramid roof, the ring and the chain's last links (broken off)
+  R.part(hex(0.46, 1.28, 0.07, 0.44), 'body', ironC);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; R.part(new THREE.ConeGeometry(0.04, 0.24, 5).translate(Math.cos(a) * 0.44, 1.46, Math.sin(a) * 0.44), 'body', ironHi); }
+  R.part(new THREE.ConeGeometry(0.42, 0.42, 6).rotateY(Math.PI / 6).translate(0, 1.56, 0), 'body', ironC);
+  R.part(new THREE.TorusGeometry(0.1, 0.03, 5, 10).translate(0, 1.84, 0), 'body', ironLo);
+  for (let k = 0; k < 3; k++) R.part(new THREE.TorusGeometry(0.07, 0.022, 4, 8).rotateY(k % 2 ? Math.PI / 2 : 0).translate(0.02 * k, 1.98 + k * 0.12, 0), 'body', ironLo);
+  R.part(blob(V(0, 1.4, 0), [0.24, 0.05, 0.24], [8, 4]), 'body', soot);   // (soot under the roof's lip, seen past the spikes)
+  const idle = (t) => ({ s: { flame: V(1 + 0.08 * S(t * 3), 1 + 0.12 * S(t * 2 + 0.3), 1 + 0.08 * S(t * 3)), glass: V(1, 1, 1) }, q: { body: qe(0.012 * S(t), 0, 0.01 * C(t)) } });
+  const flare = (dur) => (t) => { const k = bell(0, 0.3, 1, t); return { s: { flame: V(1 + 0.5 * k, 1 + 0.7 * k, 1 + 0.5 * k), glass: V(1 + 0.04 * k, 1 + 0.04 * k, 1 + 0.04 * k) }, q: { body: qe(0.04 * k * S(t * 4), 0, 0.03 * k * C(t * 4)) } }; };
+  const clips = [
+    clip(R, 'Idle', 2.4, idle), clip(R, 'Walk', 2.4, idle),
+    clip(R, 'Attack', 0.8, flare(0.8)), clip(R, 'Attack2', 0.8, flare(0.8)), clip(R, 'Heavy', 1.1, flare(1.1)), clip(R, 'Cast', 1.1, flare(1.1)),
+    clip(R, 'Hit', 0.5, (t) => { const k = bell(0, 0.2, 1, t); return { q: { body: qe(-0.12 * k, 0, 0.06 * k) }, s: { flame: V(1 - 0.3 * k, 1 - 0.3 * k, 1 - 0.3 * k), glass: V(1, 1, 1) } }; }),
+    // broken: it rocks, goes over on its side with a bounce, the panes burst (scaled away) and the flame goes out
+    clip(R, 'Death', 1.4, (t) => { const f = ease(0.08, 0.6, t), b = bell(0.6, 0.7, 0.85, t), g = 1 - ease(0.0, 0.18, t), fl = 1 - ease(0.05, 0.4, t);
+      return { q: { body: qe(0.05 * S(t * 6) * (1 - f), 0, 1.42 * f - 0.08 * b) }, p: { body: V(0.18 * f, -0.02 * f, 0) }, s: { glass: V(Math.max(0.001, g), Math.max(0.001, g), Math.max(0.001, g)), flame: V(Math.max(0.001, fl), Math.max(0.001, fl), Math.max(0.001, fl)) } }; }),
+  ];
+  return { root: R.mesh('#9c84f0', 1.0), clips };   // (round 1 in the chapel: at 1.5 over a near-white pane and pale iron, the lamp burned out white, a ghost of itself)
+}
+
+const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp };
 export const CREATURE_KINDS = Object.keys(KINDS);
 
 // ── the humanoids on KayKit's rig (the owner, 2026-11-10: "goblin and other humanoids NPCs should use the same rigging,

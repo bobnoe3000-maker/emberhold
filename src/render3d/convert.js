@@ -125,6 +125,13 @@ export const LEGEND = {
   'η': { top: 'abbey_flag', side: 'abbey_wall', walkable: true }, 'θ': { top: 'drowned_turf', side: 'abbey_wall', walkable: true },
   '|': { top: 'palace_top', side: 'palace_wall', walkable: false },
   '?': { top: 'palace_sill_top', side: 'palace_sill', walkable: false },
+  // (H4) the Glass Keep, the palace frozen (KIT_LOOK.glasskeep), and the Hospice Charnel, the ossuary frozen (.iceossuary): the
+  // same stones in their rimed twins (world.js `rimed`), and the crater's black glass grown over the chequer (ჶ)
+  'ჲ': { top: 'palace_flag_ice', side: 'palace_wall_ice', walkable: true }, 'ჱ': { top: 'palace_flag2_ice', side: 'palace_wall_ice', walkable: true },
+  'ჳ': { top: 'palace_yard_ice', side: 'palace_wall_ice', walkable: true }, 'ჶ': { top: 'glass_sheet', side: 'palace_wall_ice', walkable: true },
+  'ჴ': { top: 'palace_top_ice', side: 'palace_wall_ice', walkable: false }, 'ჵ': { top: 'palace_sill_top_ice', side: 'palace_sill_ice', walkable: false },
+  'ჷ': { top: 'crypt_flag_ice', side: 'crypt_wall_ice', walkable: true }, 'ჸ': { top: 'crypt_ledger_ice', side: 'crypt_wall_ice', walkable: true },
+  'ჹ': { top: 'crypt_top_ice', side: 'ossuary_wall_ice', walkable: false }, 'ჺ': { top: 'crypt_sill_top_ice', side: 'crypt_sill_ice', walkable: false },
   // the Reedholm Undercroft (docs/dungeon-looks-plan.md item 6; docs/art-critic-pass-stone.md): the reed town's brick, narrow
   // and dark red, lime-washed in patches, vaulted on the crypt kit's plan; brick paviors underfoot in a herringbone, mud in
   // the joints; the near sills cut in the peat the undercroft was dug from; the bone room's bones packed into peat
@@ -635,6 +642,7 @@ function outdoor(w, region) {
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
   if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
   if (region === 'heights' && w.kind === 'overland') cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (H3: the Soulcracks' splits and their door)
+  if (region === 'heights' && w.kind === 'overland') heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -910,6 +918,20 @@ KIT_LOOK.fortwall = { floor: ['µ', '{'], wall: ']', cave: ']', hour: 20.2, mix:
 // fighting room's middle (`pools`, as the crypt's), the candelabra gilt
 const PALACE_FILL = { sky: [1.1, 1.02, 0.92], ground: [0.62, 0.52, 0.42], lamps: 2.1 };
 KIT_LOOK.palace = { floor: ['(', ')'], yard: '/', wall: '|', cave: '|', hour: 19.6, mix: 0, checker: true, pools: true, inside: true, palace: true, fill: PALACE_FILL };
+// (H4, docs/heights-plan.md §4c) the Glass Keep: the Seventh's palace kit as the Empress's guard left it three hundred
+// winters ago, frozen (the Praetory's floor 2: SITE_KIT). The same plan, stone and pieces, every one in its rimed twin
+// (world.js ICE_MAT: drained toward a blue-grey, rime on what stands proud, the floors glazed), the banners stiff in it;
+// icicles along the arcade's tops and snow drifted in along the walls' feet and through the doors (iceDress); the
+// Soulcracks' black glass grown in over the chequer near the walls and up the walls' tops (iceDress, buildGlass), and the
+// sim's glass_shelf and glass_spire props in the Long Gallery and the Legate's Hall (GLASS_3D); a colder light: a cold
+// fill, the rooms' pools a moonlit blue-white, only the candelabra warm against it
+const GLASSKEEP_FILL = { sky: [0.68, 0.74, 0.9], ground: [0.4, 0.4, 0.47], lamps: 1.9 };   // (round 1: at the warm palace's strength the rime and the snow took the rooms' middles to luma 108–126, over the warm palace's 87–105: a cold light is not a brighter one)
+KIT_LOOK.glasskeep = { ...KIT_LOOK.palace, floor: ['ჲ', 'ჱ'], yard: 'ჳ', wall: 'ჴ', cave: 'ჴ', hour: 20.2, fill: GLASSKEEP_FILL, ice: 'palace', iceGlass: 'ჶ' };
+// (H5) the Hospice Charnel: the ossuary kit under the Frozen Hospice's Long Dormitory, the snow blown in at its door and the
+// bones iced to their shelves: its stone and its bones in their rimed twins, icicles along the walls' tops, snow at the
+// way in and along the walls' feet nearest it (iceDress); the candles warm, the fill cold
+const ICECRYPT_FILL = { sky: [0.7, 0.76, 0.9], ground: [0.38, 0.37, 0.41], lamps: 2.2 };   // (round 1: 102–129 against the Haddow ossuary's 81)
+KIT_LOOK.iceossuary = { ...KIT_LOOK.ossuary, floor: ['ჷ', 'ჸ'], wall: 'ჹ', cave: 'ჹ', fill: ICECRYPT_FILL, ice: 'ossuary' };
 // (docs/pass-dungeon.md; docs/dungeon-looks-plan.md item 13) the pass: the Pilgrims' Stair's ledges in the open air, no
 // walls: the rock at each ledge's back, the drop into the cloud at its front (passGround, passDress), its bridges over
 // the crevasses. A cold high light held whatever the hour (`held`; hybrid.js), the sun out (`fill.sun`), the cloud's own
@@ -995,7 +1017,7 @@ const AMB_TINT = { pithead: [1.08, 0.97, 0.86], warren: [1.04, 0.96, 0.88], embe
   // (the inn: firelight's warmth in the fill, a lit room's not a cellar's)
   tavern: [1.3, 1.06, 0.84], tavern_cellar: [1.3, 1.06, 0.84],
   seacave: [0.94, 1.0, 1.12], hulk: [1.22, 1.04, 0.86] };
-AMB_TINT.frostkeep = [0.9, 1.0, 1.2];
+AMB_TINT.frostkeep = [0.9, 1.0, 1.2]; AMB_TINT.glasskeep = [0.92, 0.99, 1.14]; AMB_TINT.iceossuary = [0.94, 0.99, 1.1];   // (H4, H5: frozen)
 AMB_TINT.granary = [1.26, 1.02, 0.8]; AMB_TINT.rootvault = [1.2, 1.04, 0.84]; AMB_TINT.firstbarn = [1.2, 1.0, 0.8];   // (the Root Vault's: the great lamp's and the lanterns' gold in its fill, G5)   // (the barn's: lamplight's warmth in the fill)   // (the Praetory's: a cold fill, the torches warm against it)
 // (item 8, docs/art-critic-pass-stone.md round 3: the Cold Seam's fill a step up, so its timber, rails and carts read on
 // the rock: at the old tint a shoring set stood black against black)
@@ -1060,7 +1082,8 @@ function fleetPieces(roof, W, D, X, Z) {
   return out;
 }
 /** a site's own look for a kit it shares (renderer only: the sim's kit stands) */
-const SITE_KIT = { ninth_milestone: { muster: 'milestone' }, highmarch: { barracks: 'towerhall' }, first_barn: { granary: 'firstbarn' } };   // (G6: the First Barn, the granary kit older and plainer)
+const SITE_KIT = { ninth_milestone: { muster: 'milestone' }, highmarch: { barracks: 'towerhall' }, first_barn: { granary: 'firstbarn' },
+  praetory: { palace: 'glasskeep' }, hospice_charnel: { ossuary: 'iceossuary' } };   // (H4, H5: the Glass Keep, the palace frozen; the Charnel, the ossuary frozen)   // (G6: the First Barn, the granary kit older and plainer)
 /** the sites in the Vale's stone, whose halls take their rooms' looks (dungeon) */
 const VALE_STONE = new Set(['barrows', 'wickham_keep', 'proving_pens', 'ninth_milestone']);
 /** the barrow's back walls a step taller than the ruin's (a passage wall, the mound over it) */
@@ -1333,7 +1356,7 @@ const HALL_STORY = ['shield', 'pegs', 'shield', 'slate', 'shield', 'antlers'];
 const TAV_FLOOR_Y = FLOOR * 0.5, TAV_TOP_Y = TAV_BACK * 0.5;
 /** what a back wall carries, by its stone: the inn's timber frame, its cellar's niches, the crypt's blind arcade and its
  * ossuary's bones */
-const WALL_STYLE = { '+': 'cellar', '*': 'crypt', ':': 'ossuary', '|': 'palace' };
+const WALL_STYLE = { '+': 'cellar', '*': 'crypt', ':': 'ossuary', '|': 'palace', 'ჴ': 'palace', 'ჹ': 'ossuary' };   // (H4, H5: their frozen twins)
 Object.assign(WALL_STYLE, { 'Æ': 'curtain', 'Ø': 'hall' });
 // (the great hall's near walls, cut to their sill, in its ashlar footing: their outer faces in limewash read as a pale
 // band under the room, round 3)
@@ -1347,7 +1370,7 @@ WALL_STYLE['գ'] = 'barn'; WALL_STYLE['ե'] = 'oldbarn';   // (G6: the First Bar
 /** the styles whose back walls stand the crypt's four units, under an arcade (the palace's grander, its own pieces) */
 const ARCADED = new Set(['crypt', 'ossuary', 'palace', 'fencrypt', 'fenossuary', 'counting', 'rootcrypt']);
 /** a stone's near sill, a step darker (the crypt's limestone, the palace's) */
-const SILL_OF = { ':': ';', '*': ';', '|': '?', 'б': 'т', 'п': 'т', 'с': 'ч', 'գ': 'դ', 'ӝ': ';', 'ե': 'զ' };
+const SILL_OF = { ':': ';', '*': ';', '|': '?', 'ჴ': 'ჵ', 'ჹ': 'ჺ', 'б': 'т', 'п': 'т', 'с': 'ч', 'գ': 'դ', 'ӝ': ';', 'ե': 'զ' };
 /** the walls' heights for a building's inside; the back faces, for its frame @returns {{ i: number, j: number, n: 's' | 'e' }[]} */
 function tavernWalls(W, D, heights, open, looks, tiles, only = null) {
   const faces = [];
@@ -2308,6 +2331,32 @@ function cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   if (g.length) sprites.push({ tavern: { pieces: g.map((q) => ({ ...q, glass: true })) } });   // (in a batch of ours, `glass`: built as the Soulcracks' glass, world.js placeEnv)
 }
+/** (H4, H5; docs/heights-plan.md §4c) the Praetory's and the Hospice Charnel's doors on the Heights' overland.
+ *  The Praetory: the Guard House's watch gate, a gatehouse front of the frostkeep's dressed stone facing east onto the spur,
+ *  its doorway dark at the exit's west edge, rimed and hung with icicles, a torch either side; its mass behind it to the west
+ *  on the sim's own solid tiles where it has them (nothing on ground the sim walks: the pathing rule), the door's tiles
+ *  trodden snow. The Charnel: the Long Dormitory's cellar, its door's tiles cut a step down into steps of the house's stone,
+ *  the hatch's two leaves laid back flat either side under the snow, a lantern's light down in it
+ *  @param {any} w @param {any} c */
+function heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
+  const g = [], tilesOf = (E) => { const cols = [], rows = []; for (let i = 0; i < W; i++) { const c = x0 + 2 * i + 1; if (c > E.x0 && c < E.x1 + 0.5) cols.push(i); } for (let j = 0; j < D; j++) { const c = y0 + 2 * j + 1; if (c > E.y0 && c < E.y1 + 0.5) rows.push(j); } return { cols, rows }; };
+  const P = (w.exits || []).find((e) => e.site === 'praetory');
+  if (P) {
+    const { cols, rows } = tilesOf(P);
+    for (const j of rows) for (const i of cols) if (heights[j][i] === '2') tiles[j][i] = 'h';
+    const solid = (x, y) => !isWalkable(w, x + 0.5, y + 0.5), back = solid(Math.floor(P.x0) - 1, Math.floor((P.y0 + P.y1) / 2)) ? 1.0 : 0.3;   // (deep where the sim has the gate's footprint solid)
+    g.push({ k: 'wgate', x: X(P.x0), z: Z((P.y0 + P.y1) / 2), w: r2((P.y1 - P.y0) / 2 + 0.5), d: back, seed: 7, pass: true });
+    for (const s2 of [-1, 1]) add({ type: 'light', x: r2(X(P.x0) + 0.35), z: r2(Z((P.y0 + P.y1) / 2) + s2 * ((P.y1 - P.y0) / 4 + 0.3)), dy: 1.7, color: '#ffb060', intensity: 2.2, distance: 4.5, flicker: 0.12, nightOnly: false });
+  }
+  const C = (w.exits || []).find((e) => e.site === 'hospice_charnel');
+  if (C) {
+    const { cols, rows } = tilesOf(C);
+    for (const j of rows) for (const i of cols) if (heights[j][i] === '2') { tiles[j][i] = 'ჯ'; heights[j][i] = '1'; }   // (a step down: the cellar's steps)
+    g.push({ k: 'hatch', x: X((C.x0 + C.x1) / 2), z: Z((C.y0 + C.y1) / 2), w: r2((C.x1 - C.x0) / 2), seed: 11, pass: true });
+    add({ type: 'light', x: X((C.x0 + C.x1) / 2), z: Z((C.y0 + C.y1) / 2), dy: 0.4, color: '#ffb46a', intensity: 1.8, distance: 3.5, flicker: 0.1, nightOnly: false });
+  }
+  if (g.length) sprites.push({ tavern: { pieces: g } });   // (`pass`: built as the pass's pieces, world.js placeEnv)
+}
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -2996,7 +3045,14 @@ function frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt = 
     // their own, in broad drifts by value noise, thinnest under the fight)
     if (wall) tiles[j][i] = 'თ';
     const hd = hash('fm', i, j), r = roomAt(i, j), mid = r && Math.abs(x0 + 2 * i + 1 - r.cx) < r.rw * 0.4 && Math.abs(y0 + 2 * j + 1 - r.cy) < r.rh * 0.4, v = vnoise(i, j, 'fd', 4);
-    if (wall || (v < 0.4 && hd % (mid ? 7 : 2) === 0)) ptrim.push({ k: 'drift', x: r2(i + 0.5 + ((hd >> 3) % 5 - 2) * 0.15), z: r2(j + 0.5 + ((hd >> 6) % 5 - 2) * 0.15), s: r2((wall ? 1.3 : 1.0) + (hd % 5) * 0.15), seed: hd % 997 });
+    // (H4, §4.6: a drift a tile along a wall's foot read as one stamped out every tile, the --lines audit's 160 runs. Each
+    // drift is heaped now as a clump of four lumps, the lesser three blown against the first a quarter of a tile off, square
+    // to the room's lines: every lump has another of its clump on each of its lines a step under two tiles off, so no line
+    // of them keeps one spacing (dresslines.js: a step under 2 is no run's); and a wall's foot drifted two tiles in three)
+    if ((wall && hd % 3 !== 1) || (!wall && v < 0.4 && hd % (mid ? 7 : 2) === 0)) {
+      const x = r2(i + 0.5 + ((hd >> 3) % 5 - 2) * 0.15), z = r2(j + 0.5 + ((hd >> 6) % 5 - 2) * 0.15), s = (wall ? 1.3 : 1.0) + (hd % 5) * 0.15, sx = (hd >> 9) & 1 ? 0.25 : -0.25, sz = (hd >> 10) & 1 ? 0.25 : -0.25;
+      for (const [dx, dz, k, q] of [[0, 0, 1, 0], [sx, 0, 0.62, 4], [0, sz, 0.55, 8], [sx, sz, 0.45, 12]]) ptrim.push({ k: 'drift', x: r2(x + dx), z: r2(z + dz), s: r2(s * k), seed: (hd >> q) % 997 });
+    }
   }
   // the doors: where a hall meets a room, trodden snow on the tiles and a drift to one side
   const cells = w.level.cells, seen = new Set();
@@ -3009,9 +3065,53 @@ function frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt = 
     const h = hash('fd', i, j); if (h % 3 === 0) add({ type: 'rock', x: r2(i + 0.5 + ((h >> 2) % 3 - 1) * 0.6), z: r2(j + 0.5 + ((h >> 4) % 3 - 1) * 0.6), opts: { stone: 'snow', size: r2(0.9 + (h % 4) * 0.2), seed: h % 97 } });
   }
 }
+// ── (H4, H5) a frozen floor's dressing, the Glass Keep's and the Hospice Charnel's: icicles hung along every back wall's top
+// (the frostkeep's, a run of one height), snow drifted in clumps along the walls' feet (one tile in three, nearer the doors
+// thicker), heaped in each doorway from the halls; in the Glass Keep the crater's black glass grown in over the chequer
+// along the walls' feet (its tiles ჶ, by value noise) and clusters of it on the walls' tops at an uneven beat (§4.6)
+function iceDress(W, D, tiles, heights, open, w, x0, y0, ptrim, gtrim, look) {
+  const FLR = String(FLOOR), lines = new Map(), push = (key, t) => (lines.get(key) || lines.set(key, []).get(key)).push(t);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (heights[j][i] === FLR || heights[j][i] === '0' || tiles[j][i] === ' ') continue;
+    const hy = parseInt(heights[j][i], 36); if (hy < 6) continue;
+    if (open(i, j + 1)) push(`s|${j + 1}|${hy}`, i);
+    if (open(i + 1, j)) push(`e|${i + 1}|${hy}`, j);
+  }
+  for (const [key, ts] of lines) {
+    ts.sort((a, b) => a - b);
+    const [side, c0, hy] = key.split('|'), c = +c0, along = side === 's', y = +hy * 0.5;
+    const runs = []; for (const t of ts) { const r = runs[runs.length - 1]; if (r && t === r[1]) r[1] = t + 1; else runs.push([t, t + 1]); }
+    for (const [a, b] of runs) ptrim.push({ k: 'icicles', x0: along ? a : c, z0: along ? c : a, x1: along ? b : c, z1: along ? c : b, n: along ? 'z' : 'x', out: 1, y, seed: hash('ii', key, a) % 997 });
+    if (gtrim && look.ice === 'palace') {   // (glass on the walls' tops, an uneven beat: beats)
+      const on = beats(ts.length, key, 'ig');
+      ts.forEach((t, q) => { if (!on[q] || hash('ig', key, t) % 3) return; const x = along ? t + 0.5 : c, z = along ? c : t + 0.5; gtrim.push({ k: 'gtop', x: r2(x), z: r2(z), n: along ? 'z' : 'x', top: r2(y), seed: hash('igt', key, t) % 997 }); });
+    }
+  }
+  const door = [];   // the doors from the halls into the rooms (their tiles, ours)
+  for (const [k, c] of w.level.cells) {
+    if (c.kind !== 'floor' || c.room >= 0) continue;
+    const [x, y] = k.split(',').map(Number);
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const n = w.level.cells.get(`${x + dx},${y + dy}`); return n && n.kind === 'floor' && n.room >= 0; })) door.push([Math.floor((x - x0) / 2), Math.floor((y - y0) / 2)]);
+  }
+  const nearDoor = (i, j) => door.some(([a, b]) => Math.abs(a - i) + Math.abs(b - j) <= 3);
+  const clump = (x, z, s, hd) => { const sx = (hd >> 9) & 1 ? 0.25 : -0.25, sz = (hd >> 10) & 1 ? 0.25 : -0.25; for (const [dx, dz, k, q] of [[0, 0, 1, 0], [sx, 0, 0.62, 4], [0, sz, 0.55, 8], [sx, sz, 0.45, 12]]) ptrim.push({ k: 'drift', x: r2(x + dx), z: r2(z + dz), s: r2(s * k), seed: (hd >> q) % 997 }); };   // (as the frostkeep's: §4.6)
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (!open(i, j)) continue;
+    let wall = false; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) wall ||= !open(i + di, j + dj) && heights[j + dj]?.[i + di] !== '0';
+    const hd = hash('im', i, j), nd = nearDoor(i, j), v = vnoise(i, j, 'ig', 3);
+    if ((wall && hd % (nd ? 2 : 4) === 0) || (nd && hd % 3 === 0)) clump(i + 0.5 + ((hd >> 3) % 5 - 2) * 0.12, j + 0.5 + ((hd >> 6) % 5 - 2) * 0.12, (nd ? 1.25 : 0.95) + (hd % 4) * 0.12, hd);
+    // (the Glass Keep: the black glass over the chequer, a tile or two in from the walls, in patches)
+    if (look.iceGlass && !nd && v > 0.64 && (look.floor.includes(tiles[j][i]))) { let near = false; for (let dj = -2; dj <= 2 && !near; dj++) for (let di = -2; di <= 2; di++) if (!open(i + di, j + dj) && heights[j + dj]?.[i + di] !== '0') { near = true; break; } if (near) tiles[j][i] = look.iceGlass; }
+  }
+}
 /** the Praetory's pieces: a guard frozen at his post (our bound legionary, the ice grown up round him) */
 const FROST_3D = {
   frozen_guard: (x, z, h, k, { ptrim, sprites, tx, ty }) => { sprites.push({ prop: 'bound', kind: 'bound', tx, ty, x, z }); ptrim.push({ k: 'iceshell', x, z, seed: h % 997 }); },
+  // (H4, the Barracks Chapel) the guard's altar, 2 along the back wall (the anchor its east tile, a block west of it: the
+  // altar's middle half a tile west of the anchor's); the guard-lamp hung four tiles before it is a figure (the boss's model:
+  // renderer.js, hybrid.js lampStill) on a chain of ours (world.js lampFrame), nothing here
+  chapel_altar: (x, z, h, k, { ptrim }) => ptrim.push({ k: 'altar', x: r2(x - 0.25), z, seed: h % 997 }),
+  guard_lamp: () => {},
 };
 
 // ── the Soulcracks' glass (H3, docs/heights-plan.md §4b; docs/art-critic-pass-soulcracks.md) ─────────────────────────────
@@ -3029,7 +3129,9 @@ Object.assign(LEGEND, {
   'ჟ': { top: 'glass_floor', side: 'glass_basalt', walkable: true }, 'რ': { top: 'glass_sheet', side: 'glass_basalt', walkable: true },
   'ს': { top: 'glass_cap', side: 'glass_basalt', walkable: false }, 'ტ': { top: 'pass_cap', side: 'glass_basalt', walkable: false },
   // (on the Heights' overland, cracksLand) a split's bottom, black glass, a step under the snow; the door's cut steps down
-  'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
+  'ჭ': { top: 'glass_sheet', side: 'glass_basalt', walkable: false },
+  // (H5, heightsDoors) the Hospice Charnel's cellar steps, cut a step down at the Long Dormitory's west end
+  'ჯ': { top: 'frost_flag', side: 'frost_wall', riser: 'frost_wall', stairs: 'N', walkable: true }, 'ჩ': { top: 'snow_path', side: 'glass_basalt', riser: 'glass_basalt', stairs: 'N', walkable: true },
 });
 const GLASS_FILL = { sky: [1.12, 1.0, 0.92], ground: [0.56, 0.48, 0.44], lamps: 2.1 };   // (round 1: at a violet fill under the night's hour the crack went navy, its flags saturated tiles)
 const GLASSRIM_FILL = { sky: [0.66, 0.7, 0.92], ground: [0.34, 0.35, 0.5], lamps: 1.5, sun: 0.6 };
@@ -3164,7 +3266,7 @@ function dungeon(w, o = {}) {
   const coast = one.some((k) => KIT_LOOK[k]?.coast);
   const kit0 = w.kit || (one.includes('glasscrack') ? 'glasscrack' : one.length === 1 && SITES[w.site]?.region === 'reach' ? one[0] : one.length && (one.every((k) => KIT_LOOK[k]?.inside) || one.every((k) => KIT_LOOK[k]?.forest)) ? one[0] : one.length === 1 && SITE_KIT[w.site]?.[one[0]] ? SITE_KIT[w.site][one[0]] : null)   // (the Ninth Milestone: its one kit's own look, SITE_KIT)
     || (coast ? one.find((k) => KIT_LOOK[k].coast === 'cave') || one.find((k) => KIT_LOOK[k]?.coast) : null);
-  const kit = (kit0 && SITE_KIT[w.site]?.[kit0] && KIT_LOOK[SITE_KIT[w.site][kit0]]?.barn) ? SITE_KIT[w.site][kit0] : kit0;   // (the First Barn's own look for the granary kit, G6)
+  const kit = (kit0 && SITE_KIT[w.site]?.[kit0] && (KIT_LOOK[SITE_KIT[w.site][kit0]]?.barn || KIT_LOOK[SITE_KIT[w.site][kit0]]?.ice)) ? SITE_KIT[w.site][kit0] : kit0;   // (the First Barn's own look for the granary kit, G6; H4, H5 the frozen palace and ossuary)
   const gen = KIT_LOOK[kit] ? null : landLook(w);   // (a generated floor outside the Vale: its land's looks, item 11)
   const look = (kit === 'glasscrack' && one.includes('pass') ? KIT_LOOK.glassrim : KIT_LOOK[kit]) || gen || THEME_LOOK[w.theme] || DEFAULT_LOOK;   // (the Soulcracks' Split, its Rim the pass's ledge: H3)
   const tiles = grid(W, D, look.wall), heights = grid(W, D, '6'), pools = w.pools || new Set();
@@ -3290,7 +3392,7 @@ function dungeon(w, o = {}) {
   const add = (ob) => { count[ob.type] = (count[ob.type] || 0) + 1; const o = { id: `${ob.type}_${count[ob.type]}`, ...ob }; objects.push(o); return o; };
   const drop = (o) => { const i = objects.indexOf(o); if (i >= 0) objects.splice(i, 1); };   // (a lantern's light gone with it: a corner's stores take its bay)
   const trim = inside || wholeFaces || barrowy || look.forest || coast ? [] : null;
-  const gtrim = look.glass ? [] : null, ptrim = look.pass || look.frost || look.rim ? [] : null, passIce = /** @type {[number, number][]} */ ([]), cornice = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
+  const gtrim = look.glass || look.ice === 'palace' ? [] : null, ptrim = look.pass || look.frost || look.rim || look.ice ? [] : null, passIce = /** @type {[number, number][]} */ ([]), cornice = /** @type {[number, number][]} */ ([]);   // (the pass's and the Praetory's own pieces: world.js buildPass)
   // (the room a floor tile of Luminati's is in: a palace's bays dress by what their room was for, palaceRun)
   const roomAt = (i, j) => { if (!L.plan) return null; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = cells.get(`${x0 + 2 * i + dx},${y0 + 2 * j + dy}`); if (c && c.room >= 0) return L.rooms[c.room]; } return null; };
   // (the room's own lamps, the sim's lit props: a wall bay within reach of one stays bare, the lamp its light; a pale
@@ -3298,7 +3400,7 @@ function dungeon(w, o = {}) {
   const lamps = /** @type {[number, number][]} */ ([]); for (const [k, kind] of w.props) if (PROP_LIGHT[kind]) { const [x, y] = k.split(',').map(Number); lamps.push([X(x + 0.5), Z(y + 0.5)]); }
   LAMPS_OUT = o.lampsOut || [];
   WALL_HELD = []; for (const [k, kind] of w.props) if (WALL_HELD_R[kind]) { const [x, y] = k.split(',').map(Number); WALL_HELD.push([X(x + 0.5), Z(y + 0.5), WALL_HELD_R[kind]]); }
-  if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); if (look.barn && L.plan) for (const r of L.rooms) if (KIT_LOOK[r.kit]?.barn && r.rw * r.rh > 200) add({ type: 'emitter', x: r2((r.cx + 0.5 - x0) / 2), z: r2((r.cy + 0.5 - y0) / 2), preset: 'dust', size: [r2(r.rw * 0.3), 3.2, r2(r.rh * 0.3)], dy: 2.0, count: 22 }); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim } }); }
+  if (inside) { tavernDress(faces, stairLights.arches || [], open, add, trim, roomAt, look === KIT_LOOK.hulk ? SHIP_STORY : TAV_STORY, lamps); if (look.palace) trim.push(...palaceRunners(w, L, X, Z)); if (L.plan) trim.push(...fenMats(w, L, X, Z)); if (look.water) docksDress(W, D, open, add, trim, stairLights.arches || [], !!look.stone); if (rampart) rampartsDress(W, D, open, rampart, add, trim, stairLights.arches || []); trim.push(...ledgers, ...rings); if (look.barn && L.plan) for (const r of L.rooms) if (KIT_LOOK[r.kit]?.barn && r.rw * r.rh > 200) add({ type: 'emitter', x: r2((r.cx + 0.5 - x0) / 2), z: r2((r.cy + 0.5 - y0) / 2), preset: 'dust', size: [r2(r.rw * 0.3), 3.2, r2(r.rh * 0.3)], dy: 2.0, count: 22 }); for (const q of roomPools) add(q.front ? { type: 'light', x: q.x, z: q.z, dy: 3, color: look.ice ? '#c6d4ff' : '#ffc088', intensity: 2.3, distance: 10.4, flicker: 0, nightOnly: false } : q.mid ? { type: 'light', x: q.x, z: q.z, dy: 2.4, color: look.ice ? '#d6e0ff' : '#ffc488', intensity: 4.3, distance: 5.5, flicker: 0, nightOnly: false } : { type: 'light', x: q.x, z: q.z, dy: 2.6, color: look.ice ? '#c2d0ff' : '#ffbe80', intensity: 2.8, distance: 8, flicker: 0, nightOnly: false }); sprites.push({ tavern: { pieces: trim, ice: !!look.ice } }); }   // (H4, H5: a frozen floor's pools moonlit, its pieces rimed)
   // (v1.166) the Seventh Tower's roof (Highmarch's second floor, docs/highmarch-floor2-proposal.md §6): the salt marsh at
   // high water far under the tower, and the drowned fleet riding in it off the roof's south and east parapets, their
   // stern-lanterns lit while Lucan's song holds them (`lit`: hybrid.js puts them out when he sits down)
@@ -3318,6 +3420,7 @@ function dungeon(w, o = {}) {
   const cutAt = stairLights.cut ? (stairLights.cut.south ? [{ x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.edge, r: 2 }] : stairLights.cut.up ? [{ x: (stairLights.cut.ia + stairLights.cut.ib) / 2 + 0.5, z: (stairLights.cut.ja + stairLights.cut.jb) / 2 + 0.5, r: 4 }] : [stairLights.cut.v ? { x: stairLights.cut.d0 + 2, z: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, r: 3.2 } : { x: (stairLights.cut.a0 + stairLights.cut.a1) / 2 + 0.5, z: stairLights.cut.d0 + 2, r: 3.2 }]) : [];   // (H2: no rock block over the cut steps)
   if (pass) passDress(W, D, pass, heights, looks, add, ptrim, passB, [...cutAt, ...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })), ...[...(w.props || [])].filter(([, k]) => k === 'pass_icefall' || k === 'pass_shrine').map(([k, kind]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: kind === 'pass_icefall' ? 3.2 : 2.6 }; })]);
   if (look.frost) frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt);
+  if (look.ice) iceDress(W, D, tiles, heights, open, w, x0, y0, ptrim, gtrim, look);   // (H4, H5)
   // (H3: the Rim's cliff, the cloud and the rock behind it, as the pass's; the cracks' walls and floors dressed in their glass)
   if (rimG) passDress(W, D, rimG, heights, looks, add, ptrim, [], (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1.5 })));
   if (gtrim) glassDress(W, D, tiles, heights, open, looks, gtrim, add, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1 })), L, x0, y0);
@@ -3345,7 +3448,7 @@ function dungeon(w, o = {}) {
     if (coast && coastProp(kind, x, z, h, looks[Math.floor(z) * W + Math.floor(x)], { add, trim, open, room: roomAtProp(w, k) })) continue;
     if (WET_PROPS.has(kind)) continue;                              // (deep water: the floor's own, wetGround)
     if (MAGMA_3D[kind]) { MAGMA_3D[kind](tx, ty, h, { X, Z, add, sprites, props: w.props }); continue; }
-    if (gtrim && GLASS_3D[kind]) { GLASS_3D[kind](x, z, h, kind, { gtrim, add, tx, ty, heights, wall: wallOf(open, W, D, x, z) }); continue; }   // (H3: the Soulcracks' pieces)
+    if (gtrim && GLASS_3D[kind] && (look.glass || kind.startsWith('glass_'))) { GLASS_3D[kind](x, z, h, kind, { gtrim, add, tx, ty, heights, wall: wallOf(open, W, D, x, z) }); continue; }   // (H3: the Soulcracks' pieces)
     if (look.rim && PASS_3D[kind] && roomLook(w.level.cells.get(k))?.pass) { PASS_3D[kind](x, z, h, kind, { add, trim, ptrim, open, heights, wall: wallOf(open, W, D, x, z) }); continue; }   // (the Rim's posts and cairns, the pass's)
     if (look.pass && kind === 'pass_ice') { passIce.push([x, z]); continue; }
     if (look.pass && kind === 'cornice') { cornice.push([tx, ty]); continue; }   // (H2: the Last Ledge's snow lip, gathered: corniceLip)   // (a frozen pool's ice, gathered: one pool, its rim lit)

@@ -1847,6 +1847,154 @@ export const PROPS = {
     g.add(glassOf('Glass_Crozier_Shards', [[0.04, 0.6, 0, 1, 0.4, 0.1, 0.05, 0.24, 0], [-0.04, 0.9, 0.02, -1, 0.5, 0.3, 0.045, 0.2, 1], [0.02, 1.2, -0.04, 0.4, 0.4, -1, 0.04, 0.18, 0], [0.33, 1.42, 0, 0.3, -1, 0, 0.06, 0.2, 0]], {}));
     return g;
   },
+
+  // ── the Praetory (docs/heights-plan.md §4c; world doc §3.4): the Empress's bound guard at their posts ──
+  // Highmarch's legion (the knight, the tower shield, the galea: a line of them a wall) in the Guard's own colours: the
+  // plate blackened steel, its fittings gilt, the tunic and the shield's face the Guard's old purple-black, a white crest.
+  // They are bound: a mask of pale iron where the face was, its slits lit the guard-lamp's violet-white (the Soulcracks' light
+  // it burns, the story's: what stands them up again, userData.glow), and the cold has had three hundred winters at them: snow frozen on the crown, rime
+  // crusted on the shoulders, icicles off every brim and edge. Not lit from inside (that's the revenants' blue): white
+  // frost on dark steel, so they read on the frostkeep's cold flags
+  praetorhelm: () => {
+    const g = galea({ name: 'Praetor_Helm', metal: 0x3e424a, band: 0xc4a04c, crest: 0xe4e8ec });
+    const iron = new THREE.MeshStandardMaterial({ color: 0xa8acb0, metalness: 0.75, roughness: 0.4, side: THREE.DoubleSide });
+    const mask = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.49, 0.52, 18, 1, true, -0.92, 1.84), iron); mask.position.set(0, 0.34, -0.02); mask.name = 'Praetor_Helm'; g.add(mask);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.06), iron); ridge.position.set(0, 0.32, 0.55); ridge.name = 'Praetor_Helm'; g.add(ridge);   // the nose
+    const lit = new THREE.MeshStandardMaterial({ color: 0xece4ff, emissive: 0xb49cff, emissiveIntensity: 1.6, roughness: 0.4 });
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.05), lit); e.position.set(s * 0.17, 0.42, 0.53); e.rotation.set(0, s * 0.32, s * -0.12); e.name = 'Praetor_Eyes'; e.userData.glow = 0xc8b4ff; g.add(e); }
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.04), mat(0x101012, 0, 0.9)); mouth.position.set(0, 0.17, 0.53); g.add(mouth);
+    // the cold: a cap of old snow on the crown either side of the crest, frost in the crest, icicles hung off the brim
+    const snow = mat(0xf2f6fa, 0, 0.82), ice = new THREE.MeshStandardMaterial({ color: 0xd0eaf8, roughness: 0.16, metalness: 0.1 });
+    for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2.2), snow); c.scale.set(0.8, 0.42, 1.25); c.position.set(s * 0.25, 0.95, -0.06); g.add(c); }
+    for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), snow); l.scale.set(1, 0.6, 1.3); l.position.set(0, 1.17 + (k % 2) * 0.04, -0.4 + k * 0.17); g.add(l); }
+    for (let k = 0; k < 11; k++) {
+      const a = (k / 11) * Math.PI * 2 + 0.3; if (Math.cos(a) > 0.55) continue;   // (none over the mask)
+      const len = 0.14 + ((k * 7) % 5) * 0.05, t = new THREE.Mesh(new THREE.ConeGeometry(0.035, len, 4), ice); t.rotation.x = Math.PI; t.position.set(Math.sin(a) * 0.64, 0.6 - len / 2, Math.cos(a) * 0.66 - 0.03); g.add(t);
+    }
+    return g;
+  },
+  // the rime on a Praetorian's plate (the chest's space: the shoulders at y ≈ 0.13–0.25, the front at z ≈ 0.39): snow
+  // crusted on each pauldron and up the neck, frost down the breastplate's edges, icicles hung off the pauldrons' rims
+  praetorrime: () => {
+    const g = new THREE.Group(); g.name = 'Praetor_Rime';
+    const snow = mat(0xf0f4f8, 0, 0.8), frost = mat(0xd4dee8, 0, 0.6), ice = new THREE.MeshStandardMaterial({ color: 0xcce6f6, roughness: 0.16, metalness: 0.1 });
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09 + (k % 2) * 0.03, 0), k % 3 ? snow : frost); c.scale.set(1.3, 0.5, 1.1); c.position.set(s * (0.2 + k * 0.06), 0.27 - k * 0.025, -0.06 + (k % 2) * 0.1); g.add(c); }
+      for (let k = 0; k < 5; k++) { const len = 0.12 + (k % 3) * 0.06, t = new THREE.Mesh(new THREE.ConeGeometry(0.03, len, 4), ice); t.rotation.x = Math.PI; t.position.set(s * (0.36 + (k % 2) * 0.06), 0.06 - len / 2, -0.12 + k * 0.08); g.add(t); }
+    }
+    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), frost); f.scale.set(1.4, 0.7, 0.5); f.position.set((k % 2 ? 1 : -1) * (0.2 - (k >> 1) * 0.02), 0.04 - (k >> 1) * 0.12, 0.38); g.add(f); }
+    return g;
+  },
+  // the Guard's tower shield: the legion's, its face the Guard's purple-black, the rim and wings gilt and a gilt laurel round
+  // the boss (the Empress's own guard), and snow along its top edge with icicles off it
+  praetorshield: () => {
+    const g = towerShield({ name: 'Praetor_Shield', face: 0x2e1a30, back: 0x2a2018, metal: 0xc4a04c, wings: 0xe0c070, laurel: true });
+    const snow = mat(0xf2f6fa, 0, 0.82), ice = new THREE.MeshStandardMaterial({ color: 0xd0eaf8, roughness: 0.16, metalness: 0.1 });
+    for (let k = 0; k < 7; k++) { const x = -0.45 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.65, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), snow); c.scale.set(1.3, 0.55, 0.9); c.position.set(x, 0.84, z); c.name = 'Praetor_Shield'; g.add(c); }
+    for (let k = 0; k < 6; k++) { const x = -0.38 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.63, len = 0.12 + (k % 3) * 0.07, t = new THREE.Mesh(new THREE.ConeGeometry(0.028, len, 4), ice); t.rotation.x = Math.PI; t.position.set(x, 0.8 - len / 2, z); t.name = 'Praetor_Shield'; g.add(t); }
+    // (lab round 1: a crust of frost over the face's top third read as a white band across the wall of shields: the snow and
+    // icicles along the top edge alone)
+    return g;
+  },
+  praetorsword: () => shortSword({ name: 'Praetor_Sword', steel: 0xd4dae0, fit: 0xc4a04c }),
+  // a soldier's tunic skirt in the Guard's purple-black, the leather strips frosted (the hips' space)
+  praetorkilt: () => {
+    const g = PROPS.pteruges(); g.name = 'Praetor_Kilt';
+    g.traverse((o) => { if (!o.isMesh) return; if (o.name === 'Pteruges_Kilt') o.material = new THREE.MeshStandardMaterial({ color: 0x2e1a30, roughness: 0.9, side: THREE.DoubleSide }); else if (o.name === 'Pteruges_Strip') o.material = mat(0x5a5048, 0, 0.8); });
+    return g;
+  },
+
+  // ── Brother Cobb (Frosthold; the Praetory's keys: the story's look) ──
+  // a Praetorian's grandson, a lay brother of the Frosthold house: the house's undyed wool in a short tunic kilted to the
+  // knee, a rope belt, a leather apron, his forearms bare; a great ring of old pale-iron keys at his hip (the barracks'), a
+  // pale-iron pin at his collar, a lamp in a ring (the Praetory's badge)
+  cobbkeys: () => {
+    const g = new THREE.Group(); g.name = 'Cobb_Keys';
+    const iron = mat(0xb4b8b4, 0.8, 0.38), dark = mat(0x5a5c58, 0.75, 0.45);
+    // (lab round 1: on his hip's side, edge on to the camera, the ring read as a sliver: turned a third toward the front, the
+    // ring and the keys thicker)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 18), iron); ring.position.set(0.4, -0.06, 0.26); ring.rotation.set(0, 0.9, 0); g.add(ring);
+    for (let k = 0; k < 9; k++) {   // long keys hanging off its bottom half, fanned
+      const a = -1.0 + k * 0.25, len = 0.32 + ((k * 5) % 4) * 0.06, m = k % 3 ? iron : dark, key = new THREE.Group();
+      key.position.set(0.4 + Math.sin(a) * 0.14, -0.06 - Math.cos(a) * 0.18, 0.26 + Math.sin(a) * 0.1); key.rotation.set(0.2, 0, Math.sin(a) * 0.35);
+      const shank = new THREE.Mesh(new THREE.BoxGeometry(0.045, len, 0.045), m); shank.position.y = -len / 2; key.add(shank);
+      const bit = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.045), m); bit.position.set(0.04, -len + 0.04, 0); key.add(bit);
+      g.add(key);
+    }
+    return g;
+  },
+  // his rope belt and leather apron over the tunic (the hips' space; the barbarian's front ~0.3 out)
+  cobbapron: () => {
+    const g = apronOf({ name: 'Cobb_Apron', cloth: 0x6a4a30, strap: 0x8a7a5a, z: 0.34 }); g.scale.set(1.1, 1.05, 1);
+    const rope = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.03, 5, 18), mat(0x9a8a62, 0, 0.95)); rope.rotation.x = Math.PI / 2; rope.position.set(0, 0.11, 0.02); g.add(rope);
+    const end = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.32, 5), mat(0x9a8a62, 0, 0.95)); end.position.set(-0.22, -0.06, 0.36); end.rotation.z = 0.15; g.add(end);
+    return g;
+  },
+  // the Praetory's badge at his collar (the chest's space): a ring of pale iron with a lamp in it
+  cobbpin: () => {
+    const g = new THREE.Group(); g.name = 'Cobb_Pin'; const iron = mat(0xc8ccc8, 0.85, 0.32);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 5, 14), iron); r.position.set(0, 0.2, 0.4); g.add(r);
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.07, 6), iron); l.position.set(0, 0.2, 0.41); g.add(l);
+    return g;
+  },
+
+  // ── the Glass Legate (the Glass Keep's hall: world doc §3.4, §8): the Ashbound officer Aurelle left to guard her last letter,
+  // still obeying an order nobody alive remembers giving. A legate of the old harness on the skeleton: a gilt cuirass gone
+  // dark, a cloak of the Guard's purple-black frozen stiff, an officer's crest worn side to side; the crater's glass grown
+  // out of him at every joint (shoulders, elbows, hips, knees), the violet-white of the Soulcracks, and at his left hip
+  // the sealed letter-case on its strap, its wax unbroken
+  legatehelm: () => {
+    const g = galea({ name: 'Legate_Helm', metal: 0x8a6c34, band: 0xd0aa52, crest: 0xd8d2c8, transverse: true, laurel: 0xd8b860 });   // (lab round 1: the crest in the cloak's purple-black read as a beret from the front: bleached white, the Guard's)
+    g.scale.setScalar(0.86); g.position.y = 0.12;   // (over the skull: the warrior's own helm under it)
+    g.add(glassOf('Legate_Helm_Glass', [[-0.5, 0.74, -0.1, -1, 0.7, -0.2, 0.06, 0.34, 0], [-0.46, 0.66, 0.12, -1, 0.4, 0.4, 0.05, 0.26, 1], [-0.4, 0.86, -0.3, -0.6, 0.9, -0.5, 0.05, 0.28, 0]], { thick: 1.2 }));
+    return g;
+  },
+  // the cuirass (the chest's space): a muscled plate of old gilt over the ribs, gone dark, its shoulder straps; the cloak
+  // pinned at both shoulders and hung stiff down the back with frost on its folds; glass grown up out of both shoulders
+  legatecuirass: () => {
+    const g = new THREE.Group(); g.name = 'Legate_Cuirass';
+    const gilt = mat(0x9a7a3c, 0.85, 0.36), dark = mat(0x5a4628, 0.8, 0.45);
+    const plate = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 10, 0, Math.PI * 2, Math.PI * 0.18, Math.PI * 0.62), gilt); plate.scale.set(1.0, 1.05, 0.86); plate.position.set(0, -0.08, 0.04); plate.name = 'Legate_Cuirass'; g.add(plate);
+    for (const [y, r] of [[0.08, 0.42], [-0.3, 0.37]]) { const b = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 4, 20), dark); b.rotation.x = Math.PI / 2; b.scale.set(1, 0.86, 1); b.position.set(0, y, 0.04); g.add(b); }
+    for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.42), dark); st.position.set(s * 0.22, 0.24, 0.02); g.add(st); }
+    const sash = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.045, 5, 20), mat(0x4a2244, 0, 0.85)); sash.rotation.x = Math.PI / 2; sash.scale.set(1, 0.86, 1); sash.position.set(0, -0.18, 0.04); g.add(sash);   // (an officer's band)
+    // the cloak: from the shoulders down the back, its edges stiff, frost on its folds
+    const cloth = new THREE.MeshStandardMaterial({ color: 0x3a1e3a, roughness: 0.9, side: THREE.DoubleSide });
+    const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.56, 1.25, 14, 1, true, Math.PI * 0.62, Math.PI * 0.76), cloth); cloak.position.set(0, -0.42, -0.06); cloak.name = 'Legate_Cloak'; g.add(cloak);
+    const frost = mat(0xdce4ec, 0, 0.7);
+    for (let k = 0; k < 7; k++) { const a = Math.PI * (0.7 + k * 0.1), f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), frost); f.scale.set(0.8, 1.8, 0.6); f.position.set(Math.sin(a) * 0.42, -0.25 - (k % 3) * 0.22, Math.cos(a) * 0.4 - 0.06); g.add(f); }
+    for (const s of [-1, 1]) { const pin = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), mat(0xd8b860, 0.9, 0.3)); pin.position.set(s * 0.26, 0.2, 0.2); g.add(pin); }
+    g.add(glassOf('Legate_Shoulder_Glass', [...[-1, 1].flatMap((s) => [
+      [s * 0.34, 0.24, 0.0, s * 0.6, 1, 0.1, 0.07, 0.42, 0], [s * 0.4, 0.18, -0.12, s, 0.7, -0.4, 0.06, 0.34, 1], [s * 0.3, 0.26, 0.12, s * 0.3, 1, 0.6, 0.05, 0.28, 2],
+    ]), [0.08, 0.36, 0.06, 0.3, 1, 0.5, 0.045, 0.22, 0], [-0.1, 0.36, 0.02, -0.4, 1, 0.2, 0.04, 0.2, 2], [0.0, 0.38, -0.1, 0, 1, -0.6, 0.045, 0.22, 1]], { plates: [[0.32, 0.2, 0.0, 0.11], [-0.32, 0.2, 0.0, 0.11]], thick: 1.2 }));
+    return g;
+  },
+  // glass grown out of a joint (an upper or lower arm's or leg's space, at its root): a few prisms standing out round it
+  legatejoint: () => glassOf('Legate_Joint_Glass', [
+    [0.06, 0.02, 0.02, 1, 0.3, 0.2, 0.05, 0.26, 0], [-0.04, 0.04, -0.06, -0.6, 0.4, -0.8, 0.045, 0.22, 1], [0.0, 0.06, 0.07, 0.2, 0.5, 1, 0.04, 0.2, 0], [-0.07, 0.0, 0.04, -1, 0.2, 0.3, 0.04, 0.18, 2],
+  ], { plates: [[0, 0.03, 0, 0.09]], thick: 1.2 }),
+  // the letter-case at his left hip (the hips' space): a capsa of leather bound in pale iron (the story's) on a strap, its lid tied down
+  // and sealed with a disc of red wax, unbroken (what he guards: Aurelle's last letter is in the hall behind him)
+  lettercase: () => {
+    const g = new THREE.Group(); g.name = 'Letter_Case';
+    // (lab round 1: in black leather it was lost on his dark harness, a red dot at his hip: the red-brown of an old case, bigger)
+    const leather = mat(0x6a2a1c, 0, 0.7), gilt = mat(0xb4b8b6, 0.8, 0.36), wax = new THREE.MeshStandardMaterial({ color: 0xc01e18, roughness: 0.5, emissive: 0x400606 });
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.54, 12), leather); c.position.set(-0.44, -0.18, 0.08); c.rotation.z = -0.18; g.add(c);
+    for (const dy of [-0.22, 0.02, 0.2]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.02, 4, 14), gilt); b.rotation.x = Math.PI / 2; b.position.set(-0.44 - dy * 0.18, -0.18 + dy, 0.08); b.rotation.z = -0.18; g.add(b); }
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.15, 0.1, 12), gilt); lid.position.set(-0.39, 0.12, 0.08); lid.rotation.z = -0.18; g.add(lid);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 12), wax); seal.rotation.x = Math.PI / 2; seal.position.set(-0.44, -0.1, 0.23); seal.name = 'Letter_Case_Seal'; g.add(seal);
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.62), leather); strap.position.set(-0.3, 0.1, 0.0); strap.rotation.y = 0.5; g.add(strap);
+    return g;
+  },
+  // glass in at the knuckles (a hand's space): small prisms off the back of the hand, the story's "fingers"
+  legatehand: () => glassOf('Legate_Hand_Glass', [[0.04, 0.06, -0.06, 0.3, 0.4, -1, 0.035, 0.16, 0], [-0.04, 0.08, -0.05, -0.4, 0.5, -1, 0.03, 0.14, 2], [0.0, 0.12, -0.04, 0, 0.6, -1, 0.03, 0.14, 0]], {}),
+  // the Legate's sword: an officer's short sword, the steel gone grey under rime, the fittings gilt, glass grown along the
+  // blade's back half from the guard
+  legatesword: () => {
+    const g = shortSword({ name: 'Legate_Sword', steel: 0xc0c6d0, fit: 0xd0aa52, len: 0.86 });
+    g.add(glassOf('Legate_Sword_Glass', [[0.02, 0.32, 0, 0.6, 1, 0.1, 0.04, 0.2, 0], [-0.02, 0.44, 0.01, -0.5, 1, 0.2, 0.035, 0.18, 2], [0.03, 0.56, -0.01, 0.4, 1, -0.3, 0.03, 0.14, 0]], {}));
+    return g;
+  },
 };
 
 // the crater's glass (the Soulcracks: the glass-touched, the Glass Prior): prisms grown from a root, each a five-sided

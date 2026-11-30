@@ -146,6 +146,10 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // battle.js `choir`, and a woken one's tile is cleared), a vein of the Ember's light in the rock (a light, dresscaps.js
   // LIGHT: by a wall), the Cult's lanterns on their rack (2 along a wall)
   'glass_shelf', 'glass_spire', 'fused_pilgrim', 'light_seam', 'lantern_rack',
+  // (H4, the Praetory: docs/heights-plan.md §4c) the Barracks Chapel's altar (2 along its back wall × 1) and the guard-lamp
+  // hung on its chain over the floor before it (walked under: FLAT_PROPS; the lamp's fight starts under it, battle.js
+  // `standing`)
+  'chapel_altar', 'guard_lamp',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -170,6 +174,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
   tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
   root: 6, root_curtain: 4, great_lamp: 1, soul_cage: 4,   // (the Root Vault's, G5)
+  chapel_altar: 1, guard_lamp: 1,   // (the Praetory's Barracks Chapel, H4)
   glass_shelf: 3, glass_spire: 8, fused_pilgrim: 8, lantern_rack: 2,   // (the Soulcracks', H3; the light seam's cap is dresscaps.js's, a light's)
   bell_post: 1,   // (the Bell Ledge's, H2; the cornice no cap: a run is many tiles, as a rail's)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
@@ -212,6 +217,9 @@ Object.assign(PLAN_THEME, { granary: 'storehouse', rootvault: 'crypt' });
 // (H3) the Soulcracks: nothing stands out on a crack's floor but its own glass (the recipes); the pilgrims' lanterns at
 // its doorways, the Cult's
 Object.assign(PLAN_OB, { glasscrack: [] });
+// (H4) the Glass Keep (the palace kit, the Praetory's floor 2; its only other room the parked glass_keep's): nothing stands
+// out in its middles but its own glass, as in every Heights room (a pillar a seed stood in the Hall of Plaques' fight)
+Object.assign(PLAN_OB, { palace: [] });
 Object.assign(DOOR_LIGHT, { glasscrack: 'lantern' });
 Object.assign(PLAN_THEME, { glasscrack: 'cave' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
@@ -528,6 +536,12 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'fused_pilgrims': for (const [u, v] of [[-0.46, -0.74], [0.34, -0.82], [0.8, -0.06], [-0.84, 0.2]]) putAt(u * L, v * Wd, 'fused_pilgrim'); break;
       case 'light_seams': for (const [u, v] of [[-0.34, -1], [0.56, -1], [1, -0.24]]) putAt(u * L, v * Wd, 'light_seam'); break;
       case 'lantern_racks': for (const u of [-0.14, 0.72]) unit(u * L, -Wd, -1, 0, 0, 0, 'lantern_rack'); break;
+      // ── the Praetory (H4, docs/heights-plan.md §4c; plans.js praetory): the Barracks Chapel's altar against the back wall in
+      // its east third (the Praetor's Door, the way down, takes the back wall's middle: `stair_back`; the way in from the
+      // Guard Hall its west end), 2 along the wall (the anchor its east tile, a `block` west of it), and the guard-lamp hung
+      // on its chain 4 tiles in front of it, where its fight opens (battle.js `standing`: the lamp is struck there once
+      // Brother Cobb's key brings the chain down)
+      case 'chapel_lamp': if (unit(L * 0.5, -Wd + 1, -1, 0, 0, 0, 'chapel_altar')) putAt(L * 0.5, -Wd + 5, 'guard_lamp'); break;
       case 'choir': for (const u of [-0.66, -0.48, 0.48, 0.66]) for (const v of [-0.74, -0.5]) putAt(u * L, v * Wd, 'fused_pilgrim');
         for (const [u, v] of [[-0.9, -0.2], [0.9, -0.36], [-0.86, 0.46], [0.84, 0.4]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open
@@ -601,6 +615,7 @@ FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
 /** the cornice's depth in from the Last Ledge's open edge, in tiles (H2) */
 export const CORNICE_DEEP = 4;
 FLAT_PROPS.add('cornice');   // (H2: the Last Ledge's snow lip, stood on: what gives way under the rearguard's fight)
+FLAT_PROPS.add('guard_lamp');   // (H4: the Praetory's guard-lamp hangs over the Barracks Chapel, walked under)
 FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   FLAT_PROPS.add('great_lamp');   // (G5: the Root Vault's great lamp hangs over the Lamp Hall, walked under)   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   const S = siteOf(site), FAM = familyAt(site, depth), kit = dressAt(site, depth), KIT = kit ? DRESS[kit] : null;   // (its furniture below: `human`, `themes`, or its kit)

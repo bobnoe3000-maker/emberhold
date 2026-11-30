@@ -1,0 +1,10 @@
+{
+  "id": "hospice_charnel",
+  "region": "heights",
+  "name": "The Hospice Charnel",
+  "levels": "75",
+  "floors": 1,
+  "hidden": true,
+  "summary": "Under the Frozen Hospice's Long Dormitory, where the house keeps everyone it has buried, the bones iced to their shelves. The Cold Stair, the Iced Shelves, the Boot Room, the Priors' Row and the Lip Shelf.",
+  "shut": "A cellar door off the Hospice's court, under the Long Dormitory. It sticks. The house says it always has."
+}

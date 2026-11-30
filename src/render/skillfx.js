@@ -60,6 +60,9 @@ const C = {
   tally: [255, 176, 70], tallyHot: [255, 232, 180],
   // (H3) the crater's glass, violet-white, and the Ember's light in it
   glass: [190, 160, 255], glassHot: [240, 232, 255],
+  // (H4, the Praetory) the guard-lamp's light, the Soulcracks' violet-white it burns (the Praetorians' masks are lit with it:
+  // the story's), and the Legate's order in the old harness's gilt
+  lamp: [196, 172, 255], lampHot: [244, 238, 255], attn: [255, 200, 110], attnHot: [255, 240, 200],
   // (the Pilgrims' Stair, H2) the cornice's snow catching the cold sun, its spindrift; the Redhand's red turned friendly
   snow: [200, 232, 255], snowHot: [246, 252, 255], redhand: [255, 110, 80],
   // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
@@ -88,7 +91,12 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   // knocked down off it; a Redhand crossbow turning to the company's side on the Bell Ledge)
   boss_cornice_told: 2, boss_cornice: 1.4, knock_dust: 1.0, ally_join: 1.2,
   // (H3, the Soulcracks' Choir: the glass cracking on a statue the Glass Prior wakes (its wind), and the pilgrim stepping out)
-  boss_choir_told: 1.5, boss_choir: 1.3 };
+  boss_choir_told: 1.5, boss_choir: 1.3,
+  // (H4, the Praetory: a fallen Praetorian's lamp-light gathering (its wind, 4 s) and his standing; the chain told and the
+  // lamp landing; a guard's share of a blow; the lamp broken and each of the guard lying down; the Glass Legate's ground
+  // told and held (its hold))
+  boss_standing_told: 4, boss_standing: 0.9, boss_lamp_told: 1.5, boss_lamp: 1.2, boss_share: 0.4, boss_lamp_broken: 1.6, guard_lie: 1.6,
+  boss_attention_told: 1.5, boss_attention: 4.3, praetor_step: 1.1 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -115,6 +123,8 @@ export const FORGE_AT = Object.freeze({ dx: 0.7, dy: 0.5 });
 export const WARN_R = Object.freeze({ heavy: 1.4, boss: 1.7 });
 /** a cornice's stretch where none was handed: four tiles along x at the moment's place (H2) @param {any} e */
 const spanAt = (e) => ({ x0: e.x - 2, y0: e.y, x1: e.x + 2, y1: e.y + 1 });
+/** the Legate's marked ground where none was handed: a band eight tiles by four round the moment's place (H4) @param {any} e */
+const groundAt = (e) => ({ x0: e.x - 4, y0: e.y - 2, x1: e.x + 4, y1: e.y + 2 });
 const ease = (u) => 1 - (1 - u) * (1 - u), clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** a small deterministic scatter: the k-th number of a moment */
 const rnd = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -729,6 +739,109 @@ export function createSkillFX(P) {
       }
       flush(C.glassHot, 1.1);
     },
+    // ── the Praetory's (H4, docs/heights-plan.md §4c) ───────────────────────────────────────────────────────────────
+    // a Praetorian fallen while the guard-lamp burns ('bossStanding' coming, its wind the 4 s he lies, e.tid his id): the
+    // lamp's violet-white gathering in him, motes rising off where he lies, few and slow at first, thicker and higher as he
+    // comes, a ring on the floor closing in on him, and in its last half second a column standing up out of him
+    boss_standing_told(ctx) {
+      const { t, e, Tq, seed } = ctx, life = e.life || MORE.boss_standing_told, u = clamp01(t / life);
+      // (round 1, in a melee: the motes alone were lost in the fight's numbers and flashes; a column of the light now stands
+      // over him from the first, thin and faint, thickening and climbing as he comes, above the melee where it reads)
+      under(Tq); ring(Tq, 1.3 - 0.75 * ease(u), 0.5 + 0.9 * u, 1.6); pool(Tq, 0.75, 0.15 + 0.35 * u * u); flush(C.lamp, 1.1);
+      over(Tq, 0.5); column(Tq.sx, Tq.sy, 30 + 40 * u, 1.5 + 2.5 * u, 0.25 + 0.55 * u); flush(C.lamp, 1.0);
+      over(Tq, 0.55); const n = 4 + Math.floor(u * 8);
+      for (let i = 0; i < n; i++) { const s = (t * (0.35 + 0.5 * u) + rnd(seed, i)) % 1, x = Tq.sx + (rnd(seed, i + 9) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = Tq.sy - 4 - s * (30 + 40 * u); disc(x, y, 1.8 + 0.8 * u, (0.6 + 0.8 * u) * Math.sin(s * Math.PI), 1); }
+      if (u > 0.85) { const f = (u - 0.85) / 0.15; column(Tq.sx, Tq.sy, 70 * f, 4, 1.0 * f); star(Tq.sx, Tq.sy - 30, 8 * f, f); }
+      flush(C.lampHot, 1.2);
+    },
+    // he stands ('bossStanding' landed): a flash at his mask, a star, a ring thrown out over the floor
+    boss_standing(ctx) {
+      const { t, Tq } = ctx, u = ease(clamp01(t / 0.45)), k = clamp01((MORE.boss_standing - t) / 0.5);
+      if (t < 0.25) { const f = 1 - t / 0.25; over(Tq, 0.6); disc(Tq.sx, Tq.sy - 32, 6 + 6 * (1 - f), 1.3 * f, 2); star(Tq.sx, Tq.sy - 36, 9 * f + 3, 1.2 * f); flush(C.lampHot, 1.3); }
+      under(Tq); ring(Tq, 0.4 + 1.3 * u, 1.0 * k, 1.6); flush(C.lamp, 1.1);
+    },
+    // Brother Cobb's key ('bossLampDown' coming, e.cobb the door he stands in, e.lift px the lamp hangs over its floor): a glint
+    // of his key at the door, sparks running down the chain over the lamp as it shivers and pays out, and the floor under it
+    // marked, a ring closing and filling where it will stand
+    boss_lamp_told(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_lamp_told, u = clamp01(t / life), a = P(e.x, e.y), L = e.lift || 30;
+      if (e.cobb) { const c = P(e.cobb.x, e.cobb.y); over(c, 0.9); const tw = 0.6 + 0.4 * Math.sin(t * 14); star(c.sx + 6, c.sy - 22, 5 + 3 * tw, 1.2 * tw * (1 - u * 0.5)); disc(c.sx + 6, c.sy - 22, 3, 1.0 * tw, 1); flush(C.lampHot, 1.2); }
+      under(a); ring(a, 1.6 - 0.8 * ease(u), 0.5 + 0.8 * u, 1.6); pool(a, 0.9, 0.1 + 0.25 * u); flush(C.lamp, 1.1);
+      over(a, 1.2); const top = a.sy - L - 70;
+      for (let i = 0; i < 6; i++) { const s = (t * (0.9 + 0.8 * u) + rnd(seed, i)) % 1, x = a.sx + Math.sin(t * 40 + i) * (0.8 + 1.4 * u), y = top + s * 70; disc(x, y, 1.4, 1.1 * Math.sin(s * Math.PI), 1); }
+      seg(a.sx, top, a.sx, a.sy - L - 4, 0.15 + 0.25 * u, 0.3 + 0.4 * u, 0.5); flush(C.lampHot, 1.0);
+    },
+    // it lands ('bossLampDown' landed): a flash at its foot, a ring of dust thrown out over the floor, sparks off the iron
+    boss_lamp(ctx) {
+      const { t, e, P, seed } = ctx, a = P(e.x, e.y), u = ease(clamp01(t / 0.5)), k = clamp01((MORE.boss_lamp - t) / 0.7);
+      if (t < 0.2) { const f = 1 - t / 0.2; over(a, 0.6); disc(a.sx, a.sy - 8, 10 + 8 * (1 - f), 1.2 * f, 2); flush(C.lampHot, 1.3); }
+      under(a); ring(a, 0.6 + 2.0 * u, 1.2 * k, 2.2); pool(a, 0.8 + 1.0 * u, 0.3 * k); flush(C.dust, 1.0);
+      over(a, 0.5); for (let i = 0; i < 12; i++) { const th = rnd(seed, i) * TAU, sp = 24 + 40 * rnd(seed, i + 3), tt = Math.min(t, 0.7); const x = a.sx + Math.cos(th) * sp * tt, y = Math.min(a.sy + 3, a.sy - 6 + Math.sin(th) * sp * 0.5 * tt - 60 * tt + 200 * tt * tt); disc(x, y, 1.2, 1.1 * k, 1); } flush(C.lampHot, 1.0);
+    },
+    // a guard's share of a blow on the lamp ('combat' shared: e.x, e.y the lamp, e.tx, e.ty the guard): a bead of the lamp's
+    // gold run down the thread to him, a small ring at his feet as it reaches him
+    boss_share(ctx) {
+      const { t, Cq, Tq } = ctx, u = clamp01(t / 0.25), k = clamp01((MORE.boss_share - t) / 0.2);
+      over(Tq, 0.8);
+      for (let i = 0; i < 4; i++) { const v = Math.max(0, u - i * 0.12), x = Cq.sx + (Tq.sx - Cq.sx) * v, y = (Cq.sy - 40) + ((Tq.sy - 30) - (Cq.sy - 40)) * v - Math.sin(v * Math.PI) * 8; disc(x, y, 2.6 - i * 0.5, (1.4 - i * 0.3) * k, 1); if (!i) star(x, y, 4, 0.8 * k); }   // (the bead and its trail)
+      flush(C.lampHot, 1.1);
+      under(Tq); ring(Tq, 0.55, (u >= 1 ? 1.0 : 0.3 * u) * k, 1.3); flush(C.lamp, 1.0);
+    },
+    // the lamp broken ('bossLampBroken', at the lamp): a white-gold flash, its glass bursting out in shards, a ring running out
+    // over the whole chapel floor (the light going out of the guard)
+    boss_lamp_broken(ctx) {
+      const { t, e, P, seed } = ctx, a = P(e.x, e.y), k = clamp01((MORE.boss_lamp_broken - t) / 0.8);
+      if (t < 0.3) { const f = 1 - t / 0.3; over(a, 0.6); disc(a.sx, a.sy - 30, 14 + 10 * (1 - f), 1.5 * f, 2); column(a.sx, a.sy, 70, 6, 0.9 * f); flush(C.lampHot, 1.4); }
+      under(a); ring(a, 0.5 + 5.5 * ease(clamp01(t / 1.0)), 1.1 * k, 2); flush(C.lamp, 1.1);
+      over(a, 0.5);
+      for (let i = 0; i < 18; i++) { const th = rnd(seed, i) * TAU, sp = 30 + 50 * rnd(seed, i + 3), tt = Math.min(t, 0.9), L = 2 + 3 * rnd(seed, i + 5);
+        const x = a.sx + Math.cos(th) * sp * tt, y = Math.min(a.sy + 4, a.sy - 30 + Math.sin(th) * sp * tt * 0.5 - 40 * tt + 140 * tt * tt), r2a = th + t * 12;
+        seg(x - Math.cos(r2a) * L, y - Math.sin(r2a) * L * 0.6, x + Math.cos(r2a) * L, y + Math.sin(r2a) * L * 0.6, 0.9 * k + 0.1, 0.9 * k + 0.1, 0.7); }
+      flush(C.lampHot, 1.1);
+    },
+    // one of the guard lying down at his post ('bossLampBroken' ids, at each): the light going out of his mask, a mote of the
+    // lamp's light sinking from his head to the floor and a faint ring as it goes out
+    guard_lie(ctx) {
+      const { t, Tq } = ctx, u = ease(clamp01(t / 1.0)), k = clamp01((MORE.guard_lie - t) / 0.5);
+      over(Tq, 0.6); for (let i = 0; i < 3; i++) { const v = Math.max(0, u - i * 0.08); disc(Tq.sx + (i - 1) * 2, Tq.sy - 34 + 30 * v, 2.4 - 1.2 * v - i * 0.4, (1.3 - i * 0.35) * (1 - v * 0.7) * k, 1); } flush(C.lampHot, 1.0);   // (the mote and its fading trail)
+      under(Tq); ring(Tq, 0.3 + 0.7 * u, (u > 0.8 ? 0.7 * (1 - (u - 0.8) / 0.2) : 0.25 * u) * k, 1.2); flush(C.lamp, 0.9);
+    },
+    // the Glass Legate calls the hall to attention ('bossAttention' coming, e.ground the marked tiles x0 ≤ x < x1, y0 ≤ y < y1):
+    // the ground's edge drawn round it in the old harness's gilt, brightening, and chevrons running in from its two long
+    // edges to its middle line as the call comes
+    boss_attention_told(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_attention_told, u = clamp01(t / life), G = e.ground || groundAt(e);
+      const c = [P(G.x0, G.y0), P(G.x1, G.y0), P(G.x1, G.y1), P(G.x0, G.y1)];
+      under(c[2]); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4], n = Math.ceil(Math.hypot(q.sx - p.sx, q.sy - p.sy) / 3); for (let j = 0; j <= n; j++) { const v = j / n, tw = (j + Math.floor(t * 18)) % 4 < 2 ? 1 : 0.45; disc(p.sx + (q.sx - p.sx) * v, p.sy + (q.sy - p.sy) * v, 1.4, (0.35 + 0.75 * u) * tw, 1); } }
+      flush(C.attn, 1.1);
+      const wide = Math.abs(G.x1 - G.x0) >= Math.abs(G.y1 - G.y0), mid = wide ? (G.y0 + G.y1) / 2 : (G.x0 + G.x1) / 2;
+      under(c[2]); const N = 7;
+      for (let i = 0; i < N; i++) { const along = (i + 0.5) / N, s = ((t * 0.8 + rnd(seed, i)) % 1) * u;
+        for (const side of [0, 1]) {
+          const x = wide ? G.x0 + (G.x1 - G.x0) * along : side ? G.x1 - (G.x1 - G.x0) / 2 * s : G.x0 + (G.x1 - G.x0) / 2 * s;
+          const y = wide ? (side ? G.y1 - (G.y1 - G.y0) / 2 * s : G.y0 + (G.y1 - G.y0) / 2 * s) : G.y0 + (G.y1 - G.y0) * along;
+          const q = P(x, y); disc(q.sx, q.sy, 2.0, 0.8 * u * Math.sin(Math.max(0.01, s) * Math.PI), 1.4); } }
+      flush(C.attnHot, 1.0);
+      void mid;
+    },
+    // the call held ('bossAttention' landed, its life the hold; e.reached those held): the ground's edge steady and bright, a
+    // thin wash over it breathing, and on each held foe a gilt ring and a post of light up through him (ended early by 'ended')
+    boss_attention(ctx) {
+      const { t, e, P, R } = ctx, life = e.life || MORE.boss_attention, G = e.ground || groundAt(e);
+      const k = clamp01(t / 0.15) * clamp01((life - t) / 0.4), br = 0.85 + 0.15 * Math.sin(t * 4);
+      const c = [P(G.x0, G.y0), P(G.x1, G.y0), P(G.x1, G.y1), P(G.x0, G.y1)];
+      if (t < 0.25) { const f = 1 - t / 0.25; under(c[2]); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; seg(p.sx, p.sy, q.sx, q.sy, 1.5 * f, 1.5 * f, 1.6); } flush(C.attnHot, 1.3); }
+      under(c[2]); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; seg(p.sx, p.sy, q.sx, q.sy, 1.0 * k * br, 1.0 * k * br, 1.1); } flush(C.attn, 1.1);
+      for (const q of R) { under(q); ring(q, 0.6, 1.0 * k * br, 1.4); flush(C.attn, 1.1); over(q, 0.5); column(q.sx, q.sy, 40, 2.2, 0.35 * k * br); flush(C.attnHot, 1.0); }
+    },
+    // a Praetorian called out of the frozen ranks onto the ground ('bossAttention' called): the rime cracking off him, white
+    // flakes thrown out and falling, a gilt ring at his feet (he steps out standing)
+    praetor_step(ctx) {
+      const { t, Tq, seed } = ctx, u = ease(clamp01(t / 0.4)), k = clamp01((MORE.praetor_step - t) / 0.5);
+      if (t < 0.2) { const f = 1 - t / 0.2; over(Tq, 0.6); disc(Tq.sx, Tq.sy - 24, 8 + 6 * (1 - f), 1.1 * f, 2); flush(C.snowHot, 1.3); }
+      under(Tq); ring(Tq, 0.4 + 1.1 * u, 1.0 * k, 1.5); flush(C.attn, 1.1);
+      over(Tq, 0.5); for (let i = 0; i < 12; i++) { const th = rnd(seed, i) * TAU, sp = 18 + 26 * rnd(seed, i + 3), tt = Math.min(t, 0.8); const x = Tq.sx + Math.cos(th) * sp * tt, y = Math.min(Tq.sy + 3, Tq.sy - 26 + Math.sin(th) * sp * 0.5 * tt - 30 * tt + 120 * tt * tt); disc(x, y, 1.3, 1.0 * k, 1); } flush(C.snowHot, 1.0);
+    },
     // a Redhand crossbow turns to the company's side ('redhandTurn'): the Company's red flaring at their feet and gone
     // into a friend's ring (their ring is the party's after)
     ally_join(ctx) {
@@ -954,6 +1067,21 @@ export function createSkillFX(P) {
           oval(x, y, 6, 7.5, 1.4 * pu, 1.1, -0.15, Math.PI + 0.15); seg(x - 6, y, x + 6, y, 1.4 * pu, 1.4 * pu, 0.5); flush(C.gilt);
         }
       }
+    }
+    // (H4) the guard-lamp down, its guard shielding it (battle.js e.shieldBy: the Praetorians standing within 4 tiles take a
+    // share of every blow on it): a thread of its light from the lamp to each and a small shield over each of them; and the
+    // Glass Legate's held (renderer's `held`: e.attnUntil not yet past), a gilt ring at their feet, their post
+    for (const v of foes) {
+      const u = v.u;
+      if (u.kind === 'guard_lamp' && !u.hung && u.shieldBy && u.shieldBy.length) {
+        const g = u.shieldBy.map((id) => at.get('e' + id)).filter(up);
+        if (g.length) {
+          over(v, 0.3); for (const o of g) { const f = 0.35 + 0.15 * Math.sin(t * 4 + o.u.id); seg(o.sx, o.sy - 30, v.sx, v.sy - 40, f, f * 0.6, 0.35);
+            const x = o.sx, y = o.sy - 58, pu = 0.8 + 0.2 * Math.sin(t * 5 + o.u.id); oval(x, y, 5, 6, 1.2 * pu, 1.1, -0.15, Math.PI + 0.15); seg(x - 5, y, x + 5, y, 1.2 * pu, 1.2 * pu, 0.5); }
+          flush(C.lamp);
+        }
+      }
+      if (v.held) { under(v); ring(v, 0.55, 0.9 + 0.1 * Math.sin(t * 6), 1.3); flush(C.attn, 1.0); }
     }
     // the dead mending while one sings
     const singing = foes.some((v) => v.u.singer != null && !(v.u.spawn > 0) && up(at.get('e' + v.u.singer)));

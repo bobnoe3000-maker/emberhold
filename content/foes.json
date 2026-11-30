@@ -182,7 +182,8 @@
       "a": "a wild boar"
     },
     "revenant": {
-      "a": "a frost revenant"
+      "a": "a frost revenant",
+      "elite": "the oldest of the frost revenants"
     },
     "snowwolf": {
       "a": "one of the Stair's snow-wolves"
@@ -197,6 +198,10 @@
     "glasstouched": {
       "a": "a glass-touched pilgrim",
       "elite": "a pilgrim gone wholly to glass"
+    },
+    "praetorian": {
+      "a": "a Praetorian",
+      "elite": "a Praetorian of the Empress's own guard"
     }
   }
 }

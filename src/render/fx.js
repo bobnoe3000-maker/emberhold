@@ -148,6 +148,12 @@ export const FX_STYLES = {
   // heavy the choir called (a cast in the glass's light)
   enemy_glasstouched: { col: [215, 200, 255], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.3, quake: true, shards: true },
   boss_glass_prior:  { col: [215, 200, 255], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.4, shards: true },
+  // (H4, the Praetory) the Praetorians' blades the legion's, pale steel under rime, a cold white spark off them; the Glass
+  // Legate's officer's sword grown with the crater's glass, its blows throwing shards; the guard-lamp strikes nothing (its
+  // guard do), its light the Soulcracks' violet-white if a blow is ever drawn
+  enemy_praetorian:  { col: [225, 232, 245], attack: 'stab', attack2: 'arc', heavy: 'stab', spark: [240, 246, 255], heavySpark: [200, 214, 236], quake: true },
+  boss_glass_legate: { col: [215, 200, 255], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.35, quake: true, shards: true },
+  boss_guard_lamp:   { col: [214, 200, 255], attack: 'cast', attack2: 'cast', heavy: 'cast', spark: [244, 238, 255], heavySpark: [196, 172, 255], wide: 1.2 },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },

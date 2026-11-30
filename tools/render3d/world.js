@@ -420,7 +420,10 @@ function corniceFrame(tells, dt) {
 }
 const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]],
   cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]],
-  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]] };   // (H3: a glassed pilgrim steps out of the glass)
+  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]],   // (H3: a glassed pilgrim steps out of the glass)
+  // (H4, the Barracks Chapel: the guard-lamp landing on the flags, its glass bursting when it's broken; a Praetorian called out
+  // of the frozen ranks, the rime cracking off him)
+  lampfall: [['emberCornicePowder', 18, 0.1], ['emberGlassDust', 8, 0.7]], lampbreak: [['emberGlassShards', 26, 1.2], ['emberGlassDust', 14, 0.9]], frostcrack: [['emberKnockSnow', 14, 0.9]] };
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
   for (const q of list) {
@@ -438,6 +441,7 @@ function placeFigure(a, key, dt, camAz) {
   const def = castOf(a.name); if (!def) return false;
   const T = templateOf(a.name, def, a.look || null, a.lk || ''), meta = metaOf.get(a.name); if (!T || !meta) return false;
   T.used = figSeen; T.usedAt = figNow;
+  if (a.clipEnd && meta.clips[a.clipEnd]) a.col = meta.clips[a.clipEnd].start + meta.clips[a.clipEnd].len - 1;   // (H4: a figure held at a clip's last frame: the guard-lamp broken, lying)
   // the clip and frame Emberlit chose: the atlas column's clip, its frame within it
   let ck = null; for (const k in meta.clips) { const c = meta.clips[k]; if (a.col >= c.start && a.col < c.start + c.len) { ck = k; break; } }
   const d = ck && def.clips[ck]; if (!d) return false;
@@ -704,7 +708,7 @@ function palaceSkyAt(h) {
   _palSky.col.copy(PALACE_SKY_C[i]).lerp(PALACE_SKY_C[i + 1], u); _palSky.k = T[i][2] + (T[i + 1][2] - T[i][2]) * u;
   return _palSky;
 }
-function buildTavern(pieces) {
+function buildTavern(pieces, ice = false) {
   let bFlat = null;
   const f = game.world.factory, b0 = f.builder(), FL = 1.0, TOP = FL + TAV_H, furn = [], webTris = [], loose = [], own = [];   // (loose: kept whole, never merged: a sprite; own: this build's own materials and textures, gone with it)
   tavernGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb45e').multiplyScalar(2.2), fog: false });
@@ -719,8 +723,10 @@ function buildTavern(pieces) {
   // (the Reedholm Undercroft's arcade, docs/art-critic-pass-stone.md: the crypt's own pieces, marked `fen` by convert.js,
   // built in the reed town's brick and lime in place of the crypt's limestone: the same builder, its materials renamed)
   const fenB = new Proxy(b0, { get: (t, k) => { const v = t[k]; if (typeof v !== 'function') return v; return FEN_DRAWS.has(k) ? (m, ...a) => v.call(t, FEN_MAT[m] || m, ...a) : v.bind(t); } });
+  // (H4: a frozen floor, the Glass Keep and the Hospice Charnel: every piece in its stone's rimed twin, ICE_MAT)
+  const iceB = ice ? new Proxy(b0, { get: (t, k) => { const v = t[k]; if (typeof v !== 'function') return v; return FEN_DRAWS.has(k) ? (m, ...a) => v.call(t, (typeof m === 'string' && ICE_MAT.has(m)) ? m + '_ice' : m, ...a) : v.bind(t); } }) : null;
   for (const p of pieces) {
-    const b = p.fen && FEN_KINDS.has(p.k) ? fenB : b0;
+    const b = p.fen && FEN_KINDS.has(p.k) ? fenB : iceB || b0;
     const big = STORY_S.has(p.k) || p.k === 'plaque' || p.k === 'saint' || p.k === 'mourner' || p.k === 'greattomb' || p.k === 'hatchment';   // (the bay's story items built half again as big about their anchor: round 6, "dark specks")
     if (big) { const S = p.k === 'plaque' ? 1.8 : p.k === 'saint' ? 1.45 : p.k === 'mourner' ? 1.38 : p.k === 'greattomb' ? 1.3 : p.k === 'hatchment' ? 1.3 : 1.95, A = p.k === 'plaque' ? on(p, 0, FL + 1.7, 0) : p.k === 'saint' || p.k === 'mourner' || p.k === 'greattomb' ? [p.x, FL, p.z] : on(p, 0, p.y, 0);   // (round 6: the founder's canopy 1.3×, the vault's showpiece; the hatchments 1.8 across)
       b.pushMatrix(new THREE.Matrix4().makeTranslation(A[0], A[1], A[2]).multiply(new THREE.Matrix4().makeScale(S, S, S)).multiply(new THREE.Matrix4().makeTranslation(-A[0], -A[1], -A[2]))); }   // (the crypt's tablet half again as big: round 1)
@@ -2700,6 +2706,9 @@ function valeKeep(b, p, on, sz, FL) {
 /** the crypt's pieces the Undercroft builds in its own brick, and how (fenB, buildTavern) */
 const FEN_KINDS = new Set(['pier', 'cornice', 'plinth', 'arcade', 'skullniche', 'lightwell']), FEN_DRAWS = new Set(['box', 'lathe', 'tube', 'quad', 'poly', 'tri']);
 const FEN_MAT = { crypt_wall: 'fen_brick', crypt_cap: 'fen_lime', crypt_top: 'fen_top' };
+/** (H4) the stones, cloths and gilt a frozen floor's pieces take in their rimed twins (`<name>_ice`, the texture set's `rimed`) */
+const ICE_MAT = new Set(['palace_flag', 'palace_flag2', 'palace_yard', 'palace_wall', 'palace_top', 'palace_sill', 'palace_sill_top', 'palace_cap', 'palace_porphyry', 'palace_weave', 'palace_gilt',
+  'crypt_flag', 'crypt_ledger', 'crypt_top', 'crypt_sill', 'crypt_sill_top', 'crypt_cap', 'crypt_wall', 'ossuary_wall']);
 const CR_SPRING = 1.0 + 2.25;   // (where the crypt's arches spring, over a figure's head: its walls stand four units, convert.js CR_BACK)   // (a back wall's height over the floor: convert.js TAV_BACK, level 8, over the floor's 2)
 // ── the Magma Vault's magma (convert.js magmaFlow; docs/art-critic-pass-magma-vault.md) ─────────────────────────────────
 // Its tiles as one flow: each a quad laid just over the floor (Luminati's floor is a solid block of two of our tiles a
@@ -2772,6 +2781,7 @@ function buildMagma(cells) {
 //   post, cairn, shrine: the pilgrims' prayer posts, cairns and the wayside shrine;
 //   iceshell, icicles: the Praetory's guard frozen at his post, the icicles along its walls' tops.
 const PASS_CLOUD = '#a9bad6', PASS_FL = 1.0;
+let wgateDark = null, wgateFlame = null;   // (H4: the Praetory's watch gate's doorway and torches)
 let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null, passBronze = null;
 const passR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
 function buildPass(pieces) {
@@ -3020,6 +3030,47 @@ function buildPass(pieces) {
       const sh = g.build('ember:iceshell', { castShadow: false }).group; sh.traverse((o) => { if (o.isMesh) { o.renderOrder = 3; o.castShadow = false; } }); sh.updateMatrixWorld(true); extra.push(sh);
       b.tinted([1.05, 1.06, 1.1], () => b.lathe('pass_cap', [{ y: 0, r: 0.72 }, { y: 0.05, r: 0.6 }, { y: 0.07, r: 0 }], { segments: 10, at: [p.x, FL, p.z] }));
       halo(p.x, p.z, 1.1, FL + 0.09);   // (round 5: the ice glowing faintly blue round him)
+    } else if (p.k === 'wgate') {
+      // (H4: the Praetory's watch gate on the Heights' overland, convert.js heightsDoors) a gatehouse front of the frostkeep's
+      // dressed stone facing east (+x) onto the spur, `w` wide across z, `d` deep behind it (on the sim's solid tiles there):
+      // two piers and a lintel over a doorway gone black, a pediment with the Guard's badge in gilt (a lamp in a ring), snow
+      // along every top, icicles off the lintel, rime at the piers' feet; a torch on a bracket on each pier's face
+      const tx = p.x, tz = p.z, Wd = p.w || 2, Dp = p.d || 1, PH = 2.4, PW = 0.5, back = tx - Dp / 2;
+      b.tinted([0.92, 0.94, 1.0], () => {
+        for (const s2 of [-1, 1]) b.box('frost_wall', [Dp, PH, PW], { at: [back, FL + PH / 2, tz + s2 * (Wd / 2 - PW / 2)] });
+        b.box('frost_wall', [Dp, 0.62, Wd], { at: [back, FL + PH + 0.31, tz] });
+        b.box('frost_wall', [Dp * 0.8, 0.4, Wd * 0.6], { at: [back, FL + PH + 0.82, tz] });   // (the pediment's block)
+        b.box('frost_wall', [Dp + 0.06, 0.12, Wd + 0.3], { at: [back, FL + PH + 0.62, tz] });
+      });
+      wgateDark ||= new THREE.MeshBasicMaterial({ color: '#08080c' });
+      b.box(wgateDark, [0.06, PH - 0.1, Wd - 2 * PW], { at: [tx - 0.3, FL + (PH - 0.1) / 2, tz] });   // (the doorway: black, a hand's depth in; round 1, at the gate's back, it read as a passage through a block)
+      b.tinted([1.2, 0.98, 0.56], () => { b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.18 }, { y: 0.03, r: 0.15 }, { y: 0.031, r: 0 }], { segments: 12, at: [tx + 0.03, FL + PH + 0.82, tz], rot: [0, 0, -Math.PI / 2] }); b.box('metal', [0.03, 0.16, 0.06], { at: [tx + 0.05, FL + PH + 0.82, tz] }); });   // (the badge)
+      b.tinted([1.05, 1.06, 1.1], () => { b.box('pass_cap', [Dp * 0.8 + 0.06, 0.1, Wd * 0.6 + 0.06], { at: [back, FL + PH + 1.06, tz] }); b.box('pass_cap', [Dp + 0.1, 0.12, Wd + 0.36], { at: [back, FL + PH + 0.71, tz] }); b.lathe('pass_cap', [{ y: 0, r: 0.9 }, { y: 0.05, r: 0.7 }, { y: 0.07, r: 0 }], { segments: 10, at: [tx - 0.2, FL, tz], scale: [0.6, 1, 1.3] }); });
+      for (let k = 0; k < 9; k++) { const L = 0.18 + R(k + 3) ** 1.5 * 0.55, r = 0.04 + R(k + 5) * 0.04; b.lathe(passFall, [{ y: 0, r: 0.004 }, { y: L * 0.7, r: r * 0.65 }, { y: L, r }], { segments: 5, at: [tx + 0.04, FL + PH - L, tz - Wd / 2 + 0.2 + k * (Wd - 0.4) / 8] }); }
+      b.tinted(TAV_IRON, () => { for (const s2 of [-1, 1]) { const zz = tz + s2 * (Wd / 2 - PW / 2); b.box('metal', [0.3, 0.05, 0.05], { at: [tx + 0.15, FL + 1.6, zz] }); b.lathe('metal', [{ y: 0, r: 0.03 }, { y: 0.12, r: 0.08 }, { y: 0.16, r: 0.09 }], { segments: 6, at: [tx + 0.3, FL + 1.6, zz] }); } });
+      wgateFlame ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb050').multiplyScalar(2.2), fog: false });
+      for (const s2 of [-1, 1]) b.lathe(wgateFlame, [{ y: 0, r: 0.07 }, { y: 0.14, r: 0.04 }, { y: 0.24, r: 0 }], { segments: 5, at: [tx + 0.3, FL + 1.76, tz + s2 * (Wd / 2 - PW / 2)] });   // (the torches' flames)
+    } else if (p.k === 'hatch') {
+      // (H5: the Hospice Charnel's cellar door, convert.js heightsDoors) the hatch's two leaves of old boards laid back flat
+      // either side of the steps, iron straps on them and a ring, snow drifted over their edges; the cut's back edge kerbed
+      const tx = p.x, tz = p.z, Wd = p.w || 1.5;
+      b.tinted([0.5, 0.42, 0.34], () => { for (const s2 of [-1, 1]) b.box('furniture_wood', [0.7, 0.08, Wd], { at: [tx + s2 * (Wd / 2 + 0.4), FL + 0.04, tz], rot: [0, 0, s2 * 0.08] }); });
+      b.tinted(TAV_IRON, () => { for (const s2 of [-1, 1]) for (const dz of [-0.35, 0.35]) b.box('metal', [0.66, 0.02, 0.07], { at: [tx + s2 * (Wd / 2 + 0.4), FL + 0.09, tz + dz] }); b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.09 }, { y: 0.02, r: 0.07 }, { y: 0.021, r: 0 }], { segments: 8, at: [tx + Wd / 2 + 0.5, FL + 0.1, tz] }); });
+      b.tinted([0.86, 0.88, 0.94], () => b.box('frost_wall', [Wd + 0.2, 0.12, 0.2], { at: [tx, FL + 0.06, tz - Wd / 2 - 0.1] }));
+      b.tinted([1.05, 1.06, 1.1], () => { for (const s2 of [-1, 1]) b.lathe('pass_snow', [{ y: 0, r: 0.4 }, { y: 0.08, r: 0.2 }, { y: 0.1, r: 0 }], { segments: 7, at: [tx + s2 * (Wd / 2 + 0.75), FL + 0.06, tz + 0.3], scale: [1, 1, 1.4] }); });
+    } else if (p.k === 'altar') {
+      // (H4, the Praetory's Barracks Chapel: the sim's chapel_altar, 2 along its back wall) the guard's altar: a block of the
+      // fort's dressed stone on a step, a frontal of the Guard's purple-black gone stiff with frost hung over its face, the
+      // Guard's badge on it (a lamp in a ring, in gilt), two iron candlesticks cold on its top, snow lodged along its back
+      // and a crust of rime at its foot. The guard-lamp hangs on its chain four tiles before it (a figure: the boss's model)
+      const tx = p.x, tz = p.z, Wd = 1.7, Dp = 0.62;
+      b.tinted([0.9, 0.92, 0.98], () => { b.box('frost_wall', [Wd + 0.5, 0.16, Dp + 0.5], { at: [tx, FL + 0.08, tz] }); b.box('frost_wall', [Wd, 0.86, Dp], { at: [tx, FL + 0.16 + 0.43, tz] }); });
+      b.tinted([1.05, 1.06, 1.1], () => b.box('pass_cap', [Wd + 0.12, 0.1, Dp + 0.12], { at: [tx, FL + 1.07, tz] }));
+      b.tinted([0.3, 0.17, 0.3], () => { b.box('furniture_wood', [Wd - 0.2, 0.7, 0.04], { at: [tx, FL + 0.7, tz + Dp / 2 + 0.03] }); b.box('furniture_wood', [Wd - 0.1, 0.06, Dp + 0.08], { at: [tx, FL + 1.11, tz] }); });   // (the frontal and its top)
+      b.tinted([1.2, 0.98, 0.56], () => { b.lathe('metal', [{ y: 0, r: 0 }, { y: 0.001, r: 0.17 }, { y: 0.03, r: 0.15 }, { y: 0.031, r: 0 }], { segments: 12, at: [tx, FL + 0.8, tz + Dp / 2 + 0.06], rot: [Math.PI / 2, 0, 0] }); b.box('metal', [0.06, 0.16, 0.03], { at: [tx, FL + 0.8, tz + Dp / 2 + 0.08] }); });   // (the badge: a ring, a lamp in it)
+      b.tinted(TAV_IRON, () => { for (const s2 of [-1, 1]) { b.lathe('metal', [{ y: 0, r: 0.1 }, { y: 0.04, r: 0.05 }, { y: 0.42, r: 0.03 }, { y: 0.46, r: 0.07 }, { y: 0.5, r: 0.03 }], { segments: 7, at: [tx + s2 * (Wd / 2 - 0.22), FL + 1.12, tz] }); } });
+      b.tinted([1.02, 1.03, 1.06], () => { for (let k = 0; k < 5; k++) b.lathe('pass_snow', [{ y: 0, r: 0.2 + R(k) * 0.08 }, { y: 0.09, r: 0.1 }, { y: 0.12, r: 0 }], { segments: 6, at: [tx - Wd / 2 + 0.2 + k * (Wd - 0.4) / 4, FL + 1.12, tz - Dp / 2 + 0.08] }); });
+      b.tinted([1.05, 1.06, 1.1], () => b.lathe('pass_cap', [{ y: 0, r: 1.25 }, { y: 0.04, r: 1.0 }, { y: 0.06, r: 0 }], { segments: 12, at: [tx, FL, tz + 0.1], scale: [1, 1, 0.6] }));
     } else if (p.k === 'icicles') {
       // icicles along a wall's top: a ragged run of them, long and short, pale ice
       const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 };
@@ -3038,6 +3089,45 @@ function buildPass(pieces) {
   g.dispose = () => { g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); for (const r of own) r.dispose(); own.length = 0; };
   return g;
 }
+// ── the guard-lamp's chain and light (H4, the Praetory's Barracks Chapel: hybrid.js lampOf; docs/heights-plan.md §4c) ──────
+// The lamp itself is a figure (creatures.js guardlamp, the boss's model, or hybrid's stand-in before and after its fight); its
+// chain is ours: LAMP_LINKS links of pale iron, hung straight from the lamp's ring up into the dark over the chapel while it
+// hangs (shivering as Brother Cobb's key is told, l.shake), coming down with it, the links piling beside it as they reach the
+// flags. Its light is one of Luminati's spell lights (taken when a level with a lamp is built), the Soulcracks' violet-white,
+// over the lamp's glass wherever it is; out when it's broken.
+const LAMP_LINKS = 30, LAMP_H = 3.3, LAMP_LINK = 0.24;
+let lampChain = null, lampLight = null, lampLevel = -1, lampT = 0;
+function lampFrame(l, dt, lampsK) {
+  if (!game?.engine) return;
+  if (!l) { if (lampChain) lampChain.visible = false; if (lampLight) lampLight.off(); return; }
+  if (lampLevel !== levelId) { lampLevel = levelId; lampLight = game.world?.acquireSpellLight?.({ minor: false }) ?? null; }
+  if (!lampChain) {
+    const geo = new THREE.TorusGeometry(0.075, 0.022, 4, 8), mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#9a9c98'), roughness: 0.5, metalness: 0.6 });
+    lampChain = new THREE.InstancedMesh(geo, mat, LAMP_LINKS); lampChain.name = 'ember:lampchain'; lampChain.frustumCulled = false; lampChain.castShadow = true;
+  }
+  if (lampChain.parent !== game.engine.scene) game.engine.scene.add(lampChain);
+  lampChain.visible = true; lampT += dt;
+  const FL0 = game.tileMap.getHeight(l.x, l.z), top = FL0 + l.air + LAMP_H, m = _lampM, q = _lampQ, e = _lampE, sc = _lampS.set(1, 1, 1);
+  for (let i = 0; i < LAMP_LINKS; i++) {
+    // where the link hangs: straight up from the ring (every other turned a quarter); the drop's fall carries it down, and
+    // a link that would go under the flags lies in a heap beside the lamp instead, coiled round
+    const hy = top + 0.08 + i * LAMP_LINK, sh = l.shake * (0.05 + 0.03 * Math.sin(i * 1.3)) * Math.sin(lampT * 38 + i * 0.7);
+    const fallen = l.hung ? 0 : (LAMP_AIR_U - l.air);
+    let x = l.x + sh, y = hy - fallen, z = l.z;
+    if (y < FL0 + 0.06 + i * 0.012) { const a = i * 0.9, r = 0.55 + 0.06 * (i % 5); x = l.x + 0.6 + Math.cos(a) * r * 0.5; z = l.z + 0.35 + Math.sin(a) * r * 0.5; y = FL0 + 0.05 + (i % 3) * 0.04; e.set(Math.PI / 2, a, 0); }
+    else e.set(0, i % 2 ? Math.PI / 2 : 0, 0);
+    q.setFromEuler(e); m.compose(_lampP.set(x, y, z), q, sc); lampChain.setMatrixAt(i, m);
+  }
+  lampChain.instanceMatrix.needsUpdate = true;
+  if (lampLight) {
+    if (l.lit) lampLight.set(l.x, FL0 + l.air + LAMP_H * 0.5, l.z, { color: [1.1, 1.0, 1.9], intensity: 4 / lampsK, distance: 8, decay: 1.4, flicker: 0.05 });   // (round 1: at 7 it washed the lamp and the fight under it white)
+    else lampLight.off();
+  }
+}
+/** the lamp's air hung, Luminati's units (renderer.js LAMP_AIR, sim tiles, halved) */
+const LAMP_AIR_U = 2.6;
+const _lampM = new THREE.Matrix4(), _lampQ = new THREE.Quaternion(), _lampE = new THREE.Euler(), _lampS = new THREE.Vector3(), _lampP = new THREE.Vector3();
+
 // ── the Soulcracks' glass (H3, convert.js glassDress, GLASS_3D; docs/heights-plan.md §4b, docs/art-critic-pass-soulcracks.md)
 // The crater's glass grown through the basalt: violet-white and lit from inside (the Ember's light in it), black glass among
 // it (the basalt's own, so it never reads as the Stair's blue ice), a milky frost on the old. One batch of ours a floor,
@@ -3443,7 +3533,7 @@ async function placeEnv(list, region) {
       const pp = p.tavern.pieces.filter((q) => q.pass), gp = p.tavern.pieces.filter((q) => q.glass), rest = pp.length || gp.length ? p.tavern.pieces.filter((q) => !q.pass && !q.glass) : p.tavern.pieces;
       if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
       if (gp.length) { const g3 = buildGlass(gp); game.engine.scene.add(g3); envSprites.push(g3); }
-      if (rest.length) { const g = buildTavern(rest); game.engine.scene.add(g); envSprites.push(g); }
+      if (rest.length) { const g = buildTavern(rest, !!p.tavern.ice); game.engine.scene.add(g); envSprites.push(g); }   // (H4: a frozen floor's, ice)
       continue;
     }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
@@ -4064,7 +4154,7 @@ registerTextureSet((K) => {
   const RUST = P(['#3a1a10', '#5a2814']), GLASS = P(['#2c4a4c', '#3e6662']);
   const BRONZE_J = P(['#6a4e24', '#8a6a34']), FORGE_M = K.parseColor('#1a1614'), FORGE_S = P(['#141212', '#1c1918', '#26221f', '#302a27', '#3c3430', '#4a403a']);
   const EMBER = P(['#e8501a', '#ffa040']), WET = P(['#9aacb4', '#8a8a70']), SLIME = P(['#5a7a24', '#6e8e2c']);
-  return {
+  const T = {
     // black slag brick in ash-grey mortar, rust weeping here and there, a fleck of slag glass
     slag_brick: { px: [32, 32], normalScale: 0.6, gen: (s, ctx) => {
       const r = K.genStoneBrick(s, ctx), N = K.field(s.w, s.h, 4, 4, ctx.seed + 41, { oct: 2 });
@@ -4217,6 +4307,30 @@ registerTextureSet((K) => {
     count_flag: { px: [64, 64], normalScale: 0.7, gen: (s) => tavernFlags(s, K, P(['#2e2c2a', '#575350', '#615d59', '#6b6762', '#75706b', '#7f7a74', '#89837c']), false) },   // (round 1: two steps down and warmer: the swept pale flags lit the office like a ward)
     count_flag_worn: { px: [64, 64], normalScale: 0.7, gen: (s) => tavernFlags(s, K, P(['#2a2826', '#4e4b48', '#585552', '#625f5b', '#6c6864', '#76716c', '#7f7a74']), true) },
   };
+  // (H4, the Glass Keep and the Hospice Charnel: the palace and the crypt frozen, docs/heights-plan.md §4c) each of their
+  // stones, cloths and gilt again under the cold: drained toward a blue-grey and a step paler, rime caught on what stands
+  // proud (the texel's height high: a block's face, a carving's relief, the gilt's raised work) in white flecks and crusts,
+  // and on the floors a glaze of ice in drifts by value noise. ICE_MAT (below) swaps them in for a frozen floor's pieces;
+  // the floors' letters (convert.js KIT_LOOK.glasskeep, .iceossuary) name the _ice ones
+  const rimed = (src, seed, { k = 0.5, rime = 0.12, glaze = 0 } = {}) => (s, ctx) => {
+    const r = src.gen(s, ctx), N = K.field(s.w, s.h, 4, 4, seed, { oct: 2 });
+    s.each((x, y, i) => {
+      const c = s.get(x, y), l = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]);
+      let R = c[0] + (l - c[0]) * k, G = c[1] + (l - c[1]) * k, B = c[2] + (l - c[2]) * k;   // (drained)
+      R = R * 0.88 + 6; G = G * 0.94 + 9; B = B * 1.05 + 15;                                 // (cooled, a touch paler: round 1's step paler and the snow over it went past the warm palace's light)
+      const q = K.hash2(x, y, seed + 1), hf = s.hf[i] ?? 0.5;
+      let m = 0; if (hf > 0.62 && q < rime * (1 + (N[i] - 0.5) * 2)) m = 0.7; else if (q < rime * 0.25) m = 0.45;   // (rime on what stands proud; a fleck anywhere)
+      if (glaze && N[i] > 1 - glaze) m = Math.max(m, 0.35 + (N[i] - (1 - glaze)) * 1.2);                             // (the floor's ice, in drifts)
+      if (m) { R += (232 - R) * m; G += (240 - G) * m; B += (250 - B) * m; }
+      s.set(x, y, [Math.max(0, Math.min(255, R)), Math.max(0, Math.min(255, G)), Math.max(0, Math.min(255, B)), c[3] ?? 255]);
+    });
+    return r;
+  };
+  for (const [n, o] of Object.entries({ palace_flag: { glaze: 0.22 }, palace_flag2: { glaze: 0.22 }, palace_yard: { glaze: 0.3, rime: 0.18 }, palace_wall: { rime: 0.14 }, palace_top: { rime: 0.3, k: 0.4 },
+    palace_sill: { rime: 0.12 }, palace_sill_top: { rime: 0.3 }, palace_cap: { rime: 0.16 }, palace_porphyry: { k: 0.35 }, palace_weave: { k: 0.3, rime: 0.2 }, palace_gilt: { k: 0.25, rime: 0.14 },
+    crypt_flag: { glaze: 0.18 }, crypt_ledger: { glaze: 0.12 }, crypt_top: { rime: 0.3 }, crypt_sill: { rime: 0.12 }, crypt_sill_top: { rime: 0.3 }, crypt_cap: { rime: 0.14 }, crypt_wall: { rime: 0.14 }, ossuary_wall: { rime: 0.2, k: 0.4 } }))
+    if (T[n]) T[n + '_ice'] = { ...T[n], gen: rimed(T[n], 1301 + n.length * 7, o) };
+  return T;
 });
 
 // ── the Vale's stone (docs/dungeon-looks-plan.md items 1 and 2; docs/art-critic-pass-vale.md) ────────────────────────
@@ -5994,6 +6108,7 @@ const api = {
     placePuffs(f.puffs);
     corniceFrame(f.tells, f.dt || 0);
     glassFrame(f.glassGone || null, f.tells, f.dt || 0);   // (H3: the choir's statues: woken gone, cracking shivering)
+    lampFrame(f.lamp || null, f.dt || 0, f.ambient?.lamps ?? 1);   // (H4: the guard-lamp's chain and light)
     placeWater(f.water);
     placeGates(f.gates);
     for (const kind of Object.keys(groundPools)) for (let i = nk[kind]; i < groundPools[kind].length; i++) groundPools[kind][i].visible = false;

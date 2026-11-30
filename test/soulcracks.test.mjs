@@ -227,5 +227,5 @@ test('Prior Anselm\'s chapter: the dead at the edge, down to the Deep Crack, Pri
   assert.deepEqual(b.state.quests.ch6_the_soulcracks, sim.state.quests.ch6_the_soulcracks); assert.equal(b.state.depth, 1); assert.equal(b.world.site, 'soulcracks');
   assert.equal(statues(b.world, b.world.level.rooms.find((q) => q.part === 'the_choir')).length, CHOIR_MAX, 'the choir as built');
   sim.bus.emit('bossDown', { id: 'glass_prior', first: true }); assert.equal(sim.state.quests.ch6_the_soulcracks.st, QS.READY, 'back to Anselm');
-  assert.deepEqual(openLeads(sim.state, status(sim), 'heights'), []);
+  assert.deepEqual(openLeads(sim.state, status(sim), 'heights'), [{ id: 'heightschronicle', n: 1, of: 8 }], 'the chapter done; his fragment the Heights\' Chronicle\'s fourth (H4)');
 });

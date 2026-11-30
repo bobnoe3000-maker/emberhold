@@ -90,3 +90,6 @@ export function createAnimator() {
     return { dir: s.dir, frame, atk, step, swing, x: o.x, y: o.y };   // atk: the swing in progress (fx.js draws its trail / glint / cast); step / swing: this frame a foot came down / a swing began (the sound's cues)
   };
 }
+// (H4, the Praetory's Barracks Chapel) the guard-lamp hung on its chain over the floor (battle.js e.hung, till Brother Cobb's
+// key): how high, in sim tiles (a figure's air; Luminati's units are half), and how long it takes to drop when the chain goes
+export const LAMP_AIR = 5.2, LAMP_FALL = 0.32;

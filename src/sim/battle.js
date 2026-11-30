@@ -279,6 +279,11 @@ Object.assign(ENEMIES, {
 Object.assign(ENEMIES, {
   glasstouched: { ...ENEMIES.golem, interval: 1.7, speed: 2.5 },
 });
+// (H4, docs/heights-plan.md §4c: the Praetory) the Praetorian, the Empress's bound guard: the legion elite's numbers (the
+// legionary, his tower shield too), rimed. Bound, so undead in every family that holds him: a broken lamp lays him down
+Object.assign(ENEMIES, {
+  praetorian: { ...ENEMIES.legionary },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -368,6 +373,13 @@ export const FAMILIES = {
   // revenants, the Ashbound's mages, a glass-touched the elite
   split: { melee: ['revenant', 'glasstouched'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
   deep: { melee: ['glasstouched', 'revenant'], ranged: ['mage', 'mage'], elite: 'glasstouched', undead: (k) => k === 'revenant' || k === 'mage' },
+  // (H4, docs/heights-plan.md §4c) the Praetory: the Guard House's Praetorians and the Ashbound's revenants, their mages
+  // behind them, a Praetorian the elite; the Glass Keep's glass-touched and Praetorians, the same mages, a Praetorian the
+  // elite. (H5) the Hospice Charnel's: the house's dead and the glassed come in out of the cold, the Cult's inner priests
+  // among them, a revenant the elite
+  praetory: { melee: ['praetorian', 'revenant'], ranged: ['mage', 'mage'], elite: 'praetorian', undead: (k) => k === 'praetorian' || k === 'revenant' || k === 'mage' },
+  glasskeep: { melee: ['glasstouched', 'praetorian'], ranged: ['mage', 'mage'], elite: 'praetorian', undead: (k) => k === 'praetorian' || k === 'mage' },
+  charnel: { melee: ['revenant', 'glasstouched'], ranged: ['inner_priest', 'inner_priest'], elite: 'revenant', undead: (k) => k === 'revenant' },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -465,10 +477,29 @@ export const GOLD_DROP = 0.35;
 //           ('bossChoir' { …, landed: true, wake: [{ x, y, key, eid }], left }). Finite: once all are woken he fights
 //           alone. battle.choir lists them ({ x, y, key, told, woke }); a fight ended with him standing puts the woken back
 //           (endBattle), so the next fight's choir is whole; once he falls they stay gone for the visit
+//   standing (the guard-lamp, H4: the Praetory's Barracks Chapel) the lamp hangs on its chain over the altar (world.js
+//           `guard_lamp`: it opens there) with its guard of four Praetorians round it; while it hangs (`hung`) it can't be
+//           struck or hurt, never moves and never strikes ('combat' { t: 'immune' } on a blow). While it burns, a Praetorian
+//           who falls lies where he fell (the same unit: hp 0, `lying`, `dead` held, `riseAt`) and stands up again
+//           STANDING_S s later, whole ('bossStanding' { id, by, eid, x, y, coming: true, wind, at, n } then { …, landed: true });
+//           he pays nothing while he'll stand (no farm). Brother Cobb's key drops the chain LAMP_KEY_S s into the fight, or
+//           once a guard has fallen LAMP_TWICE times, told LAMP_WARN s ('bossLampDown' { id, by, x, y, coming: true, wind,
+//           why: 'key' | 'twice', cobb } then { …, landed: true, cobb }; battle.cobb the chapel's doorway, where Cobb stands).
+//           Down, it's struck as a boss, shielded by every Praetorian standing within LAMP_GUARD_R (`shieldBy`, 'bossShield'
+//           { id, by, x, y, ids } when they change): a blow on it is split evenly between it and each, theirs landing on them
+//           ('combat' { t: 'shared', x, y, id, by, amount }). Broken (lamps.js guard_lamp), every Praetorian in the fight
+//           lies down for good, freed ('lampBroken'; 'bossLampBroken' { id, by, x, y, ids })
+//   attention (the Glass Legate, H4: the Glass Keep's last hall) every ATTN_S s he calls the hall to attention, told
+//           ATTN_WARN s ('bossAttention' { id, by, x, y, coming: true, wind, hold, ground: { x0, y0, x1, y1 } }: the hall's
+//           middle third across its length, tiles, x1 and y1 exclusive); every foe on that ground but him holds its post,
+//           rooted, and takes no blow for ATTN_T s ('bossAttention' { …, landed: true, ground, rooted: [ids] } then { …,
+//           ended: true, rooted }; `attnUntil`; 'combat' { t: 'immune' } on a blow): the company spends the call on him. Each
+//           call brings ATTN_N of his guard out of the frozen ranks onto the ground while fewer than ATTN_MAX Praetorians
+//           stand (`called`: [{ id, x, y }] on the landing, among the rooted), so the hall is never his alone
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir' | 'standing' | 'attention', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -485,6 +516,8 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
+  guard_lamp: [1, 1.6],   // (H4: the atk its guard's, spawnWave. boss.mjs praetory 70 --floor 1, 12 seeds: won 12 of 12 in 106–149 s, the party's lowest 51–64 %, a median 58 %, the chain down at the second fall 14–19 s in; at [1.1, 1.7] it folds 3 of 12, at [1.15, 1.84] 6 of 12: the hall holds or folds, as the others: docs/heights-plan.md §4c as built)
+  glass_legate: [0.85, 2.0],   // (H4: boss.mjs praetory 72 --floor 2, 12 seeds: won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the party's lowest 42–60 %, a median 53 %; at 2.3 it folds 7 of 12; untuned every fight won at 58–66 %)
   glass_prior: [1.1, 2.6],   // (H3: boss.mjs at 68, 12 seeds: won 11 of 12 in 165–178 s (the loss a wipe at 56 s, the choir up round the healer), the party's lowest 51–59 %, a median 56 %, all eight of the choir woken every fight; at 2.7 it folds 3 of 4, at 2.6 none of 4 (1.0–1.5 HP): it holds or folds, as the other halls: docs/heights-plan.md §4b as built)
   rearguard: [1.37, 2.2],   // (H2: boss.mjs at 64, 12 seeds: won 11 of 12 in 134–165 s (the loss a wipe at 34 s, the escort up), the party's lowest 46–69 %, a median 61 %; at 2.4 it folds 2 of 12, as the other halls hold or fold: docs/heights-plan.md §4 as built)
 }) };
@@ -539,6 +572,12 @@ export const BOSSES = {
   // Cult's drawing of the light has woken him. The glass-touched's like, grander; his escort a revenant; his choir.
   // Prior Gervase (world doc v1.86 §3.4); his heirloom Gervase's Key
   glass_prior: { name: 'Prior Gervase', like: 'glasstouched', hp: 44, atk: 2.1, def: 2.0, speed: 2.4, xp: 17, gold: 52, mech: 'choir', escort: ['revenant'], heirloom: 'gervases_key' },
+  // (H4, docs/heights-plan.md §4c) the Praetory's two: the guard-lamp, the great pale-iron lamp the Praetorians were bound
+  // to, burning on its chain over the Barracks Chapel's altar (it neither moves nor strikes: its guard of four does; its
+  // heirloom All Posts Kept); the Glass Legate, the Empress's officer glassed at every joint in her hall, her letter to
+  // Livia at his belt (world doc §6; his heirloom the Legate's Case, the letter the Chronicle's)
+  guard_lamp: { name: 'The Guard-Lamp', like: 'praetorian', hp: 40, atk: 1, def: 2.0, speed: 0.01, xp: 17, gold: 52, mech: 'standing', escort: ['praetorian', 'praetorian', 'praetorian', 'praetorian'], heirloom: 'all_posts_kept' },
+  glass_legate: { name: 'The Glass Legate', like: 'praetorian', hp: 56, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 52, mech: 'attention', escort: ['praetorian', 'praetorian'], undead: true, heirloom: 'the_legates_case' },
   rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
@@ -564,6 +603,8 @@ export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G
 // the flag the first time sets. The Redhand: two of Nan Ruddock's crossbows (rogues with the heavy crossbow, the Redhand's
 // crossbowman's look), on the Pilgrims' Stair's Bell Ledge
 export const ALLY_BANDS = { redhand: { name: 'Redhand crossbow', cls: ['rogue', 'rogue'], grade: 'steady', weapon: 'heavybow', actor: 'redhand_crossbow', tag: 'redhand', event: 'redhandTurn', flag: 'redhand_turned' } };
+export const STANDING_S = 4, LAMP_KEY_S = 20, LAMP_WARN = 1.5, LAMP_TWICE = 2, LAMP_GUARD_R = 4;   // (H4: the guard-lamp's `standing`)
+export const ATTN_S = 12, ATTN_WARN = 1.5, ATTN_T = 4, ATTN_N = 2, ATTN_MAX = 4;   // (H4: the Glass Legate's attention, and the guard it calls out of the ranks)
 export const CHOIR_S = 10, CHOIR_WARN = 1.5, CHOIR_N = 2, CHOIR_MAX = 8;   // (H3: the Glass Prior's choir)
 export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.45;   // (H2: the rearguard's cornice)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
@@ -837,9 +878,13 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (b.camp) { spawnCamp(w, b); return; }                     // a spawn point's band (below)
     if (!b.boss && b.hallBoss && !raidRun() && !bossGone(state, b.hallBoss)) { b.boss = b.hallBoss; b.bossUp = false; }   // (his time up mid-visit: his wave next, v1.117)
     if (b.boss && !b.bossUp) {                                   // the hall opens with its boss and an escort (no tide yet)
-      const B = BOSSES[b.boss], [bx, by] = spot();
+      const B = BOSSES[b.boss], lampAt = B.mech === 'standing' ? propIn(w, b.room, 'guard_lamp') : null, [bx, by] = lampAt || spot();   // (H4: the guard-lamp opens where it hangs)
       const boss = foe(w, b.boss, lvl, bx, by, premiumOf(lvl), false, F, B);
-      B.escort.forEach((k, i) => { const [ex, ey] = onFloor(w, bx + (i % 2 ? 1.4 : -1.4), by + 1 + i * 0.4, bx, by); const u = foe(w, k, lvl, ex, ey, premiumOf(lvl), false, F); if (B.mech === 'vespers' && k === 'cantor') u.singer = boss.id; });
+      if (B.mech === 'standing') {                                // (H4) its guard of four round it, at the lamp's tune (it strikes nothing itself); Brother Cobb at the chapel's door
+        const T = tuneOf(b.boss, B);
+        B.escort.forEach((k, i) => { const [ex, ey] = onFloor(w, bx + (i % 2 ? 2.2 : -2.2), by + (i < 2 ? -1.6 : 2.2), bx, by); const u = foe(w, k, lvl, ex, ey, premiumOf(lvl), false, F); if (T) u.atk *= T.atk; });
+        battle.cobb = doorwayOf(w, b.room);
+      } else B.escort.forEach((k, i) => { const [ex, ey] = onFloor(w, bx + (i % 2 ? 1.4 : -1.4), by + 1 + i * 0.4, bx, by); const u = foe(w, k, lvl, ex, ey, premiumOf(lvl), false, F); if (B.mech === 'vespers' && k === 'cantor') u.singer = boss.id; });
       if (B.mech === 'cage') boss.cage = lantern(w, boss).id;
       b.bossUp = true; b.wave += 1;
       bus.emit('bossWave', { id: b.boss, name: B.name });
@@ -915,6 +960,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
     if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; u.choirT = 0; }
+    if (B && B.mech === 'standing') { u.hung = true; u.lampT = 0; u.lampTold = null; u.lampDue = 0; u.shieldBy = []; u.anchor = true; }   // (H4: up on its chain; once down, ground nobody stands in)
+    if (B && B.mech === 'attention') { u.attnT = 0; u.attnTold = null; u.attnOn = null; u.attnEnd = 0; }
     w.enemies.push(u);
     return u;
   }
@@ -1478,6 +1525,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function applyHit(att, tgt, r, isParty, w, heavy = false) {
     isParty = isParty || !!tgt.rival;                           // (a rival is a member: its guards count, and it goes down)
     if (r.miss) { bus.emit('combat', { t: 'miss', x: tgt.x, y: tgt.y, party: isParty }); return; }
+    if (!isParty && (tgt.hung || tgt.attnUntil > state.t)) { bus.emit('combat', { t: 'immune', x: tgt.x, y: tgt.y, id: tgt.id }); return; }   // (H4: the guard-lamp up on its chain; a foe at the Glass Legate's attention)
     let dmg = r.dmg;
     { const k = mode().dmg; if (k !== 1) dmg = Math.max(1, Math.round(dmg * k)); }   // (a bout: blows between companies land at BOUT.dmg)
     if (!isParty && battle && guardedHalf(tgt, w)) dmg = Math.max(1, Math.ceil(dmg / 2));   // Garrow's men stand / the Standard holds the line
@@ -1497,6 +1545,13 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const a = Math.min(tgt.ward, dmg); tgt.ward -= a; dmg -= a;
       if (!tgt.ward) bus.emit('combat', { t: 'wardBreak', x: tgt.x, y: tgt.y, id: tgt.id });
       if (!dmg) { bus.emit('combat', { t: 'warded', x: tgt.x, y: tgt.y }); return; }
+    }
+    if (!isParty && battle && tgt.shieldBy && tgt.shieldBy.length && dmg > 1) {   // (H4) the guard-lamp's guard: a blow on it split evenly between it and each Praetorian shielding it
+      const gs = tgt.shieldBy.map((id) => (w.enemies || []).find((o) => o.id === id && o.hp > 0 && !o.dead)).filter(Boolean);
+      if (gs.length) {
+        const share = Math.max(1, Math.floor(dmg / (gs.length + 1))); dmg = Math.max(1, dmg - share * gs.length);
+        for (const g of gs) { bus.emit('combat', { t: 'shared', x: g.x, y: g.y, id: g.id, by: tgt.id, amount: share }); applyHit(att, g, { dmg: share, crit: false, raw: true }, false, w); }
+      }
     }
     if (isParty && tgt.main && dmg > 1) {                       // a Bodyguard close by takes a share of what's aimed at the hero
       const g = allies(tgt).find((q) => q !== tgt && alive(q) && has(q, 'bodyguard') && hypot(q.x - tgt.x, q.y - tgt.y) <= FIGHT.bodyguardR);
@@ -1527,6 +1582,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (battle && battle.ring) { if (focusId === tgt.id) focusId = 0; }      // (the Ring: no wipe, they get up at the edge, ringTick)
       else if (battle && battle.side ? !tgt.ally && !state.party.some(alive) : !allies(tgt).some(alive)) { if (battle && battle.bout) boutOver(tgt.rival ? 'won' : 'lost', 'down'); else defeat(w); }   // (a stand: lost when the party's down, the allies or not; an ally down is only an ally down)
     }
+    else if (battle && tgt.kind === 'praetorian' && !tgt.lying && lampUp(w)) lieDown(tgt, lampUp(w));   // (H4: while the guard-lamp burns, he'll stand up again)
     else { tgt.dead = DEATH_T; reward(tgt); if (focusId === tgt.id) focusId = 0; }
   }
   const guardedHalf = (tgt, w) => halved(tgt, w.enemies);
@@ -1608,6 +1664,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function bossCleared(e) {
     if (!battle) return;
     battle.hazards = []; if (battle.flood) { battle.flood = 0; bus.emit('bossFlood', { id: e.boss, level: 0 }); }
+    if (e.attnOn) { bus.emit('bossAttention', { id: e.boss, by: e.id, x: e.x, y: e.y, ended: true, rooted: e.attnOn }); e.attnOn = null; }   // (H4: the Legate's call ends with him; its hold runs out by itself)
     const w = getWorld(), c = e.cage && (w.enemies || []).find((o) => o.id === e.cage && o.hp > 0 && !o.dead);
     if (c) { c.hp = 0; c.dead = DEATH_T; if (focusId === c.id) focusId = 0; freeing(c); }
   }
@@ -1632,6 +1689,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (first) broken.push(lamp);
       tally({ lamps: first ? 1 : 0, souls: first ? LAMPS[lamp].souls : 0 });
       bus.emit('lampBroken', { id: lamp, name: LAMPS[lamp].name, first, freed: bound.length, held: first ? LAMPS[lamp].souls : 0, x: e.x, y: e.y });
+      if (BOSSES[e.boss].mech === 'standing') {                        // (H4) the guard-lamp broken: its guard lying where they fell stay down too
+        const lying = (w.enemies || []).filter((o) => o.lying);
+        for (const o of lying) { o.lying = false; o.dead = DEATH_T; }
+        bus.emit('bossLampBroken', { id: e.boss, by: e.id, x: e.x, y: e.y, ids: [...bound, ...lying].filter((o) => o.kind === 'praetorian').map((o) => o.id) });
+      }
     }
     if (CAGE_KINDS.has(e.kind) && e.elite && w.kind === 'dungeon') {   // the band's elite: its cage, on the floor where it fell (or the nearest free tile)
       const fx = Math.floor(e.x), fy = Math.floor(e.y);
@@ -2705,6 +2767,40 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       return { x0, y0, x1: x1 + 1, y1 };
     });
   }
+  /** (H4) the middle of a prop of this kind in a room (the guard-lamp's spot), or null @param {any} w @param {number} room @param {string} kind */
+  function propIn(w, room, kind) {
+    for (const [k, v] of w.props || []) { if (v !== kind) continue; const c = w.level && w.level.cells.get(k); if (c && c.room === room) { const [x, y] = k.split(',').map(Number); return [x + 0.5, y + 0.5]; } }
+    return null;
+  }
+  /** (H4) a room's doorway: the middle of its tiles that touch a corridor (the Barracks Chapel has one, from the Guard Hall:
+   *  where Brother Cobb stands with his key) @param {any} w @param {number} room @returns {{ x: number, y: number }} */
+  function doorwayOf(w, room) {
+    let sx = 0, sy = 0, n = 0;
+    for (const [x, y] of battle.cells) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = w.level.cells.get(`${x + dx},${y + dy}`); if (c && c.kind === 'floor' && c.room < 0) { sx += x + 0.5; sy += y + 0.5; n++; break; } }
+    return n ? { x: sx / n, y: sy / n } : { x: battle.cells[0][0] + 0.5, y: battle.cells[0][1] + 0.5 };
+  }
+  /** (H4) the guard-lamp burning in this fight, or null @param {any} w */
+  const lampUp = (w) => (w.enemies || []).find((o) => o.boss && BOSSES[o.boss] && BOSSES[o.boss].mech === 'standing' && o.hp > 0 && !o.dead) || null;
+  /** (H4) the chain told: it comes down LAMP_WARN s on @param {any} e the lamp @param {'key' | 'twice'} why */
+  function lampTell(e, why) {
+    e.lampTold = why; e.lampDue = state.t + LAMP_WARN;
+    bus.emit('bossLampDown', { id: e.boss, by: e.id, x: e.x, y: e.y, coming: true, wind: LAMP_WARN, why, cobb: battle.cobb || null });
+  }
+  /** (H4) a Praetorian fallen while the lamp burns: he lies where he fell, the same unit, and stands up again STANDING_S s
+   *  on; nothing paid (he'll stand). His second fall while the lamp hangs tells the chain @param {any} g @param {any} lamp */
+  function lieDown(g, lamp) {
+    g.hp = 0; g.lying = true; g.dead = STANDING_S + 1; g.riseAt = state.t + STANDING_S; g.lain = (g.lain || 0) + 1;
+    g.poison = null; g.drain = null; g.moving = false; g.wind = 0; for (const h of HOLDS) g[h] = 0;
+    if (focusId === g.id) focusId = 0;
+    bus.emit('bossStanding', { id: lamp.boss, by: lamp.id, eid: g.id, x: g.x, y: g.y, coming: true, wind: STANDING_S, at: g.riseAt, n: g.lain });
+    if (lamp.hung && !lamp.lampTold && g.lain >= LAMP_TWICE) lampTell(lamp, 'twice');
+  }
+  /** (H4) the Glass Legate's ground: the hall's middle third along its length, its whole depth (tiles; x1, y1 exclusive) */
+  function attnGround() {
+    const g = battle.grid;
+    return g.gw >= g.gh ? { x0: g.x0 + Math.round(g.gw / 3), y0: g.y0, x1: g.x0 + Math.round(2 * g.gw / 3), y1: g.y0 + g.gh }
+      : { x0: g.x0, y0: g.y0 + Math.round(g.gh / 3), x1: g.x0 + g.gw, y1: g.y0 + Math.round(2 * g.gh / 3) };
+  }
   /** the Glass Prior's choir in the fight's room (H3: world.js `choir`, the `fused_pilgrim` props there, CHOIR_MAX at
    *  most, in the props' order), found once a fight: [{ x, y, key, told, woke }] @param {any} w */
   function choirOf(w) {
@@ -2947,6 +3043,37 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (c.held >= CAGE_OPEN) { c.open = true; const left = battle.cages.filter((q) => !q.open).length; bus.emit('bossCage', { id: e.boss, by: e.id, x: c.x, y: c.y, opened: true, left }); }
       }
       e.shields = battle.cages.filter((c) => !c.open).length;
+    } else if (B.mech === 'standing' && battle) {
+      // the guard-lamp (H4): Brother Cobb's key brings the chain down, told; its fallen guard stand up again; down, the
+      // Praetorians within LAMP_GUARD_R shield it
+      e.lampT += dt;
+      if (e.hung && !e.lampTold && e.lampT >= LAMP_KEY_S - LAMP_WARN) lampTell(e, 'key');
+      if (e.hung && e.lampTold && state.t >= e.lampDue) { e.hung = false; e.body = 0.5; bus.emit('bossLampDown', { id: e.boss, by: e.id, x: e.x, y: e.y, landed: true, cobb: battle.cobb || null }); }
+      for (const o of w.enemies) if (o.lying && state.t >= o.riseAt) {
+        o.lying = false; o.dead = 0; o.hp = o.maxHp; o.spawn = 0.5; o.cd = 0.6 + rng() * 0.4; o.moving = false;
+        bus.emit('bossStanding', { id: e.boss, by: e.id, eid: o.id, x: o.x, y: o.y, landed: true });
+      }
+      const ids = e.hung ? [] : w.enemies.filter((o) => o.kind === 'praetorian' && o.hp > 0 && !o.dead && !(o.spawn > 0) && hypot(o.x - e.x, o.y - e.y) <= LAMP_GUARD_R).map((o) => o.id);
+      if (ids.length !== e.shieldBy.length || ids.some((id, i) => id !== e.shieldBy[i])) bus.emit('bossShield', { id: e.boss, by: e.id, x: e.x, y: e.y, ids });
+      e.shieldBy = ids;
+    } else if (B.mech === 'attention' && battle) {
+      // the Glass Legate's attention (H4): the hall's middle third told, then every foe on it but him rooted and unhurt
+      e.attnT += dt;
+      if (e.attnOn && state.t >= e.attnEnd) { bus.emit('bossAttention', { id: e.boss, by: e.id, x: e.x, y: e.y, ended: true, rooted: e.attnOn }); e.attnOn = null; }
+      if (!e.attnTold && e.attnT >= ATTN_S - ATTN_WARN) { e.attnTold = attnGround(); bus.emit('bossAttention', { id: e.boss, by: e.id, x: e.x, y: e.y, coming: true, wind: ATTN_WARN, hold: ATTN_T, ground: e.attnTold }); }
+      if (e.attnT >= ATTN_S) {
+        const g = e.attnTold || attnGround(); e.attnT = 0; e.attnTold = null;
+        // his guard out of the frozen ranks onto the ground, two a call while fewer than ATTN_MAX of them stand
+        const mine = w.enemies.filter((o) => o.kind === 'praetorian' && o.hp > 0 && !o.dead).length, called = [];
+        for (let i = 0; i < Math.min(ATTN_N, ATTN_MAX - mine); i++) {
+          const cx = (g.x0 + g.x1) / 2, cy = (g.y0 + g.y1) / 2, [x, y] = onFloor(w, cx + (i ? 1.8 : -1.8), cy + (i ? 1 : -1), cx, cy);
+          const u = foe(w, 'praetorian', e.lvl, x, y, tough, false, F); u.attnOf = e.id; u.spawn = 0; called.push({ id: u.id, x: u.x, y: u.y });
+        }
+        const on = w.enemies.filter((o) => o !== e && o.hp > 0 && !o.dead && !o.rival && !(o.spawn > 0) && o.x >= g.x0 && o.x < g.x1 && o.y >= g.y0 && o.y < g.y1);
+        for (const o of on) { o.attnUntil = state.t + ATTN_T; o.rooted = Math.max(o.rooted || 0, ATTN_T); o.moving = false; }
+        e.attnOn = on.map((o) => o.id); e.attnEnd = state.t + ATTN_T; e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+        bus.emit('bossAttention', { id: e.boss, by: e.id, x: e.x, y: e.y, landed: true, ground: g, rooted: e.attnOn, called });
+      }
     } else if (B.mech === 'choir' && battle) {
       // the Glass Prior's choir (H3): CHOIR_N of the still rows told CHOIR_WARN s before he wakes them, then each steps out
       // of its glass as a glass-touched; once all are woken, nothing more
@@ -3167,13 +3294,17 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       }
       tickFields(w, dt);
       claims = new Map();
-      bodies = [...(alive(H) ? [{ x: p.x, y: p.y, src: H }] : []), ...state.party.slice(1).filter(alive), ...(battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0))];   // (the Downed take up no room)
-      const focus = focusId && foes.find((e) => e.id === focusId);
+      bodies = [...(alive(H) ? [{ x: p.x, y: p.y, src: H }] : []), ...state.party.slice(1).filter(alive), ...(battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0) && !e.hung)];   // (the Downed take up no room; H4: the guard-lamp up on its chain, walked under)
+      // (H4) what the company can strike: not the guard-lamp up on its chain, nor a foe at the Glass Legate's attention
+      const aim = foes.some((e) => e.hung || e.attnUntil > state.t) ? foes.filter((e) => !e.hung && !(e.attnUntil > state.t)) : foes;
+      // (H4) the guard-lamp down off its chain: the company goes for it (its guard stands up again while it burns), unless
+      // you've set them on something
+      const focus = (focusId && aim.find((e) => e.id === focusId)) || aim.find((e) => e.shieldBy && !e.hung && e.boss) || null;
       // party AI (in a bout the rival company's too, through the same turn: memberTurn, below)
       if (!battle.bout) for (const m of state.party) { if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt); if (m.knocked > 0) m.knocked = Math.max(0, m.knocked - dt); }   // (G5: the Green Warden's roots run out; H2: up off the cornice; a bout's are statusTick's)
-      state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, foes, w, dt, p, H, focus); });
-      if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, foes, w, dt, lead, lead, null)); }
-      if (battle.allies) { const lead = battle.allies.find(alive); if (lead) battle.allies.forEach((m, i) => { if (alive(m)) memberTurn(m, i + 1, foes, w, dt, lead, lead, null); }); }   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
+      state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, aim, w, dt, p, H, focus); });
+      if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, aim, w, dt, lead, lead, null)); }
+      if (battle.allies) { const lead = battle.allies.find(alive); if (lead) battle.allies.forEach((m, i) => { if (alive(m)) memberTurn(m, i + 1, aim, w, dt, lead, lead, null); }); }   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
       // enemy AI (leashed to the room)
       const living = ours().filter(alive);
       const hidden = living.filter((q) => !(q.buff && q.buff.smoke > 0)), targets = hidden.length ? hidden : living;   // Smoke Step: foes lose you
@@ -3191,6 +3322,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         }
         if (battle.ring && battle.ring.over) { e.moving = false; continue; }   // (the Ring's over: the Kingstone stands still, fallen or not)
         if (e.boss) bossMech(e, w, dt);
+        if (e.boss && BOSSES[e.boss].mech === 'standing') { statusTick(e, w, dt); e.moving = false; continue; }   // (H4: the guard-lamp neither moves nor strikes, its guard does; its venom and holds still run down)
         if (statusTick(e, w, dt)) continue;                                  // (Downed by its poison, or held)
         if (e.forging > 0) { e.moving = false; continue; }                  // (Oruth at his anvil: v1.126)
         if (e.singing > 0) { e.moving = false; continue; }                  // (Lucan singing: v1.154)
@@ -3223,7 +3355,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         else if (e.bolt) { if (d > (e.swarm ? e.range / 2 : e.range)) walk(t.x, t.y); else { e.moving = false; if (e.cd <= 0) attack(e, t, false, w, e); } }
         else melee(e, t, e, dt, w, false, walk);
       }
-      separate([...(alive(H) ? [{ ...H, x: p.x, y: p.y, isHero: true }] : []), ...state.party.slice(1).filter(alive), ...(battle && battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle && battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => !e.dead && e.spawn <= 0 && !e.inert && !e.down)], w, SEP_X, SEP_Y, 1, true);   // (a Downed hero shoves nobody: it had held a boss and the last companion apart for good; Teague's cage is carried, not shoved)
+      separate([...(alive(H) ? [{ ...H, x: p.x, y: p.y, isHero: true }] : []), ...state.party.slice(1).filter(alive), ...(battle && battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle && battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => !e.dead && e.spawn <= 0 && !e.inert && !e.down && !e.hung)], w, SEP_X, SEP_Y, 1, true);   // (a Downed hero shoves nobody: it had held a boss and the last companion apart for good; Teague's cage is carried, not shoved)
     }
     // wind-ups: blows land and bolts leave on the attack clip's impact frame
     if (pending.length) { const due = []; pending = pending.filter((q) => ((q.t -= dt) > 0 ? true : (due.push(q), false))); if (battle) for (const q of due) q.fn(); }

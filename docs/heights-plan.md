@@ -550,6 +550,205 @@ shut until revealed.
 - the doors (the Praetory on the overland; the Charnel's cellar door at the Hospice), the wall map, the minimap;
 - the Charnel's ossuary frozen; critic rounds.
 
+### The story as built (H4, H5)
+
+- **Canon** (world doc v1.87 §3.4, §5, §6, §7, §8): the Empress's guard were bound, but the Praetory kept a few living
+  men for its book and its keys; **the serjeant of the night** held the key to the guard-lamp's chain, and the night of the
+  Fall wrote *lamp out, guard down, gone for help* in the watch-book and walked down to Frosthold with the keys. The week
+  the bell rang all afternoon, one of the Cult's full lanterns went east along the rim to the Praetory and came back
+  without its lantern: the guard-lamp burns again, violet-white, and the guard keep their posts. The Praetory is the only
+  way into the Glass Keep, and the Kindler shut it rather than try the Legate. The Glass Legate dropped at the Fall with
+  Aurelle's last order the last thing he heard (*hold the hall, and keep this case for my sister*); the glass grew in at
+  his joints, and the Cult's drawing in the Soulcracks stood him up with the rest of the glassed.
+- **Brother Cobb** (`content/npcs/brother_cobb.json`, `cobb.ink`, hub `cobb_hub`, flag `met_cobb`; look
+  `npc_brother_cobb`): a lay brother, the woodpile and the roof; the serjeant's descendant (*"There's eleven greats in
+  that. I leave them off."*), with the Praetory's keys on a ring at Frosthold's old barracks door. His device: a thing
+  the guard's way first, then the house's (*"Watch relieved. That's the guard's word for it. Mine's: good."*), once a
+  knot. Look: stocky, bald with a grey fringe, ruddy, grey stubble; the house's undyed wool in a short tunic kilted to the
+  knee, a rope belt, a leather apron, bare forearms; a great ring of pale-iron keys at his hip; a pale-iron cloak-pin on
+  his collar, a lamp in a ring (the Praetory's badge); boots wrapped in sacking. Knots `cobb_praetory_offer` / `_active`
+  / `_turnin`, `cobb_keep_offer` / `_active` / `_turnin`, `cobb_lamp` (the fight told in-world, while *The Night Key*'s
+  in hand and the lamp stands), `cobb_grandad`, `cobb_keys`. Reads `q_ch6_the_praetory`, `q_ch6_the_glass_keep`,
+  `boss_guard_lamp`, `boss_glass_legate`, `boss_glass_prior`, `frag_heights_watch_book`, `frag_heights_chain_plate`.
+- ***The Night Key*** (`ch6_the_praetory`, Cobb's, 68–75, after *Home by Supper*; steps `guardhouse` (reach
+  `praetory` 1), `lamp` (boss `guard_lamp`); rewards share 0.5, lv 70, gold 1640). ***Into Her Hand***
+  (`ch6_the_glass_keep`, Cobb's, 70–75; steps `keep` (reach `praetory` 2), `legate` (boss `glass_legate`); share 0.5,
+  lv 72, gold 1700). The letter is no step of its own: it's in the Legate's case (fragment 8, `via: 'boss'`), and the
+  turn-in reads it to Cobb, who sends the company to the prior with it. Anselm's turn-in of *Home by Supper* now sends
+  the company to Cobb; Anselm has a greet line once the lamp's broken and once the Legate's down.
+- **The bosses' words:** *the guard-lamp* (display "The Guard-Lamp"), heirloom **All Posts Kept** (`all_posts_kept`, a
+  charm): *"The watch's word, round the lamp's rim. They kept it longer than anyone asked."*; *the Glass Legate*,
+  heirloom **the Legate's Case** (`the_legates_case`, an amulet): *"For the Lady Livia, into her hand and no one else's.
+  You were the nearest."* The Legate's look: an Ashbound officer in the Praetory's harness, a legate's crested helm and a
+  cloak frozen stiff, violet-white glass grown in at every joint (neck, shoulders, elbows, fingers, knees), lit from
+  inside; a sealed letter-case of pale iron and leather at his belt. The guard-lamp's: a pale-iron lamp the size of a
+  cauldron on a chain over the altar, burning the Soulcracks' violet-white; down, on the flagstones, still burning.
+- **The renderer's lines** (`bossLine`, the banner reads `${bossName} ${line[0]}`):
+  - `standing`: `['burns over the altar', "while it burns, its guard get up again: hold them till Brother Cobb's key"]`;
+    a Praetorian standing up again, a small banner *A Praetorian stands up again* · *"while the lamp burns"*;
+  - `lampdown`: `['comes down on its chain', 'strike the lamp: its guard close round it take a share of every blow']`,
+    after it *Brother Cobb: "Stand clear! That is, mind your heads."*;
+  - `attention`: `['calls the hall to attention', "his guard on the marked ground can't be hurt: strike the Legate"]`;
+  - the lamp broken: *The guard-lamp is broken* · *"the Empress's guard lie down at their posts"*; the Legate down:
+    *The Glass Legate holds out his case* · *"for the Lady Livia, into her hand"*.
+- **The Heights' Chronicle** (`content/lore/frag_heights_*.json`, set `heights`, Ink `frag_heights_count`; the night of
+  the Fall from up close): 1 `pilgrims_slip` (the Stair f1, shrine), 2 `lip_rule` (f2, Deacon Sumner's: the Cult collects
+  these), 3 `under_the_lip` (the Soulcracks f1, chest), 4 `pull_up_the_rope` (f2, Prior Gervase's), 5 `watch_book` (the
+  Praetory f1, chest), 6 `chain_plate` (f1, the guard-lamp's), 7 `to_my_legate` (f2, chest, the Empress's Study), 8
+  `let_them` (f2, the Glass Legate's): **Aurelle's last letter**, canon's word for word. Ilse's `ilse_read_heights`
+  (*"There. Something that says it for me."*), which sends the company to Anselm for the Charnel without guessing who's
+  in it. Leads `guardhouse`, `guardlamp`, `glasskeep`, `glasslegate` (by step), `heightschronicle`, `charnel`.
+- **The Hospice Charnel** (`content/sites/hospice_charnel.json`, hidden, a `shut` line): under the Long Dormitory, the
+  house's dead and whoever it found on the Stair that first winter. Its five spaces: `the_cold_stair` *The Cold Stair*
+  (entrance), `the_iced_shelves` *The Iced Shelves* (room), `the_boot_room` *The Boot Room* (offshoot: the dead's boots,
+  given to pilgrims who come up in bad ones), `the_priors_row` *The Priors' Row* (room: one niche empty, Gervase's),
+  `the_lip_shelf` *The Lip Shelf* (end: the vault). Keepsake **the Quiet Sister's Slate** (`the_quiet_sisters_slate`, a
+  charm): *"Wiped every evening but one corner. In the corner, in chalk: A."* The quiet sister came down off the Lip the
+  night the flame went out without a voice, wrote that she had no name to give, and swept the Stair every morning after.
+  Nobody says who she was (Anselm's `anselm_charnel` tells her as the house knows her); the slate is the player's to read.
+  It mirrors Lucan's canon ending (a lay brother who sweeps the Stair), and is the owner's to keep or cut.
+- **The Journal:** `end.heights` *Aurelle's letter is read* (the Throne "in a later update", as the Greenwood's interim
+  card was). **The site's words:** `content/sites/praetory.json` (69–72, two floors); `glass_keep.json` stays the parked
+  prototype's.
+
+### The sim as built (H4, H5)
+
+- **The site** (`sites.js`): `praetory` un-parked as the sheet (theme `dread`, `themes: ['dread', 'crypt']`, base 69,
+  `perFloor: 2`, two floors, `span: 4`, families `['praetory', 'glasskeep']`, `bosses: { 1: 'guard_lamp', 2:
+  'glass_legate' }`, `dress: ['frostkeep', 'palace']`), moved to the end of `SITES` after the Soulcracks so the bands read in
+  order. `glass_keep` stays parked (its plan floor 2's source). Gates before each hall (6 a run), stars (`PAR` [11, 16]), and
+  the raid (`RAID_SITES` takes it: a band site).
+- **One change from the sheet: the Barracks Chapel is floor 1's hall.** A floor's boss is its stairs-down hall's
+  (`bosses`, `bossAt`: the lore's `via: 'boss'`, `boss.mjs --floor 1`, the raid and the stars all read it there), and a
+  floor's last hall is large (`checkPlan`), so the chapel takes the Praetor's Door's space (48 × 40, level 70), the Praetor's
+  Door is its way down (`stair_back`: the stairs against its back wall's middle), and the Mess stays the Mess (level 69, its
+  chest). The story and the art were told as it landed.
+- **The plan** (`plans.js`): floor 1 the prototype as written, foes `praetory`, the Armoury and the chapel a level up;
+  floor 2 the parked `glass_keep`'s five rooms one to one, renamed as §4c (the Frozen Court, the Hall of Plaques, the
+  Empress's Study, the Long Gallery of Glass, the Legate's Hall), kit `palace`, foes `glasskeep`, the Soulcracks' glass in
+  two of them (`glass_shelves` in the gallery, `glass_spires` in the Legate's Hall). The palace kit's `PLAN_OB` is `[]` now:
+  nothing random stands in a Keep room's middle (a pillar a seed had stood in the Hall of Plaques' fight; the kit's only
+  other rooms are the parked prototype's). `checkPlan` clean.
+- **The chapel's pieces** (`world.js` `chapel_lamp`): **`chapel_altar`** (blocking; 2 along the back wall × 1, the anchor
+  its east tile, a `block` west of it) in the back wall's east third (the way in from the Guard Hall is the north wall's
+  west end, whose mouth refused the west third), and **`guard_lamp`** (FLAT, hung, walked under) 4 tiles in front of it;
+  caps 1 each. On every seed: the altar (175, 181), the lamp (175, 185), the stairs x 160–166. The chantry's pews against
+  the side walls, a chest.
+- **The Praetorian** (`battle.js`): `{ ...ENEMIES.legionary }` (his tower shield too), undead in every family that holds
+  him. Families `praetory` { praetorian, revenant · mage · elite praetorian }, `glasskeep` { glasstouched, praetorian ·
+  mage · elite praetorian }, `charnel` { revenant, glasstouched · inner_priest · elite revenant }.
+- **The guard-lamp** (`guard_lamp`, "The Guard-Lamp", `like: 'praetorian'`, hp 40, escort four Praetorians, heirloom
+  `all_posts_kept`; `lamps.js guard_lamp`, its own keeper, 16 souls). `STANDING_S` 4, `LAMP_KEY_S` 20, `LAMP_WARN` 1.5,
+  `LAMP_TWICE` 2, `LAMP_GUARD_R` 4.
+  - It opens on the `guard_lamp` prop, its guard placed round it, each at the lamp's `BOSS_TUNE` atk (the lamp strikes
+    nothing, so its tune is its guard's). `battle.cobb` is the chapel's doorway, where Brother Cobb stands (a point, not a
+    unit).
+  - While `hung`: no blow lands (`combat` { t: 'immune' }), the company's AI doesn't aim at it, nobody is shoved by it,
+    it never moves.
+  - While it burns, a Praetorian who falls **lies down, the same unit** (hp 0, `lying`, `dead` held, `riseAt`) and stands up
+    again `STANDING_S` later where he fell, whole, rising (`spawn` 0.5): `bossStanding` { id, by, eid, x, y, coming, wind,
+    at, n } then { …, landed }. **He pays nothing** while he'll stand (no XP, coin or count): the hall's no farm.
+  - The chain: told at 18.5 s (`why: 'key'`) or at a guard's second fall (`'twice'`), down 1.5 s on (`bossLampDown` { id,
+    by, x, y, coming, wind, why, cobb } then { …, landed, cobb }). In the boss runs it came down at the second fall every
+    time, 14–19 s in.
+  - Down: every Praetorian standing within 4 tiles shields it (`shieldBy`, `bossShield` { ids } on a change); a blow on
+    it is split evenly between it and each (`combat` { t: 'shared', id, by, amount } then the guard's own hit). The company
+    goes for the lamp once it's down unless you've set them on something (the AI's default focus).
+  - Broken: `lampBroken`; every bound foe standing lies down (lamps.js, as every lamp), the lying too
+    (`bossLampBroken` { ids }); the room fights on with the floor's own, as every hall after its boss.
+- **The Glass Legate** (`glass_legate`, `like: 'praetorian'`, hp 56, atk 2.2, escort two Praetorians, undead, heirloom
+  `the_legates_case`). `ATTN_S` 12, `ATTN_WARN` 1.5, `ATTN_T` 4, `ATTN_N` 2, `ATTN_MAX` 4. Told at 10.5 s, every 12 s
+  (`bossAttention` { coming, wind, hold, ground }: the hall's middle third along its length, its whole depth, tiles); on the
+  landing every foe on it but him is rooted and unhurt `ATTN_T` (`attnUntil`; `immune` on a blow; the AI aims elsewhere).
+  **One addition:** with only his escort the call held nobody after the first 20 s (`boss.mjs`: "held 0" in every fight), so
+  each call also brings two of his guard out of the frozen ranks onto the ground while fewer than four Praetorians stand
+  (`called` [{ id, x, y }] on the landing, among the rooted). Then { ended, rooted } 4 s on, or when he falls.
+- **The doors** (`outdoor.js`):
+  - **`PRAETORY_DOOR` [222, 94]**, the exit x 220–224, y 92.5–95.5: the watch gate at the ruin's north-east corner. The
+    sheet's `HEIGHTS.praetory` stood 19 tiles from `heights_praetory` (arena 25), with the track to the ruin through the camp.
+    The door is 28 tiles out; a spur of track [231, 100] → [227, 95] → [224, 94] off the one on round to the Glass Keep;
+    the arrival (226.5, 95.5), 27.3 from the camp. The door is in the scatter's `keepOut` and in `sights` (nothing tall
+    scattered in front of it), which moves a few peaks and rocks: the art's `pathing.mjs heights` wants re-measuring.
+  - **`CHARNEL_DOOR` [156, 221]**, the exit x 154–157, y 219.5–222.5: a cellar door at the Long Dormitory's west end,
+    south of the court, shut until the Chronicle is whole (a hidden site's: core.js). The arrival (152.5, 224.5).
+  - `visibility.mjs heights heights-town`: 15 and 9 subjects, 0 under half (the two doors and their arrivals among
+    them; Brother Cobb in Frosthold).
+- **Brother Cobb** (`npcs.js`): `['inn', [-4, 8]]` in Frosthold, (69.5, 63.5): the barracks' old door at the inn's west end.
+- **The chapters** (`quests.js`): `ch6_the_praetory` (68–75, after *Home by Supper*: `guardhouse` reach 1, `lamp` boss
+  `guard_lamp`; 0.5, lv 70, 1640) and `ch6_the_glass_keep` (70–75: `keep` reach 2, `legate` boss `glass_legate`; 0.5, lv
+  72, 1700), Cobb's, as the story wrote them. Journal leads `guardhouse` / `guardlamp`, `glasskeep` / `glasslegate`,
+  `heightschronicle` (n of 8), `charnel` (`storystatus.js heightsLeads`).
+- **The Chronicle** (`lore.js`): the eight `frag_heights_*` where the story put them; `SET_REVEALS.heights =
+  'hospice_charnel'`. The Legate's letter is found as he falls (`via: 'boss'`), the guard-lamp's plate as it breaks.
+- **The Hospice Charnel** (`sites.js`, `plans.js hospice_charnel`): secret, flat at 75, one floor of five spaces in the First
+  Barn's shape on the ossuary kit (the Cold Stair, the Iced Shelves, the Boot Room, the Priors' Row, the Lip Shelf: its vault
+  chest), family `charnel`, no boss, vault `the_quiet_sisters_slate` (`items.js`). Pace 3.7 min; par [4, 6].
+- **The audits:** `dress-audit.mjs praetory hospice_charnel`: 15 rooms, 0 over a cap; `--clear`, 8 seeds: 24 floors, 0
+  faults; `--lines`: the sim's dressing 0 runs, **the renderer's frostkeep `drift` 160 runs** on the Guard House (never
+  audited while the site was parked: the art's, `dresspieces.js`).
+- **Balance:**
+  - **The contract** at 69 and 72 (`smoke-test.mjs`, a check of its own for the band) passes: the right party 16, 15 waves at 69
+    and 15, 15 at 72; a lone hero down at 12 s at both; a room three up beats the right party at 167 s (69) and 251 s (72).
+  - **`roomlv.mjs`** at 69, 72 and 75 (the right party at the level, three up, alone; seeds 1 and 2) is the same before and
+    after to the wave and the second: 69 holds 15 and 15 waves (lowest 53 / 64 %), 72 beats 69 at 146 and 168 s, alone down
+    at 11 and 13 s; 72 holds 15 and 16 (62 / 62 %), 75 beats 72 at 119 and 214 s; 75 holds 15 and 15 (67 / 62 %), alone down
+    at 11 and 13 s. **No curve step** past 60 (`premium.js` unchanged).
+  - **Its own rooms** (seed 1): the Guard Hall at 69 held 14 waves (lowest 58 %), three up down at 52 s, alone at 10 s; the
+    Hall of Plaques at 71 held 13 (64 %), three up down at 106 s; the Iced Shelves at 75 held 15 (56 %), three up down at 72 s.
+- **The bosses** (12 seeds each):
+  - `boss.mjs praetory 70 --floor 1`: `BOSS_TUNE` [1, 1.6] (its atk the guard's), won 12 of 12 in 106–149 s, the party's
+    lowest 51–64 %, a median 58 %; the chain down at the second fall 14–19 s in every fight; 6–38 Praetorians stood up again a
+    fight. At [1.1, 1.7] it folds 3 of 12, at [1.15, 1.84] 6 of 12: it holds or folds, as the other halls.
+  - `boss.mjs praetory 72 --floor 2`: `BOSS_TUNE` [0.85, 2.0], won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the
+    party's lowest 42–60 %, a median 53 %, 9–15 calls a fight holding 26–49 foes in all. At 2.3 it folds 7 of 12; untuned every fight was won at
+    58–66 %. `boss.mjs` prints `chain down`, `stood`, `shared` and `attention (held)`.
+- **Pace** (`pace.mjs`, 3 seeds): the Praetory 10.6–11.8 min, a median 11.6, 31–35 waves, 6 gates, no wipes, par [11, 16]; the Charnel 3.7–4.1 min, a median 3.7, 13–15 waves, no wipes.
+
+### The art as built (H4, H5)
+
+The rounds in full: [art-critic-pass-praetory.md](./art-critic-pass-praetory.md).
+- **The figures** (`tools/actor-lab`, variants PR1, PRB1, PRB2, N41; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the Praetorian: Highmarch's legionary (the knight, the tower shield, the galea) in the Guard's blackened steel, gilt and
+    purple-black, a white crest; a pale iron mask where the face was, its slits lit the lamp's violet-white; snow on the crown,
+    rime on the pauldrons, icicles off the brim and the shield's top. He lies where he falls (his fall held, never faded) and
+    stands with Lie_StandUp;
+  - the Glass Legate: an Ashbound legate on the skeleton, a dark gilt cuirass, the Guard's cloak frozen stiff, a crested helm
+    worn side to side with a laurel, the crater's glass grown in at every joint, the sealed letter-case at his hip (leather
+    bound in pale iron, its red wax unbroken); 1.5× in his hall;
+  - the guard-lamp, built in code (`creatures.js guardlamp`): a six-sided lantern of pale iron a man and a half tall, its
+    panes the Soulcracks' violet-white (the story's), the Guard's laurel in gilt round its waist, the chain's last links off
+    its ring; its own clips (burning, a flare, a rock, going over on its side with its glass gone);
+  - Brother Cobb (the story's look, on the Barbarian): undyed wool, a rope belt, a leather apron, bare forearms, the great
+    ring of pale-iron keys at his hip, the Praetory's badge at his collar; portrait and character-window figure.
+- **The Barracks Chapel** (`world.js` `altar`, `lampFrame`; `hybrid.js` `lampOf`, `lampStill`): the altar against the back
+  wall; the lamp, the boss's own model, hung 2.6 units over the flags on a chain of thirty instanced links up into the dark,
+  its light a spell light over its glass; out of its fight the same model stood in, hung, or broken on the flags. Cobb stands
+  in the doorway from the Guard Hall on a gold ring (`battle.cobb`) and turns his key as the chain is told.
+- **The effects** (`skillfx.js`, `renderer.js`; the story agent's banners):
+  - standing: the lamp's light gathering in the fallen for his 4 s (a column over him from the first, climbing, motes, a ring
+    closing), a flash as he stands;
+  - the chain: Cobb's key glinting, sparks down the chain, its shiver (`lampDue`), the floor marked under the lamp; the drop
+    (0.32 s), a ring of dust, a jolt;
+  - the shield: a thread of the lamp's light to each guard within 4 tiles and a small shield over him (`shieldBy`); each
+    share a bead run down the thread;
+  - broken: a flash and a column, the glass bursting, a ring over the whole floor; the light sinking out of each guard's mask;
+  - the Legate's call: the marked third's edge in gilt, told and held, a ring and a post at each held foe, the called
+    Praetorians stepping out of the ranks with the rime cracking off them; *at attention* over a blow on a held foe.
+- **The frozen looks** (`convert.js` `SITE_KIT`, `KIT_LOOK.glasskeep`, `.iceossuary`, `iceDress`; `world.js` `rimed`,
+  `ICE_MAT`): the palace's and the crypt's stones, cloths and gilt in rimed twins (drained toward a blue-grey, rime on what
+  stands proud, the floors glazed), a frozen floor's pieces built through a builder that swaps them; icicles along the walls'
+  tops, snow drifted in clumps along their feet and through the doors; in the Glass Keep the crater's black glass over the
+  chequer near the walls and on the walls' tops, the sim's glass shelves and spires; a cold fill, the rooms' pools moonlit,
+  the candelabra warm. The frostkeep's drifts heaped in clumps of four for §4.6 (160 runs → 0).
+- **The doors**: the Praetory's watch gate, a gatehouse front of the fort's stone facing the spur, its doorway black, a torch
+  each side, its mass on the tiles the sim made solid for it (x 218–219, y 92–95); the Charnel's cellar door, its tiles cut a
+  step down into steps, the hatch's leaves laid back flat. The wall map pins the Praetory (the ruin's label kept); the land's
+  minimap carries both pins.
+- **The audits:**
+  - `visibility.mjs heights heights-town praetory-f1 praetory-f2 charnel-f1`: 49 subjects, 0 under half (15, 9, 9, 7, 9);
+  - `pathing.mjs`: heights through 292 (H3's 298), praetory-f1 49, praetory-f2 45, charnel-f1 158, each with 0 walked over;
+  - `dress-audit.mjs --lines praetory hospice_charnel --seeds 8`: 24 floors, 0 runs.
+
 ## 5. The steps
 
 | Step | What | State |
@@ -557,7 +756,7 @@ shut until revealed.
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
 | H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
-| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | building (2026-11-30; §4c) |
-| H5 | The Hospice Charnel (secret, 75) | building (2026-11-30; §4c, with H4) |
+| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | **Done** (2026-11-30; §4c as built; still open: the standing tell hard to see in a melee at phone size, the Guard House the brightest dungeon floor, the hung lamp reads as on the wall from the doorway, the Praetorian's shield navy, no sound cues) |
+| H5 | The Hospice Charnel (secret, 75) | **Done** (2026-11-30; §4c, with H4) |
 | H6 | The Heights' art pass | |
 | — | The Ember Throne (73–75), the finale: a plan of its own | |

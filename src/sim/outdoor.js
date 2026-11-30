@@ -1289,6 +1289,12 @@ export function furnaceHeaps() {
  *  middle, north-east of where the track used to end (≈ cracks + [−14, +6], [192, 158], stood 15 tiles inside the
  *  heights_cracks camp's arena: 25), the track run on round the first split's west end to it */
 export const CRACKS_DOOR = [194, 140.5];
+/** (H4, docs/heights-plan.md §4c) the Praetory's door, its watch gate: at the ruin's north-east corner (HEIGHTS.praetory
+ *  stood 19 tiles from the heights_praetory camp, inside its arena: 25), a step off the track on round to the Glass Keep */
+export const PRAETORY_DOOR = [222, 94];
+/** (H5) the Hospice Charnel's cellar door: at the Long Dormitory's west end, off the Hospice's court, nothing tall south-east
+ *  of it (the dormitory is north-east, the inn north) */
+export const CHARNEL_DOOR = [156, 221];
 export const HEIGHTS = { gate: [74, 100], hospice: [152, 204], lip: [158, 100], crater: [150, 64], throne: [150, 60], cracks: [206, 152], praetory: [214, 104],
   glass: [220, 34], tarn: [88, 142] };
 function buildHeights(seed) {
@@ -1310,7 +1316,8 @@ function buildHeights(seed) {
     { w: 3, surface: 'track', pts: [[158, 194], [168, 184], [158, 172], [170, 160], [160, 148], [172, 136], [162, 124], [168, 114], [lip[0], lip[1] + 6]] },   // the Pilgrims' Stair
     { w: 3, surface: 'track', pts: [[164, 107], [192, 112], [praetory[0] + 1, praetory[1] + 12]] },                      // the Lip to the Praetory
     { w: 3, surface: 'track', pts: [[praetory[0] + 1, praetory[1] + 12], [228, 114], [234, 84], [226, 56], [glass[0] + 0.5, glass[1] + 8]] },   // on round to the Glass Keep
-    { w: 2.5, surface: 'track', pts: [[171, 150], [186, 153], [188, 145], [CRACKS_DOOR[0] - 2, CRACKS_DOOR[1]]] },   // to the Soulcracks' edge (H3: on round the first split's west end to its door, between it and the next)
+    { w: 2.5, surface: 'track', pts: [[171, 150], [186, 153], [188, 145], [CRACKS_DOOR[0] - 2, CRACKS_DOOR[1]]] },
+    { w: 2.5, surface: 'track', pts: [[231, 100], [227, 95], [PRAETORY_DOOR[0] + 2, PRAETORY_DOOR[1]]] },   // (H4: off the track on round, up to the Praetory's watch gate)   // to the Soulcracks' edge (H3: on round the first split's west end to its door, between it and the next)
   ].map((r) => ({ ...r, pts: fillet(r.pts, Math.max(8, r.w * 2)) }));
   joinRoads(o, ROADS);
   o.roads.push(...ROADS);
@@ -1340,7 +1347,7 @@ function buildHeights(seed) {
   // THE PEAKS (their own stream): the crater's rim, broken only at the Lip; the crags behind Frosthold; peaks over the
   // whole north as the sketch has them; a range past the edges
   const mrng = mulberry32(streamSeed(seed, 4444)), F = (id) => ENV_FOOT[id] || [-10, -10, 10, 10];
-  const keepOut = [gate, hospice, lip, cracks, praetory, glass, tarn, [hospice[0] + 20, hospice[1] - 11], CRACKS_DOOR], sights = [gate, [gate[0] + 22, gate[1]], hospice, lip, cracks, praetory, glass, [165, 150]];   // (and where you arrive; H2: the Stair's door at the Hospice's north-east gate, nothing scattered on it)
+  const keepOut = [gate, hospice, lip, cracks, praetory, glass, tarn, [hospice[0] + 20, hospice[1] - 11], CRACKS_DOOR, PRAETORY_DOOR, CHARNEL_DOOR], sights = [gate, [gate[0] + 22, gate[1]], hospice, lip, cracks, praetory, glass, [165, 150], PRAETORY_DOOR];   // (H4, H5: the Praetory's and the Charnel's doors, nothing scattered on them; the Praetory's, nothing tall in front)   // (and where you arrive; H2: the Stair's door at the Hospice's north-east gate, nothing scattered on it)
   const clear = (x, y, r = 18) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 40, 22)
     && hypot(x - 60, y - 98) > 26 && hypot((x - crater[0]) / 40, (y - crater[1]) / 27) > 1;
   for (let a = 0; a < 6.2832; a += 0.21) {                                                      // the rim: rocks and crags, the Lip left open
@@ -1393,8 +1400,18 @@ function buildHeights(seed) {
   // arena of the camp at the edge (heights_cracks, its dead out of the splits: the chapter's first step), and you come back
   // out on the track a step west of it
   o.exits.push({ x0: CRACKS_DOOR[0] - 2, y0: CRACKS_DOOR[1] - 1.5, x1: CRACKS_DOOR[0] + 3, y1: CRACKS_DOOR[1] + 1.5, to: 'dungeon', site: 'soulcracks' });
+  // (H4) the Praetory's door: its watch gate at the ruin's north-east corner (PRAETORY_DOOR), the ruin west and south-west
+  // of it, the track's flat ground south-east; 28 tiles from the heights_praetory camp (its arena 25), and you come back out
+  // on the spur a step east. (H5) the Hospice Charnel's cellar door at the Long Dormitory's west end (CHARNEL_DOOR), shut
+  // until the Heights' Chronicle is whole (a hidden site's door: core.js); you come back out on the court's snow south-west
+  o.exits.push({ x0: PRAETORY_DOOR[0] - 2, y0: PRAETORY_DOOR[1] - 1.5, x1: PRAETORY_DOOR[0] + 2, y1: PRAETORY_DOOR[1] + 1.5, to: 'dungeon', site: 'praetory' });
+  // (H4) the watch gate's front, drawn west of the door (its piers and the mass behind, two tiles deep): solid, so the
+  // drawn gate and the ground the sim walks agree (pathing.mjs)
+  for (let x = PRAETORY_DOOR[0] - 4; x <= PRAETORY_DOOR[0] - 3; x++) for (let y = PRAETORY_DOOR[1] - 2; y <= PRAETORY_DOOR[1] + 1; y++) oBlock(o, x, y);
+  o.exits.push({ x0: CHARNEL_DOOR[0] - 2, y0: CHARNEL_DOOR[1] - 1.5, x1: CHARNEL_DOOR[0] + 1, y1: CHARNEL_DOOR[1] + 1.5, to: 'dungeon', site: 'hospice_charnel' });
   o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 },
-    pilgrims_stair: { x: hospice[0] + 25.5, y: hospice[1] - 7.5 }, soulcracks: { x: CRACKS_DOOR[0] - 4.5, y: CRACKS_DOOR[1] + 1 } };   // (H2: out of the gate east of the door, between the inn and the north wall's west end: north-west of it the stair foot's rock hid you, 33 %; visibility.mjs heights)
+    pilgrims_stair: { x: hospice[0] + 25.5, y: hospice[1] - 7.5 }, soulcracks: { x: CRACKS_DOOR[0] - 4.5, y: CRACKS_DOOR[1] + 1 },
+    praetory: { x: PRAETORY_DOOR[0] + 4.5, y: PRAETORY_DOOR[1] + 1.5 }, hospice_charnel: { x: CHARNEL_DOOR[0] - 3.5, y: CHARNEL_DOOR[1] + 3.5 } };   // (H2: out of the gate east of the door, between the inn and the north wall's west end: north-west of it the stair foot's rock hid you, 33 %; visibility.mjs heights)
   o.spawn = o.arrivals.default;
   return o;
 }

@@ -1,0 +1,14 @@
+{
+  "id": "brother_cobb",
+  "name": "Brother Cobb",
+  "role": [
+    "giver"
+  ],
+  "town": "frosthold",
+  "region": "heights",
+  "look": "npc_brother_cobb",
+  "portrait": "npc_brother_cobb",
+  "dialogue": "cobb",
+  "knot": "cobb_hub",
+  "note": "A lay brother of the house at Frosthold (world doc v1.87 §3.4): not vowed; the woodpile, the goats' leavings for the fires, the roof. Keeps the Praetory's keys on a great ring at the old barracks door, as his family has since the night of the Fall: his forebear was the Praetory's serjeant of the night, a living man among the bound guard, who held the key to the guard-lamp's chain. 'A Praetorian's grandson'; he leaves off the greats. His one device (copy-review §8, at most once a knot): he says a thing the guard's way first, as it was drilled at the family table, then the house's way, plainly. Gives and takes in The Night Key (ch6_the_praetory: the guard-lamp in the Barracks Chapel, battle.js guard_lamp) and Into Her Hand (ch6_the_glass_keep: the Glass Legate, and Aurelle's letter). Reads boss_glass_prior, boss_guard_lamp, boss_glass_legate. Look: stocky, bald with a grey fringe, ruddy, grey stubble; undyed short tunic kilted to the knee, rope belt, leather apron, bare forearms; a great ring of pale-iron keys at his hip; a pale-iron cloak-pin on his collar, a lamp in a ring; boots wrapped in sacking."
+}
