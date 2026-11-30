@@ -34,11 +34,13 @@ export const PAR = {
   root_granary: [11, 16],   // (G5: 11.0, pace.mjs three seeds)
   pilgrims_stair: [9, 14],   // (H2: 9.1, pace.mjs three seeds)
   soulcracks: [10, 15],   // (H3: 10.1, pace.mjs three seeds)
+  praetory: [11, 16],   // (H4: 11.4, pace.mjs three seeds)
   // one floor, no boss, and the secrets: pace.mjs walked to their end as the stars do (v1.146: the end room's chest, or the
   // vault), 3 seeds: medians 3.9, 5.0 (the inn, once its cellar hall had its chest), 6.6, 3.9, 7.5 min
   haddow_crypt: [4, 6], shuttered_inn: [5, 8], lamp_fort: [5, 7],   // (v1.151: the Lamp Fort, 4.1)
   ninth_milestone: [7, 10], reedholm_undercroft: [4, 6], ninth_vault: [8, 12], sisters_cabin: [8, 12],
   first_barn: [4, 6],   // (G6: 3.2, pace.mjs three seeds)
+  hospice_charnel: [4, 6],   // (H5: 3.7, pace.mjs three seeds)
 };
 
 /** the stars a finished run earns @param {string} site @param {number} secs @param {number} downs @returns {number} */

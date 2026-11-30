@@ -217,6 +217,9 @@ Object.assign(PLAN_THEME, { granary: 'storehouse', rootvault: 'crypt' });
 // (H3) the Soulcracks: nothing stands out on a crack's floor but its own glass (the recipes); the pilgrims' lanterns at
 // its doorways, the Cult's
 Object.assign(PLAN_OB, { glasscrack: [] });
+// (H4) the Glass Keep (the palace kit, the Praetory's floor 2; its only other room the parked glass_keep's): nothing stands
+// out in its middles but its own glass, as in every Heights room (a pillar a seed stood in the Hall of Plaques' fight)
+Object.assign(PLAN_OB, { palace: [] });
 Object.assign(DOOR_LIGHT, { glasscrack: 'lantern' });
 Object.assign(PLAN_THEME, { glasscrack: 'cave' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
@@ -534,10 +537,11 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'light_seams': for (const [u, v] of [[-0.34, -1], [0.56, -1], [1, -0.24]]) putAt(u * L, v * Wd, 'light_seam'); break;
       case 'lantern_racks': for (const u of [-0.14, 0.72]) unit(u * L, -Wd, -1, 0, 0, 0, 'lantern_rack'); break;
       // ── the Praetory (H4, docs/heights-plan.md §4c; plans.js praetory): the Barracks Chapel's altar against the back wall in
-      // its west third (the Praetor's Door, the way down, takes the back wall's middle: `stair_back`), 2 along the wall (the
-      // anchor its east tile, a `block` west of it), and the guard-lamp hung on its chain 4 tiles in front of it, where its
-      // fight opens (battle.js `standing`: the lamp is struck there once Brother Cobb's key brings the chain down)
-      case 'chapel_lamp': if (unit(-L * 0.5, -Wd + 1, -1, 0, 0, 0, 'chapel_altar')) putAt(-L * 0.5, -Wd + 5, 'guard_lamp'); break;
+      // its east third (the Praetor's Door, the way down, takes the back wall's middle: `stair_back`; the way in from the
+      // Guard Hall its west end), 2 along the wall (the anchor its east tile, a `block` west of it), and the guard-lamp hung
+      // on its chain 4 tiles in front of it, where its fight opens (battle.js `standing`: the lamp is struck there once
+      // Brother Cobb's key brings the chain down)
+      case 'chapel_lamp': if (unit(L * 0.5, -Wd + 1, -1, 0, 0, 0, 'chapel_altar')) putAt(L * 0.5, -Wd + 5, 'guard_lamp'); break;
       case 'choir': for (const u of [-0.66, -0.48, 0.48, 0.66]) for (const v of [-0.74, -0.5]) putAt(u * L, v * Wd, 'fused_pilgrim');
         for (const [u, v] of [[-0.9, -0.2], [0.9, -0.36], [-0.86, 0.46], [0.84, 0.4]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open

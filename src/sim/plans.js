@@ -977,7 +977,7 @@ export const PLANS = {
       { id: 'the_mess', name: 'The Mess', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'praetory',
         dress: ['frozen_guards', 'braziers', 'chest'], note: 'The guard\'s mess, the bowls frozen to the boards; somebody has lit the braziers again.' },
       { id: 'the_barracks_chapel', name: 'The Barracks Chapel', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 1, kit: 'frostkeep', foes: 'praetory', boss: 'guard_lamp',
-        dress: ['chapel_lamp', 'chantry_pews', 'banners', 'chest', 'stair_back'], note: 'The guard\'s chapel, the lamp on its chain over the altar still burning, its guard round it. The Praetor\'s Door behind the altar, and nobody to open it.' },
+        dress: ['chapel_lamp', 'chantry_pews', 'chest', 'stair_back'], note: 'The guard\'s chapel, the lamp on its chain over the altar still burning, its guard round it. The Praetor\'s Door behind the altar, and nobody to open it.' },
     ], halls: [
       { from: 'the_watch_gate', to: 'the_guard_hall', x: 32, y: 44, w: 10, h: 10 },
       { from: 'the_guard_hall', to: 'the_armoury', x: 52, y: 20, w: 10, h: 10 },

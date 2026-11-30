@@ -1462,5 +1462,23 @@
   "shape": "thin",
   "frame": "strong",
   "expression": "stern"
+ },
+ "brother_cobb": {
+  "skin": "rose",
+  "hair": "receding",
+  "hairColor": "grey",
+  "brows": "heavy",
+  "browColor": "grey",
+  "eyes": "round",
+  "iris": "brown",
+  "mouth": "line",
+  "nose": "broad",
+  "beard": "stubble",
+  "beardColor": "grey",
+  "marks": [
+   "blush"
+  ],
+  "shape": "round",
+  "expression": "neutral"
  }
 }

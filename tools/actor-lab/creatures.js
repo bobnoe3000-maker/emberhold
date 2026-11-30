@@ -1724,7 +1724,7 @@ const ratking = (o = {}) => rat({ fur: '#3a342e', belly: '#5a5048', furTop: '#54
 const spiderqueen = (o = {}) => spider({ body: '#1e1622', band: '#6a4864', mark: '#e2d8c2', eyes: '#78c038', seed: 37, ...o, queen: true });
 // ── the guard-lamp (the Praetory's Barracks Chapel: docs/heights-plan.md §4c; world doc §3.4) ──────────────────────────
 // The lamp that stands the Empress's guard up again where they fall: a great lantern of pale iron as tall as a man and a
-// half, six-sided, its panes the pale gold of the light the Praetorians' masks are lit with, banded at its foot, waist and
+// half, six-sided, its panes lit the Soulcracks' violet-white (the story's: the light the Praetorians' masks are lit with), banded at its foot, waist and
 // eave, a crown of spikes round its eave and the Guard's laurel in gilt round its waist, a pyramid roof and a ring at the top
 // with the chain's last links hanging off it (the chain it hung by: Brother Cobb's key let it go). It stands on a three-footed
 // pan. It never moves or strikes: it burns (Idle: the flame and the panes breathing, the lantern still), flares when its
@@ -1734,7 +1734,7 @@ function guardlamp(o = {}) {
   const R = new Rig(o.seed || 71); R.crease = (34 * Math.PI) / 180; R.mottle = 0.06;
   const iron = new THREE.Color(o.iron || '#a8aaa4'), ironHi = new THREE.Color('#d0d2cc'), ironLo = new THREE.Color('#4a4c4a'), gilt = new THREE.Color('#c8a24e'), soot = new THREE.Color('#2a2826');
   const ironC = (p, n) => (n.y > 0.55 ? mixC(iron, ironHi, (n.y - 0.55) * 2) : n.y < -0.4 ? ironLo : iron);
-  const pane = new THREE.Color(o.pane || '#ffd88a'), flame = new THREE.Color('#fff0c0');
+  const pane = new THREE.Color(o.pane || '#d8ccff'), flame = new THREE.Color('#f6f0ff');   // (the story's: it burns the Soulcracks' violet-white, the light the Cult filled its lanterns from)
   R.bone('root', null, V(0, 0, 0)); R.bone('body', R.by.get('root'), V(0, 0.1, 0)); R.bone('glass', R.by.get('body'), V(0, 0.78, 0)); R.bone('flame', R.by.get('body'), V(0, 0.7, 0));
   const hex = (r, y, h, top = r) => new THREE.CylinderGeometry(top, r, h, 6, 1).rotateY(Math.PI / 6).translate(0, y + h / 2, 0);
   // the pan and its three feet (claws of iron)
@@ -1766,7 +1766,7 @@ function guardlamp(o = {}) {
     clip(R, 'Death', 1.4, (t) => { const f = ease(0.08, 0.6, t), b = bell(0.6, 0.7, 0.85, t), g = 1 - ease(0.0, 0.18, t), fl = 1 - ease(0.05, 0.4, t);
       return { q: { body: qe(0.05 * S(t * 6) * (1 - f), 0, 1.42 * f - 0.08 * b) }, p: { body: V(0.18 * f, -0.02 * f, 0) }, s: { glass: V(Math.max(0.001, g), Math.max(0.001, g), Math.max(0.001, g)), flame: V(Math.max(0.001, fl), Math.max(0.001, fl), Math.max(0.001, fl)) } }; }),
   ];
-  return { root: R.mesh('#ffd070', 1.5), clips };
+  return { root: R.mesh('#b49cff', 1.5), clips };
 }
 
 const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp };

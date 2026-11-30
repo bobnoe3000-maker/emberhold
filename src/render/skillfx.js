@@ -60,9 +60,9 @@ const C = {
   tally: [255, 176, 70], tallyHot: [255, 232, 180],
   // (H3) the crater's glass, violet-white, and the Ember's light in it
   glass: [190, 160, 255], glassHot: [240, 232, 255],
-  // (H4, the Praetory) the guard-lamp's pale gold (the Praetorians' masks are lit with it), and the Legate's order in the
-  // old harness's gilt; its held ground's edge the glass's white
-  lamp: [255, 212, 120], lampHot: [255, 244, 210], attn: [255, 200, 110], attnHot: [255, 240, 200],
+  // (H4, the Praetory) the guard-lamp's light, the Soulcracks' violet-white it burns (the Praetorians' masks are lit with it:
+  // the story's), and the Legate's order in the old harness's gilt
+  lamp: [196, 172, 255], lampHot: [244, 238, 255], attn: [255, 200, 110], attnHot: [255, 240, 200],
   // (the Pilgrims' Stair, H2) the cornice's snow catching the cold sun, its spindrift; the Redhand's red turned friendly
   snow: [200, 232, 255], snowHot: [246, 252, 255], redhand: [255, 110, 80],
   // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
@@ -739,7 +739,7 @@ export function createSkillFX(P) {
     },
     // ── the Praetory's (H4, docs/heights-plan.md §4c) ───────────────────────────────────────────────────────────────
     // a Praetorian fallen while the guard-lamp burns ('bossStanding' coming, its wind the 4 s he lies, e.tid his id): the
-    // lamp's pale gold gathering in him, motes rising off where he lies, few and slow at first, thicker and higher as he
+    // lamp's violet-white gathering in him, motes rising off where he lies, few and slow at first, thicker and higher as he
     // comes, a ring on the floor closing in on him, and in its last half second a column standing up out of him
     boss_standing_told(ctx) {
       const { t, e, Tq, seed } = ctx, life = e.life || MORE.boss_standing_told, u = clamp01(t / life);
@@ -793,7 +793,7 @@ export function createSkillFX(P) {
       flush(C.lampHot, 1.1);
     },
     // one of the guard lying down at his post ('bossLampBroken' ids, at each): the light going out of his mask, a mote of the
-    // lamp's gold sinking from his head to the floor and a faint ring as it goes out
+    // lamp's light sinking from his head to the floor and a faint ring as it goes out
     guard_lie(ctx) {
       const { t, Tq } = ctx, u = ease(clamp01(t / 1.0)), k = clamp01((MORE.guard_lie - t) / 0.5);
       over(Tq, 0.6); disc(Tq.sx, Tq.sy - 34 + 30 * u, 2.4 - 1.2 * u, 1.3 * (1 - u * 0.7) * k, 1); flush(C.lampHot, 1.0);
@@ -1062,7 +1062,7 @@ export function createSkillFX(P) {
       }
     }
     // (H4) the guard-lamp down, its guard shielding it (battle.js e.shieldBy: the Praetorians standing within 4 tiles take a
-    // share of every blow on it): a thread of its gold from the lamp to each and a small shield over each of them; and the
+    // share of every blow on it): a thread of its light from the lamp to each and a small shield over each of them; and the
     // Glass Legate's held (renderer's `held`: e.attnUntil not yet past), a gilt ring at their feet, their post
     for (const v of foes) {
       const u = v.u;
