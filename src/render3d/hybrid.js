@@ -27,6 +27,7 @@ import { RINGS, paidFor } from '../sim/ring.js';
 import { QS } from '../sim/quests.js';
 import { lookOf } from './looks.js';
 import { HW, HH, ZH, project } from '../render/iso.js';
+import { LAMP_AIR } from '../render/anim.js';
 import { DAY_S } from '../sim/heroes.js';
 import { PART_S } from '../sim/npcs.js';
 import { CAGE_KINDS } from '../sim/lamps.js';
@@ -121,8 +122,27 @@ const goneBuf = /** @type {string[]} */ ([]);
 // it hangs (its figure's air: renderer.js lampAir), whether it burns, and the chain shivering while Cobb's key is told (the
 // sim's lampDue). None when there's no lamp in the fight; the same object each frame
 const lampBuf = { x: 0, z: 0, air: 0, lit: true, shake: 0, hung: true };
+/** where a floor's guard-lamp hangs (its prop, sim tiles), found once a world; null on any floor without one */
+const lampSpots = new WeakMap();
+function lampSpot(w) {
+  if (lampSpots.has(w)) return lampSpots.get(w);
+  let at = null; for (const [k, v] of w.props || []) if (v === 'guard_lamp') { const [x, y] = k.split(',').map(Number); at = { x: x + 0.5, y: y + 0.5 }; break; }
+  lampSpots.set(w, at); return at;
+}
+const LAMP_BIG = 1.5 * 88 / 114, lampIdle = { name: 'boss_guard_lamp', cw: 114 * LAMP_BIG, col: 0, row: 2, x: 0, z: 0, air: 0, fade: 0, flash: 0, warn: 0, key: 'lamp:still', clipEnd: '' };
+const lampBroken = (sim) => (sim.state.lampsBroken || []).includes('guard_lamp');
+/** the lamp's stand-in figure while no fight holds it (renderer.js draws the boss while one does) */
+function lampStill(sim, origin) {
+  const at = lampSpot(sim.world); if (!at || (sim.world.enemies || []).some((o) => o.kind === 'guard_lamp')) return null;
+  const out = lampBroken(sim);
+  lampIdle.x = (at.x - origin.x) / 2; lampIdle.z = (at.y - origin.y) / 2; lampIdle.air = out ? 0 : LAMP_AIR / 2; lampIdle.clipEnd = out ? 'death' : '';
+  lampIdle.col = out ? 0 : Math.floor(performance.now() / 250) % 8;   // (its idle at the atlas's 4 a second)
+  return lampIdle;
+}
 function lampOf(sim, draws, origin) {
-  const e = (sim.world.enemies || []).find((o) => o.kind === 'guard_lamp'); if (!e) return null;
+  const e = (sim.world.enemies || []).find((o) => o.kind === 'guard_lamp');
+  if (!e) { const at = lampSpot(sim.world); if (!at) return null; const out = lampBroken(sim);   // (out of its fight: hung, or broken on the flags)
+    lampBuf.x = (at.x - origin.x) / 2; lampBuf.z = (at.y - origin.y) / 2; lampBuf.air = out ? 0 : LAMP_AIR / 2; lampBuf.lit = !out; lampBuf.hung = !out; lampBuf.shake = 0; return lampBuf; }
   const d = draws.find((q) => q.u === e);
   lampBuf.x = (e.x - origin.x) / 2; lampBuf.z = (e.y - origin.y) / 2; lampBuf.air = d && d.air ? d.air / 2 : 0;
   lampBuf.lit = e.hp > 0 && !e.dead; lampBuf.hung = !!e.hung;
@@ -409,6 +429,9 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         if (hz.kind === 'pitch') { hazards.push({ kind: 'pitch', key: `${hz.from}:${hz.x}:${hz.y}`, age: sim.state.t - (hz.from ?? 0), x: (hz.x - origin.x) / 2, z: (hz.y - origin.y) / 2, r: (hz.r || PITCH_R) / 2, col: [16, 10, 6], rim: [255, 120, 36], a: fade }); continue; }
         hazards.push({ x: (hz.x - origin.x) / 2, z: (hz.y - origin.y) / 2, r: (hz.r * Math.SQRT2) / 2, col: hz.kind === 'sluice' ? [24, 40, 14] : [26, 20, 14], rim: hz.kind === 'sluice' ? [104, 132, 52] : [128, 104, 64], a: fade });
       }
+      // (H4) the guard-lamp out of its fight: the boss's own model stood in, hung on its chain over the altar (its idle), or,
+      // broken (the sim's lampsBroken), lying on the flags where it fell (its fall's last frame); lampOf draws its chain
+      { const st = lampStill(sim, origin); if (st) actors.push(st); }
       state.actors = actors.length; state.rings = rings.length; state.pots = potsNow.length;   // (dev: what this frame stood up)
       const p = sim.state.player, wx = sim.world.kind === 'dungeon' ? null : weatherNow(sim);
       const arena = !!sim.world.arena;                       // (the Bowl's Quarry Ring: a bright day, whatever the hour, convert.js arena)

@@ -1,6 +1,6 @@
 // The Pilgrims' Stair and the Praetory (docs/pass-dungeon.md; docs/dungeon-looks-plan.md items 13 and 10, from the owner's
-// three references): a mountain pass in the open air, and a fortress frozen through. The sim's side: the Praetory a parked
-// site in the Heights, one authored floor on the one-floor template, each room dressed as plans.js writes it, the fighting
+// three references): a mountain pass in the open air, and a fortress frozen through. The sim's side: the Praetory's first
+// floor (a parked site until H4: its band's checks are test/praetory.test.mjs's), each room dressed as plans.js writes it, the fighting
 // rooms' middles open, nothing on the stairs or in a doorway, every room reached (the Stair, un-parked at H2, is
 // test/pilgrims-stair.test.mjs's, its prototype's checks moved there with it). The renderer's: the pass's ledges under a held
 // day, the rock only behind a ledge and never before one, the drop past it, its two bridges' planks and a frozen river under
@@ -21,22 +21,20 @@ const propsOf = (w, part) => {
   return out;
 };
 
-test('the Praetory: a parked trial in the Heights at 70, one authored floor, its plan sound', () => {
-  for (const [id, base, family, kits] of [['praetory', 70, 'siege', ['frostkeep']]]) {
-    const S = SITES[id];
-    assert.ok(S && S.plan && S.flat && S.parked, `${id}: authored, flat, parked`);
-    assert.equal(S.region, 'heights'); assert.equal(S.floors, 1); assert.equal(S.family, family); assert.equal(S.base, base);
-    assert.ok(!siteOpen(id, []), `${id}: no door on any land yet`);
-    assert.deepEqual(checkPlan(PLANS[id]), []);
-    const spaces = PLANS[id].floors.flatMap((f) => f.spaces);
-    assert.equal(spaces.length, 5); assert.ok(spaces.every((s) => kits.includes(s.kit)), `${id}: its kits`);
-  }
+test('the Praetory: un-parked at H4 (test/praetory.test.mjs), its first floor still the frostkeep prototype, its plan sound', () => {
+  const S = SITES.praetory;
+  assert.ok(S && S.plan && S.band && !S.parked, 'a band site since H4');
+  assert.equal(S.region, 'heights'); assert.equal(S.floors, 2); assert.equal(S.base, 69); assert.deepEqual(S.families, ['praetory', 'glasskeep']);
+  assert.ok(siteOpen('praetory', []), 'its door on the Heights');
+  assert.deepEqual(checkPlan(PLANS.praetory), []);
+  const spaces = PLANS.praetory.floors[0].spaces;
+  assert.equal(spaces.length, 5); assert.ok(spaces.every((s) => s.kit === 'frostkeep'), 'the Guard House: its kit');
 });
 
 test('the Praetory: each room dressed as written, the middles open, nothing on the stairs or in a doorway, every room reached', () => {
   for (const site of ['praetory']) for (const seed of SEEDS) {
     const w = floorOf(site, seed), L = w.level;
-    for (const part of ['the_guard_hall', 'the_mess', 'the_praetors_door']) assert.ok(propsOf(w, part).frozen_guard >= 3, `seed ${seed}: ${part}'s guard at their posts`);
+    for (const part of ['the_guard_hall', 'the_mess']) assert.ok(propsOf(w, part).frozen_guard >= 3, `seed ${seed}: ${part}'s guard at their posts`);
     for (const r of L.rooms.filter((q) => q.family && q !== L.entrance)) {
       let solid = 0, n = 0, mid = 0;
       for (const [k, c] of L.cells) {

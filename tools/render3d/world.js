@@ -420,7 +420,10 @@ function corniceFrame(tells, dt) {
 }
 const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]],
   cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]],
-  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]] };   // (H3: a glassed pilgrim steps out of the glass)
+  choir: [['emberGlassShards', 22, 0.6], ['emberGlassDust', 12, 0.3]],   // (H3: a glassed pilgrim steps out of the glass)
+  // (H4, the Barracks Chapel: the guard-lamp landing on the flags, its glass bursting when it's broken; a Praetorian called out
+  // of the frozen ranks, the rime cracking off him)
+  lampfall: [['emberCornicePowder', 18, 0.1], ['emberGlassDust', 8, 0.7]], lampbreak: [['emberGlassShards', 26, 1.2], ['emberGlassDust', 14, 0.9]], frostcrack: [['emberKnockSnow', 14, 0.9]] };
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
   for (const q of list) {
@@ -438,6 +441,7 @@ function placeFigure(a, key, dt, camAz) {
   const def = castOf(a.name); if (!def) return false;
   const T = templateOf(a.name, def, a.look || null, a.lk || ''), meta = metaOf.get(a.name); if (!T || !meta) return false;
   T.used = figSeen; T.usedAt = figNow;
+  if (a.clipEnd && meta.clips[a.clipEnd]) a.col = meta.clips[a.clipEnd].start + meta.clips[a.clipEnd].len - 1;   // (H4: a figure held at a clip's last frame: the guard-lamp broken, lying)
   // the clip and frame Emberlit chose: the atlas column's clip, its frame within it
   let ck = null; for (const k in meta.clips) { const c = meta.clips[k]; if (a.col >= c.start && a.col < c.start + c.len) { ck = k; break; } }
   const d = ck && def.clips[ck]; if (!d) return false;
@@ -3038,6 +3042,45 @@ function buildPass(pieces) {
   g.dispose = () => { g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); for (const r of own) r.dispose(); own.length = 0; };
   return g;
 }
+// ── the guard-lamp's chain and light (H4, the Praetory's Barracks Chapel: hybrid.js lampOf; docs/heights-plan.md §4c) ──────
+// The lamp itself is a figure (creatures.js guardlamp, the boss's model, or hybrid's stand-in before and after its fight); its
+// chain is ours: LAMP_LINKS links of pale iron, hung straight from the lamp's ring up into the dark over the chapel while it
+// hangs (shivering as Brother Cobb's key is told, l.shake), coming down with it, the links piling beside it as they reach the
+// flags. Its light is one of Luminati's spell lights (taken when a level with a lamp is built), the Soulcracks' violet-white,
+// over the lamp's glass wherever it is; out when it's broken.
+const LAMP_LINKS = 30, LAMP_H = 3.3, LAMP_LINK = 0.24;
+let lampChain = null, lampLight = null, lampLevel = -1, lampT = 0;
+function lampFrame(l, dt, lampsK) {
+  if (!game?.engine) return;
+  if (!l) { if (lampChain) lampChain.visible = false; if (lampLight) lampLight.off(); return; }
+  if (lampLevel !== levelId) { lampLevel = levelId; lampLight = game.world?.acquireSpellLight?.({ minor: false }) ?? null; }
+  if (!lampChain) {
+    const geo = new THREE.TorusGeometry(0.075, 0.022, 4, 8), mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#9a9c98'), roughness: 0.5, metalness: 0.6 });
+    lampChain = new THREE.InstancedMesh(geo, mat, LAMP_LINKS); lampChain.name = 'ember:lampchain'; lampChain.frustumCulled = false; lampChain.castShadow = true;
+  }
+  if (lampChain.parent !== game.engine.scene) game.engine.scene.add(lampChain);
+  lampChain.visible = true; lampT += dt;
+  const FL0 = game.tileMap.getHeight(l.x, l.z), top = FL0 + l.air + LAMP_H, m = _lampM, q = _lampQ, e = _lampE, sc = _lampS.set(1, 1, 1);
+  for (let i = 0; i < LAMP_LINKS; i++) {
+    // where the link hangs: straight up from the ring (every other turned a quarter); the drop's fall carries it down, and
+    // a link that would go under the flags lies in a heap beside the lamp instead, coiled round
+    const hy = top + 0.08 + i * LAMP_LINK, sh = l.shake * (0.05 + 0.03 * Math.sin(i * 1.3)) * Math.sin(lampT * 38 + i * 0.7);
+    const fallen = l.hung ? 0 : (LAMP_AIR_U - l.air);
+    let x = l.x + sh, y = hy - fallen, z = l.z;
+    if (y < FL0 + 0.06 + i * 0.012) { const a = i * 0.9, r = 0.55 + 0.06 * (i % 5); x = l.x + 0.6 + Math.cos(a) * r * 0.5; z = l.z + 0.35 + Math.sin(a) * r * 0.5; y = FL0 + 0.05 + (i % 3) * 0.04; e.set(Math.PI / 2, a, 0); }
+    else e.set(0, i % 2 ? Math.PI / 2 : 0, 0);
+    q.setFromEuler(e); m.compose(_lampP.set(x, y, z), q, sc); lampChain.setMatrixAt(i, m);
+  }
+  lampChain.instanceMatrix.needsUpdate = true;
+  if (lampLight) {
+    if (l.lit) lampLight.set(l.x, FL0 + l.air + LAMP_H * 0.5, l.z, { color: [1.15, 1.0, 1.9], intensity: 7 / lampsK, distance: 9, decay: 1.4, flicker: 0.05 });
+    else lampLight.off();
+  }
+}
+/** the lamp's air hung, Luminati's units (renderer.js LAMP_AIR, sim tiles, halved) */
+const LAMP_AIR_U = 2.6;
+const _lampM = new THREE.Matrix4(), _lampQ = new THREE.Quaternion(), _lampE = new THREE.Euler(), _lampS = new THREE.Vector3(), _lampP = new THREE.Vector3();
+
 // ── the Soulcracks' glass (H3, convert.js glassDress, GLASS_3D; docs/heights-plan.md §4b, docs/art-critic-pass-soulcracks.md)
 // The crater's glass grown through the basalt: violet-white and lit from inside (the Ember's light in it), black glass among
 // it (the basalt's own, so it never reads as the Stair's blue ice), a milky frost on the old. One batch of ours a floor,
@@ -5994,6 +6037,7 @@ const api = {
     placePuffs(f.puffs);
     corniceFrame(f.tells, f.dt || 0);
     glassFrame(f.glassGone || null, f.tells, f.dt || 0);   // (H3: the choir's statues: woken gone, cracking shivering)
+    lampFrame(f.lamp || null, f.dt || 0, f.ambient?.lamps ?? 1);   // (H4: the guard-lamp's chain and light)
     placeWater(f.water);
     placeGates(f.gates);
     for (const kind of Object.keys(groundPools)) for (let i = nk[kind]; i < groundPools[kind].length; i++) groundPools[kind][i].visible = false;

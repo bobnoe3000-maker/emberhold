@@ -20,7 +20,7 @@ import { weatherNow, weatherLight, drawWeather, lightOf } from './weatherfx.js';
 import { beastOf, beastFrame } from './beasts.js';
 import { TW, HW, HH, ZH, project, resolveTap } from './iso.js';
 import { buildProps } from './gsprite.js';
-import { createAnimator } from './anim.js';
+import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
@@ -130,10 +130,9 @@ const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 
 // at its own stride: the glass-touched stand up out of the glass they sat in (Sit_Floor_StandUp), a choir statue woken too
 const RISE_LOOK = new Set(['enemy_glasstouched']);
 // (the Praetory, H4) the guard-lamp hung on its chain over the Barracks Chapel (battle.js e.hung, till Brother Cobb's key):
-// drawn this far over the floor (sim tiles: the figure's air, hybrid.js; half of it Luminati's units), and coming down in
-// LAMP_FALL s when the chain goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again
-// (Lie_StandUp, his spawn clip) when the lamp's light has gathered in him
-export const LAMP_AIR = 5.2, LAMP_FALL = 0.32;
+// drawn LAMP_AIR over the floor (anim.js; the figure's air, hybrid.js), and coming down in LAMP_FALL s when the chain
+// goes; a Praetorian who fell while it burns lies where he fell (e.lying) and stands up again (Lie_StandUp, his spawn
+// clip) when the lamp's light has gathered in him
 const LAMP_KIND = 'guard_lamp';
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
@@ -1356,7 +1355,7 @@ export function createRenderer(canvas, sim, input) {
   // the lamp broken (after its own fall and bossDown): its glass bursting and the light going out of every Praetorian as he
   // lies down at his post (guard_lie at each, the light sinking out of his mask)
   sim.bus.on('bossLampBroken', (e) => {
-    moment('boss_lamp_broken', e, { ally: true }); jolt('stamp', e.x, e.y);
+    moment('boss_lamp_broken', e, { ally: true }); jolt('stamp', e.x, e.y); puffs.push({ kind: 'lampbreak', x: e.x, y: e.y });
     for (const id of e.ids || []) { const g = (sim.world.enemies || []).find((o) => o.id === id); if (g) moment('guard_lie', { x: g.x, y: g.y, tid: id }); }
     bannerNext = { text: LAMP_LINES.broken[0], sub: LAMP_LINES.broken[1], for: 3400 };
   });

@@ -687,7 +687,8 @@ shut until revealed.
   faults; `--lines`: the sim's dressing 0 runs, **the renderer's frostkeep `drift` 160 runs** on the Guard House (never
   audited while the site was parked: the art's, `dresspieces.js`).
 - **Balance:**
-  - **The contract** at 69 and 72 (`smoke-test.mjs`): RESULT_CONTRACT
+  - **The contract** at 69 and 72 (`smoke-test.mjs`, a check of its own for the band) passes: the right party 16, 15 waves at 69
+    and 15, 15 at 72; a lone hero down at 12 s at both; a room three up beats the right party at 167 s (69) and 251 s (72).
   - **`roomlv.mjs`** at 69, 72 and 75 (the right party at the level, three up, alone; seeds 1 and 2) is the same before and
     after to the wave and the second: 69 holds 15 and 15 waves (lowest 53 / 64 %), 72 beats 69 at 146 and 168 s, alone down
     at 11 and 13 s; 72 holds 15 and 16 (62 / 62 %), 75 beats 72 at 119 and 214 s; 75 holds 15 and 15 (67 / 62 %), alone down
@@ -695,11 +696,13 @@ shut until revealed.
   - **Its own rooms** (seed 1): the Guard Hall at 69 held 14 waves (lowest 58 %), three up down at 52 s, alone at 10 s; the
     Hall of Plaques at 71 held 13 (64 %), three up down at 106 s; the Iced Shelves at 75 held 15 (56 %), three up down at 72 s.
 - **The bosses** (12 seeds each):
-  - RESULT_LAMP
+  - `boss.mjs praetory 70 --floor 1`: `BOSS_TUNE` [1, 1.6] (its atk the guard's), won 12 of 12 in 106–149 s, the party's
+    lowest 51–64 %, a median 58 %; the chain down at the second fall 14–19 s in every fight; 6–38 Praetorians stood up again a
+    fight. At [1.1, 1.7] it folds 3 of 12, at [1.15, 1.84] 6 of 12: it holds or folds, as the other halls.
   - `boss.mjs praetory 72 --floor 2`: `BOSS_TUNE` [0.85, 2.0], won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the
-    party's lowest 42–60 %, a median 53 %, 13–16 calls a fight. At 2.3 it folds 7 of 12; untuned every fight was won at
+    party's lowest 42–60 %, a median 53 %, 9–15 calls a fight holding 26–49 foes in all. At 2.3 it folds 7 of 12; untuned every fight was won at
     58–66 %. `boss.mjs` prints `chain down`, `stood`, `shared` and `attention (held)`.
-- **Pace** (`pace.mjs`, 3 seeds): RESULT_PACE; the Charnel 3.7–4.1 min, a median 3.7, 13–15 waves, no wipes.
+- **Pace** (`pace.mjs`, 3 seeds): the Praetory 10.6–11.8 min, a median 11.6, 31–35 waves, 6 gates, no wipes, par [11, 16]; the Charnel 3.7–4.1 min, a median 3.7, 13–15 waves, no wipes.
 
 ## 5. The steps
 
