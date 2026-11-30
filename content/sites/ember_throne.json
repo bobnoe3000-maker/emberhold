@@ -4,5 +4,7 @@
   "name": "The Ember Throne",
   "levels": "73–75",
   "floors": 3,
+  "hidden": true,
+  "shut": "The Throne's gate, half sunk in the glass and barred from inside. Whoever went in wanted no one after them.",
   "summary": "The flame's palace, half sunk in the crater's black glass, rune plates in every floor and wall. The Plated Court and its Rite Hall; the Throne Room, the Voices' stalls and the Empty Seat; under them, the pit where the Ember burned."
 }

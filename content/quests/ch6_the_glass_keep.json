@@ -11,6 +11,9 @@
   "after": [
     "ch6_the_praetory"
   ],
+  "reveal": [
+    "ember_throne"
+  ],
   "summary": "Behind the Praetor's Door is the Empress's own house, frozen, and the Cult shut it rather than go in. Her Legate still holds its hall. Brother Cobb wants to know what he's holding.",
   "steps": [
     {
