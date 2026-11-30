@@ -9,6 +9,10 @@
 // (core.js boss_<id>; quests.js q_ = −1 locked · 0 available · 1 active · 2 ready · 3 done). The Pilgrims' Stair is Hild's,
 // so he reads it by boss_rearguard. A company kept the Heights from before Act V's end (regions.js `kept`) finds The
 // Frozen Hospice locked (−1): the Cult hasn't come up yet, as he tells it. Flags: met_anselm.
+// (H3, docs/heights-plan.md §4b; world doc v1.86) Home by Supper (ch6_the_soulcracks), his after the Stair: the Cult's
+// lantern-bearers filling pale-iron lanterns from the light in the Soulcracks' rock, the glassed pilgrims walking home,
+// and Prior Gervase, prior of this house in the first winter after the Fall, who went down to bring them up and sat down
+// in front of them instead. Given and taken in here (q_ch6_the_soulcracks); his heirloom Gervase's Key.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -21,6 +25,7 @@ VAR flag_met_anselm = 0
 VAR boss_tithe_reeve = 0
 VAR boss_rearguard = 0
 VAR q_ch6_the_frozen_hospice = -1
+VAR q_ch6_the_soulcracks = -1
 
 == anselm_hub ==
 { flag_met_anselm == 0: -> anselm_first_meet }
@@ -56,6 +61,10 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 {&Prior Anselm is knocking the snow off the chapel step with his staff. The bell in its crook rings each time, and he lets it.|"You again. Come in out of it. The chapel is no warmer, but the wind is somewhere else."|Anselm is standing at the chapel door, looking east, toward the Stair.}
 // (one line at most, the story as it stands now: the first that holds)
 {
+- q_ch6_the_soulcracks == 3: "The house has left Prior Gervase's door open. We walk past it more slowly than we used to."
+- q_ch6_the_soulcracks == 2: "You've come up out of the cracks. Sit down, and tell the house all of it."
+- q_ch6_the_soulcracks == 1: "Out along the Stair track and east, to the Soulcracks' edge. Then down."
+- q_ch6_the_soulcracks == 0: "The house hears the Soulcracks at night now. Come in, and we'll tell you what we hear."
 - boss_rearguard == 1: "The bell on the ledge has rung every hour since you came down. Someone up there has a sense of humour, or very cold hands."
 - q_ch6_the_frozen_hospice == -1: "Nothing has come up the Sol this season but weather. The house is glad of it."
 - q_ch6_the_frozen_hospice == 0: "The Hospice is at the foot of the Stair, where the road comes up the river. The house would like its yard back."
@@ -72,7 +81,11 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 == anselm_topics ==
 + { q_ch6_the_frozen_hospice == 0 } [What's at the Hospice? #mark: quest] -> anselm_hospice_offer
 + { q_ch6_the_frozen_hospice == 1 } [About the Hospice… #mark: quest active] -> anselm_hospice_active
++ { q_ch6_the_soulcracks == 2 } [Your pilgrims are still. #mark: quest ready] -> anselm_cracks_turnin
++ { q_ch6_the_soulcracks == 0 } [What's in the Soulcracks? #mark: quest] -> anselm_cracks_offer
++ { q_ch6_the_soulcracks == 1 } [About the Soulcracks… #mark: quest active] -> anselm_cracks_active
 + { boss_rearguard == 1 } [The Stair is held.] -> anselm_after
++ { q_ch6_the_soulcracks >= 1 } [Who was Prior Gervase?] -> anselm_gervase
 + [Who are the monks of Frosthold?] -> anselm_house
 + [What's up the Stair?] -> anselm_stair
 + [What's the bell for?] -> anselm_bell
@@ -102,6 +115,42 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 "Sister Hild sent the goatherd down with all of it. The deacon on the Last Ledge, the snow going out from under him, and the Redhand on the Bell Ledge holding the Stair behind you for nothing. The goatherd had to say that part twice. The first time, the house didn't believe him."
 "The house will say something over the deacon, since his own people went on up without him."
 "And the young man in the good coat went on past the Lip with them, to the Throne in the glass. The house keeps a cell aired for every pilgrim who went up the Stair and didn't come down. It's a long corridor. We'll air one more."
+{ q_ch6_the_soulcracks == 0: -> anselm_cracks_offer }
+-> anselm_topics
+
+// ── Act VI, chapter 3: Home by Supper (content/quests/ch6_the_soulcracks.json): his to give and take in. The dead at the
+// Soulcracks' edge (camps.js heights_cracks), down the Split into the Deep Crack, and Prior Gervase in the Choir
+// (battle.js glass_prior, the choir) ──
+== anselm_cracks_offer ==
+"There's another thing, and it's older. The Soulcracks, east of the Stair, where the ground split on the night of the Fall. The light went down into the splits that night, and some of it is still in the rock. Glass grows out of it, slowly, over anything that keeps still."
+"There were pilgrims under the Lip that night, come up to see the flame. They went down with the ground, and the glass had them where they sat. The house calls them ours. We keep their cells aired with the rest."
+"This winter the Cult went down there with lanterns, and dug the light out of the seams to fill them. Since then the glassed have been getting up. The dead come up out of the splits after dark and stand at the edge, looking this way. Coming home, we think. The house would let them in, but not like that."
+"The first winter after the Fall, the prior of this house went down on a rope to bring them up. Prior Gervase. He found them in rows, and couldn't move them, so he sat down in front of them as if in choir, to keep them company till the light went out. It never did. If they're walking, he'll be walking with them."
+"Will you go down and lay them still? The house has prayed over the edge every night this week. They don't stop to listen."
++ [We'll lay them still. #mark: quest]
+    "Out along the Stair track from the Hospice, and the turning east to the edge. Then down the cut, through the Split, and on down into the Deep Crack. He'll be at the bottom, we think. He always did sit at the front." # quest: accept ch6_the_soulcracks
+    "And if you find one of ours still sitting, the house would ask you to let them sit."
+    -> anselm_topics
++ [Not yet.]
+    "Then the house will sit up and listen to them another night. We've the practice."
+    -> anselm_topics
+
+== anselm_cracks_active ==
+"East off the Stair track to the Soulcracks' edge, and the dead standing there. Then down the cut into the Split, and down again into the Deep Crack, to Prior Gervase."
+-> anselm_topics
+
+== anselm_cracks_turnin ==
+You tell Anselm about the Soulcracks: the Lantern Camp under the rim with its racks of lanterns left half filled, the seams hacked out of the rock, the garden of glass, and at the bottom of the Deep Crack the pilgrims in their rows and an old prior in front of them, glass to the breast, waking them two at a time to stand. # quest: turnin ch6_the_soulcracks
+"And now?"
+You tell him they're all sitting still again, the prior with them. You show him what was hung at the prior's belt, in the glass: an iron key on a cord.
+"His cell. The first door in the long corridor." He turns it over, and gives it back. "The house never locks a cell. He'll have taken it down out of habit. Keep it. The door has stood open since he went, and we'll leave it so."
+"Half filled. Then the rest were full, and they're gone." He's quiet a while. "The week the bell rang all afternoon, the house saw lights going up the Stair after dark, a long line of them, and took it for the Cult lighting its own way. It was carrying the light up. Whatever they mean to set burning at the Throne, they've been feeding it."
+"The house will go down when the snow lets us, and say something over each of them. It will take a while. We've the time."
+-> anselm_topics
+
+== anselm_gervase ==
+"Prior of this house the first winter after the Fall. The house tells it that he was a heavy man, who went down the cracks on a rope with a sack of bread, and the rope came up without him."
+"We've kept his cell aired ever since. His bread too, for a while. Then a novice ate it."
 -> anselm_topics
 
 // ── about the house and the Stair ──

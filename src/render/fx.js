@@ -143,6 +143,11 @@ export const FX_STYLES = {
   enemy_inner_priest: { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 130, 50] },
   enemy_zealot:      { col: EMBER, attack: 'arc', attack2: 'arc', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 110], heavySpark: [255, 130, 50], wide: 1.15 },
   boss_rearguard:    { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 120, 40], wide: 1.3 },
+  // (the Soulcracks, heights-plan.md §4b) the glass-touched's staff, its head gone to glass: each blow throws splinters of it
+  // (`shards`, violet-white), its heavy swung round (the arc wide, the floor shaken); the Glass Prior's crook the same, his
+  // heavy the choir called (a cast in the glass's light)
+  enemy_glasstouched: { col: [215, 200, 255], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.3, quake: true, shards: true },
+  boss_glass_prior:  { col: [215, 200, 255], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [236, 228, 255], heavySpark: [196, 168, 255], wide: 1.4, shards: true },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },
@@ -327,7 +332,14 @@ export function createFX() {
   // A plain hit is the most common thing on screen and stays the quietest, but it must read: at 5 sparks and a 0.1 s
   // flash it lit a third of a crit's pixels and was gone in two frames (art critic pass 16). A crit sits between it and
   // a heavy blow, with a small star of its own.
-  function impact(x, y, dx, dy, col, { heavy = false, crit = false, now = performance.now() } = {}) {
+  // (`shards`: the glass-touched's blows, the Soulcracks: besides the sparks, splinters of the crater's glass thrown off the
+  // struck, tumbling as they fall and lying a moment, longer and heavier than a spark)
+  function impact(x, y, dx, dy, col, { heavy = false, crit = false, now = performance.now(), shards = false } = {}) {
+    if (shards) for (let k = 0, n = heavy ? 9 : 5; k < n; k++) {
+      const sp = 70 + Math.random() * 70, off = (Math.random() - 0.5) * 2.2;
+      parts.push({ x, y, ox: (Math.random() - 0.5) * 6, oy: -26 + (Math.random() - 0.5) * 10, vx: (dx * Math.cos(off) - dy * Math.sin(off)) * sp, vy: (dx * Math.sin(off) + dy * Math.cos(off)) * sp - 70 - Math.random() * 50,
+        t0: now, life: 0.45 + Math.random() * 0.3, col, g: 520, shard: 2.2 + Math.random() * 2.4, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 24 });
+    }
     const n = heavy ? 11 : crit ? 10 : 7;
     for (let k = 0; k < n; k++) {
       const sp = (heavy ? 150 : 110) * (0.55 + Math.random() * 0.6), off = (Math.random() - 0.5) * 1.5;
@@ -427,7 +439,8 @@ export function createFX() {
       const g = s.g ?? 340, P = proj(s.x, s.y), x = P.sx + s.ox + s.vx * age, y = P.sy + s.oy + s.vy * age + 0.5 * g * age * age;
       const vx = s.vx, vy = s.vy + g * age, k = 1 - age / s.life;
       depth(P.key + 0.6, P.sy, P.h);
-      if (s.mote) disc(x, y, 1.6, 1.1 * k * Math.min(1, age * 6), 0.9); else seg(x - vx * 0.022, y - vy * 0.022, x, y, 0.15 * k, 1.1 * k);
+      if (s.shard) { const a = s.rot + s.spin * age, L = s.shard, yy = Math.min(y, P.sy + 2); seg(x - Math.cos(a) * L, yy - Math.sin(a) * L * 0.6, x + Math.cos(a) * L, yy + Math.sin(a) * L * 0.6, 0.9 * k + 0.2, 0.9 * k + 0.2, 0.7); }   // (it stops at the floor: lies there till it fades)
+      else if (s.mote) disc(x, y, 1.6, 1.1 * k * Math.min(1, age * 6), 0.9); else seg(x - vx * 0.022, y - vy * 0.022, x, y, 0.15 * k, 1.1 * k);
       flush(s.col);
     }
   }

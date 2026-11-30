@@ -273,6 +273,12 @@ Object.assign(ENEMIES, {
   inner_priest: { ...ENEMIES.furnacepriest },
   zealot:       { ...ENEMIES.harvester },
 });
+// (H3, docs/heights-plan.md §4b: the Soulcracks) the glass-touched, a pilgrim fused with the crater's glass, the Heights'
+// one new silhouette: slow, heavy melee, the golem's numbers a little quicker (its blow every 1.7 s, not 1.9; a step
+// faster), its blows glass shards. Not undead (glassed, not dead and risen: the revenants are the splits' dead)
+Object.assign(ENEMIES, {
+  glasstouched: { ...ENEMIES.golem, interval: 1.7, speed: 2.5 },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -357,6 +363,11 @@ export const FAMILIES = {
   // priests casting behind them; the Upper Stair's revenants and zealots; a zealot the elite of both
   stair: { melee: ['revenant', 'snowwolf'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
   upper: { melee: ['revenant', 'zealot'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
+  // (H3, docs/heights-plan.md §4b) the Soulcracks: the Split's revenants and the glass-touched, the Cult's inner priests
+  // (its lantern-bearers came down on floor 1) behind them, a zealot the elite; the Deep Crack's glass-touched and
+  // revenants, the Ashbound's mages, a glass-touched the elite
+  split: { melee: ['revenant', 'glasstouched'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
+  deep: { melee: ['glasstouched', 'revenant'], ranged: ['mage', 'mage'], elite: 'glasstouched', undead: (k) => k === 'revenant' || k === 'mage' },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -446,10 +457,18 @@ export const GOLD_DROP = 0.35;
 //           the snow goes over the drop: anyone on a span is knocked down CORNICE_DOWN s (`knocked`: no step, no blow) and
 //           takes CORNICE_HURT of max HP ('bossCornice' { …, landed: true, spans, tids }). The AI steps off what it's
 //           seen, as of any tell
+//   choir   (the Glass Prior, H3: the Soulcracks' Choir) the hall's still rows of fused pilgrims (world.js `choir`:
+//           `fused_pilgrim` props, CHOIR_MAX of them in the fight's room, found once a fight; a hall without has none and he
+//           fights alone): every CHOIR_S s he wakes CHOIR_N, the still ones nearest him. Told CHOIR_WARN s before ('bossChoir'
+//           { id, by, x, y, coming: true, wind, wake: [{ x, y, key }], left }; a 'tell' kind 'choir' each, r 1, harmless),
+//           then their props go from world.props (the renderer stops drawing them) and each steps out as a glass-touched
+//           ('bossChoir' { …, landed: true, wake: [{ x, y, key, eid }], left }). Finite: once all are woken he fights
+//           alone. battle.choir lists them ({ x, y, key, told, woke }); a fight ended with him standing puts the woken back
+//           (endBattle), so the next fight's choir is whole; once he falls they stay gone for the visit
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -466,6 +485,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
+  glass_prior: [1, 1],   // (H3: tuned below, docs/heights-plan.md §4b as built)
   rearguard: [1.37, 2.2],   // (H2: boss.mjs at 64, 12 seeds: won 11 of 12 in 134–165 s (the loss a wipe at 34 s, the escort up), the party's lowest 46–69 %, a median 61 %; at 2.4 it folds 2 of 12, as the other halls hold or fold: docs/heights-plan.md §4 as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
@@ -514,6 +534,10 @@ export const BOSSES = {
   // (H2, docs/heights-plan.md §4) the Cult's rearguard on the Pilgrims' Stair's Last Ledge: an inner-circle priest, the inner
   // priest's like and grander, left to hold the Stair while Lucan is taken on up; the cornice under him. Deacon Sumner
   // (world doc v1.85 §3.4, §8); his heirloom the Kindler's Note
+  // (H3, docs/heights-plan.md §4b) the Glass Prior: a prior of the Frozen Hospice long ago, who went down into the
+  // Soulcracks after the Fall to bring the pilgrims home, sat down among them, and was glassed there with them; the
+  // Cult's drawing of the light has woken him. The glass-touched's like, grander; his escort a revenant; his choir
+  glass_prior: { name: 'The Glass Prior', like: 'glasstouched', hp: 44, atk: 2.1, def: 2.0, speed: 2.4, xp: 17, gold: 52, mech: 'choir', escort: ['revenant'] },
   rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
@@ -539,6 +563,7 @@ export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G
 // the flag the first time sets. The Redhand: two of Nan Ruddock's crossbows (rogues with the heavy crossbow, the Redhand's
 // crossbowman's look), on the Pilgrims' Stair's Bell Ledge
 export const ALLY_BANDS = { redhand: { name: 'Redhand crossbow', cls: ['rogue', 'rogue'], grade: 'steady', weapon: 'heavybow', actor: 'redhand_crossbow', tag: 'redhand', event: 'redhandTurn', flag: 'redhand_turned' } };
+export const CHOIR_S = 10, CHOIR_WARN = 1.5, CHOIR_N = 2, CHOIR_MAX = 8;   // (H3: the Glass Prior's choir)
 export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.45;   // (H2: the rearguard's cornice)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
 /** what more a member takes while marked (v1.167): the Clerk's mark (MARK_K), a tallyman's (TALLY_K), at the sim's time
@@ -888,7 +913,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
-    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; }
+    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; u.choirT = 0; }
     w.enemies.push(u);
     return u;
   }
@@ -1014,6 +1039,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (battle && battle.bout) { endBout(); return; }
     if (battle && battle.ring) { endRing(why === 'left' ? 'left' : null); return; }   // (out of the Ring mid-fight: walked out on)               // (walked off the sand mid-bout: it's lost, nobody's Fallen)
     if (battle && battle.tower && why !== 'defeat') towerOut();
+    // (H3) the Glass Prior's choir: a fight ended with him standing puts the woken back in their rows (the next fight's
+    // choir whole: walked out on, nothing's gained); once he's fallen they stay gone for the visit
+    if (w && battle && battle.choir && battle.choir.some((c) => c.woke) && (w.enemies || []).some((o) => o.boss && BOSSES[o.boss] && BOSSES[o.boss].mech === 'choir' && o.hp > 0 && !o.dead)) {
+      for (const c of battle.choir) if (c.woke && !w.props.has(c.key)) w.props.set(c.key, 'fused_pilgrim');
+    }
     battle = null; focusId = 0; pending = []; leadCtl = null;
     if (w) { w.enemies = []; w.projectiles = []; if (w.allies) w.allies = []; }   // (a stand's allies stay at their barricade: they don't follow the company out)
     if (w && w.posted) { for (const m of w.posted.members) { m.moving = false; m.act = 0; m.down = false; m.hp = statsFor(m).maxHp; for (const h of HOLDS) m[h] = 0; } w.allies = w.posted.members; }   // (H2: the Redhand stay on the Bell Ledge, holding the Stair behind: roomAllies)
@@ -1332,7 +1362,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function roomTells(w) {
     const T = state.t;
     for (const t of battle.tells) {
-      if (t.done || T < t.at || t.kind === 'board' || t.kind === 'canticle') continue;   // (Lucan's song's ring lands nothing: bossMech 'canticle')   // (Hesk's grapples' landings are his to resolve: bossMech 'boarding')
+      if (t.done || T < t.at || t.kind === 'board' || t.kind === 'canticle' || t.kind === 'choir') continue;   // (H3: the choir's cracking glass lands nothing: bossMech 'choir')   // (Lucan's song's ring lands nothing: bossMech 'canticle')   // (Hesk's grapples' landings are his to resolve: bossMech 'boarding')
       t.done = true; let hit = 0;
       const by = (w.enemies || []).find((o) => o.id === t.by) || { x: t.x, y: t.y, kind: 'foreman', boss: true };   // (the load still falls after he does)
       for (let i = 0; i < state.party.length; i++) {
@@ -2674,6 +2704,19 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       return { x0, y0, x1: x1 + 1, y1 };
     });
   }
+  /** the Glass Prior's choir in the fight's room (H3: world.js `choir`, the `fused_pilgrim` props there, CHOIR_MAX at
+   *  most, in the props' order), found once a fight: [{ x, y, key, told, woke }] @param {any} w */
+  function choirOf(w) {
+    if (battle.choir) return battle.choir;
+    const out = [];
+    for (const [k, v] of w.props || []) {
+      if (v !== 'fused_pilgrim' || out.length >= CHOIR_MAX) continue;
+      const c = w.level && w.level.cells.get(k); if (!c || c.room !== battle.room) continue;
+      const [x, y] = k.split(',').map(Number); out.push({ x: x + 0.5, y: y + 0.5, key: k, told: false, woke: false });
+    }
+    battle.choir = out;
+    return out;
+  }
   /** the Clerk's mark struck off (its time out, or he fell) @param {any} e the Clerk */
   function markOff(e) {
     const m = state.party.find((q) => q.id === e.markOn); if (m) m.clerkUntil = 0;
@@ -2903,6 +2946,38 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (c.held >= CAGE_OPEN) { c.open = true; const left = battle.cages.filter((q) => !q.open).length; bus.emit('bossCage', { id: e.boss, by: e.id, x: c.x, y: c.y, opened: true, left }); }
       }
       e.shields = battle.cages.filter((c) => !c.open).length;
+    } else if (B.mech === 'choir' && battle) {
+      // the Glass Prior's choir (H3): CHOIR_N of the still rows told CHOIR_WARN s before he wakes them, then each steps out
+      // of its glass as a glass-touched; once all are woken, nothing more
+      const C = choirOf(w), still = C.filter((c) => !c.woke);
+      if (still.length) {
+        e.choirT += dt;
+        if (!still.some((c) => c.told) && e.choirT >= CHOIR_S - CHOIR_WARN) {
+          const pick = still.slice().sort((a, b) => hypot(a.x - e.x, a.y - e.y) - hypot(b.x - e.x, b.y - e.y)).slice(0, CHOIR_N);
+          if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
+          for (const c of pick) {
+            c.told = true;
+            battle.tells.push(c.tell = { id: ++battle.tellN, kind: 'choir', x: c.x, y: c.y, r: 1, from: state.t, at: state.t + CHOIR_WARN, hurt: 0, by: e.id, done: false });
+            bus.emit('tell', { id: c.tell.id, kind: 'choir', x: c.x, y: c.y, r: 1, dir: null, arc: null, wind: CHOIR_WARN });
+          }
+          bus.emit('bossChoir', { id: e.boss, by: e.id, x: e.x, y: e.y, coming: true, wind: CHOIR_WARN, wake: pick.map((c) => ({ x: c.x, y: c.y, key: c.key })), left: still.length - pick.length });
+        }
+        if (e.choirT >= CHOIR_S) {
+          e.choirT = 0;
+          const wake = [], g = battle.grid;
+          for (const c of still) {
+            if (!c.told) continue;
+            c.told = false; c.woke = true; if (c.tell) c.tell.done = true;
+            if (w.props.get(c.key) === 'fused_pilgrim') w.props.delete(c.key);
+            const tx = Math.floor(c.x), ty = Math.floor(c.y), j = (ty - g.y0) * g.gw + (tx - g.x0);
+            if (tx >= g.x0 && ty >= g.y0 && tx - g.x0 < g.gw && ty - g.y0 < g.gh && isWalkable(w, c.x, c.y)) g.walk[j] = 1;   // (its tile open ground now: the fight's flow fields again)
+            const [x, y] = onFloor(w, c.x, c.y, e.x, e.y), u = foe(w, 'glasstouched', e.lvl, x, y, tough, false, F); u.choir = e.id;
+            wake.push({ x: c.x, y: c.y, key: c.key, eid: u.id });
+          }
+          battle.fields.clear();
+          if (wake.length) { e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy'; bus.emit('bossChoir', { id: e.boss, by: e.id, x: e.x, y: e.y, landed: true, wake, left: C.filter((c) => !c.woke).length }); }
+        }
+      }
     } else if (B.mech === 'cornice' && battle && (e.corniceT += dt) >= CORNICE_S) {
       // the rearguard's cornice (H2): CORNICE_N stretches of the ledge's open edge marked, the first under whoever stands
       // nearest it when someone's near, told CORNICE_WIND s; then whoever's on one is knocked down (roomTells)

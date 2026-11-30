@@ -105,6 +105,10 @@ export const DRESS = {
   // oldest oak's roots through its walls and floor (roots), hanging in curtains between the arches (root_curtains), earth
   // fallen in; the tithe in its rows; the Tithe-Reeve's great lamp and his soul-cages. Its look the renderer's (convert.js)
   rootvault: { rooms: ['crypt', 'crypt', 'crypt'], decor: ['urns', 'candles', 'bones'], obstacles: ['pillar'] },
+  // (H3, docs/heights-plan.md §4b: the Soulcracks) basalt split open, glass grown through it, the Ember's light in its seams
+  // (the chasm theme's stone; its look the renderer's, convert.js): glass shelves out of the walls, spires, the pilgrims
+  // fused where they stopped, the seams' light, the Cult's lantern racks
+  glasscrack: { rooms: ['cave', 'cave', 'cave'], decor: ['boulder', 'lantern', 'bones'], obstacles: ['boulder'] },
 };
 // An authored room (plans.js), dressed for what it was (the dressing pass: docs/vale-dungeon-dressing.md). Its plan's
 // `dress` names the pieces; each name is a small recipe here, placed by the room's own axes: u along its length, v
@@ -137,6 +141,11 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // snow lip along the Last Ledge's open edge over the drop (walked on: the rearguard's mechanic marks its tiles, battle.js
   // `cornice`). The cut steps up the rock are the stairs' own look (`cut_stair`: createWorld), not a piece
   'bell_post', 'cornice',
+  // (H3, the Soulcracks: docs/heights-plan.md §4b) glass grown out of a wall in ledges (3 along it × 2 deep), a spire of
+  // black-and-clear glass (2 × 2), a pilgrim half sunk in glass (one tile: the Choir's eight are the Glass Prior's,
+  // battle.js `choir`, and a woken one's tile is cleared), a vein of the Ember's light in the rock (a light, dresscaps.js
+  // LIGHT: by a wall), the Cult's lanterns on their rack (2 along a wall)
+  'glass_shelf', 'glass_spire', 'fused_pilgrim', 'light_seam', 'lantern_rack',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -161,6 +170,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
   tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
   root: 6, root_curtain: 4, great_lamp: 1, soul_cage: 4,   // (the Root Vault's, G5)
+  glass_shelf: 3, glass_spire: 8, fused_pilgrim: 8, lantern_rack: 2,   // (the Soulcracks', H3; the light seam's cap is dresscaps.js's, a light's)
   bell_post: 1,   // (the Bell Ledge's, H2; the cornice no cap: a run is many tiles, as a rail's)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
 /** what stands out on an authored room's floor, by its place (not the kit's whole list: a gibbet in the stables and the
@@ -199,6 +209,11 @@ Object.assign(PLAN_THEME, { strand: 'cave', fortwall: 'storehouse' });
 Object.assign(PLAN_OB, { granary: [], rootvault: [] });   // (G5: the Root Vault's floors open but for its own roots)
 Object.assign(DOOR_LIGHT, { granary: 'lantern', rootvault: 'lantern' });
 Object.assign(PLAN_THEME, { granary: 'storehouse', rootvault: 'crypt' });
+// (H3) the Soulcracks: nothing stands out on a crack's floor but its own glass (the recipes); the pilgrims' lanterns at
+// its doorways, the Cult's
+Object.assign(PLAN_OB, { glasscrack: [] });
+Object.assign(DOOR_LIGHT, { glasscrack: 'lantern' });
+Object.assign(PLAN_THEME, { glasscrack: 'cave' });
 /** (docs/level-design-rules.md §4.6, dresslines.js: no piece set down again and again along one line at one spacing; the
  * owner, 2026-11-28, of the Gull Isles' gun deck: "dressing should have rules to not repeat and line up the same
  * dressing") a row as a place's things stand in it: the piece in twos and threes at the row's step, a gap two to four
@@ -498,6 +513,23 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'bell_post': unit(-L * 0.22, -Wd + 1, 0, 0, -1, 0, 'bell_post'); break;
       case 'cut_stair': break;
       case 'cornice': for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) if (y > r.y1 - CORNICE_DEEP || x > r.x1 - CORNICE_DEEP) place(x, y, 'cornice'); break;
+      // ── the Soulcracks (H3, docs/heights-plan.md §4b; plans.js soulcracks). The glass shelves out of the back wall (north or
+      // west, where the tall pieces stand), two at their own places in its thirds, 3 along the wall and 2 deep (the anchor
+      // the front middle, `block` either side and behind it); the spires in the corners' thirds and at the ends, never the
+      // near side, each 2 × 2 (its anchor the south-east tile); the Glass Garden's many of them along its back and ends at
+      // uneven steps (§4.6); the fused pilgrims sat singly where they rested, at the back and the ends (low, half sunk, but
+      // man-high: not the near wall); the light seams at the wall's foot (a light: dresscaps.js LIGHT, keep-clear's "by a
+      // wall"), the back wall's thirds and one end; the lantern racks against the back wall, 2 along it. The Choir: the
+      // Glass Prior's eight in two blocks of two rows either side of its aisle, toward the back (the middle the fight's),
+      // the blocks wider apart than a run's step (§4.6), and four spires in its corners' thirds
+      case 'glass_shelves': { let n = 0; for (const u of [-0.62, 0.12, 0.64, -0.24]) if (n < 2 && unit(u * L, -Wd + 1, -1, 1, -1, 0, 'glass_shelf')) n++; } break;   // (two: the first two of four places clear of the doorways)
+      case 'glass_spires': for (const [u, v] of [[-0.8, -0.46], [0.64, -0.66], [-0.88, 0.32], [0.88, 0.14]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
+      case 'glass_garden': for (const [u, v] of [[-0.84, -0.62], [-0.52, -0.76], [-0.18, -0.66], [0.3, -0.74], [0.62, -0.56], [0.9, -0.14], [-0.9, 0.3], [0.56, 0.1]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
+      case 'fused_pilgrims': for (const [u, v] of [[-0.46, -0.74], [0.34, -0.82], [0.8, -0.06], [-0.84, 0.2]]) putAt(u * L, v * Wd, 'fused_pilgrim'); break;
+      case 'light_seams': for (const [u, v] of [[-0.34, -1], [0.56, -1], [1, -0.24]]) putAt(u * L, v * Wd, 'light_seam'); break;
+      case 'lantern_racks': for (const u of [-0.14, 0.72]) unit(u * L, -Wd, -1, 0, 0, 0, 'lantern_rack'); break;
+      case 'choir': for (const u of [-0.66, -0.48, 0.48, 0.66]) for (const v of [-0.74, -0.5]) putAt(u * L, v * Wd, 'fused_pilgrim');
+        for (const [u, v] of [[-0.9, -0.2], [0.9, -0.36], [-0.86, 0.46], [0.84, 0.4]]) unit(u * L, v * Wd, -1, 0, -1, 0, 'glass_spire'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open
       case 'frozen_guards': row(-wall, -L * 0.6, L * 0.6, 6, 'frozen_guard'); if (r.role !== 'entrance') for (const s of [-1, 1]) putAt(s * (L - 1.5), Wd * 0.2, 'frozen_guard'); break;
       // ── deep water indoors (docs/water-indoors.md; docs/dungeon-looks-plan.md items 3–5): a channel along a wall, its

@@ -1,0 +1,66 @@
+{
+  "id": "ch6_the_soulcracks",
+  "kind": "chapter",
+  "title": "Home by Supper",
+  "giver": "prior_anselm",
+  "region": "heights",
+  "level": [
+    64,
+    75
+  ],
+  "after": [
+    "ch6_the_pilgrims_stair"
+  ],
+  "summary": "The Cult has been down in the Soulcracks filling lanterns from the light in the rock, and the pilgrims glassed down there have begun to walk. Prior Anselm says they're the house's, and asks the company to lay them still.",
+  "steps": [
+    {
+      "id": "rim",
+      "journal": "Take the track north from the Frozen Hospice, and the turning east to the Soulcracks' edge. Beat the dead that have come up out of the splits there.",
+      "objectives": [
+        {
+          "type": "camp",
+          "camp": "heights_cracks",
+          "count": 1,
+          "label": "The dead at the Soulcracks' edge"
+        }
+      ]
+    },
+    {
+      "id": "deep",
+      "journal": "Go down the cut at the Soulcracks' edge into the Soulcracks dungeon. Take the way down at the Narrows to its second floor, the Deep Crack.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "soulcracks",
+          "count": 2,
+          "label": "Down to the Soulcracks' Deep Crack"
+        }
+      ]
+    },
+    {
+      "id": "prior",
+      "journal": "Prior Gervase sits with his choir at the bottom of the Deep Crack. Where the glass cracks on one of them, it's about to stand up and fight. Then beat him.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "soulcracks",
+          "boss": "glass_prior",
+          "count": 1,
+          "label": "Prior Gervase, the Glass Prior"
+        }
+      ]
+    }
+  ],
+  "ready": "Prior Gervase is down, and his choir is still. Go back up to Prior Anselm at Frosthold's chapel.",
+  "done": "The Cult's lanterns went on up past the Lip, full of the light in the rock. Whatever is up there is being fed.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 68,
+    "gold": 1540
+  },
+  "dialogue": {
+    "file": "anselm",
+    "offer": "anselm_cracks_offer",
+    "turnin": "anselm_cracks_turnin"
+  }
+}

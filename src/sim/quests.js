@@ -349,6 +349,17 @@ export const QUESTS = {
       { id: 'rearguard', objectives: [{ type: 'boss', site: 'pilgrims_stair', boss: 'rearguard', count: 1 }] }],   // (one who fell before counts: settle)
     rewards: { share: 0.5, lv: 64, gold: 1440 },   // (the rearguard falls at 64)
   },
+  // (H3, docs/heights-plan.md §4b) The Soulcracks: Prior Anselm's, given and taken in at Frosthold's chapel once the Stair is
+  // done. Since the Cult went down into the splits to fill their lanterns from the light in the rock, the house's
+  // pilgrims fused in the glass have begun to walk and the dead have come up out of the cracks: the dead at the edge laid
+  // (camps.js heights_cracks), down into the Deep Crack, and the Glass Prior in his Choir
+  ch6_the_soulcracks: {
+    kind: 'chapter', giver: 'prior_anselm', region: 'heights', level: [64, 75], after: ['ch6_the_pilgrims_stair'],
+    steps: [{ id: 'rim', objectives: [{ type: 'camp', camp: 'heights_cracks', count: 1 }] },
+      { id: 'deep', objectives: [{ type: 'reach', site: 'soulcracks', count: 2 }] },
+      { id: 'prior', objectives: [{ type: 'boss', site: 'soulcracks', boss: 'glass_prior', count: 1 }] }],   // (one who fell before counts: settle)
+    rewards: { share: 0.5, lv: 68, gold: 1570 },   // (the Glass Prior falls at 68; the gold on the Act's curve, about 33 a level)
+  },
   // (G6, §4e) Moth's chain, The Courtesies: Grandmother Yew's to give and take in (v1.155: no companion gives a quest), as
   // Josse Wether does Maren's. The barn's bays held while Moth says the courtesies; two chests out of the Tally-House for
   // the clans' charms; the Root Vault's rows held, and Sloe's Cord at the end

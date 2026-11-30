@@ -323,6 +323,37 @@ story names it):
 - the choir's tell (the glass cracking on the two to wake) and the stepping out;
 - the door at the Soulcracks' edge; critic rounds on the Stage and in the real rooms.
 
+### The story as built (H3)
+
+- **Canon** (world doc v1.86 §3.4, §5, §6, §8): the light the Fall drove into the splits is still in the rock, and glass
+  grows from it over whatever keeps still; the pilgrims under the Lip that night are glassed where they sat. The Cult's
+  lantern-bearers dug the light out of the seams into pale-iron lanterns (the Greenwood's fuel was short), and the
+  drawing stirred the glassed as a spark stirs the bound: they walk home, toward the house, and the dead come up out of
+  the splits to stand at the edge. The full lanterns went up the Stair by night, the week the bell rang all afternoon:
+  the flame is being fed. The Lantern Camp is left with racks half filled.
+- **The Glass Prior** (`glass_prior`): **Prior Gervase**, prior of the house the first winter after the Fall, who went down
+  on a rope with a sack of bread to bring the pilgrims up, found them glassed in rows, and sat down in front of them as
+  if in choir to keep them company till the light went out. The drawing woke him; he wakes his choir two at a time.
+  Look: an old monk in the house's undyed habit, glass from the hem to the breast and down both arms, the cowl still
+  wool, the face clear as a window with the seam's light behind it, a staff gone to glass to the crook. His heirloom
+  **Gervase's Key** (id `gervases_key`, a charm): *"To the first cell in the long corridor. He meant to be back by
+  supper."* The house never locks a cell; Anselm gives the key back and leaves the door open.
+- ***Home by Supper*** (`content/quests/ch6_the_soulcracks.json`; Anselm's to give and take in; 64–75, after *The
+  Pilgrims' Stair*; steps `rim` (camp `heights_cracks`), `deep` (reach `soulcracks` 2), `prior` (boss `glass_prior`);
+  rewards share 0.5, lv 68, gold 1540). **The site's words:** `content/sites/soulcracks.json` (65–68, two floors).
+- **Prior Anselm** (`anselm.ink`, reads `q_ch6_the_soulcracks`): knots `anselm_cracks_offer` (also reached from the end
+  of `anselm_after` while the chapter's on offer), `anselm_cracks_active`, `anselm_cracks_turnin`, and `anselm_gervase`
+  (once it's taken: the rope that came up without him, the bread a novice ate); four greet lines by the chapter's state.
+  He asks one thing: a pilgrim still sitting, let them sit.
+- **Sister Hild** (`hild.ink`, reads `boss_glass_prior`, not the chapter's `q_`, which isn't bound for her): `hild_cracks`
+  once the Stair's held (re-sole your boots, wrap your hands: the glass grows on whatever keeps still), and a greet
+  line once Gervase is down.
+- **The choir's line** (renderer `bossLine.choir`): `['wakes his choir', 'where the glass cracks, a pilgrim steps out to
+  fight']`; with every one woken, a banner *His choir is all standing* · *"no more in the rows: he stands alone"*.
+- **The Journal** (`story.json`): leads `cracksedge` (step `rim`), `deepcrack` (`deep`), `glassprior` (`prior`); `end.heights`
+  *The Soulcracks are still*.
+- **Names:** the Bowl's four *Cobb*s (`content/arena.json`) became Hamm, Lew, Jem and Dunny, for Brother Cobb (H4).
+
 ## 5. The steps
 
 | Step | What | State |
