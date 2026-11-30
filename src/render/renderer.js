@@ -1116,7 +1116,8 @@ export function createRenderer(canvas, sim, input) {
     for (const L of sim.world.labels || []) {
       const d = Math.hypot(L.x - ix, L.y - iy); if (d > (L.service && camT > 0.5 ? 90 : L.door ? 70 : 60) || hiddenHere(L)) continue;   // (on the home screen every service's plaque, however far: the temple heads the square)
       const top = (L.top ? L.top * 9.8 : (envMeta && L.id && envMeta.sprites[L.id]) ? envMeta.sprites[L.id].top * 9.8 : 100) * (L.door ? 0.62 : 1);   // (a door's sign hangs on it, at its beam; a service's plaque at its set height, sim outdoor.js SIGN_TOP)
-      const P = project(L.x, L.y, z), sy0 = (oy + P.sy - top - 10) * S; let sx = (ox + P.sx) * S;
+      const P = project(L.x, L.y, z), hung = L.service && ext && ext.serviceTop ? ext.serviceTop(L.service) : null;   // (the final pass: a service's plaque on its roof as Luminati builds it, hybrid.js serviceTop; else at its set height)
+      const sy0 = hung ? hung[1] * k + 8 * k : (oy + P.sy - top - 10) * S; let sx = hung ? hung[0] * k : (ox + P.sx) * S;
       if (L.service ? (sx < -vw * 0.3 || sx > vw * 1.3 || sy0 < -vh * 0.4 || sy0 > vh) : (sx < 0 || sx > vw || sy0 < -40 * k || sy0 > vh)) continue;
       const sy = Math.max(sy0, (hudB + 22) * k);               // never under the top HUD: a tall spire's label slides down below it
       const a = L.service && camT > 0.5 ? 1 : Math.max(0, Math.min(1, (60 - d) / 20));   // on the home screen every service reads

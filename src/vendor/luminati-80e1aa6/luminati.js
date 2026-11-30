@@ -16004,8 +16004,8 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			color: 3820074,
 			roughness: 1,
 			side: 2
-		}), n = V(6979132, 0, .95), r = V(5140528, 0, .9), i = new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .75, Math.PI * 1.5), t);
-		i.position.set(0, -.22, -.06), i.name = "Moss_Mantle_Moss", e.add(i);
+		}), n = V(6979132, 0, .95), r = V(5140528, 0, .9);
+		new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .3, Math.PI * 1.4), t);
 		for (let t = 0; t < 14; t++) {
 			let r = Math.PI * .75 + t / 13 * Math.PI * 1.5, i = new M(new v(.09, 0), n);
 			i.scale.set(1, .6, 1), i.position.set(Math.sin(r) * .44, .2 - t % 3 * .06, Math.cos(r) * .4), e.add(i);
@@ -16014,15 +16014,15 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 			let n = Math.PI * .8 + t / 7 * Math.PI * 1.4, i = new M(new L(.07, .4, 3), r);
 			i.scale.z = .3, i.position.set(Math.sin(n) * .62, -.85, Math.cos(n) * .6), i.rotation.set(Math.PI, n, 0), e.add(i);
 		}
-		let a = V(12897444, 0, .95), o = V(9739384, 0, .95), s = new l({
+		let i = V(12897444, 0, .95), a = V(9739384, 0, .95), o = new l({
 			color: 9099360,
 			emissive: 8052808,
 			emissiveIntensity: 1.1,
 			roughness: .6
 		});
 		for (let t = 0; t < 18; t++) {
-			let n = Math.PI * .72 + t / 17 * Math.PI * 1.56, r = t % 2 == 0, i = (r ? .26 : .2) + t * 5 % 3 * .05, s = r ? .6 : .45, c = r ? -.64 : .12 - t % 3 * .04, l = new M(new k(.035, .012, i, 4), t % 3 ? a : o);
-			l.position.set(Math.sin(n) * (s + .02), c - i / 2, Math.cos(n) * (s + .02) - .06), l.name = "Moss_Mantle_Lichen", e.add(l);
+			let n = Math.PI * .3 + t / 17 * Math.PI * 1.4, r = t % 2 == 0, o = (r ? .26 : .2) + t * 5 % 3 * .05, s = r ? .6 : .45, c = r ? -.64 : .12 - t % 3 * .04, l = new M(new k(.035, .012, o, 4), t % 3 ? i : a);
+			l.position.set(Math.sin(n) * (s + .02), c - o / 2, Math.cos(n) * (s + .02) - .06), l.name = "Moss_Mantle_Lichen", e.add(l);
 		}
 		for (let [t, n, r] of [
 			[
@@ -16066,7 +16066,7 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 				.06
 			]
 		]) {
-			let i = new M(new v(.045, 0), s);
+			let i = new M(new v(.045, 0), o);
 			i.position.set(t, n, r), i.name = "Moss_Mantle_Foxfire", i.userData.glow = 10285168, e.add(i);
 		}
 		return e;
@@ -17436,7 +17436,7 @@ var ol = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	praetorshield: () => {
 		let e = ml({
 			name: "Praetor_Shield",
-			face: 3021360,
+			face: 4593722,
 			back: 2760728,
 			metal: 12886092,
 			wings: 14729328,
@@ -24416,7 +24416,7 @@ function Tf(e = {}) {
 function Ef(e = {}) {
 	let t = new Ud(e.seed || 75);
 	t.crease = 36 * Math.PI / 180, t.mottle = .07;
-	let n = new N(e.iron || "#7c8086"), r = new N("#a4a8ae"), i = new N("#3c3e42"), a = new N("#26221e"), o = new N("#6a6660"), s = (e, t) => t.y > .55 ? Qd(n, r, (t.y - .55) * 2) : t.y < -.35 ? i : e.y > 1.02 && t.y > .1 ? Qd(n, a, .55) : n, c = "#ff8a30", l = "#ffc860", u = "#c8b4ff", d = new N(c), f = new N(l), p = new N(u), m = new N("#fff4dc");
+	let n = new N(e.iron || "#88909c"), r = new N("#b0b8c4"), i = new N("#3a3e46"), a = new N("#26221e"), o = new N("#6a6660"), s = (e, t) => t.y > .55 ? Qd(n, r, (t.y - .55) * 2) : t.y < -.35 ? i : e.y > 1.02 && t.y > .1 ? Qd(n, a, .55) : n, c = "#ff8a30", l = "#ffc860", u = "#c8b4ff", d = new N(c), f = new N(l), p = new N(u), m = new N("#fff4dc");
 	t.bone("root", null, H(0, 0, 0));
 	let h = t.bone("body", t.by.get("root"), H(0, .1, 0));
 	t.bone("halfL", h, H(-.86, .1, 0)), t.bone("halfR", h, H(.86, .1, 0)), t.bone("runesL", t.by.get("halfL"), H(-.4, .6, 0)), t.bone("runesR", t.by.get("halfR"), H(.4, .6, 0)), t.bone("rimeL", t.by.get("halfL"), H(-.3, .62, 0)), t.bone("rimeR", t.by.get("halfR"), H(.3, .62, 0)), t.bone("flame", h, H(0, .86, 0)), t.bone("tongues", t.by.get("flame"), H(0, .9, 0));
@@ -38157,7 +38157,7 @@ function Ng(e, t = !1) {
 }
 var Pg = /* @__PURE__ */ new Set([
 	"surf",
-	"shelf",
+	"beachshelf",
 	"dune",
 	"marram",
 	"wrack",
@@ -38172,7 +38172,7 @@ var Pg = /* @__PURE__ */ new Set([
 	"netrack"
 ]), Fg = "#4c5e70", Ig = "#151e34", Lg = /* @__PURE__ */ new Set(), Rg = /* @__PURE__ */ new Set([
 	"surf",
-	"shelf",
+	"beachshelf",
 	"marram",
 	"wrack",
 	"tideline",
@@ -38224,16 +38224,16 @@ function Xg(e, t, { FL: n, on: r, sz: i, loose: a }) {
 			let d = .9 + o(s) * 1.2, f = .05 + o(s + 40) * .3, p = e + d / 2 - n / 2;
 			t.box(zg, i(a, Math.min(d, n - e), .012, .2 + o(s + 7) * .16), { at: r(a, p, l + .03, c * (u + .16 + o(s + 3) * .12)) }), o(s + 11) < .35 && t.box(Bg, i(a, d * .8, .01, .13), { at: r(a, p + .2, l + .025, c * (u + .55 + o(s + 5) * .3)) }), e += d + f;
 		}
-	} else if (e.k === "shelf") {
+	} else if (e.k === "beachshelf") {
 		let n = Math.hypot(e.x1 - e.x0, e.z1 - e.z0), a = {
 			n: e.n,
 			x: (e.x0 + e.x1) / 2,
 			z: (e.z0 + e.z1) / 2
 		}, o = e.out, s = 1.3, c = e.y - .3, l = e.top - .04, u = Math.atan2(l - c, s), d = Math.hypot(s, l - c) + .12;
 		t.tinted([
-			3,
-			0,
-			0
+			.92,
+			.9,
+			.86
 		], () => t.box("wet_sand", i(a, n + .04, .06, d), {
 			at: r(a, 0, (l + c) / 2 - .03, o * (s / 2 - .05)),
 			rot: a.n === "z" ? [

@@ -2484,10 +2484,10 @@ function buildTavern(pieces, ice = false) {
 // shore, marram on the dunes, the strand's wrack and driftwood, the sea cave's weed and barnacles at the tide line, kelp
 // and wreck timbers at its walls' feet, light down a blowhole, boats drawn up on the sand, a rock pool's skin of water,
 // the Lamp Fort's lamp. Built with the rest of a level's trim, one draw a material
-const COAST_PIECES = new Set(['surf', 'shelf', 'dune', 'marram', 'wrack', 'driftwood', 'tideline', 'kelp', 'wreckwood', 'blowhole', 'beachboat', 'rockpool', 'beacon', 'netrack']);
+const COAST_PIECES = new Set(['surf', 'beachshelf', 'dune', 'marram', 'wrack', 'driftwood', 'tideline', 'kelp', 'wreckwood', 'blowhole', 'beachboat', 'rockpool', 'beacon', 'netrack']);
 const COAST_MIST = '#4c5e70', COAST_FAR = '#151e34';   // (the coast's mist a cold grey-blue, its far sea the near sea's body)
 const COAST_LIT = new Set();
-const COAST_FLAT = new Set(['surf', 'shelf', 'marram', 'wrack', 'tideline', 'kelp', 'rockpool', 'blowhole', 'netrack']);
+const COAST_FLAT = new Set(['surf', 'beachshelf', 'marram', 'wrack', 'tideline', 'kelp', 'rockpool', 'blowhole', 'netrack']);
 let coastFoam = null, coastFoamFar = null, coastBeam = null, coastPatch = null, coastPool = null, coastGlass = null;
 const KELP_C = [0.36, 0.33, 0.2], WEED_C = [0.3, 0.36, 0.22], DRIFT_C = [1.05, 1.02, 0.96], MARRAM_C = [0.74, 0.86, 0.46], MARRAM_DRY = [0.98, 0.9, 0.58];
 function coastPiece(p, b, { FL, on, sz, loose }) {
@@ -2504,12 +2504,12 @@ function coastPiece(p, b, { FL, on, sz, loose }) {
       if (R(k + 11) < 0.35) b.box(coastFoamFar, sz(q, w * 0.8, 0.01, 0.13), { at: on(q, u + 0.2, WL + 0.025, o * (off + 0.55 + R(k + 5) * 0.3)) });
       t += w + gap;
     }
-  } else if (p.k === 'shelf') {
+  } else if (p.k === 'beachshelf') {
     // (the final pass) the overland beach's shelf: a slab of wet sand from the sand's lip down under the water, the run's
     // length, so the beach runs into the sea instead of standing over it in a kerb (convert.js SHELF)
-    const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, o = p.out, run = 1.3, bot = p.y - 0.3, top = p.top - 0.04;
+    const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, o = p.out, run = 1.3, bot = p.y - 0.3, top = p.top - 0.04;   // (run, the foot under the water: convert.js SHELF)
     const ang = Math.atan2(top - bot, run), L = Math.hypot(run, top - bot) + 0.12;
-    b.tinted([3, 0, 0], () => b.box('wet_sand', sz(q, len + 0.04, 0.06, L), { at: on(q, 0, (top + bot) / 2 - 0.03, o * (run / 2 - 0.05)), rot: q.n === 'z' ? [o * ang, 0, 0] : [0, 0, -o * ang] }));
+    b.tinted([0.92, 0.9, 0.86], () => b.box('wet_sand', sz(q, len + 0.04, 0.06, L), { at: on(q, 0, (top + bot) / 2 - 0.03, o * (run / 2 - 0.05)), rot: q.n === 'z' ? [o * ang, 0, 0] : [0, 0, -o * ang] }));
   } else if (p.k === 'dune') {
     // (the final pass) a dune's mound: a low swell of its sand over its tile, its skirt over the step to the next
     const r = p.r || 0.9, hh = p.h || 0.4, y0 = p.y - hh;
@@ -4008,6 +4008,7 @@ function skyFor(lv, region) {
   // (the Reach: the arid climate's sky graded to ash; any other arid level, the Bowl, its own again)
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();
+  if (region === 'vale' && !env.interior && !env.harbour && !env.wet && !env.coast) valeAir();   // (the final pass)
   if (env.harbour) harbourAir();
   if (env.wet) wetAir(env.wet);
   if (env.coast) coastAir();   // (after the wet's: a sea cave's floor is both, and the sea round it is the coast's)
@@ -4180,6 +4181,16 @@ function greenwoodAir() {
   if (og && W.textures && !og.userData.wood) { og.material = W.textures.material('wood_ground', { vertexColors: true, normalScale: 0.35 }); og.userData.wood = true; }
   const d = W.emitters?.dust?.uniforms;
   if (d) { d.uColor0?.value.set('#d4e8b0'); d.uColor1?.value.set('#a8c088'); }
+}
+// (the final pass, art-critic-pass-19 #9: the Vale's river and Thornwick's water read a vivid blue with sparkle, against
+// Emberlit's dark river and the Vale's dusky greens) the Vale's water a slate-teal a step darker, less saturated, its
+// glints a third, so it lies in the land as a river rather than a pool in a park
+const VALE_WATER = ['#4a6a70', '#3d5c63', '#314e55', '#273f46'], VALE_CREST = '#6e8a8a', VALE_FOAM = '#a6b6b2';
+function valeAir() {
+  const W = game?.world, u = W?.water?.uniforms; if (!u) return;
+  if (W.waterBase) Object.assign(W.waterBase, { glint: 0.35, brightness: 0.95 }); else W.waterBase = { glint: 0.35, brightness: 0.95 };   // (the weather sets the water's glint and brightness every frame from its base: harbourAir)
+  ['uC0', 'uC1', 'uC2', 'uC3'].forEach((k, i) => u[k]?.value.set(VALE_WATER[i])); u.uCrest?.value.set(VALE_CREST); u.uFoam?.value.set(VALE_FOAM);
+  if (u.uSaturation) u.uSaturation.value = 0.78;
 }
 function harbourAir() {
   const W = game?.world, u = W?.water?.uniforms; if (!u) return;
@@ -4554,6 +4565,13 @@ registerTextureSet((K) => {
     roof_rust: { px: [32, 32], normalScale: 0.7, gen: (s, ctx) => {
       const r = K.genClayRoof(s, ctx, ['#1e0f0c', '#36180f', '#552517', '#73341e', '#8e4826', '#a65e34']), N = K.field(s.w, s.h, 3, 3, ctx.seed + 51, { oct: 3 });
       s.each((x, y, i) => { if (N[i] > 0.6) s.set(x, y, K.mixColor(s.get(x, y), '#1a1514', Math.min(0.6, (N[i] - 0.6) * 2.2))); });
+      return r;
+    } },
+    // (the final pass) Thornwick's clay tile, old: Luminati's red tile's courses in a dulled brown-red, lichen grey-green
+    // in patches (convert.js REGION_LOOK vale.redRoof; art-critic-pass-19 #10)
+    roof_oldtile: { px: [32, 32], normalScale: 0.7, gen: (s, ctx) => {
+      const r = K.genClayRoof(s, ctx, ['#1f1614', '#33231e', '#4a3029', '#5e3c32', '#714a3d', '#82584a']), N = K.field(s.w, s.h, 3, 3, ctx.seed + 57, { oct: 3 });
+      s.each((x, y, i) => { if (N[i] > 0.62) s.set(x, y, K.mixColor(s.get(x, y), '#5e6250', Math.min(0.45, (N[i] - 0.62) * 1.8))); });
       return r;
     } },
     // (v1.167) Rookstead's turf roofs (world doc §3.8: a clan steading, turf-roofed longhouses; convert.js REGION_LOOK):

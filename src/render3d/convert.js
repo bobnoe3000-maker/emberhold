@@ -218,7 +218,9 @@ const HOUSES = [
   [/_farmx?_/, { wall: 'wood_planks_dark', roof: 'roof_thatch', stories: 1 }],
 ];
 const REGION_LOOK = {
-  vale: {},
+  // (the final pass, art-critic-pass-19 #10: Thornwick's red roofs were the most saturated thing in the square against
+  // Emberlit's slate: its tile old and weathered, a brown-red gone dull, lichen in it: world.js roof_oldtile)
+  vale: { redRoof: 'roof_oldtile' },
   fens: { wall: 'wood_planks_dark', upperWall: '', roof: 'roof_thatch' },
   // (the Reach critic, round 1: its houses read as the Heights' blue-slate cottages; Ashgate's are black slag brick under
   // rust tile, the odd roof gone to soot, a timber upper storey dark with it: world doc §3.3)
@@ -516,7 +518,7 @@ function outdoor(w, region) {
     if (reach && /^(wheat|pumpkins)_/.test(id)) continue;      // (Ashgate's fields are the sim's generic town's: nothing grows green in the Reach)
     const house = isHome(w, s) && HOUSES.find(([re]) => re.test(id));
     if (house) {
-      const svc = services.get(id), hh = hash(id, s.x, s.y), { roofs, uppers, stone, ...lk } = look;
+      const svc = services.get(id), hh = hash(id, s.x, s.y), { roofs, uppers, stone, redRoof, ...lk } = look;
       const mine = { ...lk, ...(roofs ? { roof: roofs[hh % roofs.length] } : {}), ...(uppers && (house[1].stories || 1) > 1 ? { upperWall: uppers[(hh >>> 4) % uppers.length] } : {}) };
       // (on exactly the tiles the sim walls for it, its plinth to their edge: outdoor.js homeWalls, the house's size as it
       // was drawn, 82 % by 72 % of the footprint within Luminati's least and most, laid on whole tiles. Walled 12 % in from
@@ -527,7 +529,7 @@ function outdoor(w, region) {
           gableFront: false, sign: false, upperWall: '', ...house[1], ...(/_temple_|_smith_/.test(id) ? { ...mine, wall: stone || 'stone_brick' } : mine), seed: hh % 997,
           // (a service's chimney on its east end, toward the camera: laid on whole tiles the houses moved a little, Luminati
           // drew their chimneys afresh, and Saltmere's chandlery's stood in front of the Stilt House's door, 33 % in view)
-          ...(svc ? { chimneySide: 1 } : {}) } });
+          ...(svc ? { chimneySide: 1 } : {}), ...(redRoof && (mine.roof || house[1].roof) === 'roof_red' ? { roof: redRoof } : {}) } });
       continue;
     }
     const m = /^([a-z]+)_\d/.exec(id), kind = m && m[1];
@@ -2434,9 +2436,9 @@ function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   if (pieces.length) sprites.push({ tavern: { pieces: pieces.map((q) => ({ ...q, rune: true })) } });   // (`rune`: built as the Throne's, world.js placeEnv)
 }
-/** the overland beach's shelf into the sea (world.js coastPiece 'shelf'): how far out it runs, units, how far under the
- *  water its foot goes, and where it meets the water (the surf's line: (1 − wl) / slope) */
-const SHELF = { run: 1.3, under: 0.3, wet: 0.87 };
+/** the overland beach's shelf into the sea (world.js coastPiece 'beachshelf'): how far out it runs, units, how far under the
+ *  water its foot goes (the surf is laid where it meets the water) */
+const SHELF = { run: 1.3, under: 0.3 };
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -2475,7 +2477,12 @@ function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
     // (the final pass: the sand met the sea in a vertical kerb, the sea's level the level's own) a shelf of wet sand from the
     // sand's lip down under the water, so the beach runs into the sea; the surf where the shelf goes under (SHELF: its run
     // out and its foot under the water)
-    for (const [a, b] of runs) { const [x0, z0] = P(a), [x1, z1] = P(b); trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, off: SHELF.wet, seed: hash('so', key, a) % 997 }); trim.push({ k: 'shelf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, top: 1, seed: hash('sf', key, a) % 997 }); }
+    for (const [a, b] of runs) {
+      const [x0, z0] = P(a), [x1, z1] = P(b), [si, sj] = side === 's' ? [a, c - 1] : side === 'n' ? [a, c] : side === 'w' ? [c, a] : [c - 1, a];   // (the run's first sand tile)
+      const top = parseInt(heights[sj]?.[si] ?? '2', 36) * 0.5, shelf = top - wl >= 0.2, off = shelf ? ((top - wl) * SHELF.run) / (top - wl + SHELF.under) : 0;
+      trim.push({ k: 'surf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, off, seed: hash('so', key, a) % 997 });
+      if (shelf) trim.push({ k: 'beachshelf', x0, z0, x1, z1, n: along ? 'z' : 'x', out, y: wl, top, seed: hash('sf', key, a) % 997 });
+    }
   }
   // the sim's pieces: a fishing hut a tarred plank shed under thatch, a boat drawn up (one keel up), nets on their poles
   (w.shore || []).forEach((s, n) => {
