@@ -197,6 +197,10 @@
     "glasstouched": {
       "a": "a glass-touched pilgrim",
       "elite": "a pilgrim gone wholly to glass"
+    },
+    "praetorian": {
+      "a": "a Praetorian",
+      "elite": "a Praetorian of the Empress's own guard"
     }
   }
 }

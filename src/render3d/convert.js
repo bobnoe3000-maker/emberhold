@@ -2996,7 +2996,14 @@ function frostDress(W, D, tiles, heights, open, w, x0, y0, add, ptrim, roomAt = 
     // their own, in broad drifts by value noise, thinnest under the fight)
     if (wall) tiles[j][i] = 'თ';
     const hd = hash('fm', i, j), r = roomAt(i, j), mid = r && Math.abs(x0 + 2 * i + 1 - r.cx) < r.rw * 0.4 && Math.abs(y0 + 2 * j + 1 - r.cy) < r.rh * 0.4, v = vnoise(i, j, 'fd', 4);
-    if (wall || (v < 0.4 && hd % (mid ? 7 : 2) === 0)) ptrim.push({ k: 'drift', x: r2(i + 0.5 + ((hd >> 3) % 5 - 2) * 0.15), z: r2(j + 0.5 + ((hd >> 6) % 5 - 2) * 0.15), s: r2((wall ? 1.3 : 1.0) + (hd % 5) * 0.15), seed: hd % 997 });
+    // (H4, §4.6: a drift a tile along a wall's foot read as one stamped out every tile, the --lines audit's 160 runs. Each
+    // drift is heaped now as a clump of four lumps, the lesser three blown against the first a quarter of a tile off, square
+    // to the room's lines: every lump has another of its clump on each of its lines a step under two tiles off, so no line
+    // of them keeps one spacing (dresslines.js: a step under 2 is no run's); and a wall's foot drifted two tiles in three)
+    if ((wall && hd % 3 !== 1) || (!wall && v < 0.4 && hd % (mid ? 7 : 2) === 0)) {
+      const x = r2(i + 0.5 + ((hd >> 3) % 5 - 2) * 0.15), z = r2(j + 0.5 + ((hd >> 6) % 5 - 2) * 0.15), s = (wall ? 1.3 : 1.0) + (hd % 5) * 0.15, sx = (hd >> 9) & 1 ? 0.25 : -0.25, sz = (hd >> 10) & 1 ? 0.25 : -0.25;
+      for (const [dx, dz, k, q] of [[0, 0, 1, 0], [sx, 0, 0.62, 4], [0, sz, 0.55, 8], [sx, sz, 0.45, 12]]) ptrim.push({ k: 'drift', x: r2(x + dx), z: r2(z + dz), s: r2(s * k), seed: (hd >> q) % 997 });
+    }
   }
   // the doors: where a hall meets a room, trodden snow on the tiles and a drift to one side
   const cells = w.level.cells, seen = new Set();

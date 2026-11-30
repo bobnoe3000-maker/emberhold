@@ -3322,7 +3322,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         }
         if (battle.ring && battle.ring.over) { e.moving = false; continue; }   // (the Ring's over: the Kingstone stands still, fallen or not)
         if (e.boss) bossMech(e, w, dt);
-        if (e.boss && BOSSES[e.boss].mech === 'standing') { e.moving = false; continue; }   // (H4: the guard-lamp neither moves nor strikes: its guard does)
+        if (e.boss && BOSSES[e.boss].mech === 'standing') { statusTick(e, w, dt); e.moving = false; continue; }   // (H4: the guard-lamp neither moves nor strikes, its guard does; its venom and holds still run down)
         if (statusTick(e, w, dt)) continue;                                  // (Downed by its poison, or held)
         if (e.forging > 0) { e.moving = false; continue; }                  // (Oruth at his anvil: v1.126)
         if (e.singing > 0) { e.moving = false; continue; }                  // (Lucan singing: v1.154)
