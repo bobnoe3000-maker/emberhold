@@ -82,6 +82,7 @@ it sit on its ground and stand out from its neighbours), **story** (does it say 
 
 ![Cobb's key: the chain told, shivering, the lamp dropping and landing, its guard closing round it](img/praetory-critic/chain.jpg)
 ![A fallen Praetorian: the lamp's light gathering in him for 4 s, and his standing](img/praetory-critic/standing.jpg)
+![The lamp broken: its glass bursting, the guard lying down](img/praetory-critic/broken.jpg)
 
 - **Standing** (`bossStanding` coming, its wind 4 s; `skillfx.js` `boss_standing_told`): the lamp's violet-white gathering in
   him as he lies, a column of it standing over him from the first, thin and faint, thickening and climbing, motes rising off
@@ -134,7 +135,38 @@ at the Cold Stair and along the walls' feet, thickest by the doors; the candles 
 
 ![The three floors in play, room by room, beside the floors they're made from](img/praetory-critic/play.jpg)
 
-LIGHT_TABLE
+Mean luma / saturation of each room's middle, round 1 → shipped (the Guard House's frostkeep is the parked prototype's look,
+critic 7.5, and unchanged in its light):
+
+| Room | Round 1 | Shipped |
+|---|---|---|
+| The Watch Gate | 100 / 0.30 | 100 / 0.30 |
+| The Guard Hall | 109 / 0.31 | 108 / 0.32 |
+| The Armoury | 104 / 0.33 | 104 / 0.33 |
+| The Mess | 103 / 0.35 | 103 / 0.35 |
+| The Barracks Chapel | 119 / 0.28 | 118 / 0.28 |
+| The Frozen Court | 124 / 0.21 | 111 / 0.25 |
+| The Hall of Plaques | 108 / 0.36 | 94 / 0.43 |
+| The Empress's Study | 122 / 0.28 | 111 / 0.32 |
+| The Long Gallery of Glass | 126 / 0.25 | 114 / 0.29 |
+| The Legate's Hall | 108 / 0.33 | 93 / 0.41 |
+| The Cold Stair | 114 / 0.23 | 101 / 0.27 |
+| The Iced Shelves | 102 / 0.34 | 86 / 0.43 |
+| The Boot Room | 129 / 0.27 | 117 / 0.31 |
+| The Priors' Row | 109 / 0.30 | 95 / 0.37 |
+| The Lip Shelf | 104 / 0.32 | 89 / 0.40 |
+| (the warm palace: `glass_keep`, the Hall of Banners · the Chapel) | | 87 / 0.41 · 105 / 0.47 |
+| (the Haddow Crypt's ossuary) | | 81 / 0.29 |
+| (the Old Barrows' floor 2 · the Soulcracks' Glass Garden) | | 47 / 0.44 · 41 / 0.58 |
+
+![The floors they're made from in the same rig: the Barrows' floor 2, the Glass Garden, the warm palace's Chapel and Hall of
+Banners, the Haddow ossuary](img/praetory-critic/ref.jpg)
+
+Round 1 froze the palace and the ossuary at the warm palace's fill: the rime and the snow over it took the rooms' middles
+past the warm palace (108–126 against its 87–105) and past the Haddow ossuary (102–129 against 81). A cold light is not a
+brighter one: the fills a seventh down (`GLASSKEEP_FILL`, `ICECRYPT_FILL`) and the rimed stone only a touch paler than its
+warm twin, so the Glass Keep sits on the warm palace's light (93–114) and the Charnel a step over the Haddow ossuary
+(86–117), cold in hue, not in brightness.
 
 ## The doors on the Heights' land
 
@@ -153,11 +185,35 @@ LIGHT_TABLE
 
 ## The numbers
 
-AUDIT_TABLE
+- **`visibility.mjs`:** 0 under half on every map: the Heights' overland 15 subjects (both new doors and arrivals among them;
+  Brother Cobb in Frosthold on heights-town, 9), the Guard House 9, the Glass Keep 7, the Charnel 9.
+- **`pathing.mjs`** (drawn solid walked through, over):
+
+  | Map | Through | Over |
+  |---|---|---|
+  | heights | 292 (H3's 298; the watch gate on the sim's solid tiles) | 0 |
+  | praetory-f1 | 49 | 0 |
+  | praetory-f2 | 45 | 0 |
+  | charnel-f1 | 158 (floor 145: the ossuary's ragged walls' feet, as the crypt's) | 0 |
+
+- **§4.6** (`dress-audit.mjs --lines praetory hospice_charnel --seeds 8`): 24 floors, 0 lined-up runs (the frostkeep's drifts
+  160 before, as the sim agent found: each drift a clump of four lumps now, every lump with another on each of its lines a
+  step under two tiles off).
+- **Lights:** the lamp's one spell light (taken when a floor with a lamp is built), and the gate's two torches on the land.
 
 ## Still open
 
-OPEN_LIST
+- **The standing tell** in a melee: the column now stands over the fallen from the first, but in the strips at a phone's size
+  the party's numbers and the skills' flashes still cover the floor round him; a stood Praetorian is read more by the
+  story's small banner than by his light.
+- **The Guard House's light**: the parked frostkeep prototype (critic 7.5) is left as approved, at luma 100–119 the
+  brightest dungeon floors in the game against the Glass Keep's 93–114 and the Stair's snow; a step down would set the
+  Praetory's two floors at one light.
+- **The lamp hung** reads as hung by its chain and the ring under it once the fight's on; out of the fight, from the hall's
+  doorway, at a phone's size it can read as standing on the altar's wall.
+- **The Praetorian's shield** reads navy rather than purple-black on Luminati's models (the atlas has the purple): the
+  cold fill.
+- **Sounds:** no cues of their own were added for the chain, the lamp's landing and breaking, or the call.
 
 ## Files
 

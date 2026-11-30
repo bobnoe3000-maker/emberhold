@@ -746,7 +746,7 @@ The rounds in full: [art-critic-pass-praetory.md](./art-critic-pass-praetory.md)
   minimap carries both pins.
 - **The audits:**
   - `visibility.mjs heights heights-town praetory-f1 praetory-f2 charnel-f1`: 49 subjects, 0 under half (15, 9, 9, 7, 9);
-  - `pathing.mjs`: PATHING_LINE;
+  - `pathing.mjs`: heights through 292 (H3's 298), praetory-f1 49, praetory-f2 45, charnel-f1 158, each with 0 walked over;
   - `dress-audit.mjs --lines praetory hospice_charnel --seeds 8`: 24 floors, 0 runs.
 
 ## 5. The steps
@@ -756,7 +756,7 @@ The rounds in full: [art-critic-pass-praetory.md](./art-critic-pass-praetory.md)
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
 | H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
-| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | building (2026-11-30; §4c) |
-| H5 | The Hospice Charnel (secret, 75) | building (2026-11-30; §4c, with H4) |
+| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | **Done** (2026-11-30; §4c as built; still open: the standing tell hard to see in a melee at phone size, the Guard House the brightest dungeon floor, the hung lamp reads as on the wall from the doorway, the Praetorian's shield navy, no sound cues) |
+| H5 | The Hospice Charnel (secret, 75) | **Done** (2026-11-30; §4c, with H4) |
 | H6 | The Heights' art pass | |
 | — | The Ember Throne (73–75), the finale: a plan of its own | |

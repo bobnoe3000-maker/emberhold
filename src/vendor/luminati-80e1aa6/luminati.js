@@ -43764,7 +43764,7 @@ Xt((e) => {
 		let c = t.gen(o, s), l = e.field(o.w, o.h, 4, 4, n, { oct: 2 });
 		return o.each((t, s, c) => {
 			let u = o.get(t, s), d = .3 * u[0] + .59 * u[1] + .11 * u[2], f = u[0] + (d - u[0]) * r, p = u[1] + (d - u[1]) * r, m = u[2] + (d - u[2]) * r;
-			f = f * .9 + 14, p = p * .96 + 16, m = m * 1.08 + 22;
+			f = f * .88 + 6, p = p * .94 + 9, m = m * 1.05 + 15;
 			let h = e.hash2(t, s, n + 1), g = o.hf[c] ?? .5, _ = 0;
 			g > .62 && h < i * (1 + (l[c] - .5) * 2) ? _ = .7 : h < i * .25 && (_ = .45), a && l[c] > 1 - a && (_ = Math.max(_, .35 + (l[c] - (1 - a)) * 1.2)), _ && (f += (232 - f) * _, p += (240 - p) * _, m += (250 - m) * _), o.set(t, s, [
 				Math.max(0, Math.min(255, f)),
