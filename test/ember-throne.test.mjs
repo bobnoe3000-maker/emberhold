@@ -224,6 +224,7 @@ test('the ending: content/ending.json\'s shape, rendered as text; the credits\' 
   assert.ok(src.some((s) => s.head === 'Code' && /preact/.test(s.text) && /inkjs/.test(s.text) && /htm/.test(s.text)));
   assert.ok(!src.some((s) => /^Music/i.test(s.head)), 'the music not yet played is left out');
   for (const s of src) assert.ok(!/[*`]/.test(s.head + s.text), 'no markdown left');
+  for (const s of src) assert.ok(!/https?:|\b(?:tools|src|assets|docs)\/|architecture|\.mjs\b|\(\s*\)/.test(s.text), `no repo notes on a player's screen: ${s.head}`);   // (the final critic)
   assert.equal(plain('**KayKit** [x](http://y) `z`'), 'KayKit x z');
 });
 

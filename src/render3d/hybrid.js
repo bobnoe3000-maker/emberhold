@@ -37,6 +37,7 @@ import { readGraphics } from './settings.js';
 import { brightAt, brightFor } from './bright.js';
 import { buildProps } from '../render/gsprite.js';
 import { propAt, gateUp } from '../sim/world.js';
+import { SITES } from '../sim/sites.js';
 import { createOutdoor } from '../sim/outdoor.js';
 import { shrineKind } from '../sim/shrines.js';
 import { hash2 } from '../sim/rng.js';
@@ -290,6 +291,12 @@ body.world3d #hud::before { content: ''; position: absolute; left: 0; right: 0; 
 body.world3d #hud, body.world3d #hud .stat { text-shadow: 0 1px 0 #0d0913, 1px 0 0 #0d0913, -1px 0 0 #0d0913, 0 -1px 0 #0d0913; }
 body.world3d #hud .stat { color: #b4b0c6; }`;
 
+// the land a world is drawn as: its own, or a dungeon's site's (sites.js `region`). A dungeon world carries no `region`, and
+// the page's ?region= is the Vale's in play (a slot reloads with none), so every dungeon was lit as the Vale's: the final
+// critic's H1 (docs/art-critic-pass-final.md). The page's region stays the last resort, for the previews.
+/** @param {any} w @param {string} page @returns {string} */
+export const regionOfWorld = (w, page) => w.region || (w.site && SITES[w.site]?.region) || page;
+
 /**
  * Put Luminati under the game. Resolves to a small handle (for checks) once Luminati is loaded.
  * @param {{ renderer: any, sim: any, region?: string, vendor?: string }} o
@@ -365,7 +372,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       if (building !== w) {                                   // a new world: convert it and build it behind black
         building = w;
         const t0 = performance.now();
-        const r = convertWorld(w, { lampsOut: sim.state.lampsBroken || [], region: w.region || region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });   // (?stairs=plain: the stairs before their arches, docs/dungeon-stairs-proposal.md)
+        const r = convertWorld(w, { lampsOut: sim.state.lampsBroken || [], region: regionOfWorld(w, region), stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });   // (?stairs=plain: the stairs before their arches, docs/dungeon-stairs-proposal.md)
         const t1 = performance.now(); state.timing = { convert: Math.round(t1 - t0), load: 0, sprites: 0 };
         origin = r.origin; state.level = `${r.level.width}×${r.level.depth}`; state.sprites = r.sprites.length; state.loads++;
         fused = r.sprites.filter((q) => q.glass).flatMap((q) => q.glass.pieces.filter((p) => p.k === 'fused').map((p) => p.key));   // (H3: the choir's statues, by their sim tiles)
@@ -374,7 +381,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         houses = r.level.objects.filter((o) => o.type === 'house' && o.name).map((o) => ({ o, sv: (w.services || []).find((v) => v.name === o.name) })).filter((q) => q.sv);
         const sprites = [...kept, ...ours.map((q) => propSprite(w, q))].filter(Boolean), t2 = performance.now();
         state.timing.sprites = Math.round(t2 - t1);
-        api.load(r.level, sprites, w.region || region).then((ok) => { state.timing.load = Math.round(performance.now() - t2); if (ok && building === w) { built = w; builtAt = performance.now(); } })
+        api.load(r.level, sprites, regionOfWorld(w, region)).then((ok) => { state.timing.load = Math.round(performance.now() - t2); if (ok && building === w) { built = w; builtAt = performance.now(); } })
           .catch((err) => { state.failed = String(err?.message || err); console.error('[luminati]', err); built = w; });
       }
       return false;
