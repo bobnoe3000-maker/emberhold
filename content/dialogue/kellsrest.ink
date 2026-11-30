@@ -10,6 +10,9 @@
 // (quests.js `meet`; q_ / s_ read before this conversation counts): she lifts the sacking off a cart. Her device is the
 // contract ("Nothing personal. It's in the contract."). Entry nan_hub → nan_clearing. Which Nan is talking: `afield` 1
 // out on the land, 0 at the Yards' gate, when the sim binds it; unbound (−1), the Reeve's Clerk fallen stands in for it.
+// (v1.85, Act VI; docs/heights-plan.md §4) Once the Redhand have turned on the Pilgrims' Stair's Bell Ledge (the sim's flag
+// redhand_turned, set when they turn, read here and never set here, as Old Gannet's brine_held), wherever she stands
+// she's done with the robes: nan_stair. The contract broke at the Clearing, so her lads hold the Stair for nothing.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -28,9 +31,11 @@ VAR boss_reeves_clerk = 0
 VAR afield = -1
 VAR q_ch5_charcoal_and_coin = -1
 VAR s_ch5_charcoal_and_coin = 0
+VAR flag_redhand_turned = 0
 
 // ── Nan Ruddock, at the yard gate ──
 == nan_hub ==
+{ flag_redhand_turned == 1: -> nan_stair }
 { afield == 1 || (afield == -1 && boss_reeves_clerk == 1): -> nan_clearing }
 { flag_met_nan == 0: -> nan_first_meet }
 { boss_weighmaster == 1: -> nan_after }
@@ -104,6 +109,23 @@ Nan looks at them for a long moment. "Charcoal," she says.
     -> nan_clearing_topics
 + [We'll be going.]
     "If you're going east on the road, go by day. Not all the carters are mine."
+    -> END
+
+// ── (v1.85, Act VI) once the Redhand have turned on the Bell Ledge: holding the Pilgrims' Stair for nothing ──
+== nan_stair ==
+{&Nan Ruddock is oiling her crossbow's string, which she does when nobody's paying her to use it.|"Still here. Still not paid. I've told the lads it's a favour. They didn't know the word. I had to explain it."|Nan is watching the road north, the way she used to watch a gate.}
+-> nan_stair_topics
+
+== nan_stair_topics ==
++ [Why did you turn?]
+    "The robes' contract came to me with Garrow's debts. A contract's a promise both ways. Theirs said charcoal, at the Clearing, and it was the old folk under the sacking. A contract that lies is no contract."
+    "So when their dead came down the Stair at us, there wasn't anything saying which way my lads had to face. I picked."
+    -> nan_stair_topics
++ [Who's paying you now?]
+    "Nobody. The robes owe us a month, and they're up at the top with it. We hold the Stair, and nobody pays." She looks pained. "First job we ever did for free. Don't tell anyone."
+    -> nan_stair_topics
++ [We'll be going.]
+    "Up or down? Up, my lads let you by. Down, they'll want to know what you saw."
     -> END
 
 // ── Davy Pruett, the Assay's clerk ──
