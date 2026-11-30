@@ -503,6 +503,9 @@ function outdoor(w, region) {
       continue;
     }
     if (reach && id === 'mine_0') { sprites.push({ id: 'reach_pithead', x: X(s.x), z: Z(s.y) }); continue; }
+    // (T6) the Ember Throne: not the Vale's keep with its blue roofs but the flame's palace, half-swallowed by the crater's
+    // glass (world.js 'tpalace'), on the sim's own footprint
+    if (region === 'heights' && /^heights_keep_\d/.test(id)) { sprites.push({ rune: { pieces: [{ k: 'tpalace', x: p.cx, z: p.cz, seed: 75 }] } }); continue; }
     // (part 2: the other sites' doors, on the sim's own footprints: the Yards' counting house with the Assay's gate, the
     // Forgehall's bronze doors in their hill, the Ninth Vault's strongroom door in the volcano's flank, the Magma Vault's
     // mouth; each door on its +y face, where the sim's other doors are)
@@ -642,7 +645,8 @@ function outdoor(w, region) {
   if (region === 'tidemark' && w.kind === 'overland') shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside });
   if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
   if (region === 'heights' && w.kind === 'overland') cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (H3: the Soulcracks' splits and their door)
-  if (region === 'heights' && w.kind === 'overland') heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
+  if (region === 'heights' && w.kind === 'overland') heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });
+  if (region === 'heights' && w.kind === 'overland') throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (T6: the causeway of plates and the Throne's half-sunk gate)   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
     const [tx, ty] = k.split(',').map(Number), x = X(tx + 0.5), z = Z(ty + 0.5);
@@ -2375,6 +2379,44 @@ function heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites }) {
   }
   if (g.length) sprites.push({ tavern: { pieces: g } });   // (`pass`: built as the pass's pieces, world.js placeEnv)
 }
+/** (T6, docs/ember-throne-plan.md §2) the Ember Throne on the Heights' land, read from the Lip: the causeway (the sim's road
+ *  `causeway`, outdoor.js THRONE_CAUSEWAY) laid in the palace's flags and its rune plates across the crater's glass, kerbed in
+ *  pale iron either side; at its north end the Throne's gate in the keep's south face, half-sunk in the glass: a front of the
+ *  palace's black ashlar banded in pale iron, a course of rune plates lit over a doorway gone black, the glass heaped up
+ *  against it both sides, the empire's dark lamps either side (the story's look). Its door the sim's exit; nothing here is
+ *  solid that the sim walks */
+function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm }) {
+  // the crater's floor black glass, a step under the snow, not a blue tarn (the sim's pool, unwalked; the causeway over it is
+  // the sim's road, ground)
+  const [cx, cy] = HEIGHTS.crater;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (heights[j][i] !== '2' && heights[j][i] !== '1' && heights[j][i] !== '0') continue;
+    const px = x0 + 2 * i + 1, py = y0 + 2 * j + 1; if (Math.abs(px - cx) > 40 || Math.abs(py - cy) > 28) continue;
+    let n = 0; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) if (tm(x0 + 2 * i + dx, y0 + 2 * j + dy) === G.POOL) n++;
+    if (n >= 2 && !LEGEND[tiles[j][i]]?.water === false) { tiles[j][i] = 'ჭ'; heights[j][i] = '1'; } else if (n >= 2) { tiles[j][i] = 'ჭ'; heights[j][i] = '1'; }
+  }
+  const R = (w.roads || []).find((r) => r.causeway); if (!R) return;
+  const pieces = [], half = R.w / 2 + 0.2;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (heights[j][i] !== '2') continue;
+    const px = x0 + 2 * i + 1, py = y0 + 2 * j + 1;
+    let d = 1e9; for (let k = 0; k + 1 < R.pts.length; k++) { const [ax, ay] = R.pts[k], [bx, by] = R.pts[k + 1], vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / L2)); d = Math.min(d, Math.hypot(px - ax - t * vx, py - ay - t * vy)); }
+    if (d <= half) tiles[j][i] = hash('cw', i, j) % 100 < 30 ? 'ᚂ' : 'ᚁ';
+  }
+  // the kerbs: a run of pale iron along each edge, segment by segment of the road's line
+  for (let k = 0; k + 1 < R.pts.length; k += 2) {
+    const [ax, ay] = R.pts[k], [bx, by] = R.pts[Math.min(R.pts.length - 1, k + 2)], L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L;
+    for (const s2 of [-1, 1]) pieces.push({ k: 'rkerb', x0: X(ax + nx * s2 * (R.w / 2 + 0.3)), z0: Z(ay + ny * s2 * (R.w / 2 + 0.3)), x1: X(bx + nx * s2 * (R.w / 2 + 0.3)), z1: Z(by + ny * s2 * (R.w / 2 + 0.3)), seed: k });
+  }
+  const E = (w.exits || []).find((e) => e.site === 'ember_throne');
+  if (E) {
+    const gx = X((E.x0 + E.x1) / 2), gz = Z(E.y0) - 0.1;
+    pieces.push({ k: 'tgate', x: gx, z: gz, w: r2((E.x1 - E.x0) / 2 + 2.6), seed: 73 });
+    for (const s2 of [-1, 1]) pieces.push({ k: 'plamp', x: r2(gx + s2 * ((E.x1 - E.x0) / 4 + 2.0)), z: r2(gz + 0.9), seed: 74 + s2 });
+    add({ type: 'light', x: gx, z: r2(gz + 0.8), dy: 2.4, color: '#c8b8ff', intensity: 2.4, distance: 5, flicker: 0.04, nightOnly: false });
+  }
+  if (pieces.length) sprites.push({ rune: { pieces } });
+}
 function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
   const trim = [], wet = (i, j) => i >= 0 && j >= 0 && i < W && j < D && !!LEGEND[tiles[j][i]]?.water;
   const sandy = (c) => c === 's' || c === 'Λ' || c === 'Ψ' || c === 'Ω';
@@ -3291,7 +3333,8 @@ AMB_TINT.runeplate = [1.0, 0.94, 1.08];
 const runeKit = (w) => (w.site === 'undervaults' ? 'runeplate_deep' : ['runeplate', 'runeplate_hall', 'runeplate_pit'][Math.min(2, w.depth || 0)]);
 // (the Undervaults, T5: generated floors, the runeplate kit and the crypt's and the chasm's stone by turns, sim/sites.js `cycle`)
 // the stone of its crypt and chasm floors (plainLook: no set pieces), and every floor's fill a step darker the deeper
-const underLook = (theme) => plainLook(theme === 'crypt' ? 'crypt' : 'glasscrack');
+const underLook = (theme) => plainLook(theme === 'crypt' ? 'ossuary' : 'glasscrack');   // (round 1: the crypt's sandstone read as a desert tomb, luma 102 under the Throne: the ossuary's bone walls, its fill brought down, UNDER_K)
+const UNDER_K = { crypt: 0.6 };
 /** how much of a floor's fill the Undervaults leave it at its depth (0-based): a twentieth less a floor, to a third */
 const UNDER_DIM = (d) => Math.max(0.34, 1 - 0.05 * (d || 0));
 /** the runeplate dressing: the glass flowed in over the floors and the walls' tops; the walls' faces carrying their plates,
@@ -3559,7 +3602,11 @@ function dungeon(w, o = {}) {
   if (gtrim && !look.rune) glassDress(W, D, tiles, heights, open, looks, gtrim, add, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1 })), L, x0, y0);
   if (rtrim) { runeDress(w, W, D, tiles, heights, open, looks, rtrim, gtrim, add, [...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 1 })), ...(stairLights.pit ? [{ x: stairLights.pit.x, z: stairLights.pit.z, r: stairLights.pit.r + 1 }] : [])], L, x0, y0, look); if (stairLights.pit) { const P = stairLights.pit; rtrim.push(P); add({ type: 'emitter', x: P.x, z: P.z, preset: 'embers', size: [r2(P.w * 0.8), 2.4, r2(P.d * 0.8)], dy: -0.4, count: 16 }); } }
   if (wet) { if (wet.trim.length) sprites.push({ wet: { pieces: wet.trim } }); for (const sh of wet.sheets) sprites.push({ shallows: sh }); for (const l of wet.lights) add(l); }
-  if (crown) for (const c of crown) if (heights[c.j]?.[c.i] === c.h && !(coast && c.sprite)) { if (gtrim && c.sprite) { gtrim.push({ k: 'gtop', x: r2(c.i + 0.5), z: r2(c.j + 0.5), top: r2(parseInt(c.h, 36) * 0.5), up: true, seed: hash('gp', c.i, c.j) % 997 }); continue; }   // (H3: a pier's candles a cluster of glass on the Soulcracks' walls)
+  if (crown) for (const c of crown) if (heights[c.j]?.[c.i] === c.h && !(coast && c.sprite)) {
+    // (T6: the Throne's walls' tops carry the crater's glass, not the ruin's rubble or a pier's candles: a debris run on the
+    // Throne Room lined up four at one spacing, §4.6, and the piers' glass clusters lined up as well)
+    if (look.rune) continue;   // (the glass on them is runeDress's, on its walls' beat)
+    if (gtrim && c.sprite) { gtrim.push({ k: 'gtop', x: r2(c.i + 0.5), z: r2(c.j + 0.5), top: r2(parseInt(c.h, 36) * 0.5), up: true, seed: hash('gp', c.i, c.j) % 997 }); continue; }   // (H3: a pier's candles a cluster of glass on the Soulcracks' walls)
     add({ ...c.ob(X, Z), onWall: true }); if (c.sprite) sprites.push(c.sprite); }   // (onWall: on a wall's top, not the room's own)   // (what stands on the walls' tops, where the stairs didn't take the wall; a coast floor's rock takes no candles)
   // (H2: the cut steps' post, its lamp's glass lit and no light of its own: the floor's lights kept to the pass's count)
   for (const l of stairLights) if (l.post) { if (ptrim) ptrim.push({ k: 'post', x: X(l.x), z: Z(l.y), seed: hash('cutpost', l.x, l.y) % 997, lamp: true }); } else add(l.glow ? { type: 'light', x: X(l.x), z: Z(l.y), dy: l.dy, color: l.glow.color, intensity: l.glow.intensity * (look.fill && look.inside ? 0.45 : 1), distance: l.glow.distance * (look.fill && look.inside ? 0.7 : 1), flicker: 0.08, nightOnly: false }
@@ -3647,7 +3694,7 @@ function dungeon(w, o = {}) {
     water: look.water ? { flow: [0.03, 0.05], reflect: 0.45, neutral: 0.7 } : wet && wet.deep ? { flow: [0.01, 0.02], reflect: 0.12, neutral: 0.5 } : coast ? COAST_WATER : null, waterLevel: look.water || coast ? DOCK_WL : wet && wet.deep ? WET_WL : 0.4 });   // (a harbour's water nearly still, the fog's colour in it: world.js harbourAir)
   if (look.vents) vents(W, D, heights, open, add, look.vents);   // (the vault's and the deep forges' ember beds)
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
-  const amb = w.site === 'undervaults' ? { ...amb0, sky: amb0.sky.map((v) => r2(v * UNDER_DIM(w.depth))), ground: amb0.ground.map((v) => r2(v * UNDER_DIM(w.depth))) } : amb0;   // (T5: darker the deeper)
+  const uk = w.site === 'undervaults' ? UNDER_DIM(w.depth) * (UNDER_K[w.theme] || 1) : 1, amb = uk !== 1 ? { ...amb0, sky: amb0.sky.map((v) => r2(v * uk)), ground: amb0.ground.map((v) => r2(v * uk)) } : amb0;   // (T5: darker the deeper)
   return { level, sprites, ambient: amb, ...(look.held != null ? { hour: look.held } : {}), origin: { x: x0, y: y0 }, stats: { ...count, ours: sprites.length, size: W * 1000 + D, ...(wet ? { deep: wet.deep, deepPartial: wet.partial, shallow: wet.sheets.reduce((n, q) => n + q.cells.length / 4, 0) } : {}) } };   // (hour: a look's held hour, the pass's day: hybrid.js)
 }
 

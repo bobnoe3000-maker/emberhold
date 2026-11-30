@@ -3378,9 +3378,10 @@ registerTextureSet((K) => {
     } },
   };
 });
-let runeIron = null, runeIronDark = null, runeGlow = null, runeLava = null, runeLavaCore = null, runeHalo = null, lavaHalo = null, runeCloth = null, runeClothDark = null, runeSmoked = null, runeEmber = null;
+let runeVoid = null, runeIron = null, runeIronDark = null, runeGlow = null, runeLava = null, runeLavaCore = null, runeHalo = null, lavaHalo = null, runeCloth = null, runeClothDark = null, runeSmoked = null, runeEmber = null;
 function runeMats() {
   glassMats();
+  runeVoid ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#030204') });   // (a doorway gone black)
   runeIron ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c2c0b6'), roughness: 0.38, metalness: 0.72 });
   runeIronDark ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#6a6862'), roughness: 0.5, metalness: 0.65 });
   runeGlow ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#e4daff').multiplyScalar(1.9), fog: false });
@@ -3527,6 +3528,53 @@ function buildRune(pieces) {
         glassPrism(b, glassBlack, u, 0.1, v, [lx, 1, lz], rr, h, R(u * 7));
       glassPrism(b, glassClear, -0.95, 0.15, -0.15, [-0.3, 1, 0.2], 0.08, 0.7, R(3));
       b.pop(); bn.pop();
+    } else if (p.k === 'rkerb') {
+      // (the causeway, convert.js throneLand) a kerb of pale iron along its edge, a hand high, a rivet now and then
+      const L = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), a = Math.atan2(p.z1 - p.z0, p.x1 - p.x0);
+      b.box(runeIron, [L + 0.1, 0.14, 0.16], { at: [(p.x0 + p.x1) / 2, FL + 0.06, (p.z0 + p.z1) / 2], rot: -a });
+    } else if (p.k === 'tgate') {
+      // the Throne's gate in the keep's south face, half-sunk in the crater's glass: a front of the black ashlar, a pale iron band
+      // and a course of plates lit over a doorway gone black, a pediment; the glass heaped against it both sides
+      const W2 = p.w, H = 3.6;
+      b.box('rune_ashlar', [W2, H, 0.9], { at: [p.x, FL + H / 2 - 0.3, p.z - 0.45] });
+      b.box('rune_ashlar', [W2 + 0.4, 0.4, 1.1], { at: [p.x, FL + H - 0.1, p.z - 0.45] });
+      b.lathe('rune_ashlar', [{ y: 0, r: W2 * 0.55 }, { y: 0.9, r: 0.05 }], { segments: 4, phase: Math.PI / 4, at: [p.x, FL + H + 0.1, p.z - 0.45], scale: [1, 1, 0.35] });
+      b.box(runeIron, [W2 + 0.06, 0.16, 0.96], { at: [p.x, FL + 2.45, p.z - 0.45] });
+      b.box(runeVoid, [Math.min(2.0, W2 - 1.4), 2.2, 0.08], { at: [p.x, FL + 1.1 - 0.1, p.z + 0.01] });
+      for (let q = -2; q <= 2; q++) { for (const bb of [b, bn]) bb.push([p.x + q * 0.55, FL + 2.85, p.z + 0.02]); plate(0.42, glassR(p.seed + q)); b.pop(); bn.pop(); }
+      halo(bn, runeHalo, p.x, p.z + 0.9, 1.6, FL + 0.03);
+      for (const s2 of [-1, 1]) {
+        b.box(glassBlack, [1.4, 1.3, 1.4], { at: [p.x + s2 * (W2 / 2 + 0.1), FL + 0.45, p.z + 0.2], rot: [0.2 * s2, 0.4, 0.3 * s2] });
+        for (let q = 0; q < 4; q++) glassPrism(b, glassBlack, p.x + s2 * (W2 / 2 - 0.3 + q * 0.35), FL + 0.2, p.z + 0.4 - q * 0.25, [s2 * 0.4, 1, 0.3], 0.2 + q * 0.03, 1.2 + (q % 2) * 0.7, R(q + (s2 > 0 ? 5 : 0)));
+      }
+    } else if (p.k === 'tpalace') {
+      // (T6, convert.js: the keep landmark on the Heights' land) the flame's palace, half-swallowed by the crater: a stepped
+      // plinth of the black ashlar sunk in the glass, the hall on it leaning a little where the crater took it, a band of pale
+      // iron and its plates round it lit, a drum and a shallow dome of pale iron crowned with iron flames over the dark pit's
+      // shaft; a tower at its north-west corner leaning west; the crater's black glass flowed up its west and north flanks
+      const x = p.x, z = p.z, G0 = FL - 0.5;
+      b.box('rune_ashlar', [6.4, 1.2, 6.4], { at: [x, G0 + 0.6, z] });
+      b.box('rune_ashlar', [5.8, 0.6, 5.8], { at: [x, G0 + 1.5, z] });
+      b.push([x, G0 + 1.8, z], [-0.03, 0, 0.05]);
+      b.box('rune_ashlar', [5.2, 3.6, 5.6], { at: [0, 1.8, 0] });
+      b.box(runeIron, [5.3, 0.18, 5.7], { at: [0, 2.6, 0] });
+      b.box('rune_ashlar', [5.6, 0.35, 6.0], { at: [0, 3.7, 0] });
+      b.lathe('rune_ashlar', [{ y: 0, r: 1.9 }, { y: 1.2, r: 1.8 }], { segments: 12, at: [0, 3.85, -0.2] });
+      b.lathe(runeIron, [{ y: 0, r: 1.95 }, { y: 0.5, r: 1.6 }, { y: 0.9, r: 0.9 }, { y: 1.0, r: 0.5 }], { segments: 12, at: [0, 5.05, -0.2] });
+      b.lathe(runeVoid, [{ y: 0, r: 0.5 }, { y: 0.02, r: 0.0 }], { segments: 12, at: [0, 6.06, -0.2] });
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283, h = 0.5 + (k % 2) * 0.35; b.lathe(runeIron, [{ y: 0, r: 0.12 }, { y: h, r: 0 }], { segments: 5, at: [Math.cos(a) * 1.85, 5.05, -0.2 + Math.sin(a) * 1.85] }); }
+      for (const fx of [-1.9, -0.95, 0, 0.95, 1.9]) { for (const bb of [b, bn]) bb.push([fx, 3.2, 2.83]); plate(0.5, glassR(p.seed + Math.round(fx * 10))); b.pop(); bn.pop(); }
+      for (const fz of [-1.6, 0, 1.6]) { for (const bb of [b, bn]) bb.push([2.63, 3.2, fz], [0, Math.PI / 2, 0]); plate(0.5, glassR(p.seed + 40 + Math.round(fz * 10))); b.pop(); bn.pop(); }
+      b.pop();
+      b.push([x - 2.4, G0 + 1.8, z - 2.4], [0.04, 0, 0.16]);
+      b.box('rune_ashlar', [1.6, 6.2, 1.6], { at: [0, 3.1, 0] }); b.box(runeIron, [1.7, 0.16, 1.7], { at: [0, 5.2, 0] });
+      b.lathe(runeIron, [{ y: 0, r: 1.15 }, { y: 1.6, r: 0.02 }], { segments: 4, phase: Math.PI / 4, at: [0, 6.2, 0] });
+      b.pop();
+      // the glass up its west and north flanks
+      for (const [u, v, w2, h2, d2, ry] of [[-3.3, 0.6, 1.6, 2.4, 4.8, 0.1], [-2.6, -3.1, 4.4, 2.0, 1.6, -0.15], [-3.0, -2.6, 2.0, 3.2, 2.0, 0.5], [0.8, -3.3, 2.6, 1.4, 1.2, 0.2]])
+        b.box(glassBlack, [w2, h2, d2], { at: [x + u, G0 + h2 / 2 - 0.2, z + v], rot: [0.12, ry, -0.14] });
+      for (let k = 0; k < 9; k++) { const u = -3.4 + R(k) * 1.4, v = -3.2 + R(k + 9) * 6.0, side = k < 5;
+        glassPrism(b, k % 4 === 0 ? glassClear : glassBlack, x + (side ? u : -3 + R(k + 3) * 6), G0 + 0.4, z + (side ? v : -3.4 + R(k + 5) * 0.8), [side ? -0.5 : 0.1, 1, side ? 0.1 : -0.5], 0.25 + R(k + 7) * 0.2, 1.6 + R(k + 11) * 2.2, R(k)); }
     } else if (p.k === 'rpit') {
       // the Ember Pit: a kerb of pale iron round its mouth, plates set in it lit; far down the old fire's glow, a dull red
       // (canon's dark pit; open, the steps go down into it to the Undervaults)

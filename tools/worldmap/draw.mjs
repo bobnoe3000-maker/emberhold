@@ -20,7 +20,7 @@ const { createOutdoor } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'o
 const { SITES: GAME_SITES } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'sites.js')).href);
 const EMBER = [];
 for (const r of ['vale', 'fens', 'reach', 'greenwood', 'heights']) for (const e of createOutdoor(1, 'overland', r).exits) {   // (v1.143: the Reach's too; v1.168 the Greenwood's; H2 the Heights', the Pilgrims' Stair's door at the Hospice)
-  if (e.to !== 'dungeon' || !GAME_SITES[e.site] || GAME_SITES[e.site].hidden || e.site === 'mere_tower') continue;   // (the Tower stands in Solmere's Mere: Wenna's punt goes there)
+  if (e.to !== 'dungeon' || !GAME_SITES[e.site] || (GAME_SITES[e.site].hidden && e.site !== 'ember_throne') || e.site === 'mere_tower') continue;   // (T6: the Throne's gate pinned, hidden till Into Her Hand as it is; its name the map's own, below)   // (the Tower stands in Solmere's Mere: Wenna's punt goes there)
   const [x, y] = EMBERFALL[r]((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2);
   EMBER.push({ id: e.site, x: Math.round(x), y: Math.round(y), name: GAME_SITES[e.site].name.replace(/^The /, 'the '), ruin: ['barrows', 'sunken_chapel', 'drowned_abbey', 'haddow_crypt'].includes(e.site) });
 }
@@ -237,7 +237,7 @@ const T = [['thornwick', 'Thornwick', 0, 28], ['greyholt', 'Greyholt', 44, 6], [
 for (const [k, n, dx, dy] of T) { const [x, y] = PLACES[k]; label(x + dx, y + dy, n, ['thornwick', 'ashgate', 'tollhaven', 'rookstead', 'frosthold'].includes(k) ? 25 : 20); }
 const EMBER_DX = { canal_locks: 44, toadking_mound: -18, tithe_mill: 30, drowned_abbey: 44, haddow_crypt: -30, sunken_chapel: 36, root_granary: 52 };   // (v1.168: the Granary's name off the coast, east of its mark)
 const EMBER_DY = { sunken_chapel: 26, haddow_crypt: -14, root_granary: 6 };   // (above its mark: the Vale's river runs under it)
-const S = [...EMBER.filter((e) => e.id !== 'pilgrims_stair' && e.id !== 'soulcracks' && e.id !== 'praetory').map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),   // (the Stair named along its path, below; H3 the Soulcracks by the cracks' own name, below; H4 the Praetory by its ruin's)
+const S = [...EMBER.filter((e) => e.id !== 'pilgrims_stair' && e.id !== 'soulcracks' && e.id !== 'praetory' && e.id !== 'ember_throne').map((e) => [e.x + (EMBER_DX[e.id] || 0), e.y + (EMBER_DY[e.id] || 24), e.name]),   // (the Stair named along its path, below; H3 the Soulcracks by the cracks' own name, below; H4 the Praetory by its ruin's)
   [742, 664, 'the Soulcracks'], [696, 602, 'the Praetory'], [652, 742, 'the Frozen Hospice'], [1104, 866, 'the Gull Isles'], [1030, 1230, 'the Drowned Mole'], [1078, 1064, 'the Lamp Fort']];
 for (const [x, y, n] of S) label(x, y, n, 17, { it: true });
 label(70, 1300, 'THE GREY SEA', 28, { sc: true, ls: 12, rot: -90, halo: false, op: 0.75 });

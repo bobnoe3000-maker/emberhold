@@ -375,7 +375,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   function siteFloor(site, d, arrive) {
     stopWalk(); state.player.resume = null;
     floors = new Map(); curSite = site; curRegion = SITES[site].region; state.sitesEntered.add(site); state.depth = d;
-    stars.begin(site);
+    stars.begin(d === 0 ? site : null);   // (a run starts at a site's door: back up into the Pit is no fresh run of the Throne)
     world = buildWorld(d);
     const a = arrive(world), s = a && isWalkable(world, a.x, a.y) ? a : findSpawn(world), p = state.player;
     p.x = p.px = s.x; p.y = p.py = s.y; p.moving = false; p.vx = p.vy = 0; p.frame = 0; p.frameAcc = 0;

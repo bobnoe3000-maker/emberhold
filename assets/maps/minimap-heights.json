@@ -43,6 +43,12 @@
    "id": "hospice_charnel",
    "x": 155.5,
    "y": 221
+  },
+  {
+   "kind": "site",
+   "id": "ember_throne",
+   "x": 150,
+   "y": 68
   }
  ]
 }
