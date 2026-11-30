@@ -1295,6 +1295,13 @@ export const PRAETORY_DOOR = [222, 94];
 /** (H5) the Hospice Charnel's cellar door: at the Long Dormitory's west end, off the Hospice's court, nothing tall south-east
  *  of it (the dormitory is north-east, the inn north) */
 export const CHARNEL_DOOR = [156, 221];
+/** (T2, docs/ember-throne-plan.md §2) the Ember Throne's door: its half-sunk gate in the keep's south face (HEIGHTS.throne,
+ *  the keep ±6.4 about it), at the north end of THRONE_CAUSEWAY, the causeway of plates across the crater's glass from the
+ *  Lip's foot. Shut until Into Her Hand is done (a hidden site's: core.js) */
+export const THRONE_DOOR = [150, 68];
+/** (T2) the causeway's line, the Lip's foot to the gate: 4 wide, the crater's glass either side (outdoor.js road: ground over
+ *  the pool; `causeway`, the renderer's plates) */
+export const THRONE_CAUSEWAY = [[157, 104], [155, 92], [151, 80], [150, 67]];
 export const HEIGHTS = { gate: [74, 100], hospice: [152, 204], lip: [158, 100], crater: [150, 64], throne: [150, 60], cracks: [206, 152], praetory: [214, 104],
   glass: [220, 34], tarn: [88, 142] };
 function buildHeights(seed) {
@@ -1317,7 +1324,8 @@ function buildHeights(seed) {
     { w: 3, surface: 'track', pts: [[164, 107], [192, 112], [praetory[0] + 1, praetory[1] + 12]] },                      // the Lip to the Praetory
     { w: 3, surface: 'track', pts: [[praetory[0] + 1, praetory[1] + 12], [228, 114], [234, 84], [226, 56], [glass[0] + 0.5, glass[1] + 8]] },   // on round to the Glass Keep
     { w: 2.5, surface: 'track', pts: [[171, 150], [186, 153], [188, 145], [CRACKS_DOOR[0] - 2, CRACKS_DOOR[1]]] },
-    { w: 2.5, surface: 'track', pts: [[231, 100], [227, 95], [PRAETORY_DOOR[0] + 2, PRAETORY_DOOR[1]]] },   // (H4: off the track on round, up to the Praetory's watch gate)   // to the Soulcracks' edge (H3: on round the first split's west end to its door, between it and the next)
+    { w: 2.5, surface: 'track', pts: [[231, 100], [227, 95], [PRAETORY_DOOR[0] + 2, PRAETORY_DOOR[1]]] },
+    { w: 4, surface: 'cobble', causeway: true, pts: THRONE_CAUSEWAY },   // (T2: the causeway of plates across the crater's glass to the Ember Throne's gate)   // (H4: off the track on round, up to the Praetory's watch gate)   // to the Soulcracks' edge (H3: on round the first split's west end to its door, between it and the next)
   ].map((r) => ({ ...r, pts: fillet(r.pts, Math.max(8, r.w * 2)) }));
   joinRoads(o, ROADS);
   o.roads.push(...ROADS);
@@ -1409,9 +1417,13 @@ function buildHeights(seed) {
   // drawn gate and the ground the sim walks agree (pathing.mjs)
   for (let x = PRAETORY_DOOR[0] - 4; x <= PRAETORY_DOOR[0] - 3; x++) for (let y = PRAETORY_DOOR[1] - 2; y <= PRAETORY_DOOR[1] + 1; y++) oBlock(o, x, y);
   o.exits.push({ x0: CHARNEL_DOOR[0] - 2, y0: CHARNEL_DOOR[1] - 1.5, x1: CHARNEL_DOOR[0] + 1, y1: CHARNEL_DOOR[1] + 1.5, to: 'dungeon', site: 'hospice_charnel' });
+  // (T2) the Ember Throne's gate at the causeway's end, in the keep's south face; shut till Into Her Hand's hand-in reveals
+  // the site (a hidden site's door: core.js), and you come back out on the causeway a few steps south
+  o.exits.push({ x0: THRONE_DOOR[0] - 2, y0: THRONE_DOOR[1] - 1.5, x1: THRONE_DOOR[0] + 2, y1: THRONE_DOOR[1] + 1.5, to: 'dungeon', site: 'ember_throne' });
   o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 },
     pilgrims_stair: { x: hospice[0] + 25.5, y: hospice[1] - 7.5 }, soulcracks: { x: CRACKS_DOOR[0] - 4.5, y: CRACKS_DOOR[1] + 1 },
-    praetory: { x: PRAETORY_DOOR[0] + 4.5, y: PRAETORY_DOOR[1] + 1.5 }, hospice_charnel: { x: CHARNEL_DOOR[0] - 3.5, y: CHARNEL_DOOR[1] + 3.5 } };   // (H2: out of the gate east of the door, between the inn and the north wall's west end: north-west of it the stair foot's rock hid you, 33 %; visibility.mjs heights)
+    praetory: { x: PRAETORY_DOOR[0] + 4.5, y: PRAETORY_DOOR[1] + 1.5 }, hospice_charnel: { x: CHARNEL_DOOR[0] - 3.5, y: CHARNEL_DOOR[1] + 3.5 },
+    ember_throne: { x: THRONE_DOOR[0] + 0.5, y: THRONE_DOOR[1] + 6.5 }, undervaults: { x: THRONE_DOOR[0] + 0.5, y: THRONE_DOOR[1] + 6.5 } };   // (T2, T5: out of the Throne's gate onto the causeway)   // (H2: out of the gate east of the door, between the inn and the north wall's west end: north-west of it the stair foot's rock hid you, 33 %; visibility.mjs heights)
   o.spawn = o.arrivals.default;
   return o;
 }
