@@ -107,7 +107,7 @@ test('both floors build the same on every seed: each room dressed as written, ev
       assert.ok(kindsIn(w, 'the_pilgrims_shelf').chest >= 1, `seed ${seed}: the shelf's chest`);
       const C = L.rooms.find((q) => q.part === 'the_choir');
       assert.equal(statues(w, C).length, CHOIR_MAX, `seed ${seed}: the Choir's eight`);
-      for (const k of statues(w, C)) { const [x, y] = k.split(',').map(Number); assert.ok(y < C.cy - C.rh * 0.4, `${k}: toward the back`); }
+      for (const k of statues(w, C)) { const y = +k.split(',')[1]; assert.ok(y < C.cy - C.rh * 0.4, `${k}: toward the back`); }
     }
     for (const [k, kind] of w.props) if (kind === 'light_seam') { const [x, y] = k.split(',').map(Number); let wall = false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const c = L.cells.get(`${x + dx},${y + dy}`); if (!c || c.kind !== 'floor') wall = true; } assert.ok(wall, `${k}: a seam by a wall`); }
     for (const q of L.rooms.filter((o) => o.family && o !== L.entrance)) {

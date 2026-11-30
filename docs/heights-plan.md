@@ -354,6 +354,76 @@ story names it):
   *The Soulcracks are still*.
 - **Names:** the Bowl's four *Cobb*s (`content/arena.json`) became Hamm, Lew, Jem and Dunny, for Brother Cobb (H4).
 
+### The sim as built (H3)
+
+- **The site** (`sites.js`): as the sheet, at the end of `SITES` after the Stair; `themes: ['chasm', 'chasm']`, `dress:
+  ['glasscrack', 'glasscrack']`, no `climb` (every word for its floors the plain "depth", "Stairs down"). The plan's
+  `kind` is `chasm`.
+- **The plan** (`plans.js`): floor 1, the Split, the Lower Stair's shape room for room (the Rim 32 × 30 with kit `pass`, so
+  the renderer draws the pass's ledges there; the First Split; the Pilgrims' Rest; the Lantern Camp; the Narrows, its way
+  down the plain stairwell in its middle); floor 2, the Deep Crack, the Upper Stair's (the Crack Floor, the Glass Garden
+  a 70 × 22 gallery, the Pilgrims' Shelf, the Light Seam, the Choir 58 × 50). Halls as the Stair's, none a bridge. Every
+  room but the Rim on kit `glasscrack`; foes `split` on floor 1, `deep` on floor 2. `checkPlan` clean.
+- **The kit** (`world.js` `DRESS.glasscrack`: rooms `cave`, decor boulder, lantern and bones, obstacles none: `PLAN_OB` empty, so nothing stands
+  out in a crack's middle but its own glass; doorways lit by lanterns). **New pieces**, all blocking (none in
+  `FLAT_PROPS`), in sim tiles:
+  - `glass_shelf`: 3 along the back wall × 2 deep. The anchor is the front middle, with `block` either side and behind it. Two a
+    room, the first two of four places clear of the doorways (`glass_shelves`).
+  - `glass_spire`: 2 × 2, the anchor its south-east tile (`glass_spires`: the corners' thirds and the ends; `glass_garden`:
+    eight along the Glass Garden's back and ends at uneven steps).
+  - `fused_pilgrim`: one tile (`fused_pilgrims`: four, singly at the back and the ends). The Choir's eight are its own: two blocks of two
+    rows either side of the aisle toward the back (u ±0.48, ±0.66 of its half-length; v −0.74, −0.5 of its half-depth),
+    the blocks 26 tiles apart, wider than a run's step (§4.6), and four spires in its corners (`choir`).
+  - `light_seam`: one tile at a wall's foot, and a **light** to the sim (`dresscaps.js` `LIGHT`, cap 2/3/3/3), so it counts
+    toward the room's lights and keeps keep-clear's "by a wall" (`light_seams`: three, the back wall's thirds and one end).
+  - `lantern_rack`: 2 along the back wall (its anchor the east or south tile, one `block` before it; `lantern_racks`: two).
+
+  Caps `DRESS_CAP`: shelf 3, spire 8, pilgrim 8, rack 2. `dress-audit.mjs soulcracks`: 10 rooms, 0 over a cap;
+  `--clear` and `--lines` over 8 seeds: 16 floors, 0 faults, 0 runs. No room's middle has a solid piece, and none is over 2 % solid.
+- **The glass-touched** (`battle.js`): `{ ...golem, interval: 1.7, speed: 2.5 }` (the golem's 1.9 and 2.3), not undead.
+  `split` { melee revenant, glasstouched · ranged inner_priest · elite zealot }, `deep` { melee glasstouched, revenant ·
+  ranged mage (the Ashbound's) · elite glasstouched }; the revenant and the mage undead.
+- **The boss** `glass_prior`, **Prior Gervase**: `like: 'glasstouched'`, hp 44, atk 2.1, def 2.0, speed 2.4, xp 17, gold
+  52, escort `['revenant']`, heirloom `gervases_key` (`items.js`, a charm, hp/def/mpr).
+- **The choir** (`battle.js`): `CHOIR_S` 10, `CHOIR_WARN` 1.5, `CHOIR_N` 2, `CHOIR_MAX` 8.
+  - `battle.choir` holds the hall's `fused_pilgrim` props (eight at most, in the props' order), found once a fight: `{ x, y, key,
+    told, woke }`.
+  - Every 10 s of his time standing he wakes the two still ones nearest him. At 8.5 s: `'bossChoir' { id, by, x, y, coming: true,
+    wind: 1.5, wake: [{ x, y, key }], left }`, and a `tell` kind `choir`, r 1, at each statue (harmless: `roomTells`
+    skips it).
+  - At 10 s each statue's key is **deleted from `world.props`** (the renderer stops drawing it), its tile opened in the
+    fight's walk grid, and a glass-touched at his level steps out on it (`u.choir` his id): `'bossChoir' { …, landed:
+    true, wake: [{ x, y, key, eid }], left }`. Once all eight are up nothing more is told (`left: 0` is the art's "all standing"
+    banner).
+  - A fight that ends with him standing (walked out, a wipe) puts the woken keys back (`endBattle`), so the next fight's choir
+    is whole. Once he's fallen they stay gone for the visit; a floor built again from its seed has all eight. Nothing new is saved.
+- **The door** (`outdoor.js` `CRACKS_DOOR` [194, 140.5]): the exit x 192–196, y 139–141, a cut down between the chain's
+  first two splits. The sheet's ≈ [192, 158], where the track ended, stood 15 tiles inside `heights_cracks`' arena (25).
+  The track now runs on round the first split's west end: [171, 150] → [186, 153] → [188, 145] → the door. The arrival
+  back out is (189.5, 141.5), on the track. The door is 31 from the camp and the arrival 30.7; the door is in the scatter's `keepOut`.
+  `visibility.mjs heights`: 11 subjects, 0 under half (the door and its arrival 100 % in view). The new track moved a
+  little of the scatter (it keeps off roads).
+- **The chapter** `ch6_the_soulcracks` (`quests.js`): as the sheet; rewards share 0.5, lv 68, gold 1570 (the Act's curve,
+  about 33 a level). Journal leads `cracksedge` / `deepcrack` / `glassprior` by its step (`storystatus.js`
+  `heightsLeads`); after it the Journal's `end.heights`.
+- **The hire pool** (`party.js` `NAMES`, copy-review §8 rules 1–2): Garruk → Halvard, Osric → Ingrith, Tamsin → Thessaly,
+  Merrow → Calder, Thane → Joscelin, Maren → Agathe, Wenna → Hawise, Tobin → Dorcas, Hesk → Grizel (each grepped against
+  canon, the world doc, `content/` and the code: none found). The pool's draws are unchanged, so the smoke replay holds.
+- **Balance:**
+  - **The contract** at 66 (`smoke-test.mjs`) passes: the right party 15, 15 waves; a lone hero down at 12 s; the level-69 room
+    beats the party at 197 s (7 waves).
+  - **`roomlv.mjs`** at 66 and 69 (same level, three up, alone; seeds 1 and 2) is the same before and after, to the wave and the
+    second: 66 holds 16 and 15 waves (lowest 58 / 56 %); 69 beats 66 at 167 and 193 s; alone down at 11 and 13 s; 69 holds 15 and 15;
+    72 beats 69 at 146 and 168 s. No curve step past 60.
+  - **The Soulcracks' own rooms:** the First Split at 65 held 14 waves (lowest 60 %), three up down at 67 s, alone at 11 s; the Glass
+    Garden at 67 held 14 (51 %), three up down at 72 s.
+- **The boss** (`boss.mjs soulcracks 68`, 12 seeds): `BOSS_TUNE` [1.1, 2.6]. It won 11 of 12 in 165–178 s, the party's lowest 51–59 % (a
+  median 56 %), all eight of the choir woken in every fight; the loss was a wipe at 56 s with the choir up round the healer.
+  - Untuned, every fight was won at 68–71 %.
+  - At 2.7 it folds 3 of 4, and at 2.9 2 of 4. At 2.6 it held 4 of 4 from 1.0 to 1.5 HP (195–233 s at 1.3–1.5). It holds or folds, as the other halls do.
+  - `boss.mjs` prints `choir woke N`.
+- **Pace** (`pace.mjs soulcracks`, 3 seeds): 9.7–10.4 min, a median 10.1, 31–33 waves, 6 gates, no wipes; par [10, 15].
+
 ## 5. The steps
 
 | Step | What | State |
