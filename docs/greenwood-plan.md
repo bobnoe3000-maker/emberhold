@@ -776,4 +776,4 @@ The contract has been held to 45. Each band is measured before it's built on: `r
 | G5 | The Root Granary (56–60): the forest floor made a band floor, the `rootvault` kit, the Green Warden, the Tithe-Reeve and his cages, *The Thornway*, *Paid in Full*, Act V's end; the contract at 57, 60 | **Done** (2026-11-29) |
 | G6 | The First Barn, the Greenwood's Chronicle set, the side work, the spawn points | **Done** (2026-11-29) |
 | G7 | The Unpaid, the region boss | **Done** (2026-11-29) |
-| G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | **Done** (2026-11-29), one critic round each; open: the elite thorn-warden's own look, Ivo's ochre, the Reeve's cages captured in his hall |
+| G8 | The Greenwood's art pass: the models, the town in 3D, critic passes | **Done** (2026-11-29), one critic round each; the elite thorn-warden's own look, Ivo's ochre and the Reeve's cages done since (art-critic-pass-greenwood.md, 2026-11-30) |

@@ -1,5 +1,5 @@
 {
- "_": "Sources for assets/audio (tools/audio/prep.mjs). Flare (flare-game, mods/fantasycore/soundfx, CC-BY-SA 3.0): one-shots are trimmed and peak-normalised, loops loudness-normalised. A cue lists its variants; the engine picks one, never the same twice running. A variant may be a cut from a longer file: { src, at, len } (seconds; the drips are single drops cut from the cave-droplets loop, which dripped 12 times in 10 s; the birds' and the owl's single calls are cut from their loops the same way), with `af` a filter and `in` a fade-in, s. A variant `{ synth, seed }` is made by tools/audio/synth.mjs (ours, CC0): the ice cracking, which nothing in Flare's set does.",
+ "_": "Sources for assets/audio (tools/audio/prep.mjs). Flare (flare-game, mods/fantasycore/soundfx, CC-BY-SA 3.0): one-shots are trimmed and peak-normalised, loops loudness-normalised. A cue lists its variants; the engine picks one, never the same twice running. A variant may be a cut from a longer file: { src, at, len } (seconds; the drips are single drops cut from the cave-droplets loop, which dripped 12 times in 10 s; the birds' and the owl's single calls are cut from their loops the same way), with `af` a filter and `in` a fade-in, s. A variant `{ synth, seed }` is made by tools/audio/synth.mjs (ours, CC0): the ice cracking, which nothing in Flare's set does; and (2026-11-30, the Heights and the finale) a crossbow volley, a chain running out, a brass horn, a rush of fire or snow, a voice beginning a verse and a flame going out.",
  "shots": {
   "gob_cry": ["enemies/goblin_ment.ogg", "enemies/goblin_phys.ogg"],
   "gob_hurt": ["enemies/goblin_hit.ogg"],
@@ -32,6 +32,12 @@
   "drip": [{ "src": "environment/cave_droplets_loop.ogg", "at": 3.33, "len": 0.95 }, { "src": "environment/cave_droplets_loop.ogg", "at": 8.85, "len": 0.6 }, { "src": "environment/cave_droplets_loop.ogg", "at": 5.84, "len": 1.0 }],
   "bird": [{ "src": "environment/bird_twitter_loop.ogg", "at": 0.75, "len": 1.0, "af": "afftdn=nr=24:nf=-75:tn=1,highpass=f=2000,lowpass=f=7800", "in": 0.04 }, { "src": "environment/bird_twitter_loop.ogg", "at": 7.75, "len": 1.15, "af": "afftdn=nr=24:nf=-75:tn=1,highpass=f=2000,lowpass=f=7800", "in": 0.04 }, { "src": "environment/bird_twitter_loop.ogg", "at": 1.3, "len": 1.95, "af": "afftdn=nr=24:nf=-75:tn=1,highpass=f=2000,lowpass=f=7800", "in": 0.04 }],
   "owl": [{ "src": "environment/forest_owl_loop.ogg", "at": 3.6, "len": 2.0, "af": "highpass=f=300,lowpass=f=2400", "in": 0.04 }, { "src": "environment/forest_owl_loop.ogg", "at": 8.15, "len": 2.0, "af": "highpass=f=300,lowpass=f=2400", "in": 0.04 }],
+  "volley": [{ "synth": "volley", "seed": 1 }],
+  "chain": [{ "synth": "chain", "seed": 1 }],
+  "horn": [{ "synth": "horn", "seed": 1 }],
+  "rush": [{ "synth": "rush", "seed": 1 }, { "synth": "rush", "seed": 2 }],
+  "hymn": [{ "synth": "hymn", "seed": 1 }],
+  "snuff": [{ "synth": "snuff", "seed": 1 }],
   "step_cloth": ["steps/step_cloth1.ogg", "steps/step_cloth2.ogg", "steps/step_cloth3.ogg", "steps/step_cloth4.ogg"],
   "step_leather": ["steps/step_leather1.ogg", "steps/step_leather2.ogg", "steps/step_leather3.ogg", "steps/step_leather4.ogg"],
   "step_metal": ["steps/step_metal1.ogg", "steps/step_metal2.ogg", "steps/step_metal3.ogg", "steps/step_metal4.ogg"],

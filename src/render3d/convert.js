@@ -1258,9 +1258,9 @@ Object.assign(COUNT_3D, {
   bead_heap: (x, z, h, k, { trim }) => trim.push({ k: 'cbeads', x, z, rot: r2((h % 11) * 0.57), seed: h % 997 }),
   great_frame: (x, z, h, k, { trim, add, wall }) => {
     const [px, pz] = atWall(wall, x, z, 0.75), rot = wallRot(wall), out = rot ? [1.2, 0] : [0, 1.2];
-    trim.push({ k: 'cframe', x: px, z: pz, rot, top: CR_TOP_Y - 0.25, seed: h % 997 });
+    trim.push({ k: 'cframe', x: px, z: pz, rot, top: CR_TOP_Y - 0.95, seed: h % 997 });   // (the final pass: 0.7 lower than the wall's top, so its top rails clear the boss's bar and the minimap at the Abacus Floor's camera; still over a man's head)
     add({ type: 'light', x: r2(px + out[0] * 0.2), z: r2(pz + out[1] * 0.2), dy: 0.9, color: '#ffb468', intensity: 2.2, distance: 4, flicker: 0.1, nightOnly: false });   // (the way at its foot, lit from inside)
-    add({ type: 'light', x: r2(px + out[0] * 1.8), z: r2(pz + out[1] * 1.8), dy: 3.0, color: COUNT_LIGHT, intensity: 1.8, distance: 5.5, flicker: 0.03, nightOnly: false });   // (the frame's face, lit: round 1, at 3.2 its beads burned white)
+    add({ type: 'light', x: r2(px + out[0] * 1.8), z: r2(pz + out[1] * 1.8), dy: 2.6, color: COUNT_LIGHT, intensity: 1.8, distance: 5.5, flicker: 0.03, nightOnly: false });   // (the frame's face, lit: round 1, at 3.2 its beads burned white)
   },
 });
 /** MAGMA_LIGHT: a light every this many of the flow's tiles (of ours), along a run: the rooms have their braziers and

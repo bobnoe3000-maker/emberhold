@@ -684,7 +684,10 @@ export function createRenderer(canvas, sim, input) {
     bell: { stop: 0, amp: 1.4, ms: 420 },             // the Abbess's bell
     down: { stop: 110, amp: 2.4, ms: 220 },           // one of us falls
     bossDown: { stop: 140, amp: 3.2, ms: 320 },       // a boss falls
+    giant: { stop: 40, amp: 2.1, ms: 300 },           // a region boss's blow landing on the ground (the Kingstone's slam, stamp and sweep, a gaze, a
+                                                      // stone): a boss's struck jolt scaled for its 70 % hit, the ground shaken whether or not it caught anyone
   };
+  const GIANT_LANDS = new Set(['slam', 'stamp', 'sweep', 'gaze', 'stone']);   // (battle.js the Ring's tells, landed: tellLand)
   let feelMul = 1, stopMs = 0;
   /** a moment's feel at (x, y), its blow from (ax, ay) when it has one @param {keyof FEEL} kind */
   function jolt(kind, x, y, ax = null, ay = null) {
@@ -1320,6 +1323,7 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('tellLand', (e) => {
     if (e.kind === 'scales') { moment('boss_pan', e, { r: e.r }); jolt('stamp', e.x, e.y); }
     else if (e.kind === 'vent') { moment('boss_vent', e); puffs.push({ kind: 'vent', x: e.x, y: e.y }); }
+    else if (GIANT_LANDS.has(e.kind)) jolt('giant', e.x, e.y);   // (the region bosses' landings: kingstone-critic-pass §4)
   });
   sim.bus.on('bossBoarding', ({ id }) => { banner = { text: `${bossName(id)} calls away boarders`, sub: bossLine.boarding[1], until: clock() + 1800, small: true }; });   // (v1.151)
   sim.bus.on('bossBoard', (e) => { if (e.cut) banner = { text: 'A line cut', sub: 'nobody comes along that one', until: clock() + 1400, small: true }; });   // (the effects pass gives a cut line its own look)

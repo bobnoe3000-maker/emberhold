@@ -2430,14 +2430,14 @@ function buildTavern(pieces, ice = false) {
         b.tinted([1.0, 1.0, 0.98], () => { for (const sg of [-1, 1]) b.box('count_top', [0.62, 0.4, 0.66], { at: at(sg * HW2, FL + 0.2, 0), rot: ry() }); b.box('count_wall', [HW2 * 2 + 0.5, 0.3, 0.7], { at: at(0, FL + 0.15, 0.02), rot: ry() }); });
         b.tinted([OAK[0] * 0.9, OAK[1] * 0.9, OAK[2] * 0.9], () => { for (const sg of [-1, 1]) b.box('furniture_wood', [0.42, top - FL - 0.4, 0.46], { at: at(sg * HW2, (FL + 0.4 + top) / 2, 0), rot: ry() }); b.box('furniture_wood', [HW2 * 2 + 0.7, 0.42, 0.56], { at: at(0, top - 0.1, 0), rot: ry() }); b.box('furniture_wood', [HW2 * 2, 0.2, 0.36], { at: at(0, FL + 0.95, 0), rot: ry() }); });
         b.tinted([0.2, 0.18, 0.16], () => { for (let k = 0; k < 4; k++) b.box('furniture_wood', [0.05, 0.26, 0.02], { at: at(-0.2 + k * 0.1, top - 0.1, 0.29), rot: ry() }); b.box('furniture_wood', [0.5, 0.05, 0.02], { at: at(-0.05, top - 0.1, 0.3), rot: [0, p.rot || 0, 0.45] }); });   // (the tally cut in the beam)
-        const rails = [], RN = 6, y0 = FL + 1.4, y1 = top - 0.6;
+        const rails = [], RN = 6, y0 = FL + 1.15, y1 = top - 0.6;   // (the final pass: the frame 0.7 lower, its rails closer, the beads a size down to keep them apart)
         for (let k = 0; k < RN; k++) { const y = y0 + (y1 - y0) * (k / (RN - 1)); rails.push(y); b.tinted(TAV_IRON, () => b.box('metal', [HW2 * 2 - 0.3, 0.05, 0.05], { at: at(0, y, 0.02), rot: ry() })); }
         // the way at its foot: a dark low arch in the sill between the uprights, lamplit from inside
         cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' });
         b.box(cryptDark, [1.2, 0.8, 0.05], { at: at(0, FL + 0.5, 0.36), rot: ry() });
         b.tinted([1.0, 1.0, 0.98], () => { for (const sg of [-1, 1]) b.box('count_top', [0.14, 0.9, 0.12], { at: at(sg * 0.66, FL + 0.45, 0.38), rot: ry() }); b.box('count_top', [1.5, 0.14, 0.14], { at: at(0, FL + 0.92, 0.38), rot: ry() }); });
         // the beads, built live
-        const NB = 9, geo = new THREE.SphereGeometry(0.15, 9, 7), mat = new THREE.MeshStandardMaterial({ color: '#8e887c', roughness: 0.8, metalness: 0 });   // (round 1: ten to a rail at 0.19 a wall of white stone under the face's light) own.push(mat, geo);
+        const NB = 9, geo = new THREE.SphereGeometry(0.13, 9, 7), mat = new THREE.MeshStandardMaterial({ color: '#8e887c', roughness: 0.8, metalness: 0 });   // (round 1: ten to a rail at 0.19 a wall of white stone under the face's light) own.push(mat, geo);
         const inst = new THREE.InstancedMesh(geo, mat, RN * NB); inst.castShadow = true; inst.receiveShadow = true; inst.frustumCulled = false; inst.name = 'ember:abacus';
         const dk = new THREE.Color('#5a5650'), lt = new THREE.Color('#aaa498');
         for (let k = 0; k < RN * NB; k++) inst.setColorAt(k, (k % NB) % 5 === 4 ? dk : lt);
