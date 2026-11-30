@@ -536,8 +536,9 @@ export const BOSSES = {
   // (world doc v1.85 §3.4, §8); his heirloom the Kindler's Note
   // (H3, docs/heights-plan.md §4b) the Glass Prior: a prior of the Frozen Hospice long ago, who went down into the
   // Soulcracks after the Fall to bring the pilgrims home, sat down among them, and was glassed there with them; the
-  // Cult's drawing of the light has woken him. The glass-touched's like, grander; his escort a revenant; his choir
-  glass_prior: { name: 'The Glass Prior', like: 'glasstouched', hp: 44, atk: 2.1, def: 2.0, speed: 2.4, xp: 17, gold: 52, mech: 'choir', escort: ['revenant'] },
+  // Cult's drawing of the light has woken him. The glass-touched's like, grander; his escort a revenant; his choir.
+  // Prior Gervase (world doc v1.86 §3.4); his heirloom Gervase's Key
+  glass_prior: { name: 'Prior Gervase', like: 'glasstouched', hp: 44, atk: 2.1, def: 2.0, speed: 2.4, xp: 17, gold: 52, mech: 'choir', escort: ['revenant'], heirloom: 'gervases_key' },
   rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },

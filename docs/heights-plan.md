@@ -340,7 +340,7 @@ story names it):
   supper."* The house never locks a cell; Anselm gives the key back and leaves the door open.
 - ***Home by Supper*** (`content/quests/ch6_the_soulcracks.json`; Anselm's to give and take in; 64–75, after *The
   Pilgrims' Stair*; steps `rim` (camp `heights_cracks`), `deep` (reach `soulcracks` 2), `prior` (boss `glass_prior`);
-  rewards share 0.5, lv 68, gold 1540). **The site's words:** `content/sites/soulcracks.json` (65–68, two floors).
+  rewards share 0.5, lv 68, gold 1570). **The site's words:** `content/sites/soulcracks.json` (65–68, two floors).
 - **Prior Anselm** (`anselm.ink`, reads `q_ch6_the_soulcracks`): knots `anselm_cracks_offer` (also reached from the end
   of `anselm_after` while the chapter's on offer), `anselm_cracks_active`, `anselm_cracks_turnin`, and `anselm_gervase`
   (once it's taken: the rope that came up without him, the bread a novice ate); four greet lines by the chapter's state.

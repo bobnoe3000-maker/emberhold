@@ -140,11 +140,14 @@ function greenwoodLeads(state, status) {
 
 // the Pale Heights (world doc v1.85 §3.4; H2, docs/heights-plan.md §4): the Cult's camp in the Frozen Hospice's yard while
 // its chapter's in hand; then the Pilgrims' Stair, up its cut steps to the Upper Stair, and Deacon Sumner on the Last
-// Ledge once you're up (the rest of the land's leads come with its later steps)
+// Ledge once you're up; (H3) the Soulcracks' three steps (the rest of the land's leads come with its later steps)
 function heightsLeads(state, status) {
   const out = [], bosses = state.bosses || {}, q = (state.quests || {}).ch6_the_pilgrims_stair;
   if (status('ch6_the_frozen_hospice') === QS.ACTIVE) out.push({ id: 'hospice' });
   if (status('ch6_the_pilgrims_stair') === QS.ACTIVE && !bosses.rearguard) out.push({ id: q && q.step >= 1 ? 'rearguard' : 'stair' });
+  // (H3, docs/heights-plan.md §4b) Prior Anselm's Soulcracks: the dead at the edge, down to the Deep Crack, Prior Gervase
+  const c = (state.quests || {}).ch6_the_soulcracks;
+  if (status('ch6_the_soulcracks') === QS.ACTIVE && !bosses.glass_prior) out.push({ id: !c || c.step < 1 ? 'cracksedge' : c.step < 2 ? 'deepcrack' : 'glassprior' });
   return out;
 }
 
