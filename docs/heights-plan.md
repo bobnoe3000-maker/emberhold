@@ -463,6 +463,93 @@ The rounds in full: [art-critic-pass-soulcracks.md](./art-critic-pass-soulcracks
   - `pathing.mjs`: cracks-f1 through 247, cracks-f2 46, heights 298, each with 0 walked over;
   - `dress-audit.mjs --lines soulcracks`: 0 runs.
 
+## 4c. What H4 and H5 build: the Praetory and the Glass Keep (69–72), the Hospice Charnel (secret, 75)
+
+*The owner, 2026-11-30: "Finish the remaining levels, complete the open art work items and deliver a final game
+including final art critic pass". The shape is [new-dungeons-plan.md](./new-dungeons-plan.md) §4.2 and §4.5, with the
+answers of §1 (Q2: the Glass Keep is the Praetory's floor 2; Q6: the guard-lamp's fight, brought down with Brother
+Cobb's key). Marked **(rec.)**: the recommendation taken.*
+
+**The site** `praetory` un-parked: theme `dread`, base 69, `perFloor: 2`, two floors, `span: 4`, `plan: true`,
+`band: true`, families `['praetory', 'glasskeep']`, `bosses: { 1: 'guard_lamp', 2: 'glass_legate' }`, dress
+`['frostkeep', 'palace']` (floor 2 the parked `glass_keep` plan, frozen). A gate before each boss's hall; stars; the
+raid once the Legate falls. Its door on the Heights' overland at the Praetory (`HEIGHTS.praetory`), clear of the
+`heights_praetory` camp's arena and with nothing tall south-east of it (the visibility rule). `glass_keep` stays a
+parked prototype id (its plan is floor 2's source).
+
+**Floor 1, the Guard House** (69–70), `frostkeep` (the parked prototype):
+
+| id | Name | Role | lv | Change |
+|---|---|---|---|---|
+| (as built) | The Watch Gate | entrance | 0 | none |
+| (as built) | The Guard Hall | room | 0 | its foes the Praetorians (`praetory`), not Highmarch's legion |
+| (as built) | The Armoury | offshoot | 1 | a level up |
+| (as built, was the Mess) | The Barracks Chapel | room | 0 | the guard-lamp on its chain over the altar: **the floor's boss**, `guard_lamp` |
+| (as built) | The Praetor's Door | descent | 1 | `end` becomes `descent`: the inner door, onto the Glass Keep's way |
+
+**Floor 2, the Glass Keep** (71–72), the `palace` kit **frozen**: rime on the gilt, snow drifted in at the windows,
+the banners stiff, the Soulcracks' glass grown out of the stone and over the chequer, a colder light. Its rooms map one
+to one from the parked `glass_keep`:
+
+| from | id | Name | Role | lv |
+|---|---|---|---|---|
+| the Courtyard | `the_frozen_court` | The Frozen Court | entrance | 2 |
+| the Hall of Banners | `the_hall_of_plaques` | The Hall of Plaques | room | 2 |
+| the Study | `the_empress_study` | The Empress's Study | offshoot | 3 |
+| the Chapel | `the_long_gallery` | The Long Gallery of Glass | room | 2 |
+| the Throne Room | `the_legates_hall` | The Legate's Hall | end | 3: **the Glass Legate**, before the letter |
+
+**Foe kinds:** `praetorian` (the Empress's bound guard: `like` the legion elite, the armour rimed; Highmarch's legion
+recoloured). **Families:** `praetory` (praetorian, revenant · Ashbound mage · elite praetorian); `glasskeep`
+(glasstouched, praetorian · Ashbound mage · elite praetorian).
+
+**The bosses:**
+- `guard_lamp`, **the guard-lamp** (floor 1), mechanic **`standing`**: while the lamp burns, a Praetorian who falls
+  in the chapel stands up again where he fell (after 4 s, told). The lamp hangs out of reach on its chain until
+  **Brother Cobb's key** brings it down: in the sim, the chapel's fight opens with the lamp up and its guard (four
+  Praetorians); at 20 s (or once the first guard is down twice) Cobb's key drops the chain (`bossLampDown`, told 1.5
+  s), and from then the lamp is struck as a boss, shielded by the guard round it (each Praetorian standing within 4
+  tiles takes a share of its damage, as the Kingstone's and the Tithe-Reeve's shields). Broken, the guard lie down
+  (every Praetorian on the floor falls). The lamp itself doesn't move or strike; its guard does. **(rec.)** Brother
+  Cobb is not in the fight: he unlocks the chain from the chapel's door (a figure there, not a party member).
+- `glass_legate`, **the Glass Legate** (floor 2), mechanic **`attention`**: every 12 s it calls the hall to
+  attention (told 1.5 s, `bossAttention`, its marked ground the hall's middle third): every foe standing on the marked
+  ground holds its post, rooted, and takes no damage for 4 s; the Legate itself doesn't, so the company spends the
+  call on it. Escort: two Praetorians. Heirloom: the story's (the letter is lore, not the heirloom).
+
+**People:** `brother_cobb`, in Frosthold (a spot by the barracks' old door, **(rec.)**), a Praetorian's grandson who
+keeps the barracks' keys.
+
+**The chapters (rec.):**
+
+| id | Title | Levels | Giver | Done when |
+|---|---|---|---|---|
+| `ch6_the_praetory` | (the story's) | 68–75 | Brother Cobb | after `ch6_the_soulcracks`; into the Guard House; the guard-lamp broken |
+| `ch6_the_glass_keep` | (the story's) | 70–75 | Brother Cobb | into the Glass Keep; the Glass Legate falls; **Aurelle's letter** read (a lore fragment, the reveal) |
+
+**The Heights' Chronicle set** (`lore.js`, as the Greenwood's): eight fragments `frag_heights_*` across the Stair, the
+Soulcracks and the Praetory (chest, shrine or boss, two to a site, the last two in the Glass Keep), the set opening
+**the Hospice Charnel** (`SET_REVEALS.heights = 'hospice_charnel'`). Aurelle's last letter is canon's (world doc §6).
+
+**H5, the Hospice Charnel** (`hospice_charnel`, secret, 75): one floor on the `ossuary` kit, frozen (snow blown in at
+the door, the bones iced to their shelves), under the Frozen Hospice's Long Dormitory; five spaces (the story names
+them; the shape is the First Barn's); family (rec.) `charnel` (revenant, glasstouched · inner_priest · elite
+revenant); no boss: its vault (the keepsake's id the story's). Its door at the Hospice (a cellar door off the court),
+shut until revealed.
+
+**Balance:** the contract at 69 and 72 (`smoke-test.mjs`); `roomlv.mjs` at 69 and 72 (and 75) before and after;
+`boss.mjs praetory 70` and `boss.mjs praetory 72 --floor 2`; `pace.mjs praetory`; `pace.mjs hospice_charnel`; par.
+
+**The art:**
+- the Praetorian (Highmarch's legion rimed), the guard-lamp as a prop and a boss (a great pale-iron lamp on its chain;
+  down, on the chapel floor, burning), Brother Cobb, the Glass Legate's model (an Ashbound officer, glassed at the
+  joints, a sealed letter-case at its belt);
+- the palace kit frozen (a retint and one dressing family: rime, drifts, glass growths), the Barracks Chapel;
+- the `standing` tell (a fallen Praetorian's lamp-light rising), the chain coming down, the shield, the `attention`
+  ground;
+- the doors (the Praetory on the overland; the Charnel's cellar door at the Hospice), the wall map, the minimap;
+- the Charnel's ossuary frozen; critic rounds.
+
 ## 5. The steps
 
 | Step | What | State |
@@ -470,7 +557,7 @@ The rounds in full: [art-critic-pass-soulcracks.md](./art-critic-pass-soulcracks
 | H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
 | H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
 | H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 (§4b) | **Done** (2026-11-30; §4b as built; still open: the choir's statues dark at phone size until they wake, the Rim much brighter than the Split, the Prior's face pale rather than lit from inside) |
-| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | |
-| H5 | The Hospice Charnel (secret, 75) | |
+| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | building (2026-11-30; §4c) |
+| H5 | The Hospice Charnel (secret, 75) | building (2026-11-30; §4c, with H4) |
 | H6 | The Heights' art pass | |
 | — | The Ember Throne (73–75), the finale: a plan of its own | |
