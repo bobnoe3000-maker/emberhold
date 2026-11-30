@@ -306,3 +306,12 @@ test('into the Undervaults from the Pit once the Vessel is broken, back up into 
   assert.deepEqual(deepFor59({ revealed: [] }).revealed, []);
   const s4 = createSim(20260807, undefined, { scene: 'town' }); s4.restore({ ...snap, deep: { best: -2 } }); assert.equal(s4.state.deep.best, 0, 'a bad depth read as none');
 });
+
+test('the Ember Pit\'s compass row: the last hall till the Undervaults are open, then the stair down into them', () => {
+  const sim = pit();
+  sim.world.discovered.add(sim.world.level.descentRoom.id); sim.world.gateShut = new Set();   // (the hall's gate down: its waves held)
+  const rows = () => sim.destinations().map((r) => r.id);
+  assert.ok(!rows().includes('stairs-down') && rows().includes('last-hall'), 'before the finale: no stair offered, only the hall');
+  sim.state.revealed.add('undervaults');
+  assert.ok(rows().includes('stairs-down'), 'once the Undervaults are open: the stair down');
+});

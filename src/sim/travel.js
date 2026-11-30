@@ -17,7 +17,7 @@
 import { findPath } from './path.js';
 import { heightAt, isWalkable, gateUp, hallGate } from './world.js';
 import { hypot, sin, cos } from './detmath.js';
-import { SITES, siteOpen, levelBand, hasFloorBelow, floorWords } from './sites.js';
+import { SITES, siteOpen, levelBand, hasFloorBelow, floorWords, underAt } from './sites.js';
 import { LANDS, landId } from './regions.js';
 import { campsOf, campUp, campState, CAMP_ROOM } from './camps.js';
 
@@ -108,7 +108,10 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
     if (chest) out.push({ id: 'loot', icon: 'chest', label: 'Unopened chest', sub: `seen · ${chest.steps} steps`, tx: chest.tx, ty: chest.ty, near: 1, then: { type: 'harvest', tx: chest.tx, ty: chest.ty }, steps: chest.steps });
     if (shrine) out.push({ id: 'shrine', icon: 'shrine', label: 'Unused shrine', sub: `seen · ${shrine.steps} steps`, tx: shrine.tx, ty: shrine.ty, near: 1, then: { type: 'harvest', tx: shrine.tx, ty: shrine.ty }, steps: shrine.steps });
 
-    const dr = L.descentRoom, dlv = dr && lv.get(dr.id), below = hasFloorBelow(world.site || 'barrows', world.depth || 0);
+    // (T5) a last floor whose stair leads into another site (the Ember Pit into the Undervaults) has no way on till
+    // that site is open: its row is the last hall's, not a stair that only says it's shut
+    const under = underAt(world.site || 'barrows', world.depth || 0);
+    const dr = L.descentRoom, dlv = dr && lv.get(dr.id), below = hasFloorBelow(world.site || 'barrows', world.depth || 0) && (!under || siteOpen(under, state.revealed || []));
     const siteName = (SITES[world.site || 'barrows'] || SITES.barrows).name.replace(/^The /, 'the ');
     // (H2) a climbing site's words (sites.js floorWords): its way on is a climb, up the cut steps; its way back goes down
     const FW = floorWords(world.site), onIcon = FW.up ? 'exit' : 'down', backIcon = FW.up ? 'down' : 'exit';
