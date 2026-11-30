@@ -16047,8 +16047,8 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	antlerhood: () => {
 		let e = Tl({
 			name: "Antler_Hood",
-			cloth: 9071176,
-			shade: 3811868,
+			cloth: 11043386,
+			shade: 4599823,
 			open: .78,
 			rz: .74,
 			tip: .2
