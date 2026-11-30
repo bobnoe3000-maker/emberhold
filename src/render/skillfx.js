@@ -777,8 +777,10 @@ export function createSkillFX(P) {
     // gold run down the thread to him, a small ring at his feet as it reaches him
     boss_share(ctx) {
       const { t, Cq, Tq } = ctx, u = clamp01(t / 0.25), k = clamp01((MORE.boss_share - t) / 0.2);
-      over(Tq, 0.8); const x = Cq.sx + (Tq.sx - Cq.sx) * u, y = (Cq.sy - 40) + ((Tq.sy - 30) - (Cq.sy - 40)) * u - Math.sin(u * Math.PI) * 8; disc(x, y, 2.6, 1.4 * k, 1); star(x, y, 4, 0.8 * k); flush(C.lampHot, 1.1);
-      if (u >= 1) { under(Tq); ring(Tq, 0.55, 1.0 * k, 1.3); flush(C.lamp, 1.0); }
+      over(Tq, 0.8);
+      for (let i = 0; i < 4; i++) { const v = Math.max(0, u - i * 0.12), x = Cq.sx + (Tq.sx - Cq.sx) * v, y = (Cq.sy - 40) + ((Tq.sy - 30) - (Cq.sy - 40)) * v - Math.sin(v * Math.PI) * 8; disc(x, y, 2.6 - i * 0.5, (1.4 - i * 0.3) * k, 1); if (!i) star(x, y, 4, 0.8 * k); }   // (the bead and its trail)
+      flush(C.lampHot, 1.1);
+      under(Tq); ring(Tq, 0.55, (u >= 1 ? 1.0 : 0.3 * u) * k, 1.3); flush(C.lamp, 1.0);
     },
     // the lamp broken ('bossLampBroken', at the lamp): a white-gold flash, its glass bursting out in shards, a ring running out
     // over the whole chapel floor (the light going out of the guard)
