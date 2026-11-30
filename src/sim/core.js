@@ -27,7 +27,7 @@ import { LANDS, landId, SOLMERE } from './regions.js';
 import { TRIAL_CLASSES } from './skills.js';
 import { createBoard } from './board.js';
 import { createLore, SET_REVEALS } from './lore.js';
-import { siteOf, siteOpen, SITES, SECRET_REST } from './sites.js';
+import { siteOf, siteOpen, SITES, SECRET_REST, underAt } from './sites.js';
 import { campsFrom } from './camps.js';
 import { restoreCount, credit } from './lamps.js';
 import { SHRINES, shrineKind, boonsOf, restoreBoons } from './shrines.js';
@@ -99,7 +99,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   // till the run wins the room before it, whatever the slot has opened
   const raidFloor = (w, d) => { if (!raidOn || curScene !== 'dungeon') return w; w.npcs = []; w.raid = true; w.raidTop = raidOn.top; w.gateShut = gateShutOf(w.gates, (id) => raidOn.gates.has(id)); return w; };
   // (v1.167) someone out on a land once their quest is done (npcs.js `afield`: Nan Ruddock at the Charcoal Clearing)
-  const afieldOk = (id) => { const A = NPCS[id].afield, q = clock && clock.quests && A ? clock.quests[A.after] : null; return !!q && q.st === 3; };   // (quests.js QS.DONE)
+  const afieldOk = (id) => { const A = NPCS[id].afield; if (A && A.flag) return !!(clock && clock.flags && clock.flags[A.flag]); const q = clock && clock.quests && A ? clock.quests[A.after] : null; return !!q && q.st === 3; };   // (quests.js QS.DONE; T4: or a flag the sim set, Brother Luke's `finale`)
   const buildWorld = (d) => raidFloor(shutGate(placeRoad(placeAfield(placeFound(placeNpcs(curScene === 'dungeon' ? createWorld(levelSeed(d), override, d, curSite) : createOutdoor(baseSeed, curScene, curRegion), isWalkable, oBlock, clock ? partOf(clock.t) : 0),
     isWalkable, (id) => !!clock && !(NPCS[id].found.after && !(clock.bosses || {})[NPCS[id].found.boss]) && (NPCS[id].visitor ? !(clock.flags || {})[NPCS[id].visitor] : ![...clock.party, ...clock.bench].some((m) => m.id === id))), isWalkable, oBlock, afieldOk), clock)), d);   // (`after`: only once his boss has fallen, Lucan, v1.154)   // a found companion waits in his hall until he joins, a visitor until he's gone (npcs.js); the dead hold the barrows road (road.js)
 
@@ -141,6 +141,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     ring: { paid: [], won: 0, best: 0 },   // (v51) the Kingstone's windows stood in, its falls, the fastest (ring.js)
     trials: {},                       // class trials the company has done: { [cls]: 1 } for the 6s, { [cls + '12']: 1 } for the 12s, { [cls + '24']: 1 } the 24s (quests.js; skills.js unlocks)
     reached: new Set(['thornwick']),  // the towns you've stood in (coach.js): where the Guild's coach will take you
+    deep: { best: 0 },                // (v59, T5) the Undervaults: the deepest floor reached (1 its first; docs/ember-throne-plan.md §6)
   };
   clock = state;
   if (curScene === 'overland') placeRoad(world, state);   // (the first build ran before the state existed)
@@ -189,7 +190,10 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     bus.emit('secretSealed', { site: curSite, until: state.secrets[curSite] });
   });
   // a boss down: its heirloom and a Fine-or-better drop the first time (items.js HEIRLOOMS); later falls roll for one (loot.js DROP)
-  bus.on('bossDown', (e) => { const B = BOSSES[e.id]; if (e.raid) { raidBoss(e); return; } if (e.tower) wardenHeirloom(e, B); else if (e.first && B.heirloom) loot.grant(B.heirloom, { ilv: e.lvl, x: e.x, y: e.y, src: 'boss' }); loot.drop(e.first ? 'boss' : 'bossAgain', { ilv: e.lvl, x: e.x, y: e.y }); });
+  // (T4, docs/ember-throne-plan.md §5) the Vessel broken the first time: the finale (state.flags.finale, saved), the
+  // Undervaults found under the Pit; the ending is the UI's ('finale' { first })
+  bus.on('bossDown', (e) => { if (e.id !== 'the_vessel' || e.raid || e.deep) return; const first = !state.flags.finale; state.flags.finale = 1; reveal('undervaults'); bus.emit('finale', { first }); });
+  bus.on('bossDown', (e) => { const B = BOSSES[e.id]; if (e.deep) { loot.drop('bossAgain', { ilv: e.lvl, x: e.x, y: e.y }); return; } if (e.raid) { raidBoss(e); return; } if (e.tower) wardenHeirloom(e, B); else if (e.first && B.heirloom) loot.grant(B.heirloom, { ilv: e.lvl, x: e.x, y: e.y, src: 'boss' }); loot.drop(e.first ? 'boss' : 'bossAgain', { ilv: e.lvl, x: e.x, y: e.y }); });
   // a Mere Tower warden's heirloom (tower.js): the first fall in each bracket of the hero's level, at the bracket's top
   // item level, made for a class in the party (drawn on its own stream from the warden and the bracket)
   function wardenHeirloom(e, B) {
@@ -213,7 +217,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   const smith = createSmith({ state, bus, getWorld: () => world, seed: baseSeed });   // the forge and the shop (in town)
   const road = createRoad({ state, bus, getWorld: () => world });              // the dead on the barrows road (road.js)   // the Chronicle's fragments (lore.js)
   // (Ink may read the count too, count_lamps and count_souls: lamps.js; Ilse keeps it)
-  const talk = createTalk({ state, bus, getWorld: () => world, walkTo, canStand: (x, y) => standable(x, y, x, y), moreVars: (id) => ({ ...quests.varsFor(id), ...lore.varsFor(), ...bossVars(), road_ranks: road.held(), count_lamps: state.count.lamps, count_souls: state.count.souls }), effect: (id, args) => quests.effect(id, args), join: (id) => heroes.join(id) });
+  const talk = createTalk({ state, bus, getWorld: () => world, walkTo, canStand: (x, y) => standable(x, y, x, y), moreVars: (id) => ({ ...quests.varsFor(id), ...lore.varsFor(), ...bossVars(), road_ranks: road.held(), count_lamps: state.count.lamps, count_souls: state.count.souls, flag_finale: state.flags.finale ? 1 : 0, deep_best: state.deep.best || 0 }),   // (T4: the finale, read-only for every NPC: never an NPC's `flags`, which Ink can set) effect: (id, args) => quests.effect(id, args), join: (id) => heroes.join(id) });
   function bossVars() { /** @type {Record<string, number>} */ const v = {}; for (const k of Object.keys(BOSSES)) v['boss_' + k] = state.bosses[k] ? 1 : 0; return v; }   // Ink: has he fallen?
 
   function tryMove(p, dx, dy) {
@@ -355,10 +359,36 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     p.x = p.px = s.x; p.y = p.py = s.y; p.moving = false; p.vx = p.vy = 0; p.frame = 0; p.frameAcc = 0;
     battle.reset();
     bus.emit('levelChanged', { depth: state.depth, theme: world.theme, ...(up ? { up: true } : {}) });
+    deepMark();
     journeyOn();
   }
-  const descend = () => changeFloor(state.depth + 1, (w) => w.stairArrive);
-  const ascend = () => changeFloor(state.depth - 1, (w) => w.stairsDownArrive);
+  // (T5, docs/ember-throne-plan.md §6) a site's last floor whose stair goes on down into another (sites.js `under`: the Ember
+  // Pit into the Undervaults), and back up out of that one's first floor into the floor above it (`above`). The way down is
+  // shut till the other is found (the Undervaults: the Vessel broken): 'siteShut' { site }
+  const descend = () => { const u = underAt(curSite, state.depth); if (u) siteFloor(u, 0, (w) => w.stairArrive); else changeFloor(state.depth + 1, (w) => w.stairArrive); };
+  const ascend = () => { const A = SITES[curSite] && SITES[curSite].above; if (A && state.depth === 0) siteFloor(A, SITES[A].floors - 1, (w) => w.stairsDownArrive); else changeFloor(state.depth - 1, (w) => w.stairsDownArrive); };
+  /** (T5) is the way down from here shut (an `under` site not yet found)? emits 'siteShut' once a tap @returns {boolean} */
+  const underShut = () => { const u = underAt(curSite, state.depth); if (!u || siteOpen(u, state.revealed)) return false; bus.emit('siteShut', { site: u }); return true; };
+  /** (T5) onto another site's floor without the land between (the Ember Pit's stair, the Undervaults' first stair up): a new
+   *  visit of that site, as travel() makes one @param {string} site @param {number} d @param {(w: any) => any} arrive */
+  function siteFloor(site, d, arrive) {
+    stopWalk(); state.player.resume = null;
+    floors = new Map(); curSite = site; curRegion = SITES[site].region; state.sitesEntered.add(site); state.depth = d;
+    stars.begin(site);
+    world = buildWorld(d);
+    const a = arrive(world), s = a && isWalkable(world, a.x, a.y) ? a : findSpawn(world), p = state.player;
+    p.x = p.px = s.x; p.y = p.py = s.y; p.moving = false; p.vx = p.vy = 0; p.frame = 0; p.frameAcc = 0;
+    battle.reset();
+    bus.emit('levelChanged', { depth: d, theme: world.theme, scene: curScene, site });
+    deepMark();
+    journeyOn();
+  }
+  /** (T5) the Undervaults' best depth (state.deep.best: floors, 1 its first), raised as the company stands on a deeper
+   *  floor; never in a raid ('deepBest' { best }) */
+  function deepMark() {
+    if (curScene !== 'dungeon' || curSite !== 'undervaults' || raidOn) return;
+    const n = state.depth + 1; if (n > (state.deep.best || 0)) { state.deep.best = n; bus.emit('deepBest', { best: n }); }
+  }
 
   // Travel to another scene and arrive at a named spot (or its default spawn). Into a dungeon: which site; across
   // to another land's overland: which land (regions.js). A land has one town (GDD v1.132), so into a town is into its.
@@ -765,7 +795,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
         if (prop === 'exit' && away && inTower(world)) { leaveTower(); return; }                        // the Tower's stair down: home with Wenna
         if (prop === 'exit' && away) { leaveBowl(); return; }                                         // the Dust Gate's stair: back to where you were
         if (prop === 'exit') { travel('overland', curSite); return; }                                  // back up to the surface
-        if (prop === 'stairs' || prop === 'stairwell') { bus.emit('descend', { depth: state.depth + 1 }); descend(); return; }   // any tile of the stairwell
+        if (prop === 'stairs' || prop === 'stairwell') { if (underShut()) return; bus.emit('descend', { depth: state.depth + 1 }); descend(); return; }   // any tile of the stairwell (T5: the Ember Pit's, shut till the Vessel's broken)
         if (prop === 'shrine') {                           // a touch reads it and offers its blessing; using it is its own command (useShrine)
           bus.emit('shrineTouched', { tx: cmd.tx, ty: cmd.ty });   // what's written on it is read either way (lore.js)
           bus.emit('shrineOffer', { tx: cmd.tx, ty: cmd.ty, ...shrineWould(shrineKind(world, cmd.tx, cmd.ty)) });
@@ -889,7 +919,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       else if (ex && !(p.path && p.goalZone !== ex)) travel(ex.to, ex.arrive, ex.site, ex.region);
       if (!ex) shut = null;
     }
-    else if (world.exitAt && hypot(p.x - world.exitAt.x, p.y - world.exitAt.y) < 1.6) { if (away && !raidOn && inTower(world)) leaveTower(); else if (away && !raidOn) leaveBowl(); else if (state.depth > (raidOn ? raidOn.top : 0)) ascend(); else if (raidOn) leaveRaid(raidOn.done ? 'won' : 'left'); else travel('overland', curSite); }   // (the Bowl's gate: back where you were, never the land)   // walk up the stair: a floor up, or out
+    else if (world.exitAt && hypot(p.x - world.exitAt.x, p.y - world.exitAt.y) < 1.6) { if (away && !raidOn && inTower(world)) leaveTower(); else if (away && !raidOn) leaveBowl(); else if (state.depth > (raidOn ? raidOn.top : 0) || (!raidOn && SITES[curSite] && SITES[curSite].above)) ascend(); else if (raidOn) leaveRaid(raidOn.done ? 'won' : 'left'); else travel('overland', curSite); }   // (the Bowl's gate: back where you were, never the land)   // walk up the stair: a floor up, or out
     if (p.journey && !p.path && !p.resume) p.journey = null;   // arrived (a leg that changed scenes has already walked on), or stopped
     state.t += TICK_DT; state.tick += 1;
     if (state.away && --state.away.left <= 0) { const secs = state.away.secs; state.away = null; bus.emit('awayEnded', { secs, stopped: false }); }
@@ -958,6 +988,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       bowl: JSON.parse(JSON.stringify(state.bowl || freshBowl())),   // (v45) bowl.js
       raid: { ...raidOf(state) },        // (v48) raid.js
       ring: { ...ringOf(state), paid: [...ringOf(state).paid] },   // (v51) ring.js
+      deep: { best: state.deep.best || 0 },   // (v59) the Undervaults' best depth (T5)
       trials: Object.keys(state.trials),
       reached: [...state.reached],       // (v28)
       floors: [...floors.entries()],     // the other floors of this visit: [depth, { mods, hp, discovered, visited }]
@@ -1038,6 +1069,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     state.bowl = restoreBowl(data.bowl);  // v44 and older: a fresh record (bowl.js)
     state.raid = restoreRaid(data.raid);  // v47 and older: a fresh record (raid.js)
     state.ring = restoreRing(data.ring);  // v50 and older: a fresh record (ring.js)
+    state.deep = { best: Number.isInteger(data.deep && data.deep.best) && data.deep.best > 0 ? data.deep.best : 0 };   // (v59) v58 and older: none yet (persist/save.js deepFor59)
     away = null; boutOn = null; raidOn = null;
     state.away = null;                  // (a catch-up is never saved: ui/away.js holds the autosave while one runs)
     // v12 and older, from before the trials: a class anyone in the company had at level 6 keeps its level-6 ability

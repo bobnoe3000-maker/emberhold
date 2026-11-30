@@ -194,10 +194,10 @@ You tell him they're all sitting still again, the prior with them. You show him 
 // cards (content/ending.json) play as it breaks; this turn-in comes after, back at the chapel door ──
 == anselm_verse_offer ==
 "The house has read it. Sitting down, as we said, and then standing up, and then sitting down again."
-"Three hundred years we've told pilgrims the flame failed. It didn't fail. She stopped it, and it cost her what it costs. And the young man with the good coat and the bad feet has the same song in him, all of it, up there with the man in the plain coat."
+"As long as there's been a house, we've told pilgrims the flame failed. It didn't fail. She stopped it, and it cost her what it costs. And the young man with the good coat and the bad feet has the same song in him, all of it, up there with the man in the plain coat."
 "The Ember Throne is in the crater past the Lip, half sunk in the glass. The empire burned the tithed there. The house has never been inside it. We go up as far as the Last Ledge, and come down without looking."
-"He has his crate up there now, and his lanterns full, and his own people. Whatever he lights, he'll want a Voice to rule it, and he took one up the Stair between two of his big men. Will you go up and stand between them?"
 "The goatherd says the Throne's gate stood open this morning, for the first time this winter. The man in the plain coat wants it seen, whatever it is."
+"He has his crate up there now, and his lanterns full, and his own people. Whatever he lights, he'll want a Voice to rule it, and he took one up the Stair between two of his big men. Will you go up and stand between them?"
 "We won't ask what you mean to do when you get there. The house thinks you may not know yet. That's all right. Neither did she, until she did."
 + [We'll go up to the Throne. #mark: quest]
     "Up the Stair track to the Lip, and over. There's a road of iron plates across the glass from the Lip's foot to the Throne's gate. The house has seen it from the Last Ledge, glinting. Go round the half hour, not on it. You know why." # quest: accept ch6_the_last_verse
@@ -216,8 +216,8 @@ You tell Anselm about the Throne: the court of plates, the Rite Hall with the Ki
 Anselm is quiet for a long time. The bell in his staff's crook doesn't ring.
 "And the young man?"
 You tell him what he already knows: Lucan came down the Stair with you and didn't go any further.
-"The house gave him a cell and asked if he wanted anything. He wrote on the slate that he'd like a broom. We gave him the good one." He almost smiles. "He wrote his name for us too. Luke. The house can manage Luke."
-"We'll go up when the snow lets us, and bring the faithful down. All of them, and the man in the plain coat with them. Nobody is sent away from this house. That goes for after, as well. It goes for him."
+"The house gave him a cell and asked if he wanted anything. He'd already found the broom behind the Hospice door. It's the good one." He almost smiles. "He wrote his name for us too. Luke. The house can manage Luke."
+"We'll go up when the snow lets us, and bring the faithful down. All of them, and the man in the plain coat with them. The house turns nobody away. We find we meant it about him too."
 "He'd have called us friend, and meant it. That was the trouble with him, from start to finish. The house will say his name over him. He'd have hated it on a roll."
 "The house rang the bell for you. Twice. We said we would."
 -> anselm_topics

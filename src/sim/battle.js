@@ -547,7 +547,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
-  the_vessel: [1, 1],   // (T3: tuned below, docs/ember-throne-plan.md "The sim as built")
+  the_vessel: [1.3, 2.2],   // (T3: boss.mjs ember_throne 75 --floor 3, 12 seeds: see docs/ember-throne-plan.md "The sim as built (T2–T5)")
   guard_lamp: [1, 1.6],   // (H4: the atk its guard's, spawnWave. boss.mjs praetory 70 --floor 1, 12 seeds: won 12 of 12 in 106–149 s, the party's lowest 51–64 %, a median 58 %, the chain down at the second fall 14–19 s in; at [1.1, 1.7] it folds 3 of 12, at [1.15, 1.84] 6 of 12: the hall holds or folds, as the others: docs/heights-plan.md §4c as built)
   glass_legate: [0.85, 2.0],   // (H4: boss.mjs praetory 72 --floor 2, 12 seeds: won 11 of 12 in 152–186 s (the loss a wipe at 116 s), the party's lowest 42–60 %, a median 53 %; at 2.3 it folds 7 of 12; untuned every fight won at 58–66 %)
   glass_prior: [1.1, 2.6],   // (H3: boss.mjs at 68, 12 seeds: won 11 of 12 in 165–178 s (the loss a wipe at 56 s, the choir up round the healer), the party's lowest 51–59 %, a median 56 %, all eight of the choir woken every fight; at 2.7 it folds 3 of 4, at 2.6 none of 4 (1.0–1.5 HP): it holds or folds, as the other halls: docs/heights-plan.md §4b as built)
@@ -642,7 +642,7 @@ export const STANDING_S = 4, LAMP_KEY_S = 20, LAMP_WARN = 1.5, LAMP_TWICE = 2, L
 // (T3: the Vessel's `verse`) its ranks, the Kindler, the flare, its lanes, the verse and the dark
 export const RANKS_S = 12, RANKS_WARN = 1.5, RANKS_N = 2, RANKS_FEED = 0.04, RANKS_REACH = 1.8, RANKS_FIRST = 4, VESSEL_LAST = 0.6, KINDLER_SPEED = 1.6, FLARE_T = 10;
 export const FLAME_S = 6, FLAME_WIND = 1.6, FLAME_LANE = 1.8, FLAME_HURT = 0.3, FLAME_PAST = 3;
-export const RANKS_WALK = 0.6, RANKS_NEAR = 9;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
+export const RANKS_WALK = 0.6, RANKS_NEAR = 9, RANKS_IN = 4;   // (a rank walks in at this share of its pace: slow enough to be cut down on the way)
 export const VERSE_AT = 0.4, VERSE_T = 20, VERSE_BACK = 6, VESSEL_FLOOR = 0.15, DARK_K = 3, LUCAN_GUARD = 1.6, LUCAN_SIDE = 6;
 export const ATTN_S = 12, ATTN_WARN = 1.5, ATTN_T = 4, ATTN_N = 2, ATTN_MAX = 4;   // (H4: the Glass Legate's attention, and the guard it calls out of the ranks)
 export const CHOIR_S = 10, CHOIR_WARN = 1.5, CHOIR_N = 2, CHOIR_MAX = 8;   // (H3: the Glass Prior's choir)
@@ -1037,7 +1037,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; m.rooted = 0; m.knocked = 0; }   // a new room visit (v1.167: no mark carried in; G5: no roots; H2: nobody still down on the cornice)
     const hall = w.level.descentRoom && w.level.descentRoom.id === room, bid = hall ? bossAt(w.site, w.depth || 0) : sideBoss(w, room);   // (a side room's own: Teague's cell)
     battle = { room, t0: state.t, lastBlow: null, level: (w.roomLevels && w.roomLevels.get(room)) || 1 + (w.depth || 0), wave: 0, lull: 1.2, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),
-      tide: 0, boss: bid && (modeOf(null, raidRun()).bossHome || !bossGone(state, bid)) ? bid : null, hallBoss: bid || null, bossUp: false, quiet: false, lastSlain: null,
+      tide: 0, boss: bid && (modeOf(null, raidRun()).bossHome || siteOf(w.site).bossEvery || !bossGone(state, bid)) ? bid : null, hallBoss: bid || null, bossUp: false, quiet: false, lastSlain: null,
       hazards: [], flood: 0, edge: null, size: (w.level.rooms.find((r) => r.id === room) || {}).size || 'large' };       // the ground hazard (hazards.js); the room's size (SIZE_CAP)
     if (w.site === TOWER.site) {                                 // the Mere Tower's stair hall: its own climb, carried on where it was (tower.js)
       const T = towerOf(state); Object.assign(battle, { tower: true, level: TOWER.level, wave: T.wave, boss: null, hallBoss: null, quiet: T.atLanding, between: T.wave > 0, tide: towerTough(Math.max(1, T.wave)) - 1 });   // (between: the last wave was paid for already)
@@ -1671,6 +1671,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     bus.emit('combat', { t: 'xp', x: e.x, y: e.y, amount: share });
     if (e.boss) bossCleared(e);
     if (e.boss && !M.story) { if (battle) battle.quiet = true; bus.emit('bossDown', { id: e.boss, name: BOSSES[e.boss].name, first: false, x: e.x, y: e.y, lvl: e.lvl, raid: true, room: battle ? battle.room : null }); }   // (a raid's: not the story's, no time away)
+    else if (e.boss && siteOf(getWorld().site).bossEvery) { if (battle) { battle.boss = null; battle.quiet = true; } bus.emit('bossDown', { id: e.boss, name: BOSSES[e.boss].name, first: false, x: e.x, y: e.y, lvl: e.lvl, deep: true, room: battle ? battle.room : null }); }   // (T5: an Undervaults hall's: not the story's, no time away; its hall quiet)
     else if (e.boss) { const first = !(state.bosses || {})[e.boss]; (state.bosses ||= {})[e.boss] = ((state.bosses || {})[e.boss] || 0) + 1;
       if (e.spared) { const W = getWorld(), at = stepsOf(W, e); if (W.npcs && !W.npcs.some((n) => n.id === e.boss) && !(state.flags || {})[e.boss + '_gone']) W.npcs.push({ id: e.boss, found: true, visitor: true, boss: e.boss, x: at[0], y: at[1], px: at[0], py: at[1] }); }   // (v1.154: Lucan on his steps, to be spoken to: npcs.js)
       if (battle) { battle.boss = null; if ((getWorld().npcs || []).some((n) => n.found && n.boss === e.boss) || BOSSES[e.boss].mech === 'verse') battle.quiet = true; }   // (T3: the Pit falls quiet once the Vessel's broken: the ending)   // (one he held waits there to be spoken to: quiet for that)
@@ -2845,7 +2846,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     });
     const [kx, ky] = onFloor(w, mx - LUCAN_SIDE, my + 1.5, e.x, e.y);
     battle.kindler = { x: kx, y: ky, state: 'preach', tx: mx, ty: my - 0.5 };
-    battle.ranksAt = doorwayOf(w, battle.room);
+    const D = doorwayOf(w, battle.room), R = w.level.rooms.find((r) => r.id === battle.room), ix = R ? R.cx - D.x : 0, iy = R ? R.cy - D.y : 0, il = hypot(ix, iy) || 1;
+    battle.ranksAt = { x: D.x + (ix / il) * RANKS_IN, y: D.y + (iy / il) * RANKS_IN };   // (a few steps in from the Ranks' doorway: the risen come up out of it onto the hall's floor)
   }
   /** (T3) a lane of fire from the Vessel at one of the company, by turns (or at Lucan while he sings), told FLAME_WIND s
    *  @param {any} e @param {any} w */
