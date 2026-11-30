@@ -151,13 +151,13 @@ function hymn(seed) {
   // three notes rising (D3, F3, G3 held), glided 50 ms into each; the vowel "ah": formants 700, 1220, 2600 Hz
   const notes = [[0, 146.83], [0.42, 174.61], [0.84, 196]], F = [[700, 110, 1], [1220, 130, 0.55], [2600, 180, 0.28]];
   const formant = (hz) => { let g = 0; for (const [fc, bw, a] of F) g += a / (1 + ((hz - fc) / bw) ** 2); return g; };
-  let ph = 0, prev = notes[0][1], br = 0;
+  let ph = 0, br = 0;
   for (let i = 0; i < out.length; i++) {
     const t = i / SR; let n = 0; while (n + 1 < notes.length && t >= notes[n + 1][0]) n++;
     const [s, hz] = notes[n], from = n ? notes[n - 1][1] : hz, g = Math.min(1, (t - s) / 0.05);
-    prev = from + (hz - from) * g;
+    const glide = from + (hz - from) * g;
     const vib = 1 + 0.006 * Math.sin(2 * Math.PI * 5.4 * t) * Math.min(1, Math.max(0, t - 1.0) / 0.4);
-    const f = prev * vib; ph += 2 * Math.PI * f / SR;
+    const f = glide * vib; ph += 2 * Math.PI * f / SR;
     const amp = Math.min(1, t / 0.12) * Math.min(1, (2.05 - t) / 0.35) * (0.85 + 0.15 * Math.min(1, t / 0.9));
     if (amp <= 0) continue;
     let v = 0; for (let k = 1; k * f < 4200; k++) v += Math.sin(k * ph) * formant(k * f) / Math.sqrt(k);
