@@ -9,7 +9,8 @@ items from earlier docs are listed once at the end, not reported again as new.
 
 ## Since this pass
 
-Taken up the same day, after the doc was written (the scores below are as found, before these):
+Taken up the same day, after the doc was written (the scores below are as found, before these; items 1–3 and 6 of
+"What I'd do next" are done, 4 in part, the rest open):
 
 - **H1 fixed.** `src/render3d/hybrid.js` `regionOfWorld`: a dungeon is built under its site's region (`sites.js`), the
   page's only as a last resort (test: `test/render3d.test.mjs`). The 52 dungeon shots again, as played (the page
@@ -21,6 +22,13 @@ Taken up the same day, after the doc was written (the scores below are as found,
   wraps in the room left of it, as the room pill does.
 - **M (endgame numbers) fixed in part.** `renderer.js` `shortNum`: numbers above 10,000 are shortened (34.4k, 623k,
   3.85M). Hits on one target are not yet merged into one number.
+- **M (raw dusks and nights) fixed; M (darkest rooms) fixed but for one.** The Fens', the Tidemark's and the Greenwood's
+  dusks are off magenta, and their nights are graded to each region's own air (`world.js`; Luminati's near-black navy
+  tint now fades to the region's outside the day). Night saturation outside the gate: the Fens 0.89 → 0.62, the
+  Tidemark 0.85 → 0.58, the Greenwood 0.88 → 0.56. The Fens by day as played, 118 against the Vale's 75, is now 71.
+  Toadking's Mound, the Mere Tower and the First Barn have their fill lifted (`convert.js` `SITE_LIFT`) to 25–32 mid.
+  The Undervaults' first floor already reads 27–28 with H1 fixed. Numbers and the sheet: art-final-fixes.md "After the
+  critic: the nights graded", `img/final-critic/nights-after.jpg`.
 - **L (copy) fixed.** The credits no longer show repo paths, decision ids, URLs or dates (`ending.js` `forPlayers`;
   the test in `test/ember-throne.test.mjs` checks for them). Names, works and licences stay.
 
