@@ -610,16 +610,21 @@ export function createSkillFX(P) {
     // bead comes (where the tallyman will step out)
     boss_beads_told(ctx) {
       const { t, Tq, e, seed } = ctx, life = e.life || MORE.boss_beads_told, u = clamp01(t / life), rail = 70 + (seed % 5) * 12;
-      over(Tq, 0.6); const up = clamp01(t / 0.35); seg(Tq.sx, Tq.sy - 10, Tq.sx, Tq.sy - 10 - rail * up, 1.2 * (1 - u * 0.5), 0.8, 0.8); flush(C.tally, 1.1);
-      if (t > 0.3) { over(Tq, 0.7); star(Tq.sx + 10 * Math.sin(t * 3), Tq.sy - 10 - rail, 5 + 3 * Math.sin(t * 9), 1.1); flush(C.tallyHot, 1.2); }
-      under(Tq); const R = 1.5 - 0.8 * ease(u); ring(Tq, R, 0.6 + 0.7 * u, 1.6); pool(Tq, R * 0.7, 0.2 * u); flush(C.tally, 1.2);
+      // (the art pass's round 2, captured at the great frame on the Abacus Floor: a hair of light up it and a ring at its foot
+      // read as a lamp's glint, the frame half under the boss's bar. Now the tallymen's way at its foot lights from inside, a
+      // broad column climbs the frame to the rail with a bead of light riding it, and the ring at the foot is wider, closing,
+      // a pool filling it)
+      over(Tq, 0.6); const up = ease(clamp01(t / 0.45)); column(Tq.sx, Tq.sy - 6, rail * up, 4.5, 0.55 * (1 - u * 0.3)); seg(Tq.sx, Tq.sy - 8, Tq.sx, Tq.sy - 8 - rail * up, 1.6, 0.9, 0.9); flush(C.tally, 1.2);
+      over(Tq, 0.7); disc(Tq.sx, Tq.sy - 8 - rail * up, 4.5, 1.2, 1); if (t > 0.4) star(Tq.sx + 10 * Math.sin(t * 3), Tq.sy - 10 - rail, 7 + 3 * Math.sin(t * 9), 1.3); flush(C.tallyHot, 1.3);
+      over(Tq, 0.5); for (let yy = 0; yy < 14; yy++) { const A = (0.35 + 0.45 * u) * (1 - yy / 16); seg(Tq.sx - 11, Tq.sy - 2 - yy, Tq.sx + 11, Tq.sy - 2 - yy, A, A, 0.6); } flush(C.tally, 1.2);   // (the tallymen's way at its foot, lit)
+      under(Tq); const R = 2.2 - 1.2 * ease(u); ring(Tq, R, 0.8 + 0.6 * u, 2.4); pool(Tq, R * 0.8, 0.12 + 0.3 * u); flush(C.tally, 1.3);
     },
     // the bead moves ('bossBeads' landed): a clack of light where it lands on the frame, and at the foot a puff of the frame's
     // dust and a ring thrown out as a tallyman steps out of the dark way (none comes when four are up: the ring alone)
     boss_beads(ctx) {
       const { t, Tq, e, seed } = ctx, rail = 70 + (seed % 5) * 12;
-      if (t < 0.25) { const f = 1 - t / 0.25; over(Tq, 0.7); star(Tq.sx - 14, Tq.sy - 10 - rail, 9 * f + 3, 1.3 * f); flush(C.tallyHot, 1.3); }
-      under(Tq); const u = ease(clamp01(t / 0.5)); ring(Tq, 0.5 + 1.6 * u, 1.1 * (1 - u), 1.8); flush(C.tally, 1.2);
+      if (t < 0.3) { const f = 1 - t / 0.3; over(Tq, 0.7); star(Tq.sx - 14, Tq.sy - 10 - rail, 12 * f + 4, 1.4 * f); star(Tq.sx, Tq.sy - 8, 14 * f + 4, 1.3 * f); flush(C.tallyHot, 1.4); }   // (round 2: the clack at the rail and a flash out of the way at its foot)
+      under(Tq); const u = ease(clamp01(t / 0.5)); ring(Tq, 0.5 + 2.0 * u, 1.3 * (1 - u), 2.4); pool(Tq, 0.6 + 0.8 * u, 0.4 * (1 - u)); flush(C.tally, 1.3);
       if (e.landedTid != null) { over(Tq, 0.4); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + seed, d = 6 + 22 * u; disc(Tq.sx + Math.cos(a) * d, Tq.sy - 4 + Math.sin(a) * d * 0.5 - 10 * u, 2.4 * (1 - u) + 0.5, 0.5 * (1 - u), 1); } flush(C.dust, 1.0); }
     },
     // ── the Root Granary's (G5) ─────────────────────────────────────────────────────────────────────────────────────
