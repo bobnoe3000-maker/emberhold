@@ -24272,7 +24272,7 @@ function wf(e = {}) {
 function Tf(e = {}) {
 	let t = new Ud(e.seed || 75);
 	t.crease = 36 * Math.PI / 180, t.mottle = .07;
-	let n = new N(e.iron || "#8e8c84"), r = new N("#b6b3aa"), i = new N("#4a4844"), a = new N("#26221e"), o = new N("#6a6660"), s = (e, t) => t.y > .55 ? Qd(n, r, (t.y - .55) * 2) : t.y < -.35 ? i : e.y > 1.02 && t.y > .1 ? Qd(n, a, .55) : n, c = "#ff8a30", l = "#ffc860", u = "#c8b4ff", d = new N(c), f = new N(l), p = new N(u), m = new N("#fff4dc");
+	let n = new N(e.iron || "#7c8086"), r = new N("#a4a8ae"), i = new N("#3c3e42"), a = new N("#26221e"), o = new N("#6a6660"), s = (e, t) => t.y > .55 ? Qd(n, r, (t.y - .55) * 2) : t.y < -.35 ? i : e.y > 1.02 && t.y > .1 ? Qd(n, a, .55) : n, c = "#ff8a30", l = "#ffc860", u = "#c8b4ff", d = new N(c), f = new N(l), p = new N(u), m = new N("#fff4dc");
 	t.bone("root", null, H(0, 0, 0));
 	let h = t.bone("body", t.by.get("root"), H(0, .1, 0));
 	t.bone("halfL", h, H(-.86, .1, 0)), t.bone("halfR", h, H(.86, .1, 0)), t.bone("runesL", t.by.get("halfL"), H(-.4, .6, 0)), t.bone("runesR", t.by.get("halfR"), H(.4, .6, 0)), t.bone("rimeL", t.by.get("halfL"), H(-.3, .62, 0)), t.bone("rimeR", t.by.get("halfR"), H(.3, .62, 0)), t.bone("flame", h, H(0, .86, 0)), t.bone("tongues", t.by.get("flame"), H(0, .9, 0));
@@ -42456,13 +42456,13 @@ function Sv(e) {
 			for (let e = 0; e < 3; e++) {
 				let t = e / 3 * 6.283;
 				n.tube(dv, [
-					Math.cos(t) * .05,
+					Math.cos(t) * .04,
 					.18,
-					Math.sin(t) * .05
+					Math.sin(t) * .04
 				], [
-					Math.cos(t) * .26,
+					Math.cos(t) * .2,
 					0,
-					Math.sin(t) * .26
+					Math.sin(t) * .2
 				], .03, .022, { segments: 5 });
 			}
 			n.lathe(uv, [{
@@ -42543,39 +42543,39 @@ function Sv(e) {
 				c(t.face),
 				0
 			]), n.box("rune_ashlar", [
-				1.3,
+				1,
 				.12,
-				.75
+				.5
 			], { at: [
 				0,
 				.06,
 				0
 			] }), n.box("rune_ashlar", [
-				1.1,
+				.9,
 				.72,
-				.5
+				.4
 			], { at: [
 				0,
 				.48,
-				-.04
+				-.03
 			] }), n.box(uv, [
-				1.18,
+				.96,
 				.06,
-				.58
+				.46
 			], { at: [
 				0,
 				.87,
-				-.04
+				-.03
 			] });
 			for (let e = 0; e < 3; e++) n.push([
-				(e - 1) * .34,
+				(e - 1) * .28,
 				.46,
-				.22
+				.18
 			]), r.push([
-				(e - 1) * .34,
+				(e - 1) * .28,
 				.46,
-				.22
-			]), u(.26, av((t.seed || 1) + e * 7)), n.pop(), r.pop();
+				.18
+			]), u(.22, av((t.seed || 1) + e * 7)), n.pop(), r.pop();
 			n.lathe(dv, [
 				{
 					y: .9,
@@ -42903,14 +42903,14 @@ function Sv(e) {
 				2.1,
 				-.67
 			]), u(.44, e), n.pop(), r.pop(), n.box(Q_, [
-				1,
+				.7,
 				.3,
-				1.3
+				1.1
 			], {
 				at: [
-					-1.05,
+					-.85,
 					.15,
-					-.1
+					-.15
 				],
 				rot: [
 					0,
@@ -42920,43 +42920,43 @@ function Sv(e) {
 			});
 			for (let [t, r, i, a, o, s] of [
 				[
-					-1.1,
+					-.95,
 					-.5,
 					1.6,
-					.18,
+					.16,
+					-.1,
+					.1
+				],
+				[
+					-.75,
+					.2,
+					1,
+					.12,
+					.1,
+					.2
+				],
+				[
+					-1,
+					.25,
+					.8,
+					.11,
 					-.2,
 					.1
 				],
 				[
-					-.8,
-					.2,
-					1,
-					.13,
-					.15,
-					.3
-				],
-				[
-					-1.25,
-					.25,
-					.8,
-					.12,
-					-.4,
-					.2
-				],
-				[
 					-.55,
-					-.7,
+					-.6,
 					1.2,
 					.12,
 					.1,
-					-.3
+					-.2
 				],
 				[
-					-1.35,
+					-1.05,
 					-.2,
 					1.1,
-					.14,
-					-.6,
+					.13,
+					-.3,
 					-.1
 				]
 			]) sv(n, Q_, t, .1, r, [
@@ -43050,12 +43050,12 @@ function Sv(e) {
 				n.box(Q_, [
 					1.4,
 					1.3,
-					1.4
+					1.2
 				], {
 					at: [
 						t.x + r * (i / 2 + .1),
 						1.45,
-						t.z + .2
+						t.z - .4
 					],
 					rot: [
 						.2 * r,
@@ -43063,7 +43063,7 @@ function Sv(e) {
 						.3 * r
 					]
 				});
-				for (let a = 0; a < 4; a++) sv(n, Q_, t.x + r * (i / 2 - .3 + a * .35), 1.2, t.z + .4 - a * .25, [
+				for (let a = 0; a < 4; a++) sv(n, Q_, t.x + r * (i / 2 - .3 + a * .35), 1.2, t.z - .1 - a * .25, [
 					r * .4,
 					1,
 					.3

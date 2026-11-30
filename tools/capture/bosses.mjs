@@ -95,7 +95,7 @@ const CASES = [
   { boss: 'the_vessel', site: 'ember_throne', depth: 2, hold: 4000 },
   { boss: 'the_vessel', name: 'the_vessel (ranks)', site: 'ember_throne', depth: 2, ev: 'bossRanks', when: 'coming', at: [0, 700, 1500, 2500, 4000, 6000] },
   { boss: 'the_vessel', name: 'the_vessel (lane)', site: 'ember_throne', depth: 2, ev: 'bossFlame', at: [0, 600, 1200, 1500, 1700, 2200] },
-  { boss: 'the_vessel', name: 'the_vessel (fed)', site: 'ember_throne', depth: 2, ev: 'bossFed', at: [0, 300, 600, 900, 1300, 2000] },
+  { boss: 'the_vessel', name: 'the_vessel (fed)', site: 'ember_throne', depth: 2, ev: 'bossFed', stageFed: true, at: [0, 300, 600, 900, 1300, 2000] },   // (the contract's party cuts every rank down: past 20 s its event is staged, the sim's own shape at the pit's mouth)
   { boss: 'the_vessel', name: 'the_vessel (kindler)', site: 'ember_throne', depth: 2, ev: 'bossKindlerIn', when: 'walking', at: [0, 1200, 2400, 3600, 4400, 5200, 6500] },
   { boss: 'the_vessel', name: 'the_vessel (verse)', site: 'ember_throne', depth: 2, ev: 'bossVerse', when: 'start', at: [0, 3000, 7000, 11000, 15000, 19500] },
   { boss: 'the_vessel', name: 'the_vessel (dark)', site: 'ember_throne', depth: 2, ev: 'bossVerseDone', at: [0, 300, 700, 1200, 1800, 2600] },
@@ -208,6 +208,8 @@ async function run(renderer) {
       if (C.stage && !got && t >= 6000) got = await p.evaluate(() => { const s = globalThis.__sim, qm = (s.world.enemies || []).find((e) => e.boss === 'quartermaster' && e.hp > 0);
         const rank = (s.world.enemies || []).filter((o) => o !== qm && !o.boss && o.hp > 0 && !o.dead).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
         if (!qm || !rank) return null; s.bus.emit('bossIssue', { id: 'quartermaster', by: qm.id, tid: rank.id, x: rank.x, y: rank.y }); return { t: s.state.t, x: rank.x, y: rank.y, staged: true }; });
+      if (C.stageFed && !got && t >= 20000) got = await p.evaluate(() => { const s = globalThis.__sim, v = (s.world.enemies || []).find((e) => e.kind === 'the_vessel' && e.hp > 0);
+        if (!v) return null; s.bus.emit('bossFed', { id: 'the_vessel', by: v.id, eid: -1, x: v.x, y: v.y - 1, heal: 0 }); return { t: s.state.t, x: v.x, y: v.y, staged: true }; });
       if (await p.evaluate(() => globalThis.__sim.state.party.every((m) => m.down || m.fallen))) break;
     }
     if (!got) { console.log(`${renderer} ${C.boss}: no ${C.warn || C.ev || 'hold'} in ${SECS} s (lv ${info.lv})`); await p.close(); continue; }

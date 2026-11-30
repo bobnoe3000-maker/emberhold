@@ -33,6 +33,7 @@ const CAST = [
   ['town', 'npc_grandmother_yew', 'Grandmother Yew'],   // (Rookstead's, under the oak: greenwood-plan.md §3)   // (on his throne room's steps, Highmarch's floor 2, tidemark-plan.md step 6's build sheet)
   ['town', 'npc_thane_ivo', 'Thane Ivo'], ['town', 'npc_lirien', 'Lirien'],   // (the Antler Stones', greenwood-plan.md §4c, §4e)
   ['town', 'npc_prior_anselm', 'Prior Anselm'], ['town', 'npc_sister_hild', 'Sister Hild'],   // (Frosthold's chapel and the Frozen Hospice's infirmary: heights-plan.md §3)
+  ['town', 'npc_brother_cobb', 'Brother Cobb'], ['town', 'npc_brother_luke', 'Brother Luke'],   // (Frosthold's barracks door, H4; Lucan after the finale at the Stair's foot, T6)
   ['town', 'npc_tobin', 'Tobin'], ['town', 'npc_ned', 'Ned'], ['town', 'npc_hester', 'Hester'],   // (v1.48: by the Vale's dungeons' ways in)
 ];
 

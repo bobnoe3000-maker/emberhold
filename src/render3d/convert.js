@@ -505,7 +505,8 @@ function outdoor(w, region) {
     if (reach && id === 'mine_0') { sprites.push({ id: 'reach_pithead', x: X(s.x), z: Z(s.y) }); continue; }
     // (T6) the Ember Throne: not the Vale's keep with its blue roofs but the flame's palace, half-swallowed by the crater's
     // glass (world.js 'tpalace'), on the sim's own footprint
-    if (region === 'heights' && /^heights_keep_\d/.test(id)) { sprites.push({ tavern: { pieces: [{ k: 'tpalace', x: p.cx, z: p.cz, seed: 75, rune: true }] } }); continue; }
+    if (region === 'heights' && /^heights_keep_/.test(id) && w.kind === 'overland' && Math.hypot(s.x - HEIGHTS.throne[0], s.y - HEIGHTS.throne[1]) < 2) {   // (the Throne's keep, not the Glass Keep's: both the land's heights_keep_1)
+      sprites.push({ tavern: { pieces: [{ k: 'tpalace', x: p.cx, z: p.cz, seed: 75, rune: true }] } }); continue; }
     // (part 2: the other sites' doors, on the sim's own footprints: the Yards' counting house with the Assay's gate, the
     // Forgehall's bronze doors in their hill, the Ninth Vault's strongroom door in the volcano's flank, the Magma Vault's
     // mouth; each door on its +y face, where the sim's other doors are)
@@ -2410,9 +2411,9 @@ function throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm })
   }
   const E = (w.exits || []).find((e) => e.site === 'ember_throne');
   if (E) {
-    const gx = X((E.x0 + E.x1) / 2), gz = Z(E.y0) - 0.1;
+    const gx = X((E.x0 + E.x1) / 2), gz = Z(E.y0 - 0.5);   // (its front half a tile inside the keep's footprint: the door's tiles walked clear of it)
     pieces.push({ k: 'tgate', x: gx, z: gz, w: r2((E.x1 - E.x0) / 2 + 2.6), seed: 73 });
-    for (const s2 of [-1, 1]) pieces.push({ k: 'plamp', x: r2(gx + s2 * ((E.x1 - E.x0) / 4 + 2.0)), z: r2(gz + 0.9), seed: 74 + s2 });
+    for (const s2 of [-1, 1]) pieces.push({ k: 'plamp', x: r2(gx + s2 * ((E.x1 - E.x0) / 4 + 2.0)), z: r2(gz + 0.6), seed: 74 + s2 });
     add({ type: 'light', x: gx, z: r2(gz + 0.8), dy: 2.4, color: '#c8b8ff', intensity: 2.4, distance: 5, flicker: 0.04, nightOnly: false });
   }
   if (pieces.length) sprites.push({ tavern: { pieces: pieces.map((q) => ({ ...q, rune: true })) } });   // (`rune`: built as the Throne's, world.js placeEnv)
@@ -3373,6 +3374,7 @@ function runeDress(w, W, D, tiles, heights, open, looks, rtrim, gtrim, add, clea
       const x = along ? t + 0.5 : c, z = along ? c : t + 0.5, h = hash('rw', key, t), top = hy * 0.5;
       if (busy(x, z)) return;
       const kind = glassed && h % 3 ? 'rdrape' : PICK[depth][h % 5];
+      if (!lineOK(rtrim, kind, x, z)) return;   // (§4.6 across runs: four of a kind down one line at one spacing, from walls' beats that happen to agree)
       rtrim.push({ k: kind, x: r2(x), z: r2(z), n: along ? 'z' : 'x', top: r2(top), seed: h % 997 });
       if (kind === 'rdrape' && gtrim && h % 2) gtrim.push({ k: 'gtop', x: r2(along ? x : x - 0.5), z: r2(along ? z - 0.5 : z), top: r2(top), up: true, seed: (h >> 4) % 997 });
     });
@@ -3390,6 +3392,15 @@ function runeDress(w, W, D, tiles, heights, open, looks, rtrim, gtrim, add, clea
       if (!pts.some(([px, pz]) => busy(px, pz))) rtrim.push({ k: 'rcrack', pts, seed: h % 997 });
     }
   }
+}
+/** whether one more `kind` at (x, z) keeps every line of them unrepeated (§4.6, src/sim/dresslines.js: never four of a piece
+ *  along one line at one spacing) @param {any[]} list @param {string} kind @param {number} x @param {number} z */
+function lineOK(list, kind, x, z) {
+  for (const ax of ['x', 'z']) {
+    const at = ax === 'x' ? x : z, on = list.filter((q) => q.k === kind && Math.abs(q[ax] - at) < 0.02).map((q) => (ax === 'x' ? q.z : q.x)).concat(ax === 'x' ? z : x).sort((a, b) => a - b);
+    for (let i = 0; i + 3 < on.length; i++) { const g = on[i + 1] - on[i]; if (Math.abs(on[i + 2] - on[i + 1] - g) < 0.05 && Math.abs(on[i + 3] - on[i + 2] - g) < 0.05) return false; }
+  }
+  return true;
 }
 /** the way the piece at (x, z) faces out into its room: the side its nearest wall is on, opposite ('s' faces south, +z) */
 function faceOf(open, x, z) {

@@ -3466,7 +3466,7 @@ function buildRune(pieces) {
       // the empire's lamp: a three-footed stand of pale iron, a post, a six-sided lantern on it, its glass smoked black (dark:
       // no light), a crown of points and a ring at its top
       b.push([p.x, FL, p.z], [0, R(1) * 1.0, 0]);
-      for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.283; b.tube(runeIronDark, [Math.cos(a) * 0.05, 0.18, Math.sin(a) * 0.05], [Math.cos(a) * 0.26, 0.0, Math.sin(a) * 0.26], 0.03, 0.022, { segments: 5 }); }
+      for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.283; b.tube(runeIronDark, [Math.cos(a) * 0.04, 0.18, Math.sin(a) * 0.04], [Math.cos(a) * 0.2, 0.0, Math.sin(a) * 0.2], 0.03, 0.022, { segments: 5 }); }   // (within its tile: pathing.mjs)
       b.lathe(runeIron, [{ y: 0.12, r: 0.06 }, { y: 1.5, r: 0.045 }], { segments: 8 });
       b.lathe(runeIron, [{ y: 1.46, r: 0.2 }, { y: 1.52, r: 0.22 }], { segments: 6, phase: 0.52 });
       b.lathe(runeSmoked, [{ y: 1.52, r: 0.18 }, { y: 1.95, r: 0.19 }], { segments: 6, phase: 0.52 });
@@ -3478,10 +3478,10 @@ function buildRune(pieces) {
       // the Rite's altar: a block of the black stone on a step, a slab of pale iron on it, a band of plates down its front lit,
       // and on it the Rite's bowl, the souls' light faint in it
       b.push([p.x, FL, p.z], [0, yawOf(p.face), 0]); bn.push([p.x, FL, p.z], [0, yawOf(p.face), 0]);
-      b.box('rune_ashlar', [1.3, 0.12, 0.75], { at: [0, 0.06, 0] });
-      b.box('rune_ashlar', [1.1, 0.72, 0.5], { at: [0, 0.48, -0.04] });
-      b.box(runeIron, [1.18, 0.06, 0.58], { at: [0, 0.87, -0.04] });
-      for (let q = 0; q < 3; q++) { b.push([(q - 1) * 0.34, 0.46, 0.22]); bn.push([(q - 1) * 0.34, 0.46, 0.22]); plate(0.26, glassR((p.seed || 1) + q * 7)); b.pop(); bn.pop(); }
+      b.box('rune_ashlar', [1.0, 0.12, 0.5], { at: [0, 0.06, 0] });   // (its two tiles and no more: pathing.mjs)
+      b.box('rune_ashlar', [0.9, 0.72, 0.4], { at: [0, 0.48, -0.03] });
+      b.box(runeIron, [0.96, 0.06, 0.46], { at: [0, 0.87, -0.03] });
+      for (let q = 0; q < 3; q++) { b.push([(q - 1) * 0.28, 0.46, 0.18]); bn.push([(q - 1) * 0.28, 0.46, 0.18]); plate(0.22, glassR((p.seed || 1) + q * 7)); b.pop(); bn.pop(); }
       b.lathe(runeIronDark, [{ y: 0.9, r: 0.1 }, { y: 0.96, r: 0.18 }, { y: 1.04, r: 0.2 }], { segments: 10 });
       bn.lathe(runeGlow, [{ y: 1.0, r: 0.15 }, { y: 1.01, r: 0.0 }], { segments: 10 });
       b.pop(); bn.pop();
@@ -3523,8 +3523,8 @@ function buildRune(pieces) {
       for (let k = -3; k <= 3; k++) { const h = 0.34 + (3 - Math.abs(k)) * 0.16; b.lathe(runeIron, [{ y: 0, r: 0.07 }, { y: h, r: 0.0 }], { segments: 5, at: [k * 0.14, 2.9, -0.74] }); }
       b.push([0, 2.1, -0.67]); bn.push([0, 2.1, -0.67]); plate(0.44, R); b.pop(); bn.pop();
       // the glass over its west side
-      b.box(glassBlack, [1.0, 0.3, 1.3], { at: [-1.05, 0.15, -0.1], rot: [0, 0.2, 0.18] });
-      for (const [u, v, h, rr, lx, lz] of [[-1.1, -0.5, 1.6, 0.18, -0.2, 0.1], [-0.8, 0.2, 1.0, 0.13, 0.15, 0.3], [-1.25, 0.25, 0.8, 0.12, -0.4, 0.2], [-0.55, -0.7, 1.2, 0.12, 0.1, -0.3], [-1.35, -0.2, 1.1, 0.14, -0.6, -0.1]])
+      b.box(glassBlack, [0.7, 0.3, 1.1], { at: [-0.85, 0.15, -0.15], rot: [0, 0.2, 0.18] });   // (on the dais: pathing.mjs)
+      for (const [u, v, h, rr, lx, lz] of [[-0.95, -0.5, 1.6, 0.16, -0.1, 0.1], [-0.75, 0.2, 1.0, 0.12, 0.1, 0.2], [-1.0, 0.25, 0.8, 0.11, -0.2, 0.1], [-0.55, -0.6, 1.2, 0.12, 0.1, -0.2], [-1.05, -0.2, 1.1, 0.13, -0.3, -0.1]])
         glassPrism(b, glassBlack, u, 0.1, v, [lx, 1, lz], rr, h, R(u * 7));
       glassPrism(b, glassClear, -0.95, 0.15, -0.15, [-0.3, 1, 0.2], 0.08, 0.7, R(3));
       b.pop(); bn.pop();
@@ -3544,8 +3544,8 @@ function buildRune(pieces) {
       for (let q = -2; q <= 2; q++) { for (const bb of [b, bn]) bb.push([p.x + q * 0.55, FL + 2.85, p.z + 0.02]); plate(0.42, glassR(p.seed + q)); b.pop(); bn.pop(); }
       halo(bn, runeHalo, p.x, p.z + 0.9, 1.6, FL + 0.03);
       for (const s2 of [-1, 1]) {
-        b.box(glassBlack, [1.4, 1.3, 1.4], { at: [p.x + s2 * (W2 / 2 + 0.1), FL + 0.45, p.z + 0.2], rot: [0.2 * s2, 0.4, 0.3 * s2] });
-        for (let q = 0; q < 4; q++) glassPrism(b, glassBlack, p.x + s2 * (W2 / 2 - 0.3 + q * 0.35), FL + 0.2, p.z + 0.4 - q * 0.25, [s2 * 0.4, 1, 0.3], 0.2 + q * 0.03, 1.2 + (q % 2) * 0.7, R(q + (s2 > 0 ? 5 : 0)));
+        b.box(glassBlack, [1.4, 1.3, 1.2], { at: [p.x + s2 * (W2 / 2 + 0.1), FL + 0.45, p.z - 0.4], rot: [0.2 * s2, 0.4, 0.3 * s2] });
+        for (let q = 0; q < 4; q++) glassPrism(b, glassBlack, p.x + s2 * (W2 / 2 - 0.3 + q * 0.35), FL + 0.2, p.z - 0.1 - q * 0.25, [s2 * 0.4, 1, 0.3], 0.2 + q * 0.03, 1.2 + (q % 2) * 0.7, R(q + (s2 > 0 ? 5 : 0)));
       }
     } else if (p.k === 'tpalace') {
       // (T6, convert.js: the keep landmark on the Heights' land) the flame's palace, half-swallowed by the crater: a stepped
