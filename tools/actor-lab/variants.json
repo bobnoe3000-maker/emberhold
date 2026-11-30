@@ -11966,5 +11966,14 @@
     "chest": 1.08
    }
   }
+ },
+ {
+  "id": "PRB2",
+  "cls": "Boss",
+  "label": "The guard-lamp \u00b7 the Barracks Chapel (the lamp that stands the Empress's guard up again where they fall: a great six-sided lantern of pale iron, a man and a half tall, its panes the pale gold of the Praetorians' masks, the Guard's laurel in gilt round its waist, a crown of spikes at its eave, the chain's last links off its ring; on a three-footed pan; creatures.js guardlamp)",
+  "creature": {
+   "kind": "guardlamp"
+  },
+  "height": 1.5
  }
 ]

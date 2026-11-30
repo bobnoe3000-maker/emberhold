@@ -550,6 +550,67 @@ shut until revealed.
 - the doors (the Praetory on the overland; the Charnel's cellar door at the Hospice), the wall map, the minimap;
 - the Charnel's ossuary frozen; critic rounds.
 
+### The story as built (H4, H5)
+
+- **Canon** (world doc v1.87 §3.4, §5, §6, §7, §8): the Empress's guard were bound, but the Praetory kept a few living
+  men for its book and its keys; **the serjeant of the night** held the key to the guard-lamp's chain, and the night of the
+  Fall wrote *lamp out, guard down, gone for help* in the watch-book and walked down to Frosthold with the keys. The week
+  the bell rang all afternoon, one of the Cult's full lanterns went east along the rim to the Praetory and came back
+  without its lantern: the guard-lamp burns again, violet-white, and the guard keep their posts. The Praetory is the only
+  way into the Glass Keep, and the Kindler shut it rather than try the Legate. The Glass Legate dropped at the Fall with
+  Aurelle's last order the last thing he heard (*hold the hall, and keep this case for my sister*); the glass grew in at
+  his joints, and the Cult's drawing in the Soulcracks stood him up with the rest of the glassed.
+- **Brother Cobb** (`content/npcs/brother_cobb.json`, `cobb.ink`, hub `cobb_hub`, flag `met_cobb`; look
+  `npc_brother_cobb`): a lay brother, the woodpile and the roof; the serjeant's descendant (*"There's eleven greats in
+  that. I leave them off."*), with the Praetory's keys on a ring at Frosthold's old barracks door. His device: a thing
+  the guard's way first, then the house's (*"Watch relieved. That's the guard's word for it. Mine's: good."*), once a
+  knot. Look: stocky, bald with a grey fringe, ruddy, grey stubble; the house's undyed wool in a short tunic kilted to the
+  knee, a rope belt, a leather apron, bare forearms; a great ring of pale-iron keys at his hip; a pale-iron cloak-pin on
+  his collar, a lamp in a ring (the Praetory's badge); boots wrapped in sacking. Knots `cobb_praetory_offer` / `_active`
+  / `_turnin`, `cobb_keep_offer` / `_active` / `_turnin`, `cobb_lamp` (the fight told in-world, while *The Night Key*'s
+  in hand and the lamp stands), `cobb_grandad`, `cobb_keys`. Reads `q_ch6_the_praetory`, `q_ch6_the_glass_keep`,
+  `boss_guard_lamp`, `boss_glass_legate`, `boss_glass_prior`, `frag_heights_watch_book`, `frag_heights_chain_plate`.
+- ***The Night Key*** (`ch6_the_praetory`, Cobb's, 68–75, after *Home by Supper*; steps `guardhouse` (reach
+  `praetory` 1), `lamp` (boss `guard_lamp`); rewards share 0.5, lv 70, gold 1640). ***Into Her Hand***
+  (`ch6_the_glass_keep`, Cobb's, 70–75; steps `keep` (reach `praetory` 2), `legate` (boss `glass_legate`); share 0.5,
+  lv 72, gold 1700). The letter is no step of its own: it's in the Legate's case (fragment 8, `via: 'boss'`), and the
+  turn-in reads it to Cobb, who sends the company to the prior with it. Anselm's turn-in of *Home by Supper* now sends
+  the company to Cobb; Anselm has a greet line once the lamp's broken and once the Legate's down.
+- **The bosses' words:** *the guard-lamp* (display "The Guard-Lamp"), heirloom **All Posts Kept** (`all_posts_kept`, a
+  charm): *"The watch's word, round the lamp's rim. They kept it longer than anyone asked."*; *the Glass Legate*,
+  heirloom **the Legate's Case** (`the_legates_case`, an amulet): *"For the Lady Livia, into her hand and no one else's.
+  You were the nearest."* The Legate's look: an Ashbound officer in the Praetory's harness, a legate's crested helm and a
+  cloak frozen stiff, violet-white glass grown in at every joint (neck, shoulders, elbows, fingers, knees), lit from
+  inside; a sealed letter-case of pale iron and leather at his belt. The guard-lamp's: a pale-iron lamp the size of a
+  cauldron on a chain over the altar, burning the Soulcracks' violet-white; down, on the flagstones, still burning.
+- **The renderer's lines** (`bossLine`, the banner reads `${bossName} ${line[0]}`):
+  - `standing`: `['burns over the altar', "while it burns, its guard get up again: hold them till Brother Cobb's key"]`;
+    a Praetorian standing up again, a small banner *A Praetorian stands up again* · *"while the lamp burns"*;
+  - `lampdown`: `['comes down on its chain', 'strike the lamp: its guard close round it take a share of every blow']`,
+    after it *Brother Cobb: "Stand clear! That is, mind your heads."*;
+  - `attention`: `['calls the hall to attention', "his guard on the marked ground can't be hurt: strike the Legate"]`;
+  - the lamp broken: *The guard-lamp is broken* · *"the Empress's guard lie down at their posts"*; the Legate down:
+    *The Glass Legate holds out his case* · *"for the Lady Livia, into her hand"*.
+- **The Heights' Chronicle** (`content/lore/frag_heights_*.json`, set `heights`, Ink `frag_heights_count`; the night of
+  the Fall from up close): 1 `pilgrims_slip` (the Stair f1, shrine), 2 `lip_rule` (f2, Deacon Sumner's: the Cult collects
+  these), 3 `under_the_lip` (the Soulcracks f1, chest), 4 `pull_up_the_rope` (f2, Prior Gervase's), 5 `watch_book` (the
+  Praetory f1, chest), 6 `chain_plate` (f1, the guard-lamp's), 7 `to_my_legate` (f2, chest, the Empress's Study), 8
+  `let_them` (f2, the Glass Legate's): **Aurelle's last letter**, canon's word for word. Ilse's `ilse_read_heights`
+  (*"There. Something that says it for me."*), which sends the company to Anselm for the Charnel without guessing who's
+  in it. Leads `praetory`, `guardlamp`, `glasskeep`, `legate` (by step), `heightschronicle`, `charnel`.
+- **The Hospice Charnel** (`content/sites/hospice_charnel.json`, hidden, a `shut` line): under the Long Dormitory, the
+  house's dead and whoever it found on the Stair that first winter. Its five spaces: `the_cold_stair` *The Cold Stair*
+  (entrance), `the_iced_shelves` *The Iced Shelves* (room), `the_boot_room` *The Boot Room* (offshoot: the dead's boots,
+  given to pilgrims who come up in bad ones), `the_priors_row` *The Priors' Row* (room: one niche empty, Gervase's),
+  `the_lip_shelf` *The Lip Shelf* (end: the vault). Keepsake **the Quiet Sister's Slate** (`the_quiet_sisters_slate`, a
+  charm): *"Wiped every evening but one corner. In the corner, in chalk: A."* The quiet sister came down off the Lip the
+  night the flame went out without a voice, wrote that she had no name to give, and swept the Stair every morning after.
+  Nobody says who she was (Anselm's `anselm_charnel` tells her as the house knows her); the slate is the player's to read.
+  It mirrors Lucan's canon ending (a lay brother who sweeps the Stair), and is the owner's to keep or cut.
+- **The Journal:** `end.heights` *Aurelle's letter is read* (the Throne "in a later update", as the Greenwood's interim
+  card was). **The site's words:** `content/sites/praetory.json` (69–72, two floors); `glass_keep.json` stays the parked
+  prototype's.
+
 ## 5. The steps
 
 | Step | What | State |

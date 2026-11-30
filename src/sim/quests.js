@@ -360,6 +360,22 @@ export const QUESTS = {
       { id: 'prior', objectives: [{ type: 'boss', site: 'soulcracks', boss: 'glass_prior', count: 1 }] }],   // (one who fell before counts: settle)
     rewards: { share: 0.5, lv: 68, gold: 1570 },   // (the Glass Prior falls at 68; the gold on the Act's curve, about 33 a level)
   },
+  // (H4, docs/heights-plan.md §4c) The Praetory: Brother Cobb's, a Praetorian's grandson who keeps the barracks' keys, given
+  // and taken in at Frosthold by the barracks' old door. The Night Key: into the Guard House, and the guard-lamp broken (his
+  // key brings its chain down); Into Her Hand: down into the Glass Keep, and the Glass Legate (Aurelle's letter in his
+  // case: the Chronicle's last, found as he falls, lore.js)
+  ch6_the_praetory: {
+    kind: 'chapter', giver: 'brother_cobb', region: 'heights', level: [68, 75], after: ['ch6_the_soulcracks'],
+    steps: [{ id: 'guardhouse', objectives: [{ type: 'reach', site: 'praetory', count: 1 }] },
+      { id: 'lamp', objectives: [{ type: 'boss', site: 'praetory', boss: 'guard_lamp', count: 1 }] }],
+    rewards: { share: 0.5, lv: 70, gold: 1640 },   // (the guard-lamp breaks at 70)
+  },
+  ch6_the_glass_keep: {
+    kind: 'chapter', giver: 'brother_cobb', region: 'heights', level: [70, 75], after: ['ch6_the_praetory'],
+    steps: [{ id: 'keep', objectives: [{ type: 'reach', site: 'praetory', count: 2 }] },
+      { id: 'legate', objectives: [{ type: 'boss', site: 'praetory', boss: 'glass_legate', count: 1 }] }],
+    rewards: { share: 0.5, lv: 72, gold: 1700 },   // (the Glass Legate falls at 72)
+  },
   // (G6, §4e) Moth's chain, The Courtesies: Grandmother Yew's to give and take in (v1.155: no companion gives a quest), as
   // Josse Wether does Maren's. The barn's bays held while Moth says the courtesies; two chests out of the Tally-House for
   // the clans' charms; the Root Vault's rows held, and Sloe's Cord at the end

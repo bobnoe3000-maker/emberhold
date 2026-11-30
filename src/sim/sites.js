@@ -155,7 +155,7 @@ export const SITES = {
   // Dormitory, where the house laid its dead and the pilgrims' who never went home; found by the Heights' Chronicle set
   // (lore.js SET_REVEALS); the ossuary kit frozen, no boss, its vault the story's keepsake. Its door a cellar door at the
   // dormitory's west end, off the Hospice's court (outdoor.js CHARNEL_DOOR)
-  hospice_charnel: { name: 'The Hospice Charnel', region: 'heights', theme: 'crypt', base: 75, perFloor: 0, floors: 1, plan: true, family: 'charnel', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_hospice_keepsake', dress: ['ossuary'], mix: 0xc4a7 },
+  hospice_charnel: { name: 'The Hospice Charnel', region: 'heights', theme: 'crypt', base: 75, perFloor: 0, floors: 1, plan: true, family: 'charnel', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_quiet_sisters_slate', dress: ['ossuary'], mix: 0xc4a7 },
 };
 export const SITE_IDS = Object.keys(SITES);
 

@@ -84,9 +84,20 @@ export const FRAGMENTS = {
   frag_green_wardens_order: { set: 'greenwood', order: 6, site: 'root_granary', floor: 1, via: 'boss' },      // the Green Warden's
   frag_green_new_column: { set: 'greenwood', order: 7, site: 'root_granary', floor: 2, via: 'chest' },
   frag_green_little_ones: { set: 'greenwood', order: 8, site: 'root_granary', floor: 2, via: 'boss' },        // the Tithe-Reeve's
+  // the Heights set (docs/heights-plan.md §4c, H4): eight, across the Heights' three band dungeons, two to a site and the last
+  // two in the Glass Keep; the last, the Glass Legate's, is Aurelle's last letter (world doc §6). The whole set finds the
+  // Hospice Charnel (SET_REVEALS)
+  frag_heights_pilgrims_slip: { set: 'heights', order: 1, site: 'pilgrims_stair', floor: 1, via: 'shrine' },     // (the Wayside Shrine's)
+  frag_heights_lip_rule: { set: 'heights', order: 2, site: 'pilgrims_stair', floor: 2, via: 'boss' },           // Deacon Sumner's
+  frag_heights_under_the_lip: { set: 'heights', order: 3, site: 'soulcracks', floor: 1, via: 'chest' },          // (the Pilgrims' Rest's)
+  frag_heights_pull_up_the_rope: { set: 'heights', order: 4, site: 'soulcracks', floor: 2, via: 'boss' },        // Prior Gervase's
+  frag_heights_watch_book: { set: 'heights', order: 5, site: 'praetory', floor: 1, via: 'chest' },
+  frag_heights_chain_plate: { set: 'heights', order: 6, site: 'praetory', floor: 1, via: 'boss' },               // the guard-lamp's
+  frag_heights_to_my_legate: { set: 'heights', order: 7, site: 'praetory', floor: 2, via: 'chest' },             // (the Empress's Study's)
+  frag_heights_let_them: { set: 'heights', order: 8, site: 'praetory', floor: 2, via: 'boss' },                  // the Glass Legate's letter-case: Aurelle's letter
 };
 /** a whole set reveals its hidden site (sites.js; world doc §7) */
-export const SET_REVEALS = { vale: 'ninth_milestone', fens: 'reedholm_undercroft', reach: 'ninth_vault', tidemark: 'sisters_cabin', greenwood: 'first_barn' };
+export const SET_REVEALS = { vale: 'ninth_milestone', fens: 'reedholm_undercroft', reach: 'ninth_vault', tidemark: 'sisters_cabin', greenwood: 'first_barn', heights: 'hospice_charnel' };
 /** the fragments of each set, in reading order */
 export const SETS = /** @type {Record<string, string[]>} */ ({});
 for (const [id, f] of Object.entries(FRAGMENTS)) (SETS[f.set] ||= []).push(id);

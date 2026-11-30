@@ -954,33 +954,58 @@ export const PLANS = {
     ] },
   ] },
 
-  // ── The Praetory (a prototype: the frostkeep look, docs/pass-dungeon.md §5; docs/dungeon-looks-plan.md item 10): the
-  //    Empress's guard house east of the Lip, frozen through. The barracks kit's fortress rooms in frost cobbles, rime on
-  //    the walls, icicles at their tops, snow drifted in at the doors, the bound guard frozen at their posts along the
-  //    walls, the middles open for the fight.
-  praetory: { site: 'praetory', name: 'The Praetory', kind: 'keep', base: 70, flat: true, floors: [
+  // ── The Praetory (69–72; the Heights' third band, docs/heights-plan.md §4c, H4). The Empress's guard house east of the
+  //    Lip, frozen through (a prototype on the frostkeep look until H4: docs/pass-dungeon.md §5; docs/dungeon-looks-plan.md
+  //    item 10): the barracks kit's fortress rooms in frost cobbles, rime on the walls, icicles at their tops, snow drifted
+  //    in at the doors, the bound guard frozen at their posts along the walls, the middles open for the fight. Floor 1, the
+  //    Guard House (69–70), the prototype made a band floor: its foes the Praetorians (`praetory`), the Armoury a level up,
+  //    and its last hall the Barracks Chapel, the guard-lamp burning on its chain over the altar (battle.js `standing`),
+  //    the Praetor's Door its way down: the inner door at the chapel's back, onto the Glass Keep's way. (The sheet had the
+  //    chapel the Mess's room and the Praetor's Door the hall: the floor's boss is its hall's, sites.js `bosses`, and a
+  //    hall is large, so the chapel is the hall and the Mess stays the Mess.) Floor 2, the Glass Keep (71–72), the parked
+  //    `glass_keep` plan's rooms (below) one to one, renamed: the palace kit frozen (the renderer's, by the land), the
+  //    Soulcracks' glass grown out of its stone (`glass_spires`, `glass_shelves`), the Glass Legate in his hall
+  //    (`attention`). A band of four: floor 1 at 69–70, floor 2 at 71–72.
+  praetory: { site: 'praetory', name: 'The Praetory', kind: 'keep', base: 69, step: 2, floors: [
     { name: 'The Guard House', spaces: [
       { id: 'the_watch_gate', name: 'The Watch Gate', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'frostkeep',
         dress: ['frozen_guards', 'banners'], note: 'The gate passage, the snow blown in over the step, the watch still at the door.' },
-      { id: 'the_guard_hall', name: 'The Guard Hall', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'siege',
+      { id: 'the_guard_hall', name: 'The Guard Hall', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'praetory',
         dress: ['frozen_guards', 'racks', 'banners'], note: 'The guard in two files along the walls, each at his post, the frost grown over them where they stood.' },
-      { id: 'the_armoury', name: 'The Armoury', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'siege',
+      { id: 'the_armoury', name: 'The Armoury', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'frostkeep', foes: 'praetory',
         dress: ['racks', 'frozen_guards'], note: 'The racks rimed white, the spears frozen into them.' },
-      { id: 'the_mess', name: 'The Mess', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'siege',
+      { id: 'the_mess', name: 'The Mess', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'praetory',
         dress: ['frozen_guards', 'braziers', 'chest'], note: 'The guard\'s mess, the bowls frozen to the boards; somebody has lit the braziers again.' },
-      { id: 'the_praetors_door', name: 'The Praetor\'s Door', role: 'end', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 0, kit: 'frostkeep', foes: 'siege',
-        dress: ['frozen_guards', 'banners', 'braziers', 'chest'], note: 'The guard drawn up before the inner door in two ranks, and nobody to open it.' },
+      { id: 'the_barracks_chapel', name: 'The Barracks Chapel', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 1, kit: 'frostkeep', foes: 'praetory', boss: 'guard_lamp',
+        dress: ['chapel_lamp', 'chantry_pews', 'banners', 'chest', 'stair_back'], note: 'The guard\'s chapel, the lamp on its chain over the altar still burning, its guard round it. The Praetor\'s Door behind the altar, and nobody to open it.' },
     ], halls: [
       { from: 'the_watch_gate', to: 'the_guard_hall', x: 32, y: 44, w: 10, h: 10 },
       { from: 'the_guard_hall', to: 'the_armoury', x: 52, y: 20, w: 10, h: 10 },
       { from: 'the_guard_hall', to: 'the_mess', x: 92, y: 44, w: 10, h: 10 },
-      { from: 'the_guard_hall', to: 'the_praetors_door', x: 48, y: 70, w: 10, h: 10 },
+      { from: 'the_guard_hall', to: 'the_barracks_chapel', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+    { name: 'The Glass Keep', spaces: [
+      { id: 'the_frozen_court', name: 'The Frozen Court', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 2, kit: 'palace',
+        dress: ['palace_lamps', 'stair_up'], note: 'The court inside the Empress\'s gate, snow to the knee, the household\'s banners frozen stiff for a day that never came. The way back up to the Guard House is behind you.' },
+      { id: 'the_hall_of_plaques', name: 'The Hall of Plaques', role: 'room', x: 40, y: 2, w: 70, h: 22, shape: 'rect', lv: 2, kit: 'palace', foes: 'glasskeep',
+        dress: ['banners', 'standards', 'palace_lamps'], note: 'The long hall, the legions\' plaques down both walls under the rime: every one the empire raised, and some it never did.' },
+      { id: 'the_empress_study', name: 'The Empress\'s Study', role: 'offshoot', x: 50, y: 34, w: 26, h: 22, shape: 'rect', lv: 3, kit: 'palace', foes: 'glasskeep',
+        dress: ['desks', 'palace_lamps', 'chest'], note: 'Her study, her writing table under the snow from the window, her letters.' },
+      { id: 'the_long_gallery', name: 'The Long Gallery of Glass', role: 'room', x: 120, y: 0, w: 36, h: 34, shape: 'rect', lv: 2, kit: 'palace', foes: 'glasskeep',
+        dress: ['reliquary', 'palace_lamps', 'rug', 'glass_shelves'], note: 'The gallery to her chapel, the crater\'s glass grown out of the stone and over the chequer.' },
+      { id: 'the_legates_hall', name: 'The Legate\'s Hall', role: 'end', x: 106, y: 44, w: 58, h: 50, shape: 'rect', lv: 3, kit: 'palace', foes: 'glasskeep', boss: 'glass_legate',
+        dress: ['throne', 'banners', 'palace_lamps', 'glass_spires'], note: 'The throne on its dais, and nobody on it. Her Legate keeps the hall, glassed at every joint, her letter at his belt.' },
+    ], halls: [
+      { from: 'the_frozen_court', to: 'the_hall_of_plaques', x: 30, y: 8, w: 10, h: 10 },
+      { from: 'the_hall_of_plaques', to: 'the_empress_study', x: 56, y: 24, w: 10, h: 10 },
+      { from: 'the_hall_of_plaques', to: 'the_long_gallery', x: 110, y: 8, w: 10, h: 10 },
+      { from: 'the_long_gallery', to: 'the_legates_hall', x: 132, y: 34, w: 10, h: 10 },
     ] },
   ] },
 
   // ── The Glass Keep (a prototype: the `palace` kit, parked; docs/highmarch-floor2-proposal.md §3, docs/new-dungeons-plan.md
   //    §4.2): the owner, 2026-11-28, "We could use the palace level later near the end of the game" and "the glass keep is
-  //    the right place". The Empress's own house beyond the Heights' rim, the Praetory's second floor to come, on the floor
+  //    the right place". The Empress's own house beyond the Heights' rim, the Praetory's second floor's source (H4: plans.js praetory floor 2), on the floor
   //    that was Highmarch's second (the Seventh's Palace) as it was built: warm, gilt, not yet frozen or glassed (the Heights'
   //    build: rime, snow, glass grown out of the stone, a cold light; the rooms the plan's Frozen Court, Hall of Plaques,
   //    Empress's Study, Long Gallery and Legate's Hall). Its rooms keep the palace's ids (convert.js PALACE_STORY).
@@ -1084,6 +1109,31 @@ export const PLANS = {
       { from: 'the_old_bays', to: 'the_reeves_corner', x: 52, y: 20, w: 10, h: 10 },
       { from: 'the_old_bays', to: 'the_low_loft', x: 92, y: 44, w: 10, h: 10 },
       { from: 'the_old_bays', to: 'the_first_floor', x: 48, y: 70, w: 10, h: 10 },
+    ] },
+  ] },
+
+  // ── The Hospice Charnel (75; the Heights' secret, docs/heights-plan.md §4c, H5): the Frozen Hospice's charnel under its
+  //    Long Dormitory, where the house laid its own dead on shelves cut in the rock and the pilgrims' who never went home,
+  //    frozen through (snow blown in at the cellar door, the bones iced to their shelves: the ossuary kit, the renderer's
+  //    by the land). One floor of five spaces, the First Barn's shape; the Heights' own dead stirred (`charnel`); no boss;
+  //    the keepsake in the Lip Shelf's chest (sites.js `vault`), then it seals (`secret`, core.js).
+  hospice_charnel: { site: 'hospice_charnel', name: 'The Hospice Charnel', kind: 'vault', base: 75, flat: true, floors: [
+    { name: 'The Hospice Charnel', spaces: [
+      { id: 'the_cold_stair', name: 'The Cold Stair', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'ossuary',
+        dress: ['candelabra_ends', 'crypt_corners', 'stair_up'], note: 'The steps down from the cellar door off the Hospice\'s court, the snow blown in after you.' },
+      { id: 'the_iced_shelves', name: 'The Iced Shelves', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'ossuary', foes: 'charnel',
+        dress: ['candelabra_pair', 'crypt_corners'], note: 'The house\'s dead on their shelves in the rock, the ice grown over them.' },
+      { id: 'the_boot_room', name: 'The Boot Room', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 0, kit: 'ossuary', foes: 'charnel',
+        dress: ['candelabra_ends', 'chest', 'shrine'], note: 'Where the house kept the boots of pilgrims who would not want them again.' },
+      { id: 'the_priors_row', name: 'The Priors\' Row', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 0, kit: 'ossuary', foes: 'charnel',
+        dress: ['candelabra_ends', 'crypt_corners', 'chest'], note: 'The priors of the house in a row, each on his own shelf, a gap left for the one who went down into the cracks.' },
+      { id: 'the_lip_shelf', name: 'The Lip Shelf', role: 'end', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 0, kit: 'ossuary', foes: 'charnel',
+        dress: ['vault_chest', 'tombs_side', 'founder_lights', 'crypt_corners'], note: 'The last shelf, under the Lip itself, where the pilgrims from the night of the Fall were laid.' },
+    ], halls: [
+      { from: 'the_cold_stair', to: 'the_iced_shelves', x: 32, y: 44, w: 10, h: 10 },
+      { from: 'the_iced_shelves', to: 'the_boot_room', x: 52, y: 20, w: 10, h: 10 },
+      { from: 'the_iced_shelves', to: 'the_priors_row', x: 92, y: 44, w: 10, h: 10 },
+      { from: 'the_iced_shelves', to: 'the_lip_shelf', x: 48, y: 70, w: 10, h: 10 },
     ] },
   ] },
 

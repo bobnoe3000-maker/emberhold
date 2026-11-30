@@ -1,0 +1,54 @@
+{
+  "id": "ch6_the_glass_keep",
+  "kind": "chapter",
+  "title": "Into Her Hand",
+  "giver": "brother_cobb",
+  "region": "heights",
+  "level": [
+    70,
+    75
+  ],
+  "after": [
+    "ch6_the_praetory"
+  ],
+  "summary": "Behind the Praetor's Door is the Empress's own house, frozen, and the Cult shut it rather than go in. Her Legate still holds its hall. Brother Cobb wants to know what he's holding.",
+  "steps": [
+    {
+      "id": "keep",
+      "journal": "Go back into the Praetory. Take the Praetor's Door in the Barracks Chapel's back wall down to the dungeon's second floor, the Glass Keep.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "praetory",
+          "count": 2,
+          "label": "Through the Praetor's Door to the Glass Keep"
+        }
+      ]
+    },
+    {
+      "id": "legate",
+      "journal": "The Glass Legate holds the Legate's Hall. When he calls the hall to attention, his guard on the marked ground can't be hurt: strike him. Then beat him.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "praetory",
+          "boss": "glass_legate",
+          "count": 1,
+          "label": "The Glass Legate"
+        }
+      ]
+    }
+  ],
+  "ready": "The Glass Legate is down, and his case was for the Lady Livia. Read it with Brother Cobb at Frosthold.",
+  "done": "Aurelle put the Ember out herself with the last verse. Lucan knows the last verse, and he's up at the Throne.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 72,
+    "gold": 1700
+  },
+  "dialogue": {
+    "file": "cobb",
+    "offer": "cobb_keep_offer",
+    "turnin": "cobb_keep_turnin"
+  }
+}

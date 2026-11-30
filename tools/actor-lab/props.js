@@ -1892,8 +1892,8 @@ export const PROPS = {
     const snow = mat(0xf2f6fa, 0, 0.82), ice = new THREE.MeshStandardMaterial({ color: 0xd0eaf8, roughness: 0.16, metalness: 0.1 });
     for (let k = 0; k < 7; k++) { const x = -0.45 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.65, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), snow); c.scale.set(1.3, 0.55, 0.9); c.position.set(x, 0.84, z); c.name = 'Praetor_Shield'; g.add(c); }
     for (let k = 0; k < 6; k++) { const x = -0.38 + k * 0.15, z = Math.sqrt(0.95 * 0.95 - x * x) - 0.63, len = 0.12 + (k % 3) * 0.07, t = new THREE.Mesh(new THREE.ConeGeometry(0.028, len, 4), ice); t.rotation.x = Math.PI; t.position.set(x, 0.8 - len / 2, z); t.name = 'Praetor_Shield'; g.add(t); }
-    // frost in a crust over the face's top third, under the snow
-    const fr = new THREE.Mesh(new THREE.CylinderGeometry(0.97, 0.97, 0.36, 16, 1, true, -0.56, 1.12), new THREE.MeshStandardMaterial({ color: 0xc8d2de, roughness: 0.7, transparent: false, side: THREE.DoubleSide })); fr.position.set(0, 0.62, -0.65); fr.name = 'Praetor_Shield'; g.add(fr);
+    // (lab round 1: a crust of frost over the face's top third read as a white band across the wall of shields: the snow and
+    // icicles along the top edge alone)
     return g;
   },
   praetorsword: () => shortSword({ name: 'Praetor_Sword', steel: 0xd4dae0, fit: 0xc4a04c }),
@@ -1910,7 +1910,7 @@ export const PROPS = {
   // out of him at every joint (shoulders, elbows, hips, knees), the violet-white of the Soulcracks, and at his left hip
   // the sealed letter-case on its strap, its wax unbroken
   legatehelm: () => {
-    const g = galea({ name: 'Legate_Helm', metal: 0x8a6c34, band: 0xd0aa52, crest: 0x3a1e3a, transverse: true, laurel: 0xd8b860 });
+    const g = galea({ name: 'Legate_Helm', metal: 0x8a6c34, band: 0xd0aa52, crest: 0xd8d2c8, transverse: true, laurel: 0xd8b860 });   // (lab round 1: the crest in the cloak's purple-black read as a beret from the front: bleached white, the Guard's)
     g.scale.setScalar(0.86); g.position.y = 0.12;   // (over the skull: the warrior's own helm under it)
     g.add(glassOf('Legate_Helm_Glass', [[-0.5, 0.74, -0.1, -1, 0.7, -0.2, 0.06, 0.34, 0], [-0.46, 0.66, 0.12, -1, 0.4, 0.4, 0.05, 0.26, 1], [-0.4, 0.86, -0.3, -0.6, 0.9, -0.5, 0.05, 0.28, 0]], { thick: 1.2 }));
     return g;
@@ -1943,11 +1943,12 @@ export const PROPS = {
   // and sealed with a disc of red wax, unbroken (what he guards: Aurelle's last letter is in the hall behind him)
   lettercase: () => {
     const g = new THREE.Group(); g.name = 'Letter_Case';
-    const leather = mat(0x1e1614, 0, 0.75), gilt = mat(0xd0aa52, 0.85, 0.32), wax = new THREE.MeshStandardMaterial({ color: 0xb01c18, roughness: 0.5, emissive: 0x300404 });
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.42, 12), leather); c.position.set(-0.42, -0.14, 0.06); c.rotation.z = -0.18; g.add(c);
-    for (const dy of [-0.16, 0.02, 0.16]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.016, 4, 14), gilt); b.rotation.x = Math.PI / 2; b.position.set(-0.42 - dy * 0.18, -0.14 + dy, 0.06); b.rotation.z = -0.18; g.add(b); }
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.12, 0.08, 12), gilt); lid.position.set(-0.38, 0.1, 0.06); lid.rotation.z = -0.18; g.add(lid);
-    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 12), wax); seal.rotation.x = Math.PI / 2; seal.position.set(-0.42, -0.08, 0.18); seal.name = 'Letter_Case_Seal'; g.add(seal);
+    // (lab round 1: in black leather it was lost on his dark harness, a red dot at his hip: the red-brown of an old case, bigger)
+    const leather = mat(0x6a2a1c, 0, 0.7), gilt = mat(0xd0aa52, 0.85, 0.32), wax = new THREE.MeshStandardMaterial({ color: 0xc01e18, roughness: 0.5, emissive: 0x400606 });
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.54, 12), leather); c.position.set(-0.44, -0.18, 0.08); c.rotation.z = -0.18; g.add(c);
+    for (const dy of [-0.22, 0.02, 0.2]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.142, 0.02, 4, 14), gilt); b.rotation.x = Math.PI / 2; b.position.set(-0.44 - dy * 0.18, -0.18 + dy, 0.08); b.rotation.z = -0.18; g.add(b); }
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.15, 0.1, 12), gilt); lid.position.set(-0.39, 0.12, 0.08); lid.rotation.z = -0.18; g.add(lid);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 12), wax); seal.rotation.x = Math.PI / 2; seal.position.set(-0.44, -0.1, 0.23); seal.name = 'Letter_Case_Seal'; g.add(seal);
     const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.62), leather); strap.position.set(-0.3, 0.1, 0.0); strap.rotation.y = 0.5; g.add(strap);
     return g;
   },

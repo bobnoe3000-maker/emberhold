@@ -115,6 +115,10 @@ export const NPCS = {
   // east gate (`afield`, as Thane Ivo at the Antler Stones: there once the Heights open at Act V's end), who takes it in
   // and gives The Pilgrims' Stair; she reads whether Brannoc's with you
   prior_anselm: { region: 'heights', spots: [['temple', [-2, 10]]], knot: 'anselm_hub', flags: ['met_anselm'] },
+  // (H4, docs/heights-plan.md §4c) Brother Cobb, a Praetorian's grandson who keeps the barracks' keys: in Frosthold by the
+  // barracks' old door (the inn's west end, where the Empress's guard were quartered before the Fall); gives and takes in
+  // The Night Key and Into Her Hand
+  brother_cobb: { region: 'heights', spots: [['inn', [-4, 8]]], knot: 'cobb_hub', flags: ['met_cobb'] },
   sister_hild: { region: 'heights', afield: { region: 'heights', at: [149, 202], after: 'ch5_paid_in_full', place: 'the Frozen Hospice' }, spots: [], knot: 'hild_hub', flags: ['met_hild'], kin: ['brannoc'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with

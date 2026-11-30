@@ -13,6 +13,10 @@
 // lantern-bearers filling pale-iron lanterns from the light in the Soulcracks' rock, the glassed pilgrims walking home,
 // and Prior Gervase, prior of this house in the first winter after the Fall, who went down to bring them up and sat down
 // in front of them instead. Given and taken in here (q_ch6_the_soulcracks); his heirloom Gervase's Key.
+// (H4, H5, docs/heights-plan.md §4c; world doc v1.87) His turn-in of Home by Supper sends the company to Brother Cobb
+// (cobb.ink: the Praetory and the Glass Keep). He reads boss_guard_lamp and boss_glass_legate for a greet line each (the
+// Praetory's chapters are Cobb's, so their q_ aren't bound for him), and frag_heights_count: once the Heights' Chronicle
+// is whole, anselm_charnel tells the way into the Hospice Charnel (lore.js SET_REVEALS, sites.js hospice_charnel).
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -24,6 +28,9 @@ VAR day_part = 0
 VAR flag_met_anselm = 0
 VAR boss_tithe_reeve = 0
 VAR boss_rearguard = 0
+VAR boss_guard_lamp = 0
+VAR boss_glass_legate = 0
+VAR frag_heights_count = 0
 VAR q_ch6_the_frozen_hospice = -1
 VAR q_ch6_the_soulcracks = -1
 
@@ -61,6 +68,8 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 {&Prior Anselm is knocking the snow off the chapel step with his staff. The bell in its crook rings each time, and he lets it.|"You again. Come in out of it. The chapel is no warmer, but the wind is somewhere else."|Anselm is standing at the chapel door, looking east, toward the Stair.}
 // (one line at most, the story as it stands now: the first that holds)
 {
+- boss_glass_legate == 1: "Brother Cobb says you've brought something down from the Glass Keep for the house. Sit down first. We think we'll want to stand up after."
+- boss_guard_lamp == 1: "Brother Cobb has stopped splitting that log. The house is glad. It was a very small log by the end."
 - q_ch6_the_soulcracks == 3: "The house has left Prior Gervase's door open. We walk past it more slowly than we used to."
 - q_ch6_the_soulcracks == 2: "You've come up out of the cracks. Sit down, and tell the house all of it."
 - q_ch6_the_soulcracks == 1: "Out along the Stair track and east, to the Soulcracks' edge. Then down."
@@ -86,6 +95,7 @@ An old man in undyed dark wool stands in the chapel door with a grey fleece over
 + { q_ch6_the_soulcracks == 1 } [About the Soulcracks… #mark: quest active] -> anselm_cracks_active
 + { boss_rearguard == 1 } [The Stair is held.] -> anselm_after
 + { q_ch6_the_soulcracks >= 1 } [Who was Prior Gervase?] -> anselm_gervase
++ { frag_heights_count >= 8 } [What does the house keep below the Long Dormitory?] -> anselm_charnel
 + [Who are the monks of Frosthold?] -> anselm_house
 + [What's up the Stair?] -> anselm_stair
 + [What's the bell for?] -> anselm_bell
@@ -146,11 +156,21 @@ You tell him they're all sitting still again, the prior with them. You show him 
 "His cell. The first door in the long corridor." He turns it over, and gives it back. "The house never locks a cell. He'll have taken it down out of habit. Keep it. The door has stood open since he went, and we'll leave it so."
 "Half filled. Then the rest were full, and they're gone." He's quiet a while. "The week the bell rang all afternoon, the house saw lights going up the Stair after dark, a long line of them, and took it for the Cult lighting its own way. It was carrying the light up. Whatever they mean to set burning at the Throne, they've been feeding it."
 "The house will go down when the snow lets us, and say something over each of them. It will take a while. We've the time."
+"And Brother Cobb has been asking after you. He keeps the old barracks door, and the Praetory's keys behind it. He's split the same log all week, waiting to ask you something. Go and let him."
 -> anselm_topics
 
 == anselm_gervase ==
 "Prior of this house the first winter after the Fall. The house tells it that he was a heavy man, who went down the cracks on a rope with a sack of bread, and the rope came up without him."
 "We've kept his cell aired ever since. His bread too, for a while. Then a novice ate it."
+-> anselm_topics
+
+// ── the Hospice Charnel, once the Heights' Chronicle is whole (lore.js frag_heights_count; sites.js hospice_charnel, world
+// doc v1.87 §3.4). He doesn't say who the quiet sister was: the house never wrote it down, and the vault's keepsake is hers ──
+== anselm_charnel ==
+"Below the Long Dormitory, at the Hospice. The house keeps everyone it has buried there. Pilgrims, mostly, and the house's own, and whoever we found on the Stair that first winter, whatever they'd been. Nobody is sent away from this house. That goes for after, as well."
+"There's a shelf at the far end for the ones who came down off the Lip the night the flame went out. Most of them died that winter, in the infirmary. One didn't. She couldn't speak, and wrote on a slate that she had no name to give, so the house didn't ask her for one. She swept the Stair every morning after, as long as she lived."
+"The Cult went down there while they held the yard, looking for anything with writing on it. The ones the house laid down that first winter got up for them, and some of the Cult are down there still. Will you go and put them back? Mind the shelves."
+"The door is off the Hospice's court, under the dormitory. It isn't locked. It sticks. Put your shoulder to it. The house always has."
 -> anselm_topics
 
 // ── about the house and the Stair ──

@@ -6,7 +6,10 @@
 // sim/lore.js: frag_<id> 0 / 1 and frag_vale_count). She reads the set in order (world doc §7). (v1.74) And the
 // Tidemark's twelve, the Lady Aurelle's letters to Livia (frag_tide_*, frag_tidemark_count), in ilse_read_tide.
 // (v1.83) And the Greenwood's eight, the tithe from the clans' side (frag_green_*, frag_greenwood_count), in
-// ilse_read_green; the last one found opens the First Barn (lore.js SET_REVEALS).
+// ilse_read_green; the last one found opens the First Barn (lore.js SET_REVEALS). (v1.87) And the Heights' eight, the night
+// of the Fall from up close, ending in Aurelle's letter (frag_heights_*, frag_heights_count), in ilse_read_heights; the
+// last one found opens the Hospice Charnel. She says what the letter means (it's the "something that says it for me" she
+// waited for at the Tidemark's end), and sends the company to Prior Anselm for the Charnel; she doesn't guess who's in it.
 
 VAR hero_name = ""
 VAR hero_class = ""
@@ -83,6 +86,15 @@ VAR frag_green_one_bead = 0
 VAR frag_green_wardens_order = 0
 VAR frag_green_new_column = 0
 VAR frag_green_little_ones = 0
+VAR frag_heights_count = 0
+VAR frag_heights_pilgrims_slip = 0
+VAR frag_heights_lip_rule = 0
+VAR frag_heights_under_the_lip = 0
+VAR frag_heights_pull_up_the_rope = 0
+VAR frag_heights_watch_book = 0
+VAR frag_heights_chain_plate = 0
+VAR frag_heights_to_my_legate = 0
+VAR frag_heights_let_them = 0
 VAR count_lamps = 0
 VAR count_souls = 0
 
@@ -152,6 +164,7 @@ A Grey Sister sits on the Shrine's step with a writing board on her knees, copyi
 + { frag_reach_count > 0 } [Read me what we found in the Reach.] -> ilse_read_reach
 + { frag_tidemark_count > 0 } [Read me the letters from the Tidemark.] -> ilse_read_tide
 + { frag_greenwood_count > 0 } [Read me what we found in the Greenwood.] -> ilse_read_green
++ { frag_heights_count > 0 } [Read me what we found in the Heights.] -> ilse_read_heights
 + { count_souls > 0 } [You keep a count?] -> ilse_count
 + [What are you writing?] -> ilse_writing
 + [What should I look for?] -> ilse_look
@@ -471,6 +484,51 @@ Ilse takes it in both hands, tilts it to the light, and reads it twice without m
     "Grandmother Yew will know where. She won't want to say, so ask her nicely, and bring me back anything with a notch in it."
 - else:
     "There are gaps. Hollin Ford, the Tally-House, the Root Granary. The clans kept no papers. What's here, the empire kept for them, which is its own kind of joke."
+}
+-> ilse_topics
+
+// ── the Heights set (world doc v1.87 §7): the night of the Fall from up close; the last, Aurelle's letter (§6) ──
+== ilse_read_heights ==
+{ frag_heights_pilgrims_slip == 1:
+    "A pilgrim's slip from behind a shrine on the Stair. Up from the Vale to see the flame, as her mother had before her. She rang the bell at the ledge, and the brothers put the soup on."
+    "Her, I've written. The hand's a careful one, and I've been wrong about careful hands before, so it's in pencil."
+}
+{ frag_heights_lip_rule == 1:
+    "A rule off the Lip's old gate. No pilgrim past the Lip, and all of them down off the Stair by dusk. The Throne works at night."
+    "You had it off the Cult's deacon. So they've been collecting these as well. I don't care to share a hobby with them."
+}
+{ frag_heights_under_the_lip == 1:
+    "Scratched round a tin cup. They stayed under the Lip past dusk to see it at night, and the flame went white, and then out, and the ground opened under them. It's warm, they say. They'll sit until the brothers come."
+    Ilse holds the cup a long time before she puts it down. "They did come. It took a while."
+}
+{ frag_heights_pull_up_the_rope == 1:
+    "Prior Gervase, to his house. They're in rows, and can't be moved, and somebody should sit with them until the light goes out. Pull up the rope."
+    "He never sent it. He'd already decided who the somebody was."
+}
+{ frag_heights_watch_book == 1:
+    "The Praetory's watch-book. The second watch: the Empress went across to the Throne alone, on foot, and ordered her guard to keep their posts. Under it, in a worse hand: lamp out, guard down, gone for help."
+    "On foot. Empresses don't walk anywhere, in any history I was taught. I'm correcting the histories."
+}
+{ frag_heights_chain_plate == 1:
+    "The plate off the guard-lamp's chain. While it burns, the guard stands, and the chain isn't to be let down without her word. The key to the serjeant of the night."
+    "There's a C scratched by the word serjeant. Your lay brother says it stands for Cobb. I've written it down as a C, with a note."
+}
+{ frag_heights_to_my_legate == 1:
+    "In her hand, from her desk: what she meant to say to her Legate before she went across, so that it was the last thing he heard. Hold the hall, and keep this case for my sister."
+    "Speak the order last. The bound keep the last thing they hear. That's the Binding Rite, from the Vale's set. She knew it, and she practised. You can see where she crossed it out and tried again."
+}
+{ frag_heights_let_them == 1:
+    "The last. Sealed in his case, for the Lady Livia." She reads it out, slowly, the way she reads a thing she means to copy. "I was a Voice before I was an Empress. Tonight I sang the last verse. It took my voice, as it was always going to. Forgive me. They will call it the Fall. Let them."
+}
+{
+- frag_heights_count == 8:
+    Ilse lays the eight from the Heights at the foot of the Chronicle, under everything else, and doesn't write anything for a while.
+    "Orders from the Vale, prayers from the Fens, accounts from the Reach, letters from the coast, receipts from the wood. And this is the night itself, from close enough to see it."
+    "There. Something that says it for me. The flame didn't fail. She went across and told it to stop, and it cost her her voice, and she let everybody call it a fall ever after. I'm going to copy it badly. My hands aren't steady."
+    "She came back to her house and wrote this, and put it in his case herself, I'd think, with him lying on the floor. Then nothing says where she went. The only way down off the Lip is the Stair, and at its foot is the Hospice, and the Hospice takes everybody in."
+    "The house keeps the ones who never went home below the Long Dormitory. Ask Prior Anselm. I'd like it written down where she went, even if it's nowhere."
+- else:
+    "There are gaps. The Stair, the Soulcracks, the Praetory. Up there they wrote on whatever was to hand, a cup, a board, a sleeve, and the cold kept it."
 }
 -> ilse_topics
 

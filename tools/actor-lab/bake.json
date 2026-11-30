@@ -10045,6 +10045,71 @@
         "desat": 0.12,
         "contrast": 1.12
       }
+    },
+    {
+      "out": "boss_guard_lamp",
+      "variant": "PRB2",
+      "glow": 3,
+      "px": 73,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 4
+        },
+        {
+          "key": "walk",
+          "clip": "Walk",
+          "frames": 8,
+          "fps": 4
+        },
+        {
+          "key": "attack",
+          "clip": "Attack",
+          "frames": 7,
+          "fps": 10,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "attack2",
+          "clip": "Attack2",
+          "frames": 7,
+          "fps": 10,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "heavy",
+          "clip": "Heavy",
+          "frames": 8,
+          "fps": 8,
+          "once": true,
+          "impact": 3
+        },
+        {
+          "key": "hit",
+          "clip": "Hit",
+          "frames": 4,
+          "fps": 10,
+          "once": true,
+          "to": 0.8
+        },
+        {
+          "key": "death",
+          "clip": "Death",
+          "frames": 10,
+          "fps": 8,
+          "once": true
+        }
+      ],
+      "gain": 0.9,
+      "grade": {
+        "desat": 0.08,
+        "contrast": 1.12
+      },
+      "tall": 1.6
     }
   ]
 }
