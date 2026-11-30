@@ -1405,6 +1405,9 @@ function buildHeights(seed) {
   // on the spur a step east. (H5) the Hospice Charnel's cellar door at the Long Dormitory's west end (CHARNEL_DOOR), shut
   // until the Heights' Chronicle is whole (a hidden site's door: core.js); you come back out on the court's snow south-west
   o.exits.push({ x0: PRAETORY_DOOR[0] - 2, y0: PRAETORY_DOOR[1] - 1.5, x1: PRAETORY_DOOR[0] + 2, y1: PRAETORY_DOOR[1] + 1.5, to: 'dungeon', site: 'praetory' });
+  // (H4) the watch gate's front, drawn west of the door (its piers and the mass behind, two tiles deep): solid, so the
+  // drawn gate and the ground the sim walks agree (pathing.mjs)
+  for (let x = PRAETORY_DOOR[0] - 4; x <= PRAETORY_DOOR[0] - 3; x++) for (let y = PRAETORY_DOOR[1] - 2; y <= PRAETORY_DOOR[1] + 1; y++) oBlock(o, x, y);
   o.exits.push({ x0: CHARNEL_DOOR[0] - 2, y0: CHARNEL_DOOR[1] - 1.5, x1: CHARNEL_DOOR[0] + 1, y1: CHARNEL_DOOR[1] + 1.5, to: 'dungeon', site: 'hospice_charnel' });
   o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 },
     pilgrims_stair: { x: hospice[0] + 25.5, y: hospice[1] - 7.5 }, soulcracks: { x: CRACKS_DOOR[0] - 4.5, y: CRACKS_DOOR[1] + 1 },

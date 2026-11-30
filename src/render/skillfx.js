@@ -745,11 +745,14 @@ export function createSkillFX(P) {
     // comes, a ring on the floor closing in on him, and in its last half second a column standing up out of him
     boss_standing_told(ctx) {
       const { t, e, Tq, seed } = ctx, life = e.life || MORE.boss_standing_told, u = clamp01(t / life);
-      under(Tq); ring(Tq, 1.3 - 0.75 * ease(u), 0.35 + 0.8 * u, 1.4); pool(Tq, 0.7, 0.1 + 0.3 * u * u); flush(C.lamp, 1.0);
-      over(Tq, 0.5); const n = 3 + Math.floor(u * 7);
-      for (let i = 0; i < n; i++) { const s = (t * (0.35 + 0.5 * u) + rnd(seed, i)) % 1, x = Tq.sx + (rnd(seed, i + 9) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = Tq.sy - 4 - s * (20 + 30 * u); disc(x, y, 1.3 + 0.6 * u, (0.4 + 0.8 * u) * Math.sin(s * Math.PI), 1); }
-      if (u > 0.85) { const f = (u - 0.85) / 0.15; column(Tq.sx, Tq.sy, 44 * f, 3.5, 0.9 * f); }
-      flush(C.lampHot, 1.1);
+      // (round 1, in a melee: the motes alone were lost in the fight's numbers and flashes; a column of the light now stands
+      // over him from the first, thin and faint, thickening and climbing as he comes, above the melee where it reads)
+      under(Tq); ring(Tq, 1.3 - 0.75 * ease(u), 0.5 + 0.9 * u, 1.6); pool(Tq, 0.75, 0.15 + 0.35 * u * u); flush(C.lamp, 1.1);
+      over(Tq, 0.5); column(Tq.sx, Tq.sy, 30 + 40 * u, 1.5 + 2.5 * u, 0.25 + 0.55 * u); flush(C.lamp, 1.0);
+      over(Tq, 0.55); const n = 4 + Math.floor(u * 8);
+      for (let i = 0; i < n; i++) { const s = (t * (0.35 + 0.5 * u) + rnd(seed, i)) % 1, x = Tq.sx + (rnd(seed, i + 9) - 0.5) * 22 + Math.sin(t * 2 + i) * 2, y = Tq.sy - 4 - s * (30 + 40 * u); disc(x, y, 1.8 + 0.8 * u, (0.6 + 0.8 * u) * Math.sin(s * Math.PI), 1); }
+      if (u > 0.85) { const f = (u - 0.85) / 0.15; column(Tq.sx, Tq.sy, 70 * f, 4, 1.0 * f); star(Tq.sx, Tq.sy - 30, 8 * f, f); }
+      flush(C.lampHot, 1.2);
     },
     // he stands ('bossStanding' landed): a flash at his mask, a star, a ring thrown out over the floor
     boss_standing(ctx) {
