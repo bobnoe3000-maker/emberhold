@@ -1997,27 +1997,55 @@ export const PROPS = {
   },
 
   // ── the Ember Throne (docs/ember-throne-plan.md §3, §4; world doc §3.5) ──
-  // the Rite's mark on the risen faithful (the chest's space: the front at z ≈ 0.39): the soul's light in the breast where
-  // the Rite put it, violet-white and lit (userData.glow), cracks of it spread out through the robe from it, and over it the
-  // Rite's token on a cord, a little plate of pale iron with its rune cut through, the light behind it
+  // the Rite's mark on the risen faithful (the chest's space: the front at z ≈ 0.39): the vessel's light in the breast where
+  // the Rite put it (the story's look), ember-gold and lit (userData.glow), cracks of it spread out through the robe from it,
+  // and over it the Rite's token on a cord, a little plate of pale iron with its rune cut through, the light behind it
   ritesoul: () => {
     const g = new THREE.Group(); g.name = 'Rite_Soul';
-    const soul = new THREE.MeshStandardMaterial({ color: 0xd8ccff, emissive: 0x7a58e0, emissiveIntensity: 1.2, roughness: 0.3 });
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), soul); core.scale.set(1, 1.15, 0.6); core.position.set(0, -0.04, 0.37); core.name = 'Rite_Soul_Core'; core.userData.glow = 0xc8b4ff; g.add(core);
+    const soul = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xe0681a, emissiveIntensity: 1.3, roughness: 0.3 });
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), soul); core.scale.set(1, 1.15, 0.6); core.position.set(0, -0.04, 0.37); core.name = 'Rite_Soul_Core'; core.userData.glow = 0xffa848; g.add(core);
     for (const [a, l] of [[0.3, 0.2], [1.2, 0.16], [2.1, 0.22], [2.9, 0.15], [3.8, 0.2], [4.7, 0.17], [5.5, 0.21]]) {
-      const c = new THREE.Mesh(new THREE.BoxGeometry(0.018, l, 0.02), soul); c.position.set(Math.sin(a) * (0.08 + l / 2), -0.04 + Math.cos(a) * (0.08 + l / 2), 0.375 - Math.abs(Math.sin(a)) * 0.04); c.rotation.z = -a; c.name = 'Rite_Soul_Crack'; c.userData.glow = 0xc8b4ff; g.add(c);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.018, l, 0.02), soul); c.position.set(Math.sin(a) * (0.08 + l / 2), -0.04 + Math.cos(a) * (0.08 + l / 2), 0.375 - Math.abs(Math.sin(a)) * 0.04); c.rotation.z = -a; c.name = 'Rite_Soul_Crack'; c.userData.glow = 0xffa848; g.add(c);
     }
     const iron = mat(0xc4c2ba, 0.8, 0.35), cord = mat(0x3a3430, 0, 0.9);
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.02), iron); plate.position.set(0, 0.06, 0.41); g.add(plate);
     for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.24, 0.016), cord); c.position.set(s * 0.09, 0.2, 0.36); c.rotation.z = s * 0.5; g.add(c); }
     return g;
   },
-  // Lucan bound (the chest's space): the Cult's rope round his chest and arms twice, knotted at the front, a lead hanging off it
-  lucanbonds: () => {
-    const g = new THREE.Group(); g.name = 'Lucan_Bonds'; const rope = mat(0xcab68a, 0, 0.95);   // (lab round 1: a dark rope was lost on his dark coat and gilt)
-    for (const [y, r] of [[0.0, 0.58], [-0.2, 0.55]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 6, 24), rope); t.rotation.x = Math.PI / 2; t.scale.set(1.14, 0.86, 1); t.position.set(0, y, 0.02); g.add(t); }
-    const knot = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), rope); knot.position.set(0.04, -0.13, 0.42); g.add(knot);
-    const lead = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 5), rope); lead.position.set(0.06, -0.4, 0.43); lead.rotation.z = 0.1; g.add(lead);
+  // Lucan's hands tied in front with cord (a hand's space: the wrist at its root), two turns round each wrist (the story's look)
+  lucancord: () => {
+    const g = new THREE.Group(); g.name = 'Lucan_Cord'; const cord = mat(0xd4c49a, 0, 0.95);
+    for (const y of [-0.02, 0.05]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.028, 5, 14), cord); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+    const k = new THREE.Mesh(new THREE.IcosahedronGeometry(0.04, 0), cord); k.position.set(0, 0.02, 0.1); g.add(k);
+    return g;
+  },
+  // his coronation coat torn at the left shoulder (the upper arm's space, at its root): the shirt's linen through the rent
+  lucantorn: () => {
+    const g = new THREE.Group(); g.name = 'Lucan_Torn'; const linen = mat(0xe2dace, 0, 0.9), edge = mat(0x140c0e, 0, 0.9);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), linen); p.scale.set(1, 0.8, 0.7); p.position.set(0.02, 0.06, 0.06); g.add(p);
+    for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.03), edge); const a = -0.6 + k * 0.3; f.position.set(0.02 + Math.sin(a) * 0.17, 0.06 - Math.cos(a) * 0.12, 0.14); f.rotation.z = a; g.add(f); }
+    return g;
+  },
+  // Brother Luke's broom (held, carried upright): a birch besom on an ash handle, the twigs bound with a strip of the black
+  // coat laced in gilt (the story's: his coronation coat's)
+  lukebroom: () => {
+    const g = new THREE.Group(); g.name = 'Luke_Broom'; g.userData.hang = 'up';
+    const ash = mat(0x9a7a52, 0, 0.85), birch = mat(0x7a6448, 0, 0.95), coat = mat(0x1a1416, 0, 0.85), gilt = mat(0xc8a048, 0.8, 0.35);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.7, 7), ash); h.position.y = 0.1; g.add(h);
+    const b = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.62, 9, 1, true), birch); b.position.y = -0.95; b.rotation.x = Math.PI; g.add(b);
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 0.6, 8), birch); core.position.y = -0.95; g.add(core);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.1, 9), coat); band.position.y = -0.7; g.add(band);
+    const lace = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.01, 4, 12), gilt); lace.rotation.x = Math.PI / 2; lace.position.y = -0.66; g.add(lace);
+    return g;
+  },
+  // his slate on a cord at his belt (the hips' space): the slate he says what he has to say on (the story's: he can't speak)
+  lukeslate: () => {
+    const g = new THREE.Group(); g.name = 'Luke_Slate';
+    const slate = mat(0x2e3236, 0, 0.7), frame = mat(0x8a6a44, 0, 0.85), chalk = mat(0xe8e4dc, 0, 0.9), cord = mat(0xb49a6a, 0, 0.9);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.3, 0.24), frame); f.position.set(0.44, -0.14, 0.12); f.rotation.z = 0.1; g.add(f);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.25, 0.19), slate); sl.position.set(0.445, -0.14, 0.12); sl.rotation.z = 0.1; g.add(sl);
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.12), chalk); ch.position.set(0.45, -0.1, 0.12); ch.rotation.z = 0.1; g.add(ch);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 4), cord); c.position.set(0.43, 0.04, 0.12); g.add(c);
     return g;
   },
 };

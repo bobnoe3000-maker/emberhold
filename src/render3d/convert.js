@@ -3273,16 +3273,18 @@ const GLASS_3D = {
 Object.assign(LEGEND, {
   'ᚁ': { top: 'rune_flag', side: 'rune_ashlar', walkable: true }, 'ᚂ': { top: 'rune_inlay', side: 'rune_ashlar', walkable: true },
   'ᚃ': { top: 'glass_sheet', side: 'rune_ashlar', walkable: true },
-  'ᚄ': { top: 'rune_cap', side: 'rune_ashlar', walkable: false }, 'ᚅ': { top: 'glass_cap', side: 'rune_ashlar', walkable: false },
+  'ᚄ': { top: 'rune_cap', side: 'rune_ashlar', walkable: false }, 'ᚅ': { top: 'glass_sheet', side: 'rune_ashlar', walkable: false },   // (round 2: the glass's violet crust lit every swallowed wall's top a violet line: its black sheet)
 });
-const RUNE_FILL = { sky: [0.8, 0.74, 0.92], ground: [0.4, 0.34, 0.4], lamps: 1.7 };
-const RUNEHALL_FILL = { sky: [0.92, 0.8, 0.76], ground: [0.46, 0.36, 0.32], lamps: 1.8 };
-const RUNEPIT_FILL = { sky: [0.96, 0.72, 0.6], ground: [0.52, 0.32, 0.26], lamps: 1.9 };
+// (round 1: at a violet fill under the evening's hour every floor went navy, luma 18–34, saturation 0.65–0.87, the Soulcracks'
+// round 1 again: a warm grey fill as the glass's, the stone a step paler)
+const RUNE_FILL = { sky: [1.24, 1.12, 1.08], ground: [0.64, 0.55, 0.5], lamps: 2.1 };   // (round 2: a seventh up, luma 30–37 the Court)
+const RUNEHALL_FILL = { sky: [1.28, 1.1, 0.98], ground: [0.66, 0.53, 0.44], lamps: 2.2 };
+const RUNEPIT_FILL = { sky: [1.3, 1.02, 0.86], ground: [0.7, 0.48, 0.36], lamps: 2.2 };
 // (rune: the floor in the descent; glassK: the black glass over a floor tile where the noise is over it, the lower the more;
 // lava: the cracks across a fighting room's floor; pool: its middle's light)
-KIT_LOOK.runeplate = { floor: ['ᚁ', 'ᚂ'], wall: 'ᚄ', cave: 'ᚄ', hour: 20.4, mix: 12, rune: 1, glassK: 0.5, lava: 0, pool: ['#d4c8ff', 3.8], fill: RUNE_FILL, backdrop: '#07050a', arch: 'rune_ashlar' };
-KIT_LOOK.runeplate_hall = { ...KIT_LOOK.runeplate, rune: 2, glassK: 0.74, mix: 16, lava: 0, pool: ['#ffc8a0', 4.2], fill: RUNEHALL_FILL };
-KIT_LOOK.runeplate_pit = { ...KIT_LOOK.runeplate, rune: 3, glassK: 0.62, mix: 10, lava: 2, pool: ['#ffa070', 4.6], fill: RUNEPIT_FILL, backdrop: '#0c0505' };
+KIT_LOOK.runeplate = { floor: ['ᚁ', 'ᚂ'], wall: 'ᚄ', cave: 'ᚄ', hour: 19.6, mix: 12, rune: 1, glassK: 0.5, lava: 0, pool: ['#dcd2ff', 4.6], fill: RUNE_FILL, backdrop: '#07050a', arch: 'rune_ashlar' };
+KIT_LOOK.runeplate_hall = { ...KIT_LOOK.runeplate, rune: 2, glassK: 0.74, mix: 16, lava: 0, pool: ['#ffd0a8', 5], fill: RUNEHALL_FILL };
+KIT_LOOK.runeplate_pit = { ...KIT_LOOK.runeplate, rune: 3, glassK: 0.62, mix: 10, lava: 2, pool: ['#ffaa78', 5.2], fill: RUNEPIT_FILL, backdrop: '#0c0505' };
 KIT_LOOK.runeplate_deep = { ...KIT_LOOK.runeplate_pit, rune: 4, glassK: 0.56, lava: 1, pool: ['#ff9468', 3.6] };
 AMB_TINT.runeplate = [1.0, 0.94, 1.08];
 /** the runeplate look a floor takes: the Throne's by its depth, the Undervaults' deep */

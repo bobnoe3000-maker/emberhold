@@ -25,7 +25,7 @@
 /** @typedef {{ id: string, name: string, role: Role, x: number, y: number, w: number, h: number, shape: 'rect' | 'cave' | 'round', lv: number, kit: string, boss?: string, foes?: string, allies?: string, dress: string[], note: string }} Space */   // (allies: a band who fight beside the party in that space, battle.js ALLY_BANDS: H2, the Redhand on the Bell Ledge)
 /** @typedef {{ from: string, to: string, x: number, y: number, w: number, h: number, rough?: boolean, bridge?: 'river' | 'cloud' }} Hall */   // (bridge: the pass kit's plank-and-rope bridge over a crevasse, the frozen river or the cloud under it, drawn by convert.js; to the sim a hall as any other)
 /** @typedef {{ name: string, spaces: Space[], halls: Hall[] }} Floor */
-/** @typedef {{ site: string, name: string, kind: string, base: number, step?: number, flat?: boolean, floors: Floor[] }} Plan */
+/** @typedef {{ site: string, name: string, kind: string, base: number, step?: number, flat?: boolean, finale?: boolean, floors: Floor[] }} Plan */
 
 export const PLAN_RULES = Object.freeze({ maxSpaces: 5, maxFloors: 2, finaleFloors: 3, hallMinW: 10, hallMaxLen: 14, small: [18, 26], medium: [28, 38], large: [40, 62], gallery: [60, 80] });
 

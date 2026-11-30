@@ -39,7 +39,10 @@ test('every site builds each floor in its band; the last floor has no stairs dow
         for (const r of w.level.rooms) if (r !== w.level.entrance) assert.equal(w.roomLevels.get(r.id), S.flat ? S.base : S.base + P.spaces[r.id].lv, `${id} floor ${d + 1} ${r.part}`);
         const fl = S.base + (S.perFloor || 1) * d;   // (v1.144: the Reach's bands two levels a floor)
         const up = d === floors - 1 ? 1 : Math.max(1, (S.perFloor || 1) - 1);   // (v1.150: a band of five's first floor spans three levels)
-        if (!S.flat) { assert.equal(hall, fl + up, `${id} floor ${d + 1}: its hall a level up`); assert.ok(lv.every((v) => v >= fl && v <= fl + up), `${id} floor ${d + 1}: levels ${lv}`); }
+        if (!S.flat) { assert.equal(hall, Math.min(fl + up, bandTop(S)), `${id} floor ${d + 1}: its hall a level up (T2: the Ember Throne's Pit at its band's top)`); assert.ok(lv.every((v) => v >= fl && v <= fl + up), `${id} floor ${d + 1}: levels ${lv}`); }
+      } else if (S.every) {
+        // (T5) the Undervaults: every room of a floor at its level, a level every `every` floors from its base
+        assert.ok(lv.every((v) => v === S.base + Math.floor(d / S.every)), `${id} floor ${d + 1}: levels ${lv}`);
       } else if (S.band) {
         // the floor's level everywhere, the hall too; the two rooms ranked before the hall one up, to the band's top
         const lo = S.base + d, top = Math.min(S.base + S.floors - 1, lo + 1), hall = w.roomLevels.get(w.level.descentRoom.id);
@@ -58,15 +61,18 @@ test('every site builds each floor in its band; the last floor has no stairs dow
 
 test('one dungeon a level: the open bands run 1–72 in eighteen (the Heights\' first three of four, H2, H3, H4; the Reach in three of four, v1.144; the Tidemark\'s and the Greenwood\'s of five, v1.150, v1.167), each level in exactly one; the room rule by rank', () => {
   const bands = SITE_IDS.filter((id) => SITES[id].band);
-  assert.deepEqual(bands, ['barrows', 'wickham_keep', 'sunken_chapel', 'toadking_mound', 'canal_locks', 'drowned_abbey', 'cold_seam', 'assay_yards', 'cinderworks', 'drowned_mole', 'gull_isles', 'highmarch', 'hollin_ford_barn', 'tally_house', 'root_granary', 'pilgrims_stair', 'soulcracks', 'praetory']);
-  for (const id of bands) { assert.ok(SITES[id].plan, `${id}: authored (the Vale 2026-11-02, the Fens v1.102)`); assert.equal(SITES[id].floors, 2, `${id}: two floors, the owner's rule`); }
-  for (const id of bands) assert.equal(bandTop(SITES[id]), SITES[id].base + ({ reach: 3, tidemark: 4, greenwood: 4, heights: 3 }[SITES[id].region] || 2), `${id}: a band of three levels (the Reach's of four, v1.144; the Tidemark's of five, v1.150)`);
+  assert.deepEqual(bands, ['barrows', 'wickham_keep', 'sunken_chapel', 'toadking_mound', 'canal_locks', 'drowned_abbey', 'cold_seam', 'assay_yards', 'cinderworks', 'drowned_mole', 'gull_isles', 'highmarch', 'hollin_ford_barn', 'tally_house', 'root_granary', 'pilgrims_stair', 'soulcracks', 'praetory', 'ember_throne']);
+  for (const id of bands) { assert.ok(SITES[id].plan, `${id}: authored (the Vale 2026-11-02, the Fens v1.102)`); assert.equal(SITES[id].floors, id === 'ember_throne' ? 3 : 2, `${id}: two floors, the owner's rule (the finale's three, T2)`); }
+  for (const id of bands) assert.equal(bandTop(SITES[id]), SITES[id].base + (id === 'ember_throne' ? 2 : { reach: 3, tidemark: 4, greenwood: 4, heights: 3 }[SITES[id].region] || 2), `${id}: a band of three levels (the Reach's of four, v1.144; the Tidemark's of five, v1.150)`);
   for (let lv = 1; lv <= 72; lv++) {   // (H2: the Heights' first band, 61–64; H3 its second, 65–68; H4 its third, 69–72)
     const at = bands.filter((id) => SITES[id].base <= lv && lv <= bandTop(SITES[id]));
     assert.equal(at.length, 1, `level ${lv}: ${at}`);
     assert.ok(!SITES[at[0]].hidden && !SITES[at[0]].parked, `level ${lv}: ${at[0]} is open`);
   }
-  for (const id of SITE_IDS) assert.ok(SITES[id].floors > 0, `${id}: a bottom (the Old Barrows are no longer endless)`);
+  // (T2) 73–75, the finale: the Ember Throne alone, hidden till Into Her Hand reveals it
+  for (let lv = 73; lv <= 75; lv++) assert.deepEqual(bands.filter((id) => SITES[id].base <= lv && lv <= bandTop(SITES[id])), ['ember_throne'], `level ${lv}`);
+  assert.ok(SITES.ember_throne.hidden);
+  for (const id of SITE_IDS) assert.ok(SITES[id].floors > 0 || id === 'undervaults', `${id}: a bottom (the Old Barrows are no longer endless; T5: the Undervaults are, the post-game)`);
   // a floor of six (five ranked rooms, the hall last): the floor's level, the two before the hall one up, capped at the top
   assert.deepEqual([0, 1, 2, 3, 4].map((r) => roomLevelAt('wickham_keep', 0, r, 5)), [4, 4, 5, 5, 4]);
   assert.deepEqual([0, 1, 2, 3, 4].map((r) => roomLevelAt('wickham_keep', 1, r, 5)), [5, 5, 6, 6, 5]);
@@ -154,5 +160,5 @@ test('the Drowned Abbey: two authored floors of five spaces (v1.102), 16–18; e
   assert.equal(SITES.drowned_abbey.floors, 2); assert.ok(SITES.drowned_abbey.plan); assert.deepEqual(SITES.drowned_abbey.rooms, [5, 5]);
   assert.deepEqual(Object.fromEntries(SITE_IDS.filter((id) => !SITES[id].parked).map((id) => [id, levelBand(id)])), {
     barrows: '1–3', wickham_keep: '4–6', sunken_chapel: '7–9', proving_pens: '4', ninth_milestone: '9',
-    toadking_mound: '10–12', canal_locks: '13–15', drowned_abbey: '16–18', mere_tower: '12', reedholm_undercroft: '18', cold_seam: '19–22', assay_yards: '23–26', cinderworks: '27–30', drowned_mole: '31–35', gull_isles: '36–40', highmarch: '41–45', hollin_ford_barn: '46–50', tally_house: '51–55', root_granary: '56–60', first_barn: '60', pilgrims_stair: '61–64', soulcracks: '65–68', praetory: '69–72', hospice_charnel: '75', lamp_fort: '38', sisters_cabin: '45', ninth_vault: '30', shuttered_inn: '23', haddow_crypt: '6' });
+    toadking_mound: '10–12', canal_locks: '13–15', drowned_abbey: '16–18', mere_tower: '12', reedholm_undercroft: '18', cold_seam: '19–22', assay_yards: '23–26', cinderworks: '27–30', drowned_mole: '31–35', gull_isles: '36–40', highmarch: '41–45', hollin_ford_barn: '46–50', tally_house: '51–55', root_granary: '56–60', first_barn: '60', pilgrims_stair: '61–64', soulcracks: '65–68', praetory: '69–72', hospice_charnel: '75', ember_throne: '73–75', undervaults: '75', lamp_fort: '38', sisters_cabin: '45', ninth_vault: '30', shuttered_inn: '23', haddow_crypt: '6' });
 });

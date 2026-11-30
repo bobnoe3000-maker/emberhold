@@ -3259,13 +3259,251 @@ function buildGlass(pieces) {
       b.tinted([0.4, 0.34, 0.3], () => { for (const u of [-0.7, 0.7]) b.box('furniture_wood', [0.1, 1.7, 0.1], { at: on(p, u, FL + 0.85, 0.25) }); b.box('furniture_wood', p.n === 'z' ? [1.56, 0.08, 0.08] : [0.08, 0.08, 1.56], { at: on(p, 0, FL + 1.62, 0.25) }); });
       for (let q = 0; q < 4; q++) { const u = -0.5 + q * 0.33, hang = 0.3 + R(q) * 0.1;
         b.tinted([0.3, 0.28, 0.3], () => { b.box('furniture_wood', [0.02, hang, 0.02], { at: on(p, u, FL + 1.6 - hang / 2, 0.25) }); b.box('furniture_wood', [0.2, 0.04, 0.2], { at: on(p, u, FL + 1.6 - hang, 0.25) }); b.box('furniture_wood', [0.22, 0.04, 0.22], { at: on(p, u, FL + 1.6 - hang - 0.3, 0.25) }); });
-        b.box(q === 2 ? glassFrost : glassLamp, [0.16, 0.24, 0.16], { at: on(p, u, FL + 1.6 - hang - 0.15, 0.25) }); }
+        b.box(q === 2 && !p.full ? glassFrost : glassLamp, [0.16, 0.24, 0.16], { at: on(p, u, FL + 1.6 - hang - 0.15, 0.25) }); }   // (full: the Ember Stores', T6)
       b.tinted([0.55, 0.45, 0.36], () => b.box('furniture_wood', [0.5, 0.36, 0.4], { at: on(p, 0.45, FL + 0.18, 0.55), rot: 0.2 }));
       for (let q = 0; q < 2; q++) b.box(glassFrost, [0.14, 0.2, 0.14], { at: on(p, 0.35 + q * 0.2, FL + 0.46, 0.55) });
     }
   }
   const main = b.build('ember:glass').group; main.updateMatrixWorld(true);
   const lit = bn.build('ember:glass:lit', { castShadow: false, receiveShadow: false }).group; lit.updateMatrixWorld(true);
+  out.add(main, lit);
+  out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
+  return out;
+}
+// ── the Ember Throne's runeplate (T6, convert.js runeDress, RUNE_3D; docs/ember-throne-plan.md; world doc §3.5) ────────────
+// The flame's palace in black dressed stone banded with pale iron, rune plates let into its floors and walls, their runes lit
+// the souls' violet-white; the crater's black glass flowed in over it; the lava's glow in seams and cracks. One batch of ours
+// a floor (the lit parts a second, no shadow).
+//   rplatef: a plate in the floor; rplate: a plate on a wall's face; rrib: a rib of pale iron up a face; rdrape: the glass
+//     flowed down over a face from its top; rseam: a seam of the lava up a face; rcrack: the lava's crack across a floor;
+//   plamp: the empire's lamp of pale iron on its stand, dark; raltar: the Rite's altar; rstall: a Voice's stall; robes: the
+//     faithful's robes on the floor; rthrone: the Ember Throne on its dais, empty, the glass up round it; rpit: the Ember
+//     Pit's mouth, its kerb of pale iron, the old fire's glow far down.
+registerTextureSet((K) => {
+  const P = (a) => a.map((c) => K.parseColor(c)), at = (R, t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
+  const STONE = P(['#2a2624', '#332e2b', '#3d3733', '#47403b', '#524a44', '#5e554e', '#6a6058'])   /* (round 1: a step paler: at #1e–#4e the floors read black-navy) */, INK = K.parseColor('#0c0a0a');
+  const IRON = P(['#5e5c56', '#7a7870', '#96948a', '#aeaca2', '#c4c2b8']), RUNE = K.parseColor('#d8ccff'), RUNE_EM = K.parseColor('#a890ff');
+  // a stroke of a rune on a plate of S px, its strokes from a hash (the old tongue's shapes, nothing to read)
+  const runeAt = (u, v, S, seed) => { const q = Math.floor(S / 4), x = u - q, y = v - q, L = S - 2 * q; if (x < 0 || y < 0 || x >= L || y >= L) return false;
+    const h = (k) => K.hash2(seed, k, 4411); if (Math.abs(x - Math.floor(L / 2)) < 1 && y > 0 && y < L - 1) return true;   // (its stem)
+    for (let k = 0; k < 3; k++) { const y0 = Math.floor(h(k) * L), dir = h(k + 5) < 0.5 ? 1 : -1, len = 2 + Math.floor(h(k + 9) * (L / 2)); const xs = Math.floor(L / 2) + dir * (x - Math.floor(L / 2) > 0 ? 1 : -1); if ((x - Math.floor(L / 2)) * dir > 0 && Math.abs(x - Math.floor(L / 2)) <= len && Math.abs(y - (y0 + Math.abs(x - Math.floor(L / 2)) * (h(k + 13) < 0.5 ? 0 : 1))) < 1 && xs) return true; }
+    return false; };
+  // the flags: 2 × 2 units each (32 px), black-umber stone, inked joints, lit a little along their upper lips, a crack now and then
+  const flag = (s, seed, inlay) => {
+    const N = K.field(s.w, s.h, 4, 4, seed, { oct: 3 }), em = inlay ? s.emissive() : null;
+    s.each((x, y, i) => {
+      const fx = x % 32, fy = y % 32, cell = (x >> 5) + (y >> 5) * 2, t0 = K.hash2(cell, 0, seed + 3);
+      if (fx === 0 || fy === 0) { s.set(x, y, INK); s.hf[i] = 0.05; return; }
+      if (fx === 1 || fy === 1) { s.set(x, y, at(STONE, 0.6 + t0 * 0.2)); s.hf[i] = 0.62; return; }   // (a lit lip)
+      // (a plate let in: pale iron, 20 px, its frame and its runes lit)
+      if (inlay && cell === Math.floor(K.hash2(seed, 7, 4401) * 4)) {
+        const u = fx - 6, v = fy - 6;
+        if (u >= 0 && v >= 0 && u < 20 && v < 20) {
+          const edge = u === 0 || v === 0 || u === 19 || v === 19, rv = runeAt(u, v, 20, seed + cell);
+          if (rv) { s.set(x, y, RUNE); em.set(x, y, RUNE_EM); s.hf[i] = 0.3; return; }
+          s.set(x, y, edge ? IRON[0] : at(IRON, 0.45 + (N[i] - 0.5) * 0.5 + ((u + v) % 7 === 0 ? 0.15 : 0))); s.hf[i] = edge ? 0.35 : 0.6; return;
+        }
+      }
+      if (K.hash2(cell, 1, seed + 5) < 0.3 && Math.abs(fx - fy - Math.floor(K.hash2(cell, 2, seed) * 16)) < 1 && fx > 4) { s.set(x, y, INK); s.hf[i] = 0.2; return; }   // (cracked across)
+      s.set(x, y, at(STONE, 0.2 + t0 * 0.3 + (N[i] - 0.5) * 0.3)); s.hf[i] = 0.5 + (N[i] - 0.5) * 0.12;
+    });
+    return { normal: 1.1 };
+  };
+  return {
+    rune_flag: { px: [64, 64], normalScale: 0.8, gen: (s) => flag(s, 4301, false) },
+    rune_inlay: { px: [64, 64], normalScale: 0.8, emissive: true, gen: (s) => flag(s, 4321, true) },
+    // the walls: courses of black ashlar 8 px (half a unit) tall, broken joint; the second course from the top a band of pale
+    // iron plates, a rune lit on each, a rivet between
+    rune_ashlar: { px: [48, 48], normalScale: 1.0, emissive: true, gen: (s) => {
+      const N = K.field(s.w, s.h, 3, 3, 4341, { oct: 2 }), em = s.emissive();
+      s.each((x, y, i) => {
+        const row = y >> 3, fy = y & 7, off = (row & 1) * 6, bx = (x + off) % 12, blk = Math.floor((x + off) / 12) + row * 5;
+        if (row === 1) {   // (the band of plates)
+          const px = x % 12;
+          if (fy === 0 || fy === 7) { s.set(x, y, IRON[0]); s.hf[i] = 0.3; return; }
+          if (px === 0) { s.set(x, y, INK); s.hf[i] = 0.1; return; }
+          if (px === 11 && fy === 3) { s.set(x, y, IRON[4]); s.hf[i] = 0.8; return; }   // (a rivet)
+          if (runeAt(px - 1, fy - 1, 8, Math.floor(x / 12) + 3)) { s.set(x, y, RUNE); em.set(x, y, RUNE_EM); s.hf[i] = 0.35; return; }
+          s.set(x, y, at(IRON, 0.35 + (N[i] - 0.5) * 0.4 + (fy < 2 ? 0.2 : 0))); s.hf[i] = 0.65; return;
+        }
+        if (fy === 0 || bx === 0) { s.set(x, y, INK); s.hf[i] = 0.05; return; }
+        const t = 0.2 + K.hash2(blk, 0, 4343) * 0.32 + (fy === 1 ? 0.14 : fy === 7 ? -0.08 : 0) + (N[i] - 0.5) * 0.14;
+        s.set(x, y, at(STONE, t)); s.hf[i] = 0.55 + (fy === 1 ? 0.15 : 0);
+      });
+      return { normal: 1.4 };
+    } },
+    // the walls' tops: the black stone's coping, worn, a pale iron strip along it
+    rune_cap: { px: [32, 32], normalScale: 0.7, gen: (s) => {
+      const N = K.field(s.w, s.h, 3, 3, 4361, { oct: 2 });
+      s.each((x, y, i) => { if (y % 16 === 0) { s.set(x, y, INK); s.hf[i] = 0.1; return; } if (y % 16 === 8 && K.hash2(x >> 3, y >> 4, 4363) < 0.5) { s.set(x, y, IRON[1]); s.hf[i] = 0.6; return; }
+        s.set(x, y, at(STONE, 0.3 + (N[i] - 0.5) * 0.4)); s.hf[i] = 0.5; });
+      return { normal: 1.0 };
+    } },
+  };
+});
+let runeIron = null, runeIronDark = null, runeGlow = null, runeLava = null, runeLavaCore = null, runeHalo = null, lavaHalo = null, runeCloth = null, runeClothDark = null, runeSmoked = null, runeEmber = null;
+function runeMats() {
+  glassMats();
+  runeIron ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c2c0b6'), roughness: 0.38, metalness: 0.72 });
+  runeIronDark ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#6a6862'), roughness: 0.5, metalness: 0.65 });
+  runeGlow ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#e4daff').multiplyScalar(1.9), fog: false });
+  runeLava ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff7a2e').multiplyScalar(1.9), fog: false });
+  runeLavaCore ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd27a').multiplyScalar(1.8), fog: false });
+  runeEmber ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff5a26').multiplyScalar(1.1), fog: false });
+  runeCloth ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#8c8882'), roughness: 0.95 });
+  runeClothDark ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#4e4a46'), roughness: 0.95 });
+  runeSmoked ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#24202c'), roughness: 0.16, metalness: 0.4 });
+  const halo = (col, op) => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, '#888'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter;
+    return new THREE.MeshBasicMaterial({ color: new THREE.Color(col), alphaMap: t, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  };
+  runeHalo ||= halo('#a690ff', 0.7); lavaHalo ||= halo('#ff6a22', 0.75);
+}
+function buildRune(pieces) {
+  runeMats();
+  const f = game.world.factory, b = f.builder(), bn = f.builder(), FL = 1.0, out = new THREE.Group(); out.name = 'ember:rune';
+  const on = (p, u, y, v) => (p.n === 'z' ? [p.x + u, y, p.z + v] : [p.x + v, y, p.z + u]);
+  const rot = (p) => (p.n === 'z' ? 0 : -Math.PI / 2);
+  const halo = (bb, mat, x, z, r, y = FL + 0.03) => bb.quad(mat, [[x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+  // a face's way out into its room ('s' +z, 'e' +x, 'n' −z, 'w' −x) as a turn about y for a piece built facing +z
+  const yawOf = (face) => ({ s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 })[face || 's'];
+  // the strokes of a rune on a plate (its middle at the local origin, facing +z), lit, into bn: a stem and three branches
+  const runeStrokes = (bb, S, R, depth = 0.012) => {
+    bb.box(runeGlow, [0.03 * S, 0.62 * S, depth], { at: [0, 0, 0] });
+    for (let k = 0; k < 3; k++) { const y = (R(k) - 0.5) * 0.5 * S, d = R(k + 3) < 0.5 ? 1 : -1, L = (0.16 + R(k + 6) * 0.16) * S, a = (R(k + 9) - 0.5) * 1.4;
+      bb.box(runeGlow, [L, 0.03 * S, depth], { at: [d * (L / 2) * Math.cos(a), y + d * (L / 2) * Math.sin(a), 0], rot: [0, 0, d * a] }); }
+  };
+  // a plate of pale iron (its middle at the local origin, facing +z, S across) with its rivets and its rune
+  const plate = (S, R) => {
+    b.box(runeIron, [S, S, 0.04], { at: [0, 0, 0] });
+    b.box(runeIronDark, [S * 0.86, S * 0.86, 0.02], { at: [0, 0, 0.016] });
+    for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(runeIron, [0.05, 0.05, 0.03], { at: [u * S * 0.4, v * S * 0.4, 0.03] });
+    bn.push([0, 0, 0.032]); runeStrokes(bn, S * 0.8, R); bn.pop();
+  };
+  for (const p of pieces) {
+    const R = glassR((p.seed || 1) + 41);
+    if (p.k === 'rplatef') {
+      // a plate let into the floor, flush, its rune lit, the light pooled faintly round it
+      for (const bb of [b, bn]) bb.push([p.x, FL + 0.012, p.z], [-Math.PI / 2, 0, p.rot || 0]);
+      plate(0.92, R); b.pop(); bn.pop();
+      halo(bn, runeHalo, p.x, p.z, 1.0, FL + 0.02);
+    } else if (p.k === 'rplate') {
+      // a plate on a wall's face at chest height, a little proud of it, a halo on the floor at its foot
+      const y = Math.min(FL + 1.35, (p.top || 3) - 0.6);
+      for (const bb of [b, bn]) bb.push(on(p, 0, y, 0.03), [0, rot(p), 0]);
+      plate(0.78, R); b.pop(); bn.pop();
+      halo(bn, runeHalo, ...[on(p, 0, 0, 0.45)].map((q) => [q[0], q[2]])[0], 0.8);
+    } else if (p.k === 'rrib') {
+      // a rib of pale iron up the face from the floor to its top, banded, a small plate at its foot
+      const top = (p.top || 3) - 0.05;
+      b.box(runeIron, p.n === 'z' ? [0.22, top - FL, 0.1] : [0.1, top - FL, 0.22], { at: on(p, 0, FL + (top - FL) / 2, 0.05) });
+      for (const y of [FL + 0.3, FL + 1.2, top - 0.4]) b.box(runeIronDark, p.n === 'z' ? [0.3, 0.08, 0.14] : [0.14, 0.08, 0.3], { at: on(p, 0, y, 0.06) });
+      for (const bb of [b, bn]) bb.push(on(p, 0, FL + 0.75, 0.11), [0, rot(p), 0]); plate(0.3, R); b.pop(); bn.pop();
+    } else if (p.k === 'rdrape') {
+      // the crater's glass flowed down over the face from its top: two or three slabs of black glass, the longest half way to
+      // the floor, prisms hanging off their lower edges
+      const top = (p.top || 3);
+      for (let q = 0, n = 2 + (R(1) < 0.5 ? 1 : 0); q < n; q++) {
+        const u = (R(q + 2) - 0.5) * 0.7, L = 0.5 + R(q + 4) * Math.max(0.3, (top - FL) * 0.55), w = 0.4 + R(q + 6) * 0.4, d = 0.06 + q * 0.03;
+        b.box(glassBlack, p.n === 'z' ? [w, L, d] : [d, L, w], { at: on(p, u, top - L / 2 + 0.02, d / 2), rot: p.n === 'z' ? [0, 0, (R(q + 8) - 0.5) * 0.12] : [(R(q + 8) - 0.5) * 0.12, 0, 0] });
+        glassPrism(b, glassBlack, ...on(p, u + (R(q + 10) - 0.5) * w * 0.5, top - L + 0.08, d * 0.6), [0, -1, 0], 0.06, 0.26 + R(q + 12) * 0.2, R(q));
+      }
+    } else if (p.k === 'rseam') {
+      // a seam of the lava up the face: a jagged vein of fire, a dark lip round it, a pool of its light at its foot
+      const top = (p.top || 3) - 0.3; let u = (R(1) - 0.5) * 0.2, y = FL;
+      for (let k = 0; y < top; k++) { const dy = 0.26 + R(k + 3) * 0.3, du = (R(k + 5) - 0.5) * 0.4, y1 = Math.min(top, y + dy), u1 = u + du, L = Math.hypot(du, y1 - y), a = Math.atan2(du, y1 - y);
+        b.box(runeIronDark, p.n === 'z' ? [0.16, L, 0.03] : [0.03, L, 0.16], { at: on(p, (u + u1) / 2, (y + y1) / 2, 0.012), rot: p.n === 'z' ? [0, 0, -a] : [a, 0, 0] });
+        bn.box(k % 3 === 1 ? runeLavaCore : runeLava, p.n === 'z' ? [0.07, L, 0.04] : [0.04, L, 0.07], { at: on(p, (u + u1) / 2, (y + y1) / 2, 0.03), rot: p.n === 'z' ? [0, 0, -a] : [a, 0, 0] });
+        u = u1; y = y1; }
+      halo(bn, lavaHalo, ...[on(p, 0, 0, 0.6)].map((q) => [q[0], q[2]])[0], 1.1);
+    } else if (p.k === 'rcrack') {
+      // the lava up through a crack in the floor: a dark lip, the fire in it, its light spilled round
+      const P = p.pts; for (let k = 1; k < P.length; k++) { const [x0, z0] = P[k - 1], [x1, z1] = P[k], L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), w = 0.06 + 0.05 * (1 - k / P.length);
+        bn.box(k === 1 ? runeLavaCore : runeLava, [L + 0.03, 0.02, w], { at: [(x0 + x1) / 2, FL + 0.012, (z0 + z1) / 2], rot: -a });
+        b.box(runeIronDark, [L + 0.05, 0.03, w + 0.14], { at: [(x0 + x1) / 2, FL + 0.005, (z0 + z1) / 2], rot: -a });
+        if (k === 1 || R(k) < 0.45) halo(bn, lavaHalo, x0, z0, 0.7); }
+    } else if (p.k === 'plamp') {
+      // the empire's lamp: a three-footed stand of pale iron, a post, a six-sided lantern on it, its glass smoked black (dark:
+      // no light), a crown of points and a ring at its top
+      b.push([p.x, FL, p.z], [0, R(1) * 1.0, 0]);
+      for (let k = 0; k < 3; k++) { const a = (k / 3) * 6.283; b.tube(runeIronDark, [Math.cos(a) * 0.05, 0.18, Math.sin(a) * 0.05], [Math.cos(a) * 0.26, 0.0, Math.sin(a) * 0.26], 0.03, 0.022, { segments: 5 }); }
+      b.lathe(runeIron, [{ y: 0.12, r: 0.06 }, { y: 1.5, r: 0.045 }], { segments: 8 });
+      b.lathe(runeIron, [{ y: 1.46, r: 0.2 }, { y: 1.52, r: 0.22 }], { segments: 6, phase: 0.52 });
+      b.lathe(runeSmoked, [{ y: 1.52, r: 0.18 }, { y: 1.95, r: 0.19 }], { segments: 6, phase: 0.52 });
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283 + 0.52; b.box(runeIron, [0.035, 0.45, 0.035], { at: [Math.cos(a) * 0.19, 1.73, Math.sin(a) * 0.19] }); }
+      b.lathe(runeIron, [{ y: 1.95, r: 0.24 }, { y: 2.0, r: 0.24 }, { y: 2.28, r: 0.02 }], { segments: 6, phase: 0.52 });
+      b.lathe(runeIronDark, [{ y: 2.27, r: 0.06 }, { y: 2.36, r: 0.06 }], { segments: 6 });
+      b.pop();
+    } else if (p.k === 'raltar') {
+      // the Rite's altar: a block of the black stone on a step, a slab of pale iron on it, a band of plates down its front lit,
+      // and on it the Rite's bowl, the souls' light faint in it
+      b.push([p.x, FL, p.z], [0, yawOf(p.face), 0]); bn.push([p.x, FL, p.z], [0, yawOf(p.face), 0]);
+      b.box('rune_ashlar', [1.3, 0.12, 0.75], { at: [0, 0.06, 0] });
+      b.box('rune_ashlar', [1.1, 0.72, 0.5], { at: [0, 0.48, -0.04] });
+      b.box(runeIron, [1.18, 0.06, 0.58], { at: [0, 0.87, -0.04] });
+      for (let q = 0; q < 3; q++) { b.push([(q - 1) * 0.34, 0.46, 0.22]); bn.push([(q - 1) * 0.34, 0.46, 0.22]); plate(0.26, glassR((p.seed || 1) + q * 7)); b.pop(); bn.pop(); }
+      b.lathe(runeIronDark, [{ y: 0.9, r: 0.1 }, { y: 0.96, r: 0.18 }, { y: 1.04, r: 0.2 }], { segments: 10 });
+      bn.lathe(runeGlow, [{ y: 1.0, r: 0.15 }, { y: 1.01, r: 0.0 }], { segments: 10 });
+      b.pop(); bn.pop();
+      halo(bn, runeHalo, p.x, p.z, 1.1, FL + 0.03);
+    } else if (p.k === 'rstall') {
+      // a Voice's stall: a seat of the black stone with arms, a tall back and a hood over it, the Voice's plate of pale iron on
+      // the back (a ring of rays, its light long out), a step before it
+      b.push([p.x, FL, p.z], [0, yawOf(p.face), 0]);
+      b.box('rune_ashlar', [1.0, 0.1, 1.0], { at: [0, 0.05, 0] });
+      b.box('rune_ashlar', [0.84, 0.46, 0.6], { at: [0, 0.33, -0.1] });
+      for (const s of [-1, 1]) b.box('rune_ashlar', [0.12, 0.8, 0.62], { at: [s * 0.44, 0.5, -0.1] });
+      b.box('rune_ashlar', [0.96, 2.3, 0.14], { at: [0, 1.15, -0.42] });
+      b.box('rune_ashlar', [1.06, 0.14, 0.56], { at: [0, 2.3, -0.2], rot: [0.12, 0, 0] });
+      b.box(runeIron, [1.1, 0.05, 0.6], { at: [0, 2.39, -0.2], rot: [0.12, 0, 0] });
+      b.lathe(runeIron, [{ y: -0.02, r: 0.24 }, { y: 0.02, r: 0.26 }], { segments: 14, at: [0, 1.5, -0.34], rot: [Math.PI / 2, 0, 0] });
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283; b.box(runeIronDark, [0.035, 0.16, 0.02], { at: [Math.cos(a) * 0.36, 1.5 + Math.sin(a) * 0.36, -0.34], rot: [0, 0, a - Math.PI / 2] }); }
+      b.box(runeIronDark, [0.5, 0.04, 0.3], { at: [0, 0.58, 0.0] });   // (a cushion's place, bare)
+      b.pop();
+    } else if (p.k === 'robes') {
+      // a robe left on the floor where one of the faithful took the Rite: the ash-grey wool slumped in a heap, its hood fallen
+      // back, the cord loose, the Rite's token of pale iron on it
+      b.push([p.x, FL, p.z], [0, p.rot || 0, 0]);
+      b.lathe(runeCloth, [{ y: 0.0, r: 0.42 }, { y: 0.08, r: 0.36 }, { y: 0.14, r: 0.18 }, { y: 0.15, r: 0.0 }], { segments: 9, scale: [1, 1, 0.7] });
+      b.lathe(runeClothDark, [{ y: 0.0, r: 0.2 }, { y: 0.12, r: 0.16 }, { y: 0.16, r: 0.0 }], { segments: 8, at: [0.3, 0, 0.12] });
+      for (const s of [-1, 1]) b.tube(runeCloth, [s * 0.1, 0.06, -0.05], [s * 0.42, 0.03, -0.2], 0.07, 0.05, { segments: 6 });
+      b.tube(runeClothDark, [-0.2, 0.08, 0.15], [0.25, 0.03, 0.32], 0.015, 0.015, { segments: 4 });
+      b.box(runeIron, [0.08, 0.02, 0.1], { at: [-0.04, 0.16, 0.06], rot: 0.3 });
+      b.pop();
+    } else if (p.k === 'rthrone') {
+      // the Ember Throne on its dais, empty: three steps of the black stone up to a seat of pale iron, its back a tall plate
+      // crowned with points of iron like flames, rune plates in its arms; the crater's black glass grown up over the dais's
+      // west side and the throne's foot, a sheet of it and spires out of it
+      b.push([p.x, FL, p.z], [0, yawOf(p.face), 0]); bn.push([p.x, FL, p.z], [0, yawOf(p.face), 0]);
+      for (let s = 0; s < 3; s++) b.box('rune_ashlar', [2.5 - s * 0.5, 0.18, 1.5 - s * 0.32], { at: [0, 0.09 + s * 0.18, -0.1 - s * 0.14] });
+      b.box(runeIron, [0.9, 0.12, 0.6], { at: [0, 0.98, -0.46] });
+      b.box(runeIronDark, [0.8, 0.44, 0.52], { at: [0, 0.74, -0.46] });
+      for (const s of [-1, 1]) { b.box(runeIron, [0.12, 0.42, 0.62], { at: [s * 0.46, 1.18, -0.46] }); b.push([s * 0.53, 1.18, -0.4], [0, s * Math.PI / 2, 0]); bn.push([s * 0.53, 1.18, -0.4], [0, s * Math.PI / 2, 0]); plate(0.24, glassR(p.seed + 3 + s)); b.pop(); bn.pop(); }
+      b.box(runeIron, [0.96, 1.9, 0.12], { at: [0, 1.95, -0.74] });
+      for (let k = -3; k <= 3; k++) { const h = 0.34 + (3 - Math.abs(k)) * 0.16; b.lathe(runeIron, [{ y: 0, r: 0.07 }, { y: h, r: 0.0 }], { segments: 5, at: [k * 0.14, 2.9, -0.74] }); }
+      b.push([0, 2.1, -0.67]); bn.push([0, 2.1, -0.67]); plate(0.44, R); b.pop(); bn.pop();
+      // the glass over its west side
+      b.box(glassBlack, [1.0, 0.3, 1.3], { at: [-1.05, 0.15, -0.1], rot: [0, 0.2, 0.18] });
+      for (const [u, v, h, rr, lx, lz] of [[-1.1, -0.5, 1.6, 0.18, -0.2, 0.1], [-0.8, 0.2, 1.0, 0.13, 0.15, 0.3], [-1.25, 0.25, 0.8, 0.12, -0.4, 0.2], [-0.55, -0.7, 1.2, 0.12, 0.1, -0.3], [-1.35, -0.2, 1.1, 0.14, -0.6, -0.1]])
+        glassPrism(b, glassBlack, u, 0.1, v, [lx, 1, lz], rr, h, R(u * 7));
+      glassPrism(b, glassClear, -0.95, 0.15, -0.15, [-0.3, 1, 0.2], 0.08, 0.7, R(3));
+      b.pop(); bn.pop();
+    } else if (p.k === 'rpit') {
+      // the Ember Pit: a kerb of pale iron round its mouth, plates set in it lit; far down the old fire's glow, a dull red
+      // (canon's dark pit; open, the steps go down into it to the Undervaults)
+      const hw = p.w / 2, hd = p.d / 2, Y = FL + 0.06;
+      for (const [cx, cz, sx, sz] of [[p.x, p.z - hd - 0.1, p.w + 0.4, 0.2], [p.x, p.z + hd + 0.1, p.w + 0.4, 0.2], [p.x - hw - 0.1, p.z, 0.2, p.d], [p.x + hw + 0.1, p.z, 0.2, p.d]]) b.box(runeIron, [sx, 0.12, sz], { at: [cx, Y, cz] });
+      for (let k = 0; k < Math.round(p.w); k++) { b.push([p.x - hw + 0.5 + k, Y + 0.065, p.z + hd + 0.1], [-Math.PI / 2, 0, 0]); bn.push([p.x - hw + 0.5 + k, Y + 0.065, p.z + hd + 0.1], [-Math.PI / 2, 0, 0]); plate(0.16, glassR(p.seed + k)); b.pop(); bn.pop(); }
+      const deep = p.open ? FL - 2.6 : FL - 4.2;
+      bn.quad(runeEmber, [[p.x - hw, deep, p.z - hd], [p.x + hw, deep, p.z - hd], [p.x + hw, deep, p.z + hd], [p.x - hw, deep, p.z + hd]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+      halo(bn, lavaHalo, p.x, p.z, Math.max(hw, hd) * 1.1, deep + 0.05);
+      if (!p.open) halo(bn, lavaHalo, p.x, p.z, Math.max(hw, hd) * 0.8, FL - 1.6);
+    }
+  }
+  const main = b.build('ember:rune').group; main.updateMatrixWorld(true);
+  const lit = bn.build('ember:rune:lit', { castShadow: false, receiveShadow: false }).group; lit.updateMatrixWorld(true);
   out.add(main, lit);
   out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
   return out;
@@ -3540,7 +3778,8 @@ async function placeEnv(list, region) {
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (H3: the Soulcracks' glass)   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
+    if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.rune) { const g = buildRune(p.rune.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (T6: the Ember Throne's runeplate)   // (H3: the Soulcracks' glass)   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); if (p.greatlamp.lit === false) g.userData.lampOut = { x: p.greatlamp.x, z: p.greatlamp.z }; game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)

@@ -10315,9 +10315,9 @@
       "clips": [
         {
           "key": "idle",
-          "clip": "Idle",
-          "frames": 8,
-          "fps": 6
+          "clip": "Blocking",
+          "frames": 6,
+          "fps": 4
         },
         {
           "key": "walk",
@@ -10356,14 +10356,15 @@
     },
     {
       "out": "npc_lucan_sing",
-      "variant": "N43",
+      "variant": "N42",
       "glow": 0,
       "clips": [
         {
           "key": "idle",
-          "clip": "Spellcasting",
-          "frames": 10,
-          "fps": 8
+          "clip": "Use_Item",
+          "frames": 8,
+          "fps": 4,
+          "to": 0.55
         },
         {
           "key": "walk",
@@ -10392,6 +10393,19 @@
           "frames": 8,
           "fps": 12,
           "once": true
+        },
+        {
+          "key": "sitdown",
+          "clip": "Sit_Floor_Down",
+          "frames": 8,
+          "fps": 10,
+          "once": true
+        },
+        {
+          "key": "sit",
+          "clip": "Sit_Floor_Idle",
+          "frames": 8,
+          "fps": 5
         }
       ],
       "gain": 0.6,
@@ -10430,6 +10444,71 @@
         "desat": 0.15,
         "contrast": 1.15
       }
+    },
+    {
+      "out": "npc_kindler_walk",
+      "variant": "N44",
+      "glow": 0,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_C",
+          "frames": 10,
+          "fps": 9
+        }
+      ],
+      "gain": 0.6,
+      "grade": {
+        "desat": 0.15,
+        "contrast": 1.15
+      }
+    },
+    {
+      "out": "npc_brother_luke",
+      "portrait": true,
+      "figure": {
+        "pose": [
+          "Use_Item",
+          0.45
+        ]
+      },
+      "variant": "N45",
+      "glow": 0,
+      "clips": [
+        {
+          "key": "idle",
+          "clip": "Idle",
+          "frames": 8,
+          "fps": 7
+        },
+        {
+          "key": "walk",
+          "clip": "Walking_B",
+          "frames": 10,
+          "fps": 10
+        },
+        {
+          "key": "fidget",
+          "clip": "Interact",
+          "frames": 10,
+          "fps": 8,
+          "once": true
+        },
+        {
+          "key": "look",
+          "clip": "Use_Item",
+          "frames": 8,
+          "fps": 7,
+          "once": true,
+          "to": 0.7
+        }
+      ]
     }
   ]
 }

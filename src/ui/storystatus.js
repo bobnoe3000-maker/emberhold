@@ -140,7 +140,8 @@ function greenwoodLeads(state, status) {
 
 // the Pale Heights (world doc v1.85 §3.4; H2, docs/heights-plan.md §4): the Cult's camp in the Frozen Hospice's yard while
 // its chapter's in hand; then the Pilgrims' Stair, up its cut steps to the Upper Stair, and Deacon Sumner on the Last
-// Ledge once you're up; (H3) the Soulcracks' three steps; (H4, H5) the Praetory's, the Chronicle's and the Charnel's
+// Ledge once you're up; (H3) the Soulcracks' three steps; (H4, H5) the Praetory's, the Chronicle's and the Charnel's;
+// (T4, T5) the last chapter's and the Undervaults'
 function heightsLeads(state, status) {
   const out = [], bosses = state.bosses || {}, q = (state.quests || {}).ch6_the_pilgrims_stair;
   if (status('ch6_the_frozen_hospice') === QS.ACTIVE) out.push({ id: 'hospice' });
@@ -157,6 +158,12 @@ function heightsLeads(state, status) {
   const set = SETS.heights || [], found = set.filter((f) => has(state.fragments, f)).length;
   if (found > 0 && found < set.length && !has(state.revealed, 'hospice_charnel')) out.push({ id: 'heightschronicle', n: found, of: set.length });
   if (has(state.revealed, 'hospice_charnel') && !has(state.sitesEntered, 'hospice_charnel')) out.push({ id: 'charnel' });
+  // (T4, docs/ember-throne-plan.md §5) Prior Anselm's last: into the Throne, down to the Pit, the Vessel; (T5) then the
+  // Undervaults under the Pit, and the company's best depth there once it's been in
+  const lv = (state.quests || {}).ch6_the_last_verse;
+  if (status('ch6_the_last_verse') === QS.ACTIVE && !bosses.the_vessel) out.push({ id: !lv || lv.step < 1 ? 'throne' : lv.step < 2 ? 'pit' : 'vessel' });
+  const best = (state.deep && state.deep.best) || 0;
+  if ((state.flags || {}).finale) out.push(best > 0 ? { id: 'undervaultsbest', n: best } : { id: 'undervaults' });
   return out;
 }
 

@@ -162,7 +162,7 @@ export const SITES = {
   // opens its gate (quests.js reveal); its door at the end of a causeway of plates across the glass (outdoor.js
   // THRONE_DOOR). Gates and stars; no raid (the finale is fought once; replayed as any hall after). Under its Pit, open
   // once the Vessel is broken (core.js), the Undervaults (`under`)
-  ember_throne: { name: 'The Ember Throne', region: 'heights', theme: 'runeplate', themes: ['runeplate', 'runeplate', 'runeplate'], base: 73, perFloor: 1, floors: 3, span: 3, plan: true, family: 'throne', families: ['throne', 'throne', 'pit'], rooms: [5, 5], layout: 'halls', band: true, hidden: true, noRaid: true, under: 'undervaults', bosses: { 3: 'the_vessel' }, dress: ['runeplate', 'runeplate', 'runeplate'], mix: 0xe7b3 },
+  ember_throne: { name: 'The Ember Throne', region: 'heights', theme: 'runeplate', themes: ['runeplate', 'runeplate', 'runeplate'], base: 73, perFloor: 1, floors: 3, span: 3, plan: true, family: 'throne', families: ['throne', 'throne', 'pit'], rooms: [3, 5], layout: 'halls', band: true, hidden: true, noRaid: true, under: 'undervaults', bosses: { 3: 'the_vessel' }, dress: ['runeplate', 'runeplate', 'runeplate'], mix: 0xe7b3 },
   // (T5, docs/ember-throne-plan.md §6) the Undervaults, the post-game: beneath the Throne, no bottom (`floors` 0), every
   // floor generated (no plan) on the runeplate kit and the crypt's and the chasm's stone by turns (`cycle`), its foes the pit's
   // and the throne's by turns; a level every two floors from 75 (`every`), a boss hall every fifth floor (`bossEvery`: the

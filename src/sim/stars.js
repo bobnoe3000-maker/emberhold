@@ -35,6 +35,7 @@ export const PAR = {
   pilgrims_stair: [9, 14],   // (H2: 9.1, pace.mjs three seeds)
   soulcracks: [10, 15],   // (H3: 10.1, pace.mjs three seeds)
   praetory: [11, 16],   // (H4: 11.6, pace.mjs three seeds)
+  ember_throne: [14, 20],   // (T2: pace.mjs three seeds; see docs/ember-throne-plan.md "The sim as built (T2–T5)")
   // one floor, no boss, and the secrets: pace.mjs walked to their end as the stars do (v1.146: the end room's chest, or the
   // vault), 3 seeds: medians 3.9, 5.0 (the inn, once its cellar hall had its chest), 6.6, 3.9, 7.5 min
   haddow_crypt: [4, 6], shuttered_inn: [5, 8], lamp_fort: [5, 7],   // (v1.151: the Lamp Fort, 4.1)

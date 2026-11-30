@@ -753,6 +753,14 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     }
     if (cmd.type === 'raidLeave') { if (raidOn && (raidOn.done || !battle.battle || battle.battle.quiet)) leaveRaid(raidOn.done ? 'won' : 'left'); return; }   // (never mid-fight, unless it's won)
     if (cmd.type === 'towerClimb') { if (inTower(world)) battle.towerClimb(); return; }
+    // (T4, docs/ember-throne-plan.md §5) the ending's last card: the company home to Frosthold from the broken Vessel's Pit.
+    // Only with the finale set, standing in the Ember Throne's last floor, its hall quiet (the Vessel broken), not on a raid
+    if (cmd.type === 'finaleHome') {
+      const S = SITES[curSite];
+      if (!state.flags.finale || curScene !== 'dungeon' || curSite !== 'ember_throne' || !S || state.depth !== S.floors - 1 || raidOn || away) return;
+      if (battle.battle && !battle.battle.quiet) return;
+      travel('town', 'temple', undefined, 'heights'); return;
+    }
     // (v1.150) on out of Solmere by another land's road: only standing in a Solmere road's mouth, to an open land that
     // has one and isn't this land (regions.js SOLMERE)
     if (cmd.type === 'solmere') {
