@@ -123,6 +123,8 @@ export const FORGE_AT = Object.freeze({ dx: 0.7, dy: 0.5 });
 export const WARN_R = Object.freeze({ heavy: 1.4, boss: 1.7 });
 /** a cornice's stretch where none was handed: four tiles along x at the moment's place (H2) @param {any} e */
 const spanAt = (e) => ({ x0: e.x - 2, y0: e.y, x1: e.x + 2, y1: e.y + 1 });
+/** the Legate's marked ground where none was handed: a band eight tiles by four round the moment's place (H4) @param {any} e */
+const groundAt = (e) => ({ x0: e.x - 4, y0: e.y - 2, x1: e.x + 4, y1: e.y + 2 });
 const ease = (u) => 1 - (1 - u) * (1 - u), clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** a small deterministic scatter: the k-th number of a moment */
 const rnd = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -798,14 +800,14 @@ export function createSkillFX(P) {
     // lamp's light sinking from his head to the floor and a faint ring as it goes out
     guard_lie(ctx) {
       const { t, Tq } = ctx, u = ease(clamp01(t / 1.0)), k = clamp01((MORE.guard_lie - t) / 0.5);
-      over(Tq, 0.6); disc(Tq.sx, Tq.sy - 34 + 30 * u, 2.4 - 1.2 * u, 1.3 * (1 - u * 0.7) * k, 1); flush(C.lampHot, 1.0);
-      if (u > 0.8) { const f = (u - 0.8) / 0.2; under(Tq); ring(Tq, 0.3 + 0.7 * f, 0.7 * (1 - f) * k, 1.2); flush(C.lamp, 0.9); }
+      over(Tq, 0.6); for (let i = 0; i < 3; i++) { const v = Math.max(0, u - i * 0.08); disc(Tq.sx + (i - 1) * 2, Tq.sy - 34 + 30 * v, 2.4 - 1.2 * v - i * 0.4, (1.3 - i * 0.35) * (1 - v * 0.7) * k, 1); } flush(C.lampHot, 1.0);   // (the mote and its fading trail)
+      under(Tq); ring(Tq, 0.3 + 0.7 * u, (u > 0.8 ? 0.7 * (1 - (u - 0.8) / 0.2) : 0.25 * u) * k, 1.2); flush(C.lamp, 0.9);
     },
     // the Glass Legate calls the hall to attention ('bossAttention' coming, e.ground the marked tiles x0 ≤ x < x1, y0 ≤ y < y1):
     // the ground's edge drawn round it in the old harness's gilt, brightening, and chevrons running in from its two long
     // edges to its middle line as the call comes
     boss_attention_told(ctx) {
-      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_attention_told, u = clamp01(t / life), G = e.ground; if (!G) return;
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_attention_told, u = clamp01(t / life), G = e.ground || groundAt(e);
       const c = [P(G.x0, G.y0), P(G.x1, G.y0), P(G.x1, G.y1), P(G.x0, G.y1)];
       under(c[2]); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4], n = Math.ceil(Math.hypot(q.sx - p.sx, q.sy - p.sy) / 3); for (let j = 0; j <= n; j++) { const v = j / n, tw = (j + Math.floor(t * 18)) % 4 < 2 ? 1 : 0.45; disc(p.sx + (q.sx - p.sx) * v, p.sy + (q.sy - p.sy) * v, 1.4, (0.35 + 0.75 * u) * tw, 1); } }
       flush(C.attn, 1.1);
@@ -822,7 +824,7 @@ export function createSkillFX(P) {
     // the call held ('bossAttention' landed, its life the hold; e.reached those held): the ground's edge steady and bright, a
     // thin wash over it breathing, and on each held foe a gilt ring and a post of light up through him (ended early by 'ended')
     boss_attention(ctx) {
-      const { t, e, P, R } = ctx, life = e.life || MORE.boss_attention, G = e.ground; if (!G) return;
+      const { t, e, P, R } = ctx, life = e.life || MORE.boss_attention, G = e.ground || groundAt(e);
       const k = clamp01(t / 0.15) * clamp01((life - t) / 0.4), br = 0.85 + 0.15 * Math.sin(t * 4);
       const c = [P(G.x0, G.y0), P(G.x1, G.y0), P(G.x1, G.y1), P(G.x0, G.y1)];
       if (t < 0.25) { const f = 1 - t / 0.25; under(c[2]); for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; seg(p.sx, p.sy, q.sx, q.sy, 1.5 * f, 1.5 * f, 1.6); } flush(C.attnHot, 1.3); }
