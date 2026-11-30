@@ -48,7 +48,7 @@ function pit(seed = 20260807, lv = 75) {
   sim.state.party.forEach((m, i) => { if (i) { m.x = m.px = p.x + (i === 1 ? 1 : -1); m.y = m.py = p.y; } });
   return sim;
 }
-const vesselOf = (sim) => (sim.world.enemies || []).find((e) => e.boss === 'the_vessel');
+const vesselOf = (sim) => (sim.world.enemies || []).find((e) => e.boss === 'the_vessel' && !(e.spawn > 0));   // (risen: its turn has begun)
 
 test('the Ember Throne: three authored floors of the runeplate kit, 73–75, hidden till Into Her Hand, no raid; the Vessel in the Pit', () => {
   const S = SITES.ember_throne, P = PLANS.ember_throne;
@@ -91,7 +91,7 @@ test('its floors as built: levels a floor, the rooms before each hall a level up
     const st = ws[2].structs.find((s) => s.id.startsWith('stairsdown'));
     assert.ok(st && st.look === 'ember_pit'); assert.ok(hasFloorBelow('ember_throne', 2)); assert.equal(underAt('ember_throne', 2), 'undervaults'); assert.equal(underAt('ember_throne', 1), null);
     const pr = ws[2].level.rooms.find((r) => r.part === 'the_ember_pit'); assert.ok(ws[2].stairwell.y0 <= pr.y0 + 8, 'against its back wall');
-    for (const w of ws) { assert.deepEqual(dressingFaults(w).filter((f) => f.rule !== 'light'), [], `keep-clear floor ${w.depth + 1}`); assert.deepEqual(lineRuns(w), [], `no lined-up runs floor ${w.depth + 1}`); }
+    for (const w of ws) { assert.deepEqual(dressingFaults(w), [], `keep-clear floor ${w.depth + 1}`); assert.deepEqual(lineRuns([...w.props].map(([k, kind]) => { const [x, y] = k.split(',').map(Number); return { kind, x, y }; })), [], `no lined-up runs floor ${w.depth + 1}`); }
   }
 });
 
@@ -126,7 +126,7 @@ test('the Vessel opens: in the Pit\'s mouth, Lucan bound at the rim between his 
   const rank = sim.world.enemies.filter((o) => landed.ids.includes(o.id));
   assert.ok(rank.every((o) => o.kind === 'rite_risen' && o.feeder && o.rank));
   // a feeder that reaches the pit feeds it RANKS_FEED of its life, and is gone
-  e.hp = Math.round(e.maxHp * 0.8); const f = rank[0]; f.x = e.x + 1; f.y = e.y + 0.5; const hp0 = e.hp;
+  e.hp = Math.round(e.maxHp * 0.8); const f = rank[0]; f.spawn = 0; f.x = e.x + 1; f.y = e.y + 0.5; const hp0 = e.hp;
   sim.tick();
   const fed = ev.find(([k]) => k === 'bossFed'); assert.ok(fed, 'fed');
   assert.equal(fed[1].eid, f.id); assert.equal(fed[1].heal, Math.round(e.maxHp * RANKS_FEED)); assert.ok(e.hp >= hp0 + fed[1].heal - 2);
