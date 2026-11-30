@@ -1942,6 +1942,43 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await ctx.close(); await b.close();
   }
 }
+// 25. The ending (docs/ember-throne-plan.md §5, T4; src/ui/ending.js): the Vessel's first break plays content/ending.json's
+// cards over everything, a line a tap, with no Skip the first time; then the credits (the makers, and the sources read from
+// assets/CREDITS.md and src/vendor/README.md), then the card back at Frosthold, whose button sends the company home (the
+// sim's finaleHome) and lets the game go on. Replayed from the Journal's end card it can be skipped. All of it text.
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(`${base}/index.html?dev&notitle&world=off&scene=town&region=heights`);
+    await p.waitForFunction(() => !!globalThis.__sim, null, { timeout: 60000 * SLOW });
+    await p.evaluate(() => { try { localStorage.removeItem('emberfall.endingSeen'); } catch { /* */ } globalThis.__sim.bus.emit('finale', { first: true }); });
+    await p.waitForSelector('#ending.on', { timeout: 10000 * SLOW });
+    const first = await p.evaluate(() => ({ h: document.querySelector('#ending h2').textContent, lines: document.querySelectorAll('#ending p.in').length, skip: !!document.querySelector('#ending .skip'), html: /<[a-z]/i.test(document.querySelector('#ending .box').textContent) }));
+    const tick0 = await p.evaluate(() => globalThis.__sim.state.tick); await p.waitForTimeout(400); const tick1 = await p.evaluate(() => globalThis.__sim.state.tick);
+    let credits = '', after = '';
+    for (let i = 0; i < 60 && !after; i++) {
+      await p.locator('#ending').click({ position: { x: 195, y: 300 } });
+      const t = await p.evaluate(() => ({ credits: !!document.querySelector('#ending .credits'), go: document.querySelector('#ending button.go')?.textContent || '', text: document.querySelector('#ending .box')?.innerText || '' }));
+      if (t.credits) credits = t.text; if (t.go) after = t.go;
+    }
+    await p.locator('#ending button.go').click();
+    await p.waitForFunction(() => !document.querySelector('#ending.on'), null, { timeout: 5000 * SLOW }).catch(() => null);
+    const tick2 = await p.evaluate(() => globalThis.__sim.state.tick); await p.waitForTimeout(400); const tick3 = await p.evaluate(() => globalThis.__sim.state.tick);
+    check('ending: the Vessel broken, its cards over everything, the sim held, a line at a time, no Skip the first time; then the credits with their sources; then home',
+      first.h === 'Stop' && first.lines === 1 && !first.skip && !first.html && tick1 === tick0 && /Emberfall/.test(credits) && /KayKit/.test(credits) && /preact/.test(credits) && /Thank you for playing/.test(credits) && /Frosthold/.test(after) && tick3 > tick2 && errs.length === 0,
+      JSON.stringify({ first, tick0, tick1, tick2, tick3, credits: credits.slice(0, 80), after }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    await p.evaluate(() => window.dispatchEvent(new CustomEvent('ending-replay')));
+    await p.waitForSelector('#ending.on', { timeout: 10000 * SLOW });
+    const skip = await p.locator('#ending .skip').count();
+    if (skip) await p.locator('#ending .skip').click();
+    const last = await p.evaluate(() => document.querySelector('#ending button.go')?.textContent || '');
+    await p.locator('#ending button.go').click().catch(() => null);
+    check('ending: replayed from the Journal it can be skipped to its last card, which only closes it', skip === 1 && last === 'Close', JSON.stringify({ skip, last }));
+    await ctx.close(); await b.close();
+  }
+}
 srv.close();
 const ok = results.length > 0 && results.every(Boolean);
 console.log(ok ? 'BROWSER_OK' : 'BROWSER_FAIL');
