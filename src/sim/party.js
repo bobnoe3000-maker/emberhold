@@ -153,7 +153,7 @@ export function rollHero(seed, cls, n) {
 
 // (Brannoc was a fighter's name here; he's a found companion now, M5, and there's only one of him)
 const NAMES = {
-  fighter: ['Garruk', 'Dunstan', 'Hild', 'Torvald', 'Maera', 'Osric'],
+  fighter: ['Garruk', 'Dunstan', 'Hulda', 'Torvald', 'Maera', 'Osric'],   // (H2: Hulda, not Hild: Sister Hild of the Frozen Hospice is canon's)
   rogue: ['Pell', 'Osk', 'Tamsin', 'Lark', 'Vesna', 'Quill'],   // (Wren is the Fens' found companion now: world doc v1.29)
   mage: ['Sigrun', 'Ilsabet', 'Corwin', 'Aveline', 'Merrow', 'Thane'],
   cleric: ['Maren', 'Aldous', 'Wenna', 'Cuthbert', 'Edda', 'Rowan'],

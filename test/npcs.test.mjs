@@ -21,7 +21,7 @@ test('Thornwick\'s people stand in Thornwick: the named on tiles you walk round,
   assert.deepEqual(sim.world.npcs.map((n) => n.id).sort(), Object.keys(NPCS).filter((k) => NPCS[k].region === 'vale' && !NPCS[k].found).sort(), 'all nine (a found companion waits in his dungeon)');
   for (const n of sim.world.npcs) assert.equal(isWalkable(sim.world, n.x, n.y), !!n.folk, `${n.id}: ${n.folk ? 'a walker' : 'solid'}`);
   const again = town().world.npcs; assert.deepEqual(again.map((n) => [n.id, n.x, n.y]), sim.world.npcs.map((n) => [n.id, n.x, n.y]));   // the same spots every time
-  assert.equal(town('heights').world.npcs.length, 0);
+  assert.deepEqual(town('heights').world.npcs.map((n) => n.id), ['prior_anselm'], 'Frosthold: Prior Anselm at the chapel (H2); Sister Hild is out at the Hospice');
   // (v1.124, Act III) Ashgate's nine stand in Ashgate, every one placed (Thornwick's spots, one for one); Tamsin waits in the Cold Seam
   const ash = town('reach').world.npcs;
   assert.deepEqual(ash.map((n) => n.id).sort(), Object.keys(NPCS).filter((k) => NPCS[k].region === 'reach' && !NPCS[k].found).sort());

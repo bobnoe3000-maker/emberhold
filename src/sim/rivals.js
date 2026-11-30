@@ -156,9 +156,9 @@ export const ALL_TRIALS = Object.freeze({ fighter: 1, rogue: 1, mage: 1, cleric:
 /**
  * one rival: a member of the class at the level, its kit by grade, its points spent (attributes on its class's build,
  * skill ranks round its loadout, the share its grade spends), on its manner's stance
- * @param {{ id: string, name: string, cls: string, level: number, grade: string, manner?: string, bow?: boolean, actor?: string, appearance?: any }} o
+ * @param {{ id: string, name: string, cls: string, level: number, grade: string, manner?: string, bow?: boolean, weapon?: string, actor?: string, appearance?: any }} o
  */
-export function makeRival({ id, name, cls, level, grade, manner = 'balanced', bow = false, actor, appearance }) {
+export function makeRival({ id, name, cls, level, grade, manner = 'balanced', bow = false, weapon, actor, appearance }) {
   const G = GRADES[grade] || GRADES.steady, M = MANNERS[manner] || MANNERS.balanced, lv = Math.max(1, Math.floor(level));
   const m = /** @type {any} */ (makeMember(id, name, cls, lv));
   if (actor) m.actor = actor;
@@ -167,7 +167,7 @@ export function makeRival({ id, name, cls, level, grade, manner = 'balanced', bo
   const ilv = Math.max(1, lv - G.old);
   for (const [slot, it] of Object.entries(m.gear)) {
     if (!it) continue;
-    const base = slot === 'weapon' && cls === 'rogue' && bow ? 'huntbow' : it.base;
+    const base = slot === 'weapon' && weapon ? weapon : slot === 'weapon' && cls === 'rogue' && bow ? 'huntbow' : it.base;   // (weapon: a base of its own, H2: the Redhand's crossbows, battle.js ALLY_BANDS)
     const n = makeItem(base, ilv, G.rarity, { uid: `${id}:${slot}` }); if (G.up) n.up = G.up;
     m.gear[slot] = n;
   }

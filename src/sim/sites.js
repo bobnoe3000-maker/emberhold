@@ -29,10 +29,13 @@
 // again (core.js). `parked` sites are out of play, kept for a land not built yet (the Reach): no way in, on no overland.
 // `themes` / `families` give a floor its own look and foes (by depth); `dress` its dressing kit (world.js DRESS: the
 // furniture, the pools, the light's tint), floor by floor.
+// (H2, docs/heights-plan.md §4) A `climb` site goes up, not down: its floors count up the mountain (depth 0 the foot), its
+// way on is steps cut up the rock (world.js `cut_stair`), and every word for a floor or its way on says so (climbs(),
+// floorWords(): the compass, the HUD, the minimap, the World map). The sim's depth is the same either way.
 
 import { PLANS } from './plans.js';
 
-/** @typedef {{ name: string, region: string, theme: string | null, base: number, perFloor: number, floors: number, span?: number, plan?: boolean, family: string, rooms: [number, number] | null, layout?: 'caverns' | 'halls', flat?: boolean, hidden?: boolean, minLevel?: number, bosses?: Record<number, string>, families?: string[], themes?: string[], dress?: string[], vault?: string, band?: boolean, secret?: boolean, side?: boolean, parked?: boolean, arena?: boolean, menu?: boolean, mix: number }} SiteDef */   // (menu: reached from ☰, no way in on its land: the Mere Tower, v1.112)
+/** @typedef {{ name: string, region: string, theme: string | null, base: number, perFloor: number, floors: number, span?: number, plan?: boolean, family: string, rooms: [number, number] | null, layout?: 'caverns' | 'halls', flat?: boolean, hidden?: boolean, minLevel?: number, bosses?: Record<number, string>, families?: string[], themes?: string[], dress?: string[], vault?: string, band?: boolean, secret?: boolean, side?: boolean, parked?: boolean, arena?: boolean, menu?: boolean, climb?: boolean, mix: number }} SiteDef */   // (menu: reached from ☰, no way in on its land: the Mere Tower, v1.112)
 /** @type {Record<string, SiteDef>} */
 export const SITES = {
   // the Hollow Vale, 1–9: a crypt, a fort that goes down into a cave, a drowned chapel; the Ninth Milestone its secret
@@ -118,10 +121,6 @@ export const SITES = {
   // (the owner, 2026-11-23, from a reference: "the reaches, high up on the ramparts": the ramparts kit, plans.js high_ramparts;
   // parked, a prototype for review, on no land yet)
   high_ramparts: { name: 'The High Ramparts', region: 'reach', theme: 'dread', base: 22, perFloor: 0, floors: 1, plan: true, family: 'yards', rooms: [5, 5], layout: 'halls', flat: true, parked: true, mix: 0x4a3b },
-  // (docs/dungeon-looks-plan.md item 13, docs/pass-dungeon.md: the `pass` kit, a mountain pass in the open air, from the
-  // owner's three references; plans.js pilgrims_stair. Parked, a prototype on no land until the Heights' dungeons are
-  // built; the Redhand turning to hold the Stair, as the catalogue's beat has it, stand in for its frost revenants)
-  pilgrims_stair: { name: "The Pilgrims' Stair", region: 'heights', theme: 'dread', base: 62, perFloor: 0, floors: 1, plan: true, family: 'redhand', rooms: [5, 5], layout: 'halls', flat: true, parked: true, dress: ['pass'], mix: 0x5a17 },
   // (item 10: the `frostkeep` look, the barracks kit's fortress rooms frozen; plans.js praetory. Parked as the Stair is;
   // Highmarch's legionaries stand in for the Praetorians)
   praetory: { name: 'The Praetory', region: 'heights', theme: 'dread', base: 70, perFloor: 0, floors: 1, plan: true, family: 'siege', rooms: [5, 5], layout: 'halls', flat: true, parked: true, dress: ['frostkeep'], mix: 0x9a70 },
@@ -136,6 +135,12 @@ export const SITES = {
   // first tithe was taken and a hedge-caller lies under the threshold; found by the Greenwood's Chronicle set (lore.js
   // SET_REVEALS); no boss, its vault the clans' half of the first tally. Its door in the wood's south-west (GREENWOOD.firstbarn)
   first_barn: { name: 'The First Barn', region: 'greenwood', theme: 'storehouse', base: 60, perFloor: 0, floors: 1, plan: true, family: 'barn', rooms: [5, 5], layout: 'halls', flat: true, hidden: true, secret: true, vault: 'the_clans_half', dress: ['granary'], mix: 0xf1b4 },
+  // (docs/dungeon-looks-plan.md item 13, docs/pass-dungeon.md: the `pass` kit, a mountain pass in the open air, from the
+  // owner's three references; plans.js pilgrims_stair) a prototype until (H2, docs/heights-plan.md §4) it was un-parked as
+  // the Heights' first band (61–64): the Lower Stair (the prototype made a band floor) and the Upper Stair, the Redhand
+  // turning on its Bell Ledge, the Cult's rearguard on the Last Ledge. It climbs (`climb`): its floors go up, not down.
+  // Its door the Frozen Hospice's north-east gate (outdoor.js HEIGHTS.hospice)
+  pilgrims_stair: { name: "The Pilgrims' Stair", region: 'heights', theme: 'dread', themes: ['dread', 'dread'], base: 61, perFloor: 2, floors: 2, span: 4, plan: true, family: 'stair', families: ['stair', 'upper'], rooms: [5, 5], layout: 'halls', band: true, climb: true, bosses: { 2: 'rearguard' }, dress: ['pass', 'pass'], mix: 0x5a17 },
 };
 export const SITE_IDS = Object.keys(SITES);
 
@@ -170,6 +175,17 @@ export const themeAt = (id, depth) => { const s = siteOf(id); return (s.themes &
 export const familyAt = (id, depth) => { const s = siteOf(id); return (s.families && s.families[depth]) || s.family; };
 /** a floor's dressing kit (world.js DRESS), or null: dressed by its family, as before @param {string} id @param {number} depth */
 export const dressAt = (id, depth) => { const s = siteOf(id); return (s.dress && s.dress[depth]) || null; };
+/** does this site climb (its way on up, not down)? @param {string | undefined | null} id */
+export const climbs = (id) => !!(id && SITES[id] && SITES[id].climb);
+/** the words a site's floors and ways take (H2): a climbing site's floors are climbed to, its way on goes up, its way back
+ *  down; every other site's go down and back up. `floor` the HUD's word for a floor ("depth 2", "floor 2"), `on` the way
+ *  on's row, `back` the way back's, `onward` / `backward` the toasts' verbs, `none` a last floor's way on that isn't
+ *  there, `up` whether the way on goes up (the minimap's mark) @param {string | undefined | null} id */
+export function floorWords(id) {
+  return climbs(id)
+    ? { floor: 'floor', on: 'Climb', back: 'Steps down', onward: 'climbed', backward: 'went back down', none: 'no way on up', out: 'Go back down first.', up: true }
+    : { floor: 'depth', on: 'Stairs down', back: 'Stairs up', onward: 'descended', backward: 'climbed', none: 'no way down', out: 'Climb out first.', up: false };
+}
 /** play time a secret site stays sealed once its vault is opened (seconds of sim time: two hours of play) */
 export const SECRET_REST = 7200;
 /** can the party go in? (not hidden, or revealed) @param {string} id @param {Set<string> | string[]} revealed */

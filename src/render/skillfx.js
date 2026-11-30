@@ -58,6 +58,8 @@ const C = {
   // laurel's gilt and the shields' steel; Lucan's song a pale gold, never the warnings' red (nothing lands where it goes)
   // (Hollin Ford Barn, v1.167) the Reeve's Clerk's tally: the tithe-lamp's amber, a ledger's ink-brass
   tally: [255, 176, 70], tallyHot: [255, 232, 180],
+  // (the Pilgrims' Stair, H2) the cornice's snow catching the cold sun, its spindrift; the Redhand's red turned friendly
+  snow: [200, 232, 255], snowHot: [246, 252, 255], redhand: [255, 110, 80],
   // (the rest of the Greenwood: the wood's green for the Warden's roots, the great lamp's gold for the Tithe-Reeve's cages)
   rootHot: [210, 255, 170], bark: [120, 90, 50], tithe: [255, 206, 110], titheHot: [255, 244, 210],
   glance: [214, 226, 255], glanceHot: [255, 250, 236], gilt: [255, 206, 110], steel: [190, 210, 240], song: [255, 222, 150], songHot: [255, 246, 220],
@@ -79,7 +81,10 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   boss_mark_told: 1.5, boss_mark: 6, tally_mark: 4,
   // (the rest of the Greenwood, §4c–§4d: the Tally's bead told and moved, the Green Warden's roots told and taken, the
   // Tithe-Reeve's cage opened)
-  boss_beads_told: 1.5, boss_beads: 1.0, boss_roots_told: 1.6, boss_roots: 1.1, boss_cage: 1.3 };
+  boss_beads_told: 1.5, boss_beads: 1.0, boss_roots_told: 1.6, boss_roots: 1.1, boss_cage: 1.3,
+  // (H2, the Pilgrims' Stair: the rearguard's cornice told (its wind) and going over the drop; the snow kicked up round one
+  // knocked down off it; a Redhand crossbow turning to the company's side on the Bell Ledge)
+  boss_cornice_told: 2, boss_cornice: 1.4, knock_dust: 1.0, ally_join: 1.2 };
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -104,6 +109,8 @@ export const FORGE_BEAT = Object.freeze({ first: 0.35, every: 0.6 });
 export const FORGE_AT = Object.freeze({ dx: 0.7, dy: 0.5 });
 /** a heavy blow's warning ring, tiles (Emberlit's, and Luminati's from it: hybrid.js) */
 export const WARN_R = Object.freeze({ heavy: 1.4, boss: 1.7 });
+/** a cornice's stretch where none was handed: four tiles along x at the moment's place (H2) @param {any} e */
+const spanAt = (e) => ({ x0: e.x - 2, y0: e.y, x1: e.x + 2, y1: e.y + 1 });
 const ease = (u) => 1 - (1 - u) * (1 - u), clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** a small deterministic scatter: the k-th number of a moment */
 const rnd = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -652,6 +659,49 @@ export function createSkillFX(P) {
       over(Tq, 0.5); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + seed, d = 6 + 16 * u; seg(Tq.sx + Math.cos(a) * 5, Tq.sy - 14 + Math.sin(a) * 4, Tq.sx + Math.cos(a) * d, Tq.sy - 14 + Math.sin(a) * d * 0.6, 1.0 * k, 0.4 * k, 0.6); } flush(C.tithe, 1.1);
       over(Tq, 0.8); column(Tq.sx, Tq.sy - 10, 60 * u, 3.0, 1.2 * k); star(Tq.sx, Tq.sy - 10 - 60 * u, 6 * k + 2, 1.2 * k); flush(C.titheHot, 1.2);
       if (Cq && Math.hypot(Cq.sx - Tq.sx, Cq.sy - Tq.sy) > 4) { under(Cq); ring(Cq, 1.1 + 0.6 * u, 1.3 * k, 1.8); flush(C.tithe, 1.2); over(Cq, 0.6); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, d = 18 + 14 * u; disc(Cq.sx + Math.cos(a) * d, Cq.sy - 40 + Math.sin(a) * d * 0.5 + 8 * u, 2.2 * k, 0.8 * k, 1); } flush(C.titheHot, 1.1); }
+    },
+    // ── the Pilgrims' Stair's (H2) ──────────────────────────────────────────────────────────────────────────────────
+    // the rearguard marks a stretch of the cornice ('bossCornice' coming, e.span: tiles x0 ≤ x < x1, y0 ≤ y < y1): the snow
+    // along it glints cold as it loosens, the glints thickening and running together as it comes, and spindrift
+    // lifting off its edge (the cracks and the lip's shiver are Luminati's: world.js cornice)
+    boss_cornice_told(ctx) {
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_cornice_told, u = clamp01(t / life), S = e.span || spanAt(e);
+      const a = P(S.x0 + 0.5, S.y0 + 0.5), b = P(S.x1 - 0.5, S.y1 - 0.5), n = 18;
+      over(a, 0.1);
+      for (let i = 0; i <= n; i++) { const v = i / n, x = a.sx + (b.sx - a.sx) * v, y = a.sy + (b.sy - a.sy) * v, on1 = rnd(seed, i) < 0.35 + 0.65 * u, tw = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.7);
+        if (on1) disc(x, y - 1, 1.2 + 1.4 * u, (0.35 + 0.65 * u) * tw, 1); }
+      flush(C.snowHot, 1.1);
+      over(a, 0.3);
+      for (let i = 0; i < 8; i++) { const v = (t * 0.7 + i / 8) % 1, w = rnd(seed, i + 9), x = a.sx + (b.sx - a.sx) * w, y = a.sy + (b.sy - a.sy) * w; disc(x + 10 * v, y - 4 - 14 * v, 2 + 3 * v, 0.4 * u * (1 - v), 1.6); }
+      flush(C.snow, 1.0);
+    },
+    // it goes ('bossCornice' landed): a flash along the stretch, and the snow off its edge pouring down past it into the
+    // drop in streaks and lumps (Luminati breaks the lip away and throws its powder: world.js)
+    boss_cornice(ctx) {
+      const { t, e, P, seed } = ctx, S = e.span || spanAt(e);
+      const a = P(S.x0 + 0.5, S.y0 + 0.5), b = P(S.x1 - 0.5, S.y1 - 0.5);
+      if (t < 0.25) { const f = 1 - t / 0.25; over(a, 0.2); for (let i = 0; i <= 12; i++) { const v = i / 12; disc(a.sx + (b.sx - a.sx) * v, a.sy + (b.sy - a.sy) * v - 2, 3 + 3 * (1 - f), 1.1 * f, 1.4); } flush(C.snowHot, 1.3); }
+      over(a, 0.4);
+      for (let i = 0; i < 16; i++) {
+        const w = rnd(seed, i), d = 0.05 * rnd(seed, i + 3), tt = t - d; if (tt <= 0) continue;
+        const life2 = 0.9 + 0.4 * rnd(seed, i + 5); if (tt > life2) continue;
+        const f = 1 - tt / life2, x = a.sx + (b.sx - a.sx) * w + 8 * tt, y = a.sy + (b.sy - a.sy) * w + 30 * tt + 160 * tt * tt;
+        seg(x, y - 6 - 10 * tt, x, y, 0.3 * f, 0.9 * f, 1.4); disc(x, y, 1.6, 0.7 * f, 1);
+      }
+      flush(C.snow, 1.1);
+    },
+    // one knocked down off it ('bossCornice' tids): the snow kicked up round them in a ring and a puff, settling
+    knock_dust(ctx) {
+      const { t, Tq, seed } = ctx, u = ease(clamp01(t / 0.45)), k = clamp01((MORE.knock_dust - t) / 0.6);
+      under(Tq); ring(Tq, 0.35 + 0.9 * u, 0.9 * k, 1.8); pool(Tq, 0.5 + 0.5 * u, 0.25 * k); flush(C.snow, 1.1);
+      over(Tq, 0.3); for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU + seed, [x, y] = on(Tq, 0.3 + 0.7 * u, th, 4 + 10 * u * rnd(seed, i)); disc(x, y, 2 + 3 * u, 0.4 * k, 2); } flush(C.snowHot, 1.0);
+    },
+    // a Redhand crossbow turns to the company's side ('redhandTurn'): the Company's red flaring at their feet and gone
+    // into a friend's ring (their ring is the party's after)
+    ally_join(ctx) {
+      const { t, Tq } = ctx, u = ease(clamp01(t / 0.4)), k = clamp01((MORE.ally_join - t) / 0.6);
+      under(Tq); ring(Tq, 1.3 - 0.6 * u, 1.1 * k, 1.8); pool(Tq, 0.7, 0.25 * k); flush(C.redhand, 1.1);
+      if (t < 0.5) { const f = 1 - t / 0.5; over(Tq, 0.5); column(Tq.sx, Tq.sy, 50 * u, 3, 0.7 * f); flush(C.redhand, 1.0); }
     },
     // a tallyman's weight strikes home ('combat' tally): a smaller mark on who it struck while it holds, a thin ring and
     // three notches, dimmer than the Clerk's own (he marks for more)

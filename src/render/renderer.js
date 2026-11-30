@@ -25,7 +25,7 @@ import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
 import { createSkillFX, LUM_LOOKS, LUM_HOLDS, FORGE_BEAT, FORGE_AT } from './skillfx.js';
-import { siteOpen, bossAt } from '../sim/sites.js';
+import { siteOpen, bossAt, floorWords } from '../sim/sites.js';
 import { shrineKind } from '../sim/shrines.js';
 import { WARDENS } from '../sim/tower.js';
 import { familyOf, BOSSES, halved, roomBossAway, BOSS_BACK } from '../sim/battle.js';
@@ -86,7 +86,12 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   // on the hound's bones) and the thorn-wardens (the reeves' Ashbound door-wardens, the wood grown over them); the Tally
   // chained to his great frame, the Green Warden under his branches, the Tithe-Reeve with his ledger and hook; the Unpaid,
   // the Greenwood's region boss, the Root Granary's host bound as one great sheaf
-  boar: 'enemy_boar', thornwarden: 'enemy_thornwarden', the_tally: 'boss_the_tally', green_warden: 'boss_green_warden', tithe_reeve: 'boss_tithe_reeve', the_unpaid: 'boss_unpaid' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
+  boar: 'enemy_boar', thornwarden: 'enemy_thornwarden', the_tally: 'boss_the_tally', green_warden: 'boss_green_warden', tithe_reeve: 'boss_tithe_reeve', the_unpaid: 'boss_unpaid',
+  // (the Pilgrims' Stair, docs/heights-plan.md §3, §4; variants PS1–PS4, PSB1) the frost revenants (the Ashbound warrior rimed,
+  // ice on the bone), the snow-wolves (the wood's wolf in a white coat, a blue-grey saddle), the Cult's inner circle (the
+  // furnace-priest in coal-red and gold under black bearskin, a censer), its zealots (hooded, the ember-edged brand) and the
+  // rearguard on the Last Ledge (the inner priest grown grand, the iron crown tipped in embers, the great censer)
+  revenant: 'enemy_revenant', snowwolf: 'enemy_snowwolf', inner_priest: 'enemy_inner_priest', zealot: 'enemy_zealot', rearguard: 'boss_rearguard' };   // (v1.53) the Cold Seam's: a slag hauler, the hod on his back; Gritch, a goblin in a dead foreman's lamp-hat   // (v1.105) the Kingstone: the golem drawn twice its size (BIG), four times a man
 // the Mere Tower's wardens (sim tower.js): baked tall as the bosses are (tools/actor-lab variants W1–W10), named on the boss bar
 for (const id of Object.keys(WARDENS)) ENEMY_ACTOR[id] = 'boss_' + id.slice('warden_'.length);
 /** a stand's banners (camps.js `stand`), by its camp: its first wave's call, each wave's sub after, and when it's held (and
@@ -111,7 +116,7 @@ const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 // holly hybrid.js ELITE_PARTS); its bar kept as an elite's, over its head
 const ELITE_BIG = /** @type {Record<string, number>} */ ({ thornwarden: 1.22 });
 const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.kind]) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
-const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid']));   // (they rise from the ground and shamble)
+const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid', 'enemy_revenant']));   // (they rise from the ground and shamble)
 // (Hollin Ford Barn, greenwood-plan.md §3: the barn-wights in "the ghost look the Fallen have") a kind drawn half seen,
 // the room through it: its model's opacity 1 − this, as a Fallen member's is (hybrid.js fade). Its team ring stays
 const GHOSTLY = /** @type {Record<string, number>} */ ({ enemy_barnwight: 0.32 });
@@ -412,7 +417,7 @@ export function createRenderer(canvas, sim, input) {
   props = withExit(props);
   let banner = null;
   let bannerNext = null;   // (a banner that follows the one up when it's done, on the renderer's clock: Brine Cross's two, v1.152)
-  const sceneTitle = () => (sim.world.kind === 'dungeon' ? `${sim.world.siteName || 'The Old Barrows'} · depth ${sim.state.depth + 1}` : sim.world.name);
+  const sceneTitle = () => (sim.world.kind === 'dungeon' ? `${sim.world.siteName || 'The Old Barrows'} · ${floorWords(sim.world.site).floor} ${sim.state.depth + 1}` : sim.world.name);   // (H2: a climbing site's floors are floors, not depths)
   const hiddenHere = (L) => !!L.site && !siteOpen(L.site, sim.state.revealed || []);   // a site not found yet has no name on the Vale
   sim.bus.on('levelChanged', () => { liveBolts.clear(); transit = { fadeFrom: 0 }; fol.length = 0; props = withExit(buildProps(sim.world.seed)); terrValid = false; outMap = null; wantAtlases(); preloadFamily(); banner = { text: sceneTitle(), until: clock() + 2600 }; });
   preloadFamily();
@@ -563,6 +568,7 @@ export function createRenderer(canvas, sim, input) {
       const b = m.buff || {};
       if (b.wall > 0) out.push({ key: 'aura:wall:' + m.id, id: 'aura_wall', seed: 0, age: 0, land: null, x: u.x, y: u.y, tx: u.x, ty: u.y, r: 0, k: b.wall, reached: [] });
       if (m.ward > 0) out.push({ key: 'aura:ward:' + m.id, id: 'aura_ward', seed: 0, age: 0, land: null, x: u.x, y: u.y, tx: u.x, ty: u.y, r: 0, k: m.ward, reached: [] });
+      if (m.knocked > 0 && lumHolds.has('stun')) out.push({ key: 'aura:knock:' + m.id, id: 'aura_stun', seed: i + 1, age: 0, land: null, x: u.x, y: u.y, tx: u.x, ty: u.y, r: 0, k: m.knocked, reached: [] });   // (H2: knocked down off the rearguard's cornice, the knockdown's stars as a foe's)
     });
     // what holds on foes (battle.js crowd control), in Luminati's pieces with the tiers' looks: a stun's or a knockdown's
     // stars, a freeze's ice shell, a root's grip
@@ -1259,6 +1265,32 @@ export function createRenderer(canvas, sim, input) {
   });
   sim.bus.on('battle', (b) => { if (!b.on) sfx.endAll(['boss_mark_told', 'boss_mark', 'tally_mark', 'boss_beads_told', 'boss_roots_told']); });   // (nothing strikes the mark off when the party walks out of the room)
   sim.bus.on('bossFlood', (e) => { if (e.level > 0) { moment('boss_bells', e); jolt('bell', e.x ?? sim.state.player.x, e.y ?? sim.state.player.y); } });
+  // (H2, the Pilgrims' Stair's Last Ledge: battle.js 'bossCornice') the rearguard marks stretches of the cornice: told for
+  // its wind (the cracks run along them and the snow shivers: world.js, from the sim's tells), then they go over the drop,
+  // the snow breaking away into the cloud (world.js), and whoever stood on one is knocked down in a burst of it
+  sim.bus.on('bossCornice', (e) => {
+    const spans = e.spans || [];
+    if (e.coming) { banner = { text: `${bossName(e.id)} ${bossLine.cornice[0]}`, sub: bossLine.cornice[1], until: clock() + 1800, small: true }; for (const s of spans) moment('boss_cornice_told', { x: (s.x0 + s.x1) / 2, y: (s.y0 + s.y1) / 2, span: s }, { ally: true, life: e.wind || undefined }); return; }
+    if (!e.landed) return;
+    banner = { text: 'The cornice gives way', sub: 'the snow goes over the drop', until: clock() + 1600, small: true };
+    for (const s of spans) { const x = (s.x0 + s.x1) / 2, y = (s.y0 + s.y1) / 2; moment('boss_cornice', { x, y, span: s }, { ally: true }); puffs.push({ kind: 'cornice', x, y, span: s }); jolt('stamp', x, y); }
+    for (const tid of e.tids || []) { const m = sim.state.party.find((q) => q.id === tid), i = sim.state.party.indexOf(m), a = i === 0 ? sim.state.player : m; if (a) { moment('knock_dust', { by: tid, tid, x: a.x, y: a.y }, { ally: true }); puffs.push({ kind: 'knock', x: a.x, y: a.y }); } }
+  });
+  // (H2, the Bell Ledge: battle.js roomAllies 'redhandTurn') Nan Ruddock's crossbows turn and fight beside the company (the
+  // story agent's lines); with Brannoc along, his line after; when the room's fight is done, they stay holding the Stair
+  let posted = null;
+  sim.bus.on('redhandTurn', (e) => {
+    // (after the fight's first wave's banner, which the same moment raises: queued, not shown over it)
+    const brannoc = sim.state.party.some((m) => m.id === 'brannoc') ? { text: 'Brannoc: \u201cExcuse me staring. They never did that when I was in.\u201d', for: 3400, small: true } : null;
+    bannerNext = { text: 'Nan Ruddock\u2019s crossbows turn', sub: '\u201cContract\'s broken. Face up the Stair, lads.\u201d', for: 3600, then: brannoc };
+    for (const id of e.ids || []) { const m = (sim.world.allies || []).find((q) => q.id === id); if (m) moment('ally_join', { by: id, tid: id, x: m.x, y: m.y }, { ally: true }); }
+    posted = { room: e.id, said: false };
+  });
+  sim.bus.on('battle', (b) => {
+    if (b.on || !posted || posted.said || b.why === 'defeat' || b.why === 'left' || !sim.world.posted || sim.world.posted.room !== posted.room) return;
+    posted.said = true; banner = { text: 'The Redhand hold the Stair behind you', sub: '\u201cFirst job we ever did for free. Don\'t tell anyone.\u201d', until: clock() + 4200 };
+  });
+  sim.bus.on('levelChanged', () => { posted = null; });
   sim.bus.on('levelUp', (l) => {
     const i = sim.state.party.findIndex((q) => q.id === l.id), m = sim.state.party[i]; if (!m) return;   // (one on the bench isn't drawn)
     const u = i === 0 ? sim.state.player : m; if (u.x === undefined) return;
@@ -1297,7 +1329,8 @@ export function createRenderer(canvas, sim, input) {
     boarding: ['calls away boarders', 'stand where a grapple lands and cut its line'],
     shieldwall: ['calls his wall', 'shields turn blows from the front: go round, or knock one down'],   // (the Seventh's Champion, v1.154)
     canticle: ['sings the Canticle', 'hurt him while he sings, or the fallen get up'],
-    mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'] };   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
+    mark: ['enters you in his tally', 'the one he marks takes more: keep them out of it till the mark lifts'],
+    cornice: ['cracks the cornice', 'the marked snow goes over the drop: get back from the edge'] };   // (the rearguard, H2: the story agent's)   // (the Reeve's Clerk, v1.167)   // (Lucan, v1.154)   // (Admiral Hesk, v1.151)   // (the Harbourmaster, v1.150)   // (the Foreman, v1.124)
   sim.bus.on('bossWave', ({ id, name }) => { const B = BOSSES[id]; banner = { text: name, sub: (bossLine[B.mech] || ['', ''])[1], until: clock() + 3200 }; });   // (a mechanic with no line yet: the name alone, never a throw)
   // (named from the boss: the Mere Tower's wardens call, drum and kindle too)
   const bossName = (id) => ({ redhand_captain: 'Garrow', goblin_chief: 'Skarn', robed_stranger: 'The Stranger' })[id] || (BOSSES[id] ? BOSSES[id].name : 'The warden');
@@ -1432,7 +1465,7 @@ export function createRenderer(canvas, sim, input) {
   // had no cleric: the first HP bar drawn in a fight threw, and the frame loop stopped (a freeze).
   const maxHpOf = (m) => statsFor(m).maxHp;
   function drawBanner(now) {
-    if (bannerNext && (!banner || now > banner.until)) { banner = { text: bannerNext.text, until: now + bannerNext.for, small: bannerNext.small }; bannerNext = null; }
+    if (bannerNext && (!banner || now > banner.until)) { banner = { text: bannerNext.text, sub: bannerNext.sub, until: now + bannerNext.for, small: bannerNext.small }; bannerNext = bannerNext.then || null; }   // (then: a banner after it, H2's Redhand turn and Brannoc's line)
     if (!banner || now > banner.until) return;
     const k = vw / window.innerWidth, a = Math.min(1, (banner.until - now) / 600);
     const size = banner.small ? 16 : 20, y = (hudB + (banner.small ? 68 : 100)) * k;   // (under the room pill and a boss's bar)
@@ -1536,11 +1569,13 @@ export function createRenderer(canvas, sim, input) {
       }
       octx.textBaseline = 'alphabetic';
     }
-    // descent gate marker, once its room is known (a violet diamond → the way down)
+    // descent gate marker, once its room is known (a violet diamond → the way down; H2, a climbing site's way on up the rock:
+    // a pale gold arrowhead pointing up, the daylight of the steps' head, not the well's violet)
     const dr = lvl.descentRoom;
     if (dr && discovered.has(dr.id)) {
-      const r = Math.max(2.5, 3 * k); octx.fillStyle = '#b48cff';
-      octx.beginPath(); octx.moveTo(mx(dr.cx), my(dr.cy) - r); octx.lineTo(mx(dr.cx) + r, my(dr.cy)); octx.lineTo(mx(dr.cx), my(dr.cy) + r); octx.lineTo(mx(dr.cx) - r, my(dr.cy)); octx.closePath(); octx.fill();
+      const r = Math.max(2.5, 3 * k), cx = mx(dr.cx), cy = my(dr.cy);
+      if (sim.world.climb) { octx.fillStyle = '#ffe6b0'; octx.beginPath(); octx.moveTo(cx, cy - r * 1.2); octx.lineTo(cx + r, cy + r * 0.8); octx.lineTo(cx - r, cy + r * 0.8); octx.closePath(); octx.fill(); octx.strokeStyle = 'rgba(0,0,0,0.55)'; octx.lineWidth = Math.max(1, k * 0.7); octx.stroke(); }
+      else { octx.fillStyle = '#b48cff'; octx.beginPath(); octx.moveTo(cx, cy - r); octx.lineTo(cx + r, cy); octx.lineTo(cx, cy + r); octx.lineTo(cx - r, cy); octx.closePath(); octx.fill(); }
     }
     // hero marker
     octx.fillStyle = '#f0a500';

@@ -88,7 +88,7 @@ for (const [region, L] of Object.entries(LANDS_NEW)) {
   test(`${region}: the preview builds it, the roads out are shut with their words, and the town's gate and the overland's agree`, () => {
     // (v1.124: the Reach is a land: the Wickham road open to the Vale, the Cold Seam's door; v1.148 the Heights too, the
     // Solmere road between them, shut on a new slot: a road is shut while the land it goes to isn't open)
-    const land = true, open = region === 'reach' ? ['cold_seam', 'assay_yards', 'cinderworks', 'ninth_vault', 'shuttered_inn'] : [];   // (v1.126: Act III's, the Ninth Vault's door shut till it's found; v1.138: the Shuttered Inn by Ashgate; the Heights' sites aren't built)
+    const land = true, open = region === 'reach' ? ['cold_seam', 'assay_yards', 'cinderworks', 'ninth_vault', 'shuttered_inn'] : ['pilgrims_stair'];   // (v1.126: Act III's, the Ninth Vault's door shut till it's found; v1.138: the Shuttered Inn by Ashgate; H2: the Heights' first, the Pilgrims' Stair, the rest not built)
     assert.equal(region in LANDS, land, 'a land (the Reach since v1.124, the Heights since v1.148)');
     assert.deepEqual(Object.keys(SITES).filter((k) => SITES[k].region === region && !SITES[k].parked), open, 'its open sites');
     const sim = createSim(20260807, undefined, { scene: 'overland', region }); sim.tick();

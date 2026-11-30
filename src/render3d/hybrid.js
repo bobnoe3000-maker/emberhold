@@ -110,6 +110,10 @@ function cagesOf(sim, origin) {
   const e = (sim.world.enemies || []).find((o) => o.boss && o.shields > 0 && o.hp > 0 && !o.dead);
   return { cages, shields: e ? { x: (e.x - origin.x) / 2, z: (e.y - origin.y) / 2, n: e.shields, of: b.cages.length } : null };
 }
+/** a stretch of the rearguard's cornice (H2, battle.js 'cornice': sim tiles x0 ≤ x < x1, y0 ≤ y < y1) in Luminati's units,
+ *  and which way is out over the drop from it (a stretch along x on the ledge's south edge, along y on its east)
+ *  @param {{ x0: number, y0: number, x1: number, y1: number }} S @param {{ x: number, y: number }} origin */
+const spanOf = (S, origin) => ({ span: [(S.x0 - origin.x) / 2, (S.y0 - origin.y) / 2, (S.x1 - origin.x) / 2, (S.y1 - origin.y) / 2], out: S.x1 - S.x0 >= S.y1 - S.y0 ? [0, 0.6] : [0.6, 0] });
 function tellsOf(sim, origin) {
   const b = sim.battle, T = sim.state.t; if (!b || !b.tells || !b.tells.length) return [];
   return b.tells.map((t) => {
@@ -125,7 +129,7 @@ function tellsOf(sim, origin) {
       p: Math.max(0, Math.min(1, (T - t.from) / Math.max(0.05, t.at - t.from))), hit: t.done ? Math.max(0, 1 - (T - t.at) / 0.6) : 0, w: t.lane ? t.lane / 2 : 0,   // (w: a lane's width, the First Pilgrim's gaze, v1.147)
       // (v1.157) the Grace's broadside, a gaze from the sea: its own look in world.js (sea), keyed for its shot, and how long
       // since it landed (land: the cannonade and the shot skipping up the lane)
-      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}), ...(t.rows ? { rows: 1 } : {}) };   // (rows: the Unpaid's, G7)
+      ...(t.sea ? { sea: 1, key: `bs:${t.at}:${t.dir}`, land: t.done ? T - t.at : null } : {}), ...(t.rows ? { rows: 1 } : {}), ...(t.span ? spanOf(t.span, origin) : {}) };   // (rows: the Unpaid's, G7; span: the rearguard's cornice, H2)
   });
 }
 /** the region boss whose window is open here (or whose fight is on), for its set piece (the Grace's ship off the beach):
@@ -411,7 +415,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         beads: beadN,   // (the Tally's beads moved: world.js stepAbacus)   // (a region boss whose window is open in this land: its set piece stands, world.js)
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a
         // wight re-armed, a spoiled piece's smoke, a vent's slag)
-        puffs: (c.puffs && c.puffs.length) || surfs.length ? (c.puffs || []).map((q) => ({ kind: q.kind, x: (q.x - origin.x) / 2, z: (q.y - origin.y) / 2 })).concat(surfs.splice(0)) : null,
+        puffs: (c.puffs && c.puffs.length) || surfs.length ? (c.puffs || []).map((q) => ({ kind: q.kind, x: (q.x - origin.x) / 2, z: (q.y - origin.y) / 2, ...(q.span ? spanOf(q.span, origin) : {}) })).concat(surfs.splice(0)) : null,   // (H2: a cornice's stretch, its lip to break away and the powder off its edge)
         blast: c.blast ? { x: (c.blast.x - origin.x) / 2, z: (c.blast.y - origin.y) / 2, k: c.blast.k } : null,   // (a fire landing's light: renderer.js blasts)
         bright: sim.world.kind === 'dungeon' || arena ? 1 : brightAt(reachBright(sim.world.region || 'vale', sim.state.scene, brightFor(sim.world.region || 'vale', sim.state.scene, dial)), c.t ?? sim.state.t),   // (bright.js: the shipped look × the player's dial)
         draw: globalThis.__lumDraw !== false,                   // (dev, tools/capture/rig.mjs: frames stepped and not drawn while a shot settles)

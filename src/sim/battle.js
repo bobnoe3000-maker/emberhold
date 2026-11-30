@@ -52,7 +52,7 @@ import { LAMPS, lampOf, CAGE_KINDS, CAGE_PICKUP_S, CAGE_REACH, countOf, credit }
 import { HAZARD, hazardAt, openGround, edgeDistances, ageHazards, tellAt, inTell } from './hazards.js';
 import { RING, ringByCamp, hpStepOf } from './ring.js';
 import { campsOf, campNear, campUp, campState, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
-import { makeCompany } from './rivals.js';
+import { makeCompany, makeRival } from './rivals.js';
 import { BOUT, modeOf, foeHpOf } from './modes.js';
 
 // class combat traits (stats are in party.js / the GDD tables; abilities in skills.js). v1.47 (the owner: "Ranged
@@ -263,6 +263,16 @@ Object.assign(ENEMIES, {
   thornwarden: { ...ENEMIES.warrior, atk: ENEMIES.brute.atk, xp: 15 },
   boar:        { ...ENEMIES.warhound, hp: 48, atk: 9.0, def: 4, interval: 1.2, speed: 3.9, xp: 13 },
 });
+// (H2, docs/heights-plan.md §3–§4: the Pilgrims' Stair) the Heights' own, each `like` a kind already measured: the frost
+// revenant the skeleton warrior (the Ashbound in rime: undead, every family's undead() says so), the snow-wolf the wood's
+// wolf (in packs), the Cult's inner priest the furnace-priest (a caster, its fire), the zealot the harvester (the Cult's
+// melee, a warrior's strength: the Stair's elite; no cage: lamps.js CAGE_KINDS doesn't name it)
+Object.assign(ENEMIES, {
+  revenant:     { ...ENEMIES.warrior },
+  snowwolf:     { ...ENEMIES.wolf },
+  inner_priest: { ...ENEMIES.furnacepriest },
+  zealot:       { ...ENEMIES.harvester },
+});
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -343,6 +353,10 @@ export const FAMILIES = {
   // stirred tithe and the clerks counting it)
   thornway: { melee: ['thornwarden', 'wolf'], ranged: ['boar', 'wolf'], elite: 'thornwarden', undead: (k) => k === 'thornwarden' },
   rootvault: { melee: ['barnwight', 'barnwight'], ranged: ['tallyman', 'tallyman'], elite: 'barnwight', undead: () => true },
+  // (H2, docs/heights-plan.md §3) the Pilgrims' Stair: the Lower Stair's frost revenants and snow-wolves, the Cult's inner
+  // priests casting behind them; the Upper Stair's revenants and zealots; a zealot the elite of both
+  stair: { melee: ['revenant', 'snowwolf'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
+  upper: { melee: ['revenant', 'zealot'], ranged: ['inner_priest', 'inner_priest'], elite: 'zealot', undead: (k) => k === 'revenant' },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -424,10 +438,18 @@ export const GOLD_DROP = 0.35;
 //           left }); at the fight's start 'bossCage' { id, by, x, y, cages: [{ x, y }], left } says where they stand. One of
 //           the company (the rogue, else a companion who isn't the healer) goes to open them while any is shut. His fall
 //           puts out the great lamp (lamps.js great_lamp: the lamp breaks, the tithe freed)
+//   cornice (the Cult's rearguard, H2: the Pilgrims' Stair's Last Ledge) every CORNICE_S s CORNICE_N stretches of the
+//           ledge's open edge (world.js `cornice`, the snow lip over the drop; else the hall's own edge) are marked, each a
+//           run CORNICE_LEN tiles along it, the first under whoever of the company stands nearest the edge when one is
+//           within CORNICE_NEAR of it. Told CORNICE_WIND s ('bossCornice' { id, by, x, y, coming: true, wind, spans:
+//           [{ x0, y0, x1, y1 }] }, a span the tiles x0 ≤ x < x1, y0 ≤ y < y1; 'tell' kind 'cornice', a lane each), then
+//           the snow goes over the drop: anyone on a span is knocked down CORNICE_DOWN s (`knocked`: no step, no blow) and
+//           takes CORNICE_HURT of max HP ('bossCornice' { …, landed: true, spans, tids }). The AI steps off what it's
+//           seen, as of any tell
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -444,6 +466,7 @@ export const BOSS_TUNE = { hp: 1, atk: 1, by: /** @type {Record<string, [number,
   green_warden: [1.05, 1.9], tithe_reeve: [1.05, 1.22],   // (G5: tuned below, docs/greenwood-plan.md §4d as built)
   the_tally: [1.05, 0.9],   // (G4: tuned below, docs/greenwood-plan.md §4c as built)
   reeves_clerk: [1.05, 1.35],   // (v1.167: 12 of 12 won at 50, 100–112 s, lowest 60–70 %; folds at 1.44: docs/greenwood-plan.md §4a as built)
+  rearguard: [1.37, 2.2],   // (H2: boss.mjs at 64, 12 seeds: won 11 of 12 in 134–165 s (the loss a wipe at 34 s, the escort up), the party's lowest 46–69 %, a median 61 %; at 2.4 it folds 2 of 12, as the other halls hold or fold: docs/heights-plan.md §4 as built)
 }) };
 /** a boss's tuning, its kind and entry (a hall's: BOSS_TUNE; a region's or a warden's: none) @param {string} k @param {any} B */
 const tuneOf = (k, B) => { if (!B || B.event || B.tower || k.startsWith('warden_')) return null; const t = BOSS_TUNE.by[k]; return { hp: (t ? t[0] : 1) * BOSS_TUNE.hp, atk: (t ? t[1] : 1) * BOSS_TUNE.atk }; };
@@ -488,6 +511,10 @@ export const BOSSES = {
   tithe_reeve: { name: 'The Tithe-Reeve', like: 'barnwight', hp: 75, atk: 2.4, def: 1.9, speed: 2.5, xp: 17, gold: 50, mech: 'arrears', escort: ['barnwight', 'tallyman'], undead: true, heirloom: 'paid_in_full' },   // (G5, the Root Vault's Lamp Hall: Act V's end)
   the_tally: { name: 'The Tally', like: 'tallyman', hp: 84, atk: 1.8, def: 2.1, speed: 2.4, xp: 16, gold: 46, mech: 'beads', escort: ['tallyman', 'buyer'], undead: true, heirloom: 'the_last_bead' },   // (G4, the Tally-House's great frame: the Clerk's like, bigger)
   reeves_clerk: { name: "The Reeve's Clerk", like: 'tallyman', hp: 72, atk: 2.2, def: 2.0, speed: 2.6, xp: 15, gold: 44, mech: 'mark', escort: ['tallyman', 'barnwight'], undead: true, heirloom: 'the_clerks_tally' },   // (v1.167, Hollin Ford Barn's loft)
+  // (H2, docs/heights-plan.md §4) the Cult's rearguard on the Pilgrims' Stair's Last Ledge: an inner-circle priest, the inner
+  // priest's like and grander, left to hold the Stair while Lucan is taken on up; the cornice under him. Deacon Sumner
+  // (world doc v1.85 §3.4, §8); his heirloom the Kindler's Note
+  rearguard: { name: 'Deacon Sumner', like: 'inner_priest', hp: 78, atk: 2.2, def: 2.0, speed: 2.6, xp: 17, gold: 50, mech: 'cornice', escort: ['revenant', 'zealot'], heirloom: 'the_kindlers_note' },
   harbourmaster: { name: 'The Harbourmaster', like: 'bosun', hp: 21, atk: 2.3, def: 1.8, speed: 2.5, xp: 14, gold: 36, mech: 'tide', escort: ['sailor', 'bosun'], undead: true, heirloom: 'the_berths_book' },   // (v1.150, the Drowned Mole)
   stoker: { name: 'The Stoker', like: 'furnacepriest', hp: 22, atk: 2.3, def: 1.7, speed: 2.6, xp: 14, gold: 36, mech: 'vents', escort: ['cinderhound', 'furnacepriest'] },
   foreman: { name: 'The Foreman', like: 'bruiser', hp: 20, atk: 2.1, def: 1.6, speed: 2.8, xp: 13, gold: 30, mech: 'chutes', escort: ['hauler', 'archer'], heirloom: 'the_whistle' },   // (Gritch, the Cold Seam's tally cave, v1.124)
@@ -507,6 +534,12 @@ export const CANT_S = 16, CANT_FIRST = 6, CANT_T = 5, CANT_R = 7, CANT_BREAK = 0
 export const BEAD_S = 9, BEAD_WARN = 1.5, BEAD_MAX = 4;   // (G4: the Tally's beads)
 export const ROOTS_S = 8, ROOTS_WIND = 1.6, ROOTS_T = 2.5, ROOTS_R = 1.8, ROOTS_N = 3;   // (G5: the Green Warden's roots)
 export const CAGES_N = 4, ARREARS_K = 0.2, CAGE_AT = 1.8, CAGE_OPEN = 2;   // (G5: the Tithe-Reeve's soul-cages)
+// (H2) a room's allies (plans.js `allies`, battle.js roomAllies): who they are (classes at the room's level, a grade, a
+// weapon base, the look the renderer draws them in: an actor; `tag` set true on each), the event their turn is told by, and
+// the flag the first time sets. The Redhand: two of Nan Ruddock's crossbows (rogues with the heavy crossbow, the Redhand's
+// crossbowman's look), on the Pilgrims' Stair's Bell Ledge
+export const ALLY_BANDS = { redhand: { name: 'Redhand crossbow', cls: ['rogue', 'rogue'], grade: 'steady', weapon: 'heavybow', actor: 'redhand_crossbow', tag: 'redhand', event: 'redhandTurn', flag: 'redhand_turned' } };
+export const CORNICE_S = 11, CORNICE_WIND = 2, CORNICE_N = 2, CORNICE_LEN = 4, CORNICE_NEAR = 4, CORNICE_DOWN = 1.5, CORNICE_HURT = 0.45;   // (H2: the rearguard's cornice)
 export const MARK_S = 10, MARK_WARN = 1.5, MARK_T = 6, MARK_K = 0.4, TALLY_T = 4, TALLY_K = 0.15;   // (v1.167: the Reeve's Clerk's mark, his tallymen's)
 /** what more a member takes while marked (v1.167): the Clerk's mark (MARK_K), a tallyman's (TALLY_K), at the sim's time
  *  @param {any} m @param {number} t */
@@ -855,7 +888,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
-    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; }
+    if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; }
     w.enemies.push(u);
     return u;
   }
@@ -886,7 +919,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const gw = x1 - x0 + 1, gh = y1 - y0 + 1, walk = new Uint8Array(gw * gh);
     for (const [x, y] of cells) if (isWalkable(w, x + 0.5, y + 0.5)) walk[(y - y0) * gw + (x - x0)] = 1;
     pending = [];
-    for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; m.rooted = 0; }   // a new room visit (v1.167: no mark carried in; G5: no roots)
+    for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; m.rooted = 0; m.knocked = 0; }   // a new room visit (v1.167: no mark carried in; G5: no roots; H2: nobody still down on the cornice)
     const hall = w.level.descentRoom && w.level.descentRoom.id === room, bid = hall ? bossAt(w.site, w.depth || 0) : sideBoss(w, room);   // (a side room's own: Teague's cell)
     battle = { room, t0: state.t, lastBlow: null, level: (w.roomLevels && w.roomLevels.get(room)) || 1 + (w.depth || 0), wave: 0, lull: 1.2, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),
       tide: 0, boss: bid && (modeOf(null, raidRun()).bossHome || !bossGone(state, bid)) ? bid : null, hallBoss: bid || null, bossUp: false, quiet: false, lastSlain: null,
@@ -897,6 +930,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     w.enemies = []; w.projectiles = [];
     rng = mulberry32(streamSeed(seed ^ (room * 7919 + (w.depth || 0) * 104729), 0xb477));
     bus.emit('battle', { on: true, room, level: battle.level });
+    const R = w.level.rooms.find((r) => r.id === room); if (R && R.allies && !battle.tower && !w.raid) roomAllies(w, R);   // (H2: the Redhand on the Bell Ledge)
   }
   // a spawn point's fight (camps.js): its arena's open tiles, its own flat level, its band up at once
   function startCamp(w, c, i) {
@@ -922,15 +956,36 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   // on the party's side of the fight (battle.side), fought through memberTurn as the Ring's companies are
   function standAllies(w, c) {
     const mk = { id: c.id + '_allies', manner: 'balanced' }, members = makeCompany(mk, c.level, 'steady');
+    members.forEach((m, i) => { if (c.stand.allies[i]) m.cls = m.cls || c.stand.allies[i]; });
+    joinAllies(w, members, c.x - 3, c.y, { stand: c.id });
+  }
+  /** members on the party's side of this fight (battle.side), fought through memberTurn as the Ring's companies are: each
+   *  whole, in a file across (x, y), 1.6 apart (a stand's at its barricade; a room's where the company came in)
+   *  @param {any} w @param {any[]} members @param {number} x @param {number} y @param {Record<string, any>} [tag] */
+  function joinAllies(w, members, x, y, tag = {}) {
     members.forEach((m, i) => {
-      if (c.stand.allies[i]) m.cls = m.cls || c.stand.allies[i];
       const s = statsFor(m);
       Object.assign(m, { id: nextId++, ally: true, company: 1, dead: 0, spawn: 0, fallen: false, down: false, downs: 0, downT: 0, dir: 2, moving: false, lvl: m.level,
-        hp: s.maxHp, mp: s.maxMp, buff: null, ward: 0, cd: 0.5 + i * 0.3, act: 0, flash: 0, poison: null, drain: null, hex: null, slow: 0, rooted: 0, ccImm: 0, fieldSlow: 1, marks: 0, stand: c.id, league: i });
+        hp: s.maxHp, mp: s.maxMp, buff: null, ward: 0, cd: 0.5 + i * 0.3, act: 0, flash: 0, poison: null, drain: null, hex: null, slow: 0, rooted: 0, ccImm: 0, fieldSlow: 1, marks: 0, league: i, ...tag });
       for (const h of HOLDS) m[h] = 0;
-      placeAt(m, c.x - 3, c.y + (i - 1) * 1.6, w); m.px = m.x; m.py = m.y;
+      placeAt(m, x, y + (i - (members.length - 1) / 2) * 1.6, w); m.px = m.x; m.py = m.y;
     });
     battle.allies = members; battle.side = [...state.party, ...members]; w.allies = members;
+  }
+  // a room's allies (plans.js `allies`; H2, docs/heights-plan.md §4: the Redhand on the Pilgrims' Stair's Bell Ledge, Nan
+  // Ruddock's crossbows): ALLY_BANDS' members at the room's level, on the party's side as a stand's are (joinAllies),
+  // beside the hero as the fight opens. Made once a floor's visit ('redhandTurn' { room, id, x, y, ids, first }: first,
+  // the first time in this slot, state.flags[A.flag]); walked out of, they stay where they held (w.posted, endBattle),
+  // and the next fight in the room is theirs again, at full health
+  function roomAllies(w, R) {
+    const A = ALLY_BANDS[R.allies]; if (!A) return;
+    const kept = w.posted && w.posted.room === R.id ? w.posted.members : null, p = state.player;
+    const members = kept || A.cls.map((cls, i) => { const m = makeRival({ id: `${R.allies}:${i}`, name: A.name, cls, level: battle.level, grade: A.grade, weapon: A.weapon, actor: A.actor }); m[A.tag] = true; return m; });
+    joinAllies(w, members, p.x - 1.5, p.y, { roomAlly: R.allies });
+    if (kept) return;
+    w.posted = { room: R.id, members };
+    const first = !(state.flags || {})[A.flag]; (state.flags ||= {})[A.flag] = 1;
+    bus.emit(A.event, { room: R.part || '', id: R.id, x: p.x, y: p.y, ids: members.map((m) => m.id), first });
   }
   // a spawn point's band at its posts (a camp's round its fire, a nest's at its hole) while it's full and nobody's fighting
   // it (presentation only: no stats, no AI; battle.js
@@ -961,6 +1016,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (battle && battle.tower && why !== 'defeat') towerOut();
     battle = null; focusId = 0; pending = []; leadCtl = null;
     if (w) { w.enemies = []; w.projectiles = []; if (w.allies) w.allies = []; }   // (a stand's allies stay at their barricade: they don't follow the company out)
+    if (w && w.posted) { for (const m of w.posted.members) { m.moving = false; m.act = 0; m.down = false; m.hp = statsFor(m).maxHp; for (const h of HOLDS) m[h] = 0; } w.allies = w.posted.members; }   // (H2: the Redhand stay on the Bell Ledge, holding the Stair behind: roomAllies)
     downedOut(why === 'left');
     bus.emit('battle', { on: false, why });
     bus.emit('partyChanged', state.party);
@@ -1281,13 +1337,17 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const by = (w.enemies || []).find((o) => o.id === t.by) || { x: t.x, y: t.y, kind: 'foreman', boss: true };   // (the load still falls after he does)
       for (let i = 0; i < state.party.length; i++) {
         const m = state.party[i]; if (!alive(m)) continue;
-        const a = i ? m : state.player; if (!inTell(t, a.x, a.y)) continue;
+        const a = i ? m : state.player, S = t.span;
+        if (S ? !(a.x >= S.x0 && a.x < S.x1 && a.y >= S.y0 && a.y < S.y1) : !inTell(t, a.x, a.y)) continue;   // (H2: a cornice's span, its tiles)
         hit++;
         if (t.root) { m.rooted = Math.max(m.rooted || 0, t.root); (t.tids ||= []).push(m.id); continue; }   // (G5: the Green Warden's roots hold the feet, no harm)
         applyHit(by, m, { dmg: Math.max(1, Math.round(statsFor(m).maxHp * t.hurt)), crit: false, raw: true }, true, w, true);
+        if (t.knock && alive(m)) { m.knocked = Math.max(m.knocked || 0, t.knock); m.moving = false; }   // (H2: the cornice goes from under them: knocked down)
+        if (t.volley) t.volley.tids.push(m.id);
       }
       bus.emit('tellLand', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: null, arc: null, hit });
       if (t.root) { const e = (w.enemies || []).find((o) => o.id === t.by); bus.emit('bossRoots', { id: e ? e.boss : 'green_warden', by: t.by, x: t.x, y: t.y, landed: true, tids: t.tids || [] }); }
+      if (t.volley && --t.volley.left === 0) { const V = t.volley; bus.emit('bossCornice', { id: V.id, by: V.by, x: V.x, y: V.y, landed: true, spans: V.spans, tids: V.tids }); }   // (H2: the rearguard's cornice, once every span of it has gone)
     }
     battle.tells = battle.tells.filter((t) => !t.done || T - t.at < 0.6);
   }
@@ -2366,6 +2426,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (battle.bout && (battle.bout.call > 0 || battle.bout.over)) { m.moving = false; return; }   // (the Crier's call; the bout called)
     if (battle.ring && battle.ring.over) { m.moving = false; return; }                             // (the Ring's over)
     if (battle.bout && statusTick(m, w, dt)) return;              // (a bout: held, as a foe is, or poisoned down)
+    if (!battle.bout && m.knocked > 0) { m.moving = false; return; }   // (H2: knocked down off the rearguard's cornice: no step, no blow, till they're up)
     const p = state.player;
     const mx = i ? m.x : p.x, my = i ? m.y : p.y, F0 = fightOf(m), stance = stanceOf(m);
     // (the Kingstone's tells, GDD §19 v1.105: seen after a moment, RING.react, and stepped out of as a patch of mud is; the
@@ -2558,6 +2619,60 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       }
     }
     return battle.frame || [e.x, e.y];
+  }
+  /** the cornice's tiles in the fight's room (H2: world.js `cornice`, the snow lip along the Last Ledge's open edge; a room
+   *  without one, its own edge: the floor within four of a side with no floor past it, south or east, where the drop is),
+   *  found once a fight @param {any} w */
+  function corniceCells(w) {
+    if (battle.cornice) return battle.cornice;
+    const out = [], L = w.level, inRoom = (x, y) => { const c = L.cells.get(x + ',' + y); return !!c && c.kind === 'floor' && c.room === battle.room; };
+    for (const [k, v] of w.props || []) { if (v !== 'cornice') continue; const c = L.cells.get(k); if (c && c.room === battle.room) out.push(k.split(',').map(Number)); }
+    if (!out.length) {
+      const floor = (x, y) => { const c = L.cells.get(x + ',' + y); return !!c && c.kind === 'floor'; };
+      for (const [x, y] of battle.cells || []) { let lip = false; for (let d = 1; d <= 4 && !lip; d++) lip = !floor(x, y + d) || !floor(x + d, y); if (inRoom(x, y) && lip) out.push([x, y]); }
+    }
+    battle.cornice = out;
+    return out;
+  }
+  /** where the rearguard stands (H2): on the cornice, the tile of it nearest the middle of the hall's south edge (the
+   *  lip's outer row: canon, world doc §3.4, "stands on a cornice of old snow over the drop"), found once a fight;
+   *  null with no cornice @param {any} w @returns {[number, number] | null} */
+  function cornicePost(w) {
+    if (battle.post !== undefined) return battle.post;
+    const r = w.level.rooms.find((q) => q.id === battle.room), cells = r ? corniceCells(w) : [];
+    let best = null, bd = Infinity;
+    for (const [x, y] of cells) { const d = hypot(x - r.cx, y - r.y1); if (d < bd && isWalkable(w, x + 0.5, y + 0.5)) { bd = d; best = [x + 0.5, y + 0.5]; } }
+    battle.post = best;
+    return best;
+  }
+  /** this volley's stretches of the cornice (H2): CORNICE_N runs CORNICE_LEN tiles along it, the first round the tile of it
+   *  nearest whoever of the company stands nearest the edge (within CORNICE_NEAR), the rest drawn apart from it
+   *  @param {any} w @returns {{ x0: number, y0: number, x1: number, y1: number }[]} */
+  function corniceSpans(w) {
+    const cells = corniceCells(w); if (!cells.length) return [];
+    const on = new Set(cells.map(([x, y]) => x + ',' + y)), has = (x, y) => on.has(x + ',' + y);
+    const near = (px, py) => { let best = null, bd = Infinity; for (const c of cells) { const d = hypot(c[0] + 0.5 - px, c[1] + 0.5 - py); if (d < bd) { bd = d; best = c; } } return { c: best, d: bd }; };
+    const anchors = [];
+    let who = null;
+    state.party.forEach((m, i) => { if (!alive(m)) return; const a = i ? m : state.player, n = near(a.x, a.y); if (n.d <= CORNICE_NEAR && (!who || n.d < who.d)) who = n; });
+    if (who) anchors.push(who.c);
+    for (let k = 0; anchors.length < CORNICE_N && k < 24; k++) {
+      const c = cells[Math.floor(rng() * cells.length)];
+      if (anchors.every((a) => hypot(a[0] - c[0], a[1] - c[1]) >= CORNICE_LEN + 2) || k >= 20) anchors.push(c);
+    }
+    return anchors.map(([x, y]) => {
+      // which way the lip runs here: along x (a south edge) or along y (an east one), by its tiles either side
+      let ax = 0, ay = 0; for (let d = -3; d <= 3; d++) { if (has(x + d, y)) ax++; if (has(x, y + d)) ay++; }
+      const h = Math.floor(CORNICE_LEN / 2);
+      if (ax >= ay) {
+        const x0 = x - h + 1, x1 = x0 + CORNICE_LEN; let y0 = y, y1 = y;
+        for (let u = x0; u < x1; u++) for (let d = -4; d <= 4; d++) if (has(u, y + d)) { y0 = Math.min(y0, y + d); y1 = Math.max(y1, y + d); }
+        return { x0, y0, x1, y1: y1 + 1 };
+      }
+      const y0 = y - h + 1, y1 = y0 + CORNICE_LEN; let x0 = x, x1 = x;
+      for (let v = y0; v < y1; v++) for (let d = -4; d <= 4; d++) if (has(x + d, v)) { x0 = Math.min(x0, x + d); x1 = Math.max(x1, x + d); }
+      return { x0, y0, x1: x1 + 1, y1 };
+    });
   }
   /** the Clerk's mark struck off (its time out, or he fell) @param {any} e the Clerk */
   function markOff(e) {
@@ -2788,6 +2903,22 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (c.held >= CAGE_OPEN) { c.open = true; const left = battle.cages.filter((q) => !q.open).length; bus.emit('bossCage', { id: e.boss, by: e.id, x: c.x, y: c.y, opened: true, left }); }
       }
       e.shields = battle.cages.filter((c) => !c.open).length;
+    } else if (B.mech === 'cornice' && battle && (e.corniceT += dt) >= CORNICE_S) {
+      // the rearguard's cornice (H2): CORNICE_N stretches of the ledge's open edge marked, the first under whoever stands
+      // nearest it when someone's near, told CORNICE_WIND s; then whoever's on one is knocked down (roomTells)
+      e.corniceT = 0;
+      const spans = corniceSpans(w);
+      if (spans.length) {
+        if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
+        const V = { id: e.boss, by: e.id, x: e.x, y: e.y, left: spans.length, tids: [], spans };
+        for (const S of spans) {
+          const along = S.x1 - S.x0 >= S.y1 - S.y0, x = along ? S.x0 : (S.x0 + S.x1) / 2, y = along ? (S.y0 + S.y1) / 2 : S.y0, dir = along ? 0 : Math.PI / 2;
+          const t = { id: ++battle.tellN, kind: 'cornice', x, y, r: along ? S.x1 - S.x0 : S.y1 - S.y0, dir, lane: along ? S.y1 - S.y0 : S.x1 - S.x0, span: S, from: state.t, at: state.t + CORNICE_WIND, hurt: CORNICE_HURT, knock: CORNICE_DOWN, volley: V, by: e.id };
+          battle.tells.push(t); bus.emit('tell', { id: t.id, kind: 'cornice', x, y, r: t.r, dir, arc: null, lane: t.lane, wind: CORNICE_WIND });
+        }
+        e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy';
+        bus.emit('bossCornice', { id: e.boss, by: e.id, x: e.x, y: e.y, coming: true, wind: CORNICE_WIND, spans });
+      }
     } else if (B.mech === 'vents' && battle && (e.ventsT += dt) >= VENTS_S) {
       // the floor glows where the slag will vent: under each of the company, and VENTS_MORE more about the hall
       e.ventsT = 0;
@@ -2963,7 +3094,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       bodies = [...(alive(H) ? [{ x: p.x, y: p.y, src: H }] : []), ...state.party.slice(1).filter(alive), ...(battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0))];   // (the Downed take up no room)
       const focus = focusId && foes.find((e) => e.id === focusId);
       // party AI (in a bout the rival company's too, through the same turn: memberTurn, below)
-      if (!battle.bout) for (const m of state.party) if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt);   // (G5: the Green Warden's roots run out; a bout's are statusTick's)
+      if (!battle.bout) for (const m of state.party) { if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt); if (m.knocked > 0) m.knocked = Math.max(0, m.knocked - dt); }   // (G5: the Green Warden's roots run out; H2: up off the cornice; a bout's are statusTick's)
       state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, foes, w, dt, p, H, focus); });
       if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, foes, w, dt, lead, lead, null)); }
       if (battle.allies) { const lead = battle.allies.find(alive); if (lead) battle.allies.forEach((m, i) => { if (alive(m)) memberTurn(m, i + 1, foes, w, dt, lead, lead, null); }); }   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
@@ -3008,6 +3139,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         }
         else if (sing && hypot(sing.x - e.x, sing.y - e.y) > STALL_R) { walk(sing.x, sing.y); if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
         else if (sing) { e.moving = false; if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+        else if (e.boss && BOSSES[e.boss].mech === 'cornice' && cornicePost(w)) {   // (H2: the rearguard keeps to his post on the cornice, and shoots from it: whoever closes on him stands on the snow)
+          const [qx, qy] = cornicePost(w);
+          if (hypot(qx - e.x, qy - e.y) > 0.8) { walk(qx, qy); if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+          else { e.moving = false; if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
+        }
         else if (e.bolt) { if (d > (e.swarm ? e.range / 2 : e.range)) walk(t.x, t.y); else { e.moving = false; if (e.cd <= 0) attack(e, t, false, w, e); } }
         else melee(e, t, e, dt, w, false, walk);
       }
@@ -3039,7 +3175,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     get focusId() { return focusId; },
     /** the ground hazard's pull on the party at (x, y): HAZARD.slow in one, else 1 (core.js: the hero you steer) */
     slowAt(x, y) {
-      const b = battle && battle.bout, H = hero(), k = b && H ? (b.call > 0 || b.over || held(H) || H.rooted > 0 ? 0 : memberSlow(H)) : battle && H && H.rooted > 0 ? 0 : 1;   // (a bout: held, rooted or slowed as a rival is; G5: the Green Warden's roots hold the hero's feet)
+      const b = battle && battle.bout, H = hero(), k = b && H ? (b.call > 0 || b.over || held(H) || H.rooted > 0 ? 0 : memberSlow(H)) : battle && H && (H.rooted > 0 || H.knocked > 0) ? 0 : 1;   // (a bout: held, rooted or slowed as a rival is; G5: the Green Warden's roots hold the hero's feet; H2: down on the cornice)
       return battle && hazardAt(battle, x, y) ? HAZARD.slow * k : k;
     },
     reset() { if (battle && battle.bout) endBout(); if (battle && battle.ring) endRing('left'); const was = !!battle; if (battle && battle.tower) towerOut(); battle = null; focusId = 0; pending = []; leadCtl = null; calmT = 0; if (was) downedOut(true); else standOrphans(); placeCompanions(); },   // travel mid-fight = walking out (no fight: nobody left Downed, standOrphans)

@@ -30,7 +30,7 @@ import { PROVIDER_LABEL } from '../net/account.js';
 import { BOWL } from '../sim/bowl.js';
 import { RAID, raidsLeft } from '../sim/raid.js';
 import { TOWER, inTower } from '../sim/tower.js';
-import { SITES } from '../sim/sites.js';
+import { SITES, floorWords } from '../sim/sites.js';
 
 const CSS = `
 #titleWrap { position: fixed; inset: 0; z-index: 11; display: none; background: linear-gradient(rgba(8,6,12,.35), rgba(8,6,12,.55) 40%, rgba(8,6,12,.94) 72%); }
@@ -255,7 +255,7 @@ export function createTitle({ sim, slot, audio = null, setPaused, openSlots, ope
     if (panel === 'account' && account) return html`<${Account} />`;
     if (panel === 'settings' && (audio || graphics)) return html`<${Settings} />`;
     const S = sim.state, h = S.party[0], made = S.created, paused = mode === 'pause';
-    const where = sim.world.kind === 'dungeon' ? `${(sim.world.siteName || 'The Old Barrows').replace(/^The /, 'the ')} · depth ${S.depth + 1}` : sim.world.name || 'Emberfall';
+    const where = sim.world.kind === 'dungeon' ? `${(sim.world.siteName || 'The Old Barrows').replace(/^The /, 'the ')} · ${floorWords(sim.world.site).floor} ${S.depth + 1}` : sim.world.name || 'Emberfall';
     const settings = (audio || graphics) && html`<button onClick=${() => { panel = 'settings'; draw(); }}>Settings<small>${[audio && 'sound', graphics && 'graphics'].filter(Boolean).join(' · ')}</small></button>`;
     const acct = account && html`<button onClick=${() => { panel = 'account'; draft = null; acctSaid = ''; draw(); }}>Account<small>${account.state.handle} · ${account.state.guest ? 'a guest' : 'linked'}</small></button>`;
     return html`<div id="title">

@@ -46,6 +46,7 @@ export function openLeads(state, status, region = 'vale') {
   if (region === 'reach') return reachLeads(state, status);
   if (region === 'tidemark') return tidemarkLeads(state, status);
   if (region === 'greenwood') return greenwoodLeads(state, status);
+  if (region === 'heights') return heightsLeads(state, status);
   const out = [], has = (s, k) => (s instanceof Set ? s.has(k) : Array.isArray(s) ? s.includes(k) : !!(s && s[k]));
   const bosses = state.bosses || {}, entered = state.sitesEntered, revealed = state.revealed, company = [...state.party, ...(state.bench || [])];
   if (bosses.redhand_captain && FOUND.brannoc && !company.some((m) => m.id === 'brannoc')) out.push({ id: 'brannoc' });
@@ -134,6 +135,16 @@ function greenwoodLeads(state, status) {
   if (has(state.revealed, 'first_barn') && !has(state.sitesEntered, 'first_barn')) out.push({ id: 'firstbarn' });
   if (status('ch5_paid_in_full') === QS.DONE && !flags.met_lirien) out.push({ id: 'lirien' });
   out.push({ id: 'greenboard' });
+  return out;
+}
+
+// the Pale Heights (world doc v1.85 §3.4; H2, docs/heights-plan.md §4): the Cult's camp in the Frozen Hospice's yard while
+// its chapter's in hand; then the Pilgrims' Stair, up its cut steps to the Upper Stair, and Deacon Sumner on the Last
+// Ledge once you're up (the rest of the land's leads come with its later steps)
+function heightsLeads(state, status) {
+  const out = [], bosses = state.bosses || {}, q = (state.quests || {}).ch6_the_pilgrims_stair;
+  if (status('ch6_the_frozen_hospice') === QS.ACTIVE) out.push({ id: 'hospice' });
+  if (status('ch6_the_pilgrims_stair') === QS.ACTIVE && !bosses.rearguard) out.push({ id: q && q.step >= 1 ? 'rearguard' : 'stair' });
   return out;
 }
 

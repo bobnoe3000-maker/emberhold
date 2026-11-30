@@ -23,6 +23,7 @@ export const MAPS = {
   vale: { scene: 'overland', region: 'vale' }, fens: { scene: 'overland', region: 'fens' }, reach: { scene: 'overland', region: 'reach' }, heights: { scene: 'overland', region: 'heights' },
   tidemark: { scene: 'overland', region: 'tidemark' }, 'tidemark-town': { scene: 'town', region: 'tidemark' },
   greenwood: { scene: 'overland', region: 'greenwood' }, 'greenwood-town': { scene: 'town', region: 'greenwood' },   // (v1.167)
+  'heights-town': { scene: 'town', region: 'heights' },   // (Frosthold: H2, docs/heights-plan.md)
   'barrows-f1': { scene: 'dungeon', site: 'barrows', floor: 0 }, 'barrows-f2': { scene: 'dungeon', site: 'barrows', floor: 1 },
   'keep-f1': { scene: 'dungeon', site: 'wickham_keep', floor: 0 }, 'keep-f2': { scene: 'dungeon', site: 'wickham_keep', floor: 1 },
   'chapel-f1': { scene: 'dungeon', site: 'sunken_chapel', floor: 0 }, 'chapel-f2': { scene: 'dungeon', site: 'sunken_chapel', floor: 1 },
@@ -33,7 +34,9 @@ export const MAPS = {
   'granary-f1': { scene: 'dungeon', site: 'root_granary', floor: 0 },
   // (the rest of the Greenwood, docs/greenwood-plan.md §4c–§4e: the Tally-House's two floors, the Root Vault, the First Barn)
   'tally-f1': { scene: 'dungeon', site: 'tally_house', floor: 0 }, 'tally-f2': { scene: 'dungeon', site: 'tally_house', floor: 1 },
-  'granary-f2': { scene: 'dungeon', site: 'root_granary', floor: 1 }, 'firstbarn-f1': { scene: 'dungeon', site: 'first_barn', floor: 0 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
+  'granary-f2': { scene: 'dungeon', site: 'root_granary', floor: 1 }, 'firstbarn-f1': { scene: 'dungeon', site: 'first_barn', floor: 0 },
+  // (the Heights' Pilgrims' Stair, docs/heights-plan.md §4: the Lower Stair and the Upper Stair, climbing)
+  'stair-f1': { scene: 'dungeon', site: 'pilgrims_stair', floor: 0 }, 'stair-f2': { scene: 'dungeon', site: 'pilgrims_stair', floor: 1 },   // (granary-f1: the greenwood prototype, the Root Granary's floor 1 since G5: docs/greenwood-dungeon.md)
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)
 Object.assign(MAPS, { 'seam-f1': { scene: 'dungeon', site: 'cold_seam', floor: 0 }, 'seam-f2': { scene: 'dungeon', site: 'cold_seam', floor: 1 }, 'assay-f2': { scene: 'dungeon', site: 'assay_yards', floor: 1 }, 'undercroft': { scene: 'dungeon', site: 'reedholm_undercroft', floor: 0 } });

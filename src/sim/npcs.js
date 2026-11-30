@@ -110,13 +110,19 @@ export const NPCS = {
   // (G6, §4e) Lirien, an elf of the old Accord, waiting at the Antler Stones to see the barns opened, once Act V is done
   // (`afield` after Paid in Full)
   lirien: { region: 'greenwood', afield: { region: 'greenwood', at: [80, 33], after: 'ch5_paid_in_full', place: 'the Antler Stones' }, spots: [], knot: 'lirien_hub', flags: ['met_lirien'], kin: ['moth'] },
+  // (H2, docs/heights-plan.md §3–§4) the Heights: Prior Anselm of Frosthold's monks at the chapel's door, Act VI's first
+  // giver (The Frozen Hospice); Sister Hild, the Frozen Hospice's infirmarian, out on the land in its court by the north-
+  // east gate (`afield`, as Thane Ivo at the Antler Stones: there once the Heights open at Act V's end), who takes it in
+  // and gives The Pilgrims' Stair; she reads whether Brannoc's with you
+  prior_anselm: { region: 'heights', spots: [['temple', [-2, 10]]], knot: 'anselm_hub', flags: ['met_anselm'] },
+  sister_hild: { region: 'heights', afield: { region: 'heights', at: [149, 202], after: 'ch5_paid_in_full', place: 'the Frozen Hospice' }, spots: [], knot: 'hild_hub', flags: ['met_hild'], kin: ['brannoc'] },
   // (v1.54, world doc §3.3 "Kell's Rest's people"; v1.57) Kell's Rest is the depot on the Reach, not a town (GDD v1.132): its
   // two are met at the Assay Yards' gate, in the way in (as Tobin is at the barrow mouth), and stay: Nan Ruddock with
   // what's left of the Redhand, and Davy Pruett, the Assay's clerk, through whom Hob's pass comes (Paid by Weight).
   // (v1.130–v1.131 they stood in a square of Kell's Rest's own.)
   // (v1.167, docs/greenwood-plan.md §4a) and once Arrears is done, out at the Greenwood's Charcoal Clearing too (`afield`:
   // on an overland, where its track comes into the clearing, outside the carts' reach), after the Cult's charcoal money
-  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears', place: 'the Charcoal Clearing' }, spots: [], knot: 'nan_hub', flags: ['met_nan'] },
+  nan_ruddock: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, afield: { region: 'greenwood', at: [166, 193], after: 'ch5_arrears', place: 'the Charcoal Clearing' }, spots: [], knot: 'nan_hub', flags: ['met_nan', 'redhand_turned'] },   // (redhand_turned: the sim's, set when her crossbows turn on the Pilgrims' Stair's Bell Ledge, battle.js roomAllies; read by kellsrest.ink, never set there)
   assay_clerk: { region: 'reach', found: { site: 'assay_yards', depth: 0, entrance: true }, spots: [], knot: 'clerk_hub', flags: ['met_clerk'] },
 };
 export const PARTS = 4, PART_S = DAY_S / PARTS;                  // dawn · day · dusk · night

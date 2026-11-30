@@ -1,0 +1,54 @@
+{
+  "id": "ch6_the_pilgrims_stair",
+  "kind": "chapter",
+  "title": "The Pilgrims' Stair",
+  "giver": "sister_hild",
+  "region": "heights",
+  "level": [
+    62,
+    75
+  ],
+  "after": [
+    "ch6_the_frozen_hospice"
+  ],
+  "summary": "The Cult took Lucan Varro up the Pilgrims' Stair, and left Deacon Sumner on the Last Ledge, under the Lip, to hold it behind them. Sister Hild says the Stair is the only way up, and he's standing on it.",
+  "steps": [
+    {
+      "id": "upper",
+      "journal": "Go out of the Frozen Hospice's north-east gate into the Pilgrims' Stair dungeon. Climb the cut steps at the Cloud Ledge to its second floor, the Upper Stair.",
+      "objectives": [
+        {
+          "type": "reach",
+          "site": "pilgrims_stair",
+          "count": 2,
+          "label": "Up to the Pilgrims' Stair's Upper Stair"
+        }
+      ]
+    },
+    {
+      "id": "rearguard",
+      "journal": "Deacon Sumner holds the Last Ledge, at the top of the Upper Stair. When the snow at the edge cracks, get off it before it goes over the drop. Then beat him.",
+      "objectives": [
+        {
+          "type": "boss",
+          "site": "pilgrims_stair",
+          "boss": "rearguard",
+          "count": 1,
+          "label": "Deacon Sumner, the Cult's rearguard"
+        }
+      ]
+    }
+  ],
+  "ready": "Deacon Sumner is down, and the Redhand hold the Stair behind you. Go back down to Sister Hild at the Frozen Hospice.",
+  "done": "Lucan is gone on up past the Lip to the Throne. The Redhand hold the Pilgrims' Stair behind you, for nothing.",
+  "rewards": {
+    "share": 0.5,
+    "lv": 64,
+    "gold": 1440
+  },
+  "dialogue": {
+    "file": "hild",
+    "offer": "hild_stair_offer",
+    "turnin": "hild_stair_turnin"
+  }
+}

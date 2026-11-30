@@ -44,7 +44,7 @@
 import { gainXp, levelShare } from './party.js';
 import { FRAGMENTS } from './lore.js';
 import { NPCS } from './npcs.js';
-import { SITES } from './sites.js';
+import { SITES, climbs } from './sites.js';
 import { CAMP_BY } from './camps.js';
 import { trialKey } from './skills.js';
 import { modeOfWorld } from './modes.js';
@@ -333,6 +333,21 @@ export const QUESTS = {
     steps: [{ id: 'vault', objectives: [{ type: 'reach', site: 'root_granary', count: 2 }] },
       { id: 'reeve', objectives: [{ type: 'boss', site: 'root_granary', boss: 'tithe_reeve', count: 1 }] }],
     rewards: { share: 0.6, lv: 60, gold: 1300 },
+  },
+  // (H2, docs/heights-plan.md §3–§4) Act VI, the Pale Heights. The Frozen Hospice: Prior Anselm's, out of Frosthold to the
+  // Hospice at the Stair's foot, the Cult's camp round the vessel's dray in its yard broken (camps.js hospice_yard), taken
+  // in by Sister Hild there (npcs.js `afield`), as the Moot is by Thane Ivo. The Pilgrims' Stair: Hild's, up the cut steps
+  // into the Upper Stair, and Deacon Sumner, the Cult's rearguard, down on the Last Ledge. (To 75, as Act V's run on.)
+  ch6_the_frozen_hospice: {
+    kind: 'chapter', giver: 'prior_anselm', turnin: 'sister_hild', region: 'heights', level: [60, 75], after: ['ch5_paid_in_full'],
+    steps: [{ id: 'yard', objectives: [{ type: 'camp', camp: 'hospice_yard', count: 1 }] }],
+    rewards: { share: 0.45, lv: 61, gold: 1340 },
+  },
+  ch6_the_pilgrims_stair: {
+    kind: 'chapter', giver: 'sister_hild', region: 'heights', level: [62, 75], after: ['ch6_the_frozen_hospice'],
+    steps: [{ id: 'upper', objectives: [{ type: 'reach', site: 'pilgrims_stair', count: 2 }] },
+      { id: 'rearguard', objectives: [{ type: 'boss', site: 'pilgrims_stair', boss: 'rearguard', count: 1 }] }],   // (one who fell before counts: settle)
+    rewards: { share: 0.5, lv: 64, gold: 1440 },   // (the rearguard falls at 64)
   },
   // (G6, §4e) Moth's chain, The Courtesies: Grandmother Yew's to give and take in (v1.155: no companion gives a quest), as
   // Josse Wether does Maren's. The barn's bays held while Moth says the courtesies; two chests out of the Tally-House for
@@ -654,6 +669,8 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
       else if (world.kind === 'dungeon') base = pick('exit');                                 // (a deeper floor's exit is its stairs up)
       else if (world.kind === 'town') base = pick('road-out');
       else base = pick('site:' + kept.site);
+    } else if (q.st === QS.READY && tk && tk.afield && tk.afield.region === here && !(d.companion && withUs(d.companion))) {
+      base = world.kind === 'overland' ? talkTo(takerOf(d)) : world.kind === 'dungeon' ? pick('exit') : pick('road-out');   // (H2: a taker out on the land, Sister Hild at the Frozen Hospice; Thane Ivo at the Stones)
     } else if (q.st === QS.READY) {
       if (d.companion && withUs(d.companion)) return rows;           // he's with you: hand it in from his card
       if (world.kind === 'town') {
@@ -678,7 +695,7 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
         const o = there, down = pick('stairs-down'), last = pick('last-hall');                // (a site's last floor: its hall, no stairs)
         if (!o) base = null;
         else if (o.type === 'reach' || (o.floor && floorHere() < o.floor)) base = down || pick('next-room');
-        else if (o.hall) base = down ? { ...down, then: null, label: 'The stairs-down hall', sub: down.sub.replace(/^to depth \d+ · /, '') } : last || pick('next-room');
+        else if (o.hall) base = down ? { ...down, then: null, label: climbs(world.site) ? 'The hall at the climb' : 'The stairs-down hall', sub: down.sub.replace(/^to (depth|floor) \d+ · /, '') } : last || pick('next-room');   // (H2: a climbing site's)
         // chests only count (travel.js); a floor seen through with none left, the next floor down has more
         else if (o.type === 'loot') base = pick('loot', 'next-room', 'stairs-down', 'farm-room');
         else if (o.type === 'fragment') base = pick('loot', 'shrine', 'next-room', 'farm-room');

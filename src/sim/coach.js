@@ -13,6 +13,7 @@
 // stand in a town. ROADS is the coach's graph in days; a trip is the shortest path on it.
 
 import { LANDS, landId } from './regions.js';
+import { climbs } from './sites.js';
 
 /** the coach's stops: each a land's town (regions.js LANDS[land].town), by id
  * @type {Record<string, { name: string, land: import('./regions.js').LandId }>} */
@@ -95,7 +96,7 @@ export function createCoach({ state, bus, getWorld, landOpen, inBattle, busy = (
     const to = typeof cmd.to === 'string' && Object.prototype.hasOwnProperty.call(COACH, cmd.to) ? cmd.to : null, w = getWorld();
     if (!to || !LANDS[state.region]) return true;
     const refuse = (/** @type {string} */ reason) => { bus.emit('refused', { reason }); return true; };
-    if (w.kind !== 'town' && w.kind !== 'overland') return refuse('Climb out first: the coach waits above ground');
+    if (w.kind !== 'town' && w.kind !== 'overland') return refuse(climbs(w.site) ? 'Go back down first: the coach waits on the road' : 'Climb out first: the coach waits above ground');   // (H2: out of a climbing site is down)
     const from = townOf(state.region);
     if ((w.kind === 'town' && from === to) || inBattle() || busy() || state.party[0].down || state.party[0].fallen) return true;
     if (!landOpen(COACH[to].land)) return refuse('The road there is shut');

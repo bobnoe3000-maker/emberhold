@@ -1,0 +1,264 @@
+# The Heights: plan and build sheet (Act VI, 61–75)
+
+*2026-11-30 · **Plan of record**, built step by step (§5). The owner: "Go with your recommendations, start the
+Heights". Canon: [emberfall-world.md](./emberfall-world.md) §3.4 (v1.84); design: [emberfall-gdd.md](./emberfall-gdd.md)
+v1.170; the shape and the questions answered: [new-dungeons-plan.md](./new-dungeons-plan.md) (§4.1, §4.2, §4.5, §7,
+§8). The Greenwood's plan ([greenwood-plan.md](./greenwood-plan.md)) is the model, step for step.*
+
+## 1. The owner's answers
+
+From [new-dungeons-plan.md](./new-dungeons-plan.md) §8, answered 2026-11-28 ("Go with your recommendations") and
+confirmed 2026-11-30:
+
+| # | Question | Answer |
+|---|---|---|
+| 2 | The Glass Keep's door | **The Praetory's second floor.** The "no door" rumour is dropped. |
+| 5 | The Stair's boss | **The Cult's rearguard**, with the cornice. |
+| 6 | The Praetory's first floor | **The guard-lamp's fight**, brought down with Brother Cobb's key. |
+| 7 | The Stair's way on | **Steps cut up the rock.** The floor's name and the map read up, not down. |
+
+The open recommendations carried with "Go with your recommendations": the order is the climb's (H1 → H6, then the
+Ember Throne); the Stair first.
+
+## 2. What's there already
+
+- **The land** (`LANDS.heights`, GDD v1.148): the overland, Frosthold, the Frozen Hospice as a place, the coach, the
+  First Pilgrim at the Lip at half past every hour. It opens at Act V's end (`ch5_paid_in_full`, v1.167); a company
+  that has stood in Frosthold keeps it.
+- **Three parked prototypes** on no land: `pilgrims_stair` (the `pass` kit, one floor, base 62, the Redhand's
+  family), `praetory` (the `frostkeep` look, base 70, the siege family) and `glass_keep` (the palace kit, warm and gilt,
+  base 71).
+- **Canon people with no figure or Ink yet:** Prior Anselm, Sister Hild, Brother Cobb, the Glass Legate.
+
+## 3. The build sheet: ids
+
+**The sites** (`sim/sites.js`):
+
+| id | Name | Levels | Floors (kits) | Families | Bosses |
+|---|---|---|---|---|---|
+| `pilgrims_stair` | The Pilgrims' Stair | 61–64 | the Lower Stair (`pass`, `gully`); the Upper Stair (`pass`, `gully`) | `stair`, `upper` | floor 2 `rearguard` |
+| `soulcracks` | The Soulcracks | 65–68 | (H3) `glasscrack`, new | (H3) | (H3) |
+| `praetory` | The Praetory | 69–72 | the Guard House (`frostkeep`); the Glass Keep (`palace`, frozen) | `praetory`, `glasskeep` | floor 1 `guard_lamp`, floor 2 `glass_legate` |
+| `hospice_charnel` | The Hospice Charnel | 75 (secret) | one (`ossuary`, frozen) | (H5) | none: its keepsake |
+
+`glass_keep` stays parked as a prototype id; its plan becomes the Praetory's floor 2 at H4.
+
+**Foe kinds** (`battle.js`; each `like` an existing kind for its numbers; an actor each, `renderer.js` `ENEMY_ACTOR`):
+
+| kind | What | Like | Art |
+|---|---|---|---|
+| `revenant` | a frost revenant: the Ashbound in rime | the skeleton warrior | the skeleton, frosted |
+| `snowwolf` | a snow-wolf, in packs | the wolf | the quadruped, a white coat |
+| `inner_priest` | the Cult's inner circle: a ranged caster | the furnace-priest | the furnace-priest, recoloured |
+| `zealot` | a Cult zealot, the elite | the cultist brute | a cultist, recoloured |
+| (H4) `praetorian` | the Empress's bound guard | the legion elite | Highmarch's legion, rimed |
+| (H3) `glasstouched` | a pilgrim fused with the crater's glass | new | the Heights' one new silhouette |
+
+**Families:** `stair` (revenant, snowwolf · inner_priest · elite zealot); `upper` (revenant, zealot · inner_priest ·
+elite zealot).
+
+**Bosses** (`battle.js` `BOSSES`):
+
+| id | Name | Mechanic | Heirloom |
+|---|---|---|---|
+| `rearguard` | the Cult's rearguard (his name: the story's, to the world doc) | `cornice` | the story's (its id reported) |
+| (H4) `guard_lamp` | the guard-lamp | `standing` | (H4) |
+| (H4) `glass_legate` | the Glass Legate | `attention` | (H4) |
+
+**People** (`content/npcs`):
+- `prior_anselm`: Frosthold's chapel; gives *The Frozen Hospice*, and later the Soulcracks' chapter.
+- `sister_hild`: the Frozen Hospice's infirmary, out on the land (`afield`, as Thane Ivo); gives *The Pilgrims'
+  Stair*.
+- (H4) `brother_cobb`: the Praetory's keys.
+
+**The story** (`quests.js`, `content/quests`, Ink):
+
+| id | Title | Levels | Giver | Done when |
+|---|---|---|---|---|
+| `ch6_the_frozen_hospice` | The Frozen Hospice | 60–62 | Prior Anselm | the Cult's camp in the Hospice's yard is broken (a spawn point, `hospice_yard`, 61); Sister Hild |
+| `ch6_the_pilgrims_stair` | The Pilgrims' Stair | 62–64 | Sister Hild | into the Upper Stair; the rearguard falls |
+
+## 4. What H2 builds: the Pilgrims' Stair (61–64)
+
+**The site:** `pilgrims_stair` un-parked: base 61, `perFloor: 2`, two floors, `span: 4`, `plan: true`, `band: true`,
+families `['stair', 'upper']`, `bosses: { 2: 'rearguard' }`, `dress: ['pass']`, and **`climb: true`**: its floors
+go up, not down (Q7). Everywhere a floor's number, its way on or a prompt says "down", a climbing site says "up": the
+floor counts up, the way-on prompt says *Climb*, the minimap marks the way on as up, and the renderer draws the way on
+as steps cut up the rock. Its door on the Heights' overland is the Frozen Hospice's north-east gate (`HEIGHTS.hospice`),
+the Stair climbing north from it.
+
+**Floor 1, the Lower Stair** (61–62): the prototype as it stands, made a band floor.
+
+| id | Name | Role | lv | Change |
+|---|---|---|---|---|
+| (as built) | The Stair Foot | entrance | 0 | none |
+| (as built) | The First Turn | room | 0 | its foes the Stair's own (`stair`), not the Redhand |
+| (as built) | The Wayside Shrine | offshoot | 1 | a level up |
+| (as built) | The Red Gully | room | 0 | none |
+| (as built) | The Cloud Ledge | descent | 1 | `end` becomes `descent`; the way on is the cut steps up the rock |
+
+**Floor 2, the Upper Stair** (63–64), on the `pass` kit:
+
+| id | Name | Role | lv | Dressing |
+|---|---|---|---|---|
+| `the_switchbacks` | The Switchbacks | entrance | 2 | `cut_stair` (the way back down), `prayer_posts`, `cairns` |
+| `the_bell_ledge` | The Bell Ledge | room | 2 | `bell_post`, `prayer_posts`, `pass_cargo`; **the Redhand turn here** |
+| `the_pilgrims_cache` | The Pilgrims' Cache | offshoot | 3 | (`gully` kit) `pass_cargo`, `chest` |
+| `the_long_bridge` | The Long Bridge | room | 2 | `ice_crystals`, `cairns`; the crevasse crossed on rope and plank (`bridge: 'cloud'`, as floor 1's) |
+| `the_last_ledge` | The Last Ledge | end | 3 | `cornice` (the ledge's edge over the drop), `pines`, `wayside_shrine`; boss `rearguard` |
+
+New props: `bell_post` (the pilgrims' bell on its post), `cut_stair` (steps cut up the rock: the way on up on floor 1,
+the way back down on floor 2), `cornice` (the snow lip along the Last Ledge's open edge). The rest are the `pass` kit's.
+
+**The Redhand on the Bell Ledge:** two of the Redhand's crossbows fight beside the party while it holds the Bell
+Ledge (allies, as the stand's at Brine Cross and the moot's), under Nan Ruddock's word. If Brannoc is in the party he
+has a line there. Once the room's waves are done they stay, holding the Stair behind.
+
+**The boss** `rearguard`: an inner-circle priest, `like` the inner priest, grander; escort revenant and zealot.
+Mechanic **`cornice`**: every 11 s two stretches of the Last Ledge's open edge are marked (told 2 s, `bossCornice`
+with `coming` and the stretches), then they give way: anyone standing on one is knocked down 1.5 s and takes a hit; the
+snow goes over the drop. Tuned to the boss contract (`boss.mjs pilgrims_stair 64`).
+
+**The chapters:**
+- *The Frozen Hospice* (Prior Anselm): to the Frozen Hospice; the Cult's camp in its yard (`hospice_yard`: zealots
+  and an inner priest at 61, the vessel's dray among them) broken; then Sister Hild.
+- *The Pilgrims' Stair* (Sister Hild): up into the Upper Stair; the rearguard falls. Lucan is gone on up to the
+  Throne; the Ember Throne is the plan after H6.
+
+**Balance:** the contract at 63 (`smoke-test.mjs`); `roomlv.mjs` at 63 and 66 before and after; `boss.mjs`;
+`pace.mjs pilgrims_stair`; par.
+
+**The art:**
+- the four foes (revenant, snow-wolf, inner priest, zealot), the rearguard, Prior Anselm, Sister Hild;
+- the `bell_post`, `cut_stair` and `cornice` pieces;
+- the climb drawn up: the cut steps as the way on, the floor-2 Switchbacks turning up the rock face;
+- the cornice's mark and its collapse;
+- critic rounds on the Stage and in the real rooms.
+
+### The story as built (H2)
+
+- **Prior Anselm** (`content/npcs/prior_anselm.json`, `anselm.ink`, hub `anselm_hub`, flag `met_anselm`; look
+  `npc_prior_anselm`): at the Monastery Chapel's door. He speaks for the house, *we*, never *I* (his one device). Knots
+  `anselm_hospice_offer` / `_active`, `anselm_after` (once `boss_rearguard`), and three about the house, the Stair and the
+  Bell Ledge's bell. His first meet speaks to Act V's end: the Cult up the Sol with a crate, the carts after, most of them
+  gone up the Stair. A company that kept the Heights from before Act V finds the chapter locked, and he says the Stair is
+  quiet.
+- **Sister Hild** (`sister_hild.json`, `hild.ink`, hub `hild_hub`, flag `met_hild`, reads `with_brannoc`; look
+  `npc_sister_hild`; `afield` at the Hospice, place "the Frozen Hospice"): of the house, not the Grey Sisters. She looks
+  at your feet first and says what's wrong with them (her device). Knots `hild_hospice_wait`, `hild_hospice_turnin`,
+  `hild_stair_offer` / `_active` / `_turnin`, `hild_lucan`, `hild_hospice`, `hild_climb` (the cornice, told in-world).
+- ***The Frozen Hospice*** (Anselm's, Hild's to take in; step `yard`, camp `hospice_yard`): who went up. The Kindler
+  ("a man in a plain coat, very civil") and the crate, the carts' dead billed as charcoal, and Lucan up the road on foot,
+  no sword, to tell someone no, taken up between two zealots.
+- ***The Pilgrims' Stair*** (Hild's; steps `upper` (reach 2), `rearguard`): **Deacon Sumner**, the Cult's rearguard,
+  on the Last Ledge. His heirloom **the Kindler's Note** (id `the_kindlers_note`, a charm): *"'Friend, someone must hold
+  the Stair.' He had folded it very small."* Hild's turn-in sends the company to Anselm (H3's chapter).
+- **The Redhand turn** (battle.js `redhandTurn`, flag `redhand_turned`): the banner *Nan Ruddock's crossbows turn* ·
+  *"Contract's broken. Face up the Stair, lads."*; with Brannoc in the company, after it, *Brannoc: "Excuse me staring.
+  They never did that when I was in."*; the waves done, *The Redhand hold the Stair behind you* · *"First job we ever
+  did for free. Don't tell anyone."* Nan's own `kellsrest.ink` `nan_stair` answers once the flag is set, wherever she
+  stands.
+- **The cornice's line** (renderer `bossLine.cornice`): `['cracks the cornice', 'the marked snow goes over the drop: get
+  back from the edge']`.
+- **The Journal** (`story.json`): leads `hospice`, `stair`, `rearguard`; `leadsTitle.heights`; `end.heights` ("The
+  Pilgrims' Stair is done"). Act V's end card already ends "The Pale Heights are open." **The site's words:**
+  `content/sites/pilgrims_stair.json` (61–64, two floors; no `shut`, as no open site has one).
+- The creation pool's *Anselm* and *Hilde* (Sisters' wards) became *Aelred* and *Edyth* (copy-review §8 rule 1).
+
+### The sim as built (H2)
+
+- **The site** (`sites.js`): as the sheet, the entry moved to the end of `SITES` so the bands read in order; `climb:
+  true`. `climbs(id)` and `floorWords(id)` give every word for a floor and its way: the compass (`travel.js`: the way on
+  *Climb* · "to floor 2", its icon the way-out stair; the way back *Steps down* · "to floor 1"; a last floor's hall "no
+  way on up"), the HUD ("floor N", "climbed · floor 2", "went back down"), the slot and title cards, the World map's and
+  the coach's "Go back down first" (`coach.js`, `worldmap.js`, `chatdock.js`), the quest compass's hall row. A climbing
+  floor carries `world.climb` (the renderer's minimap mark reads it). Every other site's words are as they were.
+- **The plan** (`plans.js`): floor 1 the prototype, the First Turn `stair`, the shrine and the Cloud Ledge a level up (the
+  Red Gully, the shrine and the Cloud Ledge keep the Redhand for the Cult), the Cloud Ledge the descent; floor 2 the
+  Mole's floor-2 shape room for room, the Long Bridge's hall from the Bell Ledge `bridge: 'cloud'`. The Bell Ledge
+  carries `allies: 'redhand'` (`level.js` passes it to the room).
+- **The cut steps:** `cut_stair` in the room the stairs stand in sets `look: 'cut_stair'` on the stairs' struct
+  (`world.js`). Floor 1's way on (`stairsdown_0`) stands against the Cloud Ledge's back, as `stair_back` places it;
+  floor 2's way back down is `stairsup_180`, a new side: the Switchbacks' open south edge (3 wide × 7 deep of its floor
+  back from an edge with no floor past it, the north flight's footprint mirrored; keep-clear `stairZone` knows it).
+- **New pieces:** `bell_post` (one, against the Bell Ledge's rock, a block behind it); `cornice` (the Last Ledge's south
+  and east rows, `CORNICE_DEEP` 4 tiles in, every tile but a doorway's mouth; flat, stood on; built for §4.6). The pass's
+  rock face (`convert.js` `rock`) is counted as built too (`dresslines.js`): first audited when the Stair was un-parked,
+  54 runs on 6 floors, the mountain's blocks a tile apart behind each ledge.
+- **The cornice** (`battle.js`): `CORNICE_S` 11, `CORNICE_WIND` 2, `CORNICE_N` 2, `CORNICE_LEN` 4, `CORNICE_NEAR` 4,
+  `CORNICE_DOWN` 1.5, `CORNICE_HURT` 0.45 of max HP. Deacon Sumner keeps to his post on the cornice's outer row, the
+  middle of the south edge, and shoots from it, so whoever closes on him stands on the snow. `bossCornice` { id, by, x,
+  y, coming, wind, spans } then { …, landed, spans, tids }; a `tell` (kind `cornice`, a lane) each span. A member on a
+  span is `knocked` (no step, no blow; the hero's stick held) and takes the hit. The AI steps off what it has seen.
+- **The Redhand** (`battle.js` `ALLY_BANDS.redhand`, `roomAllies`, the stands' code made `joinAllies`): two rogues at
+  the room's level, `steady`, the heavy crossbow (`rivals.js` `makeRival` takes a `weapon`), `actor: 'redhand_crossbow'`,
+  `redhand: true`, beside the hero as the fight opens; `redhandTurn` { room, id, x, y, ids, first } once a floor's visit;
+  `state.flags.redhand_turned` the first time (Nan's flag). Walked out of, they stay on the ledge (`world.posted`); no
+  raid makes them.
+- **The door** (`outdoor.js`): the Hospice's north-east gate north of the inn's east end, x 169–174, y 191–195; the
+  north wall run 8 east to clear it; the arrival back at (177.5, 196.5); the scatter kept off it. The overland's track to
+  the Lip never crosses it. `visibility.mjs heights`: 0 of 9 under half (the first place, south of the gate, was behind
+  the inn, 0 %). `pathing.mjs heights`: drawn solid walked through 291 → 302, over 0 → 35 (the moved wall's west end and
+  the stair foot's ground: the renderer's to match).
+- **The camp** `hospice_yard` (`camps.js`): 61, zealot, inner priest, zealot, the dray (`cart`) at its fire, out past the
+  court's east wall at (194, 226): clear of the door, the arrivals and the Soulcracks' arena.
+- **People:** `prior_anselm` at Frosthold's temple spot; `sister_hild` `afield` at [149, 202] (west of the inn, on the court's open snow: at [156, 197] the inn hid her) once Act V is done;
+  the quest compass leads a hand-in to someone out on the land (Hild, Ivo) to them. Journal leads `hospice`, `stair`,
+  `rearguard` (`storystatus.js` `heightsLeads`). The hire pool's fighter *Hild* is *Hulda*.
+- **Balance:** the contract at 63 passes before and after: the right party 15, 15 waves; a lone hero down at 12 s; the
+  level-66 room beats the party in 47 s. The contract's sweep at 60–66 over six seeds and `roomlv.mjs` at 63 and 66
+  (same level, three up, alone; two seeds) are the same to the wave before and after: the curve needs no step past 60
+  (the level-66 room beat the party at 63 on 6 of 6, 82–252 s). On the Stair's own floors: the First Turn at 61 held 15
+  waves, three up down at 230 s; the Long Bridge at 63 held 15, three up down at 67 s; the Bell Ledge with the Redhand
+  held 21 at 63, and a three-up room 300 s (18 waves, the lowest 27 %): the two crossbows are worth a level or three
+  there.
+- **The boss** (`boss.mjs pilgrims_stair 64`, 12 seeds): `BOSS_TUNE` [1.37, 2.2]: won 11 of 12 in 134–165 s, the party's
+  lowest 46–69 % (a median 61 %), the cornice 11–14 volleys a fight, from none to 13 of the company knocked down by them;
+  the loss a wipe at 34 s with the escort up. At 2.4 it folds on 2 of 12; at his first 1.05 HP the fight ran 100–120 s and nobody fell under 55 %, whatever his blow. The hall
+  holds or folds, as the Greenwood's do.
+- **Pace** (`pace.mjs pilgrims_stair`, 3 seeds): 9.0–9.7 min, a median 9.1, 31 waves, no wipes; par [9, 14].
+
+### The art as built (H2)
+
+The rounds in full: [art-critic-pass-heights.md](./art-critic-pass-heights.md).
+- **The figures** (`tools/actor-lab`, variants PS1–PS4, PSB1, N39, N40; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the frost revenant, the skeleton warrior rimed (frost-white bone, pale steel, ice on the shoulders, snow on the helm);
+  - the snow-wolf (the wolf's quadruped, a white coat with a dark slate saddle and legs);
+  - the inner priest (the furnace-priest in coal-red and gold under black bearskin, a stole, the censer);
+  - the zealot (the Cultist's hood in coal-red, bearskin, the ember-edged brand);
+  - Deacon Sumner (the inner priest grown grand, the iron crown tipped in embers, the great censer; 1.5× in his hall);
+  - Prior Anselm and Sister Hild, with portraits and character-window figures.
+
+  The inner circle's fur is black, not white: white over the coal-red read as Father Christmas.
+- **The climb** (`convert.js` `stairs()`): the stairs with `look: 'cut_stair'` are steps cut in the pass's rock. The way
+  on climbs a crag stood out of the cloud behind the Cloud Ledge. The way back (`stairsup_180`) goes down the
+  Switchbacks' south face, our slabs (`world.js` `cutsteps`). Neither has an arch. A climbing site's minimap marks its
+  way on with a gold up-arrow, and the title reads "floor N".
+- **The pieces** (`world.js`):
+  - `bellpost`: the bell on its post, our bronze;
+  - the cornice's lip: instanced snow lumps along the Last Ledge's open edge, one a sim tile.
+- **The cornice's effects:**
+  - told: a red lane with a crack running along it, the lip shivering, glints (`skillfx.js`);
+  - landed: the lip breaks away into the cloud with snow powder, and comes back after 6 s;
+  - knocked: snow kicked up and the knockdown's stars.
+- **The Redhand's turn:**
+  - the story agent's banners, queued after the first wave's;
+  - each crossbow's join flare;
+  - the "hold the Stair" banner when the fight ends.
+- **The door:** the stair foot over the exit's tiles (`convert.js` `stairFoot`), its east cheek the Hospice's wall. The
+  Heights' Solmere way out is clear of Luminati's outer pines, and the wall map pins the door.
+- **The audits:**
+  - `visibility.mjs heights heights-town stair-f1 stair-f2`: 0 under half;
+  - `pathing.mjs`: stair-f1 through 369, stair-f2 through 350, heights through 293, each with 0 walked over.
+
+## 5. The steps
+
+| Step | What | State |
+|---|---|---|
+| H1 | Canon (world doc v1.84), GDD v1.170, this sheet | **Done** (2026-11-30) |
+| H2 | The Pilgrims' Stair (61–64): the climb, the Upper Stair, the families, the rearguard and the cornice, the Redhand on the Bell Ledge, Anselm and Hild, *The Frozen Hospice* and *The Pilgrims' Stair*; the contract at 63 (§4) | **Done** (2026-11-30; §4 as built; still open: the rearguard's embers pale under the held day, the snow-wolf read by its back, `stair-f2`'s drawn-through count 310 → 350 after the way back moved, 0 walked over) |
+| H3 | The Soulcracks (65–68): the `glasscrack` kit, the glass-touched, its boss, Prior Anselm's chapter; the contract at 66 | |
+| H4 | The Praetory and the Glass Keep (69–72): the Guard House, the guard-lamp and Brother Cobb, the palace frozen as floor 2, the Glass Legate, Aurelle's letter, the Heights' Chronicle set; the contract at 69, 72 | |
+| H5 | The Hospice Charnel (secret, 75) | |
+| H6 | The Heights' art pass | |
+| — | The Ember Throne (73–75), the finale: a plan of its own | |

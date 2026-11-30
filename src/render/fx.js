@@ -135,6 +135,14 @@ export const FX_STYLES = {
   boss_green_warden: { col: [170, 240, 110], attack: 'stab', attack2: 'arc', heavy: 'cast', heavyCol: [140, 230, 90], spark: [210, 250, 170], heavySpark: [160, 230, 100], wide: 1.35 },
   boss_tithe_reeve:  { col: [255, 200, 90], attack: 'arc', attack2: 'arc', heavy: 'cast', spark: [255, 225, 150], wide: 1.35 },
   boss_unpaid:       { col: [240, 210, 130], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [250, 230, 170], heavySpark: [230, 190, 110], wide: 1.6, quake: true },
+  // (the Pilgrims' Stair, heights-plan.md §3) the revenants' rimed blades in the ice's pale blue; the snow-wolves' bite in cold
+  // white; the inner priests' casts and the zealots' brands in the Cult's ember; the rearguard's great censer, his heavy the
+  // cornice cracked (a cast)
+  enemy_revenant:    { col: [170, 225, 255], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [210, 240, 255], heavySpark: [140, 210, 255] },
+  enemy_snowwolf:    { col: [235, 245, 255], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [245, 250, 255], heavySpark: [190, 215, 240] },
+  enemy_inner_priest: { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 130, 50] },
+  enemy_zealot:      { col: EMBER, attack: 'arc', attack2: 'arc', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 110], heavySpark: [255, 130, 50], wide: 1.15 },
+  boss_rearguard:    { col: EMBER, attack: 'cast', attack2: 'cast', heavy: 'cast', heavyCol: FIRE, spark: [255, 180, 100], heavySpark: [255, 120, 40], wide: 1.3 },
   boss_first_pilgrim: { col: [255, 160, 90], attack: 'arc', attack2: 'stab', heavy: 'arc', heavyCol: FIRE, spark: [255, 190, 120], heavySpark: [255, 120, 50], wide: 1.5, quake: true },   // (v1.147: the crook's swing, the Ember's sparks)
   boss_grace:        { col: [170, 235, 210], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 245, 230], heavySpark: [150, 230, 200], wide: 1.3 },   // (v1.157: the drowned master's cutlass, sea-green like his lantern)
   boss_spiderqueen:  { col: [180, 230, 120], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [210, 240, 160], wide: 1.35 },

@@ -10940,5 +10940,626 @@
   ],
   "face": "lirien",
   "height": 1.0
+ },
+ {
+  "id": "PS1",
+  "cls": "Heights",
+  "label": "Frost revenant \u00b7 the Pilgrims' Stair (the Ashbound left out on the Stair three hundred winters: the legion's warrior with the bone gone blue-white with frost, ice grown in crusts and spikes over the shoulders and ribs, a cap of old snow frozen on the helm and icicles off its brim, the rusted mail rimed; the cold in its eyes)",
+  "model": "Skeleton_Warrior",
+  "attach": {
+   "handslot.r": "Skeleton_Blade.gltf",
+   "handslot.l": "Skeleton_Shield_Small_A.gltf"
+  },
+  "wear": {
+   "head": "rimehelm",
+   "chest": "rime"
+  },
+  "eyes": "0x9ae4ff",
+  "skull": true,
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#eef6fc",
+     "#6a84a0"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#6a86aa",
+     "#1e2c44"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     0
+    ],
+    "to": [
+     "#9cb0c8",
+     "#2a3648"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#7a8ca4",
+     "#1e2634"
+    ]
+   }
+  ],
+  "height": 1.02
+ },
+ {
+  "id": "PS2",
+  "cls": "Creature",
+  "label": "Snow-wolf \u00b7 the Pilgrims' Stair (the Heights' wolves, in packs: the wood's wolf in its winter coat, white with a dark slate saddle down the back and slate legs so it reads on the snow, a heavy pale ruff, the brush hung low, eyes the ice's pale blue; creatures.js wolf)",
+  "creature": {
+   "kind": "wolf",
+   "coat": "#d0d6de",
+   "saddle": "#3a4452",
+   "buff": "#808a98",
+   "cream": "#f4f4f0",
+   "eyes": "#8ad8ff",
+   "seed": 131
+  },
+  "height": 0.7
+ },
+ {
+  "id": "PS3",
+  "cls": "Heights",
+  "label": "Inner priest \u00b7 the Pilgrims' Stair (the Cinder Cult's inner circle: the furnace-priest's cut, the charcoal gone to the coal-red of the Cult's wax, gold at the hems, a black bearskin over the shoulders for the climb, a coal-red stole down the front with an ember on each end, the lit censer)",
+  "model": "Mage",
+  "show": [
+   "Mage_Cape"
+  ],
+  "hold": {
+   "handslot.r": "censer"
+  },
+  "wear": {
+   "chest": [
+    "furmantle",
+    "coalstole"
+   ]
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#7a2016",
+     "#200604"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#d8a848",
+     "#4a3008"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#d8a848",
+     "#4a3008"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     2
+    ],
+    "to": [
+     "#5a1810",
+     "#1a0604"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#5a1810",
+     "#1a0604"
+    ]
+   }
+  ],
+  "face": "inner_priest",
+  "height": 1
+ },
+ {
+  "id": "PS4",
+  "cls": "Heights",
+  "label": "Cult zealot \u00b7 the Pilgrims' Stair, the elite (the Cult's sworn blades: the cultist's hood and coat in charcoal over the coal-red, a black bearskin over the shoulders, the brand, a long black blade with the ember worked into its edge)",
+  "model": "Rogue_Hooded",
+  "show": [
+   "Rogue_Cape"
+  ],
+  "hold": {
+   "handslot.r": "zealotbrand"
+  },
+  "wear": {
+   "chest": "furmantle"
+  },
+  "swatches": [
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#8a2418",
+     "#240806"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#3a3034",
+     "#121012"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#2e2628",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#2e2628",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#8a2418",
+     "#240806"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#d8a848",
+     "#4a3008"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#d8a848",
+     "#4a3008"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#2e2628",
+     "#0e0a0c"
+    ]
+   }
+  ],
+  "face": "zealot",
+  "height": 1.04
+ },
+ {
+  "id": "PSB1",
+  "cls": "Boss",
+  "label": "The Cult's rearguard \u00b7 the Last Ledge (an inner-circle priest left to hold the Stair while Lucan is taken on up: the inner priest's coal-red grown grand, gold-laced, a great black bearskin with its falls down the front, clasped in gold, the coal-red stole, the iron crown of the inner circle tipped in embers, the great censer)",
+  "model": "Mage",
+  "show": [
+   "Mage_Cape"
+  ],
+  "hold": {
+   "handslot.r": "bigcenser"
+  },
+  "wear": {
+   "head": "embercrown",
+   "chest": [
+    "greatmantle",
+    "coalstole"
+   ]
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#8a2418",
+     "#240604"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#e0b850",
+     "#4a3408"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#2a2226",
+     "#0e0a0c"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#e0b850",
+     "#4a3408"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#e0b850",
+     "#4a3408"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#e0b850",
+     "#4a3408"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     2
+    ],
+    "to": [
+     "#5a1810",
+     "#1a0604"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#6a1c12",
+     "#1e0604"
+    ]
+   }
+  ],
+  "face": "rearguard",
+  "height": 1.1,
+  "frame": {
+   "scale": {
+    "chest": 1.1
+   }
+  }
+ },
+ {
+  "id": "N39",
+  "cls": "NPC",
+  "label": "Prior Anselm \u00b7 Frosthold's chapel (the Prior of the Hospice's monks, pilgrims who never went home: old and spare, a white fringe and a short white beard, the habit of undyed dark wool, a grey fleece over the shoulders for the cold, his pilgrim's staff with the Stair's bell in its crook)",
+  "model": "Mage",
+  "show": [],
+  "hold": {
+   "handslot.r": "priorstaff"
+  },
+  "wear": {
+   "chest": "greyfleece"
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#5a4e42",
+     "#1a1610"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#4a4036",
+     "#16120e"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#6a5e50",
+     "#201c16"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#4a4036",
+     "#16120e"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#3a322a",
+     "#120e0a"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#5a4e42",
+     "#1a1610"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a322a",
+     "#120e0a"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#3a2e22",
+     "#120e08"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#3a2e22",
+     "#120e08"
+    ]
+   }
+  ],
+  "face": "prior_anselm",
+  "height": 0.98
+ },
+ {
+  "id": "N40",
+  "cls": "NPC",
+  "label": "Sister Hild \u00b7 the Frozen Hospice's infirmary (its infirmarian: a broad, capable woman, a veil of undyed linen with a white band, a habit of madder-brown wool with the sleeves pushed up, a linen apron, her scrip of bandage at her side, a lantern for the yard at night)",
+  "model": "Mage",
+  "show": [],
+  "hold": {
+   "handslot.r": "lantern"
+  },
+  "wear": {
+   "head": "hildveil",
+   "hips": [
+    "linenapron",
+    "scrip"
+   ]
+  },
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#6a3a2e",
+     "#1e0e0a"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#5a3228",
+     "#1a0c08"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#d8ccb0",
+     "#4a4436"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     1
+    ],
+    "to": [
+     "#5a3228",
+     "#1a0c08"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     2
+    ],
+    "to": [
+     "#4a2a22",
+     "#160a08"
+    ]
+   },
+   {
+    "tile": [
+     2,
+     2
+    ],
+    "to": [
+     "#6a3a2e",
+     "#1e0e0a"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#3a2a22",
+     "#120a08"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#4a3a2c",
+     "#18120c"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#4a3a2c",
+     "#18120c"
+    ]
+   }
+  ],
+  "face": "sister_hild",
+  "height": 0.96
  }
 ]

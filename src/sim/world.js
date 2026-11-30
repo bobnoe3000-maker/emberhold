@@ -9,7 +9,7 @@ import { hash2, fbm, streamSeed, mulberry32, STREAM } from './rng.js';
 import { generateLevel, THEME_KEYS, FLOOR_Z, WALL_Z } from './level.js';
 import { oHeightAt, oMaterialAt, oIsWalkable } from './outdoor.js';
 import { hypot, atan2, sin, cos } from './detmath.js';
-import { siteOf, roomLevelAt, hasFloorBelow, themeAt, familyAt, dressAt, planFloor } from './sites.js';
+import { siteOf, roomLevelAt, hasFloorBelow, themeAt, familyAt, dressAt, planFloor, climbs } from './sites.js';
 import { mayPlace, REPEAT as REPEAT_CAPPED, LIGHT } from './dresscaps.js';
 import { mouths, againstWall, stairZone, STAIR_OWN } from './keepclear.js';
 
@@ -133,6 +133,10 @@ export const DRESS_PIECES = new Set(['tomb', 'great_tomb', 'mourner', 'offering'
   // (G5, the Root Vault) the oak's roots through its floor at the walls, the root curtains between its arches, the great lamp
   // over the Lamp Hall, the Tithe-Reeve's four soul-cages round its edge (battle.js `arrears`)
   'root', 'root_curtain', 'great_lamp', 'soul_cage',
+  // (H2, the Pilgrims' Stair: docs/heights-plan.md §4) the pilgrims' bell on its post on the Bell Ledge; the cornice, the
+  // snow lip along the Last Ledge's open edge over the drop (walked on: the rearguard's mechanic marks its tiles, battle.js
+  // `cornice`). The cut steps up the rock are the stairs' own look (`cut_stair`: createWorld), not a piece
+  'bell_post', 'cornice',
   ...[...ORIENT].map((k) => k + '_y')]);
 // what lights a doorway, by the room's kit (a brazier each side, before, in every room: the screen was a field of
 // identical fires; now the light says the place): the dig's lanterns on poles, the crypt's candles, the keep's and the
@@ -157,6 +161,7 @@ export const DRESS_CAP = { tomb: 6, great_tomb: 1, mourner: 2, offering: 1, hear
   alder: 4, waymark: 1, barn_door: 2, barn_post: 12, sheaf: 16, flail: 3, tally_desk: 1, tithe_lamp: 1,   // (Hollin Ford Barn's, v1.167)
   tally_rack: 3, abacus_rail: 4, bead_heap: 4, great_frame: 1,   // (the Tally-House's, G4)
   root: 6, root_curtain: 4, great_lamp: 1, soul_cage: 4,   // (the Root Vault's, G5)
+  bell_post: 1,   // (the Bell Ledge's, H2; the cornice no cap: a run is many tiles, as a rail's)
   saint: 2, lantern: 4, candles: 4, candelabra: 4, torch: 4, brazier: 4, ladder: 1, puddle: 4, scorch: 3, straw: 6, sacks: 3, crates: 2, barrels: 2, cracks: 6 };
 /** what stands out on an authored room's floor, by its place (not the kit's whole list: a gibbet in the stables and the
  *  gate-warden's chapel, a monolith in the legion's vault, said nothing) */
@@ -484,6 +489,15 @@ function dressPlanned(r, { putAt: put0, pickEdge, place: place0, L, Wd, along, c
       case 'frozen_fall': if (unit(L * 0.15, -Wd + 1, -2, 2, -1, 0, 'pass_icefall')) for (let a = -3; a <= 3; a++) for (let b = 1; b <= 2; b++) putAt(L * 0.15 + a, -Wd + 1 + b, 'pass_ice'); break;   // (against the back rock, its foot a frozen pool)
       case 'wayside_shrine': unit(-L * 0.2, -Wd + 1, -1, 1, -1, 0, 'pass_shrine'); putAt(-L * 0.2 + 3, -Wd + 1, 'pass_cairn'); break;
       case 'pass_cargo': putAt(L * 0.55, -Wd, 'sacks'); putAt(L * 0.55 + 2, -Wd, 'crates'); putAt(-L * 0.55, Wd, 'sacks'); break;
+      // ── the Upper Stair (H2, docs/heights-plan.md §4; plans.js pilgrims_stair floor 2). The pilgrims' bell on its post
+      // against the Bell Ledge's rock, west of its middle (a block behind it, the post's footprint); `cut_stair` the
+      // stairs' (createWorld: the way on up the rock, the way back down it); the cornice along the Last Ledge's open edges,
+      // the south and the east (the drop: convert.js draws no rock in front of a ledge), CORNICE_DEEP tiles deep (the rearguard stands on its
+      // outer row: whoever fights him stands on it too), every tile of it
+      // but a doorway's mouth (place): built, not set down (dresslines.js BUILT), walked on (FLAT_PROPS)
+      case 'bell_post': unit(-L * 0.22, -Wd + 1, 0, 0, -1, 0, 'bell_post'); break;
+      case 'cut_stair': break;
+      case 'cornice': for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) if (y > r.y1 - CORNICE_DEEP || x > r.x1 - CORNICE_DEEP) place(x, y, 'cornice'); break;
       // ── the Praetory (item 10): the Empress's bound guard frozen at their posts, a file along each long wall, the middle open
       case 'frozen_guards': row(-wall, -L * 0.6, L * 0.6, 6, 'frozen_guard'); if (r.role !== 'entrance') for (const s of [-1, 1]) putAt(s * (L - 1.5), Wd * 0.2, 'frozen_guard'); break;
       // ── deep water indoors (docs/water-indoors.md; docs/dungeon-looks-plan.md items 3–5): a channel along a wall, its
@@ -552,6 +566,9 @@ const WATERWAYS = new Set(['canal', 'canal_near', 'drain', 'pond']);
 // Props you walk over (flat on the floor, or underfoot): a dropped cage, a binding circle.
 export const FLAT_PROPS = new Set(['cage', 'circle', 'shaft', 'straw', 'rug', 'scorch', 'cracks', 'coins', 'papers', 'puddle', 'rope', 'net', 'rail']);   // (a wharf's rope coils and nets lie flat on its deck: walked over)   // (the Cold Seam's rails, walked over)
 FLAT_PROPS.add('pass_ice');   // (a frozen pool's ice, on the pass: walked over)
+/** the cornice's depth in from the Last Ledge's open edge, in tiles (H2) */
+export const CORNICE_DEEP = 4;
+FLAT_PROPS.add('cornice');   // (H2: the Last Ledge's snow lip, stood on: what gives way under the rearguard's fight)
 FLAT_PROPS.add('flail'); FLAT_PROPS.add('tithe_lamp');   FLAT_PROPS.add('great_lamp');   // (G5: the Root Vault's great lamp hangs over the Lamp Hall, walked under)   // (Hollin Ford Barn's: a flail lies on the boards; the tithe lamp hangs from the beam, walked under)
 export function createWorld(seed, theme, depth = 0, site = 'barrows') {
   const S = siteOf(site), FAM = familyAt(site, depth), kit = dressAt(site, depth), KIT = kit ? DRESS[kit] : null;   // (its furniture below: `human`, `themes`, or its kit)
@@ -816,6 +833,14 @@ export function createWorld(seed, theme, depth = 0, site = 'barrows') {
     if (dr.dress.includes('barn_doors')) { put(W0.x0 - 2, W0.y0, 'barn_door'); put(W0.x1 + 1, W0.y0, 'barn_door'); }   // (Hollin Ford Barn: its great doors broken open either side of the ramp down, v1.167)
     if (dr.dress.includes('altar')) { const ax = (W0.x0 + W0.x1) >> 1; put(ax, W0.y0 - 2, 'altar'); put(W0.x0 - 1, W0.y0 - 2, 'candelabra'); put(W0.x1, W0.y0 - 2, 'candelabra'); for (const dx of [-2, 2]) put(ax + dx, W0.y0 - 1, 'cracks'); }
   }
+  // (H2, docs/heights-plan.md §4) `cut_stair` in the room the stairs stand in: steps cut up the rock, the climbing site's
+  // way on up (floor 1's descent) or its way back down (floor 2's entrance), the renderer's to draw (convert.js): the
+  // stairs' struct carries look 'cut_stair', the sim's footprint the same. A climbing site's floors say so (world.climb)
+  for (const st of world.structs) {
+    const R = st.id.startsWith('stairsdown') ? level.descentRoom : st.id.startsWith('stairsup') ? level.entrance : null;
+    if (R && R.dress && R.dress.includes('cut_stair')) st.look = 'cut_stair';
+  }
+  if (climbs(site)) world.climb = true;
   clearStairs(world);
   if (level.descentRoom && S.vault && !hasFloorBelow(site, depth)) placeVault(world, level, S.vault, !!S.side);
   // coming back up from the floor below, you arrive in the corridor nearest this floor's stairs
@@ -1154,8 +1179,8 @@ function placeStairsDown(world, level) {
   let at = null;
   // (G3b, docs/greenwood-plan.md §4b) `stair_back` in the room's dress: the well against its back (north) wall, on its
   // axis as near as fits, the room's floor all in front of it (Hollin Ford Barn's Barn Doors: the barn's gable end drawn
-  // over the way down, its great doors open)
-  if (r.dress && r.dress.includes('stair_back')) for (let dy = 0; dy <= 8 && !at; dy++) for (let d = 0; d <= 8 && !at; d++) for (const dx of d ? [-d, d] : [0]) if (!at && clear(r.cx - WELL / 2 + dx, r.y0 + dy)) at = [r.cx - WELL / 2 + dx, r.y0 + dy];
+  // over the way down, its great doors open). (H2) `cut_stair` too: the Cloud Ledge's steps cut up the rock at its back
+  if (r.dress && (r.dress.includes('stair_back') || r.dress.includes('cut_stair'))) for (let dy = 0; dy <= 8 && !at; dy++) for (let d = 0; d <= 8 && !at; d++) for (const dx of d ? [-d, d] : [0]) if (!at && clear(r.cx - WELL / 2 + dx, r.y0 + dy)) at = [r.cx - WELL / 2 + dx, r.y0 + dy];
   for (let d = 0; d <= 8 && !at; d++) for (let dy = -d; dy <= d && !at; dy++) for (let dx = -d; dx <= d && !at; dx++)
     if (Math.max(Math.abs(dx), Math.abs(dy)) === d && clear(r.cx - WELL / 2 + dx, r.cy - WELL / 2 + dy)) at = [r.cx - WELL / 2 + dx, r.cy - WELL / 2 + dy];
   if (!at) { world.props.set(K(r.cx, r.cy), 'stairs'); world.stairsAt = { x: r.cx, y: r.cy }; return; }
@@ -1185,7 +1210,12 @@ function clearStairs(world) {
 // Find a stretch of the entrance room's north (−y) or west (−x) wall with room for the
 // stair (3 wide × 7 deep of plain room floor in front of a standing wall), nearest the
 // room's middle. Places the 'stairsup' structure and the exit trigger at its foot.
+// (H2) A climbing site's way back down (`cut_stair` in its entrance's dress: the Upper Stair's Switchbacks) goes down the
+// ledge's open south edge instead, where the camera sees the cliff face it's cut in ('stairsup_180': the steps' head on the
+// edge's row, the footprint the north flight's mirrored, 3 wide × 7 deep of the room's floor back from an edge with no
+// floor past it); a north or west wall as before if no stretch of that edge has room.
 function placeStairsUp(world, level) {
+  if (level.entrance && level.entrance.dress && level.entrance.dress.includes('cut_stair') && placeStairsDownEdge(world, level)) return;
   const r = level.entrance, cells = level.cells, isFloor = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'floor' && !c.corridor && c.room === r.id; };
   const isWall = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'wall' && (c.wz ?? WALL_Z) >= WALL_Z - 1; };
   let best = null;
@@ -1207,6 +1237,25 @@ function placeStairsUp(world, level) {
   else { world.structs.push({ id: 'stairsup_90', x: x + 3.1, y: y + 0.5 }); world.exitAt = { x: x + 5.6, y: y + 0.5 }; }
   // arrive a few steps out from the foot of the stair, facing into the room
   world.stairArrive = side === 'n' ? { x: x + 0.5, y: y + 10.5 } : { x: x + 10.5, y: y + 0.5 };
+}
+/** (H2) the way back down a climbing site's ledge, at its open south edge (placeStairsUp): true if placed @param {any} world @param {any} level */
+function placeStairsDownEdge(world, level) {
+  const r = level.entrance, cells = level.cells, isFloor = (x, y) => { const c = cells.get(K(x, y)); return c && c.kind === 'floor' && !c.corridor && c.room === r.id; };
+  const open = (x, y) => { const c = cells.get(K(x, y)); return !c || c.kind !== 'floor'; };
+  let best = null;
+  const y0 = r.y0 ?? r.cy - r.rh, y1 = r.y1 ?? r.cy + r.rh + 1, x0 = r.x0 ?? r.cx - r.rw, x1 = r.x1 ?? r.cx + r.rw;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    let ok = true;
+    for (let a = -1; a <= 1 && ok; a++) { if (!open(x + a, y + 1)) ok = false; for (let d = 0; d < 7 && ok; d++) if (!isFloor(x + a, y - d)) ok = false; }
+    if (!ok) continue;
+    const score = Math.abs(x - r.cx);
+    if (!best || score < best.score) best = { x, y, score };
+  }
+  if (!best) return false;
+  const { x, y } = best, face = y + 1;
+  world.structs.push({ id: 'stairsup_180', x: x + 0.5, y: face - 3.1 }); world.exitAt = { x: x + 0.5, y: face - 5.6 };
+  world.stairArrive = { x: x + 0.5, y: face - 10.5 };
+  return true;
 }
 
 // Elevation: floor platforms sit at FLOOR_Z, walls tower at WALL_Z, the abyss is 0.

@@ -279,6 +279,17 @@ function figureFor(key, name, T) {
 // mouth and eyes), found once, skinned each frame.
 const STACK_EVERY = 0.14, STACK_SPARK = 5;                    // (a puff a seventh of a second; a spark every fifth)
 registerPresets({
+  // (H2, the Pilgrims' Stair's Last Ledge) the cornice going over the drop: a pour of snow powder off the edge, falling and
+  // spreading into the cloud, and lumps of it tumbling; a burst of snow kicked up round one knocked down off it
+  emberCornicePowder: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.55], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 26, life: [1.4, 2.4], size: [0.5, 0.9], sizeEnd: 3.2, spawnSize: [1.6, 0.2, 1.6], burstSpeed: [0.3, 1.0], burstUp: [0.4, 1.4], gravity: -3.2, drag: 0.9, windInfluence: 0.5, spin: [0.2, 0.7],
+    color: '#f6faff', colorEnd: '#b8cce4', alpha: 0.9 },
+  emberCorniceLumps: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0, 0.4], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 10, life: [0.8, 1.4], size: [0.16, 0.28], sizeEnd: 0.4, spawnSize: [1.6, 0.1, 1.6], burstSpeed: [0.4, 1.2], burstUp: [0.6, 1.6], gravity: -10, drag: 0.3,
+    color: '#ffffff', colorEnd: '#dce8f6', alpha: 1 },
+  emberKnockSnow: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 12, life: [0.6, 1.1], size: [0.3, 0.5], sizeEnd: 1.3, spawnSize: [0.6, 0.1, 0.6], burstSpeed: [0.8, 1.8], burstUp: [0.8, 1.8], gravity: -4, drag: 1.4, windInfluence: 0.2, spin: [0.2, 0.6],
+    color: '#f4f8ff', colorEnd: '#a8bcd8', alpha: 0.92 },
   // (v1.157) the Grace's boarders up out of the surf (hybrid.js: a boarder first seen): a burst of white water about
   // their knees, falling back, and a few drops thrown higher
   emberSurf: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.02, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
@@ -360,10 +371,56 @@ function puffStack(f, dt) {
 }
 /** the bosses' moments in Luminati's particles (renderer.js puffs, hybrid.js), each a burst where it happens */
 const _puff = new THREE.Vector3();
-const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]] };
+// (H2, the Pilgrims' Stair's Last Ledge) the cornice's lip (buildPass 'cornice'): its instanced lumps, where each sits, and
+// the stretches gone over the drop. A stretch marked (a 'cornice' tell, its span) shivers and sags as it winds; landed
+// (renderer.js puffs 'cornice'), its lumps fall away tumbling into the cloud, are gone a while, and drift back (the sim's
+// cornice is still there to be marked again: nothing is taken off the ledge, only its look)
+let cornice = /** @type {any} */ (null);
+const CORNICE_FALL = 1.6, CORNICE_GONE = 6, CORNICE_BACK = 0.9;
+const _cm = new THREE.Matrix4(), _cp = new THREE.Vector3(), _cs = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cr = new THREE.Quaternion(), _ce = new THREE.Euler();
+const inSpan = (b, S) => b.cx >= S[0] && b.cx < S[2] + 0.001 && b.cz >= S[1] && b.cz < S[3] + 0.001;
+/** a stretch of the cornice goes over the drop (placePuffs) @param {number[]} span Luminati's units */
+function corniceFall(span) { if (cornice) cornice.falls.push({ span, t: 0 }); }
+/** the cornice's lumps this frame: a marked stretch shivering, a fallen one falling, gone, coming back @param {any[]} tells @param {number} dt */
+function corniceFrame(tells, dt) {
+  const C = cornice; if (!C || !C.im.parent) return;
+  for (const F of C.falls) F.t += Math.min(0.1, dt);
+  C.falls = C.falls.filter((F) => F.t < CORNICE_GONE + CORNICE_BACK);
+  const marks = (tells || []).filter((t) => t.kind === 'cornice' && t.span && !(t.hit > 0));
+  if (!marks.length && !C.falls.length && !C.shiver) return;
+  const now = performance.now() * 0.001;
+  C.base.forEach((b, i) => {
+    const F = C.falls.find((q) => inSpan(b, q.span)), M = marks.find((t) => inSpan(b, t.span));
+    _cp.copy(b.p); _cq.copy(b.q); _cs.copy(b.s);
+    if (F) {
+      if (F.t < CORNICE_FALL) {
+        const u = F.t, d = 0.08 * b.k;   // (the curl under goes first, the top last)
+        const v = Math.max(0, u - d);
+        _cp.x += b.out[0] * (0.6 * v + 0.2 * v * v); _cp.z += b.out[1] * (0.6 * v + 0.2 * v * v); _cp.y -= 6 * v * v;
+        _ce.set(b.out[1] * v * 2.2, 0, -b.out[0] * v * 2.2); _cr.setFromEuler(_ce); _cq.premultiply(_cr);
+        _cs.multiplyScalar(Math.max(0.05, 1 - 0.35 * v));
+      } else if (F.t < CORNICE_GONE) _cs.setScalar(0);
+      else _cs.multiplyScalar(Math.min(1, (F.t - CORNICE_GONE) / CORNICE_BACK));
+    } else if (M) {
+      const p = M.p, j = Math.sin(now * 38 + i * 1.7) * 0.014 * p;
+      _cp.y -= 0.05 * p * p + j; _cp.x += b.out[0] * (0.04 * p + j); _cp.z += b.out[1] * (0.04 * p - j);
+      _ce.set(b.out[1] * 0.16 * p, 0, -b.out[0] * 0.16 * p); _cr.setFromEuler(_ce); _cq.premultiply(_cr);
+    }
+    _cm.compose(_cp, _cq, _cs); C.im.setMatrixAt(i, _cm);
+  });
+  C.im.instanceMatrix.needsUpdate = true; C.shiver = marks.length > 0 || C.falls.length > 0;
+}
+const PUFFS = { surf: [['emberSurf', 20, 0.15], ['emberSurfDrops', 16, 0.2]], strike: [['emberForgeSparks', 12, 0.55]], arm: [['emberArmSparks', 22, 0.3]], spoil: [['emberSpoilSmoke', 14, 0.6], ['emberSpoilEmbers', 8, 0.55]], vent: [['emberVentSlag', 12, 0.1], ['emberVentSmoke', 4, 0.2]],
+  cornice: [['emberCornicePowder', 26, 0.1], ['emberCorniceLumps', 12, 0.2]], knock: [['emberKnockSnow', 12, 0.1]] };
 function placePuffs(list) {
   const P = game?.particles; if (!P || !list) return;
-  for (const q of list) { const B = PUFFS[q.kind]; if (!B) continue; for (const [preset, n, lift] of B) { _puff.set(q.x, game.tileMap.getHeight(q.x, q.z) + lift, q.z); P.burst(preset, _puff, n); } }
+  for (const q of list) {
+    if (q.kind === 'cornice' && q.span) corniceFall(q.span);   // (H2: the lip itself breaks away: corniceFrame)
+    const B = PUFFS[q.kind]; if (!B) continue;
+    // (the cornice's: off the lip's outer edge, half a tile out over the drop, a little below the floor)
+    const ox = q.out ? q.out[0] : 0, oz = q.out ? q.out[1] : 0;
+    for (const [preset, n, lift] of B) { _puff.set(q.x + ox, game.tileMap.getHeight(q.x, q.z) + lift, q.z + oz); P.burst(preset, _puff, n); }
+  }
 }
 const WARN_EMI = new THREE.Color(1, 0.45, 0.15);
 /** stand, pose and light a figure as a model: false while its model is still coming (draw the sprite) */
@@ -2706,7 +2763,7 @@ function buildMagma(cells) {
 //   post, cairn, shrine: the pilgrims' prayer posts, cairns and the wayside shrine;
 //   iceshell, icicles: the Praetory's guard frozen at his post, the icicles along its walls' tops.
 const PASS_CLOUD = '#a9bad6', PASS_FL = 1.0;
-let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null;
+let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null, passBronze = null;
 const passR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
 function buildPass(pieces) {
   const f = game.world.factory, b = f.builder(), bs = f.builder(), bc = f.builder(), own = [], extra = [], FL = PASS_FL;   // (bc: the cloud's banks, round 5)   // (bs: what casts no shadow, the cliffs' faces below the ledges, the far peaks: the perf pass, round 3)
@@ -2867,6 +2924,70 @@ function buildPass(pieces) {
       b.tinted([0.62, 0.48, 0.26], () => b.lathe('metal', [{ y: 0, r: 0.09 }, { y: 0.02, r: 0.08 }, { y: 0.14, r: 0.05 }, { y: 0.16, r: 0 }], { segments: 8, at: [tx + 0.44, FL + H - 0.48, p.z] }));
       for (let k = 0; k < 3; k++) rock(p.x + (R(k + 9) - 0.5) * 0.5, FL - 0.05, p.z + (R(k + 12) - 0.5) * 0.5, [0.22 + R(k) * 0.1, 0.16, 0.2], (p.seed || 0) + k, { flat: 0.4 });
       if (p.lamp) { b.tinted(TAV_IRON, () => b.box('metal', [0.04, 0.3, 0.04], { at: [tx - 0.46, FL + H - 0.42, p.z] })); b.tinted(TAV_IRON, () => b.box('metal', [0.2, 0.26, 0.2], { at: [tx - 0.46, FL + H - 0.7, p.z] })); b.box(tavernGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb45e').multiplyScalar(2.2), fog: false }), [0.14, 0.18, 0.14], { at: [tx - 0.46, FL + H - 0.7, p.z] }); }
+    } else if (p.k === 'cutsteps') {
+      // (H2, the Upper Stair's way back down) the cut steps on down the face past the ledge's back: slabs of the rock, snow on
+      // each tread, going down away from the ledge into the cloud at a slope the camera sees down (a steeper flight hides
+      // itself), between two tall cheeks of the rock, a lip of snow over the cut. `n` the axis the flight runs along (z:
+      // north from a north wall; x: west from a west one); (x, z) the middle of its head, at the far edge of the steps in the
+      // room
+      const q = { n: p.n === 'x' ? 'x' : 'z', x: p.x, z: p.z }, W2 = (p.w || 3) * 0.5, top = FL - 0.5;
+      const sg = p.south ? -1 : 1, at = (u, y, v) => (q.n === 'z' ? [q.x + u, y, q.z - sg * v] : [q.x - v, y, q.z + u]), box = (w, h, d) => (q.n === 'z' ? [w, h, d] : [d, h, w]);   // (south: down the face the camera sees, toward it)
+      for (let k = 0; k < 8; k++) {
+        const y = top - 0.2 * (k + 1), v = 0.25 + 0.5 * k;
+        b.box('pass_rock', box(W2 * 2, 0.5, 0.52), { at: at(0, y - 0.25, v) });
+        b.tinted([1.04, 1.05, 1.1], () => b.box('pass_cap', box(W2 * 2 - 0.1, 0.04, 0.4), { at: at(0, y + 0.01, v + 0.04) }));
+      }
+      for (const s of p.south ? [-1, 1] : [-1]) for (let k = 0; k < (p.south ? 2 : 3); k++) rock(at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[0], FL - 2.2 - k * 0.6, at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[2], [1.3, 4.6 - k * 0.7, 1.5], (p.seed || 0) + k * 5 + (s > 0 ? 50 : 0), { flat: 0.3, sink: 0.05 });
+    } else if (p.k === 'cornice') {
+      // (H2, the Last Ledge) the cornice: a lip of old snow along the ledge's open edge, out over the drop, rounded on top and
+      // curling under, a lump of it to each of the sim's tiles on the edge so a marked stretch can break away on its own
+      // (corniceFrame): instanced, one draw, its lumps' places kept to move them
+      const lip = p.lip || [], geo = new THREE.IcosahedronGeometry(0.5, 1), mat = f.textures.material('pass_cap');
+      const im = new THREE.InstancedMesh(geo, mat, lip.length * 3); im.name = 'ember:cornice'; im.castShadow = true; im.receiveShadow = true;
+      const base = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), eu = new THREE.Euler();
+      lip.forEach((L, i) => {
+        const along = L.out[0] ? [0, 1] : [1, 0], h = R(i * 3 + 1), h2 = R(i * 3 + 2);
+        // the top (a long rounded roll, a little proud of the floor), its overhang (further out, lower), the curl under it
+        // (round 1: a beaded line along the edge, read as the cliff's own snow: taller, further out, a curl you can see under it)
+        for (const [k, o, y, s] of [[0, 0.16, FL + 0.08, [0.7, 0.36, 0.62]], [1, 0.48, FL - 0.04, [0.62, 0.32, 0.54]], [2, 0.62, FL - 0.3, [0.44, 0.28, 0.38]]]) {
+          const ax = L.x + L.out[0] * o + along[0] * (h - 0.5) * 0.08, az = L.z + L.out[1] * o + along[1] * (h - 0.5) * 0.08;
+          ps.set(ax, y, az); eu.set((h2 - 0.5) * 0.3, (h - 0.5) * 0.6, (h2 - 0.5) * 0.2); q.setFromEuler(eu);
+          const sAlong = s[0] * (0.95 + 0.25 * h), sOut = s[2] * (0.9 + 0.3 * h2); sc.set(L.out[0] ? sOut : sAlong, s[1] * (0.9 + 0.3 * h), L.out[0] ? sAlong : sOut);
+          m4.compose(ps, q, sc); im.setMatrixAt(i * 3 + k, m4);
+          base.push({ p: ps.clone(), q: q.clone(), s: sc.clone(), out: L.out, cx: L.cx, cz: L.cz, k });
+        }
+      });
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); extra.push(im);
+      cornice = { im, base, falls: [], shiver: false };
+    } else if (p.k === 'bellpost') {
+      // (H2, the Bell Ledge: docs/heights-plan.md §4) the pilgrims' bell on its post, a set piece: two squared posts of old
+      // timber on a step of laid stones, a heavy beam across them under snow, and the bell hung from it, a man's height of
+      // bronze gone green at the lip, its rope down to a hand's reach; the pilgrims' cloths tied round the posts in their
+      // faded colours, a cairn of offerings at one foot. It faces the camera (its beam along x), the bell clear of the beam
+      const S = 1.25, tx = p.x, tz = p.z, H = 3.3 * S, half = 0.95 * S;
+      b.tinted([0.86, 0.88, 0.94], () => { b.box('stone_brick', [2.7 * S, 0.22, 1.2 * S], { at: [tx, FL + 0.11, tz] }); b.box('stone_brick', [2.2 * S, 0.18, 0.9 * S], { at: [tx, FL + 0.31, tz] }); });
+      b.tinted([1.05, 1.06, 1.1], () => b.box('pass_cap', [2.6 * S, 0.04, 1.12 * S], { at: [tx, FL + 0.24, tz + 0.02] }));
+      b.tinted([0.46, 0.4, 0.34], () => {
+        for (const s of [-1, 1]) { b.box('furniture_wood', [0.24, H, 0.24], { at: [tx + s * half, FL + 0.4 + H / 2, tz] }); b.box('furniture_wood', [0.5, 0.12, 0.5], { at: [tx + s * half, FL + 0.46, tz] }); }
+        b.box('furniture_wood', [2.6 * S, 0.3, 0.3], { at: [tx, FL + 0.4 + H, tz] });
+        for (const s of [-1, 1]) b.box('furniture_wood', [0.12, 0.7, 0.12], { at: [tx + s * (half - 0.28), FL + 0.4 + H - 0.3, tz], rot: [0, 0, s * 0.78] });   // (the braces)
+      });
+      b.tinted([1.06, 1.07, 1.12], () => { b.box('pass_cap', [2.7 * S, 0.12, 0.38], { at: [tx, FL + 0.4 + H + 0.2, tz] }); for (const s of [-1, 1]) b.lathe('pass_cap', [{ y: 0, r: 0.17 }, { y: 0.1, r: 0 }], { segments: 6, at: [tx + s * half, FL + 0.4 + H + 0.26, tz] }); });
+      // the bell: its crown under the beam, the waist, the lip flared; bronze, the lip's green
+      const by = FL + 0.4 + H - 0.2;
+      // (round 1: in the metal's own dark at 0.66 it was a black box under the beam: bronze catching the cold sun, bigger)
+      const BK = 1.3;
+      // (round 2: the kit's metal stayed black whatever its tint: a bronze of our own, catching the light, warm in the cold)
+      passBronze ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c8964a'), roughness: 0.42, metalness: 0.35, emissive: new THREE.Color('#4a2e0c'), emissiveIntensity: 0.7 });
+      { b.box(passBronze, [0.12, 0.22, 0.12], { at: [tx, by - 0.05, tz] }); b.lathe(passBronze, [{ y: 0, r: 0.52 * BK }, { y: 0.08 * BK, r: 0.44 * BK }, { y: 0.36 * BK, r: 0.32 * BK }, { y: 0.74 * BK, r: 0.28 * BK }, { y: 0.84 * BK, r: 0.2 * BK }, { y: 0.86 * BK, r: 0 }], { segments: 16, at: [tx, by - 0.16 - 0.86 * BK, tz] }); }
+      b.tinted([0.62, 1.0, 0.82], () => b.lathe('metal', [{ y: 0, r: 0.5 * BK }, { y: 0.06, r: 0.54 * BK }, { y: 0.1, r: 0.5 * BK }], { segments: 16, at: [tx, by - 0.2 - 0.86 * BK, tz] }));
+      b.box(cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' }), [0.62 * BK, 0.02, 0.62 * BK], { at: [tx, by - 0.2 - 0.86 * BK, tz] });   // (its mouth, dark)
+      b.tinted([0.6, 0.5, 0.36], () => b.tube('linen', [tx + 0.08, by - 1.0, tz + 0.05], [tx + 0.32, FL + 1.0, tz + 0.5], 0.03, 0.03, { segments: 4 }));   // the rope, down to a hand
+      b.tinted([1.05, 1.06, 1.1], () => b.lathe('pass_cap', [{ y: 0, r: 0.3 * BK }, { y: 0.05, r: 0.22 * BK }, { y: 0.07, r: 0 }], { segments: 10, at: [tx, by - 0.2, tz] }));   // (snow on its crown)
+      const CL = [[0.72, 0.2, 0.16], [0.82, 0.6, 0.22], [0.26, 0.38, 0.66], [0.86, 0.84, 0.78], [0.3, 0.5, 0.36]];
+      for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const L = 0.5 + R(k + (s > 0 ? 20 : 30)) * 0.5, y = FL + 1.4 + k * 0.42, sw = (R(k + 40) - 0.5) * 0.4;
+        b.tinted(CL[(k + (s > 0 ? 2 : 0) + (p.seed || 0)) % CL.length], () => b.box('linen', [0.16, L, 0.02], { at: [tx + s * (half + 0.13), y - L / 2, tz + 0.12], rot: [0, 0, sw + s * 0.1] })); }
+      for (let k = 0; k < 4; k++) rock(tx - half - 0.6 + (R(k + 9) - 0.5) * 0.5, FL - 0.05, tz + 0.6 + (R(k + 12) - 0.5) * 0.4, [0.24 + R(k) * 0.1, 0.16, 0.22], (p.seed || 0) + k, { flat: 0.4 });
     } else if (p.k === 'cairn') {
       // a cairn: flat stones stacked smaller as it goes up, the top ones under snow
       const n = 5 + Math.floor(R(1) * 3), S = p.s || 1; let y = FL - 0.05;
@@ -3142,7 +3263,7 @@ function buildGreatOak(p) {
   return group;
 }
 async function placeEnv(list, region) {
-  dropEnv(envSprites, KIT_MADE); ringPieces.length = 0;
+  dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null;
   envSprites = []; KIT_MADE = new Map();
   if (!list?.length) { sweepSheets(); return; }
   const sets = ['env', `town-${region || 'vale'}`], mine = levelId;
@@ -3152,7 +3273,13 @@ async function placeEnv(list, region) {
   for (const p of list) {
     if (p.canvas) { standOurs(p); continue; }
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.tavern) { const g = buildTavern(p.tavern.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.tavern) {
+      // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
+      const pp = p.tavern.pieces.filter((q) => q.pass), rest = pp.length ? p.tavern.pieces.filter((q) => !q.pass) : p.tavern.pieces;
+      if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
+      if (rest.length) { const g = buildTavern(rest); game.engine.scene.add(g); envSprites.push(g); }
+      continue;
+    }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
@@ -5575,6 +5702,25 @@ const api = {
         if (!live) placeGround(groundMesh('band', nk.band++), t.x, t.z, R * (1 + 0.18 * (1 - t.hit)), SONG_HOT, 0.85 * t.hit);
         continue;
       }
+      // (H2) the rearguard's cornice (battle.js 'cornice', hybrid.js spanOf): the stretch of the lip marked, the warnings'
+      // red laid along it under a dark edge, and a crack running along its inner side, jagged, the length of the stretch as
+      // it winds, opening as it comes; the lip itself shivers (corniceFrame). Landed, the white flash, and it goes
+      if (t.kind === 'cornice') {
+        const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r, hot = t.hit > 0, out = hot ? t.hit : 1, e = 1 - (1 - t.p) * (1 - t.p), nx = -t.dz, nz = t.dx;   // (n: across the stretch)
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.25, WARN_INK, 0.36 * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : WARN, (0.16 + 0.2 * t.p) * out);
+        if (!hot) {
+          // the crack: zigzag strokes along the stretch's inner edge (toward the ledge: −out), as far along as it's wound
+          const cx = t.x - (t.out ? t.out[0] : nx) * t.w * 0.55, cz = t.z - (t.out ? t.out[1] : nz) * t.w * 0.55, n = 8, ox = t.out ? t.out[0] : nx, oz = t.out ? t.out[1] : nz;
+          for (let k = 0; k < n; k++) {
+            const u0 = k / n, u1 = (k + 1) / n; if (u0 > e) break;
+            const j0 = (k % 2 ? 1 : -1) * 0.07, j1 = -j0, a0 = [cx + t.dx * t.r * u0 + ox * j0, cz + t.dz * t.r * u0 + oz * j0], a1 = [cx + t.dx * t.r * Math.min(u1, e) + ox * j1, cz + t.dz * t.r * Math.min(u1, e) + oz * j1];
+            placeLane(groundMesh('lane', nk.lane++), a0[0], a0[1], a1[0], a1[1], 1, 0.05 + 0.05 * t.p, WARN_INK, 0.85);
+          }
+          placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.35, WARN, (0.3 + 0.4 * t.p));
+        }
+        continue;
+      }
       const e = 1 - (1 - t.p) * (1 - t.p), hot = t.hit > 0, col = hot ? WARN_HOT : WARN, out = hot ? t.hit : 1;
       // (v1.147) the First Pilgrim's gaze: a lane from his feet, filling outward as it winds, its edges dark; his sight
       // along it, a thin line from the eye in the wind's last part; landed, the beam, white-hot in its orange, gone in
@@ -5653,6 +5799,7 @@ const api = {
       const m2 = groundMesh('focus', nk.focus++); placeGround(m2, sigil.x, sigil.z, 2.2, SIGIL, 0.75 * a); if (m2.visible) m2.rotation.z = -spin * 1.6;
     }
     placePuffs(f.puffs);
+    corniceFrame(f.tells, f.dt || 0);
     placeWater(f.water);
     placeGates(f.gates);
     for (const kind of Object.keys(groundPools)) for (let i = nk[kind]; i < groundPools[kind].length; i++) groundPools[kind][i].visible = false;

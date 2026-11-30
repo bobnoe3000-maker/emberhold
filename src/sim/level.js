@@ -99,7 +99,7 @@ function planLevel(seed, theme, floor) {
     const x0 = ox + s.x, y0 = oy + s.y, x1 = x0 + s.w - 1, y1 = y0 + s.h - 1;
     return { id: i, part: s.id, name: s.name, role: s.role, size: sizeOf(s), shape: s.shape === 'round' ? 'oval' : s.shape === 'cave' ? 'cave' : 'rect',
       x0, y0, x1, y1, cx: Math.floor((x0 + x1) / 2), cy: Math.floor((y0 + y1) / 2), rw: Math.floor((x1 - x0) / 2), rh: Math.floor((y1 - y0) / 2),
-      lv: s.lv, kit: s.kit, family: s.foes || null, dress: s.dress.slice(), boss: s.boss || null };
+      lv: s.lv, kit: s.kit, family: s.foes || null, dress: s.dress.slice(), boss: s.boss || null, ...(s.allies ? { allies: s.allies } : {}) };   // (allies: who fights beside the party there, battle.js ALLY_BANDS: H2's Redhand)
   });
   for (const r of rooms) {
     const hx = (r.x1 - r.x0) / 2, hy = (r.y1 - r.y0) / 2, mx = (r.x0 + r.x1) / 2, my = (r.y0 + r.y1) / 2;

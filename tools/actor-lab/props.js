@@ -1643,7 +1643,137 @@ export const PROPS = {
     const b = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.025, 4, 12), twine); b.rotation.x = Math.PI / 2; b.position.y = 0.25; g.add(b);
     return g;
   },
+
+  // ── the Pilgrims' Stair (docs/heights-plan.md §3, §4; world doc §3.4) ──
+  // the frost revenant's rime (the chest's space, over the ribcage): the Ashbound left out on the Stair three hundred winters,
+  // ice grown on the bone in crusts and spikes, thickest on the shoulders and up the collarbones, a frost of white over it,
+  // the crystals lit faintly from inside (the cold that holds them, the binding's own)
+  rime: () => {
+    const g = new THREE.Group(); g.name = 'Rime';
+    const ice = new THREE.MeshStandardMaterial({ color: 0xa8e4ff, emissive: 0x2a7aa8, emissiveIntensity: 0.7, roughness: 0.18, metalness: 0.1 });
+    const frost = mat(0xf0f6fa, 0, 0.75), deep = new THREE.MeshStandardMaterial({ color: 0x6ab8e8, emissive: 0x1a5a8a, emissiveIntensity: 0.6, roughness: 0.2 });
+    // the shoulders: crusts, the spikes standing up and out off them (what reads at play's size: a jagged pale line over the shoulders)
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08 + (k % 2) * 0.03, 0), frost); c.scale.set(1.2, 0.55, 1); c.position.set(s * (0.16 + k * 0.06), 0.16 - k * 0.02, -0.04 + (k % 2) * 0.08); g.add(c); }
+      for (let k = 0; k < 5; k++) {
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.05 + (k % 2) * 0.018, 0.3 + (k % 3) * 0.1, 4), k % 2 ? ice : deep);   // (lab round 1: at 0.2 long they were lost on the shoulder at play's size)
+        const at = new THREE.Vector3(s * (0.14 + k * 0.055), 0.2, -0.06 + ((k * 3) % 4) * 0.04); sp.position.copy(at);
+        sp.lookAt(at.x + s * 0.5, at.y + 0.9, at.z + (k % 2 ? 0.2 : -0.25)); sp.rotateX(Math.PI / 2); sp.name = 'Rime_Ice'; sp.userData.glow = 0x8ad8ff; g.add(sp);
+      }
+    }
+    // the breastbone and ribs: a few shards set flat, and rime in the gaps
+    for (const [x, y, a, l] of [[-0.1, 0.02, 0.5, 0.16], [0.11, -0.04, -0.4, 0.15], [0.0, -0.14, 0.1, 0.12], [-0.14, -0.18, 0.8, 0.1], [0.15, 0.08, -0.7, 0.12]]) {
+      const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), ice); c.scale.set(0.7, l / 0.06, 0.5); c.position.set(x, y, 0.2); c.rotation.z = a; c.name = 'Rime_Ice'; c.userData.glow = 0x8ad8ff; g.add(c);
+    }
+    for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), frost); f.scale.set(1.3, 0.6, 0.6); f.position.set(-0.18 + k * 0.07, -0.08 + ((k * 5) % 3) * 0.08, 0.19); g.add(f); }
+    return g;
+  },
+  // the frost revenant's helm (the head's space, over the warrior's own helm): a cap of old snow frozen on its crown, a
+  // fringe of icicles hung from the brim and the cheek-guards, a long one off the jaw
+  rimehelm: () => {
+    const g = new THREE.Group(); g.name = 'Rime_Helm'; g.scale.setScalar(0.74); g.position.y = 0.16;
+    const snow = mat(0xf4f8fc, 0, 0.8), ice = new THREE.MeshStandardMaterial({ color: 0xb4e8ff, emissive: 0x2a7aa8, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.1 });
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2.4), snow); cap.scale.set(1.04, 0.5, 1); cap.position.set(0, 1.12, -0.06); g.add(cap);
+    for (let k = 0; k < 5; k++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), snow); l.scale.set(1.2, 0.45, 1); const a = k * 1.3; l.position.set(Math.cos(a) * 0.38, 1.18 + (k % 2) * 0.05, Math.sin(a) * 0.34 - 0.06); g.add(l); }
+    for (let k = 0; k < 13; k++) {
+      const a = (k / 13) * Math.PI * 2 + 0.2, len = 0.16 + ((k * 7) % 5) * 0.06 + (Math.cos(a) > 0.6 ? 0.08 : 0);
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.04, len, 4), ice); t.rotation.x = Math.PI; t.position.set(Math.sin(a) * 0.64, 0.74 - len / 2, Math.cos(a) * 0.6 - 0.04); t.name = 'Rime_Helm_Ice'; t.userData.glow = 0x8ad8ff; g.add(t);
+    }
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.42, 4), ice); beard.rotation.x = Math.PI; beard.position.set(0.04, -0.12, 0.42); beard.name = 'Rime_Helm_Ice'; beard.userData.glow = 0x8ad8ff; g.add(beard);   // (off the jaw)
+    return g;
+  },
+  // a mantle of fur for the cold (the chest's space): a thick collar of it round the shoulders and down the back a little.
+  // The Cult's inner circle in black bearskin over their coal-red, grey at the tips (they came up the Stair before the snow;
+  // lab round 1: a white fleece over the red read as Father Christmas); Prior Anselm's the Hospice's undyed grey sheepskin
+  furmantle: () => fleeceMantle({ name: 'Fur_Mantle', fleece: 0x2e2a2c, shade: 0x6a6266, clasp: 0xd8a848 }),
+  greatmantle: () => fleeceMantle({ name: 'Great_Mantle', fleece: 0x2a2628, shade: 0x6e666a, clasp: 0xe0b850, k: 1.18, tails: true }),
+  greyfleece: () => fleeceMantle({ name: 'Grey_Fleece', fleece: 0xa49c90, shade: 0x6e665c, clasp: 0x5a4a38 }),
+  // the inner circle's stole (the chest's space): a band of the Cult's coal-red from the shoulders down the front to the
+  // knee, its ends fringed in gold, an ember worked on each in gilt
+  coalstole: () => {
+    const g = new THREE.Group(); g.name = 'Coal_Stole';
+    const red = mat(0x9a2418, 0, 0.85), gold = mat(0xd8a848, 0.85, 0.3), ember = new THREE.MeshStandardMaterial({ color: 0xffa050, emissive: 0xe0501a, emissiveIntensity: 1.2, roughness: 0.5 });
+    for (const s of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.86, 0.03), red); b.position.set(s * 0.12, -0.24, 0.36); b.rotation.set(0.08, 0, s * 0.05); g.add(b);
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 0.035), gold); f.position.set(s * 0.14, -0.67, 0.39); g.add(f);
+      const e = new THREE.Mesh(new THREE.OctahedronGeometry(0.035, 0), ember); e.position.set(s * 0.13, -0.5, 0.39); e.name = 'Coal_Stole_Ember'; e.userData.glow = 0xff8030; g.add(e);
+    }
+    return g;
+  },
+  // a Cult zealot's brand (held, +y from the grip): a long single-edged blade of black iron, the ember worked into its edge
+  // so it glows down its length, a plain cross-guard and a grip bound in red
+  zealotbrand: () => {
+    const g = new THREE.Group(); g.name = 'Zealot_Brand';
+    const iron = mat(0x2a2628, 0.85, 0.45), red = mat(0x8a1e16, 0, 0.85), hot = new THREE.MeshStandardMaterial({ color: 0xffa040, emissive: 0xe05010, emissiveIntensity: 1.6, roughness: 0.4 });
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 6), red); grip.position.y = 0; g.add(grip);
+    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), iron); pom.position.y = -0.2; g.add(pom);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.07), iron); guard.position.y = 0.19; g.add(guard);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.25, 0.035), iron); blade.position.set(-0.01, 0.84, 0); g.add(blade);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.22, 0.04), hot); edge.position.set(0.055, 0.84, 0); edge.name = 'Zealot_Brand_Edge'; edge.userData.glow = 0xff8030; g.add(edge);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.2, 4), iron); tip.position.set(0, 1.56, 0); tip.scale.z = 0.4; g.add(tip);
+    return g;
+  },
+  // the rearguard's crown (the head's space): the inner circle's iron, a ring of tall spikes over his brow each tipped with
+  // an ember, the tallest at the front; the Cult's mark of who keeps the flame
+  embercrown: () => {
+    const g = new THREE.Group(); g.name = 'Ember_Crown';
+    const iron = mat(0x3a3436, 0.8, 0.45), gold = mat(0xd8a848, 0.85, 0.3), ember = new THREE.MeshStandardMaterial({ color: 0xffb060, emissive: 0xf0601a, emissiveIntensity: 1.8, roughness: 0.4 });
+    // (lab round 1: low on the brow with the front spikes longest, the ring of them barred his face from the game's camera
+    // above: up on the crown now, the spikes even and leaning out, the embers bigger)
+    const r = 0.46, y0 = 0.86, band = new THREE.Mesh(new THREE.TorusGeometry(r, 0.055, 5, 24), gold); band.rotation.x = Math.PI / 2 - 0.12; band.scale.set(1, 1.08, 1); band.position.set(0, y0, -0.04); g.add(band);
+    for (let k = 0; k < 9; k++) {
+      const a = (k / 9) * Math.PI * 2, len = 0.26 + (k % 2) * 0.06, out = 0.32;
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.05, len, 4), iron); sp.position.set(Math.sin(a) * (r + out * len / 2), y0 + 0.04 + len / 2, Math.cos(a) * (r + out * len / 2) * 1.08 - 0.04); sp.rotation.set(Math.cos(a) * out, 0, -Math.sin(a) * out); g.add(sp);
+      const e = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), ember); e.position.set(Math.sin(a) * (r + out * len), y0 + 0.06 + len, Math.cos(a) * (r + out * len) * 1.08 - 0.04); e.name = 'Ember_Crown_Ember'; e.userData.glow = 0xff8030; g.add(e);
+    }
+    return g;
+  },
+  // Sister Hild's veil (the head's space): the Hospice's undyed linen, a white band at the brow, falling to the shoulders
+  hildveil: () => {
+    const g = hoodShell({ name: 'Hild_Veil', cloth: 0xcfc6b2, shade: 0x6a6456, open: 0.8, rz: 0.66, tip: 0 });
+    const linen = mat(0xf6f2ea, 0, 0.8), R = hoodRing(0.66, 0.7);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 5, 32, Math.PI), linen);
+    band.rotation.x = Math.PI / 2 + 0.12; band.scale.set(R.hx * 0.98, 0.505 - R.cz, 1); band.position.set(0, 0.7, R.cz); band.name = 'Hild_Veil_Band'; band.userData.onFace = true; g.add(band);
+    const veil = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.74, 0.95, 16, 1, true, Math.PI * 0.6, Math.PI * 0.8), new THREE.MeshStandardMaterial({ color: 0xcfc6b2, roughness: 0.92, side: THREE.DoubleSide })); veil.position.set(0, 0.18, -0.12); veil.name = 'Hild_Veil_Cloth'; g.add(veil);
+    return g;
+  },
+  // the infirmarian's scrip (the hips' space): a linen satchel at her side, a roll of bandage tucked in its flap
+  scrip: () => {
+    const g = new THREE.Group(); g.name = 'Scrip';
+    const linen = mat(0xd8ccb0, 0, 0.9), strap = mat(0x5a3a24, 0, 0.85), band = mat(0xf6f2ea, 0, 0.8);
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.24), linen); bag.position.set(0.42, -0.02, 0.08); g.add(bag);
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 8), band); roll.rotation.x = Math.PI / 2; roll.position.set(0.44, 0.13, 0.08); g.add(roll);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.06, 0.5), strap); st.position.set(0.38, 0.14, 0.0); g.add(st);
+    return g;
+  },
+  // the Prior's staff (held, carried upright): a pilgrim's ash staff worn dark, a crook at its head and the Stair's bell
+  // hung in it, the pilgrims' strips of cloth tied under
+  priorstaff: () => {
+    const g = new THREE.Group(); g.name = 'Prior_Staff'; g.userData.hang = 'up';
+    const wood = mat(0x5a4632, 0, 0.85), bronze = mat(0xb08a48, 0.85, 0.35);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 2.2, 8), wood); shaft.position.y = 0.25; g.add(shaft);
+    const crook = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.04, 6, 12, Math.PI * 1.2), wood); crook.position.set(0.14, 1.36, 0); crook.rotation.z = -0.1; g.add(crook);
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.09, 0.14, 10), bronze); bell.position.set(0.27, 1.22, 0); g.add(bell);
+    for (const [c, y, a] of [[0xa83a2a, 1.08, 0.2], [0x3a6a9a, 1.02, -0.15], [0xd8c070, 0.98, 0.35]]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.01), mat(c, 0, 0.9)); s.position.set(0.05, y - 0.1, 0.04); s.rotation.z = a; g.add(s); }
+    return g;
+  },
 };
+
+// a mantle of fleece (the chest's space: the shoulders at y ≈ 0.13, the front at z ≈ 0.39): a thick roll round the collar,
+// tufts over each shoulder, a short cape of it down the back; `tails` two long falls of it down the front, as a great
+// officer's; a clasp at the throat
+function fleeceMantle({ name, fleece, shade, clasp, k = 1, tails = false }) {
+  const g = new THREE.Group(); g.name = name; g.scale.setScalar(k);
+  const F = mat(fleece, 0, 1), S = mat(shade, 0, 1), C = mat(clasp, 0.85, 0.3);
+  const roll = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.1, 6, 14), F); roll.rotation.x = Math.PI / 2; roll.scale.set(1.15, 0.95, 1); roll.position.set(0, 0.2, -0.02); g.add(roll);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.085, 0), i % 3 ? F : S); t.scale.set(1.1, 0.7, 1); t.position.set(Math.cos(a) * 0.33, 0.17 + ((i * 7) % 3) * 0.02, Math.sin(a) * 0.3 - 0.02); g.add(t); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 0), i % 2 ? S : F); t.scale.set(1.2, 0.6, 1); t.position.set(s * (0.3 + i * 0.05), 0.13 - i * 0.04, -0.03 + i * 0.03); g.add(t); }
+  const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.4, 14, 1, true, Math.PI * 0.65, Math.PI * 0.7), new THREE.MeshStandardMaterial({ color: fleece, roughness: 1, side: THREE.DoubleSide })); cape.position.set(0, -0.02, -0.04); g.add(cape);
+  if (tails) for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.7, 0.07), F); t.position.set(s * 0.17, -0.2, 0.36); t.rotation.set(0.06, 0, s * 0.06); g.add(t); }
+  const cl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), C); cl.position.set(0, 0.14, 0.38); g.add(cl);
+  g.traverse((o) => { if (o.isMesh) o.name = name; });
+  return g;
+}
 
 // a long coat's skirts (the hips' space): broadcloth from the waist down, open at the front for the legs, its edges and
 // hem laced in `gold`, two pairs of buttons at the back vent. Admiral Hesk's (dark blue, to the knee) and Lucan Varro's

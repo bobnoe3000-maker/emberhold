@@ -19,6 +19,12 @@
    "id": "solmere",
    "x": 150.5,
    "y": 267
+  },
+  {
+   "kind": "site",
+   "id": "pilgrims_stair",
+   "x": 171.5,
+   "y": 193
   }
  ]
 }

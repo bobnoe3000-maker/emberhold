@@ -1,0 +1,15 @@
+{
+  "id": "prior_anselm",
+  "name": "Prior Anselm",
+  "role": [
+    "priest",
+    "giver"
+  ],
+  "town": "frosthold",
+  "region": "heights",
+  "look": "npc_prior_anselm",
+  "portrait": "npc_prior_anselm",
+  "dialogue": "anselm",
+  "knot": "anselm_hub",
+  "note": "Prior of the monks of Frosthold, pilgrims who never went home (world doc v1.85 §3.4), at the Monastery Chapel's door. Old and spare, a pilgrim's staff with the Stair's little bell in its crook. He speaks for the house: 'we', never 'I' (his one device, all through: copy-review §8). Act VI's first giver (docs/heights-plan.md §3, §4): The Frozen Hospice (the Cult's camp in the Hospice's yard, camps.js hospice_yard), taken in by Sister Hild; later the Soulcracks' chapter (H3). Speaks to Act V's end as the Heights open: the carts up the Sol, the Cult gone up the Stair. Reads boss_rearguard (the Stair held) and boss_tithe_reeve."
+}
