@@ -2931,13 +2931,13 @@ function buildPass(pieces) {
       // north from a north wall; x: west from a west one); (x, z) the middle of its head, at the far edge of the steps in the
       // room
       const q = { n: p.n === 'x' ? 'x' : 'z', x: p.x, z: p.z }, W2 = (p.w || 3) * 0.5, top = FL - 0.5;
-      const at = (u, y, v) => (q.n === 'z' ? [q.x + u, y, q.z - v] : [q.x - v, y, q.z + u]), box = (w, h, d) => (q.n === 'z' ? [w, h, d] : [d, h, w]);
+      const sg = p.south ? -1 : 1, at = (u, y, v) => (q.n === 'z' ? [q.x + u, y, q.z - sg * v] : [q.x - v, y, q.z + u]), box = (w, h, d) => (q.n === 'z' ? [w, h, d] : [d, h, w]);   // (south: down the face the camera sees, toward it)
       for (let k = 0; k < 8; k++) {
         const y = top - 0.2 * (k + 1), v = 0.25 + 0.5 * k;
         b.box('pass_rock', box(W2 * 2, 0.5, 0.52), { at: at(0, y - 0.25, v) });
         b.tinted([1.04, 1.05, 1.1], () => b.box('pass_cap', box(W2 * 2 - 0.1, 0.04, 0.4), { at: at(0, y + 0.01, v + 0.04) }));
       }
-      for (const s of [-1]) for (let k = 0; k < 3; k++) rock(at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[0], FL - 2.2 - k * 0.6, at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[2], [1.3, 4.6 - k * 0.7, 1.5], (p.seed || 0) + k * 5 + (s > 0 ? 50 : 0), { flat: 0.3, sink: 0.05 });
+      for (const s of p.south ? [-1, 1] : [-1]) for (let k = 0; k < (p.south ? 2 : 3); k++) rock(at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[0], FL - 2.2 - k * 0.6, at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[2], [1.3, 4.6 - k * 0.7, 1.5], (p.seed || 0) + k * 5 + (s > 0 ? 50 : 0), { flat: 0.3, sink: 0.05 });
     } else if (p.k === 'cornice') {
       // (H2, the Last Ledge) the cornice: a lip of old snow along the ledge's open edge, out over the drop, rounded on top and
       // curling under, a lump of it to each of the sim's tiles on the edge so a marked stretch can break away on its own
@@ -3273,7 +3273,13 @@ async function placeEnv(list, region) {
   for (const p of list) {
     if (p.canvas) { standOurs(p); continue; }
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.tavern) { const g = buildTavern(p.tavern.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.tavern) {
+      // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
+      const pp = p.tavern.pieces.filter((q) => q.pass), rest = pp.length ? p.tavern.pieces.filter((q) => !q.pass) : p.tavern.pieces;
+      if (pp.length) { const g2 = buildPass(pp); game.engine.scene.add(g2); envSprites.push(g2); }
+      if (rest.length) { const g = buildTavern(rest); game.engine.scene.add(g); envSprites.push(g); }
+      continue;
+    }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }

@@ -109,6 +109,8 @@ export const FORGE_BEAT = Object.freeze({ first: 0.35, every: 0.6 });
 export const FORGE_AT = Object.freeze({ dx: 0.7, dy: 0.5 });
 /** a heavy blow's warning ring, tiles (Emberlit's, and Luminati's from it: hybrid.js) */
 export const WARN_R = Object.freeze({ heavy: 1.4, boss: 1.7 });
+/** a cornice's stretch where none was handed: four tiles along x at the moment's place (H2) @param {any} e */
+const spanAt = (e) => ({ x0: e.x - 2, y0: e.y, x1: e.x + 2, y1: e.y + 1 });
 const ease = (u) => 1 - (1 - u) * (1 - u), clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** a small deterministic scatter: the k-th number of a moment */
 const rnd = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -663,7 +665,7 @@ export function createSkillFX(P) {
     // along it glints cold as it loosens, the glints thickening and running together as it comes, and spindrift
     // lifting off its edge (the cracks and the lip's shiver are Luminati's: world.js cornice)
     boss_cornice_told(ctx) {
-      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_cornice_told, u = clamp01(t / life), S = e.span; if (!S) return;
+      const { t, e, P, seed } = ctx, life = e.life || MORE.boss_cornice_told, u = clamp01(t / life), S = e.span || spanAt(e);
       const a = P(S.x0 + 0.5, S.y0 + 0.5), b = P(S.x1 - 0.5, S.y1 - 0.5), n = 18;
       over(a, 0.1);
       for (let i = 0; i <= n; i++) { const v = i / n, x = a.sx + (b.sx - a.sx) * v, y = a.sy + (b.sy - a.sy) * v, on1 = rnd(seed, i) < 0.35 + 0.65 * u, tw = 0.5 + 0.5 * Math.sin(t * 9 + i * 1.7);
@@ -676,7 +678,7 @@ export function createSkillFX(P) {
     // it goes ('bossCornice' landed): a flash along the stretch, and the snow off its edge pouring down past it into the
     // drop in streaks and lumps (Luminati breaks the lip away and throws its powder: world.js)
     boss_cornice(ctx) {
-      const { t, e, P, seed } = ctx, S = e.span; if (!S) return;
+      const { t, e, P, seed } = ctx, S = e.span || spanAt(e);
       const a = P(S.x0 + 0.5, S.y0 + 0.5), b = P(S.x1 - 0.5, S.y1 - 0.5);
       if (t < 0.25) { const f = 1 - t / 0.25; over(a, 0.2); for (let i = 0; i <= 12; i++) { const v = i / 12; disc(a.sx + (b.sx - a.sx) * v, a.sy + (b.sy - a.sy) * v - 2, 3 + 3 * (1 - f), 1.1 * f, 1.4); } flush(C.snowHot, 1.3); }
       over(a, 0.4);

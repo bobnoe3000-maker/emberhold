@@ -38135,15 +38135,15 @@ function x_(e) {
 				n: d.n === "x" ? "x" : "z",
 				x: d.x,
 				z: d.z
-			}, t = (d.w || 3) * .5, r = (t, n, r) => e.n === "z" ? [
+			}, t = (d.w || 3) * .5, r = d.south ? -1 : 1, i = (t, n, i) => e.n === "z" ? [
 				e.x + t,
 				n,
-				e.z - r
+				e.z - r * i
 			] : [
-				e.x - r,
+				e.x - i,
 				n,
 				e.z + t
-			], i = (t, n, r) => e.n === "z" ? [
+			], a = (t, n, r) => e.n === "z" ? [
 				t,
 				n,
 				r
@@ -38153,14 +38153,14 @@ function x_(e) {
 				t
 			];
 			for (let e = 0; e < 8; e++) {
-				let a = .5 - .2 * (e + 1), o = .25 + .5 * e;
-				n.box("pass_rock", i(t * 2, .5, .52), { at: r(0, a - .25, o) }), n.tinted([
+				let r = .5 - .2 * (e + 1), o = .25 + .5 * e;
+				n.box("pass_rock", a(t * 2, .5, .52), { at: i(0, r - .25, o) }), n.tinted([
 					1.04,
 					1.05,
 					1.1
-				], () => n.box("pass_cap", i(t * 2 - .1, .04, .4), { at: r(0, a + .01, o + .04) }));
+				], () => n.box("pass_cap", a(t * 2 - .1, .04, .4), { at: i(0, r + .01, o + .04) }));
 			}
-			for (let e of [-1]) for (let n = 0; n < 3; n++) g(r(e * (t + .55 + n * .15), 0, .6 + n * 1.3)[0], -1.2000000000000002 - n * .6, r(e * (t + .55 + n * .15), 0, .6 + n * 1.3)[2], [
+			for (let e of d.south ? [-1, 1] : [-1]) for (let n = 0; n < (d.south ? 2 : 3); n++) g(i(e * (t + .55 + n * .15), 0, .6 + n * 1.3)[0], -1.2000000000000002 - n * .6, i(e * (t + .55 + n * .15), 0, .6 + n * 1.3)[2], [
 				1.3,
 				4.6 - n * .7,
 				1.5
@@ -39380,8 +39380,15 @@ async function R_(e, t) {
 			continue;
 		}
 		if (t.tavern) {
-			let e = wg(t.tavern.pieces);
-			Y.engine.scene.add(e), dh.push(e);
+			let e = t.tavern.pieces.filter((e) => e.pass), n = e.length ? t.tavern.pieces.filter((e) => !e.pass) : t.tavern.pieces;
+			if (e.length) {
+				let t = x_(e);
+				Y.engine.scene.add(t), dh.push(t);
+			}
+			if (n.length) {
+				let e = wg(n);
+				Y.engine.scene.add(e), dh.push(e);
+			}
 			continue;
 		}
 		if (t.fleet) {

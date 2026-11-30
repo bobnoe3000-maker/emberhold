@@ -202,7 +202,7 @@ snow goes over the drop. Tuned to the boss contract (`boss.mjs pilgrims_stair 64
   the stair foot's ground: the renderer's to match).
 - **The camp** `hospice_yard` (`camps.js`): 61, zealot, inner priest, zealot, the dray (`cart`) at its fire, out past the
   court's east wall at (194, 226): clear of the door, the arrivals and the Soulcracks' arena.
-- **People:** `prior_anselm` at Frosthold's temple spot; `sister_hild` `afield` at [156, 197] once Act V is done;
+- **People:** `prior_anselm` at Frosthold's temple spot; `sister_hild` `afield` at [149, 202] (west of the inn, on the court's open snow: at [156, 197] the inn hid her) once Act V is done;
   the quest compass leads a hand-in to someone out on the land (Hild, Ivo) to them. Journal leads `hospice`, `stair`,
   `rearguard` (`storystatus.js` `heightsLeads`). The hire pool's fighter *Hild* is *Hulda*.
 - **Balance:** the contract at 63 passes before and after: the right party 15, 15 waves; a lone hero down at 12 s; the
