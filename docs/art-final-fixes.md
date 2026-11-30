@@ -246,3 +246,180 @@ models in play take `props.js` and `creatures.js` through the bundle (`tools/ren
 - **The portraits** (art pass 4: the mage's hat cropped, the knight's helm over his face). The party's portraits in the
   windows are drawn live from the models with their gear (`world.js` `renderPortrait`), not from the baked `.face.png`,
   so the framing is the renderer's.
+
+## Places and effects
+
+**Implemented · 2026-11-30.** The open environment, overland and effects items of the critic docs, the service plaques, and
+the Heights' art pass (H6, [heights-plan.md](heights-plan.md) §5). Every shot is the game's phone frame (390 × 844) on
+Luminati from `tools/capture/rig.mjs` (the before from a checkout of the last commit, served alone), at the shots' hours
+(dusk in the dungeons). **Light** is the mean luma (0–255) of a room's middle (`x 60–330, y 300–500`), as the Heights
+critics measured it, or of the world band (`y 150–700`) on the land. Code: `src/render/renderer.js`, `skillfx.js`, `fx.js`;
+`src/render3d/convert.js`, `hybrid.js`, `dresspieces.js`; `tools/render3d/world.js` (the bundle rebuilt last). One sim
+change, by the lead at this pass's request: the Magma Vault's channel two tiles wide (`src/sim/world.js` `magma_channel`).
+
+### Dungeons
+
+![Before (left) and after (right): the Tally-House's great frame, the Barrow Door, the Muster Hall, the Furnace Hall, the Casting Floor, the Gull Isles' beach, the Toadking's boat hall, the First Split, the Guard Hall](img/final-fixes/places-dungeons.jpg)
+
+- **The Tally-House's great frame** (greenwood, M) stood wall-high, its top rails under the boss's bar and the minimap at
+  the Abacus Floor's camera. It is 0.7 lower (`convert.js` `great_frame` top `CR_TOP_Y − 0.95`), its six rails closer and
+  its beads a size down (world.js `cframe`), the warning's column climbing to the new rails (`skillfx.js` `RAIL0`,
+  `RAIL_STEP`). Its top in the room's shot: y 148 → 158, clear of the minimap (to 145) and the bar (to 135).
+- **The crag south of the First Turn** (heights, M) is measured, not changed. With the hero on each of the First Turn's
+  south six rows (290 walkable tiles), `hybrid.js` `sees` finds **0** under half in view and 8 partly hidden, all by
+  banners, none by the crag (`pass_rock` at the crag's line, probes at x 150–163, y 166–168: 100 %). Since round 2's
+  three-row crag, it no longer stands over the edge the party walks.
+- **The Magma Vault** (magma, M): the channel two tiles wide (the sim's change above: `dress-audit` cinderworks 16 floors,
+  0 §4.4 faults, 0 lined-up runs, 0 over a cap; `pace.mjs cinderworks`, 6 seeds, median 15.6 min and 41 waves before and
+  after, one seed now wiping once). The Furnace Hall was dark between the furnaces at its ends: each anvil's hot bar now
+  throws a forge-warm pool (`MAGMA_3D.anvil`: 6.5, 8 units). Light: the Furnace Hall 24.8 → 27.4, the Casting Floor
+  36.4 → 42.4, Furnace Nine 35.5 → 38.6.
+- **The Old Barrows** (vale, M):
+  - The Barrow Door's guardians are built in the moor's stone, no longer the old voxel statues (world.js `bguard`): a
+    legionary twice a man on a drystone plinth, his tall shield up, his spear grounded, his cloak behind, lichen on the
+    shoulders and crest.
+  - The Muster Hall's racks and standards are the barrow's own, not the legion's cards (`brack`: five spears in an oak
+    rack, two shields on its rail; `bstd`: a pole in a drystone base, the empire's red gone to rust with a pale ember).
+  - The inner rooms dimmed between their pools: a room 12 or more tiles long gets a softer pool either side of its middle.
+    Light: the Barrow Door 54.5 → 57.9, the Breach 40.7 → 41.8, the Muster Hall 38.1 → 39.2 (the rooms' middles were lit
+    already; the gain is at the ends).
+  - `test/render3d.test.mjs` checks that the three are built, not cards; `pathing.mjs barrows-f1`: through 72 → 72, over 0.
+- **The Gull Isles' dunes** (coast, M) rose in blocks. Each dune tile that steps down gets a mound of the dune's sand with a
+  second swell off its middle (`convert.js` coastDress, world.js `dune`: 140 on floor 1), its skirt over the step, kept
+  inside its tile beside the walked strand. They are ground, so the no-lined-up rule leaves them out
+  (`dresspieces.js` `GROUND_LAID`).
+- **The Soulcracks** (M):
+  - The Rim's snow (144) to the First Split (52) was a big step into the dark. The Split under the Rim is floored in its
+    flags with the Rim's snow blown into their joints (`ჰ`, world.js `glass_floor_rim`), and the held sun on the snow is a
+    fifth less (`GLASSRIM_FILL`). The Rim is 144 → 143, the Split 52 → 75; the Deep Crack is unchanged.
+  - The Choir's statues read as dark lumps at phone size until they woke. They now have their own wool, a step paler with
+    a faint violet in it, and lit frost glass for their black glass (world.js `fusedWool`, `fusedFrost`), with a wider pool
+    on the floor (0.75 → 1.05).
+- **The Praetory** (M):
+  - The Guard House was the brightest dungeon floor (luma 100–119). Its fill is an eighth down (`FROST_FILL`): the Guard
+    Hall 104 → 97, the Armoury 103 → 98, the Barracks Chapel 116 → 109, now under the Glass Keep's 93–114.
+  - The hung lamp read as standing on the altar's wall from the doorway. It now has its shadow on the flags straight under
+    it and a ring of its violet light round that (world.js `lampFrame`, `lampFoot`, while it hangs). In a full fight the
+    guard round it covers most of both.
+  - The standing tell was read by the banner, not his light. A beacon of the lamp's light now beats over the numbers'
+    height from the first, quickening as he comes (`skillfx.js` `boss_standing_told`). Near-white pixels across the
+    strip's frames: 11.4 ‰ → 17.1 ‰.
+- **The Ember Throne** (M):
+  - The vessel, a cart wide in front of the Pit's mouth, hid the hole. It is drawn 2 tiles further from the mouth
+    (`renderer.js` `VESSEL_DY`) and a step smaller (`BIG.the_vessel` 1, a dungeon boss's 1.16), so the kerb's west run and
+    the mouth's far corner show over it. The sim's spot, rings and bars are unchanged.
+  - Lucan's verse arcs read thin under the party's numbers. Each arc is now a broad glow with a hot core, and a thread of
+    the voice runs from him to the vessel under them. Near-white pixels across the strip: 9.7 ‰ → 11.1 ‰.
+  - After the dark, the faithful stood still in their idle's first frame. Now they lie back down where they stood: their
+    stand-up (`Lie_StandUp`, the spawn clip they rose by) played backwards at 6 fps and held lying (`renderer.js`
+    `STILL_FPS`, `stillAt`). The contract's party cut every rank down before the flame went out, so the strip has none
+    standing. The clip is shown on the Stage instead, 100 % to 0 % being the lie-down.
+- **The Toadking's Mound** (L): its walls were planks along their whole length. Upturned hulls now lie keel up along the
+  back walls' tops (`convert.js` `moundHulls`; world.js `beachboat` at the wall's height). They come every third to fifth
+  tile and at most three to a wall's line (§4.6). `pathing.mjs mound-f1`: through 12 → 13, over 0.
+- **Bridge planks** (water pass, L) ran east–west whichever way a bridge crossed. A bridge over a channel running
+  north–south now takes the planks the other way (`ӂ`, world.js `dock_deck_ns`, the texture transposed). Every bridge on
+  the Canal Locks' floors crosses an east–west channel, so none of today's floors changes.
+
+![The Pit's mouth past the vessel, and the hung lamp's foot from the chapel's doorway: before (left) and after](img/final-fixes/places-pit-lamp.jpg)
+![Lucan's verse and a Praetorian standing, before and after (+0 … the landing)](img/final-fixes/places-verse-standing.jpg)
+![The faithful's stand-up on the Stage, 0 % lying to 100 % stood: the lie-down plays it backwards](img/final-fixes/places-risen-lie-down.jpg)
+
+### The land and the towns
+
+![Before (left) and after (right): Thornwick's square by day, the Vale's river, the Tidemark's reef beach, Ashgate's outskirts, the causeway to the Ember Throne](img/final-fixes/places-land.jpg)
+
+- **The service plaques** (pass 19, M) hung at Emberlit's sprite heights, near Luminati's roofs, not on them. Each now
+  hangs on the front of its house's roof, just under the ridge, as Luminati builds the house (`hybrid.js` `serviceTop`:
+  plinth, storeys, jetty and a 41.5° pitch; `renderer.js` `drawLabels`). A plaque with no house drawn keeps its set
+  height. In Thornwick the Crossed Keys' plaque moved from over Wendel's roof to its own.
+- **The Vale's water and Thornwick's roofs** (pass 19, M): the river and the moat were a vivid blue with sparkle. They are
+  now a slate-teal a step darker, less saturated, with a third of the glints (world.js `valeAir`). Thornwick's red tile is
+  old and weathered, a dulled brown-red with lichen in it (`roof_oldtile`, the Vale's `redRoof`).
+- **The Tidemark's beaches** (coast, M) met the sea in a vertical kerb. A shelf of wet sand now runs from each beach's lip
+  down under the water (`convert.js` `SHELF`, world.js `beachshelf`, 329 runs), and the surf lies where it goes under.
+- **Ashgate's outskirts** (reach, M): the farm, sheep and hens the critic saw are gone from the sim's town. What still read
+  as anywhere-but-the-Reach was Luminati's arid scatter past the level's edge: green junipers on the ash. Their canopies
+  are hidden, so they stand as dead wood like the rest of the Reach's trees (world.js `bareJunipers`).
+- **The Ember Throne's palace** (throne, M) was small against the crater from the Lip: the sim's keep footprint is 13
+  tiles. The crater's glass round it is never walked, so the palace now runs on past its footprint behind and to either
+  side: a broken west wing, an east wing, a great hall behind climbing over the dome, and a second tower (world.js
+  `tpalace`). Its south face, the gate and the causeway are where they were. `pathing.mjs heights`: see below.
+- **Furnace Nine at night** (reach-fx, L) read near white at the Vault's mouth. Its figure's night self-light is capped
+  (world.js `GLOW_CAP` 0.45 of the night's 1).
+
+### Effects
+
+![The quarrel and the arrow, before and after](img/final-fixes/places-quarrel-arrow.jpg)
+
+- **A camera shake on the Ring's landings** (Kingstone pass §4, M). A region boss's slam, stamp, sweep, gaze or stone now
+  jolts the camera where it lands, hit or not (`renderer.js` `FEEL.giant`: 2.1 px for 300 ms with a 40 ms hold, a boss's
+  struck jolt scaled for its 70 % hit). On a motion trace of the Kingstone's first 40 s on the manual clock
+  (`?ring=on`, the party at 18), 9 of 12 landings shook within 0.35 s before, all of those by a hit on someone; after, 11
+  of 12 (the twelfth fell more than 14 tiles from the hero, out of the jolt's reach).
+- **The crossbow's quarrel** (pass 16, L) was a 3-pixel dot. It is now a short stubby shaft along its flight, a broad
+  steel head glinting, its vanes pale (`renderer.js` `arrowSprite(q, true)`). At play size it still reads mostly by its
+  trail.
+- **An arrow's landing** (pass 17, L) was a quarrel's white ring. It is now a thud of the floor's dust: a small flash, a
+  low ring and dust kicked up (`fx.js` `burst` `thud`).
+- **The party portraits** (pass 4 #5): the mage's hat was cropped at the top of her portrait. A hat the head carries is now
+  framed in, up to most of a head's height over it (world.js `renderPortrait`). Portraits without a hat are unchanged.
+
+![The party portraits drawn live, before and after](img/final-fixes/places-portraits.jpg)
+
+### The Heights (H6)
+
+![The Heights' land outside Frosthold and Frosthold's square at dawn, day, dusk and night, before and after](img/final-fixes/places-heights-hours.jpg)
+
+A round over the Heights' land, the Throne's causeway, Frosthold and the five Heights sites (the Pilgrims' Stair's First
+Turn, the Soulcracks' First Split, the Praetory's Guard Hall and the Glass Keep's Frozen Court, the Hospice Charnel's Iced
+Shelves, the Ember Throne's Court of Plates) at dawn, day, dusk and night: 40 shots.
+
+![The Heights after the pass, each place at dawn, day, dusk and night](img/final-fixes/places-heights-h6.jpg)
+
+- **What broke the Heights' look: the land's dusk and night.** The snow went a saturated violet at dusk and a saturated
+  blue at night: saturation 0.73 and 0.82, against the day's 0.43, where the moon on snow is grey-blue. Luminati's winter
+  sky loads its keyframes with the level. Each keyframe's light (the sky's fill and the ground's, the sun or moon, the
+  sky's bands) is now taken toward grey by its share of night, and the dusk's by 0.85 (world.js `heightsSky`). The grade's
+  saturation also falls to 0.58 of the day's by night (`gradeByHour`, `HEIGHTS_NIGHT_SAT`). Outside Frosthold's gate:
+  dusk 0.73 → 0.68 and night 0.82 → 0.68, with luma 49 → 52 and 52 → 55. In Frosthold's square, dusk 0.59 → 0.55 and
+  night 0.49 → 0.40. Dawn and day are as they were (0.41 → 0.42, 0.43 → 0.47).
+- Frosthold's plaques now hang on its roofs (above). The Soulcracks' Split and the Guard House are as above.
+- The dungeon floors keep their own held light at every hour, and nothing else broke the look. The Stair's snow, the
+  Charnel's ice, the Glass Keep's lamplit palace and the Throne's runeplate read as the critics left them.
+
+### The rules, after
+
+- **`visibility.mjs`** over the touched maps (vale-town, vale, tidemark, heights, heights-town, barrows-f1, barrows-f2,
+  isles-f1, mound-f1, mound-f2, tally-f2, cracks-f1, cracks-f2, praetory-f1, throne-f3, locks-f1): 0 under half on every
+  map but the Vale's land. Its 2 (the way to the Fens behind Luminati's outer trees, 0 %, and the arrival beside it, 33 %)
+  are the same on the last commit's checkout: not this pass's.
+- **`pathing.mjs`**, before → after, over 0 everywhere:
+
+  | Map | Through | Over |
+  |---|---|---|
+  | barrows-f1 | 72 → 72 | 0 |
+  | mound-f1 | 12 → 13 | 0 |
+  | tally-f2 | 137 → 137 | 0 |
+  | throne-f3 | 40 → 40 | 0 |
+  | heights | 298 → 298 | 0 |
+  | tidemark | 647 → 647 | 0 |
+
+- **§4.6** (`test/dresslines.test.mjs`): the Mound's hulls are three to a wall's line at most, and the dunes are ground, so
+  0 lined-up runs.
+- **Tests:** `test/render3d.test.mjs` checks the barrow's built pieces and a new case for the beach shelf, the surf off it,
+  the dunes, the Mound's hulls, Thornwick's weathered tile and every service's house named (its plaque's anchor).
+
+### Left open
+
+- **The Lamp Fort's height over the sea** (coast, M). Its walk stands a step over the coast's one sea level. A drop under
+  the parapet needs a second, lower sea in the frame, or the walk raised in Luminati's ground. The overlay (names, bars,
+  taps) stands on the sim's height, so a raised walk would put every figure's bar off its head. Neither was tried.
+- **Bolts lighting only the floor** (pass 17, L). Real light from each bolt needs more than the lighting shader's point-light
+  slots, and wants a phone to test on.
+- **Generated floors' set pieces** (L). The Undervaults' and the generated floors take a kit's stone but not its set
+  pieces. That is a dressing pass per kit for floors without a plan, too large for this pass.
+- **The knight's helm hiding his face** in his portrait (pass 4). It is the model's own visor, not the framing.
+- **The vessel and the Pit's mouth.** The mouth's far half and its kerb now read past the vessel, but its middle is still
+  behind it from the south-east. A brighter glow out of the Pit would fight the vessel's own fire.
+- **The hung lamp's foot** reads from the doorway before the fight. Once the guard closes round the lamp, they cover it.

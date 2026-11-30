@@ -2538,11 +2538,12 @@ function barrowDress(W, D, tiles, heights, open, trim, arches, roomAt) {
  * island being of upturned boats) along the Mound's back walls (the faces the camera sees, a floor south or east of them),
  * a hull laid keel up along the wall's top every third tile: world.js coastPiece 'beachboat' (keel, at the wall's height) */
 function moundHulls(W, D, tiles, heights, open) {
-  const out = [];
+  const out = [], next = new Map(), seen = new Map();
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     if (tiles[j][i] !== 'u') continue;
     const s = open(i, j + 1), e = open(i + 1, j); if (!s && !e) continue;
-    const along = s ? i : j; if ((along + (s ? j : i)) % 3) continue;
+    // (every third to fifth tile by a hash, and three to a wall's line at most: §4.6, four along one line a lined-up run)
+    const key = s ? 's' + j : 'e' + i, at = s ? i : j, n = seen.get(key) || 0; if (n >= 3 || at < (next.get(key) ?? -1)) continue; next.set(key, at + 3 + (hash('mg', i, j) % 3)); seen.set(key, n + 1);
     out.push({ k: 'beachboat', x: r2(i + 0.5), z: r2(j + 0.5), rot: s ? 0 : Math.PI / 2, keel: true, y: r2(parseInt(heights[j][i], 36) * 0.5 - 0.5), seed: hash('mh', i, j) % 997 });
   }
   return out;

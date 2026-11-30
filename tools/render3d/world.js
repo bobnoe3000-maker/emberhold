@@ -4010,14 +4010,24 @@ const DUSKY = DEFAULT_KEYFRAMES.map((f) => {
 // By day greyer and dimmer (Emberlit's day is a grey ambient: daylight.js LOOKS.day), by night as night is
 const VALE_GRADE = { saturation: 0.92, exposure: 0.9, contrast: 1.06, vignette: 0.78 };
 let graded = false, gradedReach = false, gradedHeights = false;
-const HEIGHTS_NIGHT_SAT = 0.58;   // (gradeByHour: the Heights' land at night, its grade's saturation that share of the day's)
+const HEIGHTS_NIGHT_SAT = 0.58;
+// (H6) the Heights' land: Luminati's winter sky, its night and its dusk a saturated blue and violet on the snow (0.82 and
+// 0.73 at night and dusk against the day's 0.43): each keyframe's light taken toward grey by its share of night, so the
+// moon on the snow reads grey-blue. The season loads its keyframes itself, after the level: cooled as they come
+let heightsKF = /** @type {any} */ (null);
+function heightsSky() {
+  const L = game?.lighting; if (!L || !L.keyframes || L.keyframes === heightsKF) return;
+  const cool = (f) => { const n = Math.max(f.night ?? 0, f.t >= 16.8 && f.t <= 20.5 ? 0.85 : 0); if (n <= 0) return f;   // (and the dusk's violet)
+    return { ...f, hemiSky: grey(f.hemiSky, 0.7 * n), hemiGround: grey(f.hemiGround, 0.5 * n), sun: grey(f.sun, 0.6 * n), top: grey(f.top, 0.4 * n), horizon: grey(f.horizon, 0.45 * n), bottom: grey(f.bottom, 0.45 * n) }; };
+  L.setKeyframes(L.keyframes.map(cool)); heightsKF = L.keyframes;
+}   // (gradeByHour: the Heights' land at night, its grade's saturation that share of the day's)
 function gradeByHour() {
   const G = game?.postfx?.settings?.grade, n = game?.lighting?.state?.night ?? 1;
   // (the Reach: its own grade held, the exposure the game's brightness by the hour: hybrid.js REACH_BRIGHT)
   if (gradedReach && G) { G.exposure = (gradeOwn?.exposure ?? 1) * bright * brightHour; return; }
   // (H6, the Heights' art pass: out on the Heights' snow the dusk and the night went a saturated violet and blue, 0.67 and
   // 0.82 against the day's 0.38: the moon on snow is grey-blue. Its saturation taken down as the day goes, to 0.58 of it by night)
-  if (gradedHeights && G) { G.saturation = (gradeOwn?.saturation ?? 1) * (HEIGHTS_NIGHT_SAT + (1 - HEIGHTS_NIGHT_SAT) * n); return; }
+  if (gradedHeights && G) { G.saturation = (gradeOwn?.saturation ?? 1) * (1 - (1 - HEIGHTS_NIGHT_SAT) * n); return; }   // (n: Luminati's night, 1 at night)
   if (!graded || !G) return;
   G.saturation = 0.74 + 0.18 * n; G.exposure = (0.84 + 0.06 * n) * bright * brightHour;
 }
@@ -5186,7 +5196,7 @@ registerTextureSet((K) => {
     // glass grown over them, its gleam in long streaks; the walls columnar basalt, each column its own shade, cracked across
     // now and then, a vein of the glass up a joint; their tops crusted with glass
     glass_floor: { px: [48, 48], normalScale: 0.9, gen: (s) => facets(s, K, P(['#3a3638', '#444042', '#4e4a4c', '#585456', '#625e60', '#6c686a', '#767274']), { cells: 3, seed: 2301, ink: '#18161c', rim: '#8a82a0' }) },   // (round 2: a warm grey, the basalt's own; at a violet-grey every crack's floor went navy under the dungeon's light, luma 28, saturation 0.85)
-    glass_floor_rim: { px: [48, 48], normalScale: 0.9, gen: (s) => { const r = facets(s, K, P(['#4c4950', '#58555c', '#646168', '#706d74', '#7c7980', '#88858c', '#94919a']), { cells: 3, seed: 2301, ink: '#2a2830', rim: '#b4b0c8' }); const N = K.field(s.w, s.h, 4, 4, 2307, { oct: 2 }); s.each((x, y, i) => { if (s.hf[i] < 0.2 || N[i] > 0.72) s.set(x, y, K.mixColor(s.get(x, y), '#d8dce8', s.hf[i] < 0.2 ? 0.55 : Math.min(0.5, (N[i] - 0.72) * 2.5))); }); return r; } },   // (the Split under the Rim: the basalt's flags a step lighter, the Rim's snow blown into their joints and drifted on them: the final pass)
+    glass_floor_rim: { px: [48, 48], normalScale: 0.9, gen: (s) => { const r = facets(s, K, P(['#433f45', '#4d4a50', '#58555b', '#625f66', '#6c6970', '#77747b', '#817e86']), { cells: 3, seed: 2301, ink: '#24222a', rim: '#a6a2ba' }); const N = K.field(s.w, s.h, 4, 4, 2307, { oct: 2 }); s.each((x, y, i) => { if (s.hf[i] < 0.2 || N[i] > 0.76) s.set(x, y, K.mixColor(s.get(x, y), '#d0d4e2', s.hf[i] < 0.2 ? 0.42 : Math.min(0.4, (N[i] - 0.76) * 2.5))); }); return r; } },   // (the Split under the Rim: the basalt's flags a step lighter, the Rim's snow blown into their joints and drifted on them: the final pass)
     glass_sheet: { px: [48, 48], normalScale: 0.4, gen: (s) => {
       const N = K.field(s.w, s.h, 2, 4, 2311, { oct: 3 }), R = P(['#1c1a20', '#242228', '#2c2a32', '#36333c']), HI = K.parseColor('#a898e0'), JN = K.parseColor('#7c6cbc');
       s.each((x, y, i) => { const n = N[i], streak = Math.abs(((x * 0.7 + y * 0.35 + n * 9) % 11) - 5.5) < 0.5;
@@ -6347,7 +6357,8 @@ const api = {
     cam.x = f.focus[0]; cam.y = f.focus[1]; cam.z = f.focus[2]; cam.ppu = f.ppu;
     if (Number.isFinite(f.hour) && Math.abs((game.lighting?.timeOfDay ?? -1) - f.hour) > 0.004) game.setTime(f.hour);
     if (f.weather && game.weather?.weather !== f.weather) game.setWeather(f.weather);
-    if (gradedReach && ((reachBare += 1) % 30) === 1) bareJunipers();   // (the final pass: Luminati's outer scatter grows green junipers round Ashgate; built after the level, so looked for now and then)
+    if (gradedReach && ((reachBare += 1) % 30) === 1) bareJunipers();
+    if (gradedHeights) heightsSky();   // (H6: the season's sky, its night cooled toward moonlit grey)   // (the final pass: Luminati's outer scatter grows green junipers round Ashgate; built after the level, so looked for now and then)
     // a palace's windows: the hour's sky in the glass, its light on the floor (docs/art-critic-pass-palace.md); only when
     // the hour has moved, no allocation otherwise
     if (palaceSky && Number.isFinite(f.hour) && Math.abs(f.hour - palaceHour) > 0.02) {
@@ -6854,7 +6865,10 @@ export async function renderPortrait(actor, look = null, o = {}) {
   fig.root.rotation.y = THREE.MathUtils.degToRad(22); fig.root.updateMatrixWorld(true);
   const head = findNode(fig.root, 'head'); if (!head) return null;
   const top = head.localToWorld(new THREE.Vector3(0, 1.08, 0)), chin = head.localToWorld(new THREE.Vector3(0, 0, 0.1));
-  const hh = top.y - chin.y, span = hh / 0.6, cy = top.y + hh * 0.1 - span / 2, cx = (top.x + chin.x) / 2, pitch = THREE.MathUtils.degToRad(8);
+  // (the final pass, art critic pass 4 #5: a tall hat was cropped at the portrait's top: what the head carries, its hat or
+  // helm's crest, is framed in too, up to most of a head's height again over it, the face a little smaller for it)
+  const hb = new THREE.Box3(); head.traverse((q) => { let on = true; for (let o = q; o && on; o = o.parent) on = o.visible; if (q.isMesh && on && /Hat/.test(q.name)) hb.expandByObject(q); });   // (a hat alone: a helm's or a hood's top sits on the head, and the hair's bounds ran wide)
+  const hh = top.y - chin.y, extra = hb.isEmpty() ? 0 : Math.max(0, Math.min(hh * 0.9, hb.max.y - top.y)), span = hh / 0.6 + extra * 0.9, cy = top.y + extra + hh * 0.1 - span / 2, cx = (top.x + chin.x) / 2, pitch = THREE.MathUtils.degToRad(8);
   const cam = new THREE.OrthographicCamera(-(span * PORT_W / PORT_H) / 2, (span * PORT_W / PORT_H) / 2, span / 2, -span / 2, 0.1, 100);
   cam.position.set(cx, cy + 20 * Math.sin(pitch), 20 * Math.cos(pitch)); cam.lookAt(cx, cy, 0); cam.updateMatrixWorld(true);
   const s = new THREE.Scene(); s.add(fig.root);
