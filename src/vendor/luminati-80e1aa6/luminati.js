@@ -15730,7 +15730,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	thornhelm: () => {
 		let e = new A();
 		e.name = "Thorn_Helm", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(6187594, .55, .6), n = H(4865070, 0, .95), r = H(6969924, 0, .9), i = H(14208174, 0, .7), a = H(3824170, 0, .85), o = new M(new j(.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
+		let t = H(7240278, .55, .6), n = H(8023128, 0, .95), r = H(10260084, 0, .9), i = H(14734518, 0, .7), a = H(5141556, 0, .85), o = new M(new j(.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), t);
 		o.scale.y = .85, o.position.set(0, .86, -.04), e.add(o);
 		for (let n of [-1, 1]) {
 			let r = new M(new F(.06, .42, .34), t);
@@ -15780,7 +15780,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	barkplate: () => {
 		let e = new A();
 		e.name = "Bark_Plate";
-		let t = H(5127726, 0, .95), n = H(7232580, 0, .9), r = H(4876844, 0, .95), i = H(14208174, 0, .7), a = H(6187594, .55, .6), o = new M(new k(.36, .3, .5, 12), a);
+		let t = H(8023128, 0, .95), n = H(10260084, 0, .9), r = H(6193204, 0, .95), i = H(14734518, 0, .7), a = H(7240278, .55, .6), o = new M(new k(.36, .3, .5, 12), a);
 		o.scale.z = .8, o.position.y = .02, e.add(o);
 		for (let r = 0; r < 16; r++) {
 			let i = r / 16 * Math.PI * 2, a = -.18 + r * 7 % 5 * .1, o = new M(new F(.16, .24, .06), r % 3 ? t : n);
@@ -15868,7 +15868,7 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	wardencrown: () => {
 		let e = new A();
 		e.name = "Warden_Crown", e.scale.setScalar(.74), e.position.y = .16;
-		let t = H(4864554, 0, .9), n = H(4087852, 0, .85), r = H(5929524, 0, .85), i = H(15263444, .1, .5), a = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 6, !1), t);
+		let t = H(6969924, 0, .9), n = H(5143092, 0, .85), r = H(8036426, 0, .8), i = H(16052960, .1, .45), a = (e, n) => new M(new Ye(new Ge(e.map((e) => new P(...e))), 10, n, 6, !1), t);
 		for (let t of [-1, 1]) {
 			e.add(a([
 				[
@@ -15930,10 +15930,10 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 		let e = new A();
 		e.name = "Moss_Mantle";
 		let t = new l({
-			color: 3030562,
+			color: 3820074,
 			roughness: 1,
 			side: 2
-		}), n = H(4873772, 0, .95), r = H(4087336, 0, .9), i = new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .75, Math.PI * 1.5), t);
+		}), n = H(6979132, 0, .95), r = H(5140528, 0, .9), i = new M(new k(.4, .6, .9, 18, 1, !0, Math.PI * .75, Math.PI * 1.5), t);
 		i.position.set(0, -.22, -.06), i.name = "Moss_Mantle_Moss", e.add(i);
 		for (let t = 0; t < 14; t++) {
 			let r = Math.PI * .75 + t / 13 * Math.PI * 1.5, i = new M(new v(.09, 0), n);
@@ -15948,13 +15948,17 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	reckoncap: () => {
 		let e = new A();
 		e.name = "Reckon_Cap", e.scale.setScalar(.72), e.position.y = .2;
-		let t = H(1841694, 0, .9), n = H(13146696, .85, .35), r = H(10130570, 0, .8), i = new M(new k(.52, .6, .8, 16), t);
+		let t = H(1841694, 0, .9), n = H(14725208, .85, .3), r = H(14209212, 0, .7), i = new M(new k(.52, .6, .8, 16), t);
 		i.position.set(0, 1.25, -.06), e.add(i);
-		for (let t of [.9, 1.6]) {
-			let r = new M(new k(t > 1 ? .54 : .61, t > 1 ? .54 : .61, .08, 16), n);
-			r.position.set(0, t, -.06), e.add(r);
+		for (let t of [
+			.9,
+			1.25,
+			1.6
+		]) {
+			let r = t > 1.4 ? .55 : t > 1 ? .58 : .62, i = new M(new k(r, r, .14, 16), n);
+			i.position.set(0, t, -.06), e.add(i);
 		}
-		let a = new M(new j(.2, 10, 8), r);
+		let a = new M(new j(.28, 10, 8), r);
 		return a.scale.y = .75, a.position.set(0, 1.78, -.06), e.add(a), e.traverse((e) => {
 			e.isMesh && (e.name = "Reckon_Cap");
 		}), e;
@@ -15962,14 +15966,14 @@ var al = /*#__PURE__*/ JSON.parse("[{\"id\":\"pine_1\",\"model\":\"pine\",\"tree
 	beadchain: () => {
 		let e = new A();
 		e.name = "Bead_Chain";
-		let t = H(4868166, .8, .5), n = H(3025962, .8, .5), r = H(11051670, 0, .8), i = H(7236194, 0, .85), a = H(3811868, 0, .9), o = new M(new I(.3, .06, 6, 16), t);
+		let t = H(4868166, .8, .5), n = H(3025962, .8, .5), r = H(14209212, 0, .7), i = H(9077364, 0, .8), a = H(3811868, 0, .9), o = new M(new I(.3, .06, 6, 16), t);
 		o.rotation.x = Math.PI / 2, o.position.y = .3, e.add(o);
 		for (let r = 0; r < 9; r++) {
 			let i = new M(new I(.07, .025, 4, 8), r % 2 ? n : t);
 			i.scale.y = 1.5, i.position.set(0, .24 - r * .15, -.38 - r * .04), i.rotation.y = r % 2 ? Math.PI / 2 : 0, i.name = "Bead_Chain_Link", e.add(i);
 		}
 		for (let t = 0; t < 9; t++) {
-			let n = t / 8, a = Math.PI * (.18 + .64 * n), o = new M(new j(.07, 8, 6), t % 3 ? r : i);
+			let n = t / 8, a = Math.PI * (.18 + .64 * n), o = new M(new j(.1, 8, 6), t % 3 ? r : i);
 			o.scale.x = .8, o.position.set(-Math.cos(a) * .36, .22 - Math.sin(a) * .3, .36 + Math.sin(a) * .06), o.name = "Bead_Chain_Bead", e.add(o);
 		}
 		let s = new M(new I(.37, .012, 4, 16, Math.PI * .7), a);
@@ -20753,7 +20757,7 @@ function sf(e = {}) {
 	};
 }
 function cf(e = {}) {
-	let t = new Rd(e.seed || 109), n = new N(e.coat || "#3a2e26"), r = new N("#6e6052"), i = new N("#2a221c"), a = new N("#2e2620"), o = (e, t) => t.y > .55 ? qd(n, r, (t.y - .55) * 1.6) : t.y < -.35 ? i : n, s = new N("#5e4a40"), c = new N("#9a7a6a"), l = new N("#ece2c8"), u = new N("#e0a040"), d = new N("#1a1614"), f = t.bone("root", null, U(0, .44, 0)), p = t.bone("pelvis", f, U(0, .44, -.24)), m = t.bone("chest", f, U(0, .48, .18)), h = t.bone("neck", m, U(0, .5, .3)), g = t.bone("head", h, U(0, .48, .4));
+	let t = new Rd(e.seed || 109), n = new N(e.coat || "#5a4a3c"), r = new N("#b0a088"), i = new N("#3a2e24"), a = new N("#3a3028"), o = (e, t) => t.y > .55 ? qd(n, r, (t.y - .55) * 1.6) : t.y < -.35 ? i : n, s = new N("#5e4a40"), c = new N("#9a7a6a"), l = new N("#ece2c8"), u = new N("#e0a040"), d = new N("#1a1614"), f = t.bone("root", null, U(0, .44, 0)), p = t.bone("pelvis", f, U(0, .44, -.24)), m = t.bone("chest", f, U(0, .48, .18)), h = t.bone("neck", m, U(0, .5, .3)), g = t.bone("head", h, U(0, .48, .4));
 	t.bone("jaw", g, U(0, .4, .48));
 	let _ = p, y = [
 		U(0, .48, -.38),

@@ -937,7 +937,9 @@ function wolf(o = {}) {
 // dark hump with a ridge of bristle and two white tusks low in front.
 function boar(o = {}) {
   const R = new Rig(o.seed || 109);
-  const coat = new THREE.Color(o.coat || '#3a2e26'), tip = new THREE.Color('#6e6052'), under = new THREE.Color('#2a221c'), legC = new THREE.Color('#2e2620');
+  // (critic round 2, docs/art-critic-pass-greenwood.md: at #3a2e26 he was a black lump on the Great Oaks' moss at play's
+  // size: a grey-brown coat, the bristle grizzled pale over it, so the ridge and the hump read)
+  const coat = new THREE.Color(o.coat || '#5a4a3c'), tip = new THREE.Color('#b0a088'), under = new THREE.Color('#3a2e24'), legC = new THREE.Color('#3a3028');
   const coatC = (p, n) => (n.y > 0.55 ? mixC(coat, tip, (n.y - 0.55) * 1.6) : n.y < -0.35 ? under : coat);
   const snout = new THREE.Color('#5e4a40'), disc = new THREE.Color('#9a7a6a'), tusk = new THREE.Color('#ece2c8'), eye = new THREE.Color('#e0a040'), hoof = new THREE.Color('#1a1614');
   const root = R.bone('root', null, V(0, 0.44, 0)), pelvis = R.bone('pelvis', root, V(0, 0.44, -0.24)), chest = R.bone('chest', root, V(0, 0.48, 0.18));

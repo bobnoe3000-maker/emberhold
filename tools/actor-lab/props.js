@@ -1471,7 +1471,8 @@ export const PROPS = {
   // of the bark, a sprig of leaves at its crest where the plume was
   thornhelm: () => {
     const g = new THREE.Group(); g.name = 'Thorn_Helm'; g.scale.setScalar(0.74); g.position.y = 0.16;
-    const bronze = mat(0x5e6a4a, 0.55, 0.6), bark = mat(0x4a3c2e, 0, 0.95), barkHi = mat(0x6a5a44, 0, 0.9), thorn = mat(0xd8ccae, 0, 0.7), leaf = mat(0x3a5a2a, 0, 0.85);
+    // (critic round 2: the bark at 0x4a3c2e was black on the wood's dark floor: an old oak's lichened grey-brown)
+    const bronze = mat(0x6e7a56, 0.55, 0.6), bark = mat(0x7a6c58, 0, 0.95), barkHi = mat(0x9c8e74, 0, 0.9), thorn = mat(0xe0d4b6, 0, 0.7), leaf = mat(0x4e7434, 0, 0.85);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), bronze); dome.scale.y = 0.85; dome.position.set(0, 0.86, -0.04); g.add(dome);
     for (const s of [-1, 1]) { const ch = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.34), bronze); ch.position.set(s * 0.6, 0.66, 0.14); ch.rotation.z = s * 0.12; g.add(ch); }   // the cheek-guards
     for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + 0.3, b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2 + (k % 3) * 0.05, 0), k % 2 ? bark : barkHi); b.scale.set(1.1, 0.6, 0.9); b.position.set(Math.cos(a) * 0.5, 0.95 + (k % 3) * 0.12, Math.sin(a) * 0.45 - 0.05); g.add(b); }   // the bark over it
@@ -1485,7 +1486,7 @@ export const PROPS = {
   // briar's thorns out of it, ivy up from the hip over one shoulder
   barkplate: () => {
     const g = new THREE.Group(); g.name = 'Bark_Plate';
-    const bark = mat(0x4e3e2e, 0, 0.95), barkHi = mat(0x6e5c44, 0, 0.9), moss = mat(0x4a6a2c, 0, 0.95), thorn = mat(0xd8ccae, 0, 0.7), bronze = mat(0x5e6a4a, 0.55, 0.6);
+    const bark = mat(0x7a6c58, 0, 0.95), barkHi = mat(0x9c8e74, 0, 0.9), moss = mat(0x5e8034, 0, 0.95), thorn = mat(0xe0d4b6, 0, 0.7), bronze = mat(0x6e7a56, 0.55, 0.6);   // (critic round 2: as the helm's)
     const cuir = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.5, 12), bronze); cuir.scale.z = 0.8; cuir.position.y = 0.02; g.add(cuir);
     for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, y = -0.18 + ((k * 7) % 5) * 0.1, p = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.06), k % 3 ? bark : barkHi); p.position.set(Math.sin(a) * 0.39, y, Math.cos(a) * 0.33); p.rotation.y = a; p.rotation.z = ((k % 4) - 1.5) * 0.12; p.name = 'Bark_Plate_Bark'; g.add(p); }
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.4, m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.07, 0), moss); m.scale.set(1, 0.6, 1); m.position.set(Math.sin(a) * 0.4, 0.22 - (k % 3) * 0.14, Math.cos(a) * 0.34); g.add(m); }
@@ -1509,7 +1510,7 @@ export const PROPS = {
   // up out of the helm like a stag's antlers, leafed at their tips, mistletoe in them
   wardencrown: () => {
     const g = new THREE.Group(); g.name = 'Warden_Crown'; g.scale.setScalar(0.74); g.position.y = 0.16;
-    const wood = mat(0x4a3a2a, 0, 0.9), leaf = mat(0x3e602c, 0, 0.85), leafHi = mat(0x5a7a34, 0, 0.85), berry = mat(0xe8e6d4, 0.1, 0.5);
+    const wood = mat(0x6a5a44, 0, 0.9), leaf = mat(0x4e7a34, 0, 0.85), leafHi = mat(0x7aa04a, 0, 0.8), berry = mat(0xf4f2e0, 0.1, 0.45);   // (critic round 2: the crown the one thing of him that read in his dark wood: its branches paler, its leaves lit green, the mistletoe white)
     const tube = (pts, r) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 10, r, 6, false), wood);
     for (const s of [-1, 1]) {
       g.add(tube([[s * 0.3, 1.0, -0.05], [s * 0.6, 1.5, -0.1], [s * 0.75, 2.0, -0.05], [s * 0.7, 2.5, 0.05]], 0.07));
@@ -1524,7 +1525,7 @@ export const PROPS = {
   // knees, ivy hanging from it
   mossmantle: () => {
     const g = new THREE.Group(); g.name = 'Moss_Mantle';
-    const moss = new THREE.MeshStandardMaterial({ color: 0x2e3e22, roughness: 1, side: THREE.DoubleSide }), mossHi = mat(0x4a5e2c, 0, 0.95), fern = mat(0x3e5e28, 0, 0.9);   // (round 1: a bright moss read as a green dress)
+    const moss = new THREE.MeshStandardMaterial({ color: 0x3a4a2a, roughness: 1, side: THREE.DoubleSide }), mossHi = mat(0x6a7e3c, 0, 0.95), fern = mat(0x4e7030, 0, 0.9);   // (round 1: a bright moss read as a green dress; critic round 2: at 0x2e3e22 he was a hole in the wood, his crown alone showing: a step up, the clumps on his shoulders lit)
     const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 0.9, 18, 1, true, Math.PI * 0.75, Math.PI * 1.5), moss); drape.position.set(0, -0.22, -0.06); drape.name = 'Moss_Mantle_Moss'; g.add(drape);
     for (let k = 0; k < 14; k++) { const a = Math.PI * 0.75 + (k / 13) * Math.PI * 1.5, c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), mossHi); c.scale.set(1, 0.6, 1); c.position.set(Math.sin(a) * 0.44, 0.2 - (k % 3) * 0.06, Math.cos(a) * 0.4); g.add(c); }
     for (let k = 0; k < 8; k++) { const a = Math.PI * 0.8 + (k / 7) * Math.PI * 1.4, f = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.4, 3), fern); f.scale.z = 0.3; f.position.set(Math.sin(a) * 0.62, -0.85, Math.cos(a) * 0.6); f.rotation.set(Math.PI, a, 0); g.add(f); }
@@ -1534,10 +1535,12 @@ export const PROPS = {
   // black cap of the empire's reckoners, a brass band, a stone bead at its crown
   reckoncap: () => {
     const g = new THREE.Group(); g.name = 'Reckon_Cap'; g.scale.setScalar(0.72); g.position.y = 0.2;
-    const felt = mat(0x1c1a1e, 0, 0.9), brass = mat(0xc89a48, 0.85, 0.35), stone = mat(0x9a948a, 0, 0.8);
+    // (critic round 2: at play's size his black cap and pale face were the Reeve's Clerk's again: three brass bands, wide
+    // and bright, the bead at its crown a pale stone the size of his fist)
+    const felt = mat(0x1c1a1e, 0, 0.9), brass = mat(0xe0b058, 0.85, 0.3), stone = mat(0xd8d0bc, 0, 0.7);
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.6, 0.8, 16), felt); crown.position.set(0, 1.25, -0.06); g.add(crown);
-    for (const y of [0.9, 1.6]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(y > 1 ? 0.54 : 0.61, y > 1 ? 0.54 : 0.61, 0.08, 16), brass); b.position.set(0, y, -0.06); g.add(b); }
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), stone); bead.scale.y = 0.75; bead.position.set(0, 1.78, -0.06); g.add(bead);
+    for (const y of [0.9, 1.25, 1.6]) { const r = y > 1.4 ? 0.55 : y > 1 ? 0.58 : 0.62, b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.14, 16), brass); b.position.set(0, y, -0.06); g.add(b); }
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), stone); bead.scale.y = 0.75; bead.position.set(0, 1.78, -0.06); g.add(bead);
     g.traverse((o) => { if (o.isMesh) o.name = 'Reckon_Cap'; });
     return g;
   },
@@ -1545,10 +1548,10 @@ export const PROPS = {
   // behind him to the floor; over his breast the count's string of stone beads the size of fists
   beadchain: () => {
     const g = new THREE.Group(); g.name = 'Bead_Chain';
-    const iron = mat(0x4a4846, 0.8, 0.5), dark = mat(0x2e2c2a, 0.8, 0.5), stone = mat(0xa8a296, 0, 0.8), stoneDk = mat(0x6e6a62, 0, 0.85), cord = mat(0x3a2a1c, 0, 0.9);
+    const iron = mat(0x4a4846, 0.8, 0.5), dark = mat(0x2e2c2a, 0.8, 0.5), stone = mat(0xd8d0bc, 0, 0.7), stoneDk = mat(0x8a8274, 0, 0.8), cord = mat(0x3a2a1c, 0, 0.9);   // (critic round 2: the beads pale and bigger, the count across his black breast)
     const col = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.06, 6, 16), iron); col.rotation.x = Math.PI / 2; col.position.y = 0.3; g.add(col);
     for (let k = 0; k < 9; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 4, 8), k % 2 ? dark : iron); l.scale.y = 1.5; l.position.set(0, 0.24 - k * 0.15, -0.38 - k * 0.04); l.rotation.y = k % 2 ? Math.PI / 2 : 0; l.name = 'Bead_Chain_Link'; g.add(l); }   // (down his back)
-    const n = 9; for (let k = 0; k < n; k++) { const t = k / (n - 1), a = Math.PI * (0.18 + 0.64 * t); const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), k % 3 ? stone : stoneDk); b.scale.x = 0.8; b.position.set(-Math.cos(a) * 0.36, 0.22 - Math.sin(a) * 0.3, 0.36 + Math.sin(a) * 0.06); b.name = 'Bead_Chain_Bead'; g.add(b); }
+    const n = 9; for (let k = 0; k < n; k++) { const t = k / (n - 1), a = Math.PI * (0.18 + 0.64 * t); const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), k % 3 ? stone : stoneDk); b.scale.x = 0.8; b.position.set(-Math.cos(a) * 0.36, 0.22 - Math.sin(a) * 0.3, 0.36 + Math.sin(a) * 0.06); b.name = 'Bead_Chain_Bead'; g.add(b); }
     const c = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.012, 4, 16, Math.PI * 0.7), cord); c.rotation.set(0, 0, Math.PI * 1.15); c.position.set(0, 0.24, 0.38); g.add(c);
     return g;
   },
