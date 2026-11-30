@@ -282,6 +282,44 @@ somewhere past 80.
     min and 252–292 waves in. A lone 75 can't farm it: down in 12 s in a level-75 room (the contract). Every fifth floor's
     hall is the wall: the first company beaten on floor 5, 10 or 15 was beaten by its boss.
 
+## The art as built (T6)
+
+The rounds in full: [art-critic-pass-throne.md](./art-critic-pass-throne.md).
+- **The figures** (`tools/actor-lab`, variants TR1, TRB1, N42, N44, N45; baked; `renderer.js` `ENEMY_ACTOR`):
+  - the rite-risen: the cultist on the hooded rig in the Cult's charcoal robe with its ember trim, ash-grey skin, the
+    vessel's ember light at the breast and the Rite's token of pale iron over it, the Rite's knife; they get up off the
+    floor (Lie_StandUp) and fall still when the flame goes out;
+  - the vessel, built in code (`creatures.js vessel`): a squat crucible of cool pale iron a cart wide on four clawed feet,
+    banded, its seam, dray rings, eight rune plates lit violet-white and slots of fire, the Ember's flame in its mouth with
+    the souls' flames curling off its lip; burning, a lane struck, flaring, guttering, dark and rimed (sitdown, sit: held
+    whatever strikes it), broken in two;
+  - the Kindler preaching at the rim (arms up), walking in in his shirtsleeves, his coat left folded on the rim;
+  - Lucan, his coat torn at the shoulder and his hands tied in front: bound (head down), singing (hands at his chest), sitting
+    on the rim after, on a gold ring; Brother Luke after (undyed wool, a broom bound with a strip of his coat, a slate),
+    with portrait and figure.
+- **The runeplate look** (`convert.js` `KIT_LOOK.runeplate`, `_hall`, `_pit`, `_deep`, `runeDress`, `RUNE_3D`; `world.js`
+  `buildRune` and four textures): black flags with plates of pale iron let in, ashlar walls with a course of rune plates lit,
+  the crater's black glass flowed over the floors and the walls' tops, plates, iron ribs, glass and lava seams on the faces'
+  beat; the Court the most swallowed and coldest, the Throne Room warmer, the Pit the hottest with the lava up through its
+  floor. Round 1 went navy (luma 18–34): a warm grey fill, the stone paler, luma 31–42. The Ember Pit is the stairwell's look:
+  a shaft with a kerb of pale iron and the old fire's dull glow far down, steps into it once the vessel's broken.
+- **The pieces:** floor plates, the empire's dark lamps, the Rite's altar, the Voices' stalls, the robes, the Ember Throne in
+  the glass, the Ember Stores' full lantern racks.
+- **The finale** (`renderer.js`, `skillfx.js`, `world.js`, `hybrid.js`; the story agent's lines): the ranks told and
+  rising, a rank walking into the fire, the flame lanes (kind `flame`), the flare, the Kindler walking in, Lucan's verse (a
+  ring filling at his feet, a column over him, his breath going out to the vessel in arcs), its breaking, the flame going
+  out (dark, rimed, the cold going out over the floor), the vessel broken and the faithful freed (their light up out of
+  each). A banner's long sub line wraps.
+- **The door:** the crater's glass black (it was a blue tarn), the causeway in the palace's plates kerbed in pale iron, the
+  Throne as the flame's palace half-sunk in the glass in place of the keep card, its gate with the empire's dark lamps
+  either side; the wall map pins it, the land's minimap carries it.
+- **The Undervaults:** the runeplate kit's deep look, the ossuary's bones and the chasm's basalt by turns, a twentieth
+  darker a floor.
+- **The audits:**
+  - `visibility.mjs heights throne-f1 throne-f2 throne-f3 under-f1 under-f2 under-f3`: 68 subjects, 0 under half;
+  - `pathing.mjs`: heights through 298 (H4's 292), throne-f1 38, f2 4, f3 40, under-f1 41, f2 60, f3 30, each 0 over;
+  - `dress-audit.mjs --lines ember_throne undervaults --seeds 8`: 48 floors, 0 runs.
+
 ## 7. The steps
 
 | Step | What | State |
