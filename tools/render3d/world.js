@@ -2763,7 +2763,7 @@ function buildMagma(cells) {
 //   post, cairn, shrine: the pilgrims' prayer posts, cairns and the wayside shrine;
 //   iceshell, icicles: the Praetory's guard frozen at his post, the icicles along its walls' tops.
 const PASS_CLOUD = '#a9bad6', PASS_FL = 1.0;
-let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null;
+let passGlow = null, passIce = null, passFall = null, passVeil = null, passShell = null, passCloudTex = null, passCloudMat = null, passHalo = null, passRimHalo = null, passCrystal = null, passGlaze = null, passBronze = null;
 const passR = (seed) => (k) => ((Math.imul(seed + k * 977, 0x9e3779b1) >>> 0) % 1000) / 1000;
 function buildPass(pieces) {
   const f = game.world.factory, b = f.builder(), bs = f.builder(), bc = f.builder(), own = [], extra = [], FL = PASS_FL;   // (bc: the cloud's banks, round 5)   // (bs: what casts no shadow, the cliffs' faces below the ledges, the far peaks: the perf pass, round 3)
@@ -2924,6 +2924,20 @@ function buildPass(pieces) {
       b.tinted([0.62, 0.48, 0.26], () => b.lathe('metal', [{ y: 0, r: 0.09 }, { y: 0.02, r: 0.08 }, { y: 0.14, r: 0.05 }, { y: 0.16, r: 0 }], { segments: 8, at: [tx + 0.44, FL + H - 0.48, p.z] }));
       for (let k = 0; k < 3; k++) rock(p.x + (R(k + 9) - 0.5) * 0.5, FL - 0.05, p.z + (R(k + 12) - 0.5) * 0.5, [0.22 + R(k) * 0.1, 0.16, 0.2], (p.seed || 0) + k, { flat: 0.4 });
       if (p.lamp) { b.tinted(TAV_IRON, () => b.box('metal', [0.04, 0.3, 0.04], { at: [tx - 0.46, FL + H - 0.42, p.z] })); b.tinted(TAV_IRON, () => b.box('metal', [0.2, 0.26, 0.2], { at: [tx - 0.46, FL + H - 0.7, p.z] })); b.box(tavernGlass ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb45e').multiplyScalar(2.2), fog: false }), [0.14, 0.18, 0.14], { at: [tx - 0.46, FL + H - 0.7, p.z] }); }
+    } else if (p.k === 'cutsteps') {
+      // (H2, the Upper Stair's way back down) the cut steps on down the face past the ledge's back: slabs of the rock, snow on
+      // each tread, going down away from the ledge into the cloud at a slope the camera sees down (a steeper flight hides
+      // itself), between two tall cheeks of the rock, a lip of snow over the cut. `n` the axis the flight runs along (z:
+      // north from a north wall; x: west from a west one); (x, z) the middle of its head, at the far edge of the steps in the
+      // room
+      const q = { n: p.n === 'x' ? 'x' : 'z', x: p.x, z: p.z }, W2 = (p.w || 3) * 0.5, top = FL - 0.5;
+      const at = (u, y, v) => (q.n === 'z' ? [q.x + u, y, q.z - v] : [q.x - v, y, q.z + u]), box = (w, h, d) => (q.n === 'z' ? [w, h, d] : [d, h, w]);
+      for (let k = 0; k < 8; k++) {
+        const y = top - 0.2 * (k + 1), v = 0.25 + 0.5 * k;
+        b.box('pass_rock', box(W2 * 2, 0.5, 0.52), { at: at(0, y - 0.25, v) });
+        b.tinted([1.04, 1.05, 1.1], () => b.box('pass_cap', box(W2 * 2 - 0.1, 0.04, 0.4), { at: at(0, y + 0.01, v + 0.04) }));
+      }
+      for (const s of [-1]) for (let k = 0; k < 3; k++) rock(at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[0], FL - 2.2 - k * 0.6, at(s * (W2 + 0.55 + k * 0.15), 0, 0.6 + k * 1.3)[2], [1.3, 4.6 - k * 0.7, 1.5], (p.seed || 0) + k * 5 + (s > 0 ? 50 : 0), { flat: 0.3, sink: 0.05 });
     } else if (p.k === 'cornice') {
       // (H2, the Last Ledge) the cornice: a lip of old snow along the ledge's open edge, out over the drop, rounded on top and
       // curling under, a lump of it to each of the sim's tiles on the edge so a marked stretch can break away on its own
@@ -2963,7 +2977,9 @@ function buildPass(pieces) {
       const by = FL + 0.4 + H - 0.2;
       // (round 1: in the metal's own dark at 0.66 it was a black box under the beam: bronze catching the cold sun, bigger)
       const BK = 1.3;
-      b.tinted([1.25, 0.95, 0.5], () => { b.box('metal', [0.12, 0.22, 0.12], { at: [tx, by - 0.05, tz] }); b.lathe('metal', [{ y: 0, r: 0.52 * BK }, { y: 0.08 * BK, r: 0.44 * BK }, { y: 0.36 * BK, r: 0.32 * BK }, { y: 0.74 * BK, r: 0.28 * BK }, { y: 0.84 * BK, r: 0.2 * BK }, { y: 0.86 * BK, r: 0 }], { segments: 16, at: [tx, by - 0.16 - 0.86 * BK, tz] }); });
+      // (round 2: the kit's metal stayed black whatever its tint: a bronze of our own, catching the light, warm in the cold)
+      passBronze ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c8964a'), roughness: 0.42, metalness: 0.35, emissive: new THREE.Color('#4a2e0c'), emissiveIntensity: 0.7 });
+      { b.box(passBronze, [0.12, 0.22, 0.12], { at: [tx, by - 0.05, tz] }); b.lathe(passBronze, [{ y: 0, r: 0.52 * BK }, { y: 0.08 * BK, r: 0.44 * BK }, { y: 0.36 * BK, r: 0.32 * BK }, { y: 0.74 * BK, r: 0.28 * BK }, { y: 0.84 * BK, r: 0.2 * BK }, { y: 0.86 * BK, r: 0 }], { segments: 16, at: [tx, by - 0.16 - 0.86 * BK, tz] }); }
       b.tinted([0.62, 1.0, 0.82], () => b.lathe('metal', [{ y: 0, r: 0.5 * BK }, { y: 0.06, r: 0.54 * BK }, { y: 0.1, r: 0.5 * BK }], { segments: 16, at: [tx, by - 0.2 - 0.86 * BK, tz] }));
       b.box(cryptDark ||= new THREE.MeshBasicMaterial({ color: '#0d0a08' }), [0.62 * BK, 0.02, 0.62 * BK], { at: [tx, by - 0.2 - 0.86 * BK, tz] });   // (its mouth, dark)
       b.tinted([0.6, 0.5, 0.36], () => b.tube('linen', [tx + 0.08, by - 1.0, tz + 0.05], [tx + 0.32, FL + 1.0, tz + 0.5], 0.03, 0.03, { segments: 4 }));   // the rope, down to a hand

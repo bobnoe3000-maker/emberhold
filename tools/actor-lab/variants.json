@@ -11003,12 +11003,12 @@
  {
   "id": "PS2",
   "cls": "Creature",
-  "label": "Snow-wolf \u00b7 the Pilgrims' Stair (the Heights' wolves, in packs: the wood's wolf in its winter coat, white with a blue-grey saddle down the back so it reads on the snow, a heavy pale ruff, the brush hung low, eyes the ice's pale blue; creatures.js wolf)",
+  "label": "Snow-wolf \u00b7 the Pilgrims' Stair (the Heights' wolves, in packs: the wood's wolf in its winter coat, white with a dark slate saddle down the back and slate legs so it reads on the snow, a heavy pale ruff, the brush hung low, eyes the ice's pale blue; creatures.js wolf)",
   "creature": {
    "kind": "wolf",
-   "coat": "#d6dae0",
-   "saddle": "#4a5462",
-   "buff": "#aab2bc",
+   "coat": "#d0d6de",
+   "saddle": "#3a4452",
+   "buff": "#808a98",
    "cream": "#f4f4f0",
    "eyes": "#8ad8ff",
    "seed": 131

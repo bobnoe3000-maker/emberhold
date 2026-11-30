@@ -762,10 +762,12 @@ function stairs(w, x0, y0, W, D, tiles, heights, arch = false) {
     // (the flight in the room's own footprint: its head at the floor, a step down a row; then out past the ledge through
     // the rock, the drop under it)
     for (const a of across) down.forEach((d, k) => at(a, d, v ? 'მ' : 'კ', Math.max(1, FLOOR - (n - 1 - k))));
-    for (let s = 1; s <= 3; s++) for (const a of across) at(a, d0 - s, ' ', 0);
-    for (let s = 1; s <= 3; s++) for (const a of [a0 - 1, a1 + 1]) at(a, d0 - s, 'გ', FLOOR + 3 + (s > 1 ? 1 : 0));   // the cut's cheeks, standing over the steps
+    // (round 2: a cut north with a cheek either side hid its own steps from the camera, which looks in from the south-east:
+    // the rock cut away on the camera's side of it too, the far cheek standing, so the steps are seen going on down)
+    for (let s = 1; s <= 3; s++) for (let a = a0; a <= a1 + 3; a++) at(a, d0 - s, ' ', 0);
+    for (let s = 1; s <= 3; s++) at(a0 - 1, d0 - s, 'გ', FLOOR + 3 + (s > 1 ? 1 : 0));   // the cut's far cheek, standing over the steps
     lights.push(v ? { x: x + 5.5, y: y + 3.6, dy: 1.4, post: true } : { x: x + 3.6, y: y + 5.5, dy: 1.4, post: true }, v ? { x: x - 1, y: y + 0.5, dy: 0.4, glow: CUT_GLOW } : { x: x + 0.5, y: y - 1, dy: 0.4, glow: CUT_GLOW });
-    lights.cut = { up: false, v, a0, a1, d0: d0 - 3, d1: down[n - 1] };
+    lights.cut = { up: false, v, a0, a1, d0: d0 - 3, d1: down[n - 1], far: d0 };
   }
 }
 /** (H2) the cold light up out of a cut down the face: the cloud's, not the well's violet */
@@ -3209,6 +3211,9 @@ function dungeon(w, o = {}) {
   if (wet && wet.sheets.length) { const lamps = wetLamps(objects, wet.sheets); for (const sh of wet.sheets) sh.lamps = lamps; }
   if (rails.size) mine.push(...railRuns(rails, X, Z));
   if (mine.length) sprites.push({ tavern: { pieces: mine } });
+  // (H2, round 2 of the cut down: on the Upper Stair the Switchbacks' back is the map's edge, one row of rock, so the steps
+  // on down the face are drawn past it, ours: world.js 'cutsteps', its slabs going down into the cloud between tall cheeks)
+  if (ptrim && stairLights.cut && !stairLights.cut.up) { const c = stairLights.cut; ptrim.push({ k: 'cutsteps', n: c.v ? 'x' : 'z', x: c.v ? c.far : (c.a0 + c.a1 + 1) / 2, z: c.v ? (c.a0 + c.a1 + 1) / 2 : c.far, w: c.a1 - c.a0 + 1, seed: 7 }); }
   if (ptrim) { if (passIce.length) ptrim.push({ k: 'pool', cells: passIce }); if (cornice.length) ptrim.push(corniceLip(cornice, X, Z)); sprites.push({ pass: { pieces: ptrim } }); }
   const level = frame({ name: w.siteName || 'The Old Barrows', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'up' },
     // (black beyond the walls, as Emberlit's: a backdrop colour, which the fog takes too, so the far rooms fade to it)

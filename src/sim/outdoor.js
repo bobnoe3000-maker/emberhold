@@ -1323,7 +1323,7 @@ function buildHeights(seed) {
     put(o, B('standard'), X + 4, GY - 5, 'rect', 0.1); put(o, B('standard'), X + 4, GY + 5, 'rect', 0.1); }
   // the Frozen Hospice (a landmark: the waystation isn't built): its walled court at the Stair's foot
   put(o, B('inn'), hospice[0] + 12, hospice[1] - 2); put(o, B('longhouse'), hospice[0] + 12, hospice[1] + 12); put(o, B('lanewell'), hospice[0] + 4, hospice[1] + 4, 'rect', 0.1);
-  putRun(o, B('wall'), hospice[0] + 26, hospice[1] - 12); putRun(o, B('curtainy'), hospice[0] + 24, hospice[1] + 8);   // (the north wall stops short of the Stair: its gate)
+  putRun(o, B('wall'), hospice[0] + 34, hospice[1] - 12); putRun(o, B('curtainy'), hospice[0] + 24, hospice[1] + 8);   // (the north wall stops short of the Stair: its gate; H2, 8 east, its west end clear of the Stair's door, which the camera sees past the inn's east end: visibility.mjs heights)
   // the Lip's marker stone; the Throne half-sunk in the glass; the Praetory's ruin between its two posts; the Glass Keep
   put(o, 'milestone_0', lip[0] + 4, lip[1] + 2, 'rect', 0.2); put(o, B('keep'), throne[0], throne[1]);
   put(o, 'chapelruin_0', praetory[0], praetory[1]); put(o, B('tower'), praetory[0] - 9, praetory[1] + 6, 'round', 0.1); put(o, B('tower'), praetory[0] - 8, praetory[1] - 8, 'round', 0.1);
@@ -1336,7 +1336,7 @@ function buildHeights(seed) {
   // THE PEAKS (their own stream): the crater's rim, broken only at the Lip; the crags behind Frosthold; peaks over the
   // whole north as the sketch has them; a range past the edges
   const mrng = mulberry32(streamSeed(seed, 4444)), F = (id) => ENV_FOOT[id] || [-10, -10, 10, 10];
-  const keepOut = [gate, hospice, lip, cracks, praetory, glass, tarn], sights = [gate, [gate[0] + 22, gate[1]], hospice, lip, cracks, praetory, glass, [165, 150]];   // (and where you arrive)
+  const keepOut = [gate, hospice, lip, cracks, praetory, glass, tarn, [hospice[0] + 20, hospice[1] - 11]], sights = [gate, [gate[0] + 22, gate[1]], hospice, lip, cracks, praetory, glass, [165, 150]];   // (and where you arrive; H2: the Stair's door at the Hospice's north-east gate, nothing scattered on it)
   const clear = (x, y, r = 18) => !keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < r) && !inFrontOf(sights, x, y, 40, 22)
     && hypot(x - 60, y - 98) > 26 && hypot((x - crater[0]) / 40, (y - crater[1]) / 27) > 1;
   for (let a = 0; a < 6.2832; a += 0.21) {                                                      // the rim: rocks and crags, the Lip left open
@@ -1378,13 +1378,14 @@ function buildHeights(seed) {
 
   o.exits.push({ x0: gate[0] - 8, y0: gate[1] - 4, x1: gate[0] - 1, y1: gate[1] + 4, to: 'town', arrive: 'overland' });
   o.exits.push({ x0: 142, y0: 263, x1: 159, y1: 271, to: 'solmere', shut: 'The road down the Sol goes to Solmere. Not open to you from here.' });   // (v1.148) down the Sol to Solmere; (v1.150) its crossroads, on to the Reach or the Tidemark
-  // (H2, docs/heights-plan.md §4) the Pilgrims' Stair's door: the Frozen Hospice's north-east gate, in the angle where the
-  // inn's north end meets the court's north wall, the Stair climbing north from it. East of the overland's own track up
-  // to the Lip (which leaves the court at the gate's west side, [158, 194] on): walking the track to the First Pilgrim
-  // never takes it. You come back out by the Hospice, at the gate's court side
-  o.exits.push({ x0: hospice[0] + 13, y0: hospice[1] - 10.5, x1: hospice[0] + 18, y1: hospice[1] - 6.5, to: 'dungeon', site: 'pilgrims_stair' });
+  // (H2, docs/heights-plan.md §4) the Pilgrims' Stair's door: the Frozen Hospice's north-east gate, north of the inn's east
+  // end, between it and the court's north wall (moved 8 east for it), the Stair climbing north from it. East of the
+  // overland's own track up to the Lip (which leaves the court at the gate's west side, [158, 194] on): walking the track
+  // to the First Pilgrim never takes it. You come back out by the Hospice, just east of the door, the inn's two storeys
+  // never between the camera and either (visibility.mjs heights: they stood behind it, 0 % in view)
+  o.exits.push({ x0: hospice[0] + 17, y0: hospice[1] - 13, x1: hospice[0] + 22, y1: hospice[1] - 9, to: 'dungeon', site: 'pilgrims_stair' });
   o.arrivals = { default: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, frosthold: { x: gate[0] + 22.5, y: gate[1] + 0.5 }, hospice: { x: hospice[0] - 1.5, y: hospice[1] + 10.5 }, reach: { x: 150.5, y: 255.5 }, solmere: { x: 150.5, y: 255.5 },
-    pilgrims_stair: { x: hospice[0] + 9.5, y: hospice[1] - 8.5 } };   // (H2: in the gate, on the court's side, off the door)
+    pilgrims_stair: { x: hospice[0] + 25.5, y: hospice[1] - 7.5 } };   // (H2: out of the gate east of the door, between the inn and the north wall's west end: north-west of it the stair foot's rock hid you, 33 %; visibility.mjs heights)
   o.spawn = o.arrivals.default;
   return o;
 }
