@@ -629,7 +629,7 @@ export function createRenderer(canvas, sim, input) {
     }
     // what holds, from the state: Shield Wall's dome over each walled member, Arcane Ward's ring under each warded one
     sim.state.party.forEach((m, i) => {
-      const u = i === 0 ? sim.state.player : m; if (!u || u.x === undefined || m.down || (i && sim.battle && sim.battle.bout && sim.battle.bout.alone)) return;
+      const u = i === 0 ? sim.state.player : m; if (!u || u.x === undefined || m.down || (i && ((sim.battle && sim.battle.bout && sim.battle.bout.alone) || sim.world.solo))) return;   // (and in Solmere's solo world: plan §6)
       const b = m.buff || {};
       if (b.wall > 0) out.push({ key: 'aura:wall:' + m.id, id: 'aura_wall', seed: 0, age: 0, land: null, x: u.x, y: u.y, tx: u.x, ty: u.y, r: 0, k: b.wall, reached: [] });
       if (m.ward > 0) out.push({ key: 'aura:ward:' + m.id, id: 'aura_ward', seed: 0, age: 0, land: null, x: u.x, y: u.y, tx: u.x, ty: u.y, r: 0, k: m.ward, reached: [] });
@@ -853,7 +853,9 @@ export function createRenderer(canvas, sim, input) {
     // companions: their sim positions (they follow you, or fight on their own). Not in a bout in the Bowl the hero fights
     // alone: they're off the sand, as the rival's own company is (the owner, 2026-11-14: "Individual fights we should hide
     // my companions just like the opponent"); the sim keeps them where they stand, out of it
-    const benched = !!(sim.battle && sim.battle.bout && sim.battle.bout.alone);
+    // (docs/solmere-plan.md §6: in Solmere, world.solo, the hero is drawn alone too; the sim holds the companions on the
+    // hero's tile, battle.js atEase, and the overlay shows them as chips)
+    const benched = !!(sim.battle && sim.battle.bout && sim.battle.bout.alone) || !!sim.world.solo;
     party.slice(1).forEach((m, i) => {
       if (benched) return;
       const atl = memberAtlas(m, m.actor || MEMBER_LOOK[m.cls]); if (!atl || m.x === undefined) return;

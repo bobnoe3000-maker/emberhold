@@ -292,7 +292,7 @@ function v(e) {
 	return e == null ? {} : a(e) ? r(_(e)) : e;
 }
 function y(e) {
-	return Math.max(8, Math.min(128, Math.round(i(e) || 8)));
+	return Math.max(8, Math.min(192, Math.round(i(e) || 8)));
 }
 function b(d) {
 	let b = [];
@@ -426,7 +426,7 @@ var T = Object.freeze([
 	"rain",
 	"snow",
 	"frost"
-]), D = Object.freeze(["wheat", "stubble"]), O = (e, t, n) => typeof e == "number" && e >= t && e <= n, k = (e) => Array.isArray(e) && e.length === 2 && e.every((e) => Number.isFinite(e) && e >= 0 && e <= 128), A = (e) => typeof e == "string" && e.trim() !== "", j = (e) => !!e && typeof e == "object" && !Array.isArray(e), M = (e) => typeof e == "boolean", N = (t, n, r) => t.push(`environment.${n} ${e(r)} dropped.`);
+]), D = Object.freeze(["wheat", "stubble"]), O = (e, t, n) => typeof e == "number" && e >= t && e <= n, k = (e) => Array.isArray(e) && e.length === 2 && e.every((e) => Number.isFinite(e) && e >= 0 && e <= 192), A = (e) => typeof e == "string" && e.trim() !== "", j = (e) => !!e && typeof e == "object" && !Array.isArray(e), M = (e) => typeof e == "boolean", N = (t, n, r) => t.push(`environment.${n} ${e(r)} dropped.`);
 function P(e, t, n, r) {
 	let i = e;
 	for (let a of Object.keys(t)) S(e, a) && !t[a](e[a]) && (i === e && (i = { ...e }), delete i[a], N(r, `${n}.${a}`, e[a]));
@@ -465,7 +465,7 @@ function L(e, t) {
 		} : n;
 	}
 	if (e.states &&= F(e.states, (e, n) => j(e) && A(e.when) && P(e, I, `states[${n}]`, t), 8, "states", t), j(e.cinematic) && (e.cinematic = P(e.cinematic, { streakThreshold: (e) => O(e, 1.2, 3) }, "cinematic", t)), j(e.foliage) && S(e.foliage, "cropAreas")) {
-		let n = e.foliage.cropAreas, r = Array.isArray(n) ? F(n, (e) => j(e) && O(e.x, 0, 128) && O(e.z, 0, 128) && O(e.w, .001, 128) && O(e.h, .001, 128) && D.includes(e.kind) && e, 32, "foliage.cropAreas", t) : N(t, "foliage.cropAreas", n) && null;
+		let n = e.foliage.cropAreas, r = Array.isArray(n) ? F(n, (e) => j(e) && O(e.x, 0, 192) && O(e.z, 0, 192) && O(e.w, .001, 192) && O(e.h, .001, 192) && D.includes(e.kind) && e, 32, "foliage.cropAreas", t) : N(t, "foliage.cropAreas", n) && null;
 		r !== n && (e.foliage = { ...e.foliage }, r ? e.foliage.cropAreas = r : delete e.foliage.cropAreas);
 	}
 }

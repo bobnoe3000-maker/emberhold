@@ -15,6 +15,7 @@
 //   crowd.hero(id, t)     → member          // that stand-in's hero, as makeRival makes the Bowl's (the inspect sheet)
 //   crowd.invite(t, id, at) → ''|reason     // may this stand-in take a raid seat now (in town, within reach of `at`)?
 //   rosterOf(id), inTownAt(t), standinsAt(t), lineAt(t, ctx): the same on the default crowd (the plan's names)
+//   ROSTER, LINES (ids and tags), STANDIN_NAMES (the raid's pool too), lookOf(id), slotsOf(), openGround(x, y)
 //
 //   Standin: { id, name, cls, level, x, y, px, py, moving, fx, fy, act: 'walk'|'stand'|'sit'|'queue', station, place,
 //              emote, company, standin: true }   ·   Say: { id, line, about, at }   ·   ctx: { ring?: RINGS id }
@@ -26,7 +27,7 @@
 //   hash with them on and off.
 // - **Counts by the part of the day** (npcs.js partOf; plan §8): 30 at dawn, 48 by day, 36 at dusk, 18 at night; never
 //   more than 18 within 24 tiles of the Basin. They come in by the coach stand or a gate at their part's start and
-//   leave the same way by its end (a stayer into the next part ends where it starts again): nobody appears or vanishes
+//   leave the same way round its end (a stayer into the next part ends where it starts again): nobody appears or vanishes
 //   in the open but at the coach or past a gate.
 // - **The streets** (solmere.js streetGraph): every walk goes along the city's streets (a little drift across them),
 //   from a station straight out to its street; never through a footprint, never over the Basin. They stop at the
@@ -63,7 +64,6 @@ export const STANDIN = Object.freeze({
   basin: { r: 24, max: 18 },   // within r tiles of the Basin's middle, at most max (plan §8)
   line: { every: 45, jitter: 7.5, bubble: 4 },   // a line every 45 ± 7.5 s city-wide (30–60 between two), over a head for 4 s
   invite: 8,             // tiles: Invite reaches a stand-in this close (plan §8)
-  ranks: 0.5,            // (unused by the sim: makeRival's grade does the skills)
   outside: 10,           // tiles past its gate a walker comes in from or goes out to (behind the walls, out of sight)
 });
 
@@ -208,7 +208,11 @@ const DOORS = PLACES.filter((p) => p.door).map((p) => /** @type {[number, number
 const sq = (/** @type {number} */ v) => v * v;
 const dist = (/** @type {number} */ ax, /** @type {number} */ ay, /** @type {number} */ bx, /** @type {number} */ by) => Math.sqrt(sq(ax - bx) + sq(ay - by));
 /** inside a solid footprint (pad tiles round it) or the Basin @param {number} x @param {number} y @param {number} pad */
-const inSolid = (x, y, pad) => SOLID.some((f) => x > f[0] - pad && x < f[2] + pad && y > f[1] - pad && y < f[3] + pad) || sq(x - BASIN.x) + sq(y - BASIN.y) < sq(BASIN.r + Math.max(1, pad));   // (the Basin a tile wide of its round: the sim's is whole tiles)
+const inSolid = (x, y, pad) => {
+  if (sq(x - BASIN.x) + sq(y - BASIN.y) < sq(BASIN.r + Math.max(1, pad))) return true;   // (the Basin a tile wide of its round: the sim's is whole tiles)
+  for (let i = 0; i < SOLID_F.length; i += 4) if (x > SOLID_F[i] - pad && x < SOLID_F[i + 2] + pad && y > SOLID_F[i + 1] - pad && y < SOLID_F[i + 3] + pad) return true;
+  return false;
+};
 /** within the walls, or out on the quay's boards @param {number} x @param {number} y */
 const inCity = (x, y) => (x >= WX0 + 0.5 && x <= WX1 - 0.5 && y >= WY0 + 0.5 && y <= WY1 - 0.5) || (x >= QUAY[0] + 0.5 && x <= QUAY[2] - 0.5 && y >= QUAY[1] && y <= WY0 + 1);
 /** within `d` tiles (each axis) of a door tile's middle @param {number} x @param {number} y @param {number} d */
@@ -218,42 +222,78 @@ const nearDoor = (x, y, d) => DOORS.some(([dx, dy]) => Math.abs(x - (dx + 0.5)) 
  *  door's face straight out to its street), the coach stand's ring and the step round each signpost. A walker is only
  *  ever on it @param {number} x @param {number} y */
 export function openGround(x, y) {
+  if (sq(x - BASIN.x) + sq(y - BASIN.y) <= sq(BASIN.plaza)) return true;
+  for (let i = 0; i < OPEN.length; i += 4) if (x >= OPEN[i] && x <= OPEN[i + 2] && y >= OPEN[i + 1] && y <= OPEN[i + 3]) return true;
+  return false;
+}
+/** openGround's rectangles, flat: [x0, y0, x1, y1] each */
+const OPEN = (() => {
+  const r = [];
   for (const s of STREETS) for (let i = 0; i + 1 < s.pts.length; i++) {
     const [ax, ay] = s.pts[i], [bx, by] = s.pts[i + 1], h = s.w / 2;
-    if (x >= Math.min(ax, bx) - h && x <= Math.max(ax, bx) + h && y >= Math.min(ay, by) - h && y <= Math.max(ay, by) + h) return true;
+    r.push(Math.min(ax, bx) - h, Math.min(ay, by) - h, Math.max(ax, bx) + h, Math.max(ay, by) + h);
   }
-  if (sq(x - BASIN.x) + sq(y - BASIN.y) <= sq(BASIN.plaza)) return true;
   for (const P of PLACES) {
     const [x0, y0, x1, y1] = P.foot;
-    if ((P.kind === 'muster' || P.kind === 'quay') && x >= x0 && x <= x1 && y >= y0 && y <= y1) return true;
-    if (P.kind === 'coach' && x >= x0 - 6 && x < x1 + 6 && y >= y0 - 6 && y < y1 + 6) return true;
-    if (P.face === 'y' && x >= x0 && x < x1 && y >= y1 && y < y1 + 12) return true;
-    if (P.face === 'x' && y >= y0 && y < y1 && x >= x1 && x < x1 + 12) return true;
+    if (P.kind === 'muster' || P.kind === 'quay') r.push(x0, y0, x1, y1);
+    if (P.kind === 'coach') r.push(x0 - 6, y0 - 6, x1 + 6 - 1e-6, y1 + 6 - 1e-6);
+    if (P.face === 'y') r.push(x0, y1, x1 - 1e-6, y1 + 12 - 1e-6);
+    if (P.face === 'x') r.push(x1, y0, x1 + 12 - 1e-6, y1 - 1e-6);
   }
-  return SIGNPOSTS.some((p) => Math.abs(x - (p.x + 0.5)) <= 1.5 && Math.abs(y - (p.y + 0.5)) <= 1.5);
+  for (const p of SIGNPOSTS) r.push(p.x - 1, p.y - 1, p.x + 2, p.y + 2);
+  return Float64Array.from(r);
+})();
+/** the solid footprints, flat */
+const SOLID_F = Float64Array.from(SOLID.flat());
+/** cells known to be open ground and a half tile clear of every footprint, whole (1), or not (2): a memo for clear() */
+/** @type {Uint8Array} */ let SAFE;
+/** is every point of the tile at (cx, cy) open and clear by a half tile? @param {number} cx @param {number} cy */
+function safeCell(cx, cy) {
+  const k = (cy + 64) * 512 + (cx + 64); SAFE ||= new Uint8Array(512 * 512);
+  if (k < 0 || k >= SAFE.length || cx < -64 || cx >= 448) return false;
+  if (!SAFE[k]) {
+    let open = [[cx, cy], [cx + 1, cy], [cx, cy + 1], [cx + 1, cy + 1]].every(([x, y]) => sq(x - BASIN.x) + sq(y - BASIN.y) <= sq(BASIN.plaza));
+    for (let i = 0; i < OPEN.length && !open; i += 4) open = cx >= OPEN[i] && cx + 1 <= OPEN[i + 2] && cy >= OPEN[i + 1] && cy + 1 <= OPEN[i + 3];
+    SAFE[k] = open && !inSolid(cx + 0.5, cy + 0.5, 1.25) ? 1 : 2;
+  }
+  return SAFE[k] === 1;
 }
-/** a straight line on open ground and clear of every footprint (sampled every half tile) */
+/** a straight line on open ground and clear of every footprint by `pad` (≤ 0.5; sampled every half tile) */
 function clear(/** @type {number} */ ax, /** @type {number} */ ay, /** @type {number} */ bx, /** @type {number} */ by, pad = 0.5) {
   const n = Math.max(1, Math.ceil(dist(ax, ay, bx, by) * 2));
-  for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, y = ay + ((by - ay) * i) / n; if (inSolid(x, y, pad) || !openGround(x, y)) return false; }
+  for (let i = 0; i <= n; i++) {
+    const x = ax + ((bx - ax) * i) / n, y = ay + ((by - ay) * i) / n;
+    if (safeCell(Math.floor(x), Math.floor(y))) continue;
+    if (inSolid(x, y, pad) || !openGround(x, y)) return false;
+  }
   return true;
 }
 
 /** the walk graph: solmere.js's street graph, less any edge that would cross a footprint (the plaza's chords past the
- *  coach stand), its nodes and adjacency */
-const WALK = (() => {
-  const { nodes, edges } = streetGraph();
-  /** @type {Array<Array<[number, number]>>} */ const adj = nodes.map(() => []);
+ *  coach stand), its nodes and adjacency, and the shortest ways between every two of its nodes (D, the length; NEXT, the
+ *  next node on it), worked out once in array order */
+function buildWalk() {
+  const { nodes, edges } = streetGraph(), N = nodes.length;
   /** @type {Array<[number, number, number]>} */ const kept = [];
+  const D = new Float64Array(N * N).fill(Infinity), NEXT = new Int32Array(N * N).fill(-1);
+  for (let a = 0; a < N; a++) { D[a * N + a] = 0; NEXT[a * N + a] = a; }
   for (const [a, b, w] of edges) {
     if (!clear(nodes[a][0], nodes[a][1], nodes[b][0], nodes[b][1], 0.5)) continue;
-    adj[a].push([b, w]); adj[b].push([a, w]); kept.push([a, b, w]);
+    kept.push([a, b, w]);
+    if (w < D[a * N + b]) { D[a * N + b] = D[b * N + a] = w; NEXT[a * N + b] = b; NEXT[b * N + a] = a; }
   }
-  return { nodes, adj, edges: kept };
-})();
+  for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const v = D[i * N + k] + D[k * N + j];
+    if (v < D[i * N + j] - 1e-9) { D[i * N + j] = v; NEXT[i * N + j] = NEXT[i * N + k]; }
+  }
+  return { nodes, edges: kept, N, D, NEXT };
+}
+/** @type {Map<string, { a: number, b: number, x: number, y: number, d: number } | null>} */
+const ATTACH = new Map();
 /** where a point joins the streets: the nearest point on a kept edge, inside the city, reached straight and clear
  * @param {number} x @param {number} y @returns {{ a: number, b: number, x: number, y: number, d: number } | null} */
 function attach(x, y) {
+  const key = `${x},${y}`; if (ATTACH.has(key)) return /** @type {any} */ (ATTACH.get(key));
   const { nodes, edges } = WALK;
   /** @type {{ a: number, b: number, x: number, y: number, d: number } | null} */ let best = null;
   for (const [a, b] of edges) {
@@ -265,7 +305,7 @@ function attach(x, y) {
     if (!clear(x, y, px, py, 0.25)) continue;
     best = { a, b, x: px, y: py, d };
   }
-  return best;
+  ATTACH.set(key, best); return best;
 }
 /** @type {Map<string, { pts: Array<[number, number]>, len: number }>} */
 const PATHS = new Map();
@@ -274,21 +314,18 @@ const PATHS = new Map();
  * @param {[number, number]} p @param {[number, number]} q */
 function pathOf(p, q) {
   const key = `${p[0]},${p[1]}|${q[0]},${q[1]}`, hit = PATHS.get(key); if (hit) return hit;
-  const A = attach(p[0], p[1]), B = attach(q[0], q[1]), { nodes, adj } = WALK;
+  const A = attach(p[0], p[1]), B = attach(q[0], q[1]), { nodes, N, D, NEXT } = WALK;
   /** @type {Array<[number, number]>} */ let pts;
   if (!A || !B) pts = [p, q];
   else if ((A.a === B.a && A.b === B.b) || (A.a === B.b && A.b === B.a)) pts = [p, [A.x, A.y], [B.x, B.y], q];
   else {
-    const d = new Array(nodes.length).fill(Infinity), prev = new Array(nodes.length).fill(-1), done = new Array(nodes.length).fill(false);
-    d[A.a] = Math.min(d[A.a], dist(A.x, A.y, nodes[A.a][0], nodes[A.a][1])); d[A.b] = Math.min(d[A.b], dist(A.x, A.y, nodes[A.b][0], nodes[A.b][1]));
-    for (;;) {
-      let u = -1; for (let i = 0; i < nodes.length; i++) if (!done[i] && d[i] < Infinity && (u < 0 || d[i] < d[u])) u = i;
-      if (u < 0) break; done[u] = true;
-      for (const [v, w] of adj[u]) if (d[u] + w < d[v] - 1e-9) { d[v] = d[u] + w; prev[v] = u; }
+    let best = Infinity, u0 = -1, v0 = -1;
+    for (const u of [A.a, A.b]) for (const v of [B.a, B.b]) {
+      const c = dist(A.x, A.y, nodes[u][0], nodes[u][1]) + D[u * N + v] + dist(nodes[v][0], nodes[v][1], B.x, B.y);
+      if (c < best - 1e-9) { best = c; u0 = u; v0 = v; }
     }
-    const ea = d[B.a] + dist(nodes[B.a][0], nodes[B.a][1], B.x, B.y), eb = d[B.b] + dist(nodes[B.b][0], nodes[B.b][1], B.x, B.y);
-    let u = ea <= eb ? B.a : B.b; /** @type {Array<[number, number]>} */ const mid = [];
-    for (let k = 0; u >= 0 && k < nodes.length; k++) { mid.unshift([nodes[u][0], nodes[u][1]]); u = prev[u]; }
+    /** @type {Array<[number, number]>} */ const mid = [];
+    for (let u = u0, k = 0; u >= 0 && k <= N; k++) { mid.push([nodes[u][0], nodes[u][1]]); if (u === v0) break; u = NEXT[u * N + v0]; }
     pts = [p, [A.x, A.y], ...mid, [B.x, B.y], q];
   }
   // (repeated points out: a station on its street joins it where it stands)
@@ -298,8 +335,8 @@ function pathOf(p, q) {
   const r = { pts: out, len }; PATHS.set(key, r); return r;
 }
 /** a walk's polyline drifted `d` tiles across its streets: each street corner moved by the miter of its two sides, the
- *  ends (a station, a gate, the coach) where they are; a corner that would come near a door or a footprint stays on the
- *  street's middle @param {Array<[number, number]>} pts @param {number} d */
+ *  ends (a station, a gate, the coach) where they are; a corner that would come near a door or off the open ground stays
+ *  on the street's middle, and a way that would then cut a corner keeps to the middles @param {Array<[number, number]>} pts @param {number} d */
 function drifted(pts, d) {
   if (!d || pts.length < 3) return pts;
   const n = (/** @type {number} */ i) => { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = dist(ax, ay, bx, by) || 1; return [-(by - ay) / L, (bx - ax) / L]; };
@@ -308,17 +345,29 @@ function drifted(pts, d) {
     const [x, y] = pts[i], a = n(i - 1), b = n(i), dot = a[0] * b[0] + a[1] * b[1];
     const m = dot > -0.3 ? [(a[0] + b[0]) / (1 + dot), (a[1] + b[1]) / (1 + dot)] : b;
     const q = /** @type {[number, number]} */ ([x + m[0] * d, y + m[1] * d]);
-    out.push(nearDoor(q[0], q[1], 2.5) || inSolid(q[0], q[1], 1) || !inCity(q[0], q[1]) || !openGround(q[0], q[1]) || !clear(out[out.length - 1][0], out[out.length - 1][1], q[0], q[1], 0.25) ? [x, y] : q);
+    out.push(nearDoor(q[0], q[1], 2.5) || inSolid(q[0], q[1], 1) || !inCity(q[0], q[1]) || !openGround(q[0], q[1]) ? [x, y] : q);
   }
   out.push(pts[pts.length - 1]);
+  // (a drifted way that would cut a corner of anything walks the streets' middles instead)
+  for (let i = 1; i < out.length; i++) if (!clear(out[i - 1][0], out[i - 1][1], out[i][0], out[i][1], 0.25)) return pts;
   return out;
 }
 
+/** the drifts a walker keeps to (a few, so the ways drifted are few and kept: ROUTES) */
+const DRIFTS = [-STANDIN.drift, -STANDIN.drift / 2, 0, STANDIN.drift / 2, STANDIN.drift];
+/** @type {Map<string, Array<[number, number]>>} */
+const ROUTES = new Map();
+/** the walk between two points as walked: the streets' way, drifted d @param {[number, number]} p @param {[number, number]} q @param {number} d */
+function routeOf(p, q, d) {
+  const k = `${p[0]},${p[1]}|${q[0]},${q[1]}|${d}`; let r = ROUTES.get(k);
+  if (!r) ROUTES.set(k, (r = drifted(pathOf(p, q).pts, d)));
+  return r;
+}
 /** the stations' slots: each station's places to stand, `cap` of them (STATIONS), the station's own spot first, then
  *  three tiles along the screen's row each way (npcs.js apart: told apart by a tap), all 2+ tiles off every door, clear of
  *  every footprint and the Basin, in the city (on the quay's boards out there), and joined to a street. slot: { x, y,
  *  st: its station's index, place, act } */
-export const SLOTS = (() => {
+function buildSlots() {
   const OFF = [[0, 0], [3, -3], [-3, 3], [0, 6], [6, 0], [0, -6], [-6, 0], [6, -6], [-6, 6], [3, 3], [-3, -3]];
   /** @type {Array<{ x: number, y: number, st: number, place: string, act: string }>} */ const out = [];
   STATIONS.forEach((s, st) => {
@@ -332,22 +381,34 @@ export const SLOTS = (() => {
     }
   });
   return Object.freeze(out);
-})();
-const SLOTS_AT = /** @type {Record<string, number[]>} */ ({});
-SLOTS.forEach((s, i) => (SLOTS_AT[s.place] ||= []).push(i));
-const RIM = new Set(SLOTS.map((s, i) => (s.place === 'dry_basin' ? i : -1)).filter((i) => i >= 0));
+}
 /** where the coach sets a stand-in down and takes one up: by the coach stand, on the Basin's flags */
 export const COACH_STEP = Object.freeze({ x: 219.5, y: 220.5 });
 /** where a stand-in with no free station to go to stands about a while instead: the middle of each street between two
  *  crossings, inside the walls, off the Basin's square (it has its own crowd) and away from every door */
-const WANDER = (() => {
+function buildWander() {
   /** @type {Array<[number, number]>} */ const out = [];
   for (const [a, b, w] of WALK.edges) {
     const [ax, ay] = WALK.nodes[a], [bx, by] = WALK.nodes[b], x = (ax + bx) / 2, y = (ay + by) / 2;
     if (w >= 12 && x > WX0 + 4 && x < WX1 - 4 && y > WY0 + 4 && y < WY1 - 4 && dist(x, y, BASIN.x, BASIN.y) > BASIN.plaza + 4 && !nearDoor(x, y, 4)) out.push([x, y]);
   }
   return out;
-})();
+}
+// the ground's pieces, worked out the first time a crowd is made (not when the sim loads: raid.js imports the roster)
+/** @type {ReturnType<typeof buildWalk>} */ let WALK;
+/** @type {ReadonlyArray<{ x: number, y: number, st: number, place: string, act: string }>} */ let SLOTS;
+/** @type {Record<string, number[]>} */ let SLOTS_AT;
+/** @type {Set<number>} */ let RIM;
+/** @type {Array<[number, number]>} */ let WANDER;
+function ready() {
+  if (WALK) return;
+  WALK = buildWalk(); SLOTS = buildSlots(); SLOTS_AT = {};
+  SLOTS.forEach((s, i) => (SLOTS_AT[s.place] ||= []).push(i));
+  RIM = new Set(SLOTS.map((s, i) => (s.place === 'dry_basin' ? i : -1)).filter((i) => i >= 0));
+  WANDER = buildWander();
+}
+/** the stations' slots (buildSlots), for the tests and the tools */
+export const slotsOf = () => { ready(); return SLOTS; };
 /** the ways in and out: the coach, and each open gate (its tile inside, the gate, and STANDIN.outside tiles out on its
  *  road, behind the wall); the Canal Gate is shut and the breach goes only to the quay */
 const WAYS = (() => {
@@ -389,6 +450,7 @@ const ID_HASH = ROSTER.map((r) => hashId(r.id));
  *   at that many (?dev&standins=N, for figperf)
  */
 export function createStandins(seed = STANDIN_SEED, { count } = {}) {
+  ready();
   const S = seed >>> 0, held = Number.isFinite(count) ? Math.max(0, Math.min(ROSTER.length, Math.floor(/** @type {number} */ (count)))) : -1;
   const rngOf = (/** @type {number} */ salt, /** @type {number} */ P) => mulberry32(streamSeed((S ^ Math.imul(P + 1, 0x9e3779b1) ^ salt) >>> 0, STREAM.STANDINS));
   /** @type {Map<number, number[]>} */ const sets = new Map();
@@ -442,17 +504,18 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
     for (const i of setOf(P)) { const I = ins.get(i), O = outs.get(i); if (I) hold(I.slot, t0, t0 + I.s); if (O) hold(O.slot, t1 - O.e, t1); }
     const people = [];
     for (const i of setOf(P)) {
-      const R = ROSTER[i], rng = rngOf(ID_HASH[i], P), likes = LIKES[R.manner], drift = (rng() * 2 - 1) * STANDIN.drift;
+      const R = ROSTER[i], rng = rngOf(ID_HASH[i], P), likes = LIKES[R.manner], drift = DRIFTS[Math.floor(rng() * DRIFTS.length)];
       /** @type {Leg[]} */ const legs = [];
-      /** a walk along pts from a to b (b: at a stroll by its undrifted length, the same that timed it), drifted d across its streets */
-      const walk = (/** @type {Array<[number, number]>} */ pts, /** @type {number} */ a, b = NaN, d = drift) => {
-        let raw = 0; for (let k = 1; k < pts.length; k++) raw += dist(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]);
-        const p = drifted(pts, d), cum = [0]; for (let k = 1; k < p.length; k++) cum.push(cum[k - 1] + dist(p[k - 1][0], p[k - 1][1], p[k][0], p[k][1]));
-        const end = Number.isFinite(b) ? b : a + raw / STANDIN.speed; if (end > a) legs.push({ a, b: end, kind: 'walk', pts: p, cum }); return end;
+      const len = (/** @type {Array<[number, number]>} */ pts) => { let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]); return L; };
+      /** its walk between two points: the streets' way, drifted its own way across them @param {[number, number]} p @param {[number, number]} q */
+      const route = (p, q) => routeOf(p, q, drift);
+      const secs = (/** @type {[number, number]} */ p, /** @type {[number, number]} */ q) => len(route(p, q)) / STANDIN.speed;
+      /** a walk along pts (as walked) from a, at a stroll; when it ends */
+      const walk = (/** @type {Array<[number, number]>} */ pts, /** @type {number} */ a) => {
+        const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + dist(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
+        const b = a + cum[cum.length - 1] / STANDIN.speed; if (b > a) legs.push({ a, b, kind: 'walk', pts, cum }); return b;
       };
       const stay = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number} */ b, slot = -1) => { if (b > a) legs.push({ a, b, kind: 'stay', x, y, slot, act: slot >= 0 ? SLOTS[slot].act : 'stand' }); return b; };
-      const secs = (/** @type {[number, number]} */ p, /** @type {[number, number]} */ q) => pathOf(p, q).len / STANDIN.speed;
-      const span2 = (/** @type {Array<[number, number]>} */ pts) => { let L = 0; for (let k = 1; k < pts.length; k++) L += dist(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]); return L / STANDIN.speed; };
       // in: holding its seat from the turn, or by its way (a gate's road, or the coach) a little after it
       const I = ins.get(i), O = outs.get(i);
       /** @type {[number, number]} */ let at; let t, place = '';
@@ -460,7 +523,7 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
       else {
         const way = rng() < 0.5 ? WAYS.coach : homeWay(R.home), come = t0 + rng() * STANDIN.arrive;
         at = way.pts[0];
-        t = way.pts.length === 1 ? come : walk([way.pts[2], way.pts[1], way.pts[0]], come, NaN, 0);   // (through its gate on the road's middle)
+        t = way.pts.length === 1 ? come : walk([way.pts[2], way.pts[1], way.pts[0]], come);   // (through its gate on the road's middle)
       }
       // out: to its seat over the turn, or its way out by its part's end
       /** @type {[number, number]} */ let fin; let by; /** @type {Array<[number, number]>} */ let beyond = [];
@@ -469,7 +532,7 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
         const way = rng() < 0.5 ? WAYS.coach : homeWay(R.home), gone = t1 - span(rng, STANDIN.leave);
         fin = way.pts[0];
         if (way.pts.length > 1) beyond = [way.pts[0], way.pts[1], way.pts[2]];
-        by = gone - span2(beyond);
+        by = gone - len(beyond) / STANDIN.speed;
       }
       // the stops between: a station its manner likes, a free slot there, as long as it can still make its way out
       for (let guard = 0; guard < 40; guard++) {
@@ -483,7 +546,7 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
           if (there + d + back > by) d = by - back - there;
           if (d < STANDIN.dwell[0] || !free(q, there, there + d)) continue;
           hold(q, there, there + d);
-          walk(pathOf(at, spot).pts, t, there); t = stay(spot[0], spot[1], there, there + d, q); at = spot; place = SLOTS[q].place; made = true;
+          walk(route(at, spot), t); t = stay(spot[0], spot[1], there, there + d, q); at = spot; place = SLOTS[q].place; made = true;
         }
         if (!made) {                                               // (nowhere free to go: a stroll to a street nearby, and a while stood there)
           const near = WANDER.filter((w) => dist(w[0], w[1], at[0], at[1]) < 70), w = near.length ? near[Math.floor(rng() * near.length)] : null;
@@ -491,20 +554,18 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
           const spot = /** @type {[number, number]} */ ([w[0] + drift, w[1] - drift]), there = t + secs(at, spot), back = secs(spot, fin);
           const d = Math.min(span(rng, STANDIN.wander), by - back - there);
           if (d < STANDIN.wander[0]) break;
-          walk(pathOf(at, spot).pts, t, there); t = stay(spot[0], spot[1], there, there + d); at = spot; place = '';
+          walk(route(at, spot), t); t = stay(spot[0], spot[1], there, there + d); at = spot; place = '';
         }
       }
       // the way out, timed to arrive just when it must; the time over spent where its last stop meets the street
-      const way = pathOf(at, fin), late = Math.max(t, by - way.len / STANDIN.speed);
-      if (late > t + 0.5 && way.pts.length > 2) {
-        const first = dist(way.pts[0][0], way.pts[0][1], way.pts[1][0], way.pts[1][1]) / STANDIN.speed;
-        const stop = drifted([way.pts[0], way.pts[1], way.pts[2]], drift)[1];
-        walk([way.pts[0], stop], t, t + first); stay(stop[0], stop[1], t + first, late + first);
-        walk([stop, ...way.pts.slice(2)], late + first, late + way.len / STANDIN.speed);
-      } else walk(way.pts, late, late + way.len / STANDIN.speed);
-      const end = late + way.len / STANDIN.speed;
+      const way = route(at, fin), late = Math.max(t, by - len(way) / STANDIN.speed);
+      if (late > t + 0.5 && way.length > 2) {
+        const stop = way[1], first = dist(way[0][0], way[0][1], stop[0], stop[1]) / STANDIN.speed;
+        walk([way[0], stop], t); stay(stop[0], stop[1], t + first, late + first); walk(way.slice(1), late + first);
+      } else walk(way, late);
+      const end = late + len(way) / STANDIN.speed;
       if (O) stay(fin[0], fin[1], end, t1, O.slot);
-      else if (beyond.length) walk(beyond, end, NaN, 0);
+      else if (beyond.length) walk(beyond, end);
       people.push({ i, legs });
     }
     const plan = { P, people };
@@ -597,7 +658,7 @@ export function createStandins(seed = STANDIN_SEED, { count } = {}) {
    * @param {{ k: number, at: number, i: number, line: number, about: number }} b @param {{ ring?: string | null }} ctx */
   function sayOf(b, ctx) {
     const ring = ctx && ctx.ring ? LINES.findIndex((l) => l.when === 'ring' && l.ring === ctx.ring) : -1;
-    const line = ring >= 0 && b.k % 3 === 1 ? ring : b.line;
+    const line = ring >= 0 && b.k % 10 === 3 ? ring : b.line;   // (twice a window's quarter hour, about)
     return { id: ROSTER[b.i].id, line: LINES[line].id, about: LINES[line].name && b.about >= 0 ? ROSTER[b.about].id : null, at: b.at };
   }
   /** the lines that start in (t0, t1], in order @param {number} t0 @param {number} t1 @param {{ ring?: string | null }} [ctx] */

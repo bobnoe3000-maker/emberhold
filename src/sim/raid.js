@@ -25,6 +25,7 @@ import { makeRival } from './rivals.js';
 import { drawAppearance } from './appearance.js';
 import { DAY_S } from './heroes.js';
 import { MODES } from './modes.js';
+import { STANDIN_NAMES, rosterOf, lookOf } from './standins.js';
 
 export const RAID = {
   perDay: 3,            // raids a hero sets out on in a game day (the owner: "3 per hero")
@@ -45,10 +46,9 @@ export const RAID = {
 export const raidFloors = (site) => { const all = SITES[site].floors, n = Math.min(RAID.floors, all); return { top: all - n, n }; };
 export const RAID_CLASSES = ['fighter', 'rogue', 'mage', 'cleric', 'shaman'];
 const HEALERS = new Set(['cleric', 'shaman']);
-// made-up players for the stand-ins' seats (stage 1), as the Bowl's board names made-up players (content/arena.json)
-export const STANDIN_NAMES = ['Kestrel Vane', 'old_maddox', 'Tamsin Holt', 'Wenna Coyle', 'Brannoc77', 'Isolde Marsh', 'Ada Fenn',
-  'Pell Harrow', 'quietpike', 'Mira Stokes', 'Jory Teal', 'Hesk', 'Bramble', 'Odo Crane', 'Linnet', 'Sable Wick', 'Corvin Ash',
-  'Nell Barrow', 'fenrunner', 'Tobias Reed', 'Greta Holm', 'Ulric', 'Saffi Lane', 'Wat Tyler'];
+// made-up players for the stand-ins' seats (stage 1): Solmere's stand-ins' roster (standins.js, docs/solmere-plan.md §8:
+// one pool for the raid and the city, checked against canon; the raid's own list, with its canon clashes, went with C4)
+export { STANDIN_NAMES };
 
 /** a fresh record: the game day it counts, raids set out that day, all-time set out (the coffers' and stand-ins' draws), coffers since a Rare, won */
 export const freshRaid = () => ({ day: -1, used: 0, n: 0, dry: 0, won: 0 });
@@ -90,24 +90,31 @@ export function raidSites(state, landOpen) {
  * the two stand-ins for a raid: the classes asked for each open seat ('any' or one of RAID_CLASSES), an 'any' made
  * to round the three out (a healer if none, then a front line, then a striker), at the hero's level, kit and skills
  * by RAID.grade; each a name from STANDIN_NAMES and a face of its own. A pure function of the seed and the raid's number.
+ * A seat may name a stand-in met in Solmere (`standin:<id>`, its Invite: docs/solmere-plan.md §8): that seat is that one,
+ * its name, class and look, made exactly as any other (core.js checks it's in the city and in reach before it sets out).
  * @param {number} seed @param {number} n the raid's number (raid.n) @param {any} hero @param {string[]} seats
  */
 export function standIns(seed, n, hero, seats) {
   const rng = mulberry32(streamSeed((seed ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0, 0x2a1d));
-  const want = [0, 1].map((i) => (RAID_CLASSES.includes(seats[i]) ? seats[i] : 'any'));
+  const asked = [0, 1].map((i) => (typeof seats[i] === 'string' && seats[i].startsWith('standin:') && !(i === 1 && seats[1] === seats[0]) ? rosterOf(seats[i].slice(8)) : null));   // (one stand-in, one seat)
+  const want = [0, 1].map((i) => (asked[i] ? asked[i].cls : RAID_CLASSES.includes(seats[i]) ? seats[i] : 'any'));
   const have = [hero.cls, ...want.filter((c) => c !== 'any')];
   const cls = want.map((c) => {
     if (c !== 'any') return c;
     const pick = !have.some((x) => HEALERS.has(x)) ? (rng() < 0.6 ? 'cleric' : 'shaman') : !have.includes('fighter') ? 'fighter' : rng() < 0.5 ? 'rogue' : 'mage';
     have.push(pick); return pick;
   });
-  const taken = new Set([hero.name]);
+  const taken = new Set([hero.name, ...asked.filter((R) => R).map((R) => R.name)]);
   return cls.map((c, i) => {
-    let name = STANDIN_NAMES[Math.floor(rng() * STANDIN_NAMES.length)];
-    for (let k = 0; taken.has(name) && k < STANDIN_NAMES.length; k++) name = STANDIN_NAMES[(STANDIN_NAMES.indexOf(name) + 1) % STANDIN_NAMES.length];
+    const R = asked[i];
+    let name = STANDIN_NAMES[Math.floor(rng() * STANDIN_NAMES.length)];   // (drawn for an invited seat too: the other seat's draw doesn't move)
+    if (R) name = R.name;
+    else for (let k = 0; taken.has(name) && k < STANDIN_NAMES.length; k++) name = STANDIN_NAMES[(STANDIN_NAMES.indexOf(name) + 1) % STANDIN_NAMES.length];
     taken.add(name);
-    const id = `raid${n}:${i}`, m = /** @type {any} */ (makeRival({ id, name, cls: c, level: hero.level, grade: RAID.grade, manner: 'balanced', appearance: drawAppearance(0x2a1d, id) }));
+    const id = `raid${n}:${i}`, m = /** @type {any} */ (makeRival({ id, name, cls: c, level: hero.level, grade: RAID.grade, manner: 'balanced',
+      actor: R && R.look === 'barbarian' ? 'hero_barbarian' : undefined, appearance: R ? lookOf(R.id) : drawAppearance(0x2a1d, id) }));
     m.standin = true; m.rival = false;
+    if (R) m.invited = R.id;
     return m;
   });
 }

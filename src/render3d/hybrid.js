@@ -317,7 +317,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   // A trip there then skips its build; if the sim's world converts to anything else, it's built as before.
   const AHEAD_S = 1.5;
   let aheadFor = null, builtAt = 0;
-  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], fused = /** @type {string[]} */ ([]), oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
+  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], fused = /** @type {string[]} */ ([]), oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], cityBoxes = /** @type {any[]} */ ([]), ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
   /** the Seventh Tower's fleet lit: Lucan's song still holding them (not sat down, not spared, not gone north) @param {any} w */
   /** the Root Vault's great lamp lit: not yet broken (G5, sim lamps.js: it breaks when the Tithe-Reeve falls) */
   const greatLit = () => !(sim.state.lampsBroken || []).includes('great_lamp');
@@ -344,6 +344,15 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
     serviceAt: (sx, sy) => {
       if (!api || built !== sim.world) return null;
       let best = null;
+      for (const q of cityBoxes) {                                // (Solmere's places: their footprint up to their height)
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const [dx, dz] of [[-q.w / 2, -q.d / 2], [q.w / 2, -q.d / 2], [-q.w / 2, q.d / 2], [q.w / 2, q.d / 2]]) for (const y of [GROUND_Y, GROUND_Y + q.h]) {
+          const p = api.project(q.x + dx, y, q.z + dz); if (!p) return null;
+          x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+        }
+        if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && (!best || q.x + q.z > best.k)) best = { sv: q.sv, k: q.x + q.z };
+      }
+      if (cityBoxes.length) return best ? best.sv : null;
       for (const { o, sv } of houses) {
         const hw = o.opts.width / 2, hd = o.opts.depth / 2, top = GROUND_Y + 2.4 * (o.opts.stories || 1) + 2;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -379,6 +388,10 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         ours = r.sprites.filter((q) => q.prop); kept = r.sprites.filter((q) => !q.prop).map((q) => (q.fleet ? { fleet: { ...q.fleet, lit: fleetLit(w) } } : q.greatlamp ? { greatlamp: { ...q.greatlamp, lit: greatLit() } } : q)); oursState = propState(w, ours); ambient = r.ambient || null; held = r.hour ?? null;
         decor = r.figures || []; decorFor = w;
         houses = r.level.objects.filter((o) => o.type === 'house' && o.name).map((o) => ({ o, sv: (w.services || []).find((v) => v.name === o.name) })).filter((q) => q.sv);
+        // (Solmere, docs/solmere-plan.md C2: its places are the kit's, merged by cell, not Luminati's houses: their boxes from
+        // the converter, a service's or a live place's, for the taps; their plaques hang at the town's heights, the
+        // renderer's own, over each door: plan §3 rule 11)
+        cityBoxes = (r.places || []).map((q) => ({ ...q, sv: q.service ? (w.services || []).find((v) => v.place === q.id) : null })).filter((q) => q.sv);
         const sprites = [...kept, ...ours.map((q) => propSprite(w, q))].filter(Boolean), t2 = performance.now();
         state.timing.sprites = Math.round(t2 - t1);
         api.load(r.level, sprites, regionOfWorld(w, region)).then((ok) => { state.timing.load = Math.round(performance.now() - t2); if (ok && building === w) { built = w; builtAt = performance.now(); } })
@@ -391,7 +404,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       lastC = c;
       if (aheadFor !== built && performance.now() - builtAt > AHEAD_S * 1000) {   // the level next door, built ahead
         const w = built; aheadFor = w;
-        const to = w.kind === 'town' ? 'overland' : w.kind === 'overland' ? 'town' : '';
+        const to = w.city ? '' : w.kind === 'town' ? 'overland' : w.kind === 'overland' ? 'town' : '';   // (Solmere: four gates to four lands, none next door; plan §10)
         if (to && w.region && api.prepare) {
           try {
             const r = convertWorld(createOutdoor(w.seed, to, w.region), { region: w.region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });

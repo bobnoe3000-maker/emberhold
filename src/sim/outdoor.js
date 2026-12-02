@@ -1721,9 +1721,12 @@ function shore(o) {
 // props, no camps, no NPCs (no Solmere people: the stand-ins are its crowd, C4). The world's fields for the UI and the
 // renderer are listed at the top of city.js.
 const CITY_OPEN = new Set([G.COBBLE, G.DECK, G.DIRT]);
-function buildCity(seed) {
+// (the city is the same for every slot and every player, a shared place: its ground's frayed edges from one seed of its
+// own, never the slot's; docs/solmere-plan.md §9)
+export const CITY_SEED = 0x501e2e;
+function buildCity() {
   const C = CITY_LAYOUT, [WX0, WY0, WX1, WY1] = C.walls;
-  const o = makeWorld(seed, 'town', C.W, C.H, C.PAD);
+  const o = makeWorld(CITY_SEED, 'town', C.W, C.H, C.PAD);
   o.name = C.name; o.region = C.id; o.city = C.id; o.solo = true; o.standins = [];
   for (const s of CITY_STREETS) o.roads.push({ w: s.w, surface: s.surface === 'flag' ? 'cobble' : s.surface, pts: s.pts.map(([x, y]) => [x, y]), street: s.id });
   o.plazas.push({ cx: CITY_BASIN.x, cy: CITY_BASIN.y, rx: CITY_BASIN.plaza, ry: CITY_BASIN.plaza });   // the Basin's flagged square
@@ -1822,7 +1825,7 @@ function buildStage(seed, floor) {
 /** @param {number} seed @param {string} kind @param {string} [region] */
 export function createOutdoor(seed, kind, region = 'vale') {
   if (kind === 'stage') return buildStage(seed, region);
-  if (kind === 'city') return buildCity(seed);   // (Solmere, docs/solmere-plan.md C1: the scene 'city', whatever land you came from)
+  if (kind === 'city') return buildCity();   // (Solmere, docs/solmere-plan.md C1: the scene 'city', whatever land you came from; the same on every seed)
   if (region === 'fens') return kind === 'town' ? buildWaystation(seed, 'fens') : dressCamps(buildFens(seed), 'fens');   // (M8: Saltmere, the Fens)
   if (kind === 'overland' && region === 'reach') return dressCamps(buildReach(seed), 'reach');
   if (kind === 'overland' && region === 'heights') return dressCamps(buildHeights(seed), 'heights');

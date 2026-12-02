@@ -1,6 +1,6 @@
 import { s as e } from "./math-Du_SWpiD.js";
 import { i as t } from "./own-rp3p7qEo.js";
-import { n, t as r } from "./LevelFormat-BJ0C9Ce4.js";
+import { n, t as r } from "./LevelFormat-BIFmpPYE.js";
 //#region src/engine/level/LevelMap.js
 var i = /* @__PURE__ */ new Set([
 	"fence",

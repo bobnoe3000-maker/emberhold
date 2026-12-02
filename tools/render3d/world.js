@@ -608,6 +608,66 @@ function kitPiece(e, x, y, z) {
   g.name = `ember:kit:${e.id}`; g.scale.setScalar(KIT_UNIT); KIT_MADE.set(e.id, g);
   const c = g.clone(); c.position.set(x, y, z); return c;
 }
+// ── Solmere's buildings, merged by cell (docs/solmere-plan.md §10, step C2) ──────────────────────────────────────────
+// The city is too big for a model a piece: some 600 pieces of the kit (buildkit.js SOL) would be 600 × their materials
+// in draws wherever any of them stood in view. So each piece is made once (its meshes merged by material, in kit units),
+// and every piece in a cell of CITY_CELL units (64 of our tiles) is laid into that cell's one mesh a material: a cell is a
+// draw a material, culled whole by three.js against the camera and the sun's shadow camera (its bounds its own). The
+// pieces share one set of materials (SOL), so a cell holds a handful. a piece: { id, x, y, z, sx, sz, sy?, rot? } (sx, sz:
+// its footprint in kit units along x and z, as drawn; rot a quarter turn or none)
+const CITY_CELL = 32;
+const cityTpl = new Map();
+const matKey = (m) => `${m.map?.uuid || '-'}|${m.color?.getHexString?.() || ''}|${m.side}|${m.flatShading ? 1 : 0}|${m.vertexColors ? 1 : 0}|${m.emissive?.getHexString?.() || ''}`;
+function cityTemplate(e) {
+  let t = cityTpl.get(e.id); if (t) return t;
+  const src = makeBuilding(e.build, e.style, e.seed || 1, false); src.updateMatrixWorld(true);
+  const by = new Map();
+  src.traverse((o) => {
+    if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;
+    const glow = !!o.userData.glow, m = o.material;
+    let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    geo.applyMatrix4(o.matrixWorld);
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k) || (k === 'color' && !m.vertexColors)) geo.deleteAttribute(k);
+    const key = glow ? 'glass' : matKey(m);
+    if (!by.has(key)) by.set(key, { key, m, geos: [] });
+    by.get(key).geos.push(geo);
+  });
+  t = [...by.values()].map(({ key, m, geos }) => { const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const q of geos) if (q !== geo) q.dispose(); return { key, m, geo }; }).filter((q) => q.geo);
+  cityTpl.set(e.id, t); return t;
+}
+const _ctm = new THREE.Matrix4(), _ctq = new THREE.Quaternion(), _cts = new THREE.Vector3(), _ctp = new THREE.Vector3(), _cty = new THREE.Vector3(0, 1, 0);
+function buildCity(pieces) {
+  const root = new THREE.Group(); root.name = 'ember:city';
+  const glass = game.world?.glassMaterial || null, mats = new Map(), cells = new Map(), made = [];
+  const grade = (m) => { const c = m.clone(); c.onBeforeCompile = (sh) => { sh.uniforms.uGrade = { value: new THREE.Vector4(0.22, KIT_LIFT * 0.97, KIT_LIFT * 0.94, KIT_LIFT * 0.9) };
+    sh.fragmentShader = 'uniform vec4 uGrade;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(L), uGrade.x) * uGrade.yzw; }'); };
+    c.customProgramCacheKey = () => 'kitgrade:city'; made.push(c); return c; };
+  let tris = 0;
+  for (const p of pieces) {
+    const e = KIT.get(p.id); if (!e) continue;
+    const turn = Math.abs(Math.sin(p.rot || 0)) > 0.5 || !!e.faceX, rot = (p.rot || 0) + (e.faceX ? Math.PI / 2 : 0);
+    _ctp.set(p.x, p.y ?? GROUND_Y_CITY, p.z); _ctq.setFromAxisAngle(_cty, rot); _cts.set(KIT_UNIT * (turn ? p.sz : p.sx), KIT_UNIT * (p.sy || 1), KIT_UNIT * (turn ? p.sx : p.sz));
+    _ctm.compose(_ctp, _ctq, _cts);
+    const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`;
+    for (const q of cityTemplate(e)) {
+      const k = ck + '#' + q.key; let b = cells.get(k); if (!b) cells.set(k, (b = { q, geos: [] }));
+      const g = q.geo.clone(); g.applyMatrix4(_ctm); b.geos.push(g); tris += g.attributes.position.count / 3;
+    }
+  }
+  for (const [k, { q, geos }] of cells) {
+    const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const g of geos) if (g !== geo) g.dispose(); if (!geo) continue;
+    let m = q.key === 'glass' && glass ? glass : mats.get(q.key); if (!m) mats.set(q.key, (m = grade(q.m)));
+    const mesh = new THREE.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = `ember:city:${k}`; root.add(mesh);
+  }
+  root.userData.stats = { pieces: pieces.length, cells: new Set([...cells.keys()].map((k) => k.split('#')[0])).size, meshes: root.children.length, tris: Math.round(tris) };
+  root.userData.dispose = () => { for (const o of root.children) o.geometry.dispose(); for (const m of made) m.dispose(); };
+  cityStats = root.userData.stats;
+  return root;
+}
+const GROUND_Y_CITY = 1;   // (convert.js GROUND_Y: the city's ground, a unit up)
+let cityStats = null;
 /** The stairs under arches (GDD v1.57, docs/dungeon-stairs-proposal.md option A; the owner, 2026-11-10: "the up and down
  * stairs are too narrow - make them wider and add an arch that slightly glows so its more obvious", then "Option A with
  * the current brightness"; ?stairs=plain the stairs before them): a stone arch over
@@ -3935,9 +3995,9 @@ function buildGreatOak(p) {
 }
 async function placeEnv(list, region) {
   dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null; glassFused.clear();
-  envSprites = []; KIT_MADE = new Map();
+  envSprites = []; KIT_MADE = new Map(); cityStats = null;
   if (!list?.length) { sweepSheets(); return; }
-  const sets = ['env', `town-${region || 'vale'}`], mine = levelId;
+  const sets = region === 'solmere' ? ['env'] : ['env', `town-${region || 'vale'}`], mine = levelId;   // (Solmere: no cards, its pieces merged: buildCity)
   const all = await Promise.all(sets.map((n) => json(`${ASSETS}env/${n}.json`)));
   if (mine !== levelId) return;                               // (another level asked for meanwhile: not this art in it)
   const at = (id) => { for (let i = 0; i < sets.length; i++) { const m = all[i]?.sprites?.[id]; if (m) return [sets[i], m]; } return null; };
@@ -3963,6 +4023,7 @@ async function placeEnv(list, region) {
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); if (p.greatlamp.lit === false) g.userData.lampOut = { x: p.greatlamp.x, z: p.greatlamp.z }; game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
+    if (p.city) { const g = buildCity(p.city.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (Solmere's buildings, by cell: docs/solmere-plan.md C2)
     if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
@@ -4048,6 +4109,11 @@ const LAND_NIGHTS = {
     lift: [1.2, 1.2], shade: [0.015, 0.035, 0.055], dk: 1.6, day: { exposure: [0.56, 0.68], sat: 1 } },
   greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: [0.82, 0.62],
     lift: [1.45, 1.15], shade: [0.02, 0.035, 0.02], day: { exposure: [0.7, 0.66], sat: 1 } },
+  // (docs/solmere-plan.md C2) Solmere: the empire's pale stone in a dry, dusty gold by day and a long amber dusk off the
+  // Mere; its night a smoky blue-grey, the braziers in the ruins and the lit windows its light (convert.js city). Its day
+  // taken down a little: the pale flags and walls read near white under Luminati's raw noon
+  solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#f0b070', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
+    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], day: { exposure: [0.66, 0.66], sat: 0.85 } },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
@@ -5106,6 +5172,33 @@ registerTextureSet((K) => {
         s.set(x, y, at(MOSS, cl(0.3 + (N[i] - 0.5) * 0.9 + (K.hash2(x, y, 1343) > 0.9 ? 0.18 : 0)))); s.hf[i] = 0.5 + (N[i] - 0.5) * 0.5;
       });
       return { normal: 1.6 };
+    } },
+  };
+});
+// ── Solmere's own (docs/solmere-plan.md C2; convert.js city's letters): the empire's pale flags in the streets, weeds
+// and dust in their joints; its pale ashlar on the walls; the blocks' ground under the buildings and the rubble, dust and
+// broken stone. Warm pale greys, a step under the figures' and the plaques' value so they read on them
+registerTextureSet((K) => {
+  const P = (a) => a.map((c) => K.parseColor(c)), at = (R, t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
+  const cl = (t) => Math.max(0, Math.min(1, t));
+  const WEED = P(['#3a3e22', '#4a5028', '#5a602e', '#6a6e36']), DUST = P(['#4e483e', '#5e574c', '#6c6558', '#7a7264', '#887f70', '#958c7c']);
+  const STONE = P(['#5e584e', '#6e675c', '#7e776a', '#8c8476', '#9a9282', '#a8a08e', '#b4ab98']);
+  return {
+    sol_flag: { px: [64, 64], normalScale: 0.85, gen: (s) => {
+      const r = tavernFlags(s, K, P(['#3a362e', '#827a6c', '#8e8678', '#989082', '#a29a8a', '#aca392', '#b6ad9a']), true);
+      const N = K.field(s.w, s.h, 5, 5, 1601, { oct: 3 });
+      s.each((x, y, i) => {
+        if (s.hf[i] < 0.2) { const t = N[i] + (K.hash2(x, y, 1603) - 0.5) * 0.4; s.set(x, y, t > 0.62 ? at(WEED, cl((t - 0.62) * 2.5)) : at(DUST, cl(0.2 + t * 0.5))); s.hf[i] = 0.25; return; }   // (weeds and dust in the joints)
+        if (N[i] > 0.74) s.set(x, y, K.mixColor(s.get(x, y), DUST[3], Math.min(0.5, (N[i] - 0.74) * 2.5)));   // (worn to dust in patches)
+      });
+      return r;
+    } },
+    sol_wall: { px: [48, 48], normalScale: 0.85, gen: (s, ctx) => ashlar(s, ctx, K, STONE, ['#4a4438', '#423c32'], ['#b8ae98', '#a49c90']) },
+    sol_cap: { px: [48, 48], normalScale: 0.7, gen: (s) => { const N = K.field(s.w, s.h, 4, 4, 1611, { oct: 3 }); s.each((x, y, i) => { s.set(x, y, at(STONE, cl(0.55 + (N[i] - 0.5) * 0.5 + ((x % 24) < 1 ? -0.3 : 0)))); s.hf[i] = 0.5 + (N[i] - 0.5) * 0.3; }); return { normal: 1.0 }; } },
+    sol_dust: { px: [64, 64], normalScale: 0.9, gen: (s) => {
+      const N = K.field(s.w, s.h, 6, 6, 1621, { oct: 3 });
+      s.each((x, y, i) => { const st = K.hash2(x >> 3, y >> 3, 1623) > 0.7 && (x & 7) && (y & 7); s.set(x, y, st ? at(STONE, cl(0.3 + N[i] * 0.4)) : at(DUST, cl(0.15 + (N[i] - 0.5) * 0.6 + (K.hash2(x, y, 1625) - 0.5) * 0.2))); s.hf[i] = st ? 0.6 : 0.3; });
+      return { normal: 1.3 };
     } },
   };
 });
@@ -6310,7 +6403,7 @@ const api = {
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU */
   loadStats() {
     const R = game?.engine?.renderer;
-    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay };
+    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats };
   },
   /** build a level (the sim's world, converted), then stand our art in it; resolves when it's drawn (false: another
    * load was asked for meanwhile, and this level isn't the one shown) */

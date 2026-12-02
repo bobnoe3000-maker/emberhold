@@ -27,6 +27,8 @@ import { CAMP_BY } from '../sim/camps.js';
 import { isWalkable } from '../sim/world.js';
 import { PLANS } from '../sim/plans.js';
 import { lineRuns } from '../sim/dresslines.js';
+import { CITY, BREACH, blocks as cityBlocks } from '../sim/solmere.js';
+const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
 export const MAX_TILES = 256;
@@ -169,6 +171,12 @@ export const LEGEND = {
   '^': { top: 'stone_tiles', side: 'stone_wall', riser: 'stone_wall', stairs: 'N', walkable: true }, v: { top: 'stone_tiles', side: 'stone_wall', riser: 'stone_wall', stairs: 'S', walkable: true },
   '>': { top: 'stone_tiles', side: 'stone_wall', riser: 'stone_wall', stairs: 'E', walkable: true }, '<': { top: 'stone_tiles', side: 'stone_wall', riser: 'stone_wall', stairs: 'W', walkable: true },
 };
+// Solmere (docs/solmere-plan.md C2; painted by world.js, ours): the empire's pale flags with weeds in the joints, its pale
+// ashlar on the walls (their tops a dressed cap), the blocks' dust and broken stone under the buildings
+Object.assign(LEGEND, {
+  'ϙ': { top: 'sol_flag', side: 'sol_wall', walkable: true }, 'Ϙ': { top: 'sol_cap', side: 'sol_wall', walkable: false },
+  'ϛ': { top: 'sol_dust', side: 'sol_wall', walkable: false },
+});
 // the Tidemark's coast (docs/dungeon-looks-plan.md item 7; docs/strand-dungeon.md; painted by world.js, ours): the sea
 // cave's wet black rock ('Σ' its walls, 'Ξ' an outcrop or the isle's rock over a cave) and its shingle ('Π'); the strand's
 // sand, dry ('Δ') and wet ('Λ'), the dunes behind it ('Φ', and 'Ψ' a dune you walk on, the overland's); a rock pool ('Ω':
@@ -325,7 +333,7 @@ const RANK = { c: 4, b: 4, '~': 5, o: 5, '.': 3, F: 2, s: 2, d: 2, G: 1, g: 0 };
  * @returns {{ level: any, ambient?: { sky: number[], ground: number[], i: number, sun: number, lamps: number }, hour?: number, sprites: { id?: string, prop?: string, tx?: number, ty?: number, flat?: boolean, here?: boolean, fleet?: { lit: boolean, pieces: any[] }, greatlamp?: any, glass?: { pieces: any[] }, x: number, z: number }[], figures?: { name: string, x: number, z: number, air: number, row: number }[], origin: { x: number, y: number }, stats: Record<string, number> }}
  */
 export function convertWorld(w, o = {}) {
-  return w.arena ? arena(w, o) : w.kind === 'dungeon' ? dungeon(w, o) : outdoor(w, o.region || w.region || 'vale');
+  return w.arena ? arena(w, o) : w.kind === 'dungeon' ? dungeon(w, o) : w.city ? city(w) : outdoor(w, o.region || w.region || 'vale');
 }
 
 /** a crop of ours, its tiles even and at most MAX_TILES a side, round a middle */
@@ -701,6 +709,161 @@ function outdoor(w, region) {
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
+}
+
+// ── Solmere, the city (docs/solmere-plan.md step C2) ────────────────────────────────────────────────────────────────
+// The city as the sim builds it (outdoor.js buildCity, from solmere.js), drawn whole as one level: 380 of our tiles a side,
+// 190 of Luminati's units (the spike, plan §10 and its C2 notes: LevelFormat's MAX_SIZE tagged to 192 at build,
+// tools/render3d/vite.config.mjs; four sectors swapped as you walk cost the same a frame, more memory with one built
+// ahead, and a seam). Every other map keeps MAX_TILES.
+//   · the ground: the streets and the Basin's square the empire's pale flags ('ϙ'), the Long Quay's boards, the roads out
+//     dirt, the Mere north of the walls and its mud; the walls raised on exactly the cells the sim walls (four tiles thick)
+//     in the pale ashlar ('Ϙ'); a block's ground under its buildings dust and broken stone ('ϛ');
+//   · the buildings: the kit's (town.json `solmere`, buildkit.js SOL), each block cut into lots of about 12 × 11 tiles on
+//     the tiles the sim walls, never a walked one (pathing: drawn = walled). Tall at a block's south-east, low at its
+//     north-west (level-design-rules §1: what's up-screen of something tall is hidden; the streets behind a block are
+//     north and west of it), the fill of BLOCK_FILL; every place on its own footprint; a walled cell no piece stands on
+//     raised a step as rubble. Handed to world.js as one list (`city`), merged there by 64-tile cell (plan §10: a cell a
+//     draw a material, culled whole);
+//   · the walls' parapet, towers between the gates, a gatehouse at each gate, the imperial arch, the breach's broken ends;
+//     the Dry Basin, the Beacon, the aqueduct's piers, the quay's posts and the punt, the coach stand, the signposts and the
+//     muster posts; the Via's colonnade on its blocks' edges;
+//   · the light: braziers (Luminati's campfires, their light in its pool of the nearest 12) in the ruins, at the gates and
+//     round the Basin; the lit windows the kit's glass (lit at dusk with the world's).
+// `places` (Luminati's units): each place's box, for hybrid.js's taps on a building (serviceAt).
+export const CITY_TILES = 380;
+/** the kit piece each place stands as (solmere.js PLACES ids; the green, the yard and the quay have none) */
+const CITY_PIECE = { lamphall: 'solmere_lamphall', palace_rooms: 'solmere_palace', mint_forge: 'solmere_mint', chandlery: 'solmere_chandlery', hospice: 'solmere_hospice',
+  exchange: 'solmere_exchange', old_treasury: 'solmere_treasury', signal_office: 'solmere_signal', grand_archive: 'solmere_archive', bowl_office: 'solmere_bowloffice',
+  highmarch_quarter: 'solmere_embassy_1', league_quarter: 'solmere_embassy_2', charter_quarter: 'solmere_embassy_1', coach_stand: 'solmere_coach', great_beacon: 'solmere_beacon', dry_basin: 'solmere_basin' };
+/** a storey of the kit (buildkit.js SOL_ST 0.44 kit units × world.js KIT_UNIT 5), and the walls' raise (heights '7') */
+const SOL_STOREY = 2.2, CITY_WALL_H = 3.5;
+function city(w) {
+  const x0 = 0, y0 = 0, W = CITY_TILES / 2, D = CITY_TILES / 2;
+  const X = (x) => r2((x - x0) / 2), Z = (y) => r2((y - y0) / 2);
+  const gi = (x, y) => { const gx = x + w.PAD, gy = y + w.PAD; return gx >= 0 && gy >= 0 && gx < w.GW && gy < w.GH ? gy * w.GW + gx : -1; };
+  const tm = (x, y) => { const i = gi(x, y); return i < 0 ? G.GRASS : w.tmat[i]; };
+  const blockedAt = (x, y) => { const i = gi(x, y); return i < 0 || w.blocked[i] === 1; };
+  const [WX0, WY0, WX1, WY1] = CITY.walls;
+  const inWalls = (x, y) => x > WX0 + 1 && x < WX1 - 1 && y > WY0 + 1 && y < WY1 - 1;
+  const ring = (tx, ty) => tx >= WX0 - 2 && tx <= WX1 + 1 && ty >= WY0 - 2 && ty <= WY1 + 1 && !(tx >= WX0 + 2 && tx <= WX1 - 3 && ty >= WY0 + 2 && ty <= WY1 - 3);
+  const tiles = grid(W, D, 'g'), heights = grid(W, D, '2');
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const tx = x0 + 2 * i, ty = y0 + 2 * j, n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) n[tm(tx + dx, ty + dy)]++;
+    const best = n[G.DECK] ? G.DECK : [G.COBBLE, G.DIRT, G.WATER, G.POOL, G.BANK, G.GRASS].reduce((a, b) => (n[b] > n[a] ? b : a), G.GRASS);   // (the quay's boards take their cell: four tiles wide)
+    let c = 'g', h = '2';
+    if (best === G.COBBLE) c = 'ϙ';
+    else if (best === G.DECK) c = '_';
+    else if (best === G.DIRT) c = '.';
+    else if (best === G.WATER || best === G.POOL) { c = '~'; h = '0'; }
+    else if (best === G.BANK || (ty < WY0 - 2 && !inWalls(tx, ty))) { c = 't'; h = '1'; }   // (the Mere's mud, north of the walls)
+    else if (inWalls(tx, ty)) c = hash('gg', i, j) % 100 < 70 ? 'G' : 'f';                  // (the Clans' Close, kept green)
+    else c = hash('g', i, j) % 100 < 55 ? 'y' : 'G';                                         // (dry grass and scrub outside the walls)
+    tiles[j][i] = c; heights[j][i] = h;
+  }
+  // the walled cells (the sim's: every tile of the cell) — the circuit raised, a block's ground dust
+  const cellWalled = (i, j) => { const tx = x0 + 2 * i, ty = y0 + 2 * j; return blockedAt(tx, ty) && blockedAt(tx + 1, ty) && blockedAt(tx, ty + 1) && blockedAt(tx + 1, ty + 1); };
+  const covered = new Uint8Array(W * D);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (!cellWalled(i, j)) continue;
+    const tx = x0 + 2 * i, ty = y0 + 2 * j;
+    if (ring(tx, ty)) { tiles[j][i] = 'Ϙ'; heights[j][i] = '7'; covered[j * W + i] = 1; }
+    else if (inWalls(tx, ty)) tiles[j][i] = 'ϛ';
+    else if (tiles[j][i] === 'ϙ') tiles[j][i] = ty < WY0 ? 't' : 'y';   // (a street's flags run a few tiles on past the walls where no gate is: walled, the land's own ground)
+  }
+  const objects = [], pieces = [], count = {};
+  const add = (ob) => { count[ob.type] = (count[ob.type] || 0) + 1; objects.push({ id: `${ob.type}_${count[ob.type]}`, ...ob }); };
+  /** a piece on a rect of our tiles [x0, y0, x1, y1] (its footprint as drawn), turned a quarter if `turn` (a door on +x) */
+  const put = (id, r, o = {}) => {
+    pieces.push({ id, x: X((r[0] + r[2]) / 2), z: Z((r[1] + r[3]) / 2), sx: r2((r[2] - r[0]) / 10), sz: r2((r[3] - r[1]) / 10), ...(o.turn ? { rot: Math.PI / 2 } : {}), ...(o.y !== undefined ? { y: o.y } : {}), ...(o.sy ? { sy: o.sy } : {}) });
+    for (let ty = Math.floor(r[1] / 2) * 2; ty < r[3]; ty += 2) for (let tx = Math.floor(r[0] / 2) * 2; tx < r[2]; tx += 2) { const i = (tx - x0) / 2, j = (ty - y0) / 2; if (i >= 0 && j >= 0 && i < W && j < D && 2 * ((tx + 1) - r[0]) > 0 && tx + 1 >= r[0] && ty + 1 >= r[1]) covered[j * W + i] = 1; }
+  };
+  // the places, on their own footprints (as the sim walls them: outdoor.js buildCity)
+  const places = [], footOf = new Set();
+  for (const P of w.places || []) {
+    const id = CITY_PIECE[P.id]; if (!id) continue;
+    const f = P.foot, turn = P.face === 'x';
+    put(id, f, { turn });
+    for (let ty = f[1]; ty < f[3]; ty++) for (let tx = f[0]; tx < f[2]; tx++) footOf.add(tx + ',' + ty);
+    const sv = (w.services || []).find((v) => v.place === P.id);
+    places.push({ id: P.id, service: sv ? sv.kind : null, name: P.name, x: X((f[0] + f[2]) / 2), z: Z((f[1] + f[3]) / 2), w: (f[2] - f[0]) / 2, d: (f[3] - f[1]) / 2, h: (P.storeys || 1) * SOL_STOREY + 1 });
+  }
+  // the aqueduct's piers along its street's north side (its footprint, ten tiles a piece)
+  for (const P of w.places || []) if (P.kind === 'aqueduct') for (let x = P.foot[0]; x + 5 <= P.foot[2]; x += 10) put('solmere_aqueduct', [x, P.foot[1], Math.min(P.foot[2], x + 10), P.foot[3]]);
+  // the blocks: lots on the walled tiles, never a place's or a street's
+  const free = (x, y) => blockedAt(x, y) && inWalls(x, y) && !footOf.has(x + ',' + y);
+  const FILL = { tenement: { front: ['solmere_tenement_1', 'solmere_tenement_2', 'solmere_tenement_1', 'solmere_tenement_2'], mid: ['solmere_tenement_3', 'solmere_tenement_4', 'solmere_shell_1'], back: ['solmere_low_1', 'solmere_low_3', 'solmere_shell_2'] },
+    shell: { front: ['solmere_shell_1', 'solmere_shell_3', 'solmere_shell_1'], mid: ['solmere_shell_1', 'solmere_shell_2', 'solmere_low_3'], back: ['solmere_shell_2', 'solmere_low_3'] },
+    low: { front: ['solmere_low_1', 'solmere_low_2', 'solmere_low_1'], mid: ['solmere_low_1', 'solmere_low_3'], back: ['solmere_low_1', 'solmere_low_3', 'solmere_shell_2'] } };
+  const shells = [];
+  for (const B of cityBlocks()) {
+    if (B.fill === 'yard' || B.fill === 'green') continue;
+    const via = B.c >= 3 && (B.r === 2 || B.r === 3);                // (the Via's blocks: a colonnade on its side, two tiles in)
+    const by0 = B.y0 + (via && B.r === 3 ? 2 : 0), by1 = B.y1 - (via && B.r === 2 ? 2 : 0);
+    const nx = Math.max(1, Math.round((B.x1 - B.x0) / 12)), ny = Math.max(1, Math.round((by1 - by0) / 11)), F = FILL[B.fill] || FILL.tenement;
+    for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) {
+      let r = [B.x0 + Math.round(((B.x1 - B.x0) * a) / nx), by0 + Math.round(((by1 - by0) * b) / ny), B.x0 + Math.round(((B.x1 - B.x0) * (a + 1)) / nx), by0 + Math.round(((by1 - by0) * (b + 1)) / ny)];
+      // trimmed to the walled tiles: an open one inside (a forecourt, a place) cuts the lot back on the side that loses least
+      for (let guard = 0; guard < 40; guard++) {
+        let hit = null; for (let y = r[1]; y < r[3] && !hit; y++) for (let x = r[0]; x < r[2]; x++) if (!free(x, y)) { hit = [x, y]; break; }
+        if (!hit) break;
+        const cuts = [[r[0], r[1], hit[0], r[3]], [hit[0] + 1, r[1], r[2], r[3]], [r[0], r[1], r[2], hit[1]], [r[0], hit[1] + 1, r[2], r[3]]];
+        r = cuts.reduce((q, c) => ((c[2] - c[0]) * (c[3] - c[1]) > (q[2] - q[0]) * (q[3] - q[1]) ? c : q), [0, 0, 0, 0]);
+        if (r[2] - r[0] < 4 || r[3] - r[1] < 4) break;
+      }
+      if (r[2] - r[0] < 4 || r[3] - r[1] < 4) continue;
+      const back = a === 0 || b === 0, front = !back && (a === nx - 1 || b === ny - 1), list = back ? F.back : front ? F.front : F.mid;
+      const id = list[hash('lot', B.c, B.r, a, b) % list.length];
+      put(id, r);
+      if (/_shell_/.test(id)) shells.push(r);
+    }
+    // the Via's colonnade: broken columns on a two-tile stylobate along the block's Via side
+    if (via) {
+      const yc = B.r === 3 ? B.y0 + 1 : B.y1 - 1;
+      for (let x = B.x0 + 3; x < B.x1 - 2; x += 6) if (free(x, yc) && free(x + 1, yc)) { const v = hash('col', x, yc) % 4; put(v ? `solmere_column_${v + 1}` : 'solmere_column', [x - 1, yc - 1, x + 2, yc + 2]); }
+      for (let x = B.x0; x < B.x1; x += 2) { const i = (x - x0) >> 1, j = ((B.r === 3 ? B.y0 : B.y1 - 2) - y0) >> 1; if (cellWalled(i, j) && !covered[j * W + i]) { heights[j][i] = '3'; tiles[j][i] = 'ϙ'; covered[j * W + i] = 1; } }
+    }
+  }
+  // the walls: the parapet along the top, a tower between each two of the grid's streets, a gatehouse at each gate
+  const wallTop = GROUND_Y + CITY_WALL_H, gateAt = (side, t) => (w.cityGates || []).some((g) => g.side === side && Math.abs((side === 'n' || side === 's' ? g.x : g.y) - t) < 12) || (side === 'n' && t > BREACH_X[0] - 8 && t < BREACH_X[1] + 8);
+  for (const [side, a0, a1] of [['n', WX0, WX1], ['s', WX0, WX1], ['w', WY0, WY1], ['e', WY0, WY1]]) {
+    const line = side === 'n' ? WY0 : side === 's' ? WY1 : side === 'w' ? WX0 : WX1, along = side === 'n' || side === 's';
+    for (let t = a0 + 2; t + 10 <= a1 - 2; t += 10) {
+      if (gateAt(side, t + 5)) continue;
+      put('solmere_curtain', along ? [t, line - 2, t + 10, line + 2] : [line - 2, t, line + 2, t + 10], { turn: !along, y: wallTop });
+    }
+    const grid = along ? [40, 100, 150, 196, 250, 300, 340] : [60, 110, 150, 196, 250, 300, 350];
+    for (let k = 0; k + 1 < grid.length; k++) { const t = Math.round((grid[k] + grid[k + 1]) / 2); if (gateAt(side, t)) continue; put('solmere_tower', along ? [t - 2, line - 2, t + 2, line + 2] : [line - 2, t - 2, line + 2, t + 2]); }
+  }
+  for (const g of w.cityGates || []) {
+    if (g.id === 'breach') { for (const x of [BREACH_X[0] - 5, BREACH_X[1] + 1]) put('solmere_breach', [x, WY0 - 2, x + 4, WY0 + 2]); continue; }
+    const along = g.side === 'n' || g.side === 's', id = g.id === 'arch' ? 'solmere_arch' : 'solmere_gatehouse', c = along ? g.x : g.y, line = along ? g.y : g.x;
+    put(id, along ? [c - 8, line - 2, c + 8, line + 2] : [line - 2, c - 8, line + 2, c + 8], { turn: !along });
+    add({ type: 'campfire', x: X(along ? c - 5 : line + (g.side === 'w' ? 4 : -4)), z: Z(along ? line + (g.side === 'n' ? 4 : -4) : c - 5), rotation: 0, opts: { seat: false } });   // (a brazier inside the gate)
+  }
+  // the quay's posts out over the mud to the punt; the signposts; the Muster Yard's posts
+  for (let y = 22; y + 10 <= WY0 - 2; y += 10) put('solmere_quay', [192, y, 200, y + 10]);
+  put('solmere_punt', [198, 12, 202, 20], { y: 0.45 });
+  for (const S of w.signposts || []) put('solmere_signpost', [S.x - 2, S.y - 2, S.x + 3, S.y + 3]);
+  for (let k = 1; k <= 6; k++) { const x = 172 + ((k - 1) % 3) * 22 + 2, y = k <= 3 ? 124 : 140; put('solmere_musterpost', [x - 1, y - 1, x + 2, y + 2]); }
+  // braziers: round the Basin, in the Muster Yard, in a share of the shells (the night's fires in the ruins)
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + 0.3; add({ type: 'campfire', x: X(196 + Math.cos(a) * 24), z: Z(196 + Math.sin(a) * 24), rotation: 0, opts: { seat: false } }); }
+  for (const [x, y] of [[166, 120], [226, 120]]) add({ type: 'campfire', x: X(x), z: Z(y), rotation: 0, opts: { seat: false } });
+  shells.forEach((r, k) => { if (hash('fire', r[0], r[1]) % 3 === 0) add({ type: 'campfire', x: X((r[0] + r[2]) / 2), z: Z((r[1] + r[3]) / 2), rotation: 0, opts: { seat: false } }); });
+  // the lamps by the services' doors, lit by night (the Lamphall's the hall is named for; the Mint's forge glows always)
+  for (const P of w.places || []) if (P.service && P.door) add({ type: 'light', x: X(P.door[0] + 0.5), z: Z(P.door[1] + 0.5), dy: 1.8, color: P.service === 'smith' ? '#ff8a40' : '#ffc070', intensity: P.service === 'smith' ? 3 : 2.4, distance: 6, flicker: 0.1, nightOnly: P.service !== 'smith' });
+  // a walled cell inside the walls with no piece on it: a step of rubble (what the sim walls is drawn)
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (!covered[j * W + i] && cellWalled(i, j) && inWalls(x0 + 2 * i, y0 + 2 * j) && heights[j][i] === '2') { heights[j][i] = '3'; tiles[j][i] = 'ϛ'; }
+  // trees on the walled ground outside the walls (not the Mere's mud): the land round the city, a few
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const tx = x0 + 2 * i, ty = y0 + 2 * j;
+    if (!cellWalled(i, j) || ring(tx, ty) || inWalls(tx, ty) || heights[j][i] !== '2' || hash('tree', i, j) % 26) continue;
+    add({ type: 'tree', x: r2(i + 0.5), z: r2(j + 0.5), collider: false, opts: { kind: hash('tk', i, j) % 3 ? 'oak' : 'pine', height: r2(3 + (hash('th', i, j) % 20) / 10), seed: hash('ts', i, j) % 997 } });
+  }
+  const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
+    environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false } });
+  return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D } };
 }
 
 // ── a floor's ways up and down (sim/world.js placeStairsUp, placeStairsDown), in Luminati's stair tiles ─────────────────

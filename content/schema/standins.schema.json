@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Solmere's stand-ins (docs/solmere-plan.md §8, step C4): the roster and their lines",
+  "type": "object",
+  "required": ["roster", "lines"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "roster": {
+      "type": "array",
+      "minItems": 72,
+      "maxItems": 72,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "cls", "home", "band", "manner", "company"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^([A-Z][a-z]+ [A-Z][a-z]+|[a-z][a-z_]*[a-z])$" },
+          "cls": { "enum": ["fighter", "rogue", "mage", "cleric", "shaman"] },
+          "home": { "enum": ["vale", "fens", "reach", "tidemark", "greenwood", "heights"] },
+          "band": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "integer", "minimum": 19, "maximum": 75 }
+          },
+          "manner": { "enum": ["early", "bowl", "raider", "sitter"] },
+          "company": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["cls", "rank"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cls": { "enum": ["fighter", "rogue", "mage", "cleric", "shaman"] },
+                    "rank": { "enum": ["wick", "lamp", "lantern", "beacon"] }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["found"],
+                  "additionalProperties": false,
+                  "properties": { "found": { "enum": ["brannoc", "wren", "tamsin", "maren", "moth"] } }
+                }
+              ]
+            }
+          },
+          "look": { "enum": ["barbarian"] }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["id", "where", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "where": {
+            "enum": ["any", "dry_basin", "muster_yard", "lamphall", "palace_rooms", "mint_forge", "exchange", "coach_stand", "hospice",
+              "chandlery", "grand_archive", "bowl_office", "long_quay", "aqueduct_street"]
+          },
+          "when": { "enum": ["dawn", "day", "dusk", "night", "ring"] },
+          "ring": { "enum": ["kingstone", "furnace_nine", "first_pilgrim", "the_grace", "the_unpaid"] },
+          "text": { "type": "string", "minLength": 8, "maxLength": 90 }
+        },
+        "if": { "properties": { "when": { "const": "ring" } }, "required": ["when"] },
+        "then": { "required": ["ring"] },
+        "else": { "not": { "required": ["ring"] } }
+      }
+    }
+  }
+}

@@ -435,12 +435,78 @@ the Lamphall), `wenna_pike` (the quay), `ma_gorrie` (the Bowl's office).
 | Step | Owner | What | Files | Tests | Docs | Size | State |
 |---|---|---|---|---|---|---|---|
 | C0 | this sheet | Canon (world doc v1.89), this plan, the layout as data and its drawing | `docs/emberfall-world.md`, `docs/solmere-plan.md`, `src/sim/solmere.js`, `tools/worldmap/solmere.mjs`, `docs/img/towns/solmere-plan.jpg`, `AGENTS.md`, `docs/README.md` | `checkLayout()` (the drawing runs it: every rule holds) | | S | **Done** (2026-12-02) |
-| C1 | sim | **The city scene and its rules:** `buildCity` from `solmere.js` (walls on `wallCells`, gates, the breach, the quay, streets, the square, blocks filled by `BLOCK_FILL`, places, plaques at `SIGN_TOP`, exits, arrivals); scene `'city'`; overland exits `to: 'city'`; the crossroads removed; `COACH.solmere` and its `ROADS`; `reached`; **v61**; `city.js` reach wired into heroes, smith, board, expeditions and coach; `visit`; the compass's city rows (one distance field); the Scroll in the city; the Lamphall's board and roster; `world.solo` in `atEase`; `?scene=city` | `src/sim/outdoor.js`, `src/sim/city.js` (new), `core.js`, `coach.js`, `regions.js`, `travel.js`, `quests.js`, `heroes.js`, `smith.js`, `board.js`, `expeditions.js`, `battle.js`, `src/persist/save.js`, `src/types.d.ts`, `src/main.js` (the scene param) | **`test/city.test.mjs`** (new): `checkLayout()` empty; every door, station, signpost and gate reachable by the sim's pathing from every arrival, **each walk at `PLAYER_SPEED` within its `budget`** and its `findPath` within its node budget; reach: each command in §4's table refused out of reach in the city and taken in reach, and unchanged in Thornwick and Saltmere; `visit`; companions held on the hero and back in formation at every way out; hire in the city; the gates open with their lands and say their lines; the coach (Solmere a stop once reached, the two fares); the Scroll; save round-trip at v61, a v60 save loads; no camps or enemies; the build ≤ 300 ms. Rewritten: the crossroads parts of `heights-open`, `greenwood-open`, `tidemark-open`, `reach-heights`, `root-granary`, `worldmap`; `coach.test` every pair. Smoke's replay hash unchanged | GDD **v1.175**: §17 *Solmere* (the city: its quarters, reach, no fights, companions hidden), §10 (the coach's roads and the two fares), §12 (the city offline); AGENTS.md (`?scene=city`) | L | |
+| C1 | sim | **The city scene and its rules:** `buildCity` from `solmere.js` (walls on `wallCells`, gates, the breach, the quay, streets, the square, blocks filled by `BLOCK_FILL`, places, plaques at `SIGN_TOP`, exits, arrivals); scene `'city'`; overland exits `to: 'city'`; the crossroads removed; `COACH.solmere` and its `ROADS`; `reached`; **v61**; `city.js` reach wired into heroes, smith, board, expeditions and coach; `visit`; the compass's city rows (one distance field); the Scroll in the city; the Lamphall's board and roster; `world.solo` in `atEase`; `?scene=city` | `src/sim/outdoor.js`, `src/sim/city.js` (new), `core.js`, `coach.js`, `regions.js`, `travel.js`, `quests.js`, `heroes.js`, `smith.js`, `board.js`, `expeditions.js`, `battle.js`, `src/persist/save.js`, `src/types.d.ts`, `src/main.js` (the scene param) | **`test/city.test.mjs`** (new): `checkLayout()` empty; every door, station, signpost and gate reachable by the sim's pathing from every arrival, **each walk at `PLAYER_SPEED` within its `budget`** and its `findPath` within its node budget; reach: each command in §4's table refused out of reach in the city and taken in reach, and unchanged in Thornwick and Saltmere; `visit`; companions held on the hero and back in formation at every way out; hire in the city; the gates open with their lands and say their lines; the coach (Solmere a stop once reached, the two fares); the Scroll; save round-trip at v61, a v60 save loads; no camps or enemies; the build ≤ 300 ms. Rewritten: the crossroads parts of `heights-open`, `greenwood-open`, `tidemark-open`, `reach-heights`, `root-granary`, `worldmap`; `coach.test` every pair. Smoke's replay hash unchanged | GDD **v1.175**: §17 *Solmere* (the city: its quarters, reach, no fights, companions hidden), §10 (the coach's roads and the two fares), §12 (the city offline); AGENTS.md (`?scene=city`) | L | **Done** (2026-12-02; as built: §13a) |
 | C2 | art | **The city drawn:** the spike (one level at 192 units vs four sectors, §10), the converter's city branch with per-cell batching, the `solmere_*` kit (tenements, shells, columns, the Beacon, the Basin, the walls in the empire's pale stone, the arch, the breach, the aqueduct, the quay and the punt, the coach, the places), flagstones with weeds, the Mere and its mud, braziers by night; `benched` widened to `world.solo`; figures culled by a root sphere; the minimap | `src/render3d/convert.js`, `tools/render3d/world.js` → `node tools/render3d/build.mjs` (never edit `src/vendor`), `src/render3d/hybrid.js`, `src/render/renderer.js`, `tools/actor-lab/buildkit.js`, `tools/actor-lab/town.json` (+ `bake-env.cjs` where baked), `tools/worldmap/minimap.mjs`, `tools/capture/visibility.mjs` and `pathing.mjs` and `memwalk.mjs` (the city as a map) | `visibility.mjs solmere`: every door, station and gate step ≥ 50 % seen; `pathing.mjs solmere`: drawn = walked; `test/pathing.test.mjs` the city; §10's gates (figperf, memwalk, build time); the browser suite: Luminati lined up with the HUD in the city (≤ 2 px); a rig sheet of the Basin at dawn, day, dusk and night and each service's door | luminati-port-plan.md (the limit's decision), performance-options.md (the city's numbers), an art critic pass doc | L | |
 | C3 | UI + content | **Getting about:** the hub bar in the city (shown everywhere, walk-and-open, the walking line), building taps that walk, the place sheets (§12's *Opens*), the signposts, the collapsed party chips and the chip over your hero, `ui/crossroads.js` deleted, the World map's Solmere (a pin you can walk and a coach stop), the first-visit card, every new line (refusals, shut gates, sheets, signposts) through copy-voice.md | `src/ui/townmenu.js`, `src/ui/citymenu.js` (new: places and signposts), `src/ui/party.js`, `src/ui/compass.js`, `src/ui/worldmap.js`, `src/ui/wallmap.js`, `src/main.js`, `content/firststeps.json` | browser: the bar walks to each of the five and opens it there; a building tapped far off walks and opens; a signpost lists every place with its walk; *the square's menu the same in every town* still passes; chips 70 px, targets ≥ 44 px; text ≥ 11 px | GDD §13 (the city's HUD) | M | |
 | C4 | sim + content | **The stand-ins:** `standins.js` (pure of seed and `t`, routines on the street graph, its own stream), `world.standins`, `standinSays`, Invite's seat, `STANDIN_NAMES` replaced by the roster, `?dev&standins=N`; the roster (72) and the lines (40+) for the Script Desk | `src/sim/standins.js` (new), `src/sim/rng.js`, `src/sim/raid.js`, `src/sim/core.js`, `content/standins.json`, `content/schema/standins.schema.json`, `tools/content/validate.mjs` | **`test/standins.test.mjs`**: the same seed and `t`, the same crowd; **a session in the city replays to the same end hash with the stand-ins on and off**; never in a battle, never in the snapshot, never on a door tile or a blocked one; counts 30 / 48 / 36 / 18 by part; ≤ 18 within 24 tiles of the Basin; a line every 30–60 s, never two at once; Invite's seat validated (in town, in reach, its class) and made as any stand-in; names against `content/npcs`, `battle.js` bosses, `party.js` `NAMES`, `content/arena.json`, `content/creation.json` and the world doc | GDD §17 (stand-ins), §18 (Invite); copy-review §4 (the raid's names fixed) | M | |
 | C5 | UI + art | **Other heroes:** drawn as `world.allies` are, the LOD bands and the cap of 20; nameplates (8), chips, emotes and their clips; the inspect sheet (Invite, Whisper refused, Wave); the Here channel | `src/render/renderer.js` (overlay chips, nameplates, LOD), `src/ui/inspect.js` (new), `src/ui/chatdock.js`, `src/ui/partyup.js`, `tools/actor-lab/bake.json`, `tools/actor-lab/models.mjs` (the emote clips) → `assets/models/` | figperf at 8, 16, 24, 48 (§10); the owner's phone Frame test; browser: a tap on a stand-in opens its sheet, Invite seats it, Whisper says why; smoke's replay hash | GDD §12, §13 | M | |
 | C6 | all | **Measured and signed off:** §10's gates on this box and the owner's phone, visibility and pathing clean, a 10-minute rig capture at each part of the day (how many in view, moving, lines a minute: one every 30–60 s), the proposal's steps 1–5 marked Implemented with file pointers, this sheet's states filled | `tools/capture/rig.mjs` shots, the docs | | this sheet, solmere-city-proposal.md, performance-options.md | S | |
+
+### 13a. C1 as built (2026-12-02)
+
+**Files:** `src/sim/city.js` (new: the rules and the API, documented at its top), `src/sim/outdoor.js` (`buildCity`,
+`CITY_SEED`; the four overland roads now `{ to: 'city', arrive: <land> }`), `src/sim/core.js` (scene `'city'`, `visit`,
+the coach's `go`, the Scroll, `townReached`; the `solmere` command, the `crossroads` event and `solmereRoads` removed),
+`src/sim/regions.js` (`SOLMERE` removed), `src/sim/coach.js` (`COACH.solmere`, its `ROADS`, `fromOf`, the coach stand's
+reach), `src/sim/travel.js` (the city branch: `cityDestinations`, and the overland's `land:solmere` row for a `to: 'city'`
+exit), `src/sim/quests.js` (the quest row out by its land's gate, a board job back to the Lamphall), `heroes.js`,
+`smith.js`, `board.js` (`cityBoardLand`), `expeditions.js` (every service check through `city.js`), `battle.js`
+(`world.solo` in `atEase` and `placeCompanions`), `src/sim/path.js` (an optional `stats` that counts nodes; nothing else
+changes), `src/persist/save.js` (v61), `src/types.d.ts`, `src/main.js` (the comment: `?scene=city` already worked),
+`test/city.test.mjs` (14 tests), `test/fixtures/city.mjs` (`intoCity`, `outBy`), and the six suites rewritten: the
+crossroads parts of `heights-open`, `greenwood-open`, `tidemark-open`, `reach-heights`, `root-granary`, and `worldmap`
+(plus `tools/worldmap/minimap.mjs`: a `to: 'city'` exit is the `solmere` pin, so the shipped JSON is unchanged);
+`coach.test` pins every pair; `save.test` 61.
+
+**The world for C2 and C3** (fields listed at the top of `city.js`): `world.kind 'town'`, `world.city 'solmere'`,
+`world.solo true`, `world.region 'solmere'`, `world.services` (the five: `{ kind, id: place id, name, place, x, y, door }`),
+`world.labels` (the five plaques at `SIGN_TOP`, at the door), `world.places` (every `PLACES` entry with `x, y` its door's
+middle), `world.cityGates` (not `world.gates`: that name is a floor's gates), `world.signposts` (each with `rows`: every
+place and gate with its walk in whole seconds, static, `signpostRows`), `world.hub` (the Basin's square: the town camera
+and the hub bar's square), `world.exits` (each gate's road, `gate` its id), `world.arrivals` (`default`, `coach`, `reach`,
+`greenwood`, `heights`, `tidemark`), `world.standins` (`[]`: C4 fills it in `core.js` tick, where a comment marks the
+place). No `structs`, no props: the kit is drawn on the sim's tiles. Helpers: `hasService`, `atService`, `serviceRefusal`,
+`placeAt(world, x, y)` (the place whose door you stand by: the bar's lit button), `placeFor(kind)`, `placeById`, `farLine`,
+`gateFor(land)`, `inBasin`, `LISTED`, `SIGNPOST_ROWS`, `CITY_REACH`. Command `visit { place }` → event `visited { place,
+kind, service }` (refused out of reach with `farLine`); `coach` within 6 tiles of the coach stand; compass rows `basin`,
+`place:<id>` (with `then: visit`), `road-out` (the gate of the land you came from), `gate:<id>` (`off` while shut); event
+`townReached { town: 'solmere' }`.
+
+**The tiles** (what C2 draws, `pathing.mjs` holds it to): the streets and the Basin's square flagstones, the quay's deck,
+the roads out dirt; every block solid but the yards (the Muster Yard) and the green (the Clans' Close); each place's
+footprint solid (the Dry Basin a round, r 10) but the Muster Yard and the quay; a **forecourt** open in front of each door
+(its whole face, from the face out to the street's flagstones; the Muster Yard's door ± 4), a 6-tile ring round the coach
+stand, and the 3 × 3 round each signpost (they stand in the blocks' corners); the walls four tiles thick on whole cells,
+open at each gate as a town gate is (8 tiles) and the breach's 20; outside the walls only the roads, the quay and the
+streets' flagstone ends at the gates. 30,941 open tiles in the 440² grid.
+
+**Measured** (node, this box): the city builds in 55–140 ms (Thornwick 100 ms); a tick in the city 0.013 ms. Walks by the
+sim's own path from the arrival, at 8.8 tiles a second, driven through the compass and `visit`: the Lamphall 14.1 s, the
+Palace Rooms 13.6, the Mint Forge 14.2, the Chandlery 11.3, the Hospice 10.4, the Muster Yard 7.0, the Exchange 9.3, the
+coach stand 1.3, the Long Quay 22.9 (each under its budget); the Sol Gate's exit 28.6 s by the path's length. **Pathfinding:**
+every walk from every arrival and signpost to every door, station, signpost and gate exit: **at most 22,332 nodes**
+(the Palace signpost to the Quarry Gate's exit), against `findPath`'s 60,000 for a tap; a tap on a solid block anywhere
+(unreachable) exhausts the city at 46,522 nodes, 134 ms (a town's: 27,766, 248 ms). **No fallback needed**: no budget
+raised, the street-graph legs not built, no other scene's walks changed. The compass prices its rows from one BFS field
+(8 ms, cached for the tile). The smoke test's replay hash is unchanged (`89684d101ebaea3f`, as at HEAD).
+
+**Where this sheet was off, and what was done:**
+- The signposts aren't on their streets: each stands one or two tiles inside a block's corner (`checkLayout` allows 3 of
+  slack), on solid fill; the build opens the 3 × 3 round each.
+- The streets' flagstones run a few tiles past the walls at their ends (a road's round cap): outside the walls only those at
+  the gates are reached, the rest are walled off by the wall itself; C2 may clip them.
+- The city is the same on every slot's seed (`CITY_SEED`): the plan didn't say, but a shared city wants it (§9).
+- `world.gates` was taken (a dungeon floor's gates): the city's are `world.cityGates`.
+- The shop in Solmere keeps its own shelves (`state.shops.solmere`: a new key in the map v29 already saves, restored
+  because `COACH` has the stop); §11's "nothing else" misses it. No migration.
+- `hire` and `askAround` refused silently in a town without a tavern; in the city out of reach they now say where.
+- The Mint Forge's door faces east, away from the Basin: its walk (14.2 s) is longer than its *stated* 11.2 s, within
+  its budget.
+- The Heights have no board of their own (as before): a hero past the Greenwood's band sees the Greenwood's jobs at the
+  Lamphall.
+- `ui/crossroads.js` and its import in `main.js` stay for C3 to delete: the sim never emits `crossroads` now and ignores a
+  `solmere` command. The World map's wall map (`ui/wallmap.js` `PLACES`) has no `solmere` place yet; `worldmap.js` skips a
+  stop with none, and `test/worldmap.test.mjs` skips the city's stop until C3 places its pin.
 
 The order: C1 first (the others read its world); C2 and C3 together once C1's world builds; C4 after C1; C5 after C2 and
 C4; C6 last.
