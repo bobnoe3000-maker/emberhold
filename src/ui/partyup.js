@@ -15,6 +15,7 @@ import { html, render } from 'htm/preact';
 import { swallow } from './actorart.js';
 import { CLASSES } from '../sim/party.js';
 import { RAID, RAID_CLASSES, raidOf, standIns } from '../sim/raid.js';
+import { rosterOf } from '../sim/standins.js';
 
 /** a class's mark on its chip's edge (its name written beside it: never by colour alone) */
 const CLS_COL = { fighter: '#b8463a', rogue: '#6a8a4a', cleric: '#e6d6a0', mage: '#5a7ab8', shaman: '#8a5a8a' };
@@ -99,7 +100,11 @@ export function createPartyUp({ sim, onOpen = () => {}, onClose = () => {} }) {
     const rows = sim.raidSites(), pick = rows.find((q) => q.id === site && q.ok) || rows.slice().reverse().find((q) => q.ok);
     if (pick) site = pick.id;
     const left = RAID.perDay - raidOf(sim.state).used;
-    const Seat = ({ i }) => html`<div class="filters" role="radiogroup" aria-label=${`Seat ${i + 2} wants`}>${['any', ...RAID_CLASSES].map((c) => html`
+    // (C5) a seat Invite filled in Solmere (`standin:<id>`): that stand-in, named, and a way to let the seat go again
+    const asked = (i) => (seats[i].startsWith('standin:') ? rosterOf(seats[i].slice(8)) : null);
+    const Seat = ({ i }) => asked(i) ? html`<div class="seat"><div class="pt" style=${`background:${CLS_COL[asked(i).cls]}`}>${label(asked(i).cls)[0]}</div><div class="who"><div class="n1">${asked(i).name}</div><div class="n2">${label(asked(i).cls)} · invited · a stand-in</div></div>
+      <button class="x" aria-label=${`Let ${asked(i).name}'s seat go`} onClick=${() => { seats = seats.map((v, j) => (j === i ? 'any' : v)); draw(); }}>✕</button></div>`
+      : html`<div class="filters" role="radiogroup" aria-label=${`Seat ${i + 2} wants`}>${['any', ...RAID_CLASSES].map((c) => html`
       <button class=${seats[i] === c ? 'on' : ''} aria-pressed=${seats[i] === c ? 'true' : 'false'} onClick=${() => { seats = seats.map((v, j) => (j === i ? c : v)); draw(); }}>${c === 'any' ? 'Any' : label(c)}</button>`)}</div>`;
     return html`
       <h3>The dungeon</h3>
@@ -160,6 +165,15 @@ export function createPartyUp({ sim, onOpen = () => {}, onClose = () => {} }) {
   }
   const draw = () => render(html`<${Board} />`, wrap);
   function open() { wrap.classList.add('on'); onOpen(); if (view !== 'end') { said = ''; if (view !== 'lobby') view = 'make'; } draw(); }
+  /** (C5, docs/solmere-plan.md §8) Invite from a stand-in's sheet in Solmere: that stand-in in an open seat (the first not
+   *  already a stand-in's), Party Up open on it; the sim checks the seat when the raid sets out (in town, near, one seat
+   *  each) @param {string} id */
+  function invite(id) {
+    const key = `standin:${id}`;
+    if (!seats.includes(key)) { const i = seats[0].startsWith('standin:') ? 1 : 0; seats = seats.map((v, j) => (j === i ? key : v)); }
+    if (view === 'lobby') view = 'make';
+    open();
+  }
   function close() { clearTimeout(timer); if (view === 'lobby') view = 'make'; wrap.classList.remove('on'); render(null, wrap); onClose(); }
-  return { open, close, get isOpen() { return wrap.classList.contains('on'); } };
+  return { open, close, invite, get seats() { return seats.slice(); }, get isOpen() { return wrap.classList.contains('on'); } };
 }

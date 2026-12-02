@@ -3,8 +3,8 @@
 // solmere-city-proposal.md §4–§5): the rules the renderer and the UI share, kept apart from the canvas so node can test
 // them (test/others.test.mjs).
 //   · the bands: who of the crowd (sim world.standins) is drawn, and how, nearest the hero first: a model with its
-//     shadow, a model without, a sprite (the far band: one draw, no shadow; performance option 9), or nothing (past the
-//     cap or the far edge: a dot on the minimap). A figure already in a band keeps it for a tile and a half more
+//     shadow (the nearest few within 14 tiles), a model without, a sprite (the far band: one draw, no shadow;
+//     performance option 9), or nothing (past the cap or the far edge: a dot on the minimap). A figure already in a band keeps it for a tile and a half more
 //     (`keep`), so people walking at an edge don't flick between a model and a sprite.
 //   · the nameplates: the nearest `plates` drawn and on screen, within `plateR` tiles.
 //   · the sigil chip: one class sigil a companion (a found one double-rimmed), its size; the line heads' abbreviations.
@@ -13,10 +13,11 @@
 import { CLASSES } from '../sim/party.js';
 
 /** the crowd's numbers (the plan §8 and §10, as measured: §13d). cap: drawn at once; models: of those, as models (the
- *  rest sprites); modelR: a model only this near; shadow: a model's shadow only this near; far: nobody drawn past it;
+ *  rest sprites); modelR: a model only this near; shadows: of the models, how many cast a shadow; shadow: a model's shadow
+ *  only this near; far: nobody drawn past it;
  *  keep: the margin an incumbent keeps (tiles); plates, plateR: the nameplates; wave: a stand-in waves as you pass this
  *  near (the plan's reactive emote) */
-export const OTHERS = Object.freeze({ cap: 20, models: 8, modelR: 24, shadow: 14, far: 24, keep: 1.5, plates: 8, plateR: 14, wave: 4 });
+export const OTHERS = Object.freeze({ cap: 20, models: 6, shadows: 4, modelR: 24, shadow: 14, far: 24, keep: 1.5, plates: 8, plateR: 14, wave: 4 });
 /** a figure's band: not drawn, a sprite, a model without its shadow, a model with it */
 export const BAND = Object.freeze({ none: 0, sprite: 1, model: 2, full: 3 });
 
@@ -32,13 +33,14 @@ export function bandsOf(n, dist, prev, out, order, key, cfg = OTHERS) {
     let q = i; while (q > 0 && key[order[q - 1]] > key[i]) { order[q] = order[q - 1]; q--; }
     order[q] = i;
   }
-  let drawn = 0, models = 0;
+  let drawn = 0, models = 0, shadows = 0;
   for (let r = 0; r < n; r++) {
     const i = order[r], d = dist[i], had = prev[i], k = (lim) => (had ? lim + cfg.keep : lim);
     if (drawn >= cfg.cap || d > k(cfg.far)) { out[i] = BAND.none; continue; }
     drawn++;
     if (models < cfg.models && d <= (had >= BAND.model ? cfg.modelR + cfg.keep : cfg.modelR)) {
-      models++; out[i] = d <= (had === BAND.full ? cfg.shadow + cfg.keep : cfg.shadow) ? BAND.full : BAND.model;
+      models++; out[i] = shadows < cfg.shadows && d <= (had === BAND.full ? cfg.shadow + cfg.keep : cfg.shadow) ? BAND.full : BAND.model;
+      if (out[i] === BAND.full) shadows++;
     } else out[i] = BAND.sprite;
   }
   return drawn;

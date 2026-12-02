@@ -23,3 +23,10 @@ export function classIcon(cls) {
   const I = ICONS[cls]; if (!I) return '';
   return `<svg viewBox="0 0 24 24" fill="${I.c}" role="img" aria-label="${I.label}"><title>${I.label}</title>${I.path}</svg>`;
 }
+
+/** a class's sigil as a standalone SVG document in one fill (the overlay's sigil chip draws it as an image: renderer.js,
+ *  docs/solmere-plan.md §7); its cut-outs keep their dark ('' for an unknown class) @param {string} cls @param {string} fill */
+export function classSvg(cls, fill) {
+  const I = ICONS[cls]; if (!I) return '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="${fill}">${I.path}</svg>`;
+}

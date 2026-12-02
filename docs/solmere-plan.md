@@ -476,8 +476,8 @@ the Lamphall), `wenna_pike` (the quay), `ma_gorrie` (the Bowl's office).
 | C1 | sim | **The city scene and its rules:** `buildCity` from `solmere.js` (walls on `wallCells`, gates, the breach, the quay, streets, the square, blocks filled by `BLOCK_FILL`, places, plaques at `SIGN_TOP`, exits, arrivals); scene `'city'`; overland exits `to: 'city'`; the crossroads removed; `COACH.solmere` and its `ROADS`; `reached`; **v61**; `city.js` reach wired into heroes, smith, board, expeditions and coach; `visit`; the compass's city rows (one distance field); the Scroll in the city; the Lamphall's board and roster; `world.solo` in `atEase`; `?scene=city` | `src/sim/outdoor.js`, `src/sim/city.js` (new), `core.js`, `coach.js`, `regions.js`, `travel.js`, `quests.js`, `heroes.js`, `smith.js`, `board.js`, `expeditions.js`, `battle.js`, `src/persist/save.js`, `src/types.d.ts`, `src/main.js` (the scene param) | **`test/city.test.mjs`** (new): `checkLayout()` empty; every door, station, signpost and gate reachable by the sim's pathing from every arrival, **each walk at `PLAYER_SPEED` within its `budget`** and its `findPath` within its node budget; reach: each command in §4's table refused out of reach in the city and taken in reach, and unchanged in Thornwick and Saltmere; `visit`; companions held on the hero and back in formation at every way out; hire in the city; the gates open with their lands and say their lines; the coach (Solmere a stop once reached, the two fares); the Scroll; save round-trip at v61, a v60 save loads; no camps or enemies; the build ≤ 300 ms. Rewritten: the crossroads parts of `heights-open`, `greenwood-open`, `tidemark-open`, `reach-heights`, `root-granary`, `worldmap`; `coach.test` every pair. Smoke's replay hash unchanged | GDD **v1.175**: §17 *Solmere* (the city: its quarters, reach, no fights, companions hidden), §10 (the coach's roads and the two fares), §12 (the city offline); AGENTS.md (`?scene=city`) | L | **Done** (2026-12-02; as built: §13a) |
 | C2 | art | **The city drawn:** the spike (one level at 192 units vs four sectors, §10), the converter's city branch with per-cell batching, the `solmere_*` kit (tenements, shells, columns, the Beacon, the Basin, the walls in the empire's pale stone, the arch, the breach, the aqueduct, the quay and the punt, the coach, the places), flagstones with weeds, the Mere and its mud, braziers by night; `benched` widened to `world.solo`; figures culled by a root sphere; the minimap | `src/render3d/convert.js`, `tools/render3d/world.js` → `node tools/render3d/build.mjs` (never edit `src/vendor`), `src/render3d/hybrid.js`, `src/render/renderer.js`, `tools/actor-lab/buildkit.js`, `tools/actor-lab/town.json` (+ `bake-env.cjs` where baked), `tools/worldmap/minimap.mjs`, `tools/capture/visibility.mjs` and `pathing.mjs` and `memwalk.mjs` (the city as a map) | `visibility.mjs solmere`: every door, station and gate step ≥ 50 % seen; `pathing.mjs solmere`: drawn = walked; `test/pathing.test.mjs` the city; §10's gates (figperf, memwalk, build time); the browser suite: Luminati lined up with the HUD in the city (≤ 2 px); a rig sheet of the Basin at dawn, day, dusk and night and each service's door | luminati-port-plan.md (the limit's decision), performance-options.md (the city's numbers), an art critic pass doc | L | **Done, but the figures' gate** (2026-12-02; as built: §13c) |
 | C3 | UI + content | **Getting about:** the hub bar in the city (shown everywhere, walk-and-open, the walking line), building taps that walk, the place sheets (§12's *Opens*), the signposts, the collapsed party chips and the chip over your hero, `ui/crossroads.js` deleted, the World map's Solmere (a pin you can walk and a coach stop), the first-visit card, every new line (refusals, shut gates, sheets, signposts) through copy-voice.md | `src/ui/townmenu.js`, `src/ui/citymenu.js` (new: places and signposts), `src/ui/party.js`, `src/ui/compass.js`, `src/ui/worldmap.js`, `src/ui/wallmap.js`, `src/main.js`, `content/firststeps.json` | browser: the bar walks to each of the five and opens it there; a building tapped far off walks and opens; a signpost lists every place with its walk; *the square's menu the same in every town* still passes; chips 70 px, targets ≥ 44 px; text ≥ 11 px | GDD §13 (the city's HUD) | M | **Done** (2026-12-02; as built: §13b; the chip over your hero is C5's, in the overlay) |
-| C4 | sim + content | **The stand-ins:** `standins.js` (pure of seed and `t`, routines on the street graph, its own stream), `world.standins`, `standinSays`, Invite's seat, `STANDIN_NAMES` replaced by the roster, `?dev&standins=N`; the roster (72) and the lines (40+) for the Script Desk | `src/sim/standins.js` (new), `src/sim/rng.js`, `src/sim/raid.js`, `src/sim/core.js`, `content/standins.json`, `content/schema/standins.schema.json`, `tools/content/validate.mjs` | **`test/standins.test.mjs`**: the same seed and `t`, the same crowd; **a session in the city replays to the same end hash with the stand-ins on and off**; never in a battle, never in the snapshot, never on a door tile or a blocked one; counts 30 / 48 / 36 / 18 by part; ≤ 18 within 24 tiles of the Basin; a line every 30–60 s, never two at once; Invite's seat validated (in town, in reach, its class) and made as any stand-in; names against `content/npcs`, `battle.js` bosses, `party.js` `NAMES`, `content/arena.json`, `content/creation.json` and the world doc | GDD §17 (stand-ins), §18 (Invite); copy-review §4 (the raid's names fixed) | M | |
-| C5 | UI + art | **Other heroes:** drawn as `world.allies` are, the LOD bands and the cap of 20; nameplates (8), chips, emotes and their clips; the inspect sheet (Invite, Whisper refused, Wave); the Here channel | `src/render/renderer.js` (overlay chips, nameplates, LOD), `src/ui/inspect.js` (new), `src/ui/chatdock.js`, `src/ui/partyup.js`, `tools/actor-lab/bake.json`, `tools/actor-lab/models.mjs` (the emote clips) → `assets/models/` | figperf at 8, 16, 24, 48 (§10); the owner's phone Frame test; browser: a tap on a stand-in opens its sheet, Invite seats it, Whisper says why; smoke's replay hash | GDD §12, §13 | M | |
+| C4 | sim + content | **The stand-ins:** `standins.js` (pure of seed and `t`, routines on the street graph, its own stream), `world.standins`, `standinSays`, Invite's seat, `STANDIN_NAMES` replaced by the roster, `?dev&standins=N`; the roster (72) and the lines (40+) for the Script Desk | `src/sim/standins.js` (new), `src/sim/rng.js`, `src/sim/raid.js`, `src/sim/core.js`, `content/standins.json`, `content/schema/standins.schema.json`, `tools/content/validate.mjs` | **`test/standins.test.mjs`**: the same seed and `t`, the same crowd; **a session in the city replays to the same end hash with the stand-ins on and off**; never in a battle, never in the snapshot, never on a door tile or a blocked one; counts 30 / 48 / 36 / 18 by part; ≤ 18 within 24 tiles of the Basin; a line every 30–60 s, never two at once; Invite's seat validated (in town, in reach, its class) and made as any stand-in; names against `content/npcs`, `battle.js` bosses, `party.js` `NAMES`, `content/arena.json`, `content/creation.json` and the world doc | GDD §17 (stand-ins), §18 (Invite); copy-review §4 (the raid's names fixed) | M | **Done** (2026-12-02) |
+| C5 | UI + art | **Other heroes:** drawn as `world.allies` are, the LOD bands and the cap of 20; nameplates (8), chips, emotes and their clips; the inspect sheet (Invite, Whisper refused, Wave); the Here channel | `src/render/renderer.js` (overlay chips, nameplates, LOD), `src/ui/inspect.js` (new), `src/ui/chatdock.js`, `src/ui/partyup.js`, `tools/actor-lab/bake.json`, `tools/actor-lab/models.mjs` (the emote clips) → `assets/models/` | figperf at 8, 16, 24, 48 (§10); the owner's phone Frame test; browser: a tap on a stand-in opens its sheet, Invite seats it, Whisper says why; smoke's replay hash | GDD §12, §13 | M | **Done, but the phone** (2026-12-02; as built: §13d) |
 | C6 | all | **Measured and signed off:** §10's gates on this box and the owner's phone, visibility and pathing clean, a 10-minute rig capture at each part of the day (how many in view, moving, lines a minute: one every 30–60 s), the proposal's steps 1–5 marked Implemented with file pointers, this sheet's states filled | `tools/capture/rig.mjs` shots, the docs | | this sheet, solmere-city-proposal.md, performance-options.md | S | |
 
 ### 13a. C1 as built (2026-12-02)
@@ -646,6 +646,97 @@ spheres (option 8) too. (2) The minimap's background (`minimap.mjs`, `minimap-so
 grid meanwhile. (3) The browser suite's alignment check in the city, and an art critic pass doc. (4) The phone: the Frame
 test at the Basin at dusk on Low. (5) `bake-env.cjs` would bake the `solmere` set as cards if run whole (they're `nofoot`
 and unused: the city draws its kit in 3D only, `?landmarks=` doesn't reach it).
+
+### 13d. C5 as built (2026-12-02)
+
+**Files:** `src/render/others.js` (new, pure: the bands, the plates, the chip, the line heads, the wave as you pass),
+`src/render/renderer.js` (the stand-ins drawn, their plates, your chip, the emotes' chips, a line over a head, the
+city's minimap, `standinAt`, `placeAt`, `wave`, `say`, `others`; the townsfolk's walkers gone from the city), `src/ui/inspect.js`
+(new: the sheet), `src/ui/standinwords.js` (new: the words, `sayText`), `src/ui/chatdock.js` (the Here channel; a line of
+another channel now hidden as it should be: `.ev`'s display outranked `[hidden]`, so the news showed in every tab),
+`src/ui/partyup.js` (`invite`: a named seat, let go with ×), `src/ui/classicons.js` (`classSvg`), `src/main.js` (the taps,
+the words, the bubble), `src/render3d/hybrid.js` (a figure's band to Luminati; `placeAt`: every place's building),
+`tools/render3d/world.js` → the bundle (the far band as sprites without a shadow or a blob, a model out of the shadow pass,
+every figure culled by a sphere from its root: performance option 8; and the critic's two, below), `src/sim/core.js`
+(`standinHero`, `standinInvite`: reads for the sheet and the world, no state), `content/standins.json` + schema (`sheet`:
+the sheet's, the emotes' and the Here channel's words), `tools/worldmap/minimap.mjs` (`--only`; the city) →
+`assets/maps/minimap-solmere.png` + `.json`, `tools/capture/figperf.mjs` (`--standins N`, `--pack N`), tests
+(`test/others.test.mjs`, 6; the browser suite's 15d4 and 15d5), AGENTS.md, GDD v1.176.
+
+**What's drawn** (`others.js OTHERS`, nearest the hero first, a band kept 1.5 tiles past its edge so walkers don't flick):
+
+| | |
+|---|---|
+| a model with its shadow | the nearest **4**, within 14 tiles |
+| a model, no shadow | the next **2** (6 models in all), within 24 |
+| a sprite (the far band) | the rest of the **20** drawn, within 24: its class's atlas, one draw, no shadow or blob, lifted a little (its baked shading read a step darker than the models) |
+| nothing | past 20 or 24 tiles: a dot on the minimap (the city's own map now, a 140-tile window round you) |
+| culled | any figure whose root's sphere (2.6 units, × a big one's size) is out of the view: not posed, not drawn (every scene's, not only the city's) |
+
+A stand-in's body is drawn in its own look and kit, each piece **without its rarity's or the smith's glow**: a lit piece
+keeps materials of its own that the figure's build can't merge (`gear.js lookOn`, `figure.js compact`), and a Hardened
+stand-in in Fine +1 kit stood as 39 meshes (78 draws with its shadow) against 16 so. The sheet gives the rarity in words.
+
+**Nameplates and the chip** (overlay, laid out with the names, `overlayfit.js`): the nearest 8 drawn and on screen within 14
+tiles, *Tess Ovington · 24* (11 px serif, cream on a dark edge) with the chip under it (13 px sigils on rgba(14,12,20,.86), a
+found companion double-rimmed); whole to 12 tiles, a little fainter to 14. Your chip over your head, no name, laid out first.
+*Stand-in* is never on a plate: it's on the sheet and the Here lines (answer 1).
+
+**Emotes:** the bake has no wave clip (`assets/models/cast.json`: idle, walk, the attacks, hit, death, fidget, look, sit), so
+an emote plays the figures' own gesture (fidget; look for a shrug or a point) and its word over the name for two seconds
+(*waves*, content's). The sim's emotes (`standins.js`), a wave as you pass within 4 tiles (a third of the minutes, seeded by
+the stand-in and the minute: `wavesAt`), and your Wave from the sheet, which it returns 0.7 s later. No command, no state.
+
+**The sheet** (a tap on a figure, a thumb wide and 68 px tall, or on its plate): *Solmere · a hero* and the *stand-in* tag,
+the name, the class sigil, class and level; its company (sigil, class, level, ◆ rank; a found one by name); what it wears by
+slot (the item, the rarity's word with its colour beside it, +N); **Invite** (says why not yet in its small print when
+`standinInvite` would refuse: *Walk over to Tess Ovington first*; else Party Up opens with it in a seat, the sim checking at
+Set out), **Wave**, **Whisper** (*Stand-ins don't read their letters.*). Buttons 53 px, the × 44.
+
+**Here** (the chat dock's new tab): each `standinSays` as a player's line: *08:22 Isaura Tey 25 · ROG CLR stand-in: seat
+open for a cleric…*, text only; a first note says what the channel is. The same line in a speech box over the speaker's head
+for 4 s when it's drawn (one at a time, as the sim says them).
+
+**The C2 and C3 leftovers:** a tap on any place's building opens its sheet at its door or walks there (an open place, the
+Muster Yard or the quay, by a box round its door, so a tap in the yard still walks); the city's minimap; the alignment check
+in the city (**1.6 px at the arrival, 0.4 on the Via**, within the 2: C2 measured 0.5–2.6 on its own five points round the arrival;
+nothing changed for it); the dawn toned (art-final-fixes.md, *Solmere's dawn*: magenta 25.1 → 14.7, in the lands' 9–20).
+The critic's carried-over light was fixed in the same bundle (art-final-fixes.md, *light carried over*).
+
+**Measured** (`figperf.mjs --city`, this box, Chromium on SwiftShader, 390 × 844 at DPR 1, by day, the weather held clear;
+`--standins N` the real crowd held at N, the clock at the busiest moment of the day's part round each spot (the most of the
+crowd within 24 tiles); `--pack 20` the cap's worst case, 20 of the roster stood 3–22 tiles round the hero every tick.
+Draws and triangles a frame at the WebGL context, every pass; in brackets the crowd drawn as models + sprites). **The gate:
+≤ 429 draws, ≤ 725,000 triangles** (Thornwick's square):
+
+| stand-ins | Basin | Lamphall | Palace Rooms | Mint Forge | Chandlery | Hospice |
+|---|---|---|---|---|---|---|
+| none (no stand-ins) | 200 · 531k | 200 · 518k | 194 · 511k | 187 · 537k | 187 · 516k | 199 · 561k |
+| 8 | 200 · 531k (1+0) | 278 · 543k (2+0) | 242 · 524k (1+0) | 247 · 561k (2+0) | 235 · 529k (1+0) | 241 · 586k (2+0) |
+| 16 | 241 · 547k (1+0) | 289 · 553k (3+0) | 224 · 525k (1+0) | 250 · 578k (4+0) | 228 · 538k (2+0) | 241 · 586k (2+0) |
+| 24 | 246 · 573k (3+0) | 232 · 546k (3+0) | 224 · 525k (1+0) | 277 · 578k (3+0) | 209 · 534k (2+0) | 259 · 584k (2+0) |
+| 48 | 256 · 562k (5+1) | 307 · 551k (3+0) | 265 · 545k (3+0) | 238 · 570k (3+0) | 275 · 553k (3+0) | 277 · 586k (2+0) |
+| --pack 20 (the cap, every tick) | 326 · 593k (6+12) | 328 · 580k (6+14) | 322 · 573k (6+14) | 315 · 599k (6+14) | 315 · 578k (6+14) | 327 · 623k (6+14) |
+| frame, median ms (none → 48 → pack) | 317 → 400 → 417 | 367 → 433 → 433 | 383 → 417 → 467 | 383 → 433 → 467 | 417 → 483 → 500 | 400 → 433 → 467 |
+
+- **Every count at every spot is within the gate:** at most **328 draws** and **623k triangles** (the Hospice with the cap
+  packed round you), 101 draws and 102k triangles under. The busiest the real crowd gets round any of the six spots is 7
+  within 24 tiles (48 in town); the pack is the worst a crowd can be, 20 drawn.
+- **The empty city is 200 draws at the Basin, not C2's 268:** the townsfolk's walkers (`renderer.js crowdOf`, Thornwick's
+  passers-by) were drawn in the city too; Solmere's crowd is its stand-ins (§2: no Solmere people), so they're gone from it.
+- **What a stand-in costs** (the pack against the empty city): a model ~11 draws and ~10k triangles, about twice the draws
+  with its shadow; a sprite one draw. C2's estimate (12 draws a figure) was the party's own look; a Hardened stand-in in Fine +1 kit
+  stood as 39 meshes until its body was drawn without the kit's glow (above). Hence 6 models, 4 with shadows: the pack
+  with 8 models and 8 shadows, the glow on, measured **467 draws** at the Basin, over.
+- **Frame times** (the median, ms) rose 5–20 % from none to the pack, but this box was carrying the browser suite and
+  another agent's captures through the later runs: read the phone (below), not these.
+- **The sphere's cull** (option 8) culled nothing at these spots (the crowd on screen is the crowd within 24 tiles); it pays
+  on the big overlands and floors, unmeasured here.
+
+**Left:** (1) **the phone:** the owner's Frame test at the Basin at dusk on Low, with the crowd (the gate's last row). (2) A
+wave clip of its own (`bake.json`, `models.mjs`: KayKit's Cheer, re-baked) if the fidget reads poorly as a wave. (3) The
+lit kit on the crowd: merging a piece's lit parts in `compact` would let strangers glow as your own kit does, for ~9 draws
+more a figure. (4) The minimap's window is fixed at 140 tiles; a tap on it opens nothing.
 
 ## 14. Open risks
 

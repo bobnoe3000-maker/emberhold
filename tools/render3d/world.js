@@ -153,7 +153,7 @@ function sheetOf(A, k) {
 const pools = new Map();                                      // sheet → Sprite3D[]
 /** an atlas's sheet for the far band (C5: Solmere's crowd past the nearest few): the same frames, its own pool of sprites
  *  made without a shadow or a blob (bitFor's), one draw each @param {any} A @param {number} k */
-const farSheets = new Set();
+const farSheets = new Set(), FAR_LIFT = 0.25;
 function farSheetOf(A, k) {
   const key = 'far:' + k.toFixed(3); let s = A.sheets.get(key);
   if (!s) { s = { ...sheetOf(A, k) }; A.sheets.set(key, s); farSheets.add(s); }
@@ -481,7 +481,9 @@ function placeFigure(a, key, dt, camAz) {
   // frustum (last frame's camera: it moves a few px a frame, and the sphere's margin is units). Kept, as one drawn is.
   { const big = a.cw && meta.cw ? Math.max(1, a.cw / meta.cw) : 1, gy = game.tileMap.getHeight(a.x, a.z) + (a.air || 0);
     _figSphere.center.set(a.x, gy + 1.1 * big, a.z); _figSphere.radius = 2.6 * big;
-    if (frustumOn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
+    // (never before it's been drawn once: its programs compile with the figure, as before, not later when it walks into view)
+    if (frustumOn && f.drawn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
+  f.drawn = true;
   // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
   // set only when it changes
   { const sh = a.shadow !== 0; if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
@@ -4115,6 +4117,8 @@ const DUSKY = DEFAULT_KEYFRAMES.map((f) => {
 // By day greyer and dimmer (Emberlit's day is a grey ambient: daylight.js LOOKS.day), by night as night is
 const VALE_GRADE = { saturation: 0.92, exposure: 0.9, contrast: 1.06, vignette: 0.78 };
 let graded = false, gradedReach = false, gradedHeights = false;
+/** the level shown was a season's or a climate's (not arid) whose keyframes Luminati made from its base (load() leaves them) */
+let skySeasonal = false;
 const HEIGHTS_NIGHT_SAT = 0.58;
 // (H6) the Heights' land: Luminati's winter sky, its night and its dusk a saturated blue and violet on the snow (0.82 and
 // 0.73 at night and dusk against the day's 0.43): each keyframe's light taken toward grey by its share of night, so the
@@ -4157,14 +4161,20 @@ const LAND_NIGHTS = {
   // Mere; its night a smoky blue-grey, the braziers in the ruins and the lit windows its light (convert.js city). Its day
   // taken down a little: the pale flags and walls read near white under Luminati's raw noon
   solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#e8b07a', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
-    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.66, 0.66], sat: 0.85 } },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)
+    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.66, 0.66], sat: 0.85 },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)
+    // (C5, the C2 sheet's dawn: Luminati's pink dawn on the pale flags read the most magenta of every town's dawn, 25 against
+    // their 9–20 (the shot's mean of (R + B) / 2 − G), and its brightest: its dawn too pulled toward the dust and a warm sun)
+    dawn: { sky: '#8c8478', ground: '#6a5a48', sun: '#f2c28a', far: '#a4988a', top: '#8a8a90' } },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
   const R = LAND_NIGHTS[r];
   const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? (1 - 0.5 * n) * (R.dk || 1) : 0;   // (the dusk's share: the blue hour more night's than dusk's; dk: a region's dusk pulled harder)
-  if (n <= 0 && d <= 0) return f;
+  const w = R.dawn && f.t > 5 && f.t < 7.5 ? 1 - Math.abs(f.t - 6.3) / 1.2 : 0;   // (a land's own dawn: the pink dawn whole, pre-dawn and sunrise in part)
+  if (n <= 0 && d <= 0 && w <= 0) return f;
   const g = { ...f };
+  if (w > 0) { const D = R.dawn; Object.assign(g, { hemiSky: mixHex(g.hemiSky, D.sky, 0.7 * w), hemiGround: mixHex(g.hemiGround, D.ground, 0.6 * w), sun: mixHex(g.sun, D.sun, 0.55 * w),
+    horizon: mixHex(g.horizon, D.far, 0.5 * w), bottom: mixHex(g.bottom, D.far, 0.55 * w), top: mixHex(g.top, D.top, 0.4 * w) }); }
   const k = (v) => Math.min(0.9, v * d);
   if (d > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.dusk.sky, k(0.6)), hemiGround: mixHex(g.hemiGround, R.dusk.ground, k(0.55)), sun: mixHex(g.sun, R.dusk.sun, k(0.45)),
     horizon: mixHex(g.horizon, R.dusk.far, k(0.35)), bottom: mixHex(g.bottom, R.dusk.far, k(0.55)) });
@@ -4216,6 +4226,7 @@ let skyShown = 'default';
 function skyFor(lv, region) {
   const L = game?.lighting; if (!L) return;
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
+  skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
@@ -4232,7 +4243,11 @@ function skyFor(lv, region) {
   seaAir(lv, region);
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
   if (env.greenwood) { greenwoodAir(); if (skyShown !== 'greenwood') { L.setKeyframes(WOOD_KEYFRAMES); skyShown = 'greenwood'; } return; }   // (the greenwood: its own gloom, docs/greenwood-dungeon.md)
-  if (env.interior || env.climate || env.season) return;                 // (underground: the ambient's ours; a climate's sky its own)
+  // (the critic's re-score, 2026-12-02, "Light carried over": underground the keyframes were whatever the level before had
+  // left, the Greenwood's gloom darkening the next inn or barrow by a fifth. A room's light is the level's alone now:
+  // Luminati's own, as a dungeon opened on a fresh page has always had it, the art passes' look; the ambient's ours)
+  if (env.interior && !env.climate && !env.season) { L.setKeyframes(DEFAULT_KEYFRAMES); skyShown = 'default'; return; }
+  if (env.interior || env.climate || env.season) return;                 // (a climate's sky its own: Luminati's, from a base we keep plain: load())
   const want = region === 'vale' ? 'dusky' : land || 'default';
   L.setKeyframes(want === 'dusky' ? DUSKY : land ? landKF(land) : DEFAULT_KEYFRAMES); skyShown = want;   // (each outdoor level: a climate before may have set its own)
 }
@@ -6464,6 +6479,10 @@ const api = {
         const ahead = !back && prep && prep.key === key ? prep : null; if (ahead) prep = null;
         const to = back ? back.kept.level : ahead ? ahead.level : lv;
         lastWay = back ? 'kept' : ahead ? 'ahead' : 'built';
+        // (the light carried over, the critic's re-score: Luminati makes a season's sky from the keyframes it finds the first
+        // time, and a level without one gets that base back: whatever the level before had left. So each swap from a level
+        // of our own sky starts from Luminati's plain keyframes, and skyFor lays the level's own over them)
+        if (!skySeasonal && game.lighting) { game.lighting.setKeyframes(DEFAULT_KEYFRAMES); skyShown = 'default'; }
         const { aside } = await game.swapLevel(to, { spawn: lv.spawn, keep, kept: back ? back.kept : null, prepared: ahead ? preparedOf(ahead) : null });
         if (aside) {                                              // the level left, with our art in it, out of the scene
           for (const o of envSprites) game.engine.scene.remove(o);
@@ -6575,7 +6594,8 @@ const api = {
       const k = a.cw ? a.cw / A.meta.cw : 1, sheet = a.far ? farSheetOf(A, k) : sheetOf(A, k), n = used.get(sheet) || 0; used.set(sheet, n + 1);
       const s = a.far ? bitFor(sheet, n) : spriteFor(sheet, n);
       s.visible = true;
-      if (s.material.emissiveIntensity !== figGlow) s.material.emissiveIntensity = figGlow;
+      const gl = a.far ? figGlow + FAR_LIFT : figGlow;   // (the far band a little lifted: a sprite's baked shading read a step darker than the models beside it)
+      if (s.material.emissiveIntensity !== gl) s.material.emissiveIntensity = gl;
       if (s._col !== a.col || s._row !== a.row) s.setFrame(a.col, a.row);
       standAt(s, a.x, a.z, (A.meta.ch - A.meta.ay) * k, sheet.pixelsPerUnit * k);
       const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20;   // (a hit's flash: Emberlit's look.flash, white over the figure; a wind-up's glow, Luminati's own highlight 1.6, 0.7, 0.3)

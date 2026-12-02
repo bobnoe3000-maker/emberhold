@@ -101,6 +101,14 @@ leaves room for about 13. The levers (the plan's §10, C5): shadows only within 
 figures (option 8), the far band as sprites (option 9), the cap 20 → 14. Memory: Thornwick → the city → the Old Barrows →
 the city → Thornwick, three times, peaks at 1,536 MB, the Vale's walk 1,551 MB on the same box.
 
+**With its crowd (C5, solmere-plan.md §13d):** options 7, 8 and 9 taken in the city: of the 20 stand-ins drawn within 24
+tiles, the nearest 6 as models and only the nearest 4 of those (within 14 tiles) casting a shadow, the rest as their class's
+sprite (one draw, no shadow, no blob); every figure culled by a sphere from its root (all scenes). A stand-in's kit drawn
+without its rarity's glow (a lit piece's own materials kept a Hardened stand-in at 39 meshes, 16 without). The townsfolk's
+walkers no longer drawn in the city (200 draws empty at the Basin, was 268). **Worst case, 20 packed round you: 315–328
+draws, 573k–623k triangles at the Basin and the five doors; the real crowd at 48, at its busiest round each spot: 238–307 ·
+545k–586k.** All under Thornwick's 429 · 725k. Before the levers (8 models, 8 shadows, the glow on): 467 at the Basin.
+
 ## Done
 
 - **The painted head built for play** (`tools/actor-lab/faces.js` `LOD`; `world.js` builds every figure in the world with

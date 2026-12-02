@@ -22,7 +22,10 @@ import { createWorldMap } from './ui/worldmap.js';
 import { createStepOut } from './ui/stepout.js';
 import { createShrineCard } from './ui/shrine.js';
 import { createTowerCard } from './ui/tower.js';
-import { createCityMenu } from './ui/citymenu.js';
+import { createCityMenu, visitWalk } from './ui/citymenu.js';
+import { createInspect } from './ui/inspect.js';
+import { loadStandinWords, sayText } from './ui/standinwords.js';
+import { placeById, nearDoor } from './sim/city.js';
 import { createBowl } from './ui/bowl.js';
 import { createPartyUp } from './ui/partyup.js';
 import { createRing } from './ui/ring.js';
@@ -146,6 +149,10 @@ const partyUp = createPartyUp({ sim });         // Party Up and raids (GDD §18 
 // opening the game's own window where it has one (the Muster Yard Party Up, the Bowl's office the Bowl, the coach stand the coach)
 const cityMenu = createCityMenu({ sim, closeOthers: () => townMenu.close(), openPartyUp: () => partyUp.open(), openBowl: () => bowl.open(),
   openCoach: () => { worldMap.open('world'); firstOpen('coach'); }, openChronicle: () => journal.chronicle() });
+// other heroes in Solmere (docs/solmere-plan.md §7, step C5): a tap on one opens its sheet (Invite into Party Up's seat,
+// Wave, Whisper); their lines over their heads as the Here channel takes them (ui/chatdock.js), the emotes' words
+const inspect = createInspect({ sim, renderer, invite: (id) => partyUp.invite(id), closeOthers: () => { cityMenu.close(); townMenu.close(); } });
+loadStandinWords().then((W) => { if (!W) return; renderer.setOtherWords(W.sheet); sim.bus.on('standinSays', (e) => { const t = sayText(W.lines, e); if (t) renderer.say(e.id, t); }); });
 const ring = createRing({ sim, params, dev: DEV });
 renderer.ringClock = (f) => ring.clock(f);   // (the minimap's old stones, lit while the Kingstone stands)   // the Kingstone (GDD §19 v1.105): the hour's line, Enter the Ring at the old stones, its bar and end card
 createDefeat({ sim });                // a wipe: what happened, before you wake at the Shrine (ui/defeat.js)
@@ -247,7 +254,7 @@ else document.getElementById('bootSplash')?.remove();
 let awaySecs = saved && !PREVIEW ? Math.max(0, (Date.now() - (saved.savedAt || Date.now())) / 1000) : 0, hiddenAt = 0;
 function catchUp(secs = awaySecs) { awaySecs = 0; if (secs >= AWAY_MIN && sim.state.created && !PREVIEW) away.run(secs); }
 if (!BOOT) renderer.ready.then(() => catchUp());
-if (DEV) globalThis.__ui = { title, brightness, creation, partyScreen, slots, cinema, dialogue, journal, worldMap, firstSteps, bowl, partyUp, ring, gearSheet, chatDock, townMenu, cityMenu };
+if (DEV) globalThis.__ui = { title, brightness, creation, partyScreen, slots, cinema, dialogue, journal, worldMap, firstSteps, bowl, partyUp, ring, gearSheet, chatDock, townMenu, cityMenu, inspect };
 
 
 // tap: a named person → talk; a service → its menu; an enemy → focus; anything else → walk there (and use a chest /
@@ -264,9 +271,17 @@ input.onTap((sx, sy) => {
     else { const t = renderer.screenToTile(sx, sy, 1); sim.commands.push({ type: 'tap', tx: t.tx, ty: t.ty }); }
     return;
   }
+  if (sim.world.city) {                                  // (Solmere) another hero: their sheet (C5)
+    const who = renderer.standinAt(sx, sy);
+    if (who) { inspect.open(who.id); return; }
+  }
   if (sim.world.city) {                                  // (Solmere) a signpost: its boards, every place with its walk
     const t = renderer.screenToTile(sx, sy, 1), post = cityMenu.postAt(t.tx, t.ty);
     if (post) { cityMenu.openSignpost(post); return; }
+    // a place's building that isn't a service (the Exchange, the quay, the Muster Yard's posts, the Archive, the coach
+    // stand, the held ones): its sheet at its door, or the walk there that opens it (as its signpost row does; C5)
+    const pl = renderer.placeAt(sx, sy), P = pl ? placeById(pl) : null;
+    if (P) { if (nearDoor(P, sim.state.player)) sim.commands.push({ type: 'visit', place: pl }); else { const w = visitWalk(pl); if (w) sim.commands.push(w); } return; }
   }
   const sv = renderer.serviceAt(sx, sy);                 // a service building: its menu once you're in the square (in Solmere: at its door, or walked there),
   if (sv && townMenu.inSquare()) { townMenu.open(sv); return; }
