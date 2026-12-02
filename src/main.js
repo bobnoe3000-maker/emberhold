@@ -80,6 +80,7 @@ const saved = PREVIEW ? null : await readSlot(SLOT);
 // be shot, the Mere Tower's among them: docs/art-critic-pass-stone.md)
 const SEED = saved ? saved.data.seed >>> 0 : DEV && PREVIEW && params.get('seed') ? +params.get('seed') >>> 0 : SLOT === 1 ? WORLD_SEED : crypto.getRandomValues(new Uint32Array(1))[0];
 const sim = createSim(SEED, THEME, { scene: SCENE, region: REVIEW ? (params.get('floor') || 'grass') : REGION, site: SITE });   // (the Stage's floor in region's place: outdoor.js)
+if (DEV && params.has('standins')) sim.standinsHeld(Number(params.get('standins')));   // (?dev&standins=N, localhost: that many stand-ins in Solmere, for figperf: docs/solmere-plan.md §9)
 if (DEV) globalThis.__sim = sim;   // dev inspection hook
 // offline progress (ui/away.js; GDD §12): made before anything presentational listens, then the bus is sealed, so while
 // the time away plays through (the bus quiet) only the sim's own listeners and its collector hear the hours of fighting

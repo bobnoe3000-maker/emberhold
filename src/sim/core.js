@@ -44,6 +44,7 @@ import { createExpeditions } from './expeditions.js';
 import { createCoach, reachedOf, townOf, COACH } from './coach.js';
 import { createStars, starsOf, starRunOf } from './stars.js';
 import { createBus, createCommandQueue } from './bus.js';
+import { createStandins } from './standins.js';
 import { hypot, atan2, sin, cos } from './detmath.js';
 
 export const TICK_HZ = 20;
@@ -487,6 +488,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   // (v1.126: and Furnace Nine at the Vault's mouth at half past, once the company has broken it: the window's id says
   // whose it is, ring.js ringForId)
   const ringBoss = () => (ringNow ? ringForId(ringNow.id) : RING);
+  let crowd = createStandins(), heardTo = -1;   // (C4, docs/solmere-plan.md §8) Solmere's stand-ins: runtime only, a pure function of state.t
   function ringHeld(c) {
     const G = ringBoss(); if (!ringLive() || c.id !== G.camp || curScene !== 'overland' || curRegion !== G.region || paidFor(state, ringNow.id) || ringOn) return false;
     if (G.after && quests.status(G.after) !== QS.DONE) return false;   // (v1.157: the Grace comes in once Low Water is done)
@@ -755,6 +757,9 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (!row.ok) { no(row.why === 'level' ? `${row.name} wants a hero of level ${row.base}` : row.why === 'land' ? 'That land isn’t open to you yet' : row.why === 'boss' ? `Beat ${row.bossName.replace(/^The /, 'the ')} in ${row.name} first` : 'You haven’t found the way in yet'); return; }   // (boss: v1.149)
       if (raidOf(state).used >= RAID.perDay) { no(`That’s your ${RAID.perDay} raids for today`); return; }
       const seats = Array.isArray(cmd.seats) ? cmd.seats.slice(0, 2).map(String) : [];
+      // (C4) a stand-in invited by name: only in Solmere, from near enough, one seat each (standins.js invite)
+      for (const st of seats) if (st.startsWith('standin:')) { const why = world.city ? crowd.invite(state.t, st.slice(8), state.player) : 'Invite stand-ins in Solmere'; if (why) { no(why); return; } }
+      if (seats[0] && seats[0].startsWith('standin:') && seats[0] === seats[1]) { no('One seat each'); return; }
       raidOut(row.id, [seats[0] || 'any', seats[1] || 'any']);
       return;
     }
@@ -923,8 +928,13 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     talk.tick();
     road.tick();
     stepFolk(world, state.t, isWalkable, talk.talking, TICK_DT, state.player);   // townsfolk keep their routine
-    // (C4, docs/solmere-plan.md §8) the city's stand-ins go here: world.standins (outdoor.js buildCity: []) rebuilt from
-    // state.t alone by sim/standins.js, runtime only, never in the snapshot, nothing in it reading the hero
+    // (C4, docs/solmere-plan.md §8) the city's stand-ins: world.standins (outdoor.js buildCity: []) rebuilt from state.t
+    // alone by sim/standins.js, runtime only, never in the snapshot, nothing in it reading the hero; their lines as events
+    if (world.city) {
+      world.standins = crowd.at(state.t, TICK_DT);
+      for (const s of crowd.says(heardTo < 0 || heardTo > state.t ? state.t - TICK_DT : heardTo, state.t, { ring: ringLive() ? ringBoss().id : null })) bus.emit('standinSays', s);
+      heardTo = state.t;
+    } else heardTo = -1;
     // an exit zone takes you through unless you're walking a path to somewhere else (a corner cut
     // on the way past); the stick, or a walk that ends in it, goes through
     if (world.kind !== 'dungeon') {
@@ -1136,7 +1146,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   function landOpen(id) { const L = LANDS[landId(id)]; return !L.opens || !!(state.flags && state.flags[DEV_LANDS]) || (state.quests && state.quests[L.opens] && state.quests[L.opens].st === QS.DONE) || (!!L.kept && state.reached.has(L.kept)) || false; }   // (kept, v1.150: a land already stood in stays open when its gate moves)
   /** a hidden site found (a chapter's reward, the Chronicle): its way in opens on the Vale @param {string} id */
   function reveal(id) { if (SITES[id] && SITES[id].hidden && !state.revealed.has(id)) { state.revealed.add(id); bus.emit('siteRevealed', { site: id, name: SITES[id].name }); } }
-  return { state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
+  return { standinsHeld: (/** @type {number} */ n) => { crowd = createStandins(undefined, { count: n }); }, state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
     /** the raid being run (raid.js), for presentation: null, or { site, name, depth, floors, rooms, done, wave, waves, boss, t0, from } */
     get raid() { if (!raidOn) return null; const b = battle.battle; return { site: raidOn.site, name: SITES[raidOn.site].name, depth: state.depth - raidOn.top, floors: raidFloors(raidOn.site).n, rooms: raidOn.rooms, done: raidOn.done, wave: b && !b.boss ? b.wave : 0, waves: RAID.waves, boss: !!(b && b.boss), t0: raidOn.t0, from: away ? away.scene : '' }; },   // (from: the scene it set out from)
     /** the band dungeons and whether the hero can raid each now (raid.js) */

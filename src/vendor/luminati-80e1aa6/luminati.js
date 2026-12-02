@@ -1550,7 +1550,10 @@ var ea = /* @__PURE__ */ new Set(["tree", "waterfall"]), ta = Object.freeze({
 			for (; !r.done;) o(n), yield, a = performance.now(), r = e.next();
 			return r.value;
 		}, l = this.level;
-		this.batching = e.isBigLevel(l) ? { ...ta } : null;
+		this.batching = e.isBigLevel(l) ? {
+			...ta,
+			...l.environment?.batching || {}
+		} : null;
 		let u = this.batching;
 		if (!ut() && dt(l) && (yield { wait: st() }), !ot() && mt(l) && (yield { wait: _t() }), yield* s(.08, Gn("game.load.textures")), this.textures.preload(), o("textures"), yield* s(.18, Gn("game.load.land")), this.terrain = yield* c(Yn(l, {
 			textures: this.textures,

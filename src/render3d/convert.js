@@ -738,6 +738,10 @@ const CITY_PIECE = { lamphall: 'solmere_lamphall', palace_rooms: 'solmere_palace
   highmarch_quarter: 'solmere_embassy_1', league_quarter: 'solmere_embassy_2', charter_quarter: 'solmere_embassy_1', coach_stand: 'solmere_coach', great_beacon: 'solmere_beacon', dry_basin: 'solmere_basin' };
 /** a storey of the kit (buildkit.js SOL_ST 0.44 kit units × world.js KIT_UNIT 5), and the walls' raise (heights '7') */
 const SOL_STOREY = 2.2, CITY_WALL_H = 3.5;
+/** the city's terrain in finer batches than a big level's (Luminati's BIG_LEVEL_BATCHING: 48-unit batches of 48,000
+ *  triangles, each drawn whole if any of it is in view; a tile's top is 32 triangles): 16-unit batches, the shadow
+ *  casters' 32 (the plan's §10: a town's cost wherever you stand; the vite tag reads environment.batching) */
+const CITY_BATCHING = { terrainChunk: 16, terrainExtent: 16, terrainTriangles: 12000, terrainMinTriangles: 3000, casterExtent: 32, casterTriangles: 24000 };
 function city(w) {
   const x0 = 0, y0 = 0, W = CITY_TILES / 2, D = CITY_TILES / 2;
   const X = (x) => r2((x - x0) / 2), Z = (y) => r2((y - y0) / 2);
@@ -862,7 +866,7 @@ function city(w) {
     add({ type: 'tree', x: r2(i + 0.5), z: r2(j + 0.5), collider: false, opts: { kind: hash('tk', i, j) % 3 ? 'oak' : 'pine', height: r2(3 + (hash('th', i, j) % 20) / 10), seed: hash('ts', i, j) % 997 } });
   }
   const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
-    environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false } });
+    environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false, batching: CITY_BATCHING } });
   return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D } };
 }
 
