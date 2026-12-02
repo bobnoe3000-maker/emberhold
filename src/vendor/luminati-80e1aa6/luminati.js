@@ -45119,7 +45119,11 @@ var ty = {
 			.035,
 			.055
 		],
-		dk: 1.6
+		dk: 1.6,
+		day: {
+			exposure: [.56, .68],
+			sat: 1
+		}
 	},
 	greenwood: {
 		dusk: {
@@ -45140,7 +45144,11 @@ var ty = {
 			.02,
 			.035,
 			.02
-		]
+		],
+		day: {
+			exposure: [.7, .66],
+			sat: 1
+		}
 	}
 }, ny = {}, ry = (e) => ny[e] ||= It.map((t) => {
 	let n = ty[e], r = t.night ?? 0, i = t.t >= 16.8 && t.t <= 20.5 ? (1 - .5 * r) * (n.dk || 1) : 0;

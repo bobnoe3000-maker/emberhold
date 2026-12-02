@@ -4036,14 +4036,18 @@ function heightsSky() {
 //   adds (-0.04, 0.05, 0.15) to every near-black after the saturation, and at night nearly all of the land is near black;
 //   day: the Fens' by day, the grade's exposure (the land's, the town's) and saturation (a share), full
 //   from 8 to 15.5 and gone by 6.5 and 17.5 (dayShare). The Fens critic set the land a tenth darker than the Vale, grey water
-//   and wet timber (docs/fens-critic-pass.md); on Luminati's raw day it measured 119 at Saltmere's gate against the Vale's 75
+//   and wet timber (docs/fens-critic-pass.md); on Luminati's raw day it measured 119 at Saltmere's gate against the Vale's 75.
+//   The Tidemark's and the Greenwood's the same way (docs/art-final-fixes.md "After the critic: the days"): 137 at
+//   Tollhaven's gate and 101 at Rookstead's on the raw day; their exposure down, their colour kept (sat 1: no critic of
+//   theirs set a day brightness; the Greenwood's day palette was the final critic's best). The Tidemark left a few steps
+//   over the Vale, its sea-light and pale sand
 const LAND_NIGHTS = {
   fens: { dusk: { sky: '#6c7a6e', ground: '#5a5440', sun: '#eab47c', far: '#7e8a7c' }, night: { sky: '#4c5e56', ground: '#1c2220', moon: '#a6b8ac', far: '#22302c' }, sat: [0.74, 0.66],
     lift: [1.25, 1.2], shade: [0.02, 0.04, 0.035], day: { exposure: [0.5, 0.64], sat: 0.75 } },
   tidemark: { dusk: { sky: '#6a788a', ground: '#5a4e46', sun: '#f0ac7c', far: '#808a96' }, night: { sky: '#4a586c', ground: '#1c2026', moon: '#a8b6c8', far: '#202a36' }, sat: [0.66, 0.66],
-    lift: [1.2, 1.2], shade: [0.015, 0.035, 0.055], dk: 1.6 },
+    lift: [1.2, 1.2], shade: [0.015, 0.035, 0.055], dk: 1.6, day: { exposure: [0.56, 0.68], sat: 1 } },
   greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: [0.82, 0.62],
-    lift: [1.45, 1.15], shade: [0.02, 0.035, 0.02] },
+    lift: [1.45, 1.15], shade: [0.02, 0.035, 0.02], day: { exposure: [0.7, 0.66], sat: 1 } },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
