@@ -7,7 +7,7 @@
 //   the stairs both ways, and each closed chest at a chest's height (0.8 units: the owner, 2026-11-12).
 // A subject passes when at least SEEN of it is in view (the rules: 0.5; a person half behind a corner still reads). Prints
 // each map's subjects, the hidden ones with what hid them, and the totals; exit 1 if any is under the bar (--warn: 0).
-//   node tools/capture/visibility.mjs [vale-town fens-town tidemark-town reach-town vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
+//   node tools/capture/visibility.mjs [vale-town fens-town tidemark-town reach-town solmere vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -24,7 +24,8 @@ export const MAPS = {
   tidemark: { scene: 'overland', region: 'tidemark' }, 'tidemark-town': { scene: 'town', region: 'tidemark' },
   greenwood: { scene: 'overland', region: 'greenwood' }, 'greenwood-town': { scene: 'town', region: 'greenwood' },   // (v1.167)
   'heights-town': { scene: 'town', region: 'heights' },   // (Frosthold: H2, docs/heights-plan.md)
-  'reach-town': { scene: 'town', region: 'reach' },   // (Ashgate: the final critic had to add it to a scratch copy, docs/art-critic-pass-final.md)
+  'reach-town': { scene: 'town', region: 'reach' },
+  solmere: { scene: 'city' },   // (Solmere, the city: docs/solmere-plan.md C2; every door, stand-in station, signpost and the step inside each gate)   // (Ashgate: the final critic had to add it to a scratch copy, docs/art-critic-pass-final.md)
   'barrows-f1': { scene: 'dungeon', site: 'barrows', floor: 0 }, 'barrows-f2': { scene: 'dungeon', site: 'barrows', floor: 1 },
   'keep-f1': { scene: 'dungeon', site: 'wickham_keep', floor: 0 }, 'keep-f2': { scene: 'dungeon', site: 'wickham_keep', floor: 1 },
   'chapel-f1': { scene: 'dungeon', site: 'sunken_chapel', floor: 0 }, 'chapel-f2': { scene: 'dungeon', site: 'sunken_chapel', floor: 1 },
@@ -89,7 +90,13 @@ export async function survey(page, name) {
     const s = globalThis.__sim, w = s.world, h = globalThis.__world3d, P = s.state.player, subj = [], clearOfWays = globalThis.__clearOfWays;
     const add = (id, x, y, tall) => { if (Number.isFinite(x) && Number.isFinite(y)) subj.push({ id, x, y, ...(tall ? { tall } : {}) }); };
     add('spawn', P.x, P.y);
-    if (w.kind === 'town') {
+    if (w.city) {   // (Solmere, plan §3 rule 9: every door, every stand-in station, every signpost and the step inside each gate)
+      const { STATIONS } = await import('/src/sim/solmere.js');
+      for (const pl of w.places || []) if (pl.door) add(`door:${pl.id}`, pl.door[0] + 0.5, pl.door[1] + 0.5);
+      for (const st of STATIONS) add(`station:${st.id}`, st.x + 0.5, st.y + 0.5);
+      for (const sp of w.signposts || []) add(`signpost:${sp.id}`, sp.x + 0.5, sp.y + 1.5);
+      for (const g of w.cityGates || []) add(`gate:${g.id}`, g.inside[0] + 0.5, g.inside[1] + 0.5);
+    } else if (w.kind === 'town') {
       const { ENV_FOOT } = await import('/src/sim/envfoot.js'), TOWN = await (await fetch('/tools/actor-lab/town.json')).json();
       const st = (w.structs || []);
       for (const n of w.npcs || []) add(`npc:${n.id}`, n.x, n.y);

@@ -318,7 +318,7 @@ export function createRenderer(canvas, sim, input) {
       outMap = null; envGen++;
     }).catch(() => envAtlases.delete(name));
   }
-  const wantAtlases = () => [loadAtlas('env'), sim.world.kind !== 'dungeon' ? loadAtlas('town-' + (sim.world.region || 'vale')) : null];   // env carries the dungeon's stair too
+  const wantAtlases = () => [loadAtlas('env'), sim.world.kind !== 'dungeon' && !sim.world.city ? loadAtlas('town-' + (sim.world.region || 'vale')) : null];   // env carries the dungeon's stair too (Solmere has no cards: its kit is merged in 3D, docs/solmere-plan.md C2)
   firstLoads.push(...wantAtlases());
   // bolts: tiny emissive sprites (firebolt ember, soul-bolt violet, a goblin's hex green, crossbow quarrel steel)
   const bolts = {};

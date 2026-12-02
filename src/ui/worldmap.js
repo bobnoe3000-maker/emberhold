@@ -18,7 +18,7 @@
 import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB, fogLifted, fogFrontier } from './wallmap.js';
 import { PAR } from '../sim/stars.js';
 import { LANDS } from '../sim/regions.js';
-import { COACH, trip, townOf } from '../sim/coach.js';
+import { COACH, trip, townOf, fromOf } from '../sim/coach.js';
 import { SITES, siteOpen, levelBand, floorWords } from '../sim/sites.js';
 import { BOSSES, bossAway } from '../sim/battle.js';
 import { NPCS } from '../sim/npcs.js';
@@ -100,7 +100,7 @@ const CSS = `
 #coachCard span { display: block; font: italic 14px/1.5 Georgia, serif; color: #d8ccb8; }
 `;
 // what each coach stop is (sim/coach.js COACH; outdoor.js builds them)
-const STOP = { thornwick: 'a walled town · five services', saltmere: 'a waystation · five services', ashgate: 'a walled town · five services' };
+const STOP = { thornwick: 'a walled town · five services', saltmere: 'a waystation · five services', ashgate: 'a walled town · five services', solmere: 'the dead capital · five services in its quarters' };
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five'];
 const lower = (/** @type {string} */ s) => s.replace(/^The /, 'the ');
 // the wall map is drawn for a wall: at a phone's width its words are too small to read, so it opens larger, scrolled to
@@ -181,7 +181,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       pins = worldPins();
       place(map, pins, WALL.w, 0, 0);
       progTags(map);
-      const at = PLACES[townOf(region())];
+      const at = PLACES[fromOf(S(), sim.world)] || PLACES[townOf(region())];   // (in Solmere: the city's own stop)
       // scrolled to where you are, with "you are here" (west of the pin) wholly in view
       // (v1.143) and the next land up the climb with it, where both fit across the view: the way on is in sight
       const ci = CLIMB.findIndex((L) => L.id === region()), nx = ci >= 0 && CLIMB[ci + 1] ? PLACES[CLIMB[ci + 1].town] : null;
@@ -361,12 +361,12 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
 
   // ── the Old Provinces: the coach's stops in the open lands ─────────────────────────────────────────────────────────
   function worldPins() {
-    const here = townOf(region()), inTown = sim.world.kind === 'town', q = questAt(), out = [];
+    const here = fromOf(S(), sim.world), inTown = sim.world.kind === 'town', q = questAt(), out = [];   // (in Solmere: the city, its own stop)
     for (const id of Object.keys(COACH)) {
       const land = COACH[id].land; if (!sim.landOpen(land) || !PLACES[id]) continue;
       const [x, y] = PLACES[id];
       out.push({ key: id, kind: 'stop', id, land, x, y, tap: true, cls: S().reached.has(id) ? 'lit' : 'dim', label: '',
-        here: id === here ? (inTown ? 'you are here' : `you are in ${lower(LANDS[land].name)}`) : '', star: !!(q && q.land === land && townOf(land) === id),
+        here: id === here ? (inTown ? 'you are here' : `you are in ${lower(LANDS[land].name)}`) : '', star: !!(q && q.land === land && townOf(land) === id && !COACH[id].scene),
         west: true });   // (the wall map writes a town's name under its mark and its sites' round it; west of Emberfall's towns is open land and the coast: "you are here" goes there, pass 13)
     }
     for (const G of ringsShown()) { const C = CAMP_BY[G.camp], [x, y] = EMBERFALL[G.region](C.x, C.y); out.push(ringPin(x, y, G)); }
@@ -406,10 +406,10 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       const base = { key: p.kind + ':' + p.id, kind: p.kind, id: p.id, x: p.x, y: p.y, tap: true, here: '', star: false };
       if (p.kind === 'site') out.push({ ...base, label: SITES[p.id].name, cls: S().sitesEntered.has(p.id) ? '' : 'fresh', star: !!(q && q.site === p.id), stars: PAR[p.id] ? starsAt(p.id) : null,
         here: w.kind === 'dungeon' && S().site === p.id ? 'you are here' : '' });
-      else if (p.kind === 'town') out.push({ ...base, label: LANDS[r].town, cls: S().reached.has(townOf(r)) ? 'lit' : 'dim', star: !!(q && q.land === r && !q.site), here: w.kind === 'town' ? 'you are here' : '' });
+      else if (p.kind === 'town') out.push({ ...base, label: LANDS[r].town, cls: S().reached.has(townOf(r)) ? 'lit' : 'dim', star: !!(q && q.land === r && !q.site), here: w.kind === 'town' && !w.city ? 'you are here' : '' });   // (Solmere isn't the land's town)
       // (v1.146 critic: a way out stands past the land's edge, and the picture's crop cut its pin off, the Vale's to the
       // Fens wholly) held 4 tiles inside the picture's frame
-      else if (p.id === 'solmere') out.push({ ...base, x: Math.min(Math.max(p.x, L.x0 + 4), L.x0 + L.w - 4), y: Math.min(Math.max(p.y, L.y0 + 4), L.y0 + L.h - 4), label: 'to Solmere', cls: '' });   // (v1.150: the crossroads)
+      else if (p.id === 'solmere') out.push({ ...base, x: Math.min(Math.max(p.x, L.x0 + 4), L.x0 + L.w - 4), y: Math.min(Math.max(p.y, L.y0 + 4), L.y0 + L.h - 4), label: 'to Solmere', cls: '', here: w.city ? 'you are in Solmere' : '' });   // (v1.175: the road into the city)
       else if (LANDS[p.id]) out.push({ ...base, x: Math.min(Math.max(p.x, L.x0 + 4), L.x0 + L.w - 4), y: Math.min(Math.max(p.y, L.y0 + 4), L.y0 + L.h - 4),
         label: `to ${lower(LANDS[p.id].name)}`, cls: sim.landOpen(p.id) ? '' : 'off', star: !!(q && q.land === p.id && q.land !== r) });
     }
@@ -429,9 +429,9 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       card.append(row); if (why) card.append(el('div', 'why', why));
     };
     if (p.kind === 'stop') {
-      card.append(el('h3', '', COACH[p.id].name), el('div', 'sub', `${LANDS[p.land].name} · ${STOP[p.id] || 'a town'}`));
+      card.append(el('h3', '', COACH[p.id].name), el('div', 'sub', COACH[p.id].scene ? STOP[p.id] : `${LANDS[p.land].name} · ${STOP[p.id] || 'a town'}`));   // (Solmere: in no land's square)
       if (qt) card.append(el('div', 'sub q', `★ ${qt}`));
-      const from = townOf(region()), inTown = sim.world.kind === 'town';
+      const from = fromOf(S(), sim.world), inTown = sim.world.kind === 'town';
       if (p.id === from && inTown) { info.textContent = 'You are here.'; row.append(info); card.append(row); return; }
       // (v1.142: from anywhere above ground; out on a land the fare adds the way to its town gate: sim/coach.js trip)
       const t = trip(S(), sim.world, p.id);
@@ -486,7 +486,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
         card.append(st, el('div', 'sub', n >= 3 ? 'Every star taken.' : `★ the end reached · ★★ inside ${ok} min · ★★★ inside ${qk} min with nobody down`));
       }
     } else if (p.kind === 'town') card.append(el('h3', '', LANDS[r].town), el('div', 'sub', STOP[townOf(r)] || 'a town'));
-    else if (p.id === 'solmere') card.append(el('h3', '', 'Solmere'), el('div', 'sub', 'the dead capital, where the imperial roads meet'));
+    else if (p.id === 'solmere') card.append(el('h3', '', 'Solmere'), el('div', 'sub', sim.world.city ? 'the dead capital: you are in it' : 'the dead capital, where the imperial roads meet'));
     else card.append(el('h3', '', LANDS[p.id].name), el('div', 'sub', sim.landOpen(p.id) ? 'the road there' : 'the road is shut'));
     if (qt) card.append(el('div', 'sub q', `★ ${qt}`));
     // Walk there: the compass's own rows (sim travel.js), so the walk is the one the compass would make
@@ -499,9 +499,9 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     } else if (w.kind === 'town' && p.kind === 'site') {
       const o = sim.destinations({ inSquare: inSquare() }).find((d) => d.id === 'road-out');
       if (o) { go = { type: 'goto', tx: o.tx, ty: o.ty, near: o.near, then: null, label: SITES[p.id].name, journey: 'delve', site: p.id }; steps = 'by the road out'; }
-    } else if (w.kind === 'town') why = p.kind === 'town' ? '' : 'Take the road out first.';
+    } else if (w.kind === 'town') why = p.kind === 'town' && !w.city ? '' : 'Take the road out first.';
     else why = floorWords(w.site).out;
-    if (p.kind === 'town' && w.kind === 'town') { info.textContent = 'You are here.'; row.append(info); card.append(row); return; }
+    if ((p.kind === 'town' && w.kind === 'town' && !w.city) || (p.id === 'solmere' && w.city)) { info.textContent = 'You are here.'; row.append(info); card.append(row); return; }   // (Solmere: the land's town is a road away)
     if (go) info.append(p.kind === 'site' ? 'On this road' : 'The way', el('br'), el('em', '', steps));
     button('Walk there', 'walk', go ? '' : why || 'No way there from here.', () => { if (go) sim.commands.push(go); close(); });
   }

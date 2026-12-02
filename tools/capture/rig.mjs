@@ -15,7 +15,7 @@
 //   node tools/capture/rig.mjs [preset|shots.json] [--out dir] [--dpr 1|2]
 //                              [--base http://localhost:8080] [--sheet] [--settle 40]
 //
-// presets: vale-rooms (every space of the Vale's authored dungeon floors, at: "part:<id>"), vale (the Hollow Vale for art critic pass 19: Thornwick and the Vale at each hour, a fighting room on six
+// presets: solmere (the city: the arrival at each hour, the Basin, each service's door, the Muster Yard, a gate, the breach), vale-rooms (every space of the Vale's authored dungeon floors, at: "part:<id>"), vale (the Hollow Vale for art critic pass 19: Thornwick and the Vale at each hour, a fighting room on six
 // dungeon floors), vale-hours, vale-dungeons, smoke (one of each). A shots file is a JSON array of
 //   { "name": "barrows-f1", "scene": "dungeon", "site": "barrows", "floor": 1, "region": "vale",
 //     "tod": "dusk", "crop": [w, h] (CSS px round what "at" stood by: a chest), "flags": { id: true } (the story as of the shot: set before it settles), "done": [quest id, …] (given as done, the world built again), "at": "room" | "medium" | "entrance" | "spawn" | "chest" | "part:<plan space id>[@dx,dy]" | [x, y], "hud": false, "bright": 1.2 }
@@ -51,6 +51,12 @@ const PRESETS = {
   smoke: [{ name: 'town-day', scene: 'town', region: 'vale', tod: 'day', at: 'spawn' }, { name: 'barrows-f0', scene: 'dungeon', site: 'barrows', floor: 0, tod: 'dusk', at: 'room' }],
 };
 PRESETS.vale = [...PRESETS['vale-hours'], ...PRESETS['vale-dungeons']];
+// (Solmere, docs/solmere-plan.md C2: the arrival by the coach stand at each hour, the Basin, each service's door (the hero
+// two tiles out on its forecourt), the Muster Yard, the Quarry Gate from inside and the breach with the Long Quay)
+{ const C = { scene: 'city', region: 'reach' }, door = (id, x, y, dx = 0, dy = 2) => ({ name: `solmere-${id}`, ...C, tod: 'day', at: [x + 0.5 + dx, y + 0.5 + dy] });
+  PRESETS.solmere = [...HOURS.map((tod) => ({ name: `solmere-arrival-${tod}`, ...C, tod, at: [206.5, 222.5] })), { name: 'solmere-basin', ...C, tod: 'dusk', at: [204.5, 238.5] },
+    door('lamphall', 127, 142), door('palace_rooms', 276, 142), door('mint_forge', 292, 221, 2, 0), door('chandlery', 190, 318, 2, 0), door('hospice', 143, 272, 2, 0),
+    door('muster_yard', 208, 150, 0, 0), { name: 'solmere-quarry_gate', ...C, tod: 'day', at: [56.5, 250.5] }, { name: 'solmere-breach', ...C, tod: 'dusk', at: [196.5, 76.5] }]; }
 const SHOTS = PRESETS[WHAT] || JSON.parse(readFileSync(WHAT, 'utf8'));
 
 // the repo served, as the browser suite serves it (ES modules need a server)
@@ -74,7 +80,7 @@ const PAGE = {
    *  built: Emberlit's bake done and, with Luminati, its level */
   async goTo(s) {
     const sim = globalThis.__sim, w = sim.world, want = { scene: s.scene, region: s.region || w.region || 'vale', site: s.site || w.site, depth: s.floor ?? 0 };
-    const here = sim.state.scene === want.scene && (want.scene === 'dungeon' ? w.site === want.site && w.depth === want.depth : (w.region || 'vale') === want.region);
+    const here = sim.state.scene === want.scene && (want.scene === 'dungeon' ? w.site === want.site && w.depth === want.depth : want.scene === 'city' || (w.region || 'vale') === want.region);   // (the city: one, whatever land you came from)
     const loads = globalThis.__world3d ? globalThis.__world3d.state.loads : 0;
     // ("done": quests given as done as of the shot, e.g. ["ch5_paid_in_full"]: someone out on the land after it, Sister Hild;
     // the world built again with them)

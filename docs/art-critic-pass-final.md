@@ -9,8 +9,8 @@ items from earlier docs are listed once at the end, not reported again as new.
 
 ## Since this pass
 
-Taken up the same day, after the doc was written (the scores below are as found, before these; items 1–3 and 6 of
-"What I'd do next" are done, 4 in part, the rest open):
+Taken up the same day and the next, after the doc was written (the scores below are as found, before these; all eight
+of "What I'd do next" are done, and the Tidemark's and the Greenwood's days with them):
 
 - **H1 fixed.** `src/render3d/hybrid.js` `regionOfWorld`: a dungeon is built under its site's region (`sites.js`), the
   page's only as a last resort (test: `test/render3d.test.mjs`). The 52 dungeon shots again, as played (the page
@@ -29,6 +29,19 @@ Taken up the same day, after the doc was written (the scores below are as found,
   Toadking's Mound, the Mere Tower and the First Barn have their fill lifted (`convert.js` `SITE_LIFT`) to 25–32 mid.
   The Undervaults' first floor already reads 27–28 with H1 fixed. Numbers and the sheet: art-final-fixes.md "After the
   critic: the nights graded", `img/final-critic/nights-after.jpg`.
+- **M (numbers) done** (2026-12-02): a target's hits within half a second fold into one rising number, at most 1.2 s
+  (`src/render/overlayfit.js`); numbers over the boss at once, Glass Prior max 4 → 2, the Vessel 5 → 2
+  (`img/final-critic/numbers-merged.jpg`). **Name labels** kept whole in the frame and stepped apart (`labels.jpg`);
+  Ashgate and the Mere Tower in `visibility.mjs`, none under half in view.
+- **The Root Granary's first floor is its own** (2026-12-02): it had been written room for room on Hollin Ford Barn's
+  template in the same kit; now the Tithe Road's last mile, 40 % of the ground in common (was 100 %), pace 10.8 min, the
+  Warden 12/12 (`granary-own.jpg`, greenwood-plan.md §4d). Other template twins in a shared kit stay open: the Drowned
+  Mole, the Lamp Fort and the Old Eel Wharf; Highmarch and the High Ramparts.
+- **The days** (2026-12-02): the Tidemark's and the Greenwood's land by day brought into line, Tidemark gate 137 → 87,
+  Tollhaven 105 → 78, Greenwood gate 101 → 76, Rookstead 110 → 81, dawn and dusk unmoved (`days-after.jpg`,
+  art-final-fixes.md "After the critic: the days"). The Heights by day, 134, is the bright one left.
+- **The ending's cards have pictures** (2026-12-02): an in-game frame each, one grade, above the heading, fitting a
+  390 × 844 phone without scrolling (`ending-cards.jpg`, ember-throne-plan.md §5).
 - **L (copy) fixed.** The credits no longer show repo paths, decision ids, URLs or dates. Since 2026-12-02 (the owner:
   "Credits, as 'No Studios' also add credits for assets and [the Luminati] engine used") they're authored in
   `content/ending.json`: made by No Studios, then the engine, the art, the sound, the type and the code, each with its

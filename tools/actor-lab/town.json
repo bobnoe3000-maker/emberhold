@@ -3027,7 +3027,11 @@
       "build": "coach",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        1.0,
+        0.6
+      ]
     },
     {
       "id": "solmere_signpost",
@@ -3051,7 +3055,11 @@
       "build": "lamphall",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        3.4,
+        2.6
+      ]
     },
     {
       "id": "solmere_hospice",
@@ -3059,7 +3067,11 @@
       "build": "hospice",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        2.8,
+        3.4
+      ]
     },
     {
       "id": "solmere_chandlery",
@@ -3067,7 +3079,11 @@
       "build": "chandlery",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        2.4,
+        2.6
+      ]
     },
     {
       "id": "solmere_palace",
@@ -3075,7 +3091,11 @@
       "build": "palace",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        4.0,
+        2.8
+      ]
     },
     {
       "id": "solmere_mint",
@@ -3083,7 +3103,11 @@
       "build": "mint",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        3.0,
+        3.4
+      ]
     },
     {
       "id": "solmere_exchange",
@@ -3091,7 +3115,11 @@
       "build": "exchange",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        3.8,
+        2.8
+      ]
     },
     {
       "id": "solmere_treasury",
@@ -3099,7 +3127,11 @@
       "build": "treasury",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        2.8,
+        2.8
+      ]
     },
     {
       "id": "solmere_signal",
@@ -3107,7 +3139,11 @@
       "build": "signal",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        1.6,
+        1.4
+      ]
     },
     {
       "id": "solmere_archive",
@@ -3115,7 +3151,11 @@
       "build": "archive",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        3.4,
+        3.8
+      ]
     },
     {
       "id": "solmere_bowloffice",
@@ -3123,7 +3163,11 @@
       "build": "bowloffice",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        1.4,
+        1.0
+      ]
     },
     {
       "id": "solmere_curtainy",
@@ -3173,7 +3217,11 @@
       "build": "embassy",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        3.0,
+        2.4
+      ]
     },
     {
       "id": "solmere_embassy_2",
@@ -3181,7 +3229,11 @@
       "build": "embassy",
       "style": "solmere",
       "seed": 2,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        2.8,
+        3.4
+      ]
     }
   ]
 }

@@ -1823,6 +1823,7 @@ reproduce any battle for validation.
 | **Character window** (v1.2) | Tap a party card. Tabs: Gear · Stats (spend points) · Skills (ranks, auto-cast, stance) · Bag · Info. |
 | **Dialogue** (v1.2) | Bottom sheet: portrait, lines, up to 4 choices, quest offer cards. |
 | **Journal** (v1.2) | Active · Available · Completed · Chronicle · Discoveries; Track pins the compass. |
+| **Solmere** (v1.175, [solmere-plan.md](./solmere-plan.md) §4, §7) | The bar of the five services is up everywhere inside the walls: a service you're at opens at once, one you're not walks you to its door (the button lit, *Walking to the Mint Forge · 14 s* over the bar) and opens there; a tap on the world or the stick ends the walk; a sheet goes when you walk off its door. A signpost (or the compass's *Every place*) lists every place and gate with its quarter and its walk; the places that aren't a service have a small sheet each (the Muster Yard: Party Up; the Exchange: the Bowl's slate, the raid groups, the Wall; the Archive: the Chronicle; the Bowl's office; the Long Quay: Wenna's punt; the coach stand: the coach), the held ones a line. Your companions' cards collapse to two 70 px chips (portrait, class sigil, FTR 30, name, rank in words). A card on the first arrival says the crowd is part stand-ins. |
 
 Everything that matters sits in the lower two-thirds of the screen, within thumb reach.
 
@@ -2092,6 +2093,8 @@ The owner's decisions of 2026-10-04 ([world-map-proposal.md](./world-map-proposa
   - **No fights:** no spawn points, camps, road events or rooms inside the walls.
   - **Companions hidden:** only the hero is seen in the city. The companions stay in the party and the save, held on the
     hero's tile, still; at every way out they fall in beside the hero again. Hiring, the bench and wages work as in a town.
+  - **Getting about** (solmere-plan.md step C3): the bar walks you to a far service and opens it at its door, the signposts
+    list every place with its walk, and the other places have sheets of their own (§13, *Solmere*).
 - **The Bowl:** async company against company first; server-picked opponents, one try a pairing a day, your own
   account's companies never in your pool, levels evened by bracket (15–29, 30–44, 45–59, 60–75), crowd control
   halved against companies, written rivals offline. It pays **marks of the Bowl** from verified bouts only (a

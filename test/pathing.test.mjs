@@ -104,3 +104,26 @@ test('companions at ease keep their bodies off the walls (Ashgate, walked about 
   assert.ok(samples > 1000, `${samples} samples`);
   assert.equal(bad, 0, `${bad} of ${samples} companion samples with a body on a wall's tile`);
 });
+
+// Solmere (docs/solmere-plan.md C2): one level, whole; its walls raised on the cells the sim walls; every building of the
+// kit on tiles the sim walls (the signposts, the muster posts, the quay's posts and punt, and the Dry Basin's octagon on the
+// sim's round, and a gatehouse's arch over its way, are the only pieces off them)
+test('Solmere: one level within Luminati\'s tagged limit, its walls and buildings where the sim walls', async () => {
+  const { CITY_TILES } = await import('../src/render3d/convert.js');
+  const w = createOutdoor(SEED, 'city'), c = convertWorld(w), L = c.level, { x: X0, y: Y0 } = c.origin;
+  assert.equal(L.width, CITY_TILES / 2); assert.equal(L.depth, CITY_TILES / 2); assert.ok(L.width <= 192, 'over the tagged MAX_SIZE');
+  let raised = 0;
+  for (let j = 0; j < L.depth; j++) for (let i = 0; i < L.width; i++) {
+    if (parseInt(L.heights[j][i], 36) <= 2) continue;
+    const tx = X0 + 2 * i, ty = Y0 + 2 * j; raised++;
+    assert.ok([[0, 0], [1, 0], [0, 1], [1, 1]].every(([dx, dy]) => blocked(w, tx + dx, ty + dy)), `the cell at ${tx},${ty} is raised but the sim walks some of it`);
+  }
+  assert.ok(raised > 1000, `the circuit and the rubble raised: ${raised} cells`);
+  const pieces = c.sprites.find((s) => s.city).city.pieces, OFF = /solmere_(signpost|musterpost|quay|punt|curtain|basin|gatehouse|arch)/;
+  assert.ok(pieces.length > 400, `${pieces.length} pieces`);
+  for (const p of pieces) {
+    if (OFF.test(p.id)) continue;
+    const x0 = Math.ceil(p.x * 2 + X0 - p.sx * 5 - 1e-6), x1 = Math.floor(p.x * 2 + X0 + p.sx * 5 + 1e-6), y0 = Math.ceil(p.z * 2 + Y0 - p.sz * 5 - 1e-6), y1 = Math.floor(p.z * 2 + Y0 + p.sz * 5 + 1e-6);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) assert.ok(blocked(w, x, y), `${p.id} at ${p.x},${p.z} stands on ${x},${y}, which the sim walks`);
+  }
+});

@@ -43,6 +43,7 @@ import { setFogStart } from '../src/game/AtmosphereFog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeBuilding } from './buildkit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeShadowOnly } from '../src/engine/world/ShadowCasters.js';   // (Solmere's cells: a depth-only proxy a cell, buildCity)
 import { rockGeom } from '../src/engine/world/props/SmallProps.js';   // (the pass's faceted rock: buildPass)
 import { buildBroadleaf } from '../src/engine/world/props/Trees.js';   // (Rookstead's great oak: buildGreatOak)
 import ENV_LIST from './env.json';
@@ -617,10 +618,12 @@ function kitPiece(e, x, y, z) {
 // its footprint in kit units along x and z, as drawn; rot a quarter turn or none)
 const CITY_CELL = 32;
 const cityTpl = new Map();
-const matKey = (m) => `${m.map?.uuid || '-'}|${m.color?.getHexString?.() || ''}|${m.side}|${m.flatShading ? 1 : 0}|${m.vertexColors ? 1 : 0}|${m.emissive?.getHexString?.() || ''}`;
+/** a part's family: the glass (the world's, lit at dusk), the forge's fire, a texture (all its tints one material: each
+ *  part's colour in its vertices), or flat colour (one material for every untextured part) */
+const famOf = (m, glow) => (glow ? 'glass' : m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0 && m.emissiveIntensity > 0 ? 'fire' : m.map ? 'map:' + m.map.uuid : 'flat');
 function cityTemplate(e) {
   let t = cityTpl.get(e.id); if (t) return t;
-  const src = makeBuilding(e.build, e.style, e.seed || 1, false); src.updateMatrixWorld(true);
+  const src = makeBuilding(e.build, e.style, e.seed || 1, false, e.size || null); src.updateMatrixWorld(true);
   const by = new Map();
   src.traverse((o) => {
     if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;
@@ -629,8 +632,11 @@ function cityTemplate(e) {
     geo.applyMatrix4(o.matrixWorld);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k) || (k === 'color' && !m.vertexColors)) geo.deleteAttribute(k);
-    const key = glow ? 'glass' : matKey(m);
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    const n = geo.attributes.position.count, col = new Float32Array(n * 3), c = m.color || { r: 1, g: 1, b: 1 };
+    for (let v = 0; v < n; v++) { col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const key = famOf(m, glow);
     if (!by.has(key)) by.set(key, { key, m, geos: [] });
     by.get(key).geos.push(geo);
   });
@@ -640,28 +646,45 @@ function cityTemplate(e) {
 const _ctm = new THREE.Matrix4(), _ctq = new THREE.Quaternion(), _cts = new THREE.Vector3(), _ctp = new THREE.Vector3(), _cty = new THREE.Vector3(0, 1, 0);
 function buildCity(pieces) {
   const root = new THREE.Group(); root.name = 'ember:city';
-  const glass = game.world?.glassMaterial || null, mats = new Map(), cells = new Map(), made = [];
-  const grade = (m) => { const c = m.clone(); c.onBeforeCompile = (sh) => { sh.uniforms.uGrade = { value: new THREE.Vector4(0.22, KIT_LIFT * 0.97, KIT_LIFT * 0.94, KIT_LIFT * 0.9) };
-    sh.fragmentShader = 'uniform vec4 uGrade;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(L), uGrade.x) * uGrade.yzw; }'); };
-    c.customProgramCacheKey = () => 'kitgrade:city'; made.push(c); return c; };
+  const glass = game.world?.glassMaterial || null, mats = new Map(), cells = new Map(), shadows = new Map(), made = [];
+  // a family's material: its texture under the parts' vertex colours, graded as a kit piece is (kitPiece), both faces (the
+  // kit's roofs and gable ends are single sheets)
+  const famMat = (q) => {
+    if (q.key === 'glass' && glass) return glass;
+    let m = mats.get(q.key); if (m) return m;
+    m = q.key === 'fire' ? q.m.clone() : new THREE.MeshStandardMaterial({ map: q.m.map || null, vertexColors: true, roughness: q.m.roughness ?? 1, metalness: q.m.metalness ?? 0, side: THREE.DoubleSide });
+    if (q.key !== 'fire') { m.onBeforeCompile = (sh) => { sh.uniforms.uGrade = { value: new THREE.Vector4(0.22, KIT_LIFT * 0.97, KIT_LIFT * 0.94, KIT_LIFT * 0.9) };
+      sh.fragmentShader = 'uniform vec4 uGrade;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(L), uGrade.x) * uGrade.yzw; }'); };
+      m.customProgramCacheKey = () => 'kitgrade:city'; }
+    made.push(m); mats.set(q.key, m); return m;
+  };
   let tris = 0;
   for (const p of pieces) {
     const e = KIT.get(p.id); if (!e) continue;
     const turn = Math.abs(Math.sin(p.rot || 0)) > 0.5 || !!e.faceX, rot = (p.rot || 0) + (e.faceX ? Math.PI / 2 : 0);
-    _ctp.set(p.x, p.y ?? GROUND_Y_CITY, p.z); _ctq.setFromAxisAngle(_cty, rot); _cts.set(KIT_UNIT * (turn ? p.sz : p.sx), KIT_UNIT * (p.sy || 1), KIT_UNIT * (turn ? p.sx : p.sz));
+    _ctp.set(p.x, p.y ?? GROUND_Y_CITY, p.z); _ctq.setFromAxisAngle(_cty, rot); const nw = e.size ? e.size[0] : 1, nd = e.size ? e.size[1] : 1;   // (a piece built to its own size: scaled only by what's left)
+    _cts.set((KIT_UNIT * (turn ? p.sz : p.sx)) / nw, KIT_UNIT * (p.sy || 1), (KIT_UNIT * (turn ? p.sx : p.sz)) / nd);
     _ctm.compose(_ctp, _ctq, _cts);
     const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`;
     for (const q of cityTemplate(e)) {
       const k = ck + '#' + q.key; let b = cells.get(k); if (!b) cells.set(k, (b = { q, geos: [] }));
       const g = q.geo.clone(); g.applyMatrix4(_ctm); b.geos.push(g); tris += g.attributes.position.count / 3;
+      if (q.key !== 'glass') { let sh = shadows.get(ck); if (!sh) shadows.set(ck, (sh = [])); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', g.attributes.position); sh.push(pg); }
     }
   }
   for (const [k, { q, geos }] of cells) {
     const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const g of geos) if (g !== geo) g.dispose(); if (!geo) continue;
-    let m = q.key === 'glass' && glass ? glass : mats.get(q.key); if (!m) mats.set(q.key, (m = grade(q.m)));
-    const mesh = new THREE.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = `ember:city:${k}`; root.add(mesh);
+    const mesh = new THREE.Mesh(geo, famMat(q)); mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = `ember:city:${k}`; root.add(mesh);
   }
-  root.userData.stats = { pieces: pieces.length, cells: new Set([...cells.keys()].map((k) => k.split('#')[0])).size, meshes: root.children.length, tris: Math.round(tris) };
+  // the shadows: one depth-only proxy a cell, every part's positions merged (Luminati's own way, ShadowCasters.js): a draw a
+  // cell in the sun's pass, not one a material
+  const proxyMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); made.push(proxyMat);
+  for (const [ck, list] of shadows) {
+    const geo = list.length > 1 ? mergeGeometries(list) : list[0]; if (!geo) continue;
+    const mesh = new THREE.Mesh(geo, proxyMat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.name = `ember:cityshadow:${ck}`;
+    makeShadowOnly(mesh, [game.lighting.sun]); root.add(mesh);
+  }
+  root.userData.stats = { pieces: pieces.length, cells: shadows.size, meshes: root.children.length - shadows.size, tris: Math.round(tris) };
   root.userData.dispose = () => { for (const o of root.children) o.geometry.dispose(); for (const m of made) m.dispose(); };
   cityStats = root.userData.stats;
   return root;

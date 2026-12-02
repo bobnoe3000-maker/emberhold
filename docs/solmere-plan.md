@@ -341,6 +341,44 @@ scene is 380 × 380. **C2 starts with a spike** that decides between:
 
 If a gate is missed: the far band as sprites, then the drawn cap 20 → 14, then the day's 48 → 36.
 
+### 10a. C2's spike: one level (2026-12-02)
+
+**Decided: one level, the whole scene, 190 × 190 of Luminati's units** (380 of our tiles: `convert.js` `CITY_TILES`;
+Luminati's `LevelFormat` `MAX_SIZE` tagged 128 → 192 at build, `tools/render3d/vite.config.mjs`; `MAX_TILES` stays 256
+for every other map). Not sectors.
+
+Measured in the game on Luminati (Chromium, SwiftShader, 390 × 844 at DPR 1, this box; draws and triangles counted at the
+WebGL context, every pass, as `figperf.mjs`; memory the browser's PSS, every process, as `memwalk.mjs`; the build
+`hybrid.js`'s `timing.load`). The stand-ins were the city as the sim builds it (C1's world) converted two ways: **A**,
+every walled cell raised as terrain (the lower bound: no buildings); **B**, a Luminati house of two storeys on every lot
+of every block, 550 of them (an upper bound: Luminati's houses are four to eight times the kit's triangles). Each whole,
+and each as a **sector**: the 128-unit crop round the Basin a four-sector plan would build. (The stand-ins' loads ran two
+at a time: their build times are each other's company, the as-built rows alone.)
+
+| | Level | Build (ms) | PSS settled → in play (MB) | At the Basin: draws · triangles |
+|---|---|---|---|---|
+| Thornwick, the square (the budget) | 88 × 68 | 6,098 | 677 → 1,034 | **426 · 722,529** |
+| the Vale overland | 128 × 128 | 7,068 | 836 → 871 | 414 · 921,960 |
+| A, whole | 190 × 190 | 11,771* | 738 → 827 | 182 · 916,983 |
+| A, a sector | 128 × 128 | 8,729* | 612 → 703 | 169 · 867,713 |
+| B, whole | 190 × 190 | 19,001* | 1,030 → 1,079 | 265 · 1,398,897 |
+| B, a sector | 128 × 128 | 16,044* | 869 → 1,018 | 271 · 1,424,733 |
+| **as built (C2)**, whole | 190 × 190 | 6,771–9,115 | 875–915 → 934–995 | **303 · 603,391** |
+
+\* two loads at once.
+
+- **A frame costs the same whole or in sectors** (182 against 169 draws, 917k against 868k triangles): Luminati's
+  big-level batching culls what's off screen either way. What a frame costs is what's in view, and that's the converter's.
+- **Memory:** the whole level is 126–161 MB over one sector; but a sector plan keeps two built at a seam (the one you're in
+  and the next, built ahead: hybrid.js's `AHEAD_S`, or a 9–16 s build at the seam), 2 × 612–869 MB, more than one whole
+  level. **No seam, no hitch.**
+- **What it cost to get the frame down** (both in the as-built row): Luminati batches a big level's terrain in 48-unit
+  pieces of up to 48,000 triangles, each drawn whole if any of it is in view, and a tile's top is 32 triangles: stand-in A
+  drew 917k triangles of bare ground. The city's level asks for 16-unit pieces (`environment.batching`, read by a second
+  tag on `World.js`; no other level has one): 917k → 575k. And the kit merged by cell (§10's table) with one material a
+  texture family (the parts' colours in their vertices) and one depth-only shadow proxy a cell (Luminati's own
+  `makeShadowOnly`): the city's buildings 104 + 124 shadow draws → 57 + 11.
+
 **The sim's own cost:** a 193,600-cell grid (twice a town's) is three `Uint8Array`s, ~580 KB. Walks: `findPath`'s budget
 is 60,000 nodes for a tap, 80,000 for the compass; **the test walks to every door from every arrival and signpost and
 counts nodes**; where one runs out, the city's `walkTo` goes by street-graph legs (`solmere.js` `streetGraph`, a
@@ -437,7 +475,7 @@ the Lamphall), `wenna_pike` (the quay), `ma_gorrie` (the Bowl's office).
 | C0 | this sheet | Canon (world doc v1.89), this plan, the layout as data and its drawing | `docs/emberfall-world.md`, `docs/solmere-plan.md`, `src/sim/solmere.js`, `tools/worldmap/solmere.mjs`, `docs/img/towns/solmere-plan.jpg`, `AGENTS.md`, `docs/README.md` | `checkLayout()` (the drawing runs it: every rule holds) | | S | **Done** (2026-12-02) |
 | C1 | sim | **The city scene and its rules:** `buildCity` from `solmere.js` (walls on `wallCells`, gates, the breach, the quay, streets, the square, blocks filled by `BLOCK_FILL`, places, plaques at `SIGN_TOP`, exits, arrivals); scene `'city'`; overland exits `to: 'city'`; the crossroads removed; `COACH.solmere` and its `ROADS`; `reached`; **v61**; `city.js` reach wired into heroes, smith, board, expeditions and coach; `visit`; the compass's city rows (one distance field); the Scroll in the city; the Lamphall's board and roster; `world.solo` in `atEase`; `?scene=city` | `src/sim/outdoor.js`, `src/sim/city.js` (new), `core.js`, `coach.js`, `regions.js`, `travel.js`, `quests.js`, `heroes.js`, `smith.js`, `board.js`, `expeditions.js`, `battle.js`, `src/persist/save.js`, `src/types.d.ts`, `src/main.js` (the scene param) | **`test/city.test.mjs`** (new): `checkLayout()` empty; every door, station, signpost and gate reachable by the sim's pathing from every arrival, **each walk at `PLAYER_SPEED` within its `budget`** and its `findPath` within its node budget; reach: each command in §4's table refused out of reach in the city and taken in reach, and unchanged in Thornwick and Saltmere; `visit`; companions held on the hero and back in formation at every way out; hire in the city; the gates open with their lands and say their lines; the coach (Solmere a stop once reached, the two fares); the Scroll; save round-trip at v61, a v60 save loads; no camps or enemies; the build ≤ 300 ms. Rewritten: the crossroads parts of `heights-open`, `greenwood-open`, `tidemark-open`, `reach-heights`, `root-granary`, `worldmap`; `coach.test` every pair. Smoke's replay hash unchanged | GDD **v1.175**: §17 *Solmere* (the city: its quarters, reach, no fights, companions hidden), §10 (the coach's roads and the two fares), §12 (the city offline); AGENTS.md (`?scene=city`) | L | **Done** (2026-12-02; as built: §13a) |
 | C2 | art | **The city drawn:** the spike (one level at 192 units vs four sectors, §10), the converter's city branch with per-cell batching, the `solmere_*` kit (tenements, shells, columns, the Beacon, the Basin, the walls in the empire's pale stone, the arch, the breach, the aqueduct, the quay and the punt, the coach, the places), flagstones with weeds, the Mere and its mud, braziers by night; `benched` widened to `world.solo`; figures culled by a root sphere; the minimap | `src/render3d/convert.js`, `tools/render3d/world.js` → `node tools/render3d/build.mjs` (never edit `src/vendor`), `src/render3d/hybrid.js`, `src/render/renderer.js`, `tools/actor-lab/buildkit.js`, `tools/actor-lab/town.json` (+ `bake-env.cjs` where baked), `tools/worldmap/minimap.mjs`, `tools/capture/visibility.mjs` and `pathing.mjs` and `memwalk.mjs` (the city as a map) | `visibility.mjs solmere`: every door, station and gate step ≥ 50 % seen; `pathing.mjs solmere`: drawn = walked; `test/pathing.test.mjs` the city; §10's gates (figperf, memwalk, build time); the browser suite: Luminati lined up with the HUD in the city (≤ 2 px); a rig sheet of the Basin at dawn, day, dusk and night and each service's door | luminati-port-plan.md (the limit's decision), performance-options.md (the city's numbers), an art critic pass doc | L | |
-| C3 | UI + content | **Getting about:** the hub bar in the city (shown everywhere, walk-and-open, the walking line), building taps that walk, the place sheets (§12's *Opens*), the signposts, the collapsed party chips and the chip over your hero, `ui/crossroads.js` deleted, the World map's Solmere (a pin you can walk and a coach stop), the first-visit card, every new line (refusals, shut gates, sheets, signposts) through copy-voice.md | `src/ui/townmenu.js`, `src/ui/citymenu.js` (new: places and signposts), `src/ui/party.js`, `src/ui/compass.js`, `src/ui/worldmap.js`, `src/ui/wallmap.js`, `src/main.js`, `content/firststeps.json` | browser: the bar walks to each of the five and opens it there; a building tapped far off walks and opens; a signpost lists every place with its walk; *the square's menu the same in every town* still passes; chips 70 px, targets ≥ 44 px; text ≥ 11 px | GDD §13 (the city's HUD) | M | |
+| C3 | UI + content | **Getting about:** the hub bar in the city (shown everywhere, walk-and-open, the walking line), building taps that walk, the place sheets (§12's *Opens*), the signposts, the collapsed party chips and the chip over your hero, `ui/crossroads.js` deleted, the World map's Solmere (a pin you can walk and a coach stop), the first-visit card, every new line (refusals, shut gates, sheets, signposts) through copy-voice.md | `src/ui/townmenu.js`, `src/ui/citymenu.js` (new: places and signposts), `src/ui/party.js`, `src/ui/compass.js`, `src/ui/worldmap.js`, `src/ui/wallmap.js`, `src/main.js`, `content/firststeps.json` | browser: the bar walks to each of the five and opens it there; a building tapped far off walks and opens; a signpost lists every place with its walk; *the square's menu the same in every town* still passes; chips 70 px, targets ≥ 44 px; text ≥ 11 px | GDD §13 (the city's HUD) | M | **Done** (2026-12-02; as built: §13b; the chip over your hero is C5's, in the overlay) |
 | C4 | sim + content | **The stand-ins:** `standins.js` (pure of seed and `t`, routines on the street graph, its own stream), `world.standins`, `standinSays`, Invite's seat, `STANDIN_NAMES` replaced by the roster, `?dev&standins=N`; the roster (72) and the lines (40+) for the Script Desk | `src/sim/standins.js` (new), `src/sim/rng.js`, `src/sim/raid.js`, `src/sim/core.js`, `content/standins.json`, `content/schema/standins.schema.json`, `tools/content/validate.mjs` | **`test/standins.test.mjs`**: the same seed and `t`, the same crowd; **a session in the city replays to the same end hash with the stand-ins on and off**; never in a battle, never in the snapshot, never on a door tile or a blocked one; counts 30 / 48 / 36 / 18 by part; ≤ 18 within 24 tiles of the Basin; a line every 30–60 s, never two at once; Invite's seat validated (in town, in reach, its class) and made as any stand-in; names against `content/npcs`, `battle.js` bosses, `party.js` `NAMES`, `content/arena.json`, `content/creation.json` and the world doc | GDD §17 (stand-ins), §18 (Invite); copy-review §4 (the raid's names fixed) | M | |
 | C5 | UI + art | **Other heroes:** drawn as `world.allies` are, the LOD bands and the cap of 20; nameplates (8), chips, emotes and their clips; the inspect sheet (Invite, Whisper refused, Wave); the Here channel | `src/render/renderer.js` (overlay chips, nameplates, LOD), `src/ui/inspect.js` (new), `src/ui/chatdock.js`, `src/ui/partyup.js`, `tools/actor-lab/bake.json`, `tools/actor-lab/models.mjs` (the emote clips) → `assets/models/` | figperf at 8, 16, 24, 48 (§10); the owner's phone Frame test; browser: a tap on a stand-in opens its sheet, Invite seats it, Whisper says why; smoke's replay hash | GDD §12, §13 | M | |
 | C6 | all | **Measured and signed off:** §10's gates on this box and the owner's phone, visibility and pathing clean, a 10-minute rig capture at each part of the day (how many in view, moving, lines a minute: one every 30–60 s), the proposal's steps 1–5 marked Implemented with file pointers, this sheet's states filled | `tools/capture/rig.mjs` shots, the docs | | this sheet, solmere-city-proposal.md, performance-options.md | S | |
@@ -507,6 +545,56 @@ raised, the street-graph legs not built, no other scene's walks changed. The com
 - `ui/crossroads.js` and its import in `main.js` stay for C3 to delete: the sim never emits `crossroads` now and ignores a
   `solmere` command. The World map's wall map (`ui/wallmap.js` `PLACES`) has no `solmere` place yet; `worldmap.js` skips a
   stop with none, and `test/worldmap.test.mjs` skips the city's stop until C3 places its pin.
+
+### 13b. C3 as built (2026-12-02)
+
+**Files:** `src/ui/citymenu.js` (new: the signposts' boards and the place sheets; pure helpers `visitWalk`, `gateWalk`,
+`signpostList`, `signpostAt`, `nearestSignpost`), `src/ui/townmenu.js` (the bar in the city), `src/ui/compass.js` (Every
+place; the walk chip's seconds), `src/ui/party.js` (the chips), `src/ui/worldmap.js` and `src/ui/wallmap.js` (Solmere's
+pin and stop), `src/ui/journal.js` (`chronicle()`, the Archive's row), `src/main.js` (the city menu, the signpost tap, a
+tap ending a walk, the first-visit card; the crossroads gone), `content/city.json` + `content/schema/city.schema.json`
+(new), `content/firststeps.json` (`city`), `tools/worldmap/draw.mjs` (`SOL` is `PLACES.solmere`, the same point: the
+map unchanged); `src/ui/crossroads.js` **deleted**. Tests: `test/citymenu.test.mjs` (new, 4), `test/worldmap.test.mjs`
+(the city's stop un-skipped: on the Mere's shore, in no land's square), `test/firststeps.test.mjs` (`city`), the browser
+suite's 15d3 (two checks). No sim change.
+
+- **The hub bar** (`townmenu.js`): in the city it's up everywhere inside the walls (`world.city`), the same five buttons in
+  the same order. A service you're at (`city.js atService`) opens at once; one you aren't at sends the compass's own walk
+  (`goto` to its door, `near: 1`, `then: { type: 'visit', place }`, `citymenu.js visitWalk`), its button lit
+  (`.walking`, `aria-pressed`) and the walk chip saying *Walking to the Mint Forge · 14 s* (the path left at the hero's
+  8.8 tiles a second); on `visited` the sheet opens (the wage line's Hire view too, once there). A tap on the world
+  (`main.js`: `cancelWalk` first, in the city) or the stick ends the walk and the light. A service's sheet closes when you
+  walk out of its reach, so a far service is never shown open; the sim refuses its commands there anyway, saying where.
+  The tavern's coach row says *at the coach stand by the Basin* and walks there. Every other town: unchanged (the
+  browser suite's *same menu in every town* passes).
+- **Building taps** go through the same `open`: `main.js` already sends a tapped service to `townMenu.open` while the bar
+  is up, so in the city a far building walks and opens. The other places' buildings need the renderer's hit-test
+  (`serviceAt` knows the five): left to C2/C5; their signposts and the compass reach them.
+- **Signposts** (`citymenu.js`): a tap on a post's tile, or on the tiles its post stands up over on screen (`signpostAt`:
+  up to 4 tiles north-west of its foot, never two posts' at once), or the compass's first row in the city, **Every place in
+  Solmere** (the nearest post's boards), opens a sheet of every place with a door and every gate with a road: the live
+  places, the held ones (*shut for now*), the gates (*to the Cinder Reach · 20 s*; a shut land's greyed, *the road is
+  shut*; the Canal Gate *another day*), each with its quarter and its walk from that post (`SIGNPOST_ROWS`: static). A row
+  walks there (a place: `visitWalk`; a gate: `gateWalk`, to its road's exit) and the place's sheet opens on arrival.
+  Rows 48 px, words ≥ 11 px.
+- **The place sheets** (`content/city.json`, on `visited` for a place that isn't a service): what it is, and its rows:
+  the Muster Yard *Party Up*; the Exchange *the Bowl's slate* (the Bowl), *the raid groups* (Party Up) and *the Wall* (a
+  notice: your best wave at the Mere Tower, nothing to open); the Grand Archive *the Chronicle* (the Journal's tab); the
+  Bowl's office *the Bowl*; the Long Quay *Wenna's punt* (`towerGo`, greyed under the Tower's level); the coach stand *the
+  Guild's coach* (the World map). The held places (the Old Treasury, the Signal Office, Aqueduct Street, the four
+  embassies) say what they are and a held line (*Letters, later.*). A sheet goes when you walk off its door.
+- **The party** (`party.js`): in the city the two companions are **70 px chips** beside your card (its stat row folded):
+  portrait, the class sigil (`classicons.js`, 13 px), *FTR 30*, the name, the rank in words (*◆ Lamp*, *slain*); a tap opens
+  that member's sheet. Full cards again at any way out.
+- **The World map:** `wallmap.js PLACES.solmere` [600, 1150] (draw.mjs's ring-wall), so the coach's Solmere stop is
+  pinned (lit once reached, *you are here* in the city); the stop's card counts from the city (`coach.js fromOf`); in the
+  city the land tab's town isn't *you are here*, and *to Solmere* is. Fog rules unchanged. (No progress rail: it was
+  removed, 2026-11-24.)
+- **The first-visit card** (`firstOpen('city')`, `content/firststeps.json`), once a slot, when the city is drawn and the
+  bar up, ringing the bar: the services are spread, the bar walks you, your company is with you unseen, and *Solmere's
+  crowd is part stand-ins* (answer 1).
+- **Measured** (browser, manual clock, the arrival): the bar's Smith to the Mint Forge's sheet in 15 s of game time; the
+  Basin's signpost to the Muster Yard's sheet in 7 s.
 
 The order: C1 first (the others read its world); C2 and C3 together once C1's world builds; C4 after C1; C5 after C2 and
 C4; C6 last.

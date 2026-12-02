@@ -22,7 +22,7 @@ import { createWorldMap } from './ui/worldmap.js';
 import { createStepOut } from './ui/stepout.js';
 import { createShrineCard } from './ui/shrine.js';
 import { createTowerCard } from './ui/tower.js';
-import { createCrossroads } from './ui/crossroads.js';
+import { createCityMenu } from './ui/citymenu.js';
 import { createBowl } from './ui/bowl.js';
 import { createPartyUp } from './ui/partyup.js';
 import { createRing } from './ui/ring.js';
@@ -134,19 +134,22 @@ setPortraitModels(!WORLD_OFF && !/sprites/.test(params.get('figures') || ''));  
 const partyPanel = createPartyPanel(sim);
 const partyScreen = createPartyScreen({ sim, openSheet: (i) => gearSheet.open(i) });   // the three hero slots and the bench
 const guildTerms = createGuildTerms({ sim });   // the Lantern Guild's terms for its sellswords (GDD §6.2): from the tavern and a Contract tab
-const townMenu = createTownMenu(sim, partyPanel, { openParty: () => partyScreen.open(), openTerms: () => guildTerms.open(), openMap: () => worldMap.open('world'), models: !WORLD_OFF && !/sprites/.test(params.get('figures') || '') });   // subscribe before restore, so a loaded counters event repaints
+const townMenu = createTownMenu(sim, partyPanel, { openParty: () => partyScreen.open(), openTerms: () => guildTerms.open(), openMap: () => worldMap.open('world'), models: !WORLD_OFF && !/sprites/.test(params.get('figures') || ''), closeOthers: () => cityMenu.close() });   // subscribe before restore, so a loaded counters event repaints
 const journal = createJournal({ sim, npcName: (id) => (cast[id] ? cast[id].name : id), toast: (m, ms, key, o) => hud.show(m, ms, key, o), partyPanel });   // quests (M4): the Journal, tracker and toasts
 const worldMap = createWorldMap({ sim, toast: (m, ms) => hud.show(m, ms), inSquare: () => townMenu.inSquare(), questTitle: (id) => journal.title(id), minimap: () => renderer.minimapRect, ringClock: (f) => ring.clock(f) });   // the World map and the Guild's coach (docs/worldmap-travel-proposal.md)
 createStepOut({ sim, partyPanel });   // the way out of a fight (GDD §7.1)
 createShrineCard({ sim });             // a shrine's blessing, offered: Use or Close (GDD §3.6)
 createTowerCard({ sim });              // the Mere Tower's landings: Climb on or Home with Wenna (GDD §17)
-createCrossroads({ sim });             // Solmere's crossroads: which road on (GDD v1.150)
 const bowl = createBowl({ sim, partyPanel });
 const partyUp = createPartyUp({ sim });         // Party Up and raids (GDD §18 v1.97): from ☰, the lobby, the run's end      // the Bowl (GDD §17 v1.85): its board from ☰, the bout's bar and speed, the result
+// Solmere's own sheets (docs/solmere-plan.md §4, step C3): the signposts' boards and the places that aren't a service, each
+// opening the game's own window where it has one (the Muster Yard Party Up, the Bowl's office the Bowl, the coach stand the coach)
+const cityMenu = createCityMenu({ sim, closeOthers: () => townMenu.close(), openPartyUp: () => partyUp.open(), openBowl: () => bowl.open(),
+  openCoach: () => { worldMap.open('world'); firstOpen('coach'); }, openChronicle: () => journal.chronicle() });
 const ring = createRing({ sim, params, dev: DEV });
 renderer.ringClock = (f) => ring.clock(f);   // (the minimap's old stones, lit while the Kingstone stands)   // the Kingstone (GDD §19 v1.105): the hour's line, Enter the Ring at the old stones, its bar and end card
 createDefeat({ sim });                // a wipe: what happened, before you wake at the Shrine (ui/defeat.js)
-createCompass(sim, { partyPanel, inSquare: () => townMenu.inSquare(), questTitle: (id) => journal.title(id) });   // compass travel (docs/compass-mockup.html)
+createCompass(sim, { partyPanel, inSquare: () => townMenu.inSquare(), questTitle: (id) => journal.title(id), everyPlace: { open: () => cityMenu.openNearest(), words: () => cityMenu.words } });   // compass travel (docs/compass-mockup.html)
 const chatDock = createChatDock({ sim, partyPanel, ring, chat: createChat(), questTitle: (id) => journal.title(id) });   // swipe the cards left: the chat, World and Company news (ui/chatdock.js)
 const gearSheet = createGearSheet(sim, { partyPanel, openTerms: () => guildTerms.open(), models: !WORLD_OFF && !/sprites/.test(params.get('figures') || ''), busy: () => renderer.transiting });   // tap a party card: gear, stats, the bag (docs/gear-mockup.html)
 hud.onWage(() => { if (sim.world.kind !== 'town') return false; townMenu.openHire(); return true; });   // the wage line under the gold
@@ -185,6 +188,17 @@ const firstSteps = createFirstSteps({ slot: SLOT, setPaused: (on) => { paused = 
 sim.bus.on('battle', (b) => { if (b.on && sim.world.kind === 'dungeon') firstOpen('room', { pause: true }); });
 sim.bus.on('fallen', () => firstOpen('fallen', { pause: true }));
 sim.bus.on('defeat', () => { const t = setInterval(() => { if (document.querySelector('#defeat.on')) return; clearInterval(t); firstOpen('fallen'); }, 400); });
+// Solmere's card, the first time you stand in the city (docs/solmere-plan.md §8, answer 1: it says the crowd is part
+// stand-ins, once), when the city is drawn and the bar up under it
+function cityCard() {
+  let n = 0; const t = setInterval(() => {
+    if (++n > 240 || !sim.world.city) return clearInterval(t);
+    if (renderer.transiting || paused || !document.querySelector('#hubBar.on')) return;
+    clearInterval(t); firstOpen('city');
+  }, 250);
+}
+sim.bus.on('levelChanged', () => { if (sim.world.city) cityCard(); });
+if (sim.world.city) cityCard();
 function stepsWhenReady() {
   let n = 0; const t = setInterval(() => {
     if (++n > 240) return clearInterval(t);                                        // (a minute: a world that never came up has its own message)
@@ -233,13 +247,14 @@ else document.getElementById('bootSplash')?.remove();
 let awaySecs = saved && !PREVIEW ? Math.max(0, (Date.now() - (saved.savedAt || Date.now())) / 1000) : 0, hiddenAt = 0;
 function catchUp(secs = awaySecs) { awaySecs = 0; if (secs >= AWAY_MIN && sim.state.created && !PREVIEW) away.run(secs); }
 if (!BOOT) renderer.ready.then(() => catchUp());
-if (DEV) globalThis.__ui = { title, brightness, creation, partyScreen, slots, cinema, dialogue, journal, worldMap, firstSteps, bowl, partyUp, ring, gearSheet, chatDock };
+if (DEV) globalThis.__ui = { title, brightness, creation, partyScreen, slots, cinema, dialogue, journal, worldMap, firstSteps, bowl, partyUp, ring, gearSheet, chatDock, townMenu, cityMenu };
 
 
 // tap: a named person → talk; a service → its menu; an enemy → focus; anything else → walk there (and use a chest /
 // shrine / stairs / growth when it's what you tapped)
 input.onTap((sx, sy) => {
   if (STAGE) return;                                     // the Stage: nothing in the world to tap
+  if (sim.world.city && sim.state.player.dest) sim.commands.push({ type: 'cancelWalk' });   // (Solmere: a tap on the world ends a walk to a door, whatever it lands on)
   const npc = renderer.npcAt(sx, sy);                    // a named person: walk over and talk (the sim checks reach)
   if (npc) { sim.commands.push({ type: 'talk', npc: npc.id }); return; }
   const door = renderer.doorAt(sx, sy);                  // a way somewhere's sign (the Mere Tower's punt): walk to it, as its compass row does
@@ -249,7 +264,11 @@ input.onTap((sx, sy) => {
     else { const t = renderer.screenToTile(sx, sy, 1); sim.commands.push({ type: 'tap', tx: t.tx, ty: t.ty }); }
     return;
   }
-  const sv = renderer.serviceAt(sx, sy);                 // a service building: its menu once you're in the square,
+  if (sim.world.city) {                                  // (Solmere) a signpost: its boards, every place with its walk
+    const t = renderer.screenToTile(sx, sy, 1), post = cityMenu.postAt(t.tx, t.ty);
+    if (post) { cityMenu.openSignpost(post); return; }
+  }
+  const sv = renderer.serviceAt(sx, sy);                 // a service building: its menu once you're in the square (in Solmere: at its door, or walked there),
   if (sv && townMenu.inSquare()) { townMenu.open(sv); return; }
   if (sv) { const h = sim.world.hub; sim.commands.push({ type: 'tap', tx: Math.floor(h.x), ty: Math.floor(h.y) }); return; }   // else walk to the square
   const foe = renderer.enemyAt(sx, sy);                  // tap an enemy: the party focuses it

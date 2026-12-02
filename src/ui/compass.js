@@ -5,8 +5,11 @@
 // fight interrupts can be resumed from the chip — straight on through the room, or once it's quiet. It stays up in
 // a town square too, beside the service bar: the road out is one tap away. DOM only; talks to
 // the sim through commands.
+// In Solmere (docs/solmere-plan.md §4, step C3) the list leads with Every place (the nearest signpost's boards,
+// citymenu.js), and a walk to a place's door says where and how long: "Walking to the Mint Forge · 14 s".
 
 import { esc } from './actorart.js';
+import { CITY } from '../sim/solmere.js';
 
 const ICONS = {
   next: '<path d="M4 12h12M12 6l6 6-6 6"/>',
@@ -65,7 +68,7 @@ const CSS = `
 #walkChip .x { width: 24px; height: 24px; border-radius: 12px; border: 1px solid rgba(214,170,98,0.45); display: grid; place-items: center; color: #d8a040; font-size: 13px; flex: none; }
 `;
 
-export function createCompass(sim, { partyPanel, inSquare, questTitle = () => '' }) {
+export function createCompass(sim, { partyPanel, inSquare, questTitle = () => '', everyPlace = null }) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   const btn = document.createElement('button'); btn.id = 'compassBtn'; btn.setAttribute('aria-label', 'Travel'); btn.innerHTML = NEEDLE;
   const menu = document.createElement('div'); menu.id = 'compassMenu';
@@ -85,6 +88,8 @@ export function createCompass(sim, { partyPanel, inSquare, questTitle = () => ''
   function openMenu() {
     rows = sim.destinations({ inSquare: inSquare() })     // the tracked quest's row (quests.js) is named by its title
       .map((o) => (o.id === 'quest' ? { ...o, label: esc(questTitle(o.quest) || 'Quest'), sub: `quest · ${o.sub || 'next step'}` } : o));
+    // (Solmere) every place, from the nearest signpost: the city's whole list, the compass's rows its nearest ones
+    if (sim.world.city && everyPlace) { const W = (everyPlace.words() || {}).signpost; rows.unshift({ id: 'every', icon: 'landmark', label: esc(W ? W.compass : 'Every place'), sub: esc(W ? W.compassSub : ''), every: true }); }
     menu.innerHTML = `<div class="hd">${place()}</div><div class="list">` + (rows.length ? rows.map((o, i) => `${o.sep ? '<div class="sep"></div>' : ''}
       <div class="opt${o.off ? ' off' : ''}" data-i="${i}"><div class="ic"><svg viewBox="0 0 24 24">${ICONS[o.icon] || ICONS.next}</svg></div>
         <div class="tx"><b>${o.label}</b><span>${o.sub}</span></div>
@@ -97,6 +102,7 @@ export function createCompass(sim, { partyPanel, inSquare, questTitle = () => ''
   menu.addEventListener('click', (e) => {
     const el = e.target.closest('.opt'); if (!el || el.classList.contains('off')) return;
     const o = rows[+el.dataset.i]; if (!o) return;
+    if (o.every) { closeMenu(); everyPlace.open(); return; }
     const label = o.chip || (o.id === 'next-room' || o.id === 'farm-room' ? `${o.label} (LV ${o.level})` : o.id === 'quest' ? questTitle(o.quest) || 'Quest' : o.label.startsWith('Nearest') ? o.sub.split(' · ')[0] : o.label);
     sim.commands.push({ type: 'goto', tx: o.tx, ty: o.ty, near: o.near, then: o.then || null, label, room: o.room, journey: o.journey || null, site: o.site || null });   // a journey walks on through scene changes (sim/core.js)
     closeMenu();
@@ -120,7 +126,9 @@ export function createCompass(sim, { partyPanel, inSquare, questTitle = () => ''
     let html = '', mode = '';
     if (p.path && p.dest) {
       let d = 0, x = p.x, y = p.y; for (const [wx, wy] of p.path) { d += Math.hypot(wx - x, wy - y); x = wx; y = wy; }   // distance left along the path
-      html = `<span class="lbl">→ ${esc(p.dest.label)} · ${Math.round(d)} steps</span><span class="x">✕</span>`; mode = 'walk';
+      // (Solmere: a walk to a place's door says how long, the walk being the point of the city)
+      html = sim.world.city && p.dest.then && p.dest.then.type === 'visit' ? `<span class="lbl">Walking to ${esc(p.dest.label.replace(/^The /, 'the '))} · ${Math.max(1, Math.ceil(d / CITY.speed))} s</span><span class="x">✕</span>`
+        : `<span class="lbl">→ ${esc(p.dest.label)} · ${Math.round(d)} steps</span><span class="x">✕</span>`; mode = 'walk';
     }
     else if (p.resume) {
       if (sim.battle) { html = `<span class="lbl">⚔ Resume → ${esc(p.resume.label)}</span><span class="x">✕</span>`; mode = 'paused'; }

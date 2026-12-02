@@ -1180,6 +1180,86 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await b.close();
   }
 }
+// 15d3. Solmere's interface (docs/solmere-plan.md §4, §7, step C3), on the manual clock: in the city the bar is up from the
+// arrival; its Smith walks the hero to the Mint Forge (the button lit, the chip saying where and how long) and the forge opens
+// at its door; a service out of reach is refused by the sim and its sheet isn't shown; walked away from the forge, its sheet
+// goes; a tap on the world ends a walk; the compass's Every place lists every place and gate from the nearest signpost, a
+// row walks there and the place's own sheet opens (the Muster Yard: Party Up); the companions collapse to two chips of
+// 70 px (sigil and words, a tap their sheet); no crossroads card; no page errors. Then Solmere's first-visit card, once.
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(`${base}/index.html?dev&manual&notitle&scene=city`); await p.waitForFunction(() => !!globalThis.__sim && !!globalThis.__frame && !!globalThis.__ui, null, { timeout: 60000 * SLOW });
+    const run = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) globalThis.__frame(1000 / 30); }, n);
+    for (let i = 0; i < 40; i++) { await p.waitForTimeout(100); await run(3); if (i > 10 && !(await p.evaluate(() => globalThis.__renderer.transiting))) break; }
+    // two companions hired at the Lamphall's door (the sim's reach), then back to the arrival by the coach stand
+    await p.evaluate(() => { const s = globalThis.__sim, P = s.world.places.find((q) => q.id === 'lamphall'), pl = s.state.player, a = s.world.arrivals.default;
+      if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_barbarian', origin: 'thornwick_born', name: 'Isolde' }); s.tick(); }
+      s.state.party[0].level = 22; pl.x = pl.px = P.door[0] + 0.5; pl.y = pl.py = P.door[1] + 0.5; s.state.counters.gold = 1e6;
+      for (const i of [0, 1]) { s.commands.push({ type: 'hire', idx: i }); s.tick(); }
+      pl.x = pl.px = a.x; pl.y = pl.py = a.y; pl.path = null; for (let i = 0; i < 4; i++) globalThis.__frame(50); });
+    await run(10); await p.waitForTimeout(300);
+    const home = await p.evaluate(() => ({ bar: [...document.querySelectorAll('#hubBar.on button')].map((x) => x.dataset.k), cross: document.querySelectorAll('#crossCard').length, n: globalThis.__sim.state.party.length,
+      chips: [...document.querySelectorAll('#party .card.chip[data-idx]')].map((c) => { const r = c.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), sigil: !!c.querySelector('svg[aria-label]'), words: c.innerText.replace(/\s+/g, ' ').trim(), px: Math.min(...[...c.querySelectorAll('.sg, .nm, .rw')].map((e) => parseFloat(getComputedStyle(e).fontSize))) }; }) }));
+    await p.locator('#party .card.chip[data-idx="1"]').tap(); await p.waitForTimeout(300);
+    const chipSheet = await p.evaluate(() => globalThis.__ui.gearSheet.isOpen); await p.evaluate(() => globalThis.__ui.gearSheet.close());
+    // the bar's Smith: a walk to the Mint Forge, then its sheet at the door
+    await p.locator('#hubBar button[data-k="smith"]').tap(); await run(2);
+    const walking = await p.evaluate(() => ({ open: document.querySelector('#hubSheet').classList.contains('on'), lit: [...document.querySelectorAll('#hubBar button.walking')].map((x) => x.dataset.k), chip: document.querySelector('#walkChip.on .lbl')?.textContent || '' }));
+    let secs = 0; for (; secs < 40 && !(await p.evaluate(() => document.querySelector('#hubSheet').classList.contains('on'))); secs++) await run(30);
+    const forge = await p.evaluate(() => { const s = globalThis.__sim, P = s.world.places.find((q) => q.id === 'mint_forge'), pl = s.state.player;
+      return { h2: document.querySelector('#hubSheet.on h2')?.textContent || '', d: Math.hypot(pl.x - P.door[0] - 0.5, pl.y - P.door[1] - 0.5), lit: document.querySelectorAll('#hubBar button.walking').length }; });
+    // a far service: the sim refuses it, saying where, and no sheet of its shows; walked off, the forge's sheet goes
+    const far = await p.evaluate(() => { const s = globalThis.__sim, out = []; const off = s.bus.on('refused', (r) => out.push(r.reason)); s.commands.push({ type: 'rest' }); globalThis.__frame(50); globalThis.__frame(50); if (typeof off === 'function') off();
+      return { said: out, view: globalThis.__ui.townMenu.view, h2: document.querySelector('#hubSheet.on h2')?.textContent || '' }; });
+    await p.evaluate(() => { const s = globalThis.__sim, pl = s.state.player, a = s.world.arrivals.default; pl.x = pl.px = a.x; pl.y = pl.py = a.y; pl.path = null; }); await run(4);
+    const gone = await p.evaluate(() => !document.querySelector('#hubSheet').classList.contains('on'));
+    // a tap on the world ends a walk to a door
+    await p.locator('#hubBar button[data-k="temple"]').tap(); await run(4);
+    const before = await p.evaluate(() => globalThis.__sim.state.player.dest?.then?.place || null);
+    await p.touchscreen.tap(195, 330); await run(4);
+    const after = await p.evaluate(() => ({ to: globalThis.__sim.state.player.dest?.then?.place || null, lit: document.querySelectorAll('#hubBar button.walking').length }));
+    await p.evaluate(() => { const s = globalThis.__sim, pl = s.state.player, a = s.world.arrivals.default; s.commands.push({ type: 'cancelWalk' }); pl.x = pl.px = a.x; pl.y = pl.py = a.y; pl.path = null; }); await run(4);
+    // the compass's Every place: the nearest signpost's boards; the Muster Yard's row walks there and its sheet opens
+    await p.locator('#compassBtn').tap(); await run(2);
+    const first = await p.evaluate(() => document.querySelector('#compassMenu.on .opt b')?.textContent || '');
+    await p.locator('#compassMenu .opt').first().tap(); await run(2);
+    const post = await p.evaluate(() => ({ kind: document.querySelector('#citySheet.on .kind')?.textContent || '', rows: [...document.querySelectorAll('#citySheet .row')].map((r) => ({ t: r.querySelector('b').textContent, s: r.querySelector('span')?.textContent || '', h: Math.round(r.getBoundingClientRect().height), off: r.disabled || r.classList.contains('off'), px: parseFloat(getComputedStyle(r.querySelector('span') || r).fontSize) })) }));
+    await p.locator('#citySheet .row', { hasText: 'The Muster Yard' }).tap(); await run(2);
+    let ysecs = 0; for (; ysecs < 30 && !(await p.evaluate(() => document.querySelector('#citySheet').classList.contains('on'))); ysecs++) await run(30);
+    const yard = await p.evaluate(() => ({ h2: document.querySelector('#citySheet.on h2')?.textContent || '', rows: [...document.querySelectorAll('#citySheet button.row')].map((r) => r.querySelector('b').textContent) }));
+    await p.locator('#citySheet button.row', { hasText: 'Party Up' }).tap(); await p.waitForTimeout(300);
+    const raid = await p.evaluate(() => globalThis.__ui.partyUp.isOpen); await p.evaluate(() => globalThis.__ui.partyUp.close());
+    const places = await p.evaluate(() => globalThis.__sim.world.places.filter((q) => q.door).length), gates = await p.evaluate(() => globalThis.__sim.world.cityGates.filter((g) => g.exit).length);
+    check('Solmere: the bar up from the arrival, its Smith walks to the Mint Forge (lit, "Walking to the Mint Forge · N s") and opens it at the door; a far service is refused, saying where, and not shown; walked off, the forge goes; a tap on the world ends a walk; Every place lists each place and gate (≥ 44 px rows, ≥ 11 px words) and walks to the Muster Yard, whose sheet opens Party Up; the companions as two 70 px chips (sigil, words, ≥ 11 px), a tap their sheet; no crossroads card; no page errors',
+      home.bar.join() === 'shop,smith,tavern,inn,temple' && home.cross === 0 && home.n === 3 && home.chips.length === 2 && home.chips.every((c) => c.h === 70 && c.w >= 44 && c.sigil && /(FTR|ROG|MAG|CLR|SHM) \d+ /.test(c.words) && /◆ \w+/.test(c.words) && c.px >= 11) && chipSheet
+        && !walking.open && walking.lit.join() === 'smith' && /^Walking to the Mint Forge · \d+ s$/.test(walking.chip) && forge.h2 === 'The Mint Forge' && forge.d <= 6 && forge.lit === 0 && secs <= 20
+        && far.said.some((r) => /Palace Rooms is in the Palace quarter/.test(r)) && far.view !== 'rest' && far.h2 === 'The Mint Forge' && gone
+        && before === 'hospice' && after.to === null && after.lit === 0
+        && /Every place/.test(first) && /Signpost · the Basin/i.test(post.kind) && post.rows.length === places + gates && post.rows.every((r) => r.h >= 44 && r.px >= 11) && post.rows.some((r) => r.off)
+        && yard.h2 === 'The Muster Yard' && yard.rows.includes('Party Up') && ysecs <= 12 && raid && errs.length === 0,
+      JSON.stringify({ home, chipSheet, walking, forge, secs, far, gone, before, after, first, post: { kind: post.kind, n: post.rows.length, want: places + gates, low: post.rows.filter((r) => r.h < 44 || r.px < 11).map((r) => r.t) }, yard, ysecs, raid }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    await ctx.close();
+    // the first-visit card (the plan's answer 1: the crowd is part stand-ins, said once), ringing the bar; not the second time
+    const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), q = await ctx2.newPage();
+    await q.addInitScript(() => { try { sessionStorage.setItem('emberfall.firstopen', 'on'); } catch { /* */ } });
+    await q.goto(`${base}/index.html?dev&slot=3&scene=city`); await q.evaluate(() => localStorage.clear());
+    const seen = [];
+    for (const pass of [1, 2]) {
+      await q.goto(`${base}/index.html?dev&slot=3&scene=city`); await q.waitForFunction(() => !!globalThis.__ui, null, { timeout: 60000 * SLOW });
+      const id = await q.waitForFunction(() => globalThis.__ui.firstSteps.card, null, { timeout: 8000 * SLOW }).then((h) => h.jsonValue()).catch(() => null);
+      await q.waitForTimeout(500);   // (the ring is laid once the card is up: firststeps.js place)
+      const at = await q.evaluate(() => { const r = document.querySelector('#steps .ring:not(.none)')?.getBoundingClientRect(), bar = document.querySelector('#hubBar').getBoundingClientRect(); return { rung: !!r && r.top <= bar.top && r.bottom >= bar.bottom, text: document.querySelector('#steps .card p')?.textContent || '' }; });
+      seen.push({ pass, id, ...at });
+      if (id) { await q.locator('#steps .pri').tap(); await q.waitForTimeout(200); }
+    }
+    check('Solmere: its first-visit card on the first arrival, ringing the bar and saying the crowd is part stand-ins; not the second time',
+      seen[0].id === 'city' && seen[0].rung && /stand-ins/.test(seen[0].text) && seen[1].id === null, JSON.stringify(seen));
+    await ctx2.close(); await b.close();
+  }
+}
 // 15e. Raising the slain (the owner, 2026-10-04: "Resurrection should have some sort of animated flash and a message that the
 // companion was raised"). Through the temple's own menu: a companion slain in town, the Temple's Raise the slain, its button.
 // They're raised; the toast names them on one line, over the open sheet, inside the screen; the banner says it; no errors.
