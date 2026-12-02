@@ -15,7 +15,7 @@
 //     clock is ui/ring.js's); its card says when it stands, and Walk there walks to the ring's edge, where Enter the Ring is.
 // It only reads state and pushes commands; the sim checks every one. Text renders as text (textContent), never HTML.
 
-import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB, fogLifted } from './wallmap.js';
+import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB, fogLifted, fogFrontier } from './wallmap.js';
 import { PAR } from '../sim/stars.js';
 import { LANDS } from '../sim/regions.js';
 import { COACH, trip, townOf } from '../sim/coach.js';
@@ -334,9 +334,22 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     const mask = el2('mask', { id: 'wmFog', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: WALL.w, height: WALL.h }), soft = el2('g', { filter: 'url(#wmFeather)' }), cut = el2('g', { 'clip-path': 'url(#wmLands)' });
     // the open lands, to the shore and 28 units of sea past it (the coast's own ripple-lines); without the coast yet, the lands as drawn
     cut.append(coast ? el2('path', { d: 'M' + coast.map((p) => p.join(',')).join('L') + 'Z', fill: '#000', stroke: '#000', 'stroke-width': 56, 'stroke-linejoin': 'round' }) : el2('path', { d: lands || 'M0,0Z', fill: '#000' }));
+    // (the owner: "clear more evenly as regions open"): the tide line, everything south of it clear, the sea and the wilds
+    // too, a long soft edge; under it, each land not open yet fogged again as itself (wallmap.js fogFrontier)
+    const fy = fogFrontier((r) => opened.includes(r));
+    if (fy < WALL.h) {
+      const grad = el2('linearGradient', { id: 'wmTide', gradientUnits: 'userSpaceOnUse', x1: 0, y1: fy - 60, x2: 0, y2: fy + 30 });
+      grad.append(el2('stop', { offset: 0, 'stop-color': '#fff' }), el2('stop', { offset: 1, 'stop-color': '#000' })); defs.append(grad);
+      soft.append(el2('rect', { x: 0, y: fy - 60, width: WALL.w, height: WALL.h - fy + 60, fill: 'url(#wmTide)' }));
+      // (a land not open, fogged to its shore, not out over the sea: the coast as the clip, when it's loaded)
+      const shut = el2('g', coast ? { 'clip-path': 'url(#wmCoast)' } : {});
+      if (coast) { const cc = el2('clipPath', { id: 'wmCoast' }); cc.append(el2('path', { d: 'M' + coast.map((p) => p.join(',')).join('L') + 'Z' })); defs.append(cc); }
+      for (const r of Object.keys(LAND_AREA)) if (LANDS[r] && !opened.includes(r)) shut.append(el2('path', { d: 'M' + LAND_AREA[r].map((p) => p.join(',')).join('L') + 'Z', fill: '#fff' }));
+      soft.append(shut);
+    }
     soft.append(cut); mask.append(el2('rect', { width: WALL.w, height: WALL.h, fill: '#fff' }), soft); defs.append(clip, feather, mask); svg.append(defs);
     svg.append(el2('rect', { width: WALL.w, height: WALL.h, fill: 'rgba(36,28,40,0.62)', mask: 'url(#wmFog)' }));
-    const words = [FOG_WORDS.beyond, ...CLIMB.map((L) => L.id).filter((r) => FOG_WORDS[r] && !opened.includes(r)).map((r) => FOG_WORDS[r])];   // (v1.168: every land not open; the Tidemark's and the Greenwood's never showed)
+    const words = [...(FOG_WORDS.beyond.at[1] < fy - 60 ? [FOG_WORDS.beyond] : []), ...CLIMB.map((L) => L.id).filter((r) => FOG_WORDS[r] && !opened.includes(r)).map((r) => FOG_WORDS[r])];   // (v1.168: every land not open; the Tidemark's and the Greenwood's never showed)
     for (const w of words) w.lines.forEach((line, i) => {
       const t = document.createElementNS(NS, 'text'); t.setAttribute('x', String(w.at[0])); t.setAttribute('y', String(w.at[1] + i * 34)); t.setAttribute('text-anchor', 'middle');
       t.setAttribute('font-family', 'Georgia, serif'); t.setAttribute('font-style', 'italic'); t.setAttribute('font-size', i === 0 ? '30' : '24'); t.setAttribute('fill', '#f0e2c4');
