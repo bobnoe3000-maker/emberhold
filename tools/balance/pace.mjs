@@ -59,7 +59,7 @@ function walk(site, seed) {
   sim.bus.on('combat', (c) => { if (c.t === 'xp') xp += c.amount || 0; });
   sim.bus.on('bossDown', (e) => { if (e.id === lastBoss && S.depth === last) done = true; });
   // (v1.146) a site with no last boss ends where its stars do (sim/stars.js): a secret's vault, or the end room's chest
-  S.starRun = { site, t0: S.t, downs: 0 }; sim.bus.on('dungeonStars', (e) => { if (e.site === site) done = true; });
+  const ci0 = S.counters.embers || 0, t0 = S.t; S.starRun = { site, t0: S.t, downs: 0 }; sim.bus.on('dungeonStars', (e) => { if (e.site === site) done = true; });
   let beat = null; sim.bus.on('defeat', () => { wipes++; if (deep && !beat) { beat = { floor: S.depth + 1, level: sim.world.roomLevels ? Math.max(...sim.world.roomLevels.values()) : 0 }; done = true; } });   // (T5: an endless site's walk ends at its first wipe)
   let scrolls = 0; sim.bus.on('loot', (l) => { if (l.item && l.item.base === 'homeward') scrolls++; });   // (Homeward Scrolls found: items.js SCROLL_DROP)
   sim.bus.on('shrineOffer', (o) => { if (o.will !== 'none') sim.commands.push({ type: 'useShrine', tx: o.tx, ty: o.ty }); });
@@ -88,7 +88,7 @@ function walk(site, seed) {
     if (S.tick % 200 === 0) { stuck = Math.abs(p.x - lx) + Math.abs(p.y - ly) < 0.5 && !sim.battle ? stuck + 1 : 0; lx = p.x; ly = p.y; if (stuck > 30) break; }
   }
   const mins = S.t / 60;
-  return { done, beat, why: beat ? 'beat' : done ? 'done' : stuck > 30 ? 'stuck' : 'time', mins, waves, gates, xpHour: Math.round(xp / (S.t / 3600)), wipes, floor: deepest + 1, fightShare: fought / S.t, scrolls };
+  return { done, beat, why: beat ? 'beat' : done ? 'done' : stuck > 30 ? 'stuck' : 'time', mins, waves, gates, xpHour: Math.round(xp / (S.t / 3600)), ciHour: Math.round(((S.counters.embers || 0) - ci0) / ((S.t - t0) / 3600)), wipes, floor: deepest + 1, fightShare: fought / S.t, scrolls };
 }
 
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
@@ -97,9 +97,9 @@ for (const site of SITE_LIST) {
   const rows = [];
   for (let s = 0; s < N; s++) {
     const r = walk(site, 20261116 + s * 7919); rows.push(r);
-    console.log(`${site} seed ${s}: ${r.why.padEnd(5)} ${r.mins.toFixed(1).padStart(6)} min · floor ${r.floor}${r.beat ? ` (beaten there, a level-${r.beat.level} floor)` : ''} · ${r.waves} waves · ${r.gates} gates · ${r.xpHour} XP/h · fighting ${Math.round(100 * r.fightShare)} % · wipes ${r.wipes} · scrolls ${r.scrolls}`);
+    console.log(`${site} seed ${s}: ${r.why.padEnd(5)} ${r.mins.toFixed(1).padStart(6)} min · floor ${r.floor}${r.beat ? ` (beaten there, a level-${r.beat.level} floor)` : ''} · ${r.waves} waves · ${r.gates} gates · ${r.xpHour} XP/h · ${r.ciHour} ✦/h · fighting ${Math.round(100 * r.fightShare)} % · wipes ${r.wipes} · scrolls ${r.scrolls}`);
   }
   const ok = rows.filter((r) => r.done && !r.beat);
-  if (!SITES[site].floors) { console.log(`${site} (no bottom, levels ${SITES[site].base}+${LV ? `, the company held at ${LV}` : ''}): beaten on floors ${rows.map((r) => (r.beat ? r.beat.floor : `>${r.floor}`)).join(', ')} (levels ${rows.map((r) => (r.beat ? r.beat.level : '-')).join(', ')}) · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.xpHour))} XP/h`); continue; }
-  console.log(`${site} (${SITES[site].floors} floors, levels ${SITES[site].base}+): done ${ok.length}/${rows.length} · median ${med(ok.map((r) => r.mins)).toFixed(1)} min · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.gates))} gates · ${med(rows.map((r) => r.xpHour))} XP/h · wipes ${rows.reduce((n, r) => n + r.wipes, 0)}`);
+  if (!SITES[site].floors) { console.log(`${site} (no bottom, levels ${SITES[site].base}+${LV ? `, the company held at ${LV}` : ''}): beaten on floors ${rows.map((r) => (r.beat ? r.beat.floor : `>${r.floor}`)).join(', ')} (levels ${rows.map((r) => (r.beat ? r.beat.level : '-')).join(', ')}) · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.ciHour))} ✦/h · ${med(rows.map((r) => r.xpHour))} XP/h`); continue; }
+  console.log(`${site} (${SITES[site].floors} floors, levels ${SITES[site].base}+): done ${ok.length}/${rows.length} · median ${med(ok.map((r) => r.mins)).toFixed(1)} min · ${med(rows.map((r) => r.waves))} waves · ${med(rows.map((r) => r.gates))} gates · ${med(rows.map((r) => r.ciHour))} ✦/h · ${med(rows.map((r) => r.xpHour))} XP/h · wipes ${rows.reduce((n, r) => n + r.wipes, 0)}`);
 }

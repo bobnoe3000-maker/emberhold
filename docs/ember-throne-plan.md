@@ -158,8 +158,8 @@ somewhere past 80.
 - **The ending** (`content/ending.json`, the sim's shape: `{ id, name, cards: [{ id, title, lines }], credits: { title,
   makers, sources, last }, after: { title, lines } }`): named *Stop*; six cards, three lines each, a tap a line:
   `flame_out` *Stop*, `the_verse` *His voice*, `the_faithful` *Most of them volunteered*, `the_lip` *The Lip at dawn*,
-  `the_stair` *The Stair*, `the_canticle` *The Canticle*. The credits: *Emberfall*, made by its owner; the sources line
-  before the UI's own list from `assets/CREDITS.md`; *Thank you for playing. The Undervaults are open.* After: *Frosthold*
+  `the_stair` *The Stair*, `the_canticle` *The Canticle*. The credits: *Emberfall*, made by No Studios (2026-12-02); the sources line
+  before everyone it's built with; *Thank you for playing. The Undervaults are open.* After: *Frosthold*
   (the bell rung twice; the stair under the pit; Anselm waiting at the chapel door).
 - **After the finale** (every speaker reads `flag_finale`, the sim's, bound read-only): **Brother Luke**
   (`content/npcs/brother_luke.json`, `lucan.ink` `luke_hub`: mute, his lines what he does; the slate at his belt, wiped
@@ -235,9 +235,10 @@ somewhere past 80.
   Frosthold's temple, only with the finale set, standing on the Throne's last floor, the Pit quiet, not on a raid or away.
   `flag_finale` and `deep_best` are bound read-only for every NPC's Ink (`moreVars`; never an NPC's `flags`).
 - **The ending** (`src/ui/ending.js`, `content/schema/ending.schema.json`): `finale` { first } plays `content/ending.json`
-  over everything, the sim held: a card's heading and a line a tap, then the credits (the makers as the story wrote them;
-  the sources each `## ` section of `assets/CREDITS.md` but the not-yet-played music, its first two sentences, and the
-  vendored code's rows of `src/vendor/README.md`: Preact, htm, inkjs), then the after card, whose *Go home to Frosthold*
+  over everything, the sim held: a card's heading and a line a tap, then the credits (all authored in `content/ending.json` since
+  2026-12-02: made by No Studios, then the lead line and everyone whose work it's built with: Luminati and three.js,
+  KayKit, Quaternius, Flare and its sound's artists, IM Fell, Preact, htm, inkjs, each with its licence; the test keeps
+  them in step with `assets/CREDITS.md` and `src/vendor/README.md`), then the after card, whose *Go home to Frosthold*
   sends `finaleHome`. No Skip the first time on a device (localStorage `emberfall.endingSeen`); the Journal's end card
   (once the finale is set) has *See the ending again* (`ending-replay`), skippable, which only closes. All text
   (`textContent`).

@@ -63,7 +63,48 @@
       {
         "role": "Made by",
         "names": [
-          "its owner"
+          "No Studios"
+        ]
+      },
+      {
+        "role": "World engine",
+        "names": [
+          "Luminati, © 2026 Luminati (MIT)",
+          "three.js (MIT)"
+        ]
+      },
+      {
+        "role": "Characters",
+        "names": [
+          "KayKit Character Packs: Adventurers and Skeletons",
+          "by Kay Lousberg (CC0)"
+        ]
+      },
+      {
+        "role": "Undergrowth and rocks",
+        "names": [
+          "Stylized Nature MegaKit by Quaternius (CC0)"
+        ]
+      },
+      {
+        "role": "Sound",
+        "names": [
+          "Flare, by the Flare team: Clint Bellanger,",
+          "Justin Jacobs, Stefan Beller and contributors",
+          "with OpenGameArt's rubberduck, Iwan \"qubodup\" Gabovitch",
+          "and Ljudbank (CC-BY-SA 3.0)"
+        ]
+      },
+      {
+        "role": "Type",
+        "names": [
+          "IM Fell English by Igino Marini (SIL OFL 1.1)"
+        ]
+      },
+      {
+        "role": "Code",
+        "names": [
+          "preact (MIT), htm (Apache-2.0), inkjs (MIT)"
         ]
       }
     ],

@@ -135,6 +135,7 @@ export function createSmith({ state, bus, getWorld, seed }) {
         if (!canOffer(it, offer)) return refuse('An upgrade takes a piece of gear from the bag as well');
         const no = short(cost); if (no) return refuse(`Not enough ${no}`);
         const odds = /** @type {NonNullable<ReturnType<typeof upgradeOdds>>} */ (upgradeOdds(it, offer)), was = it.up || 0;
+        it.cin = cindersIn(it) + cost.cinders;                       // (what the piece has taken, for its salvage: items.js cindersIn)
         pay(cost); state.bag = state.bag.filter((o) => o !== offer);
         const r = mulberry32(streamSeed(seed ^ hashStr(String(it.uid)) ^ Math.imul((it.ut || 0) + 1, 0x85ebca6b), STREAM.UPGRADE))();
         it.ut = (it.ut || 0) + 1;
