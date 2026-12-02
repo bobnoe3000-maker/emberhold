@@ -22,7 +22,7 @@ that happens.
 ```bash
 npm ci                                    # once: dev tooling only (the game itself has no build)
 npm run serve                             # open http://localhost:8080 (ES modules need a server)
-#   ?slot=1|2|3 (game slot)  ?scene=town|overland|dungeon (preview: starts fresh, never saves)
+#   ?slot=1|2|3 (game slot)  ?scene=town|overland|dungeon|city (preview: starts fresh, never saves; city: Solmere, docs/solmere-plan.md)
 #   ?world=off|on (localhost only, kept for the tab: no world drawn, an empty painter in Luminati's place; the browser suite's flow checks run so, its world checks ask for &world=on: docs/luminati-only-cleanup.md step 4)
 #   ?landmarks=doors|all|sprites (which of the kit's pieces, tools/actor-lab/buildkit.js, stand in 3D, every region's since docs/buildings-art-pass.md; default: the owner's choice, every one but Thornwick's palisade seen from inside the town, docs/vale-landmarks-proposal.md §8; doors the three dungeon doors alone; all every piece; sprites all as baked cards, as before)
 #   ?stairs=plain (a dungeon floor's stairs as they were before their arches; the default since GDD v1.57: the way up three tiles wide, an arch over each way, its inner edge glowing: docs/dungeon-stairs-proposal.md)

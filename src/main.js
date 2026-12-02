@@ -56,7 +56,7 @@ const canvas = document.getElementById('game');
 // server — on a deployed build they'd be a one-line cheat console. (They can't make cheating
 // *possible*, only easy: progression is trusted only once the server replays it — replay.js.)
 const DEV = location.search.includes('dev') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-// ?scene=town|overland|dungeon picks where a fresh game starts (default: Thornwick); ?dev&scene=stage is the art
+// ?scene=town|overland|dungeon|city picks where a fresh game starts (default: Thornwick; city: Solmere, docs/solmere-plan.md); ?dev&scene=stage is the art
 // review's icons and faces (src/dev/review.js), refused off localhost.
 const SCENE0 = new URLSearchParams(location.search).get('scene') || 'town', STAGE = SCENE0 === 'stage' && DEV;
 // the Stage on Luminati (src/dev/stage.js; show=cast|fx): the cast lined up, or the live effects, in a real dungeon room; the

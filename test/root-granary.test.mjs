@@ -20,6 +20,7 @@ import { dressingFaults } from '../src/sim/keepclear.js';
 import { lineRuns } from '../src/sim/dresslines.js';
 import { autoAllocate } from '../src/sim/attributes.js';
 import { GREENWOOD } from '../src/sim/outdoor.js';
+import { intoCity, outBy, stepAside } from './fixtures/city.mjs';
 
 const SEEDS = [1, 2, 3, 20260807, 617082301];
 const down = (sim) => { const s = sim.world.stairsAt, p = sim.state.player; p.x = p.px = s.x + 0.5; p.y = p.py = s.y + 1.5; sim.commands.push({ type: 'harvest', tx: s.x, ty: s.y }); sim.tick(); };
@@ -171,18 +172,16 @@ test('Act V walked through: Arrears to Paid in Full, each chapter after the last
   assert.deepEqual(QUESTS.ch5_the_thornway.steps.map((s) => s.id), ['warden']); assert.deepEqual(QUESTS.ch5_paid_in_full.steps.map((s) => s.id), ['vault', 'reeve']);
   assert.deepEqual(QUESTS.ch5_paid_in_full.steps[1].objectives[0], { type: 'boss', site: 'root_granary', boss: 'tithe_reeve', count: 1 });
   assert.equal(LANDS.heights.opens, 'ch5_paid_in_full');
-  // the crossroads at Solmere, walked into from the Greenwood's road: the Heights on it once Paid in Full is done
+  // Solmere, walked into from the Greenwood's road (v1.175: the city): its Sol Gate on to the Heights shut till Paid in Full is done
   const sim = createSim(13, undefined, { scene: 'overland', region: 'greenwood' }); sim.tick(); sim.state.party[0].level = 60;
   for (const id of ['ch2_the_last_office', 'ch3_quota', 'ch4_seventh_voice']) sim.state.quests[id] = { st: QS.DONE, step: 0, n: [] };
-  const asked = []; sim.bus.on('crossroads', (e) => asked.push(e));
-  const east = sim.world.exits.find((e) => e.to === 'solmere'), p = sim.state.player;
-  const walkIn = () => { p.x = p.px = 240.5; p.y = p.py = 168.5; for (let i = 0; i < 3; i++) sim.tick(); p.x = p.px = (east.x0 + east.x1) / 2; p.y = p.py = (east.y0 + east.y1) / 2; for (let i = 0; i < 5; i++) sim.tick(); };
+  intoCity(sim); assert.equal(sim.state.scene, 'city');
   for (const id of chain) {
     assert.notEqual(sim.state.quests[id] && sim.state.quests[id].st, QS.DONE, `${id} not done before its turn`);
-    walkIn(); assert.ok(!asked.at(-1).lands.some((l) => l.land === 'heights'), `the Heights shut with ${id} to do`);
+    stepAside(sim); outBy(sim, 'sol_gate'); assert.equal(sim.state.scene, 'city', `the Heights shut with ${id} to do`);
     sim.state.quests[id] = { st: QS.DONE, step: QUESTS[id].steps.length - 1, n: [] };
   }
-  walkIn(); assert.ok(asked.at(-1).lands.some((l) => l.land === 'heights'), 'Act V done: the Heights open');
+  stepAside(sim); outBy(sim, 'sol_gate'); assert.equal(sim.state.region, 'heights', 'Act V done: the Heights open');
 });
 
 test('Paid in Full\'s last step: the Reeve\'s fall makes it ready to hand in to Yew', () => {

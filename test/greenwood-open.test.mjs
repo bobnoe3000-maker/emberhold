@@ -1,5 +1,5 @@
 // The Greenwood opens (GDD v1.167; world doc §3.8 v1.82; docs/greenwood-plan.md, step G2): a land once Act IV is done
-// (The Seventh Voice), reached down the Tithe Road through Solmere's crossroads (regions.js SOLMERE), its overland the
+// (The Seventh Voice), reached down the Tithe Road through Solmere (v1.175: the city's Tithe Gate), its overland the
 // clan woods: Hollin Ford on the slow river, the Tithe Road ruled straight west to the Root Granary, Rookstead north of it
 // in its ring of stones; Rookstead a town with the five services, no wall, and a coach stop. The Heights move to Act V's
 // end, kept by a company that has stood in Frosthold.
@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../src/sim/core.js';
 import { QS } from '../src/sim/quests.js';
-import { LANDS, SOLMERE } from '../src/sim/regions.js';
+import { LANDS } from '../src/sim/regions.js';
+import { GATES } from '../src/sim/solmere.js';
+import { intoCity, outBy, stepAside } from './fixtures/city.mjs';
 import { days, townOf, COACH } from '../src/sim/coach.js';
 import { isWalkable } from '../src/sim/world.js';
 import { createOutdoor, GREENWOOD, groundAt, G } from '../src/sim/outdoor.js';
@@ -29,19 +31,15 @@ const walk = (o, a, b) => {
 test('the Greenwood: shut until Act IV is done, then through Solmere down the Tithe Road and back; Rookstead on the coach', () => {
   assert.equal(LANDS.greenwood.opens, 'ch4_seventh_voice'); assert.equal(LANDS.greenwood.town, 'Rookstead');
   assert.equal(LANDS.heights.opens, 'ch5_paid_in_full', 'the Heights wait for Act V');
-  assert.ok(SOLMERE.some((r) => r.land === 'greenwood'));
+  assert.ok(GATES.some((g) => g.land === 'greenwood' && g.id === 'tithe_gate'));
   const sim = createSim(13, undefined, { scene: 'overland', region: 'tidemark' }); sim.tick(); done(sim, 'ch2_the_last_office', 'ch3_quota');
-  const asked = []; sim.bus.on('crossroads', (e) => asked.push(e));
-  const west = sim.world.exits.find((e) => e.to === 'solmere');
-  standIn(sim, west); for (let i = 0; i < 5; i++) sim.tick();
-  assert.ok(!asked.at(-1).lands.some((l) => l.land === 'greenwood'), 'shut before Act IV');
-  sim.commands.push({ type: 'solmere', land: 'greenwood' }); sim.tick(); assert.equal(sim.state.region, 'tidemark', 'a shut land: refused');
-  done(sim, 'ch4_seventh_voice'); sim.tick(); standIn(sim, { x0: 20, y0: 20, x1: 21, y1: 21 }); for (let i = 0; i < 3; i++) sim.tick();
-  standIn(sim, west); for (let i = 0; i < 5; i++) sim.tick();
-  assert.ok(asked.at(-1).lands.some((l) => l.land === 'greenwood'), 'open at Act IV\'s end');
-  sim.commands.push({ type: 'solmere', land: 'greenwood' }); sim.tick();
+  const said = []; sim.bus.on('landShut', (e) => said.push(e));
+  intoCity(sim); assert.equal(sim.state.scene, 'city'); assert.equal(sim.state.region, 'tidemark');
+  outBy(sim, 'tithe_gate'); assert.equal(sim.state.scene, 'city', 'shut before Act IV'); assert.equal(said.at(-1).line, GATES.find((g) => g.id === 'tithe_gate').shut);
+  done(sim, 'ch4_seventh_voice'); stepAside(sim); outBy(sim, 'tithe_gate');
   assert.equal(sim.state.region, 'greenwood'); assert.equal(sim.world.name, 'The Greenwood');
   const p = sim.state.player; assert.ok(isWalkable(sim.world, p.x, p.y), 'in on the Tithe Road'); assert.ok(p.x > 248, 'at the land\'s east edge');
+  intoCity(sim); assert.equal(sim.state.scene, 'city'); assert.ok(Math.hypot(sim.state.player.x - sim.world.arrivals.greenwood.x, sim.state.player.y - sim.world.arrivals.greenwood.y) < 1, 'back in by the Tithe Gate');
   assert.equal(COACH.rookstead.land, 'greenwood'); assert.equal(townOf('greenwood'), 'rookstead'); assert.equal(days('ashgate', 'rookstead'), 3); assert.equal(days('tollhaven', 'rookstead'), 3);
 });
 

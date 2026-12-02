@@ -609,5 +609,5 @@ passes.
   would reach into dusk's ramp.
 - **The Heights** (134 at the gate by day) is the last of the bright family. It has its own season keyframes and
   wasn't asked for.
-- Raw captures: the scratchpad's `days/before` and `days/after`. The rig's shot lists: gate, mid-land, a door and the
-  town per region, at dawn, day, dusk and seven hours between.
+- Raw captures: `tools/capture/out/days-before`, `days-after` (gitignored; the rig's shot lists beside the after's,
+  `all.json` and `extra.json`: gate, mid-land, a door and the town per region at dawn, day and dusk, and seven hours between).
