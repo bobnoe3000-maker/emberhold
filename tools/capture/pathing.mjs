@@ -44,13 +44,14 @@ const PROBE = (opt('--probe', '') || '').split(';').filter(Boolean).map((q) => q
 const BAND = [0.3, 1.35], BODY = 0.25, STEP = 0.6;
 const town = (region) => ({ scene: 'town', region }), land = (region) => ({ scene: 'overland', region }), floor = (site, f = 0) => ({ scene: 'dungeon', site, floor: f });
 export const MAPS = {
+  solmere: { scene: 'city' },   // (Solmere, the city: docs/solmere-plan.md C2; with the towns)
   'vale-town': town('vale'), 'fens-town': town('fens'), 'reach-town': town('reach'), 'tidemark-town': town('tidemark'), 'greenwood-town': town('greenwood'), 'heights-town': town('heights'),
   vale: land('vale'), fens: land('fens'), reach: land('reach'), tidemark: land('tidemark'), greenwood: land('greenwood'), heights: land('heights'),
   'barrows-f1': floor('barrows'), 'keep-f1': floor('wickham_keep'), 'chapel-f1': floor('sunken_chapel'), 'pens-f1': floor('proving_pens'),
   'mound-f1': floor('toadking_mound'), 'abbey-f1': floor('drowned_abbey'), 'seam-f1': floor('cold_seam'), 'yards-f1': floor('assay_yards'),
   'works-f1': floor('cinderworks'), 'inn-f1': floor('shuttered_inn'), 'crypt-f1': floor('haddow_crypt'), 'highmarch-f1': floor('highmarch'), 'granary-f1': floor('root_granary'), 'hfb-f1': floor('hollin_ford_barn'), 'hfb-f2': floor('hollin_ford_barn', 1), 'stair-f1': floor('pilgrims_stair'), 'stair-f2': floor('pilgrims_stair', 1), 'cracks-f1': floor('soulcracks'), 'cracks-f2': floor('soulcracks', 1), 'praetory-f1': floor('praetory'), 'praetory-f2': floor('praetory', 1), 'charnel-f1': floor('hospice_charnel'), 'throne-f1': floor('ember_throne'), 'throne-f2': floor('ember_throne', 1), 'throne-f3': floor('ember_throne', 2), 'under-f1': floor('undervaults'), 'under-f2': floor('undervaults', 1), 'under-f3': floor('undervaults', 2), 'tally-f1': floor('tally_house'), 'tally-f2': floor('tally_house', 1), 'granary-f2': floor('root_granary', 1), 'firstbarn-f1': floor('first_barn'),
 };
-const GROUPS = { towns: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'town'), overlands: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'overland'), dungeons: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'dungeon') };
+const GROUPS = { towns: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'town' || MAPS[k].scene === 'city'), overlands: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'overland'), dungeons: Object.keys(MAPS).filter((k) => MAPS[k].scene === 'dungeon') };
 const want = args.filter((a) => !a.startsWith('--'));
 const names = !want.length || want.includes('all') ? Object.keys(MAPS) : want.flatMap((w) => GROUPS[w] || [w]);
 for (const n of names) if (!MAPS[n]) { console.error(`no map ${n} (${Object.keys(MAPS).join(' ')})`); process.exit(1); }
@@ -162,7 +163,7 @@ async function measure({ BAND, BODY, STEP, PROBE }) {
     if (hit) drawnBy.set(label, (drawnBy.get(label) || 0) + hit);
   }
   // the cards: their atlas footprints, shrunk as the sim stamps a building's (outdoor.js stamp: 12 % a side)
-  const atl = {}; for (const n of ['env', `town-${w.region || 'vale'}`]) atl[n] = (await (await fetch(`/assets/env/${n}.json`)).json()).sprites;
+  const atl = {}; for (const n of ['env', ...(w.city ? [] : [`town-${w.region || 'vale'}`])]) atl[n] = (await (await fetch(`/assets/env/${n}.json`)).json()).sprites;   // (Solmere: no cards, its kit merged in 3D)
   const wp = { x: 0, y: 0, z: 0 };
   for (const c of cards) {
     const m = /^ember:([a-z-]+):(.+)$/.exec(c.name || ''); if (!m) continue;

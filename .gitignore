@@ -1,5 +1,5 @@
 .DS_Store
-node_modules/
+node_modules
 dist/
 *.log
 
@@ -10,5 +10,5 @@ tools/capture/out/
 tools/arena-spike/out/
 
 # Luminati's checkout at its pin and its node_modules (tools/render3d/build.mjs)
-tools/render3d/.work/
+tools/render3d/.work
 

@@ -611,3 +611,58 @@ passes.
   wasn't asked for.
 - Raw captures: `tools/capture/out/days-before`, `days-after` (gitignored; the rig's shot lists beside the after's,
   `all.json` and `extra.json`: gate, mid-land, a door and the town per region at dawn, day and dusk, and seven hours between).
+
+## After the critic: light carried over (2026-12-02)
+
+**The fault** (the critic's re-score): a level's light depended on the level before it. `skyFor` in
+`tools/render3d/world.js` returned early for a dungeon (`env.interior`) and for a land with a climate or a season (the
+Heights' snow) before it set Luminati's keyframes, so whatever the level before had left stood. After the Greenwood's land
+the next dungeon of another land was darker (measured by the critic: the Shuttered Inn 82 → 65, the Old Barrows 42 → 36,
+the Ember Throne 32.5 → 25.6), and the Heights' dusk differed by where you came from (46 / 50 / 58). Luminati makes a
+season's keyframes from the base it finds the first time it needs one, and gives a level without a season that base back:
+the base was whatever the first land before a season had set (the Vale's dusky sky, a land's own nights). Reachable in
+play: a raid sets out from any town or Solmere's Muster Yard straight into a dungeon.
+
+**The fix** (`world.js`, step C5's bundle): a level's light is a function of the level alone.
+- Underground (`env.interior`, no climate or season): Luminati's own keyframes, set on every load (the look a dungeon
+  opened on a fresh page has always had, the one the dungeon passes were scored on); the ambient stays ours.
+- Every swap from a level of our own sky starts from Luminati's plain keyframes (`load()`, before `swapLevel`), so the
+  base a season is made from is always the same; a swap from one season's level to another keeps the season's (Luminati
+  leaves it, and `heightsSky` has cooled it once).
+- The lands' "air" (water colours, the outer ground's ash and leaf litter, the dust) needed nothing: Luminati builds a
+  world afresh with each level.
+
+**Measured** (`tools/capture/rig.mjs`, one page, the shots in order; the mean luminance of the frame's middle band, 12–75 %
+of its height, 390 × 844; the after only, the critic's numbers the before):
+
+| Place (dusk) | after its own land | after the Greenwood's | difference |
+|---|---|---|---|
+| the Shuttered Inn (from the Reach) | 60.6 | 61.4 | 1.3 % |
+| the Old Barrows (from the Vale) | 32.5 | 32.6 | 0.3 % |
+| the Ember Throne, floor 1 (from the Heights) | 26.0 | 26.7 | 2.7 % (a second run: 26.2 from the Heights, 26.1 from the Vale, 26.5 from the Reach) |
+| the Heights' land, dusk (settled 160 frames) | 51.7 from the Reach | 51.7 | the Vale 51.7, the Fens 52.8 |
+
+(The Throne's spread between runs is its braziers' flicker and the figures; the critic's 82/42/32.5 are on its own crop.)
+A dungeon → the Heights' land shot black in the rig when its level came back from the shelf in under two seconds: the
+renderer's fade-in on the page's clock, not the level (a longer settle draws it).
+
+## Solmere's dawn (2026-12-02, step C5)
+
+The C2 sheet's dawn (`docs/img/towns/solmere-built.jpg`) read pink-magenta on the city's pale flags. Against every town's
+dawn at its arrival (`rig.mjs`, the same band; "magenta" the frame's mean (R + B) / 2 − G):
+
+| Dawn | luminance | R − G | B − G | magenta |
+|---|---|---|---|---|
+| Thornwick | 54.9 | 7.8 | 10.2 | 9.0 |
+| Ashgate | 63.1 | 22.5 | 4.4 | 13.5 |
+| Rookstead | 62.9 | 41.0 | −11.4 | 14.8 |
+| Saltmere | 59.5 | 40.8 | −6.4 | 17.2 |
+| Frosthold | 66.4 | 18.7 | 16.2 | 17.5 |
+| Tollhaven | 65.2 | 41.9 | −1.3 | 20.3 |
+| **Solmere, before** | 71.8 | 39.5 | 10.8 | **25.1** |
+| **Solmere, after** | 70.3 | 30.5 | −1.2 | **14.7** |
+
+Out of line by its blue: the only town whose dawn was both red and blue. Its land's light (`world.js LAND_NIGHTS.solmere`)
+gains a `dawn` (a dusty grey sky, a warm gold sun, the far air the dust's), mixed into Luminati's pre-dawn, pink dawn and
+sunrise keyframes (the pink dawn whole) as its dusk already was: a warm, dusty dawn in the lands' range. No other land has
+one, so no other dawn moved (the table's other rows are the same before and after). Day and dusk unchanged (109.1, 62.5).

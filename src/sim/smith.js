@@ -35,6 +35,7 @@ import { bagStacks, BAG_SIZE } from './loot.js';
 import { DAY_S } from './heroes.js';
 import { ORIGIN_EDGE } from './party.js';
 import { townOf, COACH } from './coach.js';
+import { serviceRefusal, hasService } from './city.js';
 
 export { UP_GOLD, UP_CINDERS, salvageOf, cindersIn, SALVAGE_GOLD };
 export const REFORGE_GOLD = 50, REFORGE_CINDERS = 6;     // gold × item level, doubling with each reforge of the item (cinders: 3 until v1.77)
@@ -98,13 +99,14 @@ const NO_SHELF = () => ({ day: -1, lv: 1, bought: [] });
 /** @param {{ state: any, bus: any, getWorld: () => any, seed: number }} o */
 export function createSmith({ state, bus, getWorld, seed }) {
   if (!state.shops) state.shops = {};
-  const here = () => townOf(state.region);                 // the land's town: the shelves a buy or a sell would be at
+  const here = () => (getWorld().city ? 'solmere' : townOf(state.region));   // the land's town: the shelves a buy or a sell would be at (v1.175: the Chandlery's own in Solmere)
   Object.defineProperty(state, 'shop', { configurable: true, enumerable: false,
     get: () => state.shops[here()] || (state.shops[here()] = NO_SHELF()), set: (v) => { state.shops[here()] = v; } });
   if (!state.buyback) state.buyback = [];
   const C = state.counters;
-  // the forge or the shop, if this town has it (M8: a waystation has neither); null if here, else the refusal
-  const lacks = (kind, away) => { const w = getWorld(); if (w.kind !== 'town') return away; return (w.services || []).some((v) => v.kind === kind) ? null : `${w.name} has no ${kind === 'smith' ? 'forge' : 'shop'}`; };
+  // the forge or the shop, if this town has it (M8: a waystation has neither); null if here, else the refusal. (v1.175) In
+  // Solmere within reach of its door (city.js serviceRefusal); the day's stock is rolled on hasService alone
+  const lacks = (kind, away) => serviceRefusal(getWorld(), kind, state.player, away, kind === 'smith' ? 'forge' : 'shop');
   const day = () => Math.floor(state.t / DAY_S);
   const refuse = (reason) => { bus.emit('refused', { reason }); return true; };
   const members = () => [...state.party, ...state.bench];
@@ -119,7 +121,7 @@ export function createSmith({ state, bus, getWorld, seed }) {
 
   // the day's stock goes up the first time you're in town that day (like the board)
   function tick() {
-    if (state.shop.day === day() || lacks('shop', 'x')) return;
+    if (state.shop.day === day() || !hasService(getWorld(), 'shop')) return;
     state.shop = { day: day(), lv: state.party[0].level, bought: [] };
   }
   const stock = () => (state.shop.day >= 0 ? shopStock(seed, state.shop.day, state.shop.lv, classes(), here()) : []);

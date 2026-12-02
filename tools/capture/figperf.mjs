@@ -7,7 +7,10 @@
 //     game's loop, not the manual clock);
 //   · the figures: how many stand as models, their meshes after compact and before, the JS heap.
 // Scenes: the town square (the most figures at once) and a fight (the party and a wave in a Barrows room).
-//   node tools/capture/figperf.mjs [--base url] [--secs 8] [--json out.json] [--query a=b]
+//   node tools/capture/figperf.mjs [--base url] [--secs 8] [--json out.json] [--query a=b] [--city [--allies N | --standins N]]
+// (--standins N, C5: the city's real crowd, ?dev&standins=N (sim.standinsHeld), the sim's clock set to the middle of the
+// day's part so they're about their routines; each scene also prints how many were in town, drawn, as models, with their
+// shadows, as sprites, and the nameplates: renderer.js others)
 // Software GL on a cloud box: compare runs on the same machine (a before and an after), not against a phone.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -45,6 +48,17 @@ const SCENES = [
 ];
 // (--sites a,b: those dungeons' fights too, the kits' own floors among them: the perf pass, v1.146)
 for (const s of (opt('--sites', '') || '').split(',').filter(Boolean)) SCENES.push({ name: `${s} fight`, q: `scene=dungeon&site=${s}`, fight: true });
+// (--city: Solmere instead, docs/solmere-plan.md §10's gates: the Basin by the arrival and each service's door, by day;
+// --allies N: N figures stood round the hero there, the party's own copied, while the stand-ins aren't drawn yet: C5)
+const ALLIES = +opt('--allies', 0), STANDINS = opt('--standins', null), PACK = +opt('--pack', 0);
+// (--standins N: the sim's clock set to the busiest moment of the day's part at each spot: the most of the crowd within 24
+// tiles, found here from the pure crowd, sim/standins.js. --pack N: the worst case past any routine, N of the roster stood
+// in rings 3–22 tiles round the hero, every tick (the sim's tick wrapped in the page, a measure only): the cap's 20)
+const { createStandins, ROSTER } = await import('../../src/sim/standins.js');
+const busiest = (x, y) => { if (STANDINS === null) return 0; const c = createStandins(undefined, { count: +STANDINS }); let best = [-1, 1350];
+  for (let t = 905; t < 1795; t += 5) { const n = c.at(t, 0).filter((q) => Math.hypot(q.x - x - 0.5, q.y - y - 0.5) <= 24).length; if (n > best[0]) best = [n, t]; } return best[1]; };
+if (args.includes('--city')) SCENES.splice(0, SCENES.length, ...[['the Basin', [206, 222]], ['the Lamphall', [127, 144]], ['the Palace Rooms', [276, 144]], ['the Mint Forge', [294, 221]], ['the Chandlery', [192, 318]], ['the Hospice', [145, 272]]]
+  .map(([name, at]) => ({ name, q: `scene=city&tod=day&weather=clear${STANDINS !== null ? `&standins=${STANDINS}` : ''}`, at, t: busiest(at[0], at[1]) })));
 const b = await chromium.launch();
 const out = [];
 for (const S of SCENES) {
@@ -58,8 +72,17 @@ for (const S of SCENES) {
     pl.x = pl.px = best[0] + 0.5; pl.y = pl.py = best[1] + 0.5;
     for (const m of sim.state.party) m.hp = 1e6;                                  // (standing all through the measure)
   });
+  if (S.at) await p.evaluate(([x, y, n, t, pack, roster]) => {
+    const sim = globalThis.__sim, P = sim.state.player; P.x = P.px = x + 0.5; P.y = P.py = y + 0.5; P.want = null;
+    if (t) { sim.state.t = t; sim.tick(); }
+    if (pack) { const tick = sim.tick, fake = roster.slice(0, pack).map((r, i) => { const a = i * 2.4, rr = 3 + (i * 19) / pack, q = { x: x + 0.5 + Math.cos(a) * rr, y: y + 0.5 + Math.sin(a) * rr };
+      return { id: r.id, name: r.name, cls: r.cls, level: r.band[0], x: q.x, y: q.y, px: q.x, py: q.y, moving: false, fx: 1, fy: 1, act: 'stand', station: '', place: '', emote: '', company: r.company, standin: true }; });
+      sim.tick = () => { tick(); sim.world.standins = fake; }; sim.world.standins = fake; }
+    const proto = sim.state.party[0]; sim.world.allies = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, r = 4 + (i % 3) * 3; sim.world.allies.push({ ...JSON.parse(JSON.stringify(proto)), id: 'stand' + i, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.8, px: x + Math.cos(a) * r, py: y + Math.sin(a) * r * 0.8, hp: 100, down: false }); }
+  }, [...S.at, ALLIES, S.t || 0, PACK, ROSTER.map((r) => ({ id: r.id, name: r.name, cls: r.cls, band: r.band, company: r.company }))]);
   // every figure in view stood as a model (or a minute): what's measured is the models, not the sprites they replace
-  await p.waitForFunction(() => { const s = globalThis.__world3d?.world?.stats; return s && s.actors > 0 && s.models >= s.actors; }, null, { timeout: 120000 }).catch(() => null);
+  await p.waitForFunction(() => { const s = globalThis.__world3d?.world?.stats; return s && s.actors > 0 && s.models + (s.far || 0) >= s.actors; }, null, { timeout: 120000 }).catch(() => null);   // (C5: the far band stands as sprites)
   await p.waitForTimeout(1500);
   const m = await p.evaluate((secs) => new Promise((done) => {
     const c = globalThis.__glCount, frames = []; let last = performance.now(), d0 = c.draws, t0 = c.tris;
@@ -71,7 +94,8 @@ for (const S of SCENES) {
         const st = globalThis.__world3d.world.stats;
         done({ frames: f.length, msMedian: Math.round(q(f, 'dt') * 10) / 10, ms95: Math.round(p95(f) * 10) / 10, draws: q(f, 'draws'), tris: Math.round(q(f, 'tris')),
           actors: st.actors, models: st.models, meshes: st.modelMeshes, meshesBefore: st.modelMeshesBefore, names: st.modelNames,
-          heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, figErr: st.figErr || null, fight: !!globalThis.__sim.battle });
+          heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, figErr: st.figErr || null, fight: !!globalThis.__sim.battle,
+          far: st.far, culled: st.culled, shadowless: st.shadowless, ...(globalThis.__sim.world.city ? { others: globalThis.__renderer.others } : {}) });
       }
     };
     requestAnimationFrame(tick);

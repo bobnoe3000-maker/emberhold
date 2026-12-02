@@ -25,6 +25,13 @@ const TAGS = [
   ['game/Game.js', 'this.ui = new UI(document.body, this.uiOptions);', 'this.ui = new UI(globalThis.__emberUiRoot ?? document.body, this.uiOptions);'],
   ['game/Game.js', 'const engine = new Engine({ container: this.container, maxPixelRatio: 1.25 });', 'const engine = new Engine({ container: this.container, maxPixelRatio: globalThis.__emberPixelRatio ?? 1.25, ...(globalThis.__emberInputTarget ? { inputTarget: globalThis.__emberInputTarget } : {}) });'],
   ['game/Game.js', '  _armAudioUnlock() {\n', '  _armAudioUnlock() {\n    if (globalThis.__emberSilent) return;\n'],
+  // (docs/solmere-plan.md C2, the spike: Solmere's scene is 380 of our tiles a side, 190 of Luminati's units; its level is
+  // built whole, not in sectors. Only the city's level is that big: every other map's crop stays at 128, convert.js MAX_TILES)
+  ['engine/level/LevelFormat.js', 'export const MAX_SIZE = 128;', 'export const MAX_SIZE = 192;'],
+  // (and its terrain batched finer: a 48-unit batch drawn whole wherever a corner of it is in view put a million triangles
+  // of tile tops, 4 × 4 a tile, into a frame at the Basin. A level's environment.batching, convert.js city's, over the
+  // big-level budgets; no other level has one)
+  ['game/World.js', 'this.batching = World.isBigLevel(level) ? { ...BIG_LEVEL_BATCHING } : null;', 'this.batching = World.isBigLevel(level) ? { ...BIG_LEVEL_BATCHING, ...(level.environment?.batching || {}) } : null;'],
 ];
 const CJK = /^@fontsource\/(?:noto-sans-jp|noto-sans-sc|dotgothic16)\//;
 

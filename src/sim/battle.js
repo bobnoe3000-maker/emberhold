@@ -840,7 +840,9 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       m.cd = m.cd || 0; m.act = m.act || 0;
     });
   }
-  function placeCompanions() { const p = state.player, w = getWorld(); state.party.forEach((m, i) => { if (i) { [m.x, m.y] = besideHero(w, p.x + (i === 1 ? -1 : 1) * 0.9, p.y + 0.9); } }); }
+  // (v1.175, docs/solmere-plan.md §6) in a solo world (Solmere) the companions are held on the hero's tile, not drawn;
+  // every way out is a travel, whose reset places them in formation again in the world it comes to
+  function placeCompanions() { const p = state.player, w = getWorld(); state.party.forEach((m, i) => { if (i) { [m.x, m.y] = w.solo ? [p.x, p.y] : besideHero(w, p.x + (i === 1 ? -1 : 1) * 0.9, p.y + 0.9); } }); }
 
   // Auto-unstick (the owner, 2026-10-04: "companions get stuck in a wall, especially when they flash forward to
   // catch up"). The catch-up and a placement put a companion at a fixed offset from the hero, wall or not, and one
@@ -2692,6 +2694,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (p.moving) H.nextFidget = clock + 5;
         return;
       }
+      // (v1.175) Solmere: the company is with the hero, hidden; still, on the hero's tile, no formation, no stroll
+      if (w.solo) { m.x = p.x; m.y = p.y; m.vx = m.vy = 0; m.moving = false; m.sitting = false; m.ease = null; return; }
       if (m.down) return;
       const side = i === 1 ? -1 : 1, j = ((m.id || '').length * 7 + i * 13) % 10 / 10 - 0.5;   // a personal offset, stable per companion
       const [ox, oy] = scr2w(-hx * (FORM_BACK + j * 8) + px_ * side * (FORM_SIDE + j * 6), -hy * (FORM_BACK + j * 8) + py_ * side * (FORM_SIDE + j * 6));
@@ -2730,7 +2734,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (d > 0.3) stepToward(m, e.gx, e.gy, STROLL, dt, w); else m.moving = false;
       if (heroStill > SIT_AFTER + i * 2.5 && !m.moving) { m.sitting = true; m.fx = p.x - m.x; m.fy = p.y - m.y; }   // settle down, facing the hero
     });
-    separate([{ ...H, x: p.x, y: p.y, isHero: true }, ...state.party.slice(1).filter((m) => !m.down)], w, 36, 24, heroStill < EASE_AFTER ? 0.3 : 1, false, BODY_R);   // roomier than in a melee (and never shoved into a wall: bodyOn)
+    if (!w.solo) separate([{ ...H, x: p.x, y: p.y, isHero: true }, ...state.party.slice(1).filter((m) => !m.down)], w, 36, 24, heroStill < EASE_AFTER ? 0.3 : 1, false, BODY_R);   // roomier than in a melee (and never shoved into a wall: bodyOn)
   }
 
   // a boss's signature mechanic, each tick it stands

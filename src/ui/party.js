@@ -10,6 +10,10 @@
 // nothing showed it. The bar dims while the member can't pay for the cheapest ability it has in play (no words: the
 // owner, "we dont need the words 'No MP' since its obvious its low").
 // The bars move in place, a few times a second, so a fight's ticking HP and MP don't rebuild the cards under a finger.
+// In Solmere (docs/solmere-plan.md §7, step C3; the proposal's §4.3, answer 6) only the hero is seen, so the companions'
+// cards collapse to two 70 px chips beside your card, its stat row folded away: each its portrait, its class sigil (the
+// shape carries the class: classicons.js), FTR 30, the name and the rank in words. A tap opens that member's sheet, as a
+// card's does. Back to full cards at any way out.
 
 import { CLASSES, statsFor, xpToNext } from '../sim/party.js';
 import { pendingPoints } from '../sim/attributes.js';
@@ -18,7 +22,8 @@ import { abilityMods } from '../sim/items.js';
 import { esc, PORTRAIT_W, PORTRAIT_H } from './actorart.js';
 import { portraitKey, paintPortrait } from './portraits.js';
 import { wageOf, hired } from '../sim/companions.js';
-import { RANK_COL } from './sellswords.js';
+import { RANK_COL, rankName } from './sellswords.js';
+import { classIcon } from './classicons.js';
 
 const CSS = `
 #party { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; grid-template-columns: 1fr 1.08fr 1fr; gap: 6px;
@@ -55,6 +60,17 @@ const CSS = `
 #party .xp { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 9px; color: #c09a50; letter-spacing: 1px; }
 #party .xp div { flex: 1; height: 3px; background: #26222e; position: relative; }
 #party .xp div i { position: absolute; left: 0; top: 0; bottom: 0; background: #d8a040; }
+/* (Solmere) the companions as chips, 70 px, beside your card with its stat row folded: the space goes to the service bar */
+#party.city { align-items: end; }
+#party.city .card.main .st { display: none; }
+#party .card.chip { height: 70px; box-sizing: border-box; display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 10px; }
+#party .card.chip .pf { width: 34px; height: 40px; }
+#party .card.chip .cx { min-width: 0; flex: 1; display: grid; gap: 2px; }
+#party .card.chip .sg { display: flex; align-items: center; gap: 4px; font: 700 11px ui-monospace, Menlo, monospace; color: #efe4cf; letter-spacing: .5px; white-space: nowrap; }
+#party .card.chip .sg svg { width: 13px; height: 13px; flex: none; }
+#party .card.chip .nm { font-size: 11px; letter-spacing: .5px; text-transform: none; }
+#party .card.chip .rw { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#party .card.chip.empty { font-size: 11px; color: #8a8498; }
 /* A phone on its side (the owner, 2026-10-03): the cards stack in a column on the left, under the HUD row, and the
    rest of the screen keeps its portrait places. You on top, compact: a smaller portrait, the four stats in one row.
    --party-side (set below) tells the bars, the tracker, the walk chip and the camera how wide the column is. */
@@ -121,9 +137,19 @@ export function createPartyPanel(sim) {
         <span>CRT</span><b>${s.crit}%</b><span>DDG</span><b>${s.dodge}%</b></div>
       <div class="xp">LV ${m.level}<div><i style="width:${Math.round((100 * m.xp) / need)}%"></i></div>${wg}</div></div>`;
   };
+  // (Solmere) a companion as a chip: portrait, sigil, FTR 30, the name, the rank in words (never by colour alone)
+  const chip = (m, idx) => {
+    if (!m) return '<div class="card chip empty">empty slot · hire at the Lamphall</div>';
+    const c = CLASSES[m.cls], pts = m.standin ? 0 : pendingPoints(m) + pendingSkillPoints(m);
+    const rw = m.fallen ? 'slain' : m.rank ? `◆ ${rankName(m.rank)}` : '', col = m.fallen ? '#c8d4e8' : RANK_COL[m.rank] || '#c8bcae';
+    return `<div class="card chip${m.down ? ' down' : ''}${m.fallen ? ' fallen' : ''}" data-idx="${idx}" aria-label="${esc(m.name)}, ${c.label} level ${m.level}">${badge(m) ? '<span class="upb">▲</span>' : ''}${pts ? `<span class="ptb">+${pts}</span>` : ''}
+      <div class="pf"><canvas width="${PORTRAIT_W}" height="${PORTRAIT_H}" data-actor="${portraitKey(m)}" data-idx="${idx}"></canvas></div>
+      <div class="cx"><div class="sg">${classIcon(m.cls)}<span>${c.abbr} ${m.level}</span></div><div class="nm">${esc(m.name)}</div>${rw ? `<div class="rw" style="color:${col}">${esc(rw)}</div>` : ''}</div></div>`;
+  };
   function draw() {
-    const [you, a, b] = sim.state.party;
-    el.innerHTML = card(a, 1) + card(you, 0) + card(b, 2);
+    const [you, a, b] = sim.state.party, city = !!(sim.world && sim.world.city);
+    el.classList.toggle('city', city);
+    el.innerHTML = city ? chip(a, 1) + card(you, 0) + chip(b, 2) : card(a, 1) + card(you, 0) + card(b, 2);
     for (const cv of el.querySelectorAll('canvas[data-actor]')) { const m = sim.state.party[+cv.dataset.idx]; if (m) paintPortrait(cv, m); }
   }
   sim.bus.on('partyChanged', draw);
@@ -131,7 +157,7 @@ export function createPartyPanel(sim) {
   let sig = '';
   const gearSig = () => (sim.state.bag || []).length + ':' + sim.state.party.map((m) => Object.values(m.gear || {}).map((it) => (it ? it.uid : '-')).join('.')).join('/');
   // (HP and MP move in place, below: the cards are rebuilt only when what they say changes)
-  setInterval(() => { live(); const n = sim.state.party.map((m) => `${m.xp}|${m.level}|${m.down ? 1 : 0}|${m.fallen ? 1 : 0}|${m.weakUntil > 0 ? 1 : 0}|${pendingPoints(m) + pendingSkillPoints(m)}|${portraitKey(m)}|${m.name}|${m.rank || ''}|${m.owed || 0}|${hired(m) ? wageOf(m, false) : 0}`).join(',') + gearSig(); if (n !== sig) { sig = n; draw(); } }, 180);
+  setInterval(() => { live(); const n = sim.state.party.map((m) => `${m.xp}|${m.level}|${m.down ? 1 : 0}|${m.fallen ? 1 : 0}|${m.weakUntil > 0 ? 1 : 0}|${pendingPoints(m) + pendingSkillPoints(m)}|${portraitKey(m)}|${m.name}|${m.rank || ''}|${m.owed || 0}|${hired(m) ? wageOf(m, false) : 0}`).join(',') + gearSig() + (sim.world && sim.world.city ? '|city' : ''); if (n !== sig) { sig = n; draw(); } }, 180);   // (in and out of Solmere: chips or cards)
   draw();
   // the bars, each card's HP and MP, set where they stand (no rebuild: a fight ticks them several times a second)
   function live() {

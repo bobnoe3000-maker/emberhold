@@ -20,7 +20,7 @@ test('each land\'s map is in assets/maps, and its pins are the overland\'s exits
     for (const seed of [20260807, 1, 0xdeadbeef]) {
       const o = createOutdoor(seed, 'overland', r);
       const want = o.exits.filter((e) => !e.closed).map((e) => ({   // (v1.146: a shut road to a land not built has no pin)
-  kind: e.to === 'dungeon' ? 'site' : e.to === 'town' ? 'town' : 'land', id: e.site || e.region || (e.to === 'solmere' ? 'solmere' : r), x: Math.round((e.x0 + e.x1) * 5) / 10, y: Math.round((e.y0 + e.y1) * 5) / 10 }));
+  kind: e.to === 'dungeon' ? 'site' : e.to === 'town' ? 'town' : 'land', id: e.site || e.region || (e.to === 'city' ? 'solmere' : r), x: Math.round((e.x0 + e.x1) * 5) / 10, y: Math.round((e.y0 + e.y1) * 5) / 10 }));
       assert.deepEqual(L.pins, want, `${r} on seed ${seed}: rerun node tools/worldmap/minimap.mjs`);
     }
     assert.ok(L.w > 0 && L.h > 0 && L.px === 4);
@@ -33,6 +33,9 @@ test('each land\'s map is in assets/maps, and its pins are the overland\'s exits
 test('every coach stop is on the wall map, inside its land; the lands don\'t overlap', () => {
   for (const [id, c] of Object.entries(COACH)) {
     assert.ok(PLACES[id], id);
+    // (v1.175, docs/solmere-plan.md C3) Solmere's stop is the city's, not a land's town: its pin on the ring-wall the map
+    // draws on the Mere's shore, between the lands' squares and in none of them
+    if (c.scene === 'city') { for (const [r, poly] of Object.entries(LAND_AREA)) assert.ok(!inside(PLACES[id], poly), `${id} not in ${r}`); continue; }
     assert.ok(LAND_AREA[c.land] && inside(PLACES[id], LAND_AREA[c.land]), `${id} inside ${c.land}`);
     for (const [r, poly] of Object.entries(LAND_AREA)) if (r !== c.land) assert.ok(!inside(PLACES[id], poly), `${id} not in ${r}`);
   }
@@ -65,7 +68,7 @@ test('Emberfall on the wall map is the game\'s: each town stands where its overl
 test('the wall map\'s coast is in assets/maps for the fog, and every coach stop stands on land (art critic pass 13)', () => {
   const W = JSON.parse(readFileSync(new URL('assets/maps/old-provinces.json', ROOT), 'utf8'));
   assert.equal(W.w, WALL.w); assert.equal(W.h, WALL.h); assert.ok(W.coast.length > 100);
-  for (const [id] of Object.entries(COACH)) assert.ok(inside(PLACES[id], W.coast), `${id} on land`);
+  for (const id of Object.keys(COACH)) assert.ok(inside(PLACES[id], W.coast), `${id} on land`);   // (v1.175: Solmere's too, on the Mere's shore)
 });
 
 test('the fog lifts off the whole map once all six lands are open, and not before (the owner, 2026-12-02)', () => {

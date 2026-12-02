@@ -15,6 +15,8 @@ type Command =
   | { type: 'goto'; tx: number; ty: number; near?: number; then?: Command | null; label?: string; room?: number }
   | { type: 'resume' } | { type: 'cancelWalk' }
   | { type: 'focus'; id: number }
+  | { type: 'visit'; place: string }                       // (Solmere: within reach of a place's door; emits 'visited')
+  | { type: 'coach'; to: string }
   | { type: 'hire'; idx: number } | { type: 'dismiss'; id: string }
   | { type: 'equip'; member: string; uid: string }
   | { type: 'unequip'; member: string; slot: GearSlot }
@@ -38,7 +40,7 @@ interface Member {
 
 /** sim.snapshot(): everything a save or a replay needs (seed + diffs + party). */
 interface Snapshot {
-  seed: number; scene: 'town' | 'overland' | 'dungeon'; depth: number; t: number; tick: number;
+  seed: number; scene: 'town' | 'overland' | 'dungeon' | 'city'; depth: number; t: number; tick: number;   // ('city': Solmere, save v61)
   player: { x: number; y: number; dir: string; mirror: boolean };
   counters: { wood: number; stone: number; gold: number; embers: number; lootN: number; uidN: number };
   party: Member[]; bag: Item[];

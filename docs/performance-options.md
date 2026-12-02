@@ -89,6 +89,26 @@ Fast and depth of field off: the main view 642 × 1318, antialiasing 2×, shadow
   shadows −8.4 (53 fps, 56 %). Nothing that keeps the dusk holds a steady 60 on this phone; sharp shadows are the free
   part, taken (below).
 
+## Solmere, the city (2026-12-02, docs/solmere-plan.md §10a, §13c)
+
+The city's level is 190 × 190 units, the whole scene (Luminati's limit tagged to 192), with no figures **268 draws and
+597,309 triangles at the Basin** on this box (Thornwick's square with its 17 people: 428 · 722,081 on the same run). What
+it took: the city's terrain in 16-unit batches (Luminati's big-level 48-unit batches drew a million triangles of tile tops:
+917k → 575k), its 516 kit pieces merged by 64-tile cell with one material a texture family (the parts' colours in their
+vertices: 104 → 57 draws) and one depth-only shadow proxy a cell (124 → 11 shadow draws). With 24 figures in full kit
+round the hero: 556 · 888,693, over the budget; each figure ~12 draws and ~12k triangles with its shadow, so the city
+leaves room for about 13. The levers (the plan's §10, C5): shadows only within 14 tiles (option 7), a root sphere to cull
+figures (option 8), the far band as sprites (option 9), the cap 20 → 14. Memory: Thornwick → the city → the Old Barrows →
+the city → Thornwick, three times, peaks at 1,536 MB, the Vale's walk 1,551 MB on the same box.
+
+**With its crowd (C5, solmere-plan.md §13d):** options 7, 8 and 9 taken in the city: of the 20 stand-ins drawn within 24
+tiles, the nearest 6 as models and only the nearest 4 of those (within 14 tiles) casting a shadow, the rest as their class's
+sprite (one draw, no shadow, no blob); every figure culled by a sphere from its root (all scenes). A stand-in's kit drawn
+without its rarity's glow (a lit piece's own materials kept a Hardened stand-in at 39 meshes, 16 without). The townsfolk's
+walkers no longer drawn in the city (200 draws empty at the Basin, was 268). **Worst case, 20 packed round you: 315–328
+draws, 573k–623k triangles at the Basin and the five doors; the real crowd at 48, at its busiest round each spot: 238–307 ·
+545k–586k.** All under Thornwick's 429 · 725k. Before the levers (8 models, 8 shadows, the glow on): 467 at the Basin.
+
 ## Done
 
 - **The painted head built for play** (`tools/actor-lab/faces.js` `LOD`; `world.js` builds every figure in the world with

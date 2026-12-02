@@ -36,6 +36,9 @@ import { shotOf, abilityMods } from '../sim/items.js';
 import { healsLeft } from '../sim/skills.js';
 import { campsOf, campUp, CAMP_BY } from '../sim/camps.js';
 import { RINGS, ringByCamp, paidFor } from '../sim/ring.js';
+import { OTHERS, BAND, bandsOf, platesOf, chipOf, chipWidth, CHIP, wavesAt } from './others.js';
+import { DAY_S, FOUND } from '../sim/heroes.js';
+import { classSvg } from '../ui/classicons.js';
 
 const INTERACT = new Set(['chest', 'shrine', 'stairs', 'stairwell']);   // props a tap can target
 // Actor atlases (tools/actor-lab/bake.cjs) store one row per screen octant:
@@ -318,7 +321,7 @@ export function createRenderer(canvas, sim, input) {
       outMap = null; envGen++;
     }).catch(() => envAtlases.delete(name));
   }
-  const wantAtlases = () => [loadAtlas('env'), sim.world.kind !== 'dungeon' ? loadAtlas('town-' + (sim.world.region || 'vale')) : null];   // env carries the dungeon's stair too
+  const wantAtlases = () => [loadAtlas('env'), sim.world.kind !== 'dungeon' && !sim.world.city ? loadAtlas('town-' + (sim.world.region || 'vale')) : null];   // env carries the dungeon's stair too (Solmere has no cards: its kit is merged in 3D, docs/solmere-plan.md C2)
   firstLoads.push(...wantAtlases());
   // bolts: tiny emissive sprites (firebolt ember, soul-bolt violet, a goblin's hex green, crossbow quarrel steel)
   const bolts = {};
@@ -364,7 +367,7 @@ export function createRenderer(canvas, sim, input) {
   function crowdOf(world) {
     let c = crowds.get(world); if (c) return c;
     c = [];
-    if (world.kind === 'town' && world.hub) {
+    if (world.kind === 'town' && world.hub && !world.city) {   // (not Solmere's: its crowd is its stand-ins, C5; no Solmere people, plan §2)
       let s = (world.seed ^ 0x9e3779b9) >>> 0; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
       const H = world.hub, spots = [];
       for (let t = 0; t < 400 && spots.length < 48; t++) {          // open spots: the square, and the high street to the gate
@@ -432,6 +435,24 @@ export function createRenderer(canvas, sim, input) {
   const MEMBER_LOOK = { fighter: 'hero_barbarian', rogue: 'hero_rogue', mage: 'hero_mage', cleric: 'hero_cleric', shaman: 'hero_shaman' };
 
   const fol = [];                                     // smoothed companion draw positions
+
+  // (C5, docs/solmere-plan.md §7, §10) Solmere's other heroes, the stand-ins (sim world.standins): their presentation by id
+  // (the animator's state, the band they're drawn in, where they were drawn, an emote's chip, their hero for the day), never
+  // on the sim's objects; and the frame's arrays for others.js, made once
+  const othersPres = new Map(), OMAX = 96, oList = /** @type {any[]} */ ([]);
+  const oDist = new Float32Array(OMAX), oPrev = new Uint8Array(OMAX), oBand = new Uint8Array(OMAX), oOrder = new Int32Array(OMAX), oKey = new Float32Array(OMAX), oSeen = new Uint8Array(OMAX), oPlate = new Uint8Array(OMAX);
+  const OTHER_LOOK = { flash: 0, fade: 0 }, OWN_CHIP = { own: true }, EMOTE_MS = 2000;
+  let otherWords = /** @type {any} */ (null), heroWave = -1e9, heroEmoteUntil = 0, waveBack = /** @type {{ id: string, at: number } | null} */ (null);
+  let bubble = /** @type {{ id: string, text: string, until: number, lines: string[] | null, px: number } | null} */ (null);
+  const oStats = { n: 0, drawn: 0, models: 0, full: 0, sprites: 0, plates: 0 };
+  /** an emote on a stand-in: its gesture (the figures' fidget, or their look for a shrug: no wave clip in the bake) and the
+   *  one-word chip over its name for two seconds @param {any} u @param {string} kind @param {number} now */
+  const setEmote = (u, kind, now) => { u.emote = kind; u.emoteUntil = now + EMOTE_MS; if (kind === 'shrug' || kind === 'point') u.lookN++; else u.fidgetN++; };
+  /** the class sigils as images, cream on the chip's dark (ui/classicons.js), made once each */
+  const sigils = /** @type {Record<string, HTMLImageElement>} */ ({});
+  const sigilOf = (cls) => { let im = sigils[cls]; if (!im) { im = sigils[cls] = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(classSvg(cls, '#efe4cf')); } return im.complete && im.naturalWidth ? im : null; };
+  // the city's minimap (tools/worldmap/minimap.mjs: assets/maps/minimap-solmere.png, its .json the tile at its corner)
+  let cityMap = /** @type {{ img: HTMLImageElement, x0: number, y0: number, px: number, w: number, h: number } | null | false} */ (null);
 
 
   // The Abbess's water under another painter (hybrid.js lays it as tile squares; the boss pass): the glints paintHazards
@@ -796,6 +817,48 @@ export function createRenderer(canvas, sim, input) {
   /** @type {((draws: any[], view: { hx: number, hy: number, nvw: number, ix: number, iy: number }) => void) | null} */
   let heard = null;                                   // a listener for each frame's figures (the sound); reads, never writes
 
+  /** (C5) the stand-ins this frame: each one's place between the sim's ticks, its band (others.js bandsOf: the nearest
+   *  OTHERS.models as models, those within OTHERS.shadow with their shadows, the rest of the cap as sprites, the rest not
+   *  drawn), its emote, and its figure in `draws` as a hero (its look and kit, sim standinHero) with the band for the
+   *  painter (lod 3 model and shadow, 2 model, 1 sprite) */
+  function othersFrame(draws, ix, iy, ox, oy, now, alpha) {
+    const L = sim.world.city ? sim.world.standins : null; oList.length = 0;
+    if (waveBack && now > waveBack.at + 3000) waveBack = null;   // (one who'd walked off screen doesn't wave back later)
+    oStats.n = oStats.drawn = oStats.models = oStats.full = oStats.sprites = 0;
+    if (!L || !L.length) return;
+    const n = Math.min(L.length, OMAX), t = sim.state.t, day = Math.floor(t / DAY_S);
+    for (let i = 0; i < n; i++) {
+      const s = L[i]; let u = othersPres.get(s.id);
+      if (!u) { const h = idHash(s.id); othersPres.set(s.id, (u = { id: s.id, seed: (h % 997) / 997, band: 0, fidgetN: 0, lookN: 0, hero: null, day: -1, x: 0, y: 0, z: 0, drawn: -1, near: false, emote: '', emoteUntil: 0, simEmote: '', s, plate: '', plateLv: -1 })); }
+      u.s = s; u.x = s.px + (s.x - s.px) * alpha; u.y = s.py + (s.y - s.py) * alpha;
+      oDist[i] = Math.hypot(u.x - ix, u.y - iy); oPrev[i] = u.band; oList.push(u);
+    }
+    oStats.n = n; oStats.drawn = bandsOf(n, oDist, oPrev, oBand, oOrder, oKey);
+    for (let i = 0; i < n; i++) {
+      const u = oList[i], s = u.s; u.band = oBand[i]; oSeen[i] = 0;
+      if (!u.band) continue;
+      // (its body as drawn: its own look and kit, each piece as made, without its rarity's and the smith's glow: a lit piece
+      // keeps materials of its own that the figure's build can't merge, ~39 draws a figure against ~7 (measured, §13d);
+      // the sheet says the rarity in words, as a stranger's kit is read)
+      if (!u.hero || u.day !== day) { u.hero = sim.standinHero ? sim.standinHero(s.id) : null; u.day = day; u.body = u.hero ? { ...u.hero, gear: Object.fromEntries(Object.entries(u.hero.gear || {}).map(([k, it]) => [k, it ? { ...it, r: 'common', up: 0 } : null])) } : null; }
+      const H = u.body; if (!H) continue;
+      const atl = memberAtlas(H, H.actor || MEMBER_LOOK[H.cls]); if (!atl) continue;
+      const z = heightAt(sim.world, Math.floor(u.x), Math.floor(u.y)), P = project(u.x, u.y, z), sx = ox + P.sx, sy = oy + P.sy;
+      if (sx < -60 || sx > nvw + 60 || sy < -40 || sy > nvh + 120) continue;
+      oSeen[i] = 1; u.z = z; u.drawn = now;
+      // its emote (the sim's, two seconds while it stands), a wave as you pass (others.js wavesAt: the plan's reactive one),
+      // a wave back to yours
+      if (s.emote && u.simEmote !== s.emote) setEmote(u, s.emote, now);
+      u.simEmote = s.emote;
+      const near = oDist[i] <= OTHERS.wave; if (near && !u.near && !s.moving && wavesAt(s.id, t)) setEmote(u, 'wave', now); u.near = near;
+      if (waveBack && waveBack.id === s.id && now >= waveBack.at) { setEmote(u, 'wave', now); waveBack = null; }
+      const a = pickAnim(u, atl, { now, x: u.x, y: u.y, moving: s.moving, faceX: s.fx, faceY: s.fy, facing: !s.moving, sit: s.act === 'sit' && !s.moving, stride: STRIDE.hero, seed: u.seed });
+      const lod = u.band === BAND.full ? 3 : u.band === BAND.model ? 2 : 1;
+      if (lod === 1) oStats.sprites++; else { oStats.models++; if (lod === 3) oStats.full++; }
+      draws.push({ d: u.x + u.y, fx: sx, fy: sy, h: z * ZH, k: u.x + u.y, look: OTHER_LOOK, team: undefined, atl, a, u: H, who: u, lod });
+    }
+  }
+
   function render(alpha, now) {
     clockNow = now; alphaNow = alpha;
     const p = sim.state.player;
@@ -848,6 +911,7 @@ export function createRenderer(canvas, sim, input) {
       const tn = talkingTo && !p.moving && (sim.world.npcs || []).find((n) => n.id === talkingTo);   // in a conversation: face them
       const a = pickAnim(H, heroAtlas, { now, x: ix, y: iy, moving: p.moving && !hLeap, faceX: hLeap ? hLeap.fx : tn ? tn.x - ix : H.fx, faceY: hLeap ? hLeap.fy : tn ? tn.y - iy : H.fy, facing: H.act > 0 || !!tn || !!hLeap, dead: H.down, stride: STRIDE.hero });
       const hs = hLeap ? { x: 0, y: 0 } : spreadOf(H), HP = hs.x || hs.y ? project(ix + hs.x, iy + hs.y, pz) : P;   // (drawn apart at a blade; the camera stays on the sim's place)
+      if (now - heroWave < 2200 && !p.moving) { const c = heroAtlas.meta.clips.fidget; if (c) { const f = Math.floor(((now - heroWave) / 1000) * c.fps); if (f < c.len) { a.frame = c.start + f; a.atk = null; } } }   // (C5: your Wave, from the inspect sheet: the fidget's gesture, presentation only)
       draws.push({ d: ix + hs.x + iy + hs.y + 0.01, fx: ox + HP.sx, fy: oy + HP.sy, h: pz * ZH, k: ix + hs.x + iy + hs.y, look: lookOf(H, H.down ? 0.35 : hLeap && hLeap.fade ? hLeap.fade : 0), team: 1, atl: heroAtlas, a, u: H, ...(hLeap ? { air: hLeap.lift, mv: hLeap.pose } : {}) });
     }
     // companions: their sim positions (they follow you, or fight on their own). Not in a bout in the Bowl the hero fights
@@ -881,6 +945,7 @@ export function createRenderer(canvas, sim, input) {
         sit: lucan && !!(sim.battle && sim.battle.dark), spawnP: up });
       draws.push({ d: rx + ry, fx: ox + rp.sx, fy: oy + rp.sy, h: rz * ZH, k: rx + ry, look: lookOf(m, m.down ? 0.35 : 0), team: m.down ? 0 : 1, atl, a, uid: m.id, u: m, ...(lucan ? { guide: true } : {}) });   // (T6: Lucan on a gold ring, someone you've come down for)
     }
+    othersFrame(draws, ix, iy, ox, oy, now, alpha);
     // named townsfolk (sim world.npcs): idle where they stand, turning to you as you come near, with a
     // gesture now and then. Their playback state is presentation-only, kept here by NPC id.
     // (townsfolk walk a routine, world doc §5 v1.6: interpolated like everyone else, walking where they're headed)
@@ -1088,6 +1153,7 @@ export function createRenderer(canvas, sim, input) {
   function drawOutdoorMinimap(ix, iy) {
     const w = sim.world, k = vw / window.innerWidth, MM = 96 * k, pad = 6 * k;
     const bx = vw - MM - pad - (MM_RIGHT + safeR) * k, by = mmTop() * k, x0 = -12, y0 = -12, span = Math.max(w.W, w.H) + 24;
+    if (w.city) { cityMinimap(ix, iy, bx, by, MM, pad, k); return; }
     if (!outMap) {
       const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), img = x.createImageData(N, N);
       const COL = [[46, 64, 42], [96, 80, 60], [104, 98, 104], [40, 86, 118], [70, 60, 48], [128, 110, 60], [112, 100, 86], [196, 202, 208], [40, 86, 118], [184, 168, 128]];
@@ -1129,6 +1195,29 @@ export function createRenderer(canvas, sim, input) {
       octx.beginPath(); octx.arc(mx, my, r * 0.4, 0, Math.PI * 2); octx.fillStyle = 'rgba(40,20,12,0.85)'; octx.fill();
     }
     octx.fillStyle = '#f0a500'; octx.beginPath(); octx.arc(bx + (ix - x0) / span * MM, by + (iy - y0) / span * MM, Math.max(2, 2.6 * k), 0, Math.PI * 2); octx.fill();
+    octx.strokeStyle = 'rgba(0,0,0,0.6)'; octx.stroke();
+  }
+  // (C5, the C2 leftover) Solmere's minimap: its own map drawn from the sim (tools/worldmap/minimap.mjs, the streets and
+  // blocks, the walls, the places), a window of CITY_MM tiles round the hero (the whole city at 96 px would be a quarter
+  // pixel a tile); the stand-ins a dot each (past the drawn band, the minimap is where they are: plan §8), you gold
+  const CITY_MM = 140;
+  function cityMinimap(ix, iy, bx, by, MM, pad, k) {
+    if (cityMap === null) {
+      cityMap = false;
+      fetch('./assets/maps/minimap-solmere.json').then((r) => r.json()).then((m) => { const img = new Image(); img.onload = () => { cityMap = { img, x0: m.x0, y0: m.y0, px: m.px, w: img.naturalWidth / m.px, h: img.naturalHeight / m.px }; }; img.src = './assets/maps/minimap-solmere.png'; }).catch(() => {});
+    }
+    octx.fillStyle = 'rgba(10,8,16,0.60)'; octx.fillRect(bx - pad, by - pad, MM + 2 * pad, MM + 2 * pad);
+    const M = cityMap || null, span = CITY_MM;
+    const mx0 = M ? Math.min(Math.max(ix - span / 2, M.x0), M.x0 + M.w - span) : ix - span / 2, my0 = M ? Math.min(Math.max(iy - span / 2, M.y0), M.y0 + M.h - span) : iy - span / 2;
+    if (M) { octx.imageSmoothingEnabled = true; octx.drawImage(M.img, (mx0 - M.x0) * M.px, (my0 - M.y0) * M.px, span * M.px, span * M.px, bx, by, MM, MM); }
+    octx.strokeStyle = 'rgba(130,120,160,0.35)'; octx.lineWidth = Math.max(1, k); octx.strokeRect(bx - pad, by - pad, MM + 2 * pad, MM + 2 * pad);
+    const at = (x, y) => [bx + ((x - mx0) / span) * MM, by + ((y - my0) / span) * MM];
+    octx.fillStyle = 'rgba(239,228,207,0.92)'; octx.strokeStyle = 'rgba(14,12,20,0.7)'; octx.lineWidth = Math.max(1, 0.6 * k);
+    for (const s of sim.world.standins || []) {
+      if (s.x < mx0 || s.x > mx0 + span || s.y < my0 || s.y > my0 + span) continue;
+      const [qx, qy] = at(s.x, s.y); octx.beginPath(); octx.arc(qx, qy, Math.max(1.5, 1.7 * k), 0, Math.PI * 2); octx.fill(); octx.stroke();
+    }
+    const [hx, hy] = at(ix, iy); octx.fillStyle = '#f0a500'; octx.beginPath(); octx.arc(hx, hy, Math.max(2, 2.6 * k), 0, Math.PI * 2); octx.fill();
     octx.strokeStyle = 'rgba(0,0,0,0.6)'; octx.stroke();
   }
   // Place names float over nearby landmarks (the tavern, the guild hall, the keep…).
@@ -1206,9 +1295,11 @@ export function createRenderer(canvas, sim, input) {
       const tw = textW(def.name, px) + 2 * k, j = labFit.add(labelX(sx, sy, tw, k), sy - 3.5 * k, tw, 13 * k, d, false, def.name);
       if (j >= 0) { labA[j] = a; labK[j] = 1; npcFit[i] = j; }
     }
+    if (sim.world.city) cityPlates(ox, oy, ix, iy, k, px);
     labFit.fit((Math.max(sideL, safeL) + 4) * k, vw - (safeR + 4) * k, (hudB + 8) * k, vh, 14 * k);
     for (let j = 0; j < labFit.n; j++) {
       if (!labFit.ok[j] || labFit.ref[j] == null) continue;     // (dropped for room, or a plaque: drawn already)
+      if (labK[j] >= 2) { drawPlate(j, k, px); continue; }       // (C5: a hero's nameplate and chip, or the chip over your own)
       const t = labFit.ref[j], a = labA[j], x = labFit.cx[j], y = labFit.cy[j] + 3.5 * k;
       octx.fillStyle = `rgba(8,5,14,${(labK[j] ? 0.75 : 0.7) * a})`; octx.fillText(t, x + k, y + k);
       octx.fillStyle = labK[j] ? `rgba(255,226,160,${a})` : `rgba(236,214,170,${0.92 * a})`; octx.fillText(t, x, y);
@@ -1237,6 +1328,94 @@ export function createRenderer(canvas, sim, input) {
       octx.fillStyle = col; octx.fillText(q.mark === 'new' ? '!' : '?', sx, sy + 0.5 * k);
       octx.textBaseline = 'alphabetic'; octx.globalAlpha = 1;
     }
+    if (sim.world.city) cityChips(ox, oy, ix, iy, k);
+  }
+  // ── (C5, docs/solmere-plan.md §7; proposal §4–§5) other heroes over the world: nameplates, the sigil chip, emotes, a line
+  // said. Laid out with the place names and the townsfolk's (overlayfit.js): a plate is a label two rows tall (the name and
+  // level, the chip under it), kept in the frame and off the others, the nearest first. Drawn in the overlay: no draws.
+  /** the plates (the nearest OTHERS.plates drawn, on screen, within OTHERS.plateR) and your own chip, into the layout */
+  function cityPlates(ox, oy, ix, iy, k, px) {
+    oStats.plates = platesOf(oList.length, oOrder, oDist, oBand, oSeen, oPlate);
+    // your own: the chip of your companions' classes over your head, no name (proposal §4.3), laid out first
+    const own = chipOf(sim.state.party.slice(1).filter(Boolean).map((m) => ({ cls: m.cls, found: FOUND[m.id] ? m.id : undefined })));
+    if (own.length) {
+      const P = project(ix, iy, heightAt(sim.world, Math.floor(ix), Math.floor(iy))), cw = chipWidth(own.length, k), ch = CHIP.h * k;
+      OWN_CHIP.list = own;
+      const j = labFit.add((ox + P.sx) * S, (oy + P.sy - 62) * S - 4 * k, cw, ch, -1, false, OWN_CHIP); if (j >= 0) { labA[j] = 1; labK[j] = 3; }
+    }
+    for (let i = 0; i < oList.length; i++) {
+      if (!oPlate[i]) continue;
+      const u = oList[i], s = u.s, d = oDist[i];
+      if (u.plateLv !== s.level) { u.plate = `${s.name} · ${s.level}`; u.plateLv = s.level; u.chip = chipOf(s.company); }
+      const P = project(u.x, u.y, u.z), hx = (ox + P.sx) * S, hy = (oy + P.sy - 62) * S;
+      const tw = textW(u.plate, px) + 2 * k, cw = chipWidth(u.chip.length, k), bw = Math.max(tw, cw), bh = (u.chip.length ? 13 + 2 + CHIP.h : 13) * k;
+      const cy = hy - 10 * k + bh / 2, j = labFit.add(labelX(hx, cy, bw, k), cy, bw, bh, d, false, u);
+      if (j >= 0) { labA[j] = d <= OTHERS.plateR - 2 ? 1 : Math.max(0.6, 1 - (0.4 * (d - OTHERS.plateR + 2)) / 2); labK[j] = 2; }   // (read whole to 12 tiles, a little fainter to 14)
+    }
+  }
+  /** the sigil chip at (cx, top), canvas px: a dark rounded chip, one 13 px sigil a companion, a found one double-rimmed */
+  function drawChip(cx, top, list, k, a) {
+    const w = chipWidth(list.length, k), h = CHIP.h * k, x0 = cx - w / 2, sg = CHIP.sig * k;
+    octx.fillStyle = `rgba(14,12,20,${(0.86 * a).toFixed(3)})`; octx.beginPath(); octx.roundRect(x0, top, w, h, 5 * k); octx.fill();
+    for (let q = 0; q < list.length; q++) {
+      const sx = x0 + (CHIP.pad + q * (CHIP.sig + CHIP.gap)) * k, sy = top + (h - sg) / 2, im = sigilOf(list[q].cls);
+      octx.globalAlpha = a; if (im) octx.drawImage(im, sx, sy, sg, sg); octx.globalAlpha = 1;
+      if (list[q].found) {                                       // (a found companion: a double rim round its sigil)
+        octx.strokeStyle = `rgba(239,228,207,${a.toFixed(3)})`; octx.lineWidth = Math.max(1, 0.8 * k);
+        for (const r of [sg * 0.62, sg * 0.78]) { octx.beginPath(); octx.arc(sx + sg / 2, sy + sg / 2, r, 0, Math.PI * 2); octx.stroke(); }
+      }
+    }
+  }
+  /** a laid-out plate (labK 2: name and level, the chip under) or your own chip (labK 3) @param {number} j */
+  function drawPlate(j, k, px) {
+    const r = labFit.ref[j], a = labA[j], x = labFit.cx[j], top = labFit.cy[j] - labFit.h[j] / 2;
+    if (labK[j] === 3) { drawChip(x, top, r.list, k, a); r.top = top; r.x = x; return; }
+    octx.font = `600 ${px}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
+    octx.fillStyle = `rgba(8,5,14,${0.8 * a})`; octx.fillText(r.plate, x + k, top + 10 * k + k);
+    octx.fillStyle = `rgba(239,228,207,${a})`; octx.fillText(r.plate, x, top + 10 * k);
+    if (r.chip.length) drawChip(x, top + 15 * k, r.chip, k, a);
+    r.px0 = x - labFit.w[j] / 2; r.px1 = x + labFit.w[j] / 2; r.py0 = top; r.py1 = top + labFit.h[j]; r.plateAt = clockNow;   // (for a tap on the plate: standinAt)
+  }
+  /** an emote's one-word chip over a name (two seconds), yours too; and a line said, over its speaker's head (four
+   *  seconds, one at a time: the sim never has two at once) */
+  function cityChips(ox, oy, ix, iy, k) {
+    const W = otherWords && otherWords.emotes, now = clockNow;
+    const pill = (text, cx, bottom) => {
+      octx.font = `600 ${Math.round(11 * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
+      const w = octx.measureText(text).width + 12 * k, h = 16 * k, x = Math.min(Math.max(cx, w / 2 + 4 * k), vw - w / 2 - 4 * k), y = Math.max(bottom - h, (hudB + 8) * k);
+      octx.fillStyle = 'rgba(40,30,16,0.9)'; octx.strokeStyle = 'rgba(232,190,110,0.85)'; octx.lineWidth = Math.max(1, k);
+      octx.beginPath(); octx.roundRect(x - w / 2, y, w, h, 8 * k); octx.fill(); octx.stroke();
+      octx.fillStyle = '#f6dca0'; octx.fillText(text, x, y + 11.5 * k);
+      return y;
+    };
+    const headTop = (u) => (u.plateAt === clockNow ? u.py0 : (oy + project(u.x, u.y, u.z).sy - 66) * S);
+    const headX = (u) => (u.plateAt === clockNow ? (u.px0 + u.px1) / 2 : (ox + project(u.x, u.y, u.z).sx) * S);
+    if (W && now < heroEmoteUntil) { const P = project(ix, iy, heightAt(sim.world, Math.floor(ix), Math.floor(iy))); pill(W.wave, (ox + P.sx) * S, OWN_CHIP.list && OWN_CHIP.top !== undefined ? OWN_CHIP.top - 3 * k : (oy + P.sy - 66) * S); }
+    let said = null;
+    for (const u of oList) {
+      if (u.drawn !== now) continue;
+      if (bubble && bubble.id === u.id) said = u;
+      if (W && u.emoteUntil > now && W[u.emote]) u.emoteTop = pill(W[u.emote], headX(u), headTop(u) - 3 * k); else u.emoteTop = undefined;
+    }
+    if (bubble && now >= bubble.until) bubble = null;
+    if (!bubble || !said) return;
+    // the line, wrapped to 200 CSS px, in a speech box over the head (over its emote's chip when it has one)
+    const fpx = Math.round(11 * k); octx.font = `${fpx}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'left';
+    if (!bubble.lines || bubble.px !== fpx) {
+      bubble.px = fpx; bubble.lines = []; let line = '';
+      for (const w of bubble.text.split(' ')) { const t = line ? line + ' ' + w : w; if (line && octx.measureText(t).width > 200 * k) { bubble.lines.push(line); line = w; } else line = t; }
+      if (line) bubble.lines.push(line);
+    }
+    const lh = 14 * k, pad = 7 * k, w = Math.max(...bubble.lines.map((l) => octx.measureText(l).width)) + 2 * pad, h = bubble.lines.length * lh + 2 * pad - 3 * k;
+    const cx = headX(said), bottom = (said.emoteTop !== undefined ? said.emoteTop : headTop(said)) - 8 * k;
+    const x = Math.min(Math.max(cx - w / 2, 4 * k), vw - w - 4 * k), y = Math.max(bottom - h, (hudB + 8) * k);
+    const fade = Math.min(1, (bubble.until - now) / 300);
+    octx.globalAlpha = fade; octx.fillStyle = 'rgba(244,236,220,0.96)'; octx.strokeStyle = 'rgba(60,44,28,0.7)'; octx.lineWidth = Math.max(1, k);
+    octx.beginPath(); octx.roundRect(x, y, w, h, 7 * k); octx.fill(); octx.stroke();
+    const tx = Math.min(Math.max(cx, x + 10 * k), x + w - 10 * k);
+    octx.beginPath(); octx.moveTo(tx - 5 * k, y + h - 0.5); octx.lineTo(tx, y + h + 6 * k); octx.lineTo(tx + 5 * k, y + h - 0.5); octx.closePath(); octx.fill();
+    octx.fillStyle = '#2a2018'; bubble.lines.forEach((l, q) => octx.fillText(l, x + pad, y + pad + 9 * k + q * lh));
+    octx.globalAlpha = 1; octx.textAlign = 'center';
   }
   // The props a tap can use (a chest, a shrine, the stairs gate), each matched against its sprite as drawn
   // rather than the floor tile under the finger: a chest stands twice its old height and a shrine three
@@ -1939,6 +2118,32 @@ export function createRenderer(canvas, sim, input) {
       for (const r of doorRects) { const pad = Math.max(0, (44 * k - (r.y1 - r.y0)) / 2); if (x >= r.x0 - 6 * k && x <= r.x1 + 6 * k && y >= r.y0 - pad && y <= r.y1 + pad) return r.L; }
       return null;
     },
+    /** (C5) the stand-in under a tap in Solmere: its drawn figure (a thumb wide, feet to over the head: 44 × 68 CSS px at
+     *  least) or its nameplate; the nearest wins. Its id and name, or null */
+    standinAt(sxPx, syPx) {
+      if (!sim.world.city || !oList.length) return null;
+      const dpr = vw / window.innerWidth, k = S / dpr, nx = (sxPx * dpr) / S, ny = (syPx * dpr) / S, cx = sxPx * dpr, cy = syPx * dpr;
+      const hw = Math.max(13, 22 / k), up = Math.max(54, 60 / k), dn = Math.max(6, 8 / k);
+      let best = null, bd = Infinity;
+      for (const u of oList) {
+        if (u.drawn !== lastDrawn) continue;
+        if (u.plateAt === lastDrawn && cx >= u.px0 - 4 * dpr && cx <= u.px1 + 4 * dpr && cy >= u.py0 - 4 * dpr && cy <= u.py1 + 4 * dpr) return { id: u.id, name: u.s.name };
+        const P = project(u.x, u.y, u.z), dx = nx - (lastCam.rx + P.sx), dy = ny - (lastCam.ry + P.sy);
+        if (Math.abs(dx) > hw || dy < -up || dy > dn) continue;
+        const d = Math.hypot(dx, dy + up * 0.45); if (d < bd) { bd = d; best = u; }
+      }
+      return best ? { id: best.id, name: best.s.name } : null;
+    },
+    /** (C5, the C3 leftover) the Solmere place (not a service) whose building is drawn under a tap: its id, or null */
+    placeAt(sxPx, syPx) { return sim.world.city && ext && ext.placeAt ? ext.placeAt(sxPx, syPx) : null; },
+    /** (C5) your Wave (the inspect sheet): your hero's gesture and its chip; the one waved at waves back @param {string} [id] */
+    wave(id) { const now = clockNow; heroWave = now; heroEmoteUntil = now + EMOTE_MS; waveBack = id ? { id, at: now + 700 } : null; },
+    /** (C5) a stand-in's line over its head (the Here channel's, four seconds; a new one takes its place) @param {string} id @param {string} text */
+    say(id, text) { bubble = { id, text, until: clockNow + 4000, lines: null, px: 0 }; },
+    /** (C5) the stand-ins' words (content/standins.json `sheet`: the emotes' chips) @param {any} w */
+    setOtherWords(w) { otherWords = w || null; },
+    /** (C5, for checks and figperf) the crowd this frame: in the city, drawn, as models (with shadows), as sprites, plates */
+    get others() { const k = vw / window.innerWidth; return { ...oStats, said: bubble ? bubble.id : '', waved: heroEmoteUntil > clockNow, own: OWN_CHIP.top !== undefined ? [OWN_CHIP.x / k, OWN_CHIP.top / k] : null }; },
     serviceAt(sxPx, syPx) {
       const w = sim.world; if (!w.services || !w.services.length) return null;
       if (ext && ext.serviceAt) return ext.serviceAt(sxPx, syPx);   // (another painter's buildings: the one drawn under the tap)

@@ -17,6 +17,9 @@ export const PLACES = {
   frosthold: [479, 574], glass: [705, 475], throne: [600, 522],
   // (v1.150: the Tidemark's where its overland has them: EMBERFALL.tidemark of Tollhaven's gate, Highmarch's, Brine Cross's bridge, Gullwick)
   tollhaven: [964, 972], highmarch: [850, 876], brine: [769, 1074], gullwick: [982, 1155], rookstead: [280, 896], hollin: [365, 1041],   // (v1.167: the Greenwood's where its overland has them: EMBERFALL.greenwood of Rookstead's stones, Hollin Ford's causeway)
+  // (v1.175, docs/solmere-plan.md C3) Solmere, the city: the coach's stop, on the ring-wall the map draws on the Mere's shore
+  // (draw.mjs SOL), between the lands' squares and in none of them
+  solmere: [600, 1150],
 };
 // the lands in the order they're climbed, bottom to top: each one's band, where its name stands on the map (the progress
 // rail and the words over the fog use these), its town (a coach stop or a place), and whether the game has built it yet

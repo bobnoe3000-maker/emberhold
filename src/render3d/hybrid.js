@@ -317,7 +317,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   // A trip there then skips its build; if the sim's world converts to anything else, it's built as before.
   const AHEAD_S = 1.5;
   let aheadFor = null, builtAt = 0;
-  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], fused = /** @type {string[]} */ ([]), oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
+  let api = null, built = null, building = null, last = 0, origin = { x: 0, y: 0 }, lastC = null, ours = [], kept = [], fused = /** @type {string[]} */ ([]), oursState = '', oursCheck = 0, fleetCheck = 0, houses = [], cityBoxes = /** @type {any[]} */ ([]), ambient = null, held = null;   // (held: a level's own hour, the pass's day: convert.js)
   /** the Seventh Tower's fleet lit: Lucan's song still holding them (not sat down, not spared, not gone north) @param {any} w */
   /** the Root Vault's great lamp lit: not yet broken (G5, sim lamps.js: it breaks when the Tithe-Reeve falls) */
   const greatLit = () => !(sim.state.lampsBroken || []).includes('great_lamp');
@@ -338,12 +338,27 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   sim.bus.on('bossSing', (e) => mom('boss_sing', e, { life: 1.1 }));
   sim.bus.on('bossCanticle', (e) => mom(e.broken ? 'boss_song_broken' : 'boss_song_sung', e, { reached: e.reached || [] }));
   sim.bus.on('bossSpared', (e) => mom('boss_spared', { x: e.x, y: e.y }));   // (it sinks from the frame it fell on: the frames' clock)   // (timing: the last load's parts, ms, for checks)
+  /** the Solmere place whose building is drawn under a tap (its footprint up to its height, through Luminati's camera; the
+   *  nearest the camera of those under the finger), or null @param {number} sx @param {number} sy CSS px */
+  function cityPlaceAt(sx, sy) {
+    let best = null, bk = -Infinity;
+    for (const q of cityBoxes) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [dx, dz] of [[-q.w / 2, -q.d / 2], [q.w / 2, -q.d / 2], [-q.w / 2, q.d / 2], [q.w / 2, q.d / 2]]) for (const y of [GROUND_Y, GROUND_Y + q.h]) {
+        const p = api.project(q.x + dx, y, q.z + dz); if (!p) return null;
+        x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+      }
+      if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && q.x + q.z > bk) { best = q; bk = q.x + q.z; }
+    }
+    return best;
+  }
   renderer.setExternal({
     // a tap on a service's building, as Luminati draws it (renderer.js serviceAt): each named house's box (its footprint,
     // its walls and roof) through Luminati's camera, the nearest of those under the finger
     serviceAt: (sx, sy) => {
       if (!api || built !== sim.world) return null;
       let best = null;
+      if (cityBoxes.length) { const q = cityPlaceAt(sx, sy); return q && q.sv ? q.sv : null; }   // (Solmere: a service's building; the rest are placeAt's)
       for (const { o, sv } of houses) {
         const hw = o.opts.width / 2, hd = o.opts.depth / 2, top = GROUND_Y + 2.4 * (o.opts.stories || 1) + 2;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -355,6 +370,9 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       }
       return best ? best.sv : null;
     },
+    // (C5, the C3 leftover) Solmere's other places, a tap on its building as drawn: the place's id (the Exchange, the quay,
+    // the Muster Yard, the Archive, the coach stand, the embassies…), or null (a service's building is serviceAt's)
+    placeAt: (sx, sy) => { if (!api || built !== sim.world || !cityBoxes.length) return null; const q = cityPlaceAt(sx, sy); return q && !q.sv ? q.id : null; },
     // (the final pass, pass 19 / luminati-port-plan step 4: the service plaques hung at Emberlit's sprite heights, near
     // Luminati's roofs, not on them) where a service's plaque hangs as Luminati builds its house: on the front of its roof
     // just under the ridge (House.js: plinth 0.5, a storey 3, an upper storey 2 jettied 0.25, the roof pitched ~41.5°),
@@ -379,6 +397,16 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         ours = r.sprites.filter((q) => q.prop); kept = r.sprites.filter((q) => !q.prop).map((q) => (q.fleet ? { fleet: { ...q.fleet, lit: fleetLit(w) } } : q.greatlamp ? { greatlamp: { ...q.greatlamp, lit: greatLit() } } : q)); oursState = propState(w, ours); ambient = r.ambient || null; held = r.hour ?? null;
         decor = r.figures || []; decorFor = w;
         houses = r.level.objects.filter((o) => o.type === 'house' && o.name).map((o) => ({ o, sv: (w.services || []).find((v) => v.name === o.name) })).filter((q) => q.sv);
+        // (Solmere, docs/solmere-plan.md C2: its places are the kit's, merged by cell, not Luminati's houses: their boxes from
+        // the converter, a service's or a live place's, for the taps; their plaques hang at the town's heights, the
+        // renderer's own, over each door: plan §3 rule 11)
+        // (C5: every place with a door, the live and the held, so a tap on any of its buildings opens its sheet: placeAt)
+        // (an open place, the Muster Yard or the Long Quay, is ground you walk on: its box is round its door, 4 units a side and
+        // a man's height, so a tap inside the yard still walks there)
+        cityBoxes = (r.places || []).map((q) => {
+          const P = (w.places || []).find((o) => o.id === q.id), open = P && P.door && (P.kind === 'muster' || P.kind === 'quay');
+          return { ...q, ...(open ? { x: (P.door[0] + 0.5 - origin.x) / 2, z: (P.door[1] + 0.5 - origin.y) / 2, w: 4, d: 4, h: 2.4 } : {}), sv: q.service ? (w.services || []).find((v) => v.place === q.id) : null, door: !!(P && P.door) };
+        }).filter((q) => q.sv || q.door);
         const sprites = [...kept, ...ours.map((q) => propSprite(w, q))].filter(Boolean), t2 = performance.now();
         state.timing.sprites = Math.round(t2 - t1);
         api.load(r.level, sprites, regionOfWorld(w, region)).then((ok) => { state.timing.load = Math.round(performance.now() - t2); if (ok && building === w) { built = w; builtAt = performance.now(); } })
@@ -391,7 +419,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       lastC = c;
       if (aheadFor !== built && performance.now() - builtAt > AHEAD_S * 1000) {   // the level next door, built ahead
         const w = built; aheadFor = w;
-        const to = w.kind === 'town' ? 'overland' : w.kind === 'overland' ? 'town' : '';
+        const to = w.city ? '' : w.kind === 'town' ? 'overland' : w.kind === 'overland' ? 'town' : '';   // (Solmere: four gates to four lands, none next door; plan §10)
         if (to && w.region && api.prepare) {
           try {
             const r = convertWorld(createOutdoor(w.seed, to, w.region), { region: w.region, stairs: new URLSearchParams(location.search).get('stairs') || '', walls: new URLSearchParams(location.search).get('walls') || '' });
@@ -442,7 +470,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         const X = (x - origin.x) / 2, Z = (y - origin.y) / 2;
         const lk = d.u ? lookOf(d.u) : null;                   // (GDD v1.65: a member's own face and build)
         if (d.u && d.u.boarder && !boarded.has(d.u)) { boarded.add(d.u); surfs.push({ kind: 'surf', x: X, z: Z }); }   // (v1.157: the Grace's boarders up out of the surf)
-        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}) });   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
+        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}), ...(d.lod === 1 ? { far: 1 } : d.lod === 2 ? { shadow: 0 } : {}) });   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
         // a named person met in a dungeon (Wren in the Toadking's Mound…): a gold ring at their feet, fight or no fight
         if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9 });
         // in a fight, a ring at each fighter's feet in its side's colour (Emberlit's footMark), on the ground in 3D

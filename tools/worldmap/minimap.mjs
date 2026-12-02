@@ -7,7 +7,7 @@
 //   minimap-<scene>.png + .json   bare: ground, roads, buildings, walls and trees, no words; PX pixels a tile, and the
 //                                  world tile at its top-left corner (x0, y0), so a minimap can place the player on it
 //   map-<scene>.jpg               a sheet with a title and the names on it (Thornwick; the owner's ask)
-//   node tools/worldmap/minimap.mjs [outDir]   → docs/img/towns/
+//   node tools/worldmap/minimap.mjs [outDir] [--only scene,scene]   → docs/img/towns/ (Solmere's bare copy to assets/maps/ too)
 // An overland's .json also lists its pins (its exits: the town, every site, the road to another land; at the middle of
 // each, in tiles). An overland is also drawn illustrated, land-<scene>.jpg (in the wall map's hand, below), and a default
 // run copies that and the .json to assets/maps/ for the World map's region tab (src/ui/worldmap.js).
@@ -17,7 +17,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = resolve(process.argv[2] || join(ROOT, 'docs', 'img', 'towns')), ASSETS = process.argv[2] ? null : join(ROOT, 'assets', 'maps');
+const ARGS = process.argv.slice(2), oi = ARGS.indexOf('--only'), ONLY = oi >= 0 ? new Set(ARGS[oi + 1].split(',')) : null, DIR = ARGS.find((a, i) => !a.startsWith('--') && (oi < 0 || i !== oi + 1));   // (--only a,b: just those scenes)
+const OUT = resolve(DIR || join(ROOT, 'docs', 'img', 'towns')), ASSETS = DIR ? null : join(ROOT, 'assets', 'maps');
 const { createSim } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'core.js')).href);
 const { ENV_FOOT } = await import(pathToFileURL(join(ROOT, 'src', 'sim', 'envfoot.js')).href);
 const SEED = 20260807, PX = 4;
@@ -30,7 +31,10 @@ const GROUND = { vale: ['#b4b886', '#c9a77a', '#cfc1a2', '#8fa4a6', '#b5a17a', '
   // (v1.150) the Tidemark's: sea-grey grass, the sea itself deeper than any mere, sand by the eleventh (outdoor.js G.SAND)
   tidemark: ['#a8b088', '#c2a47c', '#c4bcaa', '#7f98a4', '#a89878', '#d2c07e', '#8a9878', '#6f8ea0', '#8a6a48', '#a09a8c', '#e8e8ea', '#e0d2a8'],
   // (v1.167) the Greenwood's: a deep wood's moss green, leaf litter for the dirt and the drifts (G.SCREE), the Tithe Road's grey flags, the ford's brown water
-  greenwood: ['#7f9466', '#8e7a58', '#a8a494', '#6f8478', '#8a7c5e', '#c4b07a', '#6f8060', '#5f746c', '#7a5a40', '#8e7a58', '#e8e8ea', '#d2c49a'] };
+  greenwood: ['#7f9466', '#8e7a58', '#a8a494', '#6f8478', '#8a7c5e', '#c4b07a', '#6f8060', '#5f746c', '#7a5a40', '#8e7a58', '#e8e8ea', '#d2c49a'],
+  // (C5, docs/solmere-plan.md) the city: the mud and scrub outside, the roads' dirt, the empire's pale flags, the Mere, the
+  // quay's boards; then (cityScene's own codes) a block's solid ground, the walls
+  solmere: ['#8e8a6c', '#b49c78', '#d8ccb0', '#7f9196', '#a39478', '#c8b47a', '#8f9a72', '#7f9196', '#8a6a48', '#9a9078', '#e8e8ea', '#d2c49a', '#a08a6e', '#5e4e40'] };
 // what a placed piece is, by its id
 const kindOf = (id) => {
   if (/_(temple|tavern|shop|smith|inn|stilttavern|stiltinn)_\d/.test(id)) return 'svc';
@@ -80,7 +84,24 @@ const glyphOf = (id) => {
 // an overland's pins: the middle of each exit (outdoor.js exits), in tiles
 const r1 = (v) => Math.round(v * 10) / 10;
 const pinsOf = (sc) => sc.exits.filter((e) => !e.closed).map((e) => ({   // (v1.146: a shut road out, to a land not built, has no pin: it read "to the Greywater Fens" in the Fens)
-  kind: e.to === 'dungeon' ? 'site' : e.to === 'town' ? 'town' : 'land', id: e.site || e.region || (e.to === 'solmere' ? 'solmere' : sc.region), x: r1((e.x0 + e.x1) / 2), y: r1((e.y0 + e.y1) / 2) }));   // (v1.150: a road into Solmere is the crossroads' pin)
+  kind: e.to === 'dungeon' ? 'site' : e.to === 'town' ? 'town' : 'land', id: e.site || e.region || (e.to === 'city' ? 'solmere' : sc.region), x: r1((e.x0 + e.x1) / 2), y: r1((e.y0 + e.y1) / 2) }));   // (v1.150: a road into Solmere is its pin; v1.175 its exit is `to: 'city'`)
+
+// (C5) Solmere: no structs (its kit is drawn on the sim's tiles, docs/solmere-plan.md §13a), so its map is its grid: a
+// walled tile in a block a block's ground, in the wall band the wall; each place's footprint (a service's gold); the
+// bare copy is the game's minimap background (renderer.js cityMinimap: assets/maps/minimap-solmere.png + .json)
+function cityScene() {
+  const sc = { ...scene('solmere', { scene: 'city' }, [10, 0, 370, 380], 'solmere'), city: true }, sim = createSim(SEED, undefined, { scene: 'city' }), w = sim.world;
+  const [WX0, WY0, WX1, WY1] = [40, 60, 340, 350];
+  for (let y = 0; y < sc.ch; y++) for (let x = 0; x < sc.cw; x++) {
+    const tx = x + sc.crop[0], ty = y + sc.crop[1], X = tx + w.PAD, Y = ty + w.PAD; if (X < 0 || Y < 0 || X >= w.GW || Y >= w.GH) continue;
+    if (!w.blocked[Y * w.GW + X]) continue;
+    const band = tx >= WX0 - 2 && tx <= WX1 + 1 && ty >= WY0 - 2 && ty <= WY1 + 1 && !(tx >= WX0 + 2 && tx <= WX1 - 2 && ty >= WY0 + 2 && ty <= WY1 - 2);
+    const inside = tx > WX0 + 1 && tx < WX1 - 1 && ty > WY0 + 1 && ty < WY1 - 1;
+    sc.ground[y * sc.cw + x] = band ? 13 : inside ? 12 : sc.ground[y * sc.cw + x];
+  }
+  sc.pieces = w.places.filter((P) => P.kind !== 'muster' && P.kind !== 'quay').map((P) => ({ k: P.service ? 'svc' : 'site', x0: P.foot[0], y0: P.foot[1], x1: P.foot[2], y1: P.foot[3] }));
+  return sc;
+}
 
 const SCENES = [
   scene('thornwick', { scene: 'town', region: 'vale' }, [-22, -20, 166, 136], 'vale'),
@@ -95,6 +116,7 @@ const SCENES = [
   scene('tidemark', { scene: 'overland', region: 'tidemark' }, [-6, -36, 266, 278], 'tidemark'),
   scene('rookstead', { scene: 'town', region: 'greenwood' }, [-22, -20, 166, 136], 'greenwood'),   // (v1.167)
   scene('greenwood', { scene: 'overland', region: 'greenwood' }, [-6, -36, 266, 278], 'greenwood'),
+  cityScene(),
 ];
 
 // the page: a canvas for the map (ground a tile a pixel-block, then the pieces), an SVG over it for the sheet's words
@@ -323,10 +345,12 @@ const shoot = async (html, w, h, file, type) => {
   console.log('drew', file);
 };
 for (const sc of SCENES) {
+  if (ONLY && !ONLY.has(sc.id)) continue;
   await shoot(page(sc, null), sc.cw * PX, sc.ch * PX, join(OUT, `minimap-${sc.id}.png`), 'png');
-  const over = sc.id === sc.region, pins = over ? pinsOf(sc) : undefined;
+  const over = sc.id === sc.region && !sc.city, pins = over ? pinsOf(sc) : undefined;
   writeFileSync(join(OUT, `minimap-${sc.id}.json`), JSON.stringify({ scene: sc.id, region: sc.region, px: PX, x0: sc.crop[0], y0: sc.crop[1], w: sc.cw, h: sc.ch, seed: SEED, ...(pins ? { pins } : {}) }, null, 1) + '\n');
   if (over) await shoot(landPage(sc), sc.cw * LPX, sc.ch * LPX, join(OUT, `land-${sc.id}.jpg`), 'jpeg');
+  if (sc.id === 'solmere' && ASSETS) { mkdirSync(ASSETS, { recursive: true }); for (const f of ['minimap-solmere.json', 'minimap-solmere.png']) copyFileSync(join(OUT, f), join(ASSETS, f)); console.log('copied assets/maps/minimap-solmere'); }
   if (over && ASSETS) { mkdirSync(ASSETS, { recursive: true }); for (const f of [`minimap-${sc.id}.json`, `land-${sc.id}.jpg`]) copyFileSync(join(OUT, f), join(ASSETS, f)); console.log('copied', `assets/maps/land-${sc.id}`); }
   if (sc.id === 'thornwick') { const s = sheetFor(sc); await shoot(page(sc, s), s.W, s.H, join(OUT, `map-${sc.id}.jpg`), 'jpeg'); }
 }

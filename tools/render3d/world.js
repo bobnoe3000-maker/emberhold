@@ -43,6 +43,7 @@ import { setFogStart } from '../src/game/AtmosphereFog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeBuilding } from './buildkit.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeShadowOnly } from '../src/engine/world/ShadowCasters.js';   // (Solmere's cells: a depth-only proxy a cell, buildCity)
 import { rockGeom } from '../src/engine/world/props/SmallProps.js';   // (the pass's faceted rock: buildPass)
 import { buildBroadleaf } from '../src/engine/world/props/Trees.js';   // (Rookstead's great oak: buildGreatOak)
 import ENV_LIST from './env.json';
@@ -150,6 +151,14 @@ function sheetOf(A, k) {
   return s;
 }
 const pools = new Map();                                      // sheet → Sprite3D[]
+/** an atlas's sheet for the far band (C5: Solmere's crowd past the nearest few): the same frames, its own pool of sprites
+ *  made without a shadow or a blob (bitFor's), one draw each @param {any} A @param {number} k */
+const farSheets = new Set(), FAR_LIFT = 0.25;
+function farSheetOf(A, k) {
+  const key = 'far:' + k.toFixed(3); let s = A.sheets.get(key);
+  if (!s) { s = { ...sheetOf(A, k) }; A.sheets.set(key, s); farSheets.add(s); }
+  return s;
+}
 function spriteFor(sheet, n) {
   let p = pools.get(sheet); if (!p) pools.set(sheet, (p = []));
   while (p.length <= n) { const s = new Sprite3D(sheet, { ...SPRITE_OPTS }); s.visible = false; game.engine.scene.add(s); p.push(s); }
@@ -220,6 +229,9 @@ function templateOf(name, def, look = null, lk = '') {
 // its amber frame in the bag.)
 
 const HEAD_SHADOW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('headshadow') === '1';
+// the view's frustum, for a figure's sphere (placeFigure): set once a frame from the camera, before the people are stood
+const _frustum = new THREE.Frustum(), _vp = new THREE.Matrix4(), _figSphere = new THREE.Sphere(new THREE.Vector3(), 1);
+let frustumOn = false, figCulled = 0;
 const figs = new Map();                                       // a figure's key (hybrid.js) → its model, posed
 let figSeen = 0, figNow = 0;   // (figNow: the frame's clock, ms: the sweep goes by time too, v1.146 perf pass: a slow phone's minute was three by frames)
 // the halo round a full cage's soul (figureFor): one additive sprite material, a soft violet disc, made once
@@ -237,9 +249,10 @@ function figureFor(key, name, T) {
   let f = figs.get(key);
   if (f && f.name !== name) { game.engine.scene.remove(f.root); figs.delete(key); f = null; }
   if (f) return f;
-  const root = cloneSkinned(T.root), mats = [];
+  const root = cloneSkinned(T.root), mats = [], meshes = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
+    meshes.push(o);
     o.castShadow = !o.userData.face || HEAD_SHADOW; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
     o.material = o.material.clone();
     // matte, as the atlases are (they're baked unlit): KayKit's sheen took the hero's carry light, a light at the shoulder,
@@ -265,7 +278,7 @@ function figureFor(key, name, T) {
   // an elite's own parts (props.js `Elite_`: the thorn-warden's holly), hidden but on an elite (a.eliteParts: hybrid.js ELITE_PARTS)
   const elite = []; root.traverse((o) => { if (/^Elite_/.test(o.name)) elite.push(o); });
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
-  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite,
+  f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite, meshes, sh: true,
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
   game.engine.scene.add(root); figs.set(key, f);
   return f;
@@ -463,6 +476,17 @@ function placeFigure(a, key, dt, camAz) {
   let ck = null; for (const k in meta.clips) { const c = meta.clips[k]; if (a.col >= c.start && a.col < c.start + c.len) { ck = k; break; } }
   const d = ck && def.clips[ck]; if (!d) return false;
   const f = figureFor(key, a.lk ? `${a.name}#${a.lk}` : a.name, T), mc = meta.clips[ck], n = d.frames, fr = a.col - mc.start;   // (a new look: a new figure)
+  // (performance option 8, docs/solmere-plan.md §10, C5) a figure out of the camera's view is neither posed nor drawn: a
+  // sphere from its root, big enough for any clip (a raised staff, a boss drawn big, a leap's height), against the view's
+  // frustum (last frame's camera: it moves a few px a frame, and the sphere's margin is units). Kept, as one drawn is.
+  { const big = a.cw && meta.cw ? Math.max(1, a.cw / meta.cw) : 1, gy = game.tileMap.getHeight(a.x, a.z) + (a.air || 0);
+    _figSphere.center.set(a.x, gy + 1.1 * big, a.z); _figSphere.radius = 2.6 * big;
+    // (never before it's been drawn once: its programs compile with the figure, as before, not later when it walks into view)
+    if (frustumOn && f.drawn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
+  f.drawn = true;
+  // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
+  // set only when it changes
+  { const sh = a.shadow !== 0; if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
   // played on between the baked frames: the frame Emberlit chose is the floor, the next its ceiling (a walk, stepped by
   // distance, waits there; a figure far off its frame is put back on it)
   if (f.key !== ck) { f.key = ck; f.fpos = fr; }
@@ -608,6 +632,88 @@ function kitPiece(e, x, y, z) {
   g.name = `ember:kit:${e.id}`; g.scale.setScalar(KIT_UNIT); KIT_MADE.set(e.id, g);
   const c = g.clone(); c.position.set(x, y, z); return c;
 }
+// ── Solmere's buildings, merged by cell (docs/solmere-plan.md §10, step C2) ──────────────────────────────────────────
+// The city is too big for a model a piece: some 600 pieces of the kit (buildkit.js SOL) would be 600 × their materials
+// in draws wherever any of them stood in view. So each piece is made once (its meshes merged by material, in kit units),
+// and every piece in a cell of CITY_CELL units (64 of our tiles) is laid into that cell's one mesh a material: a cell is a
+// draw a material, culled whole by three.js against the camera and the sun's shadow camera (its bounds its own). The
+// pieces share one set of materials (SOL), so a cell holds a handful. a piece: { id, x, y, z, sx, sz, sy?, rot? } (sx, sz:
+// its footprint in kit units along x and z, as drawn; rot a quarter turn or none)
+const CITY_CELL = 32;
+const cityTpl = new Map();
+/** a part's family: the glass (the world's, lit at dusk), the forge's fire, a texture (all its tints one material: each
+ *  part's colour in its vertices), or flat colour (one material for every untextured part) */
+const famOf = (m, glow) => (glow ? 'glass' : m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0 && m.emissiveIntensity > 0 ? 'fire' : m.map ? 'map:' + m.map.uuid : 'flat');
+function cityTemplate(e) {
+  let t = cityTpl.get(e.id); if (t) return t;
+  const src = makeBuilding(e.build, e.style, e.seed || 1, false, e.size || null); src.updateMatrixWorld(true);
+  const by = new Map();
+  src.traverse((o) => {
+    if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;
+    const glow = !!o.userData.glow, m = o.material;
+    let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    geo.applyMatrix4(o.matrixWorld);
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    const n = geo.attributes.position.count, col = new Float32Array(n * 3), c = m.color || { r: 1, g: 1, b: 1 };
+    for (let v = 0; v < n; v++) { col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b; }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const key = famOf(m, glow);
+    if (!by.has(key)) by.set(key, { key, m, geos: [] });
+    by.get(key).geos.push(geo);
+  });
+  t = [...by.values()].map(({ key, m, geos }) => { const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const q of geos) if (q !== geo) q.dispose(); return { key, m, geo }; }).filter((q) => q.geo);
+  cityTpl.set(e.id, t); return t;
+}
+const _ctm = new THREE.Matrix4(), _ctq = new THREE.Quaternion(), _cts = new THREE.Vector3(), _ctp = new THREE.Vector3(), _cty = new THREE.Vector3(0, 1, 0);
+function buildCity(pieces) {
+  const root = new THREE.Group(); root.name = 'ember:city';
+  const glass = game.world?.glassMaterial || null, mats = new Map(), cells = new Map(), shadows = new Map(), made = [];
+  // a family's material: its texture under the parts' vertex colours, graded as a kit piece is (kitPiece), both faces (the
+  // kit's roofs and gable ends are single sheets)
+  const famMat = (q) => {
+    if (q.key === 'glass' && glass) return glass;
+    let m = mats.get(q.key); if (m) return m;
+    m = q.key === 'fire' ? q.m.clone() : new THREE.MeshStandardMaterial({ map: q.m.map || null, vertexColors: true, roughness: q.m.roughness ?? 1, metalness: q.m.metalness ?? 0, side: THREE.DoubleSide });
+    if (q.key !== 'fire') { m.onBeforeCompile = (sh) => { sh.uniforms.uGrade = { value: new THREE.Vector4(0.22, KIT_LIFT * 0.97, KIT_LIFT * 0.94, KIT_LIFT * 0.9) };
+      sh.fragmentShader = 'uniform vec4 uGrade;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { float L = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(L), uGrade.x) * uGrade.yzw; }'); };
+      m.customProgramCacheKey = () => 'kitgrade:city'; }
+    made.push(m); mats.set(q.key, m); return m;
+  };
+  let tris = 0;
+  for (const p of pieces) {
+    const e = KIT.get(p.id); if (!e) continue;
+    const turn = Math.abs(Math.sin(p.rot || 0)) > 0.5 || !!e.faceX, rot = (p.rot || 0) + (e.faceX ? Math.PI / 2 : 0);
+    _ctp.set(p.x, p.y ?? GROUND_Y_CITY, p.z); _ctq.setFromAxisAngle(_cty, rot); const nw = e.size ? e.size[0] : 1, nd = e.size ? e.size[1] : 1;   // (a piece built to its own size: scaled only by what's left)
+    _cts.set((KIT_UNIT * (turn ? p.sz : p.sx)) / nw, KIT_UNIT * (p.sy || 1), (KIT_UNIT * (turn ? p.sx : p.sz)) / nd);
+    _ctm.compose(_ctp, _ctq, _cts);
+    const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`;
+    for (const q of cityTemplate(e)) {
+      const k = ck + '#' + q.key; let b = cells.get(k); if (!b) cells.set(k, (b = { q, geos: [] }));
+      const g = q.geo.clone(); g.applyMatrix4(_ctm); b.geos.push(g); tris += g.attributes.position.count / 3;
+      if (q.key !== 'glass') { let sh = shadows.get(ck); if (!sh) shadows.set(ck, (sh = [])); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', g.attributes.position); sh.push(pg); }
+    }
+  }
+  for (const [k, { q, geos }] of cells) {
+    const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const g of geos) if (g !== geo) g.dispose(); if (!geo) continue;
+    const mesh = new THREE.Mesh(geo, famMat(q)); mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = `ember:city:${k}`; root.add(mesh);
+  }
+  // the shadows: one depth-only proxy a cell, every part's positions merged (Luminati's own way, ShadowCasters.js): a draw a
+  // cell in the sun's pass, not one a material
+  const proxyMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); made.push(proxyMat);
+  for (const [ck, list] of shadows) {
+    const geo = list.length > 1 ? mergeGeometries(list) : list[0]; if (!geo) continue;
+    const mesh = new THREE.Mesh(geo, proxyMat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.name = `ember:cityshadow:${ck}`;
+    makeShadowOnly(mesh, [game.lighting.sun]); root.add(mesh);
+  }
+  root.userData.stats = { pieces: pieces.length, cells: shadows.size, meshes: root.children.length - shadows.size, tris: Math.round(tris) };
+  root.userData.dispose = () => { for (const o of root.children) o.geometry.dispose(); for (const m of made) m.dispose(); };
+  cityStats = root.userData.stats;
+  return root;
+}
+const GROUND_Y_CITY = 1;   // (convert.js GROUND_Y: the city's ground, a unit up)
+let cityStats = null;
 /** The stairs under arches (GDD v1.57, docs/dungeon-stairs-proposal.md option A; the owner, 2026-11-10: "the up and down
  * stairs are too narrow - make them wider and add an arch that slightly glows so its more obvious", then "Option A with
  * the current brightness"; ?stairs=plain the stairs before them): a stone arch over
@@ -3935,9 +4041,9 @@ function buildGreatOak(p) {
 }
 async function placeEnv(list, region) {
   dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null; glassFused.clear();
-  envSprites = []; KIT_MADE = new Map();
+  envSprites = []; KIT_MADE = new Map(); cityStats = null;
   if (!list?.length) { sweepSheets(); return; }
-  const sets = ['env', `town-${region || 'vale'}`], mine = levelId;
+  const sets = region === 'solmere' ? ['env'] : ['env', `town-${region || 'vale'}`], mine = levelId;   // (Solmere: no cards, its pieces merged: buildCity)
   const all = await Promise.all(sets.map((n) => json(`${ASSETS}env/${n}.json`)));
   if (mine !== levelId) return;                               // (another level asked for meanwhile: not this art in it)
   const at = (id) => { for (let i = 0; i < sets.length; i++) { const m = all[i]?.sprites?.[id]; if (m) return [sets[i], m]; } return null; };
@@ -3963,6 +4069,7 @@ async function placeEnv(list, region) {
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.greatlamp) { const g = buildTavern([{ k: 'greatlamp', ...p.greatlamp }]); if (p.greatlamp.lit === false) g.userData.lampOut = { x: p.greatlamp.x, z: p.greatlamp.z }; game.engine.scene.add(g); envSprites.push(g); continue; }   // (G5: the Root Vault's great tithe-lamp, lit or broken: hybrid.js)
+    if (p.city) { const g = buildCity(p.city.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (Solmere's buildings, by cell: docs/solmere-plan.md C2)
     if (p.greatoak) { const g = buildGreatOak(p.greatoak); game.engine.scene.add(g); envSprites.push(g); continue; }   // (v1.167: Rookstead's)
     const kit = KIT.get(p.id);
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
@@ -4010,6 +4117,8 @@ const DUSKY = DEFAULT_KEYFRAMES.map((f) => {
 // By day greyer and dimmer (Emberlit's day is a grey ambient: daylight.js LOOKS.day), by night as night is
 const VALE_GRADE = { saturation: 0.92, exposure: 0.9, contrast: 1.06, vignette: 0.78 };
 let graded = false, gradedReach = false, gradedHeights = false;
+/** the level shown was a season's or a climate's (not arid) whose keyframes Luminati made from its base (load() leaves them) */
+let skySeasonal = false;
 const HEIGHTS_NIGHT_SAT = 0.58;
 // (H6) the Heights' land: Luminati's winter sky, its night and its dusk a saturated blue and violet on the snow (0.82 and
 // 0.73 at night and dusk against the day's 0.43): each keyframe's light taken toward grey by its share of night, so the
@@ -4048,13 +4157,24 @@ const LAND_NIGHTS = {
     lift: [1.2, 1.2], shade: [0.015, 0.035, 0.055], dk: 1.6, day: { exposure: [0.56, 0.68], sat: 1 } },
   greenwood: { dusk: { sky: '#646e58', ground: '#5c4632', sun: '#e8a262', far: '#727462' }, night: { sky: '#44523e', ground: '#1c201a', moon: '#a2b09c', far: '#1e2820' }, sat: [0.82, 0.62],
     lift: [1.45, 1.15], shade: [0.02, 0.035, 0.02], day: { exposure: [0.7, 0.66], sat: 1 } },
+  // (docs/solmere-plan.md C2) Solmere: the empire's pale stone in a dry, dusty gold by day and a long amber dusk off the
+  // Mere; its night a smoky blue-grey, the braziers in the ruins and the lit windows its light (convert.js city). Its day
+  // taken down a little: the pale flags and walls read near white under Luminati's raw noon
+  solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#e8b07a', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
+    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.66, 0.66], sat: 0.85 },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)
+    // (C5, the C2 sheet's dawn: Luminati's pink dawn on the pale flags read the most magenta of every town's dawn, 25 against
+    // their 9–20 (the shot's mean of (R + B) / 2 − G), and its brightest: its dawn too pulled toward the dust and a warm sun)
+    dawn: { sky: '#8c8478', ground: '#6a5a48', sun: '#f2c28a', far: '#a4988a', top: '#8a8a90' } },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
   const R = LAND_NIGHTS[r];
   const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? (1 - 0.5 * n) * (R.dk || 1) : 0;   // (the dusk's share: the blue hour more night's than dusk's; dk: a region's dusk pulled harder)
-  if (n <= 0 && d <= 0) return f;
+  const w = R.dawn && f.t > 5 && f.t < 7.5 ? 1 - Math.abs(f.t - 6.3) / 1.2 : 0;   // (a land's own dawn: the pink dawn whole, pre-dawn and sunrise in part)
+  if (n <= 0 && d <= 0 && w <= 0) return f;
   const g = { ...f };
+  if (w > 0) { const D = R.dawn; Object.assign(g, { hemiSky: mixHex(g.hemiSky, D.sky, 0.7 * w), hemiGround: mixHex(g.hemiGround, D.ground, 0.6 * w), sun: mixHex(g.sun, D.sun, 0.55 * w),
+    horizon: mixHex(g.horizon, D.far, 0.5 * w), bottom: mixHex(g.bottom, D.far, 0.55 * w), top: mixHex(g.top, D.top, 0.4 * w) }); }
   const k = (v) => Math.min(0.9, v * d);
   if (d > 0) Object.assign(g, { hemiSky: mixHex(g.hemiSky, R.dusk.sky, k(0.6)), hemiGround: mixHex(g.hemiGround, R.dusk.ground, k(0.55)), sun: mixHex(g.sun, R.dusk.sun, k(0.45)),
     horizon: mixHex(g.horizon, R.dusk.far, k(0.35)), bottom: mixHex(g.bottom, R.dusk.far, k(0.55)) });
@@ -4106,6 +4226,7 @@ let skyShown = 'default';
 function skyFor(lv, region) {
   const L = game?.lighting; if (!L) return;
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
+  skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
@@ -4122,7 +4243,11 @@ function skyFor(lv, region) {
   seaAir(lv, region);
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
   if (env.greenwood) { greenwoodAir(); if (skyShown !== 'greenwood') { L.setKeyframes(WOOD_KEYFRAMES); skyShown = 'greenwood'; } return; }   // (the greenwood: its own gloom, docs/greenwood-dungeon.md)
-  if (env.interior || env.climate || env.season) return;                 // (underground: the ambient's ours; a climate's sky its own)
+  // (the critic's re-score, 2026-12-02, "Light carried over": underground the keyframes were whatever the level before had
+  // left, the Greenwood's gloom darkening the next inn or barrow by a fifth. A room's light is the level's alone now:
+  // Luminati's own, as a dungeon opened on a fresh page has always had it, the art passes' look; the ambient's ours)
+  if (env.interior && !env.climate && !env.season) { L.setKeyframes(DEFAULT_KEYFRAMES); skyShown = 'default'; return; }
+  if (env.interior || env.climate || env.season) return;                 // (a climate's sky its own: Luminati's, from a base we keep plain: load())
   const want = region === 'vale' ? 'dusky' : land || 'default';
   L.setKeyframes(want === 'dusky' ? DUSKY : land ? landKF(land) : DEFAULT_KEYFRAMES); skyShown = want;   // (each outdoor level: a climate before may have set its own)
 }
@@ -5106,6 +5231,33 @@ registerTextureSet((K) => {
         s.set(x, y, at(MOSS, cl(0.3 + (N[i] - 0.5) * 0.9 + (K.hash2(x, y, 1343) > 0.9 ? 0.18 : 0)))); s.hf[i] = 0.5 + (N[i] - 0.5) * 0.5;
       });
       return { normal: 1.6 };
+    } },
+  };
+});
+// ── Solmere's own (docs/solmere-plan.md C2; convert.js city's letters): the empire's pale flags in the streets, weeds
+// and dust in their joints; its pale ashlar on the walls; the blocks' ground under the buildings and the rubble, dust and
+// broken stone. Warm pale greys, a step under the figures' and the plaques' value so they read on them
+registerTextureSet((K) => {
+  const P = (a) => a.map((c) => K.parseColor(c)), at = (R, t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
+  const cl = (t) => Math.max(0, Math.min(1, t));
+  const WEED = P(['#3a3e22', '#4a5028', '#5a602e', '#6a6e36']), DUST = P(['#4e483e', '#5e574c', '#6c6558', '#7a7264', '#887f70', '#958c7c']);
+  const STONE = P(['#5e584e', '#6e675c', '#7e776a', '#8c8476', '#9a9282', '#a8a08e', '#b4ab98']);
+  return {
+    sol_flag: { px: [64, 64], normalScale: 0.85, gen: (s) => {
+      const r = tavernFlags(s, K, P(['#3a362e', '#827a6c', '#8e8678', '#989082', '#a29a8a', '#aca392', '#b6ad9a']), true);
+      const N = K.field(s.w, s.h, 5, 5, 1601, { oct: 3 });
+      s.each((x, y, i) => {
+        if (s.hf[i] < 0.2) { const t = N[i] + (K.hash2(x, y, 1603) - 0.5) * 0.4; s.set(x, y, t > 0.62 ? at(WEED, cl((t - 0.62) * 2.5)) : at(DUST, cl(0.2 + t * 0.5))); s.hf[i] = 0.25; return; }   // (weeds and dust in the joints)
+        if (N[i] > 0.74) s.set(x, y, K.mixColor(s.get(x, y), DUST[3], Math.min(0.5, (N[i] - 0.74) * 2.5)));   // (worn to dust in patches)
+      });
+      return r;
+    } },
+    sol_wall: { px: [48, 48], normalScale: 0.85, gen: (s, ctx) => ashlar(s, ctx, K, STONE, ['#4a4438', '#423c32'], ['#b8ae98', '#a49c90']) },
+    sol_cap: { px: [48, 48], normalScale: 0.7, gen: (s) => { const N = K.field(s.w, s.h, 4, 4, 1611, { oct: 3 }); s.each((x, y, i) => { s.set(x, y, at(STONE, cl(0.55 + (N[i] - 0.5) * 0.5 + ((x % 24) < 1 ? -0.3 : 0)))); s.hf[i] = 0.5 + (N[i] - 0.5) * 0.3; }); return { normal: 1.0 }; } },
+    sol_dust: { px: [64, 64], normalScale: 0.9, gen: (s) => {
+      const N = K.field(s.w, s.h, 6, 6, 1621, { oct: 3 });
+      s.each((x, y, i) => { const st = K.hash2(x >> 3, y >> 3, 1623) > 0.7 && (x & 7) && (y & 7); s.set(x, y, st ? at(STONE, cl(0.3 + N[i] * 0.4)) : at(DUST, cl(0.15 + (N[i] - 0.5) * 0.6 + (K.hash2(x, y, 1625) - 0.5) * 0.2))); s.hf[i] = st ? 0.6 : 0.3; });
+      return { normal: 1.3 };
     } },
   };
 });
@@ -6310,7 +6462,7 @@ const api = {
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU */
   loadStats() {
     const R = game?.engine?.renderer;
-    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay };
+    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats };
   },
   /** build a level (the sim's world, converted), then stand our art in it; resolves when it's drawn (false: another
    * load was asked for meanwhile, and this level isn't the one shown) */
@@ -6327,6 +6479,10 @@ const api = {
         const ahead = !back && prep && prep.key === key ? prep : null; if (ahead) prep = null;
         const to = back ? back.kept.level : ahead ? ahead.level : lv;
         lastWay = back ? 'kept' : ahead ? 'ahead' : 'built';
+        // (the light carried over, the critic's re-score: Luminati makes a season's sky from the keyframes it finds the first
+        // time, and a level without one gets that base back: whatever the level before had left. So each swap from a level
+        // of our own sky starts from Luminati's plain keyframes, and skyFor lays the level's own over them)
+        if (!skySeasonal && game.lighting) { game.lighting.setKeyframes(DEFAULT_KEYFRAMES); skyShown = 'default'; }
         const { aside } = await game.swapLevel(to, { spawn: lv.spawn, keep, kept: back ? back.kept : null, prepared: ahead ? preparedOf(ahead) : null });
         if (aside) {                                              // the level left, with our art in it, out of the scene
           for (const o of envSprites) game.engine.scene.remove(o);
@@ -6427,16 +6583,19 @@ const api = {
     // the people: as models (placeFigure), or each atlas's pool filled in the order drawn; the rest hidden
     figGlow = figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
-    figSeen++; figNow = performance.now();
+    figSeen++; figNow = performance.now(); figCulled = 0;
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
+    camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
-      if (placeFigure(a, a.key ?? `${a.name}#${nth}`, Math.max(0, Math.min(0.1, f.dt || 0)), camAz)) continue;
+      // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
+      if (!a.far && placeFigure(a, a.key ?? `${a.name}#${nth}`, Math.max(0, Math.min(0.1, f.dt || 0)), camAz)) continue;
       const A = atlas(a.name); if (!A) continue;
-      const k = a.cw ? a.cw / A.meta.cw : 1, sheet = sheetOf(A, k), n = used.get(sheet) || 0; used.set(sheet, n + 1);
-      const s = spriteFor(sheet, n);
+      const k = a.cw ? a.cw / A.meta.cw : 1, sheet = a.far ? farSheetOf(A, k) : sheetOf(A, k), n = used.get(sheet) || 0; used.set(sheet, n + 1);
+      const s = a.far ? bitFor(sheet, n) : spriteFor(sheet, n);
       s.visible = true;
-      if (s.material.emissiveIntensity !== figGlow) s.material.emissiveIntensity = figGlow;
+      const gl = a.far ? figGlow + FAR_LIFT : figGlow;   // (the far band a little lifted: a sprite's baked shading read a step darker than the models beside it)
+      if (s.material.emissiveIntensity !== gl) s.material.emissiveIntensity = gl;
       if (s._col !== a.col || s._row !== a.row) s.setFrame(a.col, a.row);
       standAt(s, a.x, a.z, (A.meta.ch - A.meta.ay) * k, sheet.pixelsPerUnit * k);
       const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20;   // (a hit's flash: Emberlit's look.flash, white over the figure; a wind-up's glow, Luminati's own highlight 1.6, 0.7, 0.3)
@@ -6769,7 +6928,7 @@ const api = {
   ground(x, z) { return game?.tileMap ? game.tileMap.getHeight(x, z) : null; },
   get stats() {
     const shown = (k) => groundPools[k].filter((m) => m.visible).length;
-    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
+    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
       programs: game?.engine?.renderer?.info?.programs?.length ?? null };
   },
 };

@@ -23,7 +23,8 @@ import { createBattle, BOSSES, GOLD_DROP } from './battle.js';
 import { placeNpcs, placeFound, placeAfield, createTalk, stepFolk, partOf, NPCS } from './npcs.js';
 import { placeRoad, createRoad } from './road.js';
 import { createQuests, TRIAL_LEVEL, QS, QUESTS } from './quests.js';
-import { LANDS, landId, SOLMERE } from './regions.js';
+import { LANDS, landId } from './regions.js';
+import { placeById, nearDoor, farLine, CITY_ID } from './city.js';
 import { TRIAL_CLASSES } from './skills.js';
 import { createBoard } from './board.js';
 import { createLore, SET_REVEALS } from './lore.js';
@@ -43,6 +44,7 @@ import { createExpeditions } from './expeditions.js';
 import { createCoach, reachedOf, townOf, COACH } from './coach.js';
 import { createStars, starsOf, starRunOf } from './stars.js';
 import { createBus, createCommandQueue } from './bus.js';
+import { createStandins } from './standins.js';
 import { hypot, atan2, sin, cos } from './detmath.js';
 
 export const TICK_HZ = 20;
@@ -79,7 +81,8 @@ function findSpawn(world) {
 
 // Scenes: 'town' (Thornwick), 'overland' (the Hollow Vale) and 'dungeon' (a site: sites.js — the Old
 // Barrows, the Tithe Mill, …; depth 0…n). Walking into an exit zone or tapping the Barrows stairs /
-// the dungeon's way up travels between them.
+// the dungeon's way up travels between them. (v1.175) And 'city': Solmere (outdoor.js buildCity, city.js), a town to
+// every town rule, whatever land you came in from (state.region stays that land: the Scroll's home, the coach's last).
 export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', site = 'barrows' } = {}) {
   let curRegion = LANDS[region] ? landId(region) : region;   // the land you're in (regions.js), saved; a preview of another region's town keeps its id
   const baseSeed = seed >>> 0;
@@ -165,11 +168,14 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     moveHero: (dx, dy) => { const p = state.player; tryMove(p, dx, dy); const l = hypot(dx, dy) || 1; p.moving = true; p.fx = dx / l; p.fy = dy / l; p.vx = p.vy = 0; face(p, dx, dy); } });
 
   // the Guild's coach between the towns (coach.js): from a square, to a town reached, for its fare
-  const coach = createCoach({ state, bus, getWorld: () => world, landOpen: (id) => landOpen(id), inBattle: () => !!battle.battle, busy: () => !!(raidOn || ringOn), go: (land) => travel('town', 'default', undefined, land) });
+  // (v1.175) Solmere's stop sets the company down at the coach stand by the Basin, the land it came from kept
+  const coach = createCoach({ state, bus, getWorld: () => world, landOpen: (id) => landOpen(id), inBattle: () => !!battle.battle, busy: () => !!(raidOn || ringOn),
+    go: (to) => (COACH[to].scene === 'city' ? travel('city', 'coach') : travel('town', 'default', undefined, COACH[to].land)) });
   // a dungeon's stars (stars.js, GDD v1.143): a run from the door to the end, its time and its downs; a record, never a reward
   const stars = createStars({ state, bus, site: () => curSite, depth: () => state.depth, counts: () => curScene === 'dungeon' && !raidOn && !away,
     endRoom: (tx, ty) => { const L = world.level, c = L && L.cells.get(`${tx},${ty}`), r = c && L.rooms.find((q) => q.id === c.room); return !!r && r.role === 'end'; } });
   if (curScene === 'town' && LANDS[curRegion]) state.reached.add(townOf(curRegion));
+  if (curScene === 'city') state.reached.add(CITY_ID);   // (a ?scene=city preview: the coach stops here)
 
   // the Chronicle: a whole set reveals its hidden site (lore.js SET_REVEALS); a vault's chest holds its heirloom, once (sites.js `vault`)
   bus.on('setComplete', (e) => { if (SET_REVEALS[e.set]) reveal(SET_REVEALS[e.set]); });
@@ -212,7 +218,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   const quests = createQuests({ state, bus, getWorld: () => world, extraDef: (id) => (board ? board.def(id) : null), reveal: (id) => reveal(id),
     grant: (item) => loot.grant(item, { ilv: state.party[0].level, x: state.player.x, y: state.player.y, src: 'quest' }),
     drop: (src) => loot.drop(src, { ilv: state.party[0].level, x: state.player.x, y: state.player.y }) });
-  board = createBoard({ state, bus, getWorld: () => world, seed: baseSeed, quests });
+  board = createBoard({ state, bus, getWorld: () => world, seed: baseSeed, quests, landOpen: (id) => landOpen(id) });   // (landOpen: the Lamphall's board, the land whose band holds the hero)
   const lore = createLore({ state, bus, getWorld: () => world, seed: baseSeed });
   const smith = createSmith({ state, bus, getWorld: () => world, seed: baseSeed });   // the forge and the shop (in town)
   const road = createRoad({ state, bus, getWorld: () => world });              // the dead on the barrows road (road.js)   // the Chronicle's fragments (lore.js)
@@ -404,6 +410,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     stars.begin(to === 'dungeon' ? curSite : null);     // (stars.js: a fresh visit starts a run; anywhere else ends one)
     world = buildWorld(0);
     if (to === 'town' && LANDS[curRegion]) { const k = townOf(curRegion); if (!state.reached.has(k)) { state.reached.add(k); bus.emit('townReached', { town: k, name: COACH[k].name }); } }   // the coach stops here now
+    if (to === 'city' && !state.reached.has(CITY_ID)) { state.reached.add(CITY_ID); bus.emit('townReached', { town: CITY_ID, name: COACH[CITY_ID].name }); }   // (v1.175: Solmere, the first time on foot)
     const a = (world.arrivals && (world.arrivals[arrive] || world.arrivals.default)) || world.stairArrive || null;
     const p = state.player;
     const s = a && isWalkable(world, a.x, a.y) ? a : findSpawn(world);
@@ -481,6 +488,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   // (v1.126: and Furnace Nine at the Vault's mouth at half past, once the company has broken it: the window's id says
   // whose it is, ring.js ringForId)
   const ringBoss = () => (ringNow ? ringForId(ringNow.id) : RING);
+  let crowd = createStandins(), heardTo = -1;   // (C4, docs/solmere-plan.md §8) Solmere's stand-ins: runtime only, a pure function of state.t
   function ringHeld(c) {
     const G = ringBoss(); if (!ringLive() || c.id !== G.camp || curScene !== 'overland' || curRegion !== G.region || paidFor(state, ringNow.id) || ringOn) return false;
     if (G.after && quests.status(G.after) !== QS.DONE) return false;   // (v1.157: the Grace comes in once Low Water is done)
@@ -641,7 +649,8 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (i < 0 || !isUsable(it)) return;
       if (BASES[it.base].use === 'homeward') {             // the Homeward Scroll: back to the square of the region's town (the
         // nearest: each region has one). Read mid-fight, it's walking out, as a step-out is (battle.reset).
-        if (world.kind === 'town') { bus.emit('refused', { reason: 'You are already in town' }); return; }
+        // (v1.175) In Solmere it works: home to the land's town you came in from (the city isn't "in town")
+        if (world.kind === 'town' && !world.city) { bus.emit('refused', { reason: 'You are already in town' }); return; }
         // (your hero Downed, anyone standing reads it: the owner, 2026-11-26, "Scroll home also will not work in this
         // scenario". Read mid-fight it's walking out, as above: the Downed companions Fallen, the hero up)
         if (!state.party.some((m) => !m.down && !m.fallen)) return;
@@ -748,6 +757,9 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (!row.ok) { no(row.why === 'level' ? `${row.name} wants a hero of level ${row.base}` : row.why === 'land' ? 'That land isn’t open to you yet' : row.why === 'boss' ? `Beat ${row.bossName.replace(/^The /, 'the ')} in ${row.name} first` : 'You haven’t found the way in yet'); return; }   // (boss: v1.149)
       if (raidOf(state).used >= RAID.perDay) { no(`That’s your ${RAID.perDay} raids for today`); return; }
       const seats = Array.isArray(cmd.seats) ? cmd.seats.slice(0, 2).map(String) : [];
+      // (C4) a stand-in invited by name: only in Solmere, from near enough, one seat each (standins.js invite)
+      for (const st of seats) if (st.startsWith('standin:')) { const why = world.city ? crowd.invite(state.t, st.slice(8), state.player) : 'Invite stand-ins in Solmere'; if (why) { no(why); return; } }
+      if (seats[0] && seats[0].startsWith('standin:') && seats[0] === seats[1]) { no('One seat each'); return; }
       raidOut(row.id, [seats[0] || 'any', seats[1] || 'any']);
       return;
     }
@@ -761,12 +773,13 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (battle.battle && !battle.battle.quiet) return;
       travel('town', 'temple', undefined, 'heights'); return;
     }
-    // (v1.150) on out of Solmere by another land's road: only standing in a Solmere road's mouth, to an open land that
-    // has one and isn't this land (regions.js SOLMERE)
-    if (cmd.type === 'solmere') {
-      const p = state.player, ex = world.kind === 'overland' ? oExitAt(world, p.x, p.y) : null;
-      if (!ex || ex.to !== 'solmere' || battle.battle || !solmereRoads().some((r) => r.land === cmd.land)) return;
-      travel('overland', 'solmere', undefined, cmd.land); return;
+    // (v1.175, docs/solmere-plan.md §4) a place in Solmere visited: the city, a place with a door, the hero within reach
+    // of it (city.js). Changes nothing; the UI opens its sheet on 'visited' (the hub bar's and the compass's walks end in it)
+    if (cmd.type === 'visit') {
+      const P = world.city && typeof cmd.place === 'string' ? placeById(cmd.place) : null;
+      if (!P || !P.door) return;
+      if (!nearDoor(P, p)) { bus.emit('refused', { reason: farLine(P.service || P.kind) || `${P.name} is further on` }); return; }
+      bus.emit('visited', { place: P.id, kind: P.kind, service: P.service || null }); return;
     }
     if (cmd.type === 'towerLeave') { if (inTower(world) && towerOf(state).atLanding && battle.battle && battle.battle.tower) leaveTower(); return; }
     if (cmd.type === 'towerGo') {                          // ☰ → The Mere Tower: Wenna rows the company out from wherever it is
@@ -915,6 +928,13 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     talk.tick();
     road.tick();
     stepFolk(world, state.t, isWalkable, talk.talking, TICK_DT, state.player);   // townsfolk keep their routine
+    // (C4, docs/solmere-plan.md §8) the city's stand-ins: world.standins (outdoor.js buildCity: []) rebuilt from state.t
+    // alone by sim/standins.js, runtime only, never in the snapshot, nothing in it reading the hero; their lines as events
+    if (world.city) {
+      world.standins = crowd.at(state.t, TICK_DT);
+      for (const s of crowd.says(heardTo < 0 || heardTo > state.t ? state.t - TICK_DT : heardTo, state.t, { ring: ringLive() ? ringBoss().id : null })) bus.emit('standinSays', s);
+      heardTo = state.t;
+    } else heardTo = -1;
     // an exit zone takes you through unless you're walking a path to somewhere else (a corner cut
     // on the way past); the stick, or a walk that ends in it, goes through
     if (world.kind !== 'dungeon') {
@@ -922,7 +942,6 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (ex && ex.to === 'dungeon' && !siteOpen(ex.site, state.revealed)) { if (shut !== ex) { shut = ex; bus.emit('siteShut', { site: ex.site }); } }   // not found yet: its way in stays shut
       else if (ex && ex.to === 'dungeon' && (state.secrets[ex.site] || 0) > state.t) { if (shut !== ex) { shut = ex; bus.emit('siteSealed', { site: ex.site, mins: Math.ceil((state.secrets[ex.site] - state.t) / 60) }); } }   // a secret site resting after it was cleared
       else if (ex && ex.to === 'dungeon' && SITES[ex.site].minLevel && state.party[0].level < SITES[ex.site].minLevel) { if (shut !== ex) { shut = ex; bus.emit('siteLevel', { site: ex.site, need: SITES[ex.site].minLevel }); } }   // not yet: the Mere Tower takes a company from 12
-      else if (ex && ex.to === 'solmere') { if (shut !== ex) { shut = ex; const lands = solmereRoads(); if (lands.length) bus.emit('crossroads', { from: curRegion, lands }); else bus.emit('landShut', { region: '', line: ex.shut || '' }); } }   // (v1.150) Solmere's crossroads: the UI asks which road on (`solmere`)
       else if (ex && ex.region && !landOpen(ex.region)) { if (shut !== ex) { shut = ex; bus.emit('landShut', { region: ex.region, line: ex.shut || '' }); } }   // a land not yet opened (regions.js)
       else if (ex && ex.closed) { if (shut !== ex) { shut = ex; bus.emit('landShut', { region: '', line: ex.shut || '' }); } }   // a road out to a land not built yet (the Reach's, the Heights': outdoor.js)
       else if (ex && !(p.path && p.goalZone !== ex)) travel(ex.to, ex.arrive, ex.site, ex.region);
@@ -1119,17 +1138,21 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   // compass destinations for where you are now (read-only; see travel.js)
   function destinations({ inSquare = false } = {}) {
     const L = battle.lead, st = L ? { ...state, player: { ...state.player, x: L.x, y: L.y } } : state;   // (your hero Downed: the ways from the one you steer)
-    return quests.compass(listDestinations({ world, state: st, standable, heroLevel: state.party[0].level, sitesEntered: state.sitesEntered, inSquare, battleRoom: battle.battle ? battle.battle.room : -1 }), world, battle.battle);   // the tracked quest's next place first
+    return quests.compass(listDestinations({ world, state: st, standable, heroLevel: state.party[0].level, sitesEntered: state.sitesEntered, inSquare, battleRoom: battle.battle ? battle.battle.room : -1, landOpen }), world, battle.battle);   // the tracked quest's next place first
   }
   /** the World map's tap on open ground: the nearest spot to stand on and the walk there (read-only; travel.js) @param {number} tx @param {number} ty */
   function spotNear(tx, ty) { return walkSpot({ world, state, standable }, tx, ty); }
   /** is this land open to you? (regions.js: its chapter done) @param {string} id */
   function landOpen(id) { const L = LANDS[landId(id)]; return !L.opens || !!(state.flags && state.flags[DEV_LANDS]) || (state.quests && state.quests[L.opens] && state.quests[L.opens].st === QS.DONE) || (!!L.kept && state.reached.has(L.kept)) || false; }   // (kept, v1.150: a land already stood in stays open when its gate moves)
-  /** (v1.150) the roads on out of Solmere from the land you're in: every other open land that has one */
-  function solmereRoads() { return SOLMERE.filter((r) => r.land !== curRegion && landOpen(r.land)).map((r) => ({ land: r.land, name: LANDS[r.land].name, road: r.road })); }   // (DEV_LANDS: the Developer panel's Open every land, a dev game's)
   /** a hidden site found (a chapter's reward, the Chronicle): its way in opens on the Vale @param {string} id */
   function reveal(id) { if (SITES[id] && SITES[id].hidden && !state.revealed.has(id)) { state.revealed.add(id); bus.emit('siteRevealed', { site: id, name: SITES[id].name }); } }
-  return { state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
+  return { standinsHeld: (/** @type {number} */ n) => { crowd = createStandins(undefined, { count: n }); },
+    // (C5, docs/solmere-plan.md §7) for presentation, read only: a stand-in's hero as the inspect sheet and the world draw
+    // it (standins.js hero: its class, look, kit and company at state.t), and whether Invite would take it now ('' or the
+    // refusal the raid's seat would give: the sim checks again when the raid sets out)
+    standinHero: (/** @type {string} */ id) => crowd.hero(id, state.t),
+    standinInvite: (/** @type {string} */ id) => (world.city ? crowd.invite(state.t, id, state.player) : 'Invite stand-ins in Solmere'),
+    state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
     /** the raid being run (raid.js), for presentation: null, or { site, name, depth, floors, rooms, done, wave, waves, boss, t0, from } */
     get raid() { if (!raidOn) return null; const b = battle.battle; return { site: raidOn.site, name: SITES[raidOn.site].name, depth: state.depth - raidOn.top, floors: raidFloors(raidOn.site).n, rooms: raidOn.rooms, done: raidOn.done, wave: b && !b.boss ? b.wave : 0, waves: RAID.waves, boss: !!(b && b.boss), t0: raidOn.t0, from: away ? away.scene : '' }; },   // (from: the scene it set out from)
     /** the band dungeons and whether the hero can raid each now (raid.js) */

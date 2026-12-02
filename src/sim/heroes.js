@@ -46,6 +46,7 @@ import { skillDef, skillsOf, unlocked, rankOf, pendingSkillPoints, MAX_RANK, STA
 import { bagStacks, BAG_SIZE } from './loot.js';
 import { makeItem } from './items.js';
 import { hired, feeOf, wageOf, loyaltyOf, retrainPerk, priceMod, PERKS, REVEAL_AT, SWORN_AT, ASK_COST, RETRAIN_COST, FOUND_PERKS } from './companions.js';
+import { serviceRefusal } from './city.js';
 
 export const BENCH_MAX = 6;
 // the found companions (world doc §5): who they are, and whose fall frees them
@@ -70,9 +71,11 @@ export function createHeroes({ state, bus, getWorld, seed, waiting = () => /** @
   if (state.innDay === undefined) state.innDay = -1e9;      // the last day the company slept at an inn (a Drinker's)
   const C = state.counters;
   // a service the town you're in has (M8: a waystation such as Saltmere has only its tavern and temple, outdoor.js);
-  // null if it's here, else the refusal: where to go instead
+  // null if it's here, else the refusal: where to go instead. (v1.175) In Solmere a service is taken only within reach of
+  // its door, and the refusal says where it is (city.js serviceRefusal); in every other town reach isn't asked
   const NOUN = { temple: 'temple', inn: 'inn', tavern: 'tavern' };
-  const lacks = (kind, away) => { const w = getWorld(); if (w.kind !== 'town') return away; return (w.services || []).some((v) => v.kind === kind) ? null : `${w.name} has no ${NOUN[kind]}`; };
+  const lacks = (kind, away) => serviceRefusal(getWorld(), kind, state.player, away, NOUN[kind]);
+  const far = (no) => (getWorld().city ? refuse(no) : true);   // (hire, ask around: silent where they always were, said in the city)
   const find = (id) => state.party.find((m) => m.id === id) || state.bench.find((m) => m.id === id) || null;
   const refuse = (reason) => { bus.emit('refused', { reason }); return true; };
   const changed = () => bus.emit('partyChanged', state.party);
@@ -242,7 +245,7 @@ export function createHeroes({ state, bus, getWorld, seed, waiting = () => /** @
         bus.emit('rested', {}); changed(); return true;
       }
       case 'hire': {                                      // today's roster at this town's tavern
-        if (lacks('tavern', 'x')) return true;
+        { const no = lacks('tavern', 'x'); if (no) return far(no); }
         const c = roster()[cmd.idx];
         if (!c || find(c.id)) return true;
         if (state.party.length > MAX_COMPANIONS && state.bench.length >= BENCH_MAX) return refuse('The party and the bench are full');
@@ -253,7 +256,7 @@ export function createHeroes({ state, bus, getWorld, seed, waiting = () => /** @
         changed(); return true;
       }
       case 'askAround': {                                 // new faces at the tavern, for a price that doubles each time today
-        if (lacks('tavern', 'x')) return true;
+        { const no = lacks('tavern', 'x'); if (no) return far(no); }
         if (!pay(askCost())) return refuse('Not enough gold');
         state.tavern = { day: day(), ask: asked() + 1 };
         bus.emit('rosterChanged', { ask: state.tavern.ask }); return true;

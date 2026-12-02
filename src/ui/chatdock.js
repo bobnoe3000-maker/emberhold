@@ -8,7 +8,8 @@
 // screen (it stops under the HUD's wave pill and the minimap), translucent, so the fight goes on behind it; opened wide it
 // shows the company's health in a strip at its top. ◐ sets how much of the fight shows through.
 //
-// Four channels: All; World (the world's own news: the Kingstone's hour, a boss back in his hall); Chat (other players:
+// Five channels: All; Here (C5, docs/solmere-plan.md §7, proposal §5.3: what's said round you in Solmere, the stand-ins'
+// lines, each headed by name, level and the chip's abbreviations and marked stand-in); World (the world's own news: the Kingstone's hour, a boss back in his hall); Chat (other players:
 // net/chat.js, offline until online play, and it says so); Company (the company's moments: a level, a boss down, a gate,
 // a lamp, a cage, a find, a quest done). Every line here is written below and filled with names; a player's words come
 // only through the Chat channel and are drawn as text. A world event's button acts at once (no card first): "Walk there"
@@ -29,6 +30,8 @@ import { SITES, climbs } from '../sim/sites.js';
 import { statsFor } from '../sim/party.js';
 import { swallow } from './actorart.js';
 import { cleanLine, MAX_LINE } from '../net/chat.js';
+import { loadStandinWords, sayText } from './standinwords.js';
+import { headOf } from '../render/others.js';
 
 const CSS = `
 #party { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
@@ -65,6 +68,9 @@ const CSS = `
 #chatDock .msg { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 #chatDock .msg .who { color: #b9b1ff; font-weight: 600; }
 #chatDock .msg.me .who { color: #7fd17f; }
+#chatDock .msg.here .who { color: #e7c27a; }
+#chatDock .log > [hidden] { display: none; }   /* (a line of another channel: .ev's display: flex outranked the hidden attribute, so the news showed in every tab) */
+#chatDock .msg .sti { color: #9a93a6; font-size: 10.5px; font-style: italic; margin-left: 4px; }
 #chatDock .ev { border-left: 2px solid #f0c880; padding: 3px 0 3px 8px; color: #f0c880; font-size: 11.5px; line-height: 1.4; display: flex; gap: 8px; align-items: center; }
 #chatDock .ev.co { border-color: #7fd1b4; color: #bfe8d8; }
 #chatDock .ev.loot { border-color: #ffb070; color: #ffcc98; }
@@ -104,7 +110,7 @@ export function createChatDock({ sim, partyPanel, ring, chat, questTitle = (id) 
   const dock = document.createElement('div'); dock.id = 'chatDock'; dock.setAttribute('aria-label', 'Chat');
   dock.innerHTML = `<div class="grab" role="button" tabindex="0" aria-label="Open the chat wide, or close it"></div>
     <div class="head"><button class="back" aria-label="Back to the party">‹</button><div class="tabs" role="tablist">
-      <button class="tab on" data-ch="all">All</button><button class="tab" data-ch="world">World</button><button class="tab" data-ch="chat">Chat</button><button class="tab" data-ch="company">Company</button></div>
+      <button class="tab on" data-ch="all">All</button><button class="tab" data-ch="here">Here</button><button class="tab" data-ch="world">World</button><button class="tab" data-ch="chat">Chat</button><button class="tab" data-ch="company">Company</button></div>
       <button class="see" aria-label="How much of the fight shows through">◐</button></div>
     <div class="glance" aria-label="The company"></div>
     <div class="log" aria-live="polite"></div><button class="newer">↓ newer</button>
@@ -240,6 +246,23 @@ export function createChatDock({ sim, partyPanel, ring, chat, questTitle = (id) 
     d.append(ts, w, `: ${l.text}`);
     add(d, 'chat', !l.me);
   }
+  // (C5) a stand-in's line in Solmere, as a player's would read (text, never HTML): its head and *stand-in* (the plan's
+  // answer 1: where you meet them, it says so), the line its content's with a name filled in
+  /** @param {{ id: string, line: string, about?: string | null }} e */
+  async function hereLine(e) {
+    const W = await loadStandinWords(); if (!W) return;
+    const text = sayText(W.lines, e); if (!text) return;
+    const s = (sim.world.standins || []).find((/** @type {any} */ q) => q.id === e.id); if (!s) return;
+    const d = document.createElement('div'); d.className = 'msg here';
+    const ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = stamp();
+    const w = document.createElement('span'); w.className = 'who'; w.textContent = headOf(s);
+    const st = document.createElement('span'); st.className = 'sti'; st.textContent = W.sheet.label;
+    d.append(ts, w, st, `: ${text}`);
+    add(d, 'here', false);
+  }
+  sim.bus.on('standinSays', hereLine);
+  let hereNoted = false;
+  setInterval(() => { if (hereNoted || !sim.world.city) return; hereNoted = true; loadStandinWords().then((W) => { if (!W) return; const d = document.createElement('div'); d.className = 'ev note'; const t = document.createElement('div'); t.className = 't'; t.textContent = W.sheet.hereNote; d.appendChild(t); add(d, 'here', false); }); }, 1000);
   for (const b of dock.querySelectorAll('.tab')) b.addEventListener('click', () => {
     for (const q of dock.querySelectorAll('.tab')) q.classList.toggle('on', q === b);
     ch = /** @type {HTMLElement} */ (b).dataset.ch || 'all'; for (const el of log.children) vis(/** @type {HTMLElement} */ (el)); toEnd();

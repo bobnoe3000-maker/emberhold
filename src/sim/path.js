@@ -6,11 +6,13 @@
 // climb limits and actor radius). If the goal tile itself can't be stood on (a wall, a
 // chest, a tree), the path ends at the nearest reachable tile within `near` of it.
 // `weight(x, y)` adds cost per tile entered (the compass uses it to keep to corridors).
+// `stats`, if given, is told how many nodes the search took (`stats.nodes`): Solmere's test holds every walk in the city
+// under the budget (docs/solmere-plan.md §10); it changes nothing the search does.
 
 const SQ2 = Math.SQRT2, OFF = 4096;
 const key = (x, y) => (x + OFF) * 8192 + (y + OFF);
 
-export function findPath(sx, sy, gx, gy, passable, { near = 0, maxNodes = 60000, weight = null } = {}) {
+export function findPath(sx, sy, gx, gy, passable, { near = 0, maxNodes = 60000, weight = null, stats = null } = {}) {
   sx = Math.floor(sx); sy = Math.floor(sy); gx = Math.floor(gx); gy = Math.floor(gy);
   const h = (x, y) => { const dx = Math.abs(x - gx), dy = Math.abs(y - gy); return Math.max(dx, dy) + (SQ2 - 1) * Math.min(dx, dy); };
   const done = (x, y) => (near > 0 ? Math.max(Math.abs(x - gx), Math.abs(y - gy)) <= near : x === gx && y === gy);
@@ -48,6 +50,7 @@ export function findPath(sx, sy, gx, gy, passable, { near = 0, maxNodes = 60000,
       g.set(nk, ng); from.set(nk, k); push([ng + h(nx, ny), ng, nx, ny]);
     }
   }
+  if (stats) { stats.nodes = n; stats.out = n > maxNodes; }
   if (!best || (bestH > 0 && !(near > 0 && bestH <= near + 1.5))) return null;   // unreachable: don't wander off toward it
   const out = []; let k = key(best[0], best[1]);
   while (k !== undefined) { const x = Math.floor(k / 8192) - OFF, y = (k % 8192) - OFF; out.push([x + 0.5, y + 0.5]); k = from.get(k); }

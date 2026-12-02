@@ -6,6 +6,11 @@
 // jobs, sim/board.js) and hiring board, the temple (raise the slain, respec) and the inn (rest,
 // the party and bench). The rest are placeholders until
 // each system lands. DOM only; reads sim state and sends commands, never writes state.
+// In Solmere (v1.175, docs/solmere-plan.md §4, step C3) the services are spread through the city's quarters and a service's
+// business is taken only at its door (sim/city.js atService). There the bar is up everywhere inside the walls; a button for
+// a service you're at opens it at once, and one you're not at walks you to its door (the compass's own goto, `then: visit`:
+// the button lit, the walk chip saying where and how long) and opens it when the sim says `visited`. A tap on the world or
+// the stick ends the walk. A service's sheet goes when you walk away from its door. Every other town is as it was.
 
 const SERVICES = {
   shop: {
@@ -55,6 +60,9 @@ import { html, render } from 'htm/preact';
 import { useState } from 'preact/hooks';
 import { RESTYLE_COST, sameAppearance } from '../sim/appearance.js';
 import { LookPicker, FigurePreview, LOOK_CSS, BODY_PARTS, anyLook } from './lookpicker.js';
+import { atService, placeFor, placeById, nearDoor } from '../sim/city.js';
+import { LANDS, landId } from '../sim/regions.js';
+import { visitWalk } from './citymenu.js';
 
 const CSS = SW_CSS + LOOK_CSS + `
 #hubSheet .lookstage { position: relative; height: 210px; margin: 4px 0 8px; border-radius: 12px; background: radial-gradient(ellipse at 50% 88%, rgba(216,160,64,.22), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 50% 40%, #1d1726, #0b0910 72%); overflow: hidden; }
@@ -69,6 +77,8 @@ const CSS = SW_CSS + LOOK_CSS + `
   color: #eadcc0; font: 600 11px Georgia, 'Times New Roman', serif; letter-spacing: .5px; padding: 8px 4px 7px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 #hubBar button svg { width: 22px; height: 22px; fill: none; stroke: #e0a85a; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 #hubBar button:active { background: rgba(60,40,30,0.9); }
+/* (Solmere) the service you're walking to: lit till you're at its door */
+#hubBar button.walking { border-color: #f0c880; background: rgba(70,48,24,0.95); box-shadow: 0 0 0 2px rgba(216,160,64,.35); color: #ffe2a8; }
 #hubSheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 82vh; overflow-y: auto; transform: translateY(105%); transition: transform .3s ease;
   background: linear-gradient(#1a1422, #120e18); border-top: 1px solid rgba(214,170,98,0.5); border-radius: 16px 16px 0 0;
   padding: 16px 18px calc(env(safe-area-inset-bottom, 0px) + 18px); color: #e8e0d0; font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
@@ -196,7 +206,7 @@ const CSS = SW_CSS + LOOK_CSS + `
   background: transparent; color: #e0c8a0; font-size: 18px; line-height: 30px; }
 `;
 
-export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerms = () => {}, openMap = () => {}, models = true } = {}) {
+export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerms = () => {}, openMap = () => {}, models = true, closeOthers = () => {} } = {}) {
   const lookModels = models;   // (the look's model in the temple: not with no world, or ?figures=sprites)
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   const bar = document.createElement('div'); bar.id = 'hubBar';
@@ -219,7 +229,7 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
     if (e.target.closest('.close')) return close();
     if (e.target.closest('.back')) { note = ''; leaveLook(); return view === 'retrain' ? hire() : view === 'look' && lookFor ? (lookFor = null, VIEWS.look()) : open(current); }
     const go = e.target.closest('[data-go]');
-    if (go) { const [v, t] = go.dataset.go.split(':'); note = ''; if (v === 'party') { close(); openParty(); return; } if (v === 'coach') { close(); openMap(); firstOpen('coach'); return; } return VIEWS[v](t); }
+    if (go) { const [v, t] = go.dataset.go.split(':'); note = ''; if (v === 'party') { close(); openParty(); return; } if (v === 'coach') { close(); if (sim.world.city && !nearDoor(placeById('coach_stand'), sim.state.player)) { walkTo('coach_stand'); return; } openMap(); firstOpen('coach'); return; } return VIEWS[v](t); }   // (Solmere: the coach stands by the Basin, walked to)
     const send = (cmd) => { note = ''; sim.commands.push(cmd); };
     const h = e.target.closest('[data-hire]'); if (h) return send({ type: 'hire', idx: +h.dataset.hire });
     if (e.target.closest('[data-ask]')) return send({ type: 'askAround' });
@@ -283,18 +293,31 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
 
   const LIVE = { 'Quest board': 'board', 'Hire companions': 'hire', 'The Guild’s coach': 'coach', 'Raise the slain': 'raise', Respec: 'respec', 'Change a look': 'look', Rest: 'rest', 'Party & bench': 'party',
     Expeditions: 'expeditions', Upgrade: 'smith:upgrade', Reforge: 'smith:reforge', Salvage: 'smith:salvage', Buy: 'shop:buy', Sell: 'shop:sell' };   // actions that work today
-  function open(kind) {
+  // (Solmere) the walk to a place's door, and what to open there once the sim says the hero's at it ('visited')
+  /** @type {{ place: string, after: (() => void) | null, seen: boolean } | null} */ let pending = null;
+  function walkTo(place, after = null) { const cmd = visitWalk(place); if (!cmd) return; close(); closeOthers(); pending = { place, after, seen: false }; sim.commands.push(cmd); }
+  sim.bus.on('visited', (e) => {
+    if (!e.service || !sim.world.city) return;
+    const after = pending && pending.place === e.place ? pending.after : null; pending = null;
+    if (open(e.service) && after) after();
+  });
+  /** a service's sheet; in Solmere away from its door, the walk there instead (false: not opened now) */
+  function open(kind, after = null) {
     leaveLook();
     const w = sim.world, sv = (w.services || []).find((s) => s.kind === kind), S = SERVICES[kind];
-    if (!S) return;
+    if (!S) return false;
+    if (w.city && !atService(w, kind, sim.state.player)) { const P = placeFor(kind); if (P) walkTo(P.id, after); return false; }
+    closeOthers();
     current = kind; view = kind; note = '';
+    const sub = (t, d) => (w.city && LIVE[t] === 'coach' ? 'at the coach stand by the Basin · 10 gold a day of road' : d);   // (Solmere: the coach isn't the tavern's)
     sheet.innerHTML = `<button class="close" aria-label="close">×</button>
       <div class="kind">${S.label} · ${w.name || ''}</div><h2>${sv ? sv.name : S.label}</h2><p>${S.blurb}</p>
-      ${S.actions.map(([t, d]) => LIVE[t]
+      ${S.actions.map(([t, d0]) => { const d = sub(t, d0); return LIVE[t]
         ? `<div class="row go" data-go="${LIVE[t]}"><div><b>${t}</b><span>${d}</span></div><div class="go-arrow">›</div></div>`
-        : `<div class="row"><div><b>${t}</b><span>${d}</span></div><div class="soon">soon</div></div>`).join('')}`;
+        : `<div class="row"><div><b>${t}</b><span>${d}</span></div><div class="soon">soon</div></div>`; }).join('')}`;
     sheet.classList.add('on');
     firstOpen(kind);                                          // (its card, the first time: docs/first-steps-plan.md §3)
+    return true;
   }
   const line = (m) => { const s = statsFor(m); return `HP ${s.maxHp} · ATK ${s.atk} · DEF ${s.def} · CRT ${s.crit}% · DDG ${s.dodge}%`; };
   const head = (kind, title, blurb) => `<button class="close" aria-label="close">×</button><button class="back">‹ back</button>
@@ -473,7 +496,7 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
     view = 'shop'; if (tab) shopTab = tab;
     const S = sim.state, st = sim.world.kind === 'town' ? sim.smith.stock() : [], mins = Math.max(1, Math.ceil(sim.board.nextDawn() / 60)), sv = (sim.world.services || []).find((q) => q.kind === 'shop');
     const who = (it) => { const c = classesOf(BASES[it.base]); return c.length ? c.map((k) => CLASSES[k].label).join(', ') : 'anyone'; };
-    const scrollRow = `<div class="merc">${gearTile({ base: 'homeward', r: 'common' })}<div class="who"><b>Homeward Scroll</b><em>always on the shelf · ${S.bag.filter(isUsable).length} in the bag</em><span>Read it anywhere out of town and you're on ${esc(sim.world.name || 'the town')}'s square. Once.</span></div>
+    const scrollRow = `<div class="merc">${gearTile({ base: 'homeward', r: 'common' })}<div class="who"><b>Homeward Scroll</b><em>always on the shelf · ${S.bag.filter(isUsable).length} in the bag</em><span>Read it anywhere out of town and you're on ${esc(sim.world.city ? LANDS[landId(S.region)].town : sim.world.name || 'the town')}'s square. Once.</span></div>
       <button class="btn" data-buyscroll ${SCROLL_PRICE > gold() ? 'disabled' : ''}>Buy · ${SCROLL_PRICE}${SCROLL_PRICE > gold() ? '<small>not enough gold</small>' : ''}</button></div>`;
     const body = shopTab === 'buy' ? `${scrollRow}<h3>Today's stock · new at dawn, in ${mins} min</h3>
       ${st.map((it, i) => { const done = S.shop.bought.includes(i), p = buyPrice(it), poor = p > gold();
@@ -582,17 +605,22 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
   const VIEWS = Object.fromEntries(Object.entries(VIEWS0).map(([k, f]) => [k, (/** @type {any} */ t) => { if (k !== 'look') leaveLook(); return f(t); }]));
   function close() { leaveLook(); sheet.classList.remove('on'); }
 
-  // show the service bar while the hero is in a town square
-  let wasIn = false;
+  // show the service bar while the hero is in a town square (in Solmere, anywhere inside the walls)
+  let wasIn = false, lit = '';
   (function watch() {
     const w = sim.world, p = sim.state.player, h = w.hub;
-    const inHub = !!h && Math.hypot(p.x - h.x, p.y - h.y) < h.r - 2;
+    const inHub = w.city ? true : !!h && Math.hypot(p.x - h.x, p.y - h.y) < h.r - 2;
     if (inHub !== wasIn) { bar.classList.toggle('on', inHub); if (hint) hint.style.opacity = inHub ? '0' : ''; if (!inHub) close(); wasIn = inHub; }
     if (partyPanel) bar.style.bottom = `${Math.round(partyPanel.height()) + 6}px`;     // the service bar sits above the party cards
+    // (Solmere) a service's sheet is for its door: walked away from it, it goes; the button of the one being walked to, lit
+    if (w.city && current && sheet.classList.contains('on') && !atService(w, current, p)) close();
+    const d = p.dest, P = w.city && d && d.then && d.then.type === 'visit' ? placeById(d.then.place) : null, k = (P && P.service) || '';
+    if (k !== lit) { lit = k; for (const b of bar.querySelectorAll('button')) { b.classList.toggle('walking', b.dataset.k === k); b.setAttribute('aria-pressed', String(b.dataset.k === k)); } }
+    if (pending) { const on = !!(d && d.then && d.then.type === 'visit' && d.then.place === pending.place); if (on) pending.seen = true; else if (pending.seen) pending = null; }   // (the walk ended some other way: a tap, the stick)
     requestAnimationFrame(watch);
   })();
 
-  /** straight to the Hire view (the HUD's wage line, in town) */
-  function openHire() { open('tavern'); hire('company'); }   // (from the wage line: who's costing what)
-  return { open: (sv) => open(sv.kind || sv), openHire, close, isOpen: () => sheet.classList.contains('on'), inSquare: () => wasIn };
+  /** straight to the Hire view (the HUD's wage line, in town; in Solmere at the Lamphall's door, or once walked there) */
+  function openHire() { if (open('tavern', () => hire('company'))) hire('company'); }   // (from the wage line: who's costing what)
+  return { open: (sv) => open(sv.kind || sv), openHire, close, isOpen: () => sheet.classList.contains('on'), inSquare: () => wasIn, get view() { return sheet.classList.contains('on') ? view : null; } };
 }

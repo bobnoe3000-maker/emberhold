@@ -29,7 +29,15 @@ function walked() {
 }
 
 test('the coach roads: days are symmetric and 10 gold a day', () => {
-  assert.deepEqual(Object.keys(COACH), ['thornwick', 'saltmere', 'ashgate', 'tollhaven', 'rookstead', 'frosthold'], 'one town a land (GDD v1.132: Kell\'s Rest is no stop; v1.148 Frosthold; v1.150 Tollhaven; v1.167 Rookstead)');
+  assert.deepEqual(Object.keys(COACH), ['thornwick', 'saltmere', 'ashgate', 'tollhaven', 'rookstead', 'frosthold', 'solmere'], 'one town a land (GDD v1.132: Kell\'s Rest is no stop; v1.148 Frosthold; v1.150 Tollhaven; v1.167 Rookstead), and Solmere, the city (v1.175)');
+  // every pair, pinned (v1.175, docs/solmere-plan.md §5): Solmere's roads drop two fares and only two, Frosthold to
+  // Tollhaven and to Rookstead (6 days by Ashgate, 4 through Solmere: 60 → 40 gold); every fare through Ashgate as it was
+  const DAYS = { 'thornwick-saltmere': 1, 'thornwick-ashgate': 2, 'thornwick-tollhaven': 5, 'thornwick-rookstead': 5, 'thornwick-frosthold': 5, 'thornwick-solmere': 3,
+    'saltmere-ashgate': 3, 'saltmere-tollhaven': 6, 'saltmere-rookstead': 6, 'saltmere-frosthold': 6, 'saltmere-solmere': 4, 'ashgate-tollhaven': 3, 'ashgate-rookstead': 3, 'ashgate-frosthold': 3,
+    'ashgate-solmere': 1, 'tollhaven-rookstead': 3, 'tollhaven-frosthold': 4, 'tollhaven-solmere': 2, 'rookstead-frosthold': 4, 'rookstead-solmere': 2, 'frosthold-solmere': 2 };
+  const ids = Object.keys(COACH);
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const k = `${ids[i]}-${ids[j]}`; assert.equal(days(ids[i], ids[j]), DAYS[k], k); assert.equal(fare(ids[j], ids[i]), DAYS[k] * FARE_DAY, k); }
+  assert.equal(fare('frosthold', 'tollhaven'), 40); assert.equal(fare('frosthold', 'rookstead'), 40);
   for (const [a, b, n] of ROADS) { assert.equal(days(a, b), n); assert.equal(days(b, a), n); assert.equal(fare(a, b), n * FARE_DAY); }
   assert.equal(days('thornwick', 'thornwick'), 0);
   assert.equal(days('thornwick', 'lamphall'), null, 'not a stop yet');

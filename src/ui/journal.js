@@ -381,5 +381,5 @@ export function createJournal({ sim, npcName, toast, partyPanel }) {
   // the words: one file per quest the sim knows, and the board's templates
   const ready = Promise.all([boardReady, ...SITE_IDS.map((id) => fetch(`./content/sites/${id}.json`).then((r) => r.json()).then((d) => { sites[id] = d; }).catch(() => {})), ...Object.keys(FRAGMENTS).map((id) => fetch(`./content/lore/${id}.json`).then((r) => r.json()).then((d) => { lore[id] = d; }).catch(() => {})), ...Object.keys(QUESTS).map((id) => fetch(`./content/quests/${id}.json`).then((r) => r.json()).then((d) => { defs[id] = d; }).catch(() => {}))])
     .then(() => { for (const [id, q] of Object.entries(sim.state.quests || {})) seen.set(id, { st: q.st, step: q.step, n: q.n.slice() }); paintTracker(); });
-  return { open: show, close, ready, def: defOf, title: (/** @type {string} */ id) => (defOf(id) ? defOf(id).title : ''), get isOpen() { return open; } };
+  return { open: show, close, ready, def: defOf, /** the Chronicle's tab (Solmere's Grand Archive) */ chronicle: () => { view.tab = 'chron'; show(); }, title: (/** @type {string} */ id) => (defOf(id) ? defOf(id).title : ''), get isOpen() { return open; } };
 }

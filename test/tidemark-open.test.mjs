@@ -1,5 +1,5 @@
 // The Tidemark opens (GDD v1.150; docs/tidemark-plan.md, steps 1 and 2): a land once Act III is done (Quota), reached by
-// the Reach's Solmere road through Solmere's crossroads (regions.js SOLMERE), its overland the east coast: Brine Cross on
+// the Reach's Solmere road through Solmere (v1.175: the city, in by the Quarry Gate and out by the imperial arch), its overland the east coast: Brine Cross on
 // the Brine, Highmarch walled to the north-west, Tollhaven's sea gate (its east one) round its south wall on the coast road, its harbour north-east,
 // Gullwick on the sand; Tollhaven a town with the five services and a coach stop. The Heights move to Act IV's end, kept
 // by a company that has stood in Frosthold.
@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../src/sim/core.js';
 import { QS } from '../src/sim/quests.js';
-import { LANDS, SOLMERE } from '../src/sim/regions.js';
+import { LANDS } from '../src/sim/regions.js';
+import { GATES } from '../src/sim/solmere.js';
+import { gateFor } from '../src/sim/city.js';
+import { intoCity, outBy, stepAside } from './fixtures/city.mjs';
 import { days, townOf, COACH } from '../src/sim/coach.js';
 import { isWalkable } from '../src/sim/world.js';
 import { createOutdoor, TIDEMARK, TOLL_GATE, oMaterialAt } from '../src/sim/outdoor.js';
@@ -17,22 +20,20 @@ const done = (sim, ...ids) => { for (const id of ids) sim.state.quests[id] = { s
 
 test('the Tidemark: shut until Act III is done, then through Solmere from the Reach and back; Tollhaven on the coach', () => {
   assert.equal(LANDS.tidemark.opens, 'ch3_quota'); assert.equal(LANDS.tidemark.town, 'Tollhaven');
-  assert.deepEqual(SOLMERE.map((r) => r.land), ['reach', 'tidemark', 'greenwood', 'heights']);
+  assert.deepEqual(GATES.filter((g) => g.land).map((g) => g.land), ['reach', 'greenwood', 'heights', 'tidemark']); assert.equal(gateFor('tidemark'), 'arch');
   const sim = createSim(13, undefined, { scene: 'overland', region: 'reach' }); sim.tick(); done(sim, 'ch2_the_last_office');
-  const asked = []; sim.bus.on('crossroads', (e) => asked.push(e));
-  const east = sim.world.exits.find((e) => e.to === 'solmere');
-  sim.commands.push({ type: 'solmere', land: 'tidemark' }); sim.tick();
-  assert.equal(sim.state.region, 'reach', 'not standing in the road: refused');
-  done(sim, 'ch3_quota'); standIn(sim, east); for (let i = 0; i < 5; i++) sim.tick();
-  assert.equal(asked.length, 1); assert.deepEqual(asked[0].lands.map((l) => l.land), ['tidemark'], 'the Heights wait for Act IV');
-  sim.commands.push({ type: 'solmere', land: 'heights' }); sim.tick(); assert.equal(sim.state.region, 'reach', 'a shut land: refused');
-  sim.commands.push({ type: 'solmere', land: 'reach' }); sim.tick(); assert.equal(sim.state.region, 'reach', 'the land you\'re in: refused');
-  sim.commands.push({ type: 'solmere', land: 'tidemark' }); sim.tick();
+  const said = []; sim.bus.on('landShut', (e) => said.push(e));
+  intoCity(sim);
+  assert.equal(sim.state.scene, 'city'); assert.equal(sim.state.region, 'reach', 'the land you came from'); assert.equal(said.length, 0, 'the city opens with the Reach');
+  outBy(sim, 'arch'); assert.equal(sim.state.scene, 'city', 'the Tidemark shut: the arch stays shut');
+  assert.equal(said.at(-1).line, GATES.find((g) => g.id === 'arch').shut);
+  stepAside(sim); outBy(sim, 'sol_gate'); assert.equal(sim.state.scene, 'city', 'the Heights wait for Act IV');
+  done(sim, 'ch3_quota'); stepAside(sim); outBy(sim, 'arch');
   assert.equal(sim.state.region, 'tidemark'); assert.equal(sim.world.name, 'The Tidemark');
   const p = sim.state.player; assert.ok(isWalkable(sim.world, p.x, p.y), 'in on the imperial road'); assert.ok(p.x < 12, 'at the land\'s west edge');
-  const back = sim.world.exits.find((e) => e.to === 'solmere'); standIn(sim, back); for (let i = 0; i < 5; i++) sim.tick();
-  assert.deepEqual(asked[1].lands.map((l) => l.land), ['reach']);
-  sim.commands.push({ type: 'solmere', land: 'reach' }); sim.tick(); assert.equal(sim.state.region, 'reach');
+  intoCity(sim); assert.equal(sim.state.scene, 'city'); assert.equal(sim.state.region, 'tidemark');
+  const A = sim.world.arrivals.tidemark; assert.ok(Math.hypot(sim.state.player.x - A.x, sim.state.player.y - A.y) < 1, 'in by the imperial arch');
+  outBy(sim, 'quarry_gate'); assert.equal(sim.state.region, 'reach'); assert.equal(sim.world.kind, 'overland');
   assert.equal(COACH.tollhaven.land, 'tidemark'); assert.equal(townOf('tidemark'), 'tollhaven'); assert.equal(days('ashgate', 'tollhaven'), 3); assert.equal(days('thornwick', 'tollhaven'), 5);
 });
 

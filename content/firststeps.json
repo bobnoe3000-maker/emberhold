@@ -1,5 +1,5 @@
 {
-  "$comment": "First steps (GDD §6.1 v1.64): the opening square's cards, one at a time, each pointing at what it's about (`at`: a CSS selector the card rings; none: the world itself). Shown once a game slot after Ready; the menu's First steps shows them again. Plan for the services' first-open cards: docs/first-steps-plan.md. `once`: the first-open cards (docs/first-steps-plan.md §3), one card the first time a window opens in a slot.",
+  "$comment": "First steps (GDD §6.1 v1.64): the opening square's cards, one at a time, each pointing at what it's about (`at`: a CSS selector the card rings; none: the world itself). Shown once a game slot after Ready; the menu's First steps shows them again. Plan for the services' first-open cards: docs/first-steps-plan.md. `once`: the first-open cards (docs/first-steps-plan.md §3), one card the first time a window opens in a slot. `city`: Solmere's, on the first arrival (docs/solmere-plan.md §1 answer 1, §8: it says the crowd is part stand-ins, once).",
   "steps": [
     {
       "id": "move",
@@ -116,6 +116,12 @@
       "id": "fallen",
       "title": "Fallen",
       "text": "Downed, you get up when the wave falls. A companion Downed twice in one room, or left Downed when you walk out, is slain: a ghost until a temple raises them. If the whole company goes down, you wake at the temple, Weakened a while, a quarter of your gold gone."
+    },
+    {
+      "id": "city",
+      "at": "#hubBar",
+      "title": "Solmere",
+      "text": "The city's five services each stand in a quarter of their own. Tap one on the bar and you walk there; it opens at its door. Your company stays close and out of sight until you leave. Solmere's crowd is part stand-ins: heroes the Guild walks round the streets until more companies come."
     }
   ]
 }

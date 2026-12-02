@@ -1,0 +1,94 @@
+{
+  "$comment": "Solmere's words for the city's own sheets (docs/solmere-plan.md §4, §12 Opens; step C3: src/ui/citymenu.js). `signpost`: the list a signpost (or the compass's Every place) shows: every live place and gate with its walk from that post. `places`: the places that aren't one of the five services, each its sheet: what it is (`text`), and its rows (`acts`: `do` names what the row opens: partyup the Party Up lobby, bowl the Bowl's sheet, coach the World map's coach, tower Wenna's punt to the Mere Tower, chronicle the Journal's Chronicle, wall a notice with nothing to open); a held place's `held` line says it waits. Canon: world doc §3.9 (v1.89). Drafts for the Script Desk (copy-voice.md).",
+  "signpost": {
+    "kind": "Signpost",
+    "title": "Every place in Solmere",
+    "text": "Painted boards nailed to an old lamp-post, one a place, each with the walk from here by the streets. Tap one to walk there.",
+    "compass": "Every place in Solmere",
+    "compassSub": "the nearest signpost's boards",
+    "held": "shut for now",
+    "shut": "the road is shut",
+    "closed": "another day"
+  },
+  "places": {
+    "muster_yard": {
+      "title": "The Muster Yard",
+      "text": "The signal corps' old parade ground, named for their one order: muster at the lamp. Companies short of a third wait here at the numbered posts.",
+      "acts": [
+        { "do": "partyup", "label": "Party Up", "sub": "a raid with two stand-ins in the open seats" }
+      ]
+    },
+    "exchange": {
+      "title": "The Exchange",
+      "text": "The sign over the door says Reopening. It has said so for two hundred and sixty years. The city pins its notices to the old trading boards inside.",
+      "acts": [
+        { "do": "bowl", "label": "The Bowl's slate", "sub": "Ma Gorrie's standings and today's bouts" },
+        { "do": "partyup", "label": "The raid groups", "sub": "who's setting out, and the seats open" },
+        { "do": "wall", "label": "The Wall", "sub": "the marks on the Mere Tower's stair: yours at wave {n}", "none": "the marks on the Mere Tower's stair: none of yours yet" }
+      ]
+    },
+    "grand_archive": {
+      "title": "The Grand Archive",
+      "text": "Half of it burned and half of it is lived in. What the fire left is still on the shelves, and the pages you've brought in are kept in order.",
+      "acts": [
+        { "do": "chronicle", "label": "The Chronicle", "sub": "the fragments you've found, by land" }
+      ]
+    },
+    "bowl_office": {
+      "title": "The Bowl's office",
+      "text": "Ma Gorrie's slate hangs in the window. The bouts are out at the Quarry Ring, down the Quarry road; the names go up here.",
+      "acts": [
+        { "do": "bowl", "label": "The Bowl", "sub": "the day's bouts, the slate and the ladder" }
+      ]
+    },
+    "long_quay": {
+      "title": "The Long Quay",
+      "text": "The quay runs out over the mud to where the water went. Wenna Pike ties up at the end and rows companies out to the Mere Tower.",
+      "acts": [
+        { "do": "tower", "label": "Wenna's punt", "sub": "out to the Mere Tower" }
+      ]
+    },
+    "coach_stand": {
+      "title": "The coach stand",
+      "text": "The Guild's coach waits by the Basin, the horses in the shade of its rim. It goes to any town you've walked to.",
+      "acts": [
+        { "do": "coach", "label": "The Guild's coach", "sub": "to a town you've walked to · 10 gold a day of road" }
+      ]
+    },
+    "old_treasury": {
+      "title": "The Old Treasury",
+      "text": "The empire counted its money here. The doors are chained, and the Guild hasn't yet found a key it likes.",
+      "held": "A strongbox for your company, later."
+    },
+    "signal_office": {
+      "title": "The Signal Office",
+      "text": "Where the signal corps took the Beacon's orders down. The pigeonholes are still labelled by province.",
+      "held": "Letters, later."
+    },
+    "aqueduct_street": {
+      "title": "Aqueduct Street",
+      "text": "The aqueduct comes over the wall on its arches and stops here, over a street that took the water instead.",
+      "held": "Workshops, later."
+    },
+    "highmarch_quarter": {
+      "title": "Highmarch's quarter",
+      "text": "Highmarch's envoys keep a grey house by the arch, and a guard on its door who doesn't look up.",
+      "held": "Its door opens to a company the Tidemark knows, later."
+    },
+    "league_quarter": {
+      "title": "The League's quarter",
+      "text": "Tollhaven's factors keep their counting-house here, its shutters painted every spring whether it needs it or not.",
+      "held": "Its door opens to a company the Tidemark knows, later."
+    },
+    "charter_quarter": {
+      "title": "The Charter's quarter",
+      "text": "The Reach's envoys, behind a gate with the Charter's seal on it twice, in case anyone missed the first.",
+      "held": "Its gate opens to a company the Reach knows, later."
+    },
+    "clans_close": {
+      "title": "The Clans' Close",
+      "text": "A green kept inside the walls, where the clans' envoys pitch their tents and the grass is let grow.",
+      "held": "Its gate opens to a company the Greenwood knows, later."
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Solmere's stand-ins (docs/solmere-plan.md §8, step C4): the roster and their lines",
+  "type": "object",
+  "required": ["roster", "lines", "sheet"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "roster": {
+      "type": "array",
+      "minItems": 72,
+      "maxItems": 72,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "cls", "home", "band", "manner", "company"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name": { "type": "string", "minLength": 3, "maxLength": 20, "pattern": "^([A-Z][a-z]+ [A-Z][a-z]+|[a-z][a-z_]*[a-z])$" },
+          "cls": { "enum": ["fighter", "rogue", "mage", "cleric", "shaman"] },
+          "home": { "enum": ["vale", "fens", "reach", "tidemark", "greenwood", "heights"] },
+          "band": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "integer", "minimum": 19, "maximum": 75 }
+          },
+          "manner": { "enum": ["early", "bowl", "raider", "sitter"] },
+          "company": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["cls", "rank"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cls": { "enum": ["fighter", "rogue", "mage", "cleric", "shaman"] },
+                    "rank": { "enum": ["wick", "lamp", "lantern", "beacon"] }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": ["found"],
+                  "additionalProperties": false,
+                  "properties": { "found": { "enum": ["brannoc", "wren", "tamsin", "maren", "moth"] } }
+                }
+              ]
+            }
+          },
+          "look": { "enum": ["barbarian"] }
+        }
+      }
+    },
+    "sheet": {
+      "type": "object",
+      "required": ["label", "kind", "company", "alone", "found", "worn", "invite", "inviteSub", "wave", "waveSub", "whisper", "whisperNo", "gone", "here", "hereNote", "emotes"],
+      "additionalProperties": false,
+      "properties": {
+        "$comment": { "type": "string" },
+        "label": { "const": "stand-in" },
+        "kind": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 30 },
+        "alone": { "type": "string", "maxLength": 60 },
+        "found": { "type": "string", "maxLength": 12 },
+        "worn": { "type": "string", "maxLength": 20 },
+        "invite": { "type": "string", "maxLength": 14 },
+        "inviteSub": { "type": "string", "maxLength": 40 },
+        "wave": { "type": "string", "maxLength": 14 },
+        "waveSub": { "type": "string", "maxLength": 40 },
+        "whisper": { "type": "string", "maxLength": 14 },
+        "whisperNo": { "type": "string", "maxLength": 60 },
+        "gone": { "type": "string", "pattern": "\\{name\\}", "maxLength": 60 },
+        "here": { "type": "string", "maxLength": 10 },
+        "hereNote": { "type": "string", "maxLength": 90 },
+        "emotes": {
+          "type": "object",
+          "required": ["wave", "bow", "cheer", "point", "shrug"],
+          "additionalProperties": false,
+          "properties": { "wave": { "type": "string", "maxLength": 10 }, "bow": { "type": "string", "maxLength": 10 }, "cheer": { "type": "string", "maxLength": 10 }, "point": { "type": "string", "maxLength": 10 }, "shrug": { "type": "string", "maxLength": 10 } }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["id", "where", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "where": {
+            "enum": ["any", "dry_basin", "muster_yard", "lamphall", "palace_rooms", "mint_forge", "exchange", "coach_stand", "hospice",
+              "chandlery", "grand_archive", "bowl_office", "long_quay", "aqueduct_street"]
+          },
+          "when": { "enum": ["dawn", "day", "dusk", "night", "ring"] },
+          "ring": { "enum": ["kingstone", "furnace_nine", "first_pilgrim", "the_grace", "the_unpaid"] },
+          "text": { "type": "string", "minLength": 8, "maxLength": 90 }
+        },
+        "if": { "properties": { "when": { "const": "ring" } }, "required": ["when"] },
+        "then": { "required": ["ring"] },
+        "else": { "not": { "required": ["ring"] } }
+      }
+    }
+  }
+}

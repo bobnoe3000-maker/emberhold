@@ -173,7 +173,7 @@ scatter([[190, 1580], [490, 1580], [500, 1800], [200, 1810]], 12, 34, (x, y) => 
 scatter([[700, 980], [900, 950], [950, 1100], [760, 1130]], 12, 34, (x, y) => hill(x, y, rr(10, 14)));
 
 // ── the imperial roads, ruled straight from Solmere, with their dead beacon-towers ──────────────────────────────────
-const SOL = [600, 1150];
+const SOL = PLACES.solmere;   // (v1.175: the city's coach stop stands on it, wallmap.js)
 // (v1.167) the Greenwood's Tithe Road ruled straight from its east edge over Hollin Ford to the Root Granary, Rookstead's track off it (outdoor.js GREENWOOD)
 const GW = (x, y) => EMBERFALL.greenwood(x, y);
 const ROADS = [[SOL, PLACES.saltmere, PLACES.greyholt, PLACES.thornwick], [SOL, PLACES.ashgate], [SOL, PLACES.brine, PLACES.highmarch, PLACES.tollhaven], [SOL, GW(262, 168), PLACES.hollin, GW(30, 122)], [GW(156, 156), PLACES.rookstead], [SOL, [600, 728]], [PLACES.ashgate, PLACES.kells_rest], [PLACES.tollhaven, PLACES.gullwick], [PLACES.greyholt, PLACES.ashgate]];   // (v1.143: the roads climb with the lands)
