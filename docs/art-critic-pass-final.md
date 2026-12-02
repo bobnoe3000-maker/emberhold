@@ -47,6 +47,107 @@ of "What I'd do next" are done, and the Tidemark's and the Greenwood's days with
   `content/ending.json`: made by No Studios, then the engine, the art, the sound, the type and the code, each with its
   licence; `test/ember-throne.test.mjs` keeps them in step with `assets/CREDITS.md` and `src/vendor/README.md`.
 
+## Re-scored (2026-12-02)
+
+The same shots again on main as it stands (18be061, every fix above in), with the critic's own shot lists and the same
+measures (mid luma of a room, the land band's luma and saturation, the share under luma 12 / 20), the page started in
+the Vale. The scores in the table below this section stay as found; these are beside them.
+
+![Before (the critic's captures) and after (18be061), as played: four of the darkest rooms and the Shuttered Inn, the Root Granary's first room, three of the graded hours, Ashgate's names, the vessel's banner and numbers](img/final-critic/rescore.jpg)
+
+| Area | Was | Now | In one line | What moved it |
+|---|---|---|---|---|
+| The Vale | 7.5 | **7.5** | Still the reference; now its night is one of the two left raw | Nothing on its land moved (all 11 shots within ±0.5). *Nell Tolley* reads whole, a Low. The night is still slate-blue (gate 46 / 0.82) and the road's ranks are still a knot |
+| The Fens | 6 | **7** | The land sits beside the Vale's now, and its rooms read | Day at Saltmere's gate 119 → **71**. Dusk is off magenta, (57,35,57) → (56,40,30). Night 0.92 → **0.62**, green-grey. As played, the Mound's two floors 20.5 / 19.2 → **32.2 / 28.7** and the Mere Tower 19.5 → **32.1**. Its rooms are still the bluest in the game (the Abbey 28 / 0.90), and the Abbess's flood is still uncaptured |
+| The Reach | 7 | **7.5** | The rooms are as tuned; the land didn't change | H1: the Shuttered Inn 56 → **80** (its honey back), the Ninth Vault 29 → 40, the Assay and the Cinderworks +12–14 %. *Widow Pellam* reads whole. Its land didn't move: day haze at 0.19–0.24 saturation, night still navy (28,35,64) at 0.66, and *Haldor Ironmonger* still drawn through the forge's wall |
+| The Tidemark | 6.5 | **7** | The night and dusk are fixed; the day was traded for a duller one | Night 0.90 → **0.61**. Dusk 0.59 → **0.36**, off magenta. Day 132 → **83**. Rooms back to as tuned: the Sister's Cabin 40 → 55, the Lamp Fort 51 → 62, Highmarch +12–14 %. By day the coast now reads as tan sand under a grey veil, not lit (`tidemark-gate-day`), so half a point is held back. The bastion's fog block is unchanged |
+| The Greenwood | 6.5 | **7.5** | The Granary is its own place, the Barn can be seen, and the hours are graded | The Root Granary's first room differs from the Barn's in **58 %** of pixels (was 4 % in this measure). The First Barn 17.4 → **27.1** as played. Day 100 → 75 with its palette kept, dusk amber, night moss at 0.59. The night's deepest pools doubled (below) |
+| The Heights | 7.5 | **8** | The finale as played is now the one its critic shipped | As played, the Court of Plates 20.9 → **31.2**, the Hall of Voices 22.6 → 32.8, the Ember Pit 23.5 → 34.0, the Undervaults 23 → 27.6 (medium room 31.8), the Stair 157 → 187. Its land is untouched: by day 134, the bright one left; the snow is blue at dusk (0.70 at the gate, 0.83 at the Throne's door) |
+| Figures | 7.5 | **7.5** | Unchanged | No figure work since the pass. The late human crew and the black-coat bosses stand as found |
+| Effects and fights | 6.5 | **7** | The vessel's head is clear; the Prior's still stacks | Numbers are folded and short: one number over the vessel in each frame of its strip (was 3–5 long ones). Over the Glass Prior, three numbers still stack with two skill names (*Cutting Wave*, *Mend*) on his head (`glass_prior` +0.4 s), shorter but no fewer. The party still fights in a knot |
+| UI and HUD on a phone | 6.5 | **7.5** | The two Mediums are gone; the ending has art and clean credits | Banners wrap in the room left of the minimap (the Champion's line, the Kindler's quote). Names are whole and stepped apart (`visibility.mjs`: reach-town 16 subjects and tower-f1 4, 0 under half). The ending's cards have pictures (the credits aside) and the credits read clean. Still open: labels drawn through what hides their owner (*Haldor* through the forge, *Rookstead*'s place name through the canopy, `greenwood-town-hud`); the dial says *Dawn* with the day held (dev only); the 108 px minimap box at a floor's start |
+| Light and colour across hours | 5.5 | **7** | Underground and at night, one game now, but for two regions | H1 is fixed: as played after its own land, the 32 rooms with a tuned frame outside the Greenwood and the three lifted on purpose are all within ±5 % of it. The three raw nights are graded (0.89–0.92 → 0.59–0.62). The darkest rooms as played are now 26 or more mid (the Proving Pens' second floor 26.2, the First Barn 27.1, the Undervaults 27.6). Not yet higher: the Vale's (0.82) and the Reach's (0.66) nights are still Luminati's navy beside four graded ones; the Heights' day (134) and blue dusk; the darks crushed at night (below) |
+| Consistency between regions | 6 | **7** | One family by day but one, two by night | By day the gates read 72–83 (the Vale 75, the Fens 71, the Reach 72, the Tidemark 83, the Greenwood 75) and the Heights 134. By night, four regions are graded to their own air and two are raw blue. Every dungeon is lit under its own region |
+| **Overall** | **6.6** | **7.4** | One game, lit nearly evenly | |
+
+**How the light was measured, as played.** The critic's 52 rooms were shot in one page in site order, each dungeon
+straight after the last. That order turned out to light the rooms itself (*Found*, below). So for the scores, the
+dungeons were shot region by region, each region's gate at dusk first and then its rooms (`rescore-asplayed`, 68
+shots), as a player walks into them from the land. Against the critic's as-played and as-tuned frames:
+
+| Rooms (mid luma) | Critic, as played | Critic, as tuned | Now, after its own land |
+|---|---|---|---|
+| The Vale's 10 | 27.8–58.8 | — | 5–7 % under the critic's (its run began in Thornwick, not on the land); the Haddow Crypt +15 % |
+| The Fens' 8 | 19.2–42.2 | 22.1–60.5 | +11–64 %; the Abbey and the locks within 4 % of tuned; the lifted Mound and Mere Tower +14–30 % over |
+| The Reach's 8 | 24.5–56.3 | 28.6–83.1 | +12–42 %; all within 4 % of tuned |
+| The Tidemark's 8 | 27.5–51.9 | 32.8–64.6 | +11–37 %; all within 5 % of tuned |
+| The Greenwood's 7 + 4 parts | 17.4–49.5 | 19.2–57.5 | +30–56 %; **10–19 % over tuned**, and less saturated (the Tally House 51 / 0.38 → 60 / 0.30; the First Barn's lift +41 %) |
+| The Heights' 11 + 4 parts | 20.9–157 | 27.6–192 | +15–49 %; all within 3 % of tuned |
+
+The land, the critic's gate shots against now (luma / saturation, the world band; spawn shots agree within ±2):
+
+| Region | Day | Dusk | Night | Share under luma 12, night |
+|---|---|---|---|---|
+| Vale | 75 / 0.43 → 75 / 0.43 | 54 / 0.53 → 54 / 0.53 | 46 / 0.82 → 46 / 0.82 | 8.7 → 8.8 % |
+| Fens | 119 / 0.50 → **71 / 0.44** | 44 / 0.57 → 44 / 0.52 (56,40,30) | 25 / 0.92 → **31 / 0.62** (21,35,33) | 4.9 → 11.6 % |
+| Reach | 73 / 0.19 → 72 / 0.20 | 39 / 0.50 → 38 / 0.51 | 41 / 0.63 → 41 / 0.64 (32,40,70) | 6.8 → 6.8 % |
+| Tidemark | 132 / 0.44 → **83 / 0.44** | 51 / 0.59 → **48 / 0.36** (58,43,48) | 30 / 0.90 → **35 / 0.61** (28,35,54) | 4.0 → **15.6 %** |
+| Greenwood | 100 / 0.46 → **75 / 0.47** | 38 / 0.63 → 35 / 0.61 (48,31,16) | 21 / 0.91 → **25 / 0.59** (19,30,17) | 14.8 → **30.1 %** |
+| Heights | 134 / 0.37 → 134 / 0.37 | 47 / 0.70 → 45 / 0.70 | 56 / 0.67 → 58 / 0.65 | 7.2 → 6.8 % |
+
+**Worse:**
+- **The graded nights crush their darks.** Luminati's navy tint had been lifting the near-blacks. With it faded out,
+  the share of the frame under luma 12 doubled to quadrupled: the Greenwood's gate 14.8 → 30.1 % at night and 3.4 →
+  18.1 % at dusk, the Tidemark's 4.0 → 15.6 %, the Fens' 4.9 → 11.6 %. The 10th percentile fell (the Greenwood 11.3 →
+  7.5). The frames read as night, not as fog. But under the canopy and in the sea's shadow nothing reads: a figure who
+  steps off the lit path is gone. This is a toe to lift in the grade, not more exposure.
+- **The Tidemark's day lost its light** along with its glare. The sand reads tan, the sea is slate, and the far veil
+  shows (art-final-fixes "the days" lists this as open). It is better than 132, but it is no longer the coast's frame.
+- **The Greenwood's rooms read brighter than their critic set them** when entered from its land (+10–19 %, saturation
+  −0.05 to −0.08). They are no harder to read, but the look as played is not the one tuned.
+
+**Found:**
+- **A room's light carries over from the level before it.** `world.js` `skyFor` returns for an interior (and for a
+  `season` land) before it sets Luminati's keyframes, so these levels keep whatever keyframes the last level set.
+  - **Underground:** after a Greenwood dungeon (`WOOD_KEYFRAMES`), the next non-Greenwood dungeon is darker. The
+    Shuttered Inn 82 → 65, the Barrows 42 → 36, the Throne's first room 32.5 → 25.6 (fresh pages, `rescore-run*`).
+    Every dungeon is entered from its own region's land, so no play path was found that shows this. But it is what
+    made the "seven small rooms 8–25 % under" in *Since this pass*. Those were shot after the Greenwood's sites, not at
+    a hearth's flicker. After their own land they are within 4 % of tuned (the Inn 79.9 against 83.1).
+  - **On the Heights:** the land is `season`, so its dusk takes the sky of the region a player came from: 46 after the
+    Vale, 46 after the Greenwood, 50 after the Tidemark, 58 / 0.62 after the Reach (saturation 0.62–0.72). The Throne
+    under it holds at 33.6–35.8 whatever came before.
+- **The Granary twin is gone.** Its first room shares the Barn's light-shaft beat and the same kit, so it reads as a
+  cousin, not a copy.
+- **Visibility:** reach-town 16 subjects and tower-f1 4, none under half; the Vale 21 subjects, 2 under, as known.
+
+**What's left, ranked** (new or still open from this pass; the known-open items below and in art-final-fixes' "Left
+open" lists stand as they're listed):
+1. **The Vale's and the Reach's nights.** Grade them as the other four were. The Vale's gate is 0.82 slate-blue and
+   the Reach's is (28,35,64) at 0.66. They are the last raw nights, and now the odd ones out.
+2. **The Heights' light on the land.** Day 134; dusk snow at 0.70–0.83 blue. Its dusk also follows the last region
+   visited: set its keyframes in `skyFor` instead of returning on `season`.
+3. **The late human foes and the black-coat bosses** (Figures, M ×2). The Figures score hasn't moved because nothing
+   there has.
+4. **The party in a knot on the boss** (Effects, M).
+5. **The night's crushed toe** (Worse, above). Lift the darks under luma 12 in the three graded regions, the
+   Greenwood's first.
+6. **Skill names over a boss.** Numbers fold, but each skill name stays its own label: the Prior wears three numbers
+   and two names.
+7. **The Reach's day haze** (0.19–0.24 saturation, as found).
+8. **Labels through walls:** *Haldor Ironmonger* through the forge, *Rookstead* through the canopy. Hide or dim a
+   name whose owner is hidden.
+9. **The Greenwood's rooms 10–19 % over tuned as played.** Either re-tune them from the land, or accept it.
+10. **The capture rig** (tools): `rig.mjs` dungeon-after-dungeon lists inherit the last level's keyframes. A list
+    meant to be as played should put the region's land before its rooms, or the rig should reset the sky between
+    shots.
+
+**Files:** this section and `img/final-critic/rescore.jpg`. The raw captures (gitignored) are
+`tools/capture/out/rescore-*` in a clean worktree of 18be061: `land`, `land2`, `hud`, `dun` (the critic's order), `extra`,
+`asplayed` (by region after its land), `boss` (the Robed Stranger, Teague for the Fens, the Weighmaster, the Champion,
+the Green Warden, the rearguard, the Glass Prior, the vessel's lane), `ending`, and the order checks `small`, `seq`,
+`seq2`, `leak`, `fresh`, `run{A,B,C,E}`, `h{V,G,T,R}`. No game code was changed.
+
 ## Scores
 
 Out of 10, at the phone frame (390 × 844 CSS px, the game's zoom, Luminati, SwiftShader).
