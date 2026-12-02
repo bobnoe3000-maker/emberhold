@@ -512,3 +512,102 @@ firstbarn-f1: 96 subjects, 0 under half. `npm run check` passes.
 - The other "two families" split by day (the Tidemark at 132 and the Greenwood at 100, against the Vale's 75) is untouched.
   Only the Fens' day was asked for.
 - Raw captures: `tools/capture/out/nights-before`, `nights-after` (gitignored).
+
+## After the critic: the days
+
+![Before and after by day: the Vale's and the Fens' gates as controls, then the Tidemark's gate, mid-land and Tollhaven, the Greenwood's gate, mid-land and Rookstead](img/final-critic/days-after.jpg)
+
+The last item left open above: by day the Tidemark (137 at Tollhaven's gate) and the Greenwood (101 at Rookstead's) ran a
+full step over the Vale (80) and the Fens (71). Neither region's critic set a day brightness
+([art-critic-pass-tidemark.md](art-critic-pass-tidemark.md), [-coast](art-critic-pass-tidemark-coast.md),
+[-step7](art-critic-pass-tidemark-step7.md), [art-critic-pass-greenwood.md](art-critic-pass-greenwood.md) tuned figures,
+kits, the sea and the fights, never the land's exposure), so both were Luminati's raw day. The final critic called the
+Greenwood's day palette the best in the game, so its colour is kept.
+
+**The change** (`tools/render3d/world.js` `LAND_NIGHTS`, the Fens' pattern; bundle rebuilt): a `day` grade for each,
+full from 8 to 15.5 and gone by 6.5 and 17.5 (`dayShare`), on the land and the towns only:
+- **The Tidemark:** exposure 0.56 on the land, 0.68 in Tollhaven, saturation kept (1). It sits a few steps over the Vale
+  (gate 87, mid-land 94), for its sea-light and pale sand, and is no longer glaring.
+- **The Greenwood:** exposure 0.7 on the land, 0.66 in Rookstead, saturation kept (1).
+
+Dawn's and dusk's middles are outside the day grade, so they don't move. Measured with `tools/capture/rig.mjs` at
+390 × 844, both sides from one worktree of `44cdf61`, before and after in the same shot order. Luma / saturation for the
+middle half of the frame (x and y 25–75 %) and for the critic's world band (y 150–700). Mid-land is the walkable tile
+nearest each overland's middle. Tidemark and Greenwood day values after the change are in bold:
+
+| Shot | Half, before | Half, after | Band, before | Band, after |
+|---|---|---|---|---|
+| Tidemark gate, dawn | 76.2 / 0.42 | 76.2 / 0.42 | 76.2 / 0.43 | 76.2 / 0.43 |
+| Tidemark gate, day | 137.3 / 0.40 | **87.1 / 0.40** | 132.8 / 0.42 | 84.5 / 0.43 |
+| Tidemark gate, dusk | 47.7 / 0.35 | 47.7 / 0.35 | 48.7 / 0.35 | 48.7 / 0.35 |
+| Tidemark mid-land, dawn | 65.0 / 0.45 | 65.4 / 0.45 | 67.5 / 0.46 | 67.9 / 0.45 |
+| Tidemark mid-land, day | 151.2 / 0.50 | **94.1 / 0.40** | 152.3 / 0.48 | 94.8 / 0.39 |
+| Tidemark mid-land, dusk | 61.5 / 0.61 | 61.6 / 0.60 | 62.5 / 0.60 | 62.6 / 0.59 |
+| Tidemark Lamp Fort door, dawn | 73.6 / 0.41 | 73.6 / 0.41 | 74.4 / 0.42 | 74.4 / 0.42 |
+| Tidemark Lamp Fort door, day | 143.1 / 0.47 | **87.2 / 0.46** | 138.4 / 0.45 | 85.0 / 0.45 |
+| Tidemark Lamp Fort door, dusk | 58.9 / 0.40 | 58.9 / 0.40 | 57.4 / 0.39 | 57.4 / 0.39 |
+| Tollhaven, dawn | 57.5 / 0.48 | 57.7 / 0.48 | 62.5 / 0.51 | 62.5 / 0.50 |
+| Tollhaven, day | 104.8 / 0.34 | **77.7 / 0.32** | 104.8 / 0.41 | 77.7 / 0.39 |
+| Tollhaven, dusk | 44.8 / 0.46 | 44.8 / 0.46 | 47.0 / 0.51 | 47.0 / 0.51 |
+| Greenwood gate, dawn | 49.1 / 0.50 | 49.1 / 0.50 | 50.6 / 0.52 | 50.7 / 0.51 |
+| Greenwood gate, day | 100.6 / 0.45 | **76.1 / 0.43** | 98.4 / 0.49 | 74.7 / 0.47 |
+| Greenwood gate, dusk | 35.3 / 0.62 | 35.4 / 0.62 | 34.3 / 0.61 | 34.4 / 0.61 |
+| Greenwood mid-land, dawn | 49.5 / 0.45 | 50.5 / 0.43 | 52.3 / 0.48 | 53.1 / 0.46 |
+| Greenwood mid-land, day | 90.9 / 0.38 | **72.6 / 0.37** | 94.5 / 0.40 | 74.4 / 0.38 |
+| Greenwood mid-land, dusk | 28.9 / 0.43 | 29.1 / 0.42 | 34.1 / 0.51 | 34.2 / 0.51 |
+| Greenwood Tally-House door, dawn | 46.8 / 0.42 | 46.5 / 0.42 | 50.7 / 0.46 | 50.5 / 0.46 |
+| Greenwood Tally-House door, day | 97.6 / 0.45 | **74.3 / 0.45** | 94.9 / 0.43 | 72.5 / 0.43 |
+| Greenwood Tally-House door, dusk | 35.6 / 0.58 | 35.4 / 0.59 | 34.6 / 0.56 | 34.4 / 0.57 |
+| Rookstead, dawn | 58.5 / 0.55 | 58.6 / 0.55 | 61.6 / 0.55 | 61.6 / 0.55 |
+| Rookstead, day | 110.1 / 0.43 | **80.6 / 0.41** | 104.1 / 0.44 | 76.8 / 0.42 |
+| Rookstead, dusk | 43.1 / 0.63 | 43.2 / 0.63 | 45.1 / 0.63 | 45.1 / 0.63 |
+
+**The controls** (the Vale and the Fens: gate, mid-land, a dungeon door and the town at dawn, day and dusk, 24 shots) by day:
+
+| Shot | Half, before | Half, after | Band, before | Band, after |
+|---|---|---|---|---|
+| Vale gate, day | 80.0 / 0.44 | 80.2 / 0.43 | 74.9 / 0.44 | 75.0 / 0.44 |
+| Vale mid-land, day | 83.6 / 0.43 | 83.6 / 0.43 | 80.7 / 0.43 | 80.7 / 0.43 |
+| Vale Barrows door, day | 71.8 / 0.50 | 72.0 / 0.50 | 68.9 / 0.50 | 69.0 / 0.50 |
+| Thornwick, day | 78.7 / 0.28 | 78.6 / 0.28 | 75.7 / 0.34 | 75.7 / 0.34 |
+| Fens gate, day | 70.8 / 0.45 | 70.8 / 0.45 | 71.0 / 0.44 | 71.2 / 0.44 |
+| Fens mid-land, day | 67.1 / 0.47 | 67.4 / 0.47 | 71.6 / 0.44 | 71.8 / 0.44 |
+| Fens Drowned Abbey door, day | 69.5 / 0.47 | 70.5 / 0.46 | 68.9 / 0.48 | 69.5 / 0.47 |
+| Saltmere, day | 75.1 / 0.30 | 74.9 / 0.30 | 70.6 / 0.37 | 70.6 / 0.37 |
+
+Of the 24 control shots, 22 are within ±0.5 in both measures. The Fens' Drowned Abbey door moved +1.0 / +0.6 (half /
+band) by day and +0.6 / +0.4 at dawn. The same bundle shot twice moves the Fens' controls by up to 1.1 (the mid-land by
+day), so this is the rig's noise. The change can't reach the Fens: it is keyed to the region.
+
+**The hours between** (middle half's luma, before → after; one number where it didn't move). Dawn is the dawn part's
+middle, 6.25 on Luminati's clock; day is 12.25 and dusk 18.3. The rest are held as fractions of the day (`tod` 0.15 …
+0.52):
+
+| Place | dawn 6.25 | 6.5 | 7.0 | 7.3 | 9.4 | day 12.25 | 15.1 | 16.6 | 17.2 | dusk 18.3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Tidemark gate | 76 | 83 | 97 → 85 | 103 → 82 | 130 → 82 | 137 → 87 | 121 → 77 | 102 → 85 | 76 → 72 | 48 |
+| Tollhaven | 58 | 60 → 62 | 68 → 63 | 71 → 63 | 99 → 76 | 105 → 78 | 86 → 69 | 71 → 67 | 54 → 53 | 45 |
+| Greenwood gate | 49 | 55 → 54 | 64 → 58 | 69 → 59 | 94 → 70 | 101 → 76 | 89 → 67 | 71 → 63 | 52 → 50 | 35 |
+| Rookstead | 58 → 59 | 60 → 61 | 70 → 64 | 74 → 64 | 106 → 78 | 110 → 81 | 90 → 67 | 78 → 69 | 59 → 56 | 43 |
+| Vale gate (control) | 58 | 60 → 59 | 65 → 64 | 66 → 65 | 85 → 83 | 80 | 85 → 83 | 81 → 80 | 65 | 53 |
+| Thornwick (control) | 52 | 53 → 51 | 55 → 54 | 57 → 56 | 80 → 78 | 79 | 78 → 76 | 74 → 71 | 58 | 67 |
+
+Before the change, both regions climbed from dawn to a day 1.4–1.8 times as bright and fell back to dusk. Now the
+Tidemark is a plateau (76–87 from dawn to 16.6) and the Greenwood rises from dawn to day as the Vale does. The controls
+held as fractions of the day read 1–3 lower in the after run, the Vale's as much as the others'. Held hours ease in on
+the page's clock, so read these as a shape (±3), not to the tenth.
+
+**Checks:** `visibility.mjs tidemark greenwood tidemark-town greenwood-town`: 48 subjects, 0 under half. `npm run check`
+passes.
+
+**Left open:**
+- **The Tidemark's sand reads tan, not pale,** at 0.56. The haze over its land (the far fog's veil, untouched) shows more
+  on the darker frame, mostly at the frame's top. A lighter sand would be a ground tone (`convert.js`'s or the
+  coast's), not the grade.
+- **A small late-afternoon lift** as the day grade lets go (16.6: the Tidemark's gate 77 → 85, the Greenwood's 67 → 63
+  falling as it should). The Fens' does the same (66 → 77 at the gate). A longer fade (to 18) would flatten it, but
+  would reach into dusk's ramp.
+- **The Heights** (134 at the gate by day) is the last of the bright family. It has its own season keyframes and
+  wasn't asked for.
+- Raw captures: the scratchpad's `days/before` and `days/after`. The rig's shot lists: gate, mid-land, a door and the
+  town per region, at dawn, day, dusk and seven hours between.
