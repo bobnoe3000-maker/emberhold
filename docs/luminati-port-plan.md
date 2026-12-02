@@ -220,6 +220,13 @@ in the spike:
 If neither holds on a phone, the converter splits a big map into chunks and builds them round the hero. That part is
 ours: Luminati's `SpatialSplit` only kd-splits one level's terrain and props for culling, which helps at any size.
 
+**Decided for Solmere (2026-12-02, docs/solmere-plan.md §10a):** remedy 2, for the city alone. `MAX_SIZE` is tagged
+128 → 192 at build (`tools/render3d/vite.config.mjs`) and the city's level is its whole scene, 190 × 190 units
+(`convert.js` `CITY_TILES`); every other map keeps `MAX_TILES` 256 of ours and its crop. Chunks were measured against it
+and lost: a frame costs the same either way (Luminati's culling), and two sectors resident at a seam hold more than one
+whole level. The city's level also asks for finer terrain batches (`environment.batching`, a second tag on
+`World.js`), and its kit is merged by 64-tile cell with a depth-only shadow proxy a cell (`world.js` `buildCity`).
+
 **How a struct becomes a thing** (one table per region, data in `src/render3d/levels/<region>.json`):
 
 | From the sim | Luminati form |

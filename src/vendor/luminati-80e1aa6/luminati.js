@@ -10314,7 +10314,7 @@ Object.assign(lc, {
 	},
 	quay(e, t, n) {
 		let r = cl();
-		for (let e = 0; e < 5; e++) for (let n of [-.21, .21]) B(.035, .18, .035, r.beam, n, -.08, -.4 + e * .2, t);
+		for (let e = 0; e < 10; e++) for (let n of [-.21, .21]) B(.035, .3, .035, r.beam, n, -.1, -.45 + e * .1, t);
 		B(.05, .06, .05, r.iron, .18, .02, .1, t);
 	},
 	punt(e, t, n) {
@@ -10465,7 +10465,15 @@ Object.assign(lc, {
 }), Object.keys(lc);
 function bl(e, t, n = 1, r = !1, i = null) {
 	let { S: a, g: o } = nc(t, n);
-	return i && (a.size = i), lc[e](a, o, Os(n), n), r && (o.rotation.y = Math.PI / 2), o.traverse((e) => {
+	if (i && (a.size = i), lc[e](a, o, Os(n), n), a.key === "solmere") {
+		let e = new Ue().setFromObject(o), [t, n] = a.size || [1, 1], r = Math.min(1, t / (e.max.x - e.min.x)), i = Math.min(1, n / (e.max.z - e.min.z));
+		if (r < 1 || i < 1) {
+			let t = new k();
+			for (; o.children.length;) t.add(o.children[0]);
+			t.position.set(-(e.max.x + e.min.x) / 2 * r, 0, -(e.max.z + e.min.z) / 2 * i), t.scale.set(r, 1, i), o.add(t);
+		}
+	}
+	return r && (o.rotation.y = Math.PI / 2), o.traverse((e) => {
 		e.isMesh && (e.frustumCulled = !1);
 	}), o;
 }
@@ -46043,7 +46051,7 @@ var Oy = {
 		dusk: {
 			sky: "#7a7468",
 			ground: "#6a5a48",
-			sun: "#f0b070",
+			sun: "#e8b07a",
 			far: "#8c8478"
 		},
 		night: {
@@ -46059,6 +46067,7 @@ var Oy = {
 			.03,
 			.05
 		],
+		dk: 1.6,
 		day: {
 			exposure: [.66, .66],
 			sat: .85

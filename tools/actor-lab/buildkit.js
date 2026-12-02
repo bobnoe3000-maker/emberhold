@@ -2938,7 +2938,7 @@ Object.assign(TYPES, {
   // the aqueduct where it runs into its street: piers and arches along x, its channel on top (nominal ten tiles a piece)
   aqueduct(S, g, r) { const M = SOL(); for (const sx of [-0.4, 0, 0.4]) box(0.1, 0.62, 0.9, M.stone, sx, 0, 0, g); box(1.0, 0.16, 0.96, M.stone, 0, 0.62, 0, g); box(1.0, 0.05, 0.3, M.dark, 0, 0.78, 0, g); box(1.02, 0.03, 1.0, M.trim, 0, 0.6, 0, g); },
   // the Long Quay's posts and a bollard or two, along its edges over the mud (the deck is the ground's)
-  quay(S, g, r) { const M = SOL(); for (let i = 0; i < 5; i++) for (const sx of [-0.21, 0.21]) box(0.035, 0.18, 0.035, M.beam, sx, -0.08, -0.4 + i * 0.2, g); box(0.05, 0.06, 0.05, M.iron, 0.18, 0.02, 0.1, g); },
+  quay(S, g, r) { const M = SOL(); for (let i = 0; i < 10; i++) for (const sx of [-0.21, 0.21]) box(0.035, 0.3, 0.035, M.beam, sx, -0.1, -0.45 + i * 0.1, g); box(0.05, 0.06, 0.05, M.iron, 0.18, 0.02, 0.1, g); },
   // Wenna Pike's punt at the quay's end (the Mere Tower's way out in person)
   punt(S, g, r) { const M = SOL(); box(0.9, 0.05, 0.95, M.timber, 0, 0, 0, g); box(0.96, 0.035, 0.05, M.beam, 0, 0.05, 0.46, g); box(0.96, 0.035, 0.05, M.beam, 0, 0.05, -0.46, g); const p = box(0.04, 0.8, 0.04, M.beam, 0.3, 0.05, 0.1, g); p.rotation.x = 0.4; },
   // the coach stand: a shelter on posts, its roof of tile, a coach waiting under the board of the Guild's stops
@@ -3020,6 +3020,10 @@ export function makeBuilding(type, style, seed = 1, faceX = false, size = null) 
   const { S, g } = kit(style, seed);
   if (size) S.size = size;                         // (a piece built to its own footprint, kit units: Solmere's places, solWD)
   TYPES[type](S, g, rng(seed), seed);
+  // (Solmere's pieces drawn within their footprint, the porticoes, steps and eaves too: the converter lays each on the
+  // tiles the sim walls, and what stood past them was walked through, tools/capture/pathing.mjs)
+  if (S.key === 'solmere') { const bb = new THREE.Box3().setFromObject(g), [W, D] = S.size || [1, 1], kx = Math.min(1, W / (bb.max.x - bb.min.x)), kz = Math.min(1, D / (bb.max.z - bb.min.z));
+    if (kx < 1 || kz < 1) { const inner = new THREE.Group(); while (g.children.length) inner.add(g.children[0]); inner.position.set(-(bb.max.x + bb.min.x) / 2 * kx, 0, -(bb.max.z + bb.min.z) / 2 * kz); inner.scale.set(kx, 1, kz); g.add(inner); } }
   if (faceX) g.rotation.y = Math.PI / 2;          // door on +x (screen down-right) instead of +z (down-left)
   g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; } });
   return g;

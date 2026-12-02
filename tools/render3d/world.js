@@ -4135,8 +4135,8 @@ const LAND_NIGHTS = {
   // (docs/solmere-plan.md C2) Solmere: the empire's pale stone in a dry, dusty gold by day and a long amber dusk off the
   // Mere; its night a smoky blue-grey, the braziers in the ruins and the lit windows its light (convert.js city). Its day
   // taken down a little: the pale flags and walls read near white under Luminati's raw noon
-  solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#f0b070', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
-    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], day: { exposure: [0.66, 0.66], sat: 0.85 } },
+  solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#e8b07a', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
+    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.66, 0.66], sat: 0.85 } },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
