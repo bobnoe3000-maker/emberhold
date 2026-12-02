@@ -14,6 +14,8 @@ import { FLOOR_Z } from './level.js';
 import { ENV_FOOT, DRAWN_FOOT } from './envfoot.js';
 import { hypot, sin, cos } from './detmath.js';
 import { campsOf, CAMP_BY } from './camps.js';
+import { CITY as CITY_LAYOUT, ARRIVAL as CITY_ARRIVAL, BASIN as CITY_BASIN, BREACH as CITY_BREACH, PLACES as CITY_PLACES, GATES as CITY_GATES, STREETS as CITY_STREETS, blocks as cityBlocks } from './solmere.js';
+import { SIGNPOST_ROWS } from './city.js';
 
 // ground codes (pixel + tile)
 // (M8: the Fens' swamp ground, docs/region-towns-proposal.md: MARSH is wet peat and reeds you can walk; POOL still bog
@@ -1246,9 +1248,9 @@ function buildReach(seed) {
   o.exits.push({ x0: inn[0] - 1.5, y0: inn[1] + 5.5, x1: inn[0] + 4.5, y1: inn[1] + 8.5, to: 'dungeon', site: 'shuttered_inn' });   // (v1.138) the inn's door, on its +y face
   // (v1.148) the Solmere road east: through the dead capital (not a land you walk) and up the Sol to the Pale Heights,
   // open once Act III is done, the vessel a day ahead on it
-  // (v1.150) into Solmere, the crossroads: on to the Tidemark or up the Sol to the Heights, whichever is open (core.js)
-  o.exits.push({ x0: 263, y0: 180, x1: 271, y1: 198, to: 'solmere',
-    shut: 'The Solmere road runs east, straight as the day it was laid, to the dead capital. Not yet: the night shift is still down under the Cinderworks.' });
+  // (v1.150) into Solmere; (v1.175, docs/solmere-plan.md C1) into the city itself, in by the Quarry Gate: open with the
+  // Reach (you're on it), the gates on out of it keeping their own lands' (core.js, city.js)
+  o.exits.push({ x0: 263, y0: 180, x1: 271, y1: 198, to: 'city', arrive: 'reach' });
   o.arrivals = { default: { x: join[0] - 4.5, y: gate[1] + 0.5 }, ashgate: { x: join[0] - 4.5, y: gate[1] + 0.5 }, heights: { x: 256.5, y: 189.5 }, solmere: { x: 256.5, y: 189.5 }, kells_rest: { x: kells[0] + 10.5, y: kells[1] + 4.5 },
     vale_road: { x: 146.5, y: 255.5 }, cold_seam: { x: seam[0] - 5.5, y: seam[1] + 17.5 },
     assay_yards: { x: yards[0] + 6.5, y: yards[1] + 4.5 },   // (east of the workshop, which hid one arriving at the door: visibility.mjs)
@@ -1396,7 +1398,7 @@ function buildHeights(seed) {
     { low: ['ug_grass_1', 'ug_grass_2', 'ug_fern'], solid: ['rock_A', 'rock_B'], foot: ['ug_grass_2', 'ug_fern'] });
 
   o.exits.push({ x0: gate[0] - 8, y0: gate[1] - 4, x1: gate[0] - 1, y1: gate[1] + 4, to: 'town', arrive: 'overland' });
-  o.exits.push({ x0: 142, y0: 263, x1: 159, y1: 271, to: 'solmere', shut: 'The road down the Sol goes to Solmere. Not open to you from here.' });   // (v1.148) down the Sol to Solmere; (v1.150) its crossroads, on to the Reach or the Tidemark
+  o.exits.push({ x0: 142, y0: 263, x1: 159, y1: 271, to: 'city', arrive: 'heights' });   // (v1.148) down the Sol to Solmere; (v1.175) into the city by the Sol Gate
   // (H2, docs/heights-plan.md §4) the Pilgrims' Stair's door: the Frozen Hospice's north-east gate, north of the inn's east
   // end, between it and the court's north wall (moved 8 east for it), the Stair climbing north from it. East of the
   // overland's own track up to the Lip (which leaves the court at the gate's west side, [158, 194] on): walking the track
@@ -1557,8 +1559,8 @@ function buildTidemark(seed) {
   // (v1.156) the Sister's Cabin: the wreck of Aurelle's Grace on her reef off the east beach below the Lamp Fort, its way
   // in where the reef shows at low water; shut until the Tidemark's Chronicle set finds it (sites.js siteOpen)
   o.exits.push({ x0: reef[0] - 2, y0: reef[1] - 3, x1: reef[0] + 2, y1: reef[1] + 3, to: 'dungeon', site: 'sisters_cabin' });
-  // the imperial road west, into Solmere (a crossroads: GDD v1.150, core.js)
-  o.exits.push({ x0: -11, y0: cross[1] - 9, x1: -4, y1: cross[1] + 9, to: 'solmere' });
+  // the imperial road west, into Solmere (v1.175: the city, in by the imperial arch)
+  o.exits.push({ x0: -11, y0: cross[1] - 9, x1: -4, y1: cross[1] + 9, to: 'city', arrive: 'tidemark' });
   o.arrivals = { default: { x: TOLL_GATE[0] + 14.5, y: TOLL_GATE[1] + 0.5 }, tollhaven: { x: TOLL_GATE[0] + 14.5, y: TOLL_GATE[1] + 0.5 }, solmere: { x: 4.5, y: cross[1] + 0.5 },
     brine_cross: { x: BRIDGE[0] - 15.5, y: cross[1] + 0.5 },   // (v1.151: the west bank, by the tollhouse; the east barricade is the stand's, camps.js) gullwick: { x: gullwick[0] + 0.5, y: gullwick[1] - 2.5 },
     drowned_mole: { x: ferry[0] - 2.5, y: ferry[1] - 8.5 },   // (back up the jetty, off the door)
@@ -1659,9 +1661,10 @@ function buildGreenwood(seed) {
   undergrowth(o, -10, -10, 270, 270, 4, (x, y) => keepOut.some(([kx, ky]) => hypot(x - kx, y - ky) < 10) || groundAt(o, x, y).g === G.POOL ? -1 : fbm(x * 0.07, y * 0.07, o.seed + 83) > 0.5 ? 0.5 : 0.15,
     { low: ['ug_fern', 'ug_fern', 'ug_grass_1', 'ug_plant', 'ug_clover'], solid: ['ug_bush', 'rock_F'], foot: ['ug_fern', 'ug_mushroom', 'ug_mushroom'] });
 
-  // Rookstead's way in, between its tall stones (the town scene's east gate); the Tithe Road east, into Solmere (a crossroads)
+  // Rookstead's way in, between its tall stones (the town scene's east gate); the Tithe Road east, into Solmere (v1.175: the
+  // city, in by the Tithe Gate)
   o.exits.push({ x0: rookstead[0] - 8, y0: rookstead[1] - 4, x1: rookstead[0] - 1, y1: rookstead[1] + 4, to: 'town', arrive: 'overland' });
-  o.exits.push({ x0: 263, y0: entry[1] - 9, x1: 271, y1: entry[1] + 9, to: 'solmere' });
+  o.exits.push({ x0: 263, y0: entry[1] - 9, x1: 271, y1: entry[1] + 9, to: 'city', arrive: 'greenwood' });
   // Hollin Ford Barn's way in (G3; moved by G3b, docs/greenwood-plan.md §4b): the cart track's mouth off the Tithe Road on
   // the ford's east bank, where the ruts go in under the alders (floor 1 is the track to the barn's doors), as the
   // Tidemark's dungeons' doors are exits to their site
@@ -1707,6 +1710,99 @@ function shore(o) {
   }
 }
 
+// ── SOLMERE, the city (docs/solmere-plan.md step C1; world doc §3.9 v1.89) ─────────────────────────────────────────────
+// Built from the layout's data (solmere.js: walls, gates, streets, blocks, places, doors), never laid out here. What the
+// sim walks: the streets and the Basin's square as flagstones (cobble), the Long Quay's boards out through the breach,
+// the roads out of each gate as dirt; every block between the streets solid, but a yard or the Clans' green, and each
+// place's forecourt (its door's face out to its street) open; the places' footprints solid (the Muster Yard and the quay
+// are open ground, the Dry Basin a solid round r 10); the walls four tiles thick on whole two-tile cells (as a town's stone
+// circuit, wallCells: the converter raises the same cells), open only at each gate where its street meets the wall and at
+// the breach; outside the walls only the roads out and the quay. No structs (the kit is C2's, drawn on these tiles), no
+// props, no camps, no NPCs (no Solmere people: the stand-ins are its crowd, C4). The world's fields for the UI and the
+// renderer are listed at the top of city.js.
+const CITY_OPEN = new Set([G.COBBLE, G.DECK, G.DIRT]);
+function buildCity(seed) {
+  const C = CITY_LAYOUT, [WX0, WY0, WX1, WY1] = C.walls;
+  const o = makeWorld(seed, 'town', C.W, C.H, C.PAD);
+  o.name = C.name; o.region = C.id; o.city = C.id; o.solo = true; o.standins = [];
+  for (const s of CITY_STREETS) o.roads.push({ w: s.w, surface: s.surface === 'flag' ? 'cobble' : s.surface, pts: s.pts.map(([x, y]) => [x, y]), street: s.id });
+  o.plazas.push({ cx: CITY_BASIN.x, cy: CITY_BASIN.y, rx: CITY_BASIN.plaza, ry: CITY_BASIN.plaza });   // the Basin's flagged square
+  o.pools.push({ cx: 200, cy: -60, rx: 240, ry: 90 });   // the Mere, north over the mud (the quay's boards lie over it to the punt)
+  finalizeGround(o);
+  const idx = (tx, ty) => gi(o, tx, ty), road = (i) => i >= 0 && CITY_OPEN.has(o.tmat[i]);
+  const wall = (i) => { if (i >= 0) { o.blocked[i] = 1; if (o.occ[i] !== 2) o.occ[i] = 1; } };
+  // what's kept open inside the blocks: the forecourts, the coach stand's ring, the open places
+  const keep = new Uint8Array(o.GW * o.GH), open = (tx, ty) => { const i = idx(tx, ty); if (i >= 0) keep[i] = 1; };
+  for (const P of CITY_PLACES) {
+    if (!P.door) continue;
+    const [x0, y0, x1, y1] = P.foot, [dx, dy] = P.door;
+    if (P.kind === 'coach') { for (let ty = y0 - 6; ty < y1 + 6; ty++) for (let tx = x0 - 6; tx < x1 + 6; tx++) open(tx, ty); continue; }
+    if (!P.face) { open(dx, dy); continue; }
+    // the forecourt: the whole door face (a yard's: its door ±4), out from the face until the street's flagstones, at most 12
+    const [a, b] = P.kind === 'muster' ? [P.face === 'y' ? dx - 4 : dy - 4, P.face === 'y' ? dx + 5 : dy + 5] : P.face === 'y' ? [x0, x1] : [y0, y1];
+    for (let t = a; t < b; t++) for (let k = 0; k < 12; k++) {
+      const tx = P.face === 'x' ? x1 + k : t, ty = P.face === 'y' ? y1 + k : t;
+      if (road(idx(tx, ty))) break;
+      open(tx, ty);
+    }
+    open(dx, dy);
+  }
+  for (const s of SIGNPOST_ROWS) for (let ty = s.y - 1; ty <= s.y + 1; ty++) for (let tx = s.x - 1; tx <= s.x + 1; tx++) open(tx, ty);   // (a signpost at a block's corner: the step round it open)
+  const openFoot = (P) => P.kind === 'muster' || P.kind === 'quay' || !P.storeys;
+  for (const P of CITY_PLACES) if (openFoot(P) && P.id !== 'dry_basin') for (let ty = P.foot[1]; ty < P.foot[3]; ty++) for (let tx = P.foot[0]; tx < P.foot[2]; tx++) open(tx, ty);
+  // the blocks: solid, but a yard's or the green's, the forecourts and the flagstones
+  for (const B of cityBlocks()) {
+    if (B.fill === 'yard' || B.fill === 'green') continue;
+    for (let ty = B.y0; ty < B.y1; ty++) for (let tx = B.x0; tx < B.x1; tx++) { const i = idx(tx, ty); if (i >= 0 && !keep[i] && !road(i)) wall(i); }
+  }
+  // the places: a building's footprint solid (the Dry Basin round)
+  for (const P of CITY_PLACES) {
+    if (P.id === 'dry_basin') { for (let ty = P.foot[1]; ty < P.foot[3]; ty++) for (let tx = P.foot[0]; tx < P.foot[2]; tx++) { const u = tx + 0.5 - CITY_BASIN.x, v = ty + 0.5 - CITY_BASIN.y; if (u * u + v * v < CITY_BASIN.r * CITY_BASIN.r) wall(idx(tx, ty)); } continue; }
+    if (openFoot(P)) continue;
+    for (let ty = P.foot[1]; ty < P.foot[3]; ty++) for (let tx = P.foot[0]; tx < P.foot[2]; tx++) wall(idx(tx, ty));
+  }
+  // the walls: tiles [W − 2, W + 1] on each side (two whole cells), a gate's way through as a town gate's (putGate: every
+  // cell holding a tile within 3 of its street's middle), the breach its whole width
+  const way = (t, g) => { const c = Math.floor(t / 2) * 2; return Math.abs(c + 0.5 - g) < 3 || Math.abs(c + 1.5 - g) < 3; };
+  const gap = (side, t) => (side === 'n' && t >= CITY_BREACH.x0 && t < CITY_BREACH.x1) || CITY_GATES.some((g) => g.side === side && way(t, side === 'n' || side === 's' ? g.x : g.y));
+  for (let ty = WY0 - 2; ty <= WY1 + 1; ty++) for (let tx = WX0 - 2; tx <= WX1 + 1; tx++) {
+    const inX = tx >= WX0 + 2 && tx <= WX1 - 2, inY = ty >= WY0 + 2 && ty <= WY1 - 2;
+    if (inX && inY) continue;
+    const side = ty <= WY0 + 1 && inX ? 'n' : ty >= WY1 - 1 && inX ? 's' : tx <= WX0 + 1 && inY ? 'w' : tx >= WX1 - 1 && inY ? 'e' : '';
+    if (side && gap(side, side === 'n' || side === 's' ? tx : ty)) continue;
+    wall(idx(tx, ty));
+  }
+  // outside the walls: only the roads out and the quay's boards (and a street's flagstones run on through its gate)
+  for (let Y = 0; Y < o.GH; Y++) for (let X = 0; X < o.GW; X++) {
+    const tx = X - o.PAD, ty = Y - o.PAD;
+    if (tx >= WX0 - 2 && tx <= WX1 + 1 && ty >= WY0 - 2 && ty <= WY1 + 1) continue;
+    const i = Y * o.GW + X; if (!CITY_OPEN.has(o.tmat[i])) wall(i);
+  }
+  // the places, the services (the town's five, so every sheet and command is the town's), their plaques at SIGN_TOP
+  const mid = (P) => (P.door ? { x: P.door[0] + 0.5, y: P.door[1] + 0.5 } : { x: (P.foot[0] + P.foot[2]) / 2, y: (P.foot[1] + P.foot[3]) / 2 });
+  o.places = CITY_PLACES.map((P) => ({ ...P, ...mid(P) }));
+  for (const P of CITY_PLACES) if (P.service) {
+    const m = mid(P);
+    o.services.push({ kind: P.service, id: P.id, name: P.name, place: P.id, x: m.x, y: m.y, door: P.door });
+    o.labels.push({ x: m.x, y: m.y, id: P.id, text: P.name, service: P.service, top: SIGN_TOP[P.service], place: P.id });
+  }
+  o.cityGates = CITY_GATES.map((g) => ({ ...g }));
+  o.signposts = SIGNPOST_ROWS;
+  o.hub = { x: CITY_BASIN.x, y: CITY_BASIN.y, r: CITY_BASIN.plaza, focus: { x: CITY_BASIN.x, y: CITY_BASIN.y + 4 } };
+  // the ways out: each gate's road, out on its land's overland at its `solmere` arrival; the Canal Gate shut for good
+  for (const g of CITY_GATES) {
+    if (!g.exit) continue;
+    const [x0, y0, x1, y1] = g.exit;
+    o.exits.push(g.land ? { x0, y0, x1, y1, to: 'overland', region: g.land, arrive: 'solmere', gate: g.id, shut: g.shut || '' }
+      : { x0, y0, x1, y1, to: 'overland', closed: true, gate: g.id, shut: g.shut || '' });
+  }
+  const at = (x, y) => ({ x: x + 0.5, y: y + 0.5 });
+  o.arrivals = { default: at(CITY_ARRIVAL.x, CITY_ARRIVAL.y), coach: at(CITY_ARRIVAL.x, CITY_ARRIVAL.y) };
+  for (const g of CITY_GATES) if (g.land) o.arrivals[g.land] = at(g.inside[0], g.inside[1]);
+  o.spawn = o.arrivals.default;
+  return o;
+}
+
 // The Stage (docs/character-stage-proposal.md; src/dev/stage.js): a dev-only preview scene, a flat field
 // with nothing on it, where figures are lined up and drawn through the real renderer for captures. Grass
 // by default; `cobble` lays one wide cobbled square under it. No structures, people, foes or ways out.
@@ -1726,6 +1822,7 @@ function buildStage(seed, floor) {
 /** @param {number} seed @param {string} kind @param {string} [region] */
 export function createOutdoor(seed, kind, region = 'vale') {
   if (kind === 'stage') return buildStage(seed, region);
+  if (kind === 'city') return buildCity(seed);   // (Solmere, docs/solmere-plan.md C1: the scene 'city', whatever land you came from)
   if (region === 'fens') return kind === 'town' ? buildWaystation(seed, 'fens') : dressCamps(buildFens(seed), 'fens');   // (M8: Saltmere, the Fens)
   if (kind === 'overland' && region === 'reach') return dressCamps(buildReach(seed), 'reach');
   if (kind === 'overland' && region === 'heights') return dressCamps(buildHeights(seed), 'heights');

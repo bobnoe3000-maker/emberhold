@@ -46,5 +46,6 @@ export const STREAM = {
   SCROLL: 0x5c20,  // a Homeward Scroll beside a drop (loot.js), mixed with the drop counter: gear rolls don't move
   WEATHER: 0x3ea7, // the weather's spells (weather.js), hashed with the spell's number: no stream is drawn
   UPGRADE: 0xf0a7, // the smith's upgrades, each a risk (smith.js, v1.114), mixed with the item and how often it's been tried
+  STANDINS: 0x57a1, // Solmere's stand-ins (standins.js): who's in town each part of the day, their routines and lines, mixed with the part and the stand-in
 };
 export const streamSeed = (worldSeed, stream) => (worldSeed ^ Math.imul(stream, 2654435761)) >>> 0;

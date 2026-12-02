@@ -7,9 +7,10 @@
 // Solmere road (the owner: "Open the Heights so we can fight him in play"). (v1.150) The Tidemark opens when Act III
 // does, the vessel gone by the Solmere road to Brine Cross; the Heights move to Act IV's end, Lucan walking north, and a
 // company that has already stood in Frosthold keeps them (`kept`: a coach stop in state.reached). (v1.167) The Greenwood
-// opens at Act IV's end and the Heights move to Act V's. Solmere isn't built: Solmere is the crossroads every land's
-// road meets at (SOLMERE, core.js), walked through. Its words (the shut road's line) are the overland's own (outdoor.js
-// region exits).
+// opens at Act IV's end and the Heights move to Act V's. (v1.175, docs/solmere-plan.md C1) Solmere is a city you walk
+// into, not a land: the scene 'city' (outdoor.js buildCity, city.js), reached by the Reach's, the Tidemark's, the
+// Greenwood's and the Heights' roads (each overland's exit `to: 'city'`), its gates out each that land's road, shut with
+// that land (core.js landShut, the gate's line). It replaced v1.150's crossroads (SOLMERE, the `solmere` command).
 
 /** @typedef {'vale' | 'fens' | 'reach' | 'tidemark' | 'greenwood' | 'heights'} LandId */
 /** @type {Record<LandId, { name: string, town: string, opens: string | null, kept?: string }>} */
@@ -23,16 +24,6 @@ export const LANDS = {
   greenwood: { name: 'The Greenwood', town: 'Rookstead', opens: 'ch4_seventh_voice' },
   heights: { name: 'The Pale Heights', town: 'Frosthold', opens: 'ch5_paid_in_full', kept: 'frosthold' },
 };
-// (v1.150) the lands whose road meets at Solmere, in the order the crossroads lists them, each with the way its road
-// leaves the dead capital: walking into Solmere on one asks which of the others (open) to go on to, and comes out on
-// that land's overland at its `solmere` arrival (outdoor.js: an exit `to: 'solmere'` on each)
-/** @type {Array<{ land: LandId, road: string }>} */
-export const SOLMERE = [
-  { land: 'reach', road: 'west, the Ashgate road' },
-  { land: 'tidemark', road: 'north-east, the road to Brine Cross' },
-  { land: 'greenwood', road: 'west, the Tithe Road' },   // (v1.167)
-  { land: 'heights', road: 'north, up the frozen Sol' },
-];
 export const LAND_IDS = /** @type {LandId[]} */ (Object.keys(LANDS));
 /** @param {string} id @returns {LandId} */
 export const landId = (id) => (Object.prototype.hasOwnProperty.call(LANDS, id) ? /** @type {LandId} */ (id) : 'vale');
