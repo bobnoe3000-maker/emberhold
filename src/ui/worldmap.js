@@ -15,7 +15,7 @@
 //     clock is ui/ring.js's); its card says when it stands, and Walk there walks to the ring's edge, where Enter the Ring is.
 // It only reads state and pushes commands; the sim checks every one. Text renders as text (textContent), never HTML.
 
-import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB } from './wallmap.js';
+import { WALL, PLACES, LAND_AREA, FOG_WORDS, CLIMB, fogLifted } from './wallmap.js';
 import { PAR } from '../sim/stars.js';
 import { LANDS } from '../sim/regions.js';
 import { COACH, trip, townOf } from '../sim/coach.js';
@@ -327,6 +327,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), el2 = (/** @type {string} */ tag, /** @type {Record<string, any>} */ at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); return e; };
     svg.setAttribute('class', 'fog'); svg.setAttribute('viewBox', `0 0 ${WALL.w} ${WALL.h}`); svg.setAttribute('preserveAspectRatio', 'none');
     const opened = Object.keys(LAND_AREA).filter((r) => LANDS[r] && sim.landOpen(r));
+    if (fogLifted((r) => opened.includes(r))) return svg;           // (every land open: the whole map clear, wallmap.js)
     const lands = opened.map((r) => 'M' + LAND_AREA[r].map((p) => p.join(',')).join('L') + 'Z').join('');
     const defs = el2('defs', {}), clip = el2('clipPath', { id: 'wmLands' }), feather = el2('filter', { id: 'wmFeather', x: '-5%', y: '-5%', width: '110%', height: '110%' });
     clip.append(el2('path', { d: lands || 'M0,0Z' })); feather.append(el2('feGaussianBlur', { stdDeviation: 7 }));

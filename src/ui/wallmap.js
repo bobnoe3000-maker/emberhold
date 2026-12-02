@@ -61,6 +61,10 @@ export const LAND_AREA = {
   tidemark: [[700, 816], [1090, 816], [1090, 1206], [700, 1206]],   // (v1.150: the overland's square, Brine Cross to the sea)
   greenwood: [[100, 816], [448, 816], [448, 1164], [100, 1164]],   // (v1.167: the overland's square, the clan woods)
 };
+// (the owner, 2026-12-02: "Clear the fog once all six lands are open"): with every land the game has built open, no fog
+// at all, Solmere and the wilds between the lands' squares too; the map's own words name what you can't walk
+/** @param {(id: string) => boolean} isOpen @returns {boolean} */
+export const fogLifted = (isOpen) => CLIMB.every((L) => !L.built || isOpen(L.id));
 // the words on the fog: what's beyond the lands you can walk, and a land not open yet (where its words go on the map)
 export const FOG_WORDS = {
   // (v1.146 critic: smaller, and each clear of the others and of the open lands' names; the Fens' among their reeds,
