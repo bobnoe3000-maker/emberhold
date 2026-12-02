@@ -65,6 +65,16 @@ export const LAND_AREA = {
 // at all, Solmere and the wilds between the lands' squares too; the map's own words name what you can't walk
 /** @param {(id: string) => boolean} isOpen @returns {boolean} */
 export const fogLifted = (isOpen) => CLIMB.every((L) => !L.built || isOpen(L.id));
+// (the owner, 2026-12-02: "The fog should clear more evenly as regions open, not blotches until the very last"): the lands
+// climb the map as their levels do, so the fog draws back like a tide line, up the map as they open: everything south of
+// the top of the highest land in the unbroken run of open ones, from the Vale up, is clear (the sea, the wilds, Solmere's
+// south); a land not open yet keeps its own fog below that line, and one opened out of turn still clears its own square
+/** the map's y (units) below which the fog has gone; WALL.h with nothing open @param {(id: string) => boolean} isOpen @returns {number} */
+export function fogFrontier(isOpen) {
+  let y = WALL.h;
+  for (const L of CLIMB) { if (!L.built) continue; if (!isOpen(L.id)) break; const A = LAND_AREA[L.id]; if (A) y = Math.min(y, ...A.map((p) => p[1])); }
+  return y;
+}
 // the words on the fog: what's beyond the lands you can walk, and a land not open yet (where its words go on the map)
 export const FOG_WORDS = {
   // (v1.146 critic: smaller, and each clear of the others and of the open lands' names; the Fens' among their reeds,

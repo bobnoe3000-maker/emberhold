@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createOutdoor } from '../src/sim/outdoor.js';
 import { LANDS } from '../src/sim/regions.js';
 import { COACH } from '../src/sim/coach.js';
-import { WALL, PLACES, LAND_AREA, CLIMB, fogLifted } from '../src/ui/wallmap.js';
+import { WALL, PLACES, LAND_AREA, CLIMB, fogLifted, fogFrontier } from '../src/ui/wallmap.js';
 import { SITES, SITE_IDS } from '../src/sim/sites.js';
 
 const ROOT = new URL('..', import.meta.url);
@@ -74,4 +74,17 @@ test('the fog lifts off the whole map once all six lands are open, and not befor
   assert.equal(fogLifted(() => true), true);
   for (const shut of ids) assert.equal(fogLifted((r) => r !== shut), false, `${shut} still shut: fog`);
   for (const id of ids) assert.ok(LAND_AREA[id], `${id} has its ground on the map`);
+});
+
+test('the fog draws back up the map as the lands open, in their order (the owner: "clear more evenly as regions open")', () => {
+  const ids = CLIMB.filter((L) => L.built).map((L) => L.id), top = (id) => Math.min(...LAND_AREA[id].map((p) => p[1]));
+  assert.equal(fogFrontier(() => false), WALL.h, 'nothing open: all fog');
+  let last = WALL.h;
+  for (let n = 1; n <= ids.length; n++) {
+    const open = new Set(ids.slice(0, n)), y = fogFrontier((r) => open.has(r));
+    assert.equal(y, Math.min(...ids.slice(0, n).map(top)), `${n} open: the line at the top of the highest`);
+    assert.ok(y <= last, 'it never comes back down'); last = y;
+  }
+  // a land opened out of turn clears only its own square: the line waits for the run
+  assert.equal(fogFrontier((r) => r === 'vale' || r === 'tidemark'), top('vale'));
 });
