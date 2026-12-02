@@ -408,9 +408,21 @@ Fix H1 and grade the five nights, and it would read as one piece. The rest is po
    Tidemark's and the Greenwood's nights to 0.6–0.7 saturation, their dusks off magenta.
 3. **Boss banners clear of the dungeon minimap:** below its bottom (y > 150), or wrapped to the 250 px left of it.
 4. **Endgame numbers:** abbreviate (*623k*), and merge a target's hits within a beat into one rising number.
+   - **Done** (`src/render/overlayfit.js` `foldInto`, `renderer.js` `hitFloat`): a target's blows within 0.5 s of each
+     other fold into one number that sums (`shortNum`), keeps rising and swells as it takes another, for at most 1.2 s;
+     a crit in it turns it gold with its *!*. What the party takes, what it deals and heals stay apart. Over 30 s from the
+     boss's wave on the manual clock, the same fight before and after (numbers alive a frame, mean / max): the Glass
+     Prior's hit numbers 2.97 / 8 → 1.92 / 5, over the Prior himself 1.76 / 4 → 1.04 / 2; the vessel's 2.47 / 5 →
+     1.47 / 5, over the vessel 1.87 / 5 → 0.98 / 2. `img/final-critic/numbers-merged.jpg`.
 5. **The Root Granary's first floor:** its own layout, or at least its own first room.
 6. **The darkest rooms** (the First Barn, the Mound, the Mere Tower, the Undervaults) up to 25 or more mid as played.
 7. **Name labels** kept inside the frame and pushed apart, and Ashgate added to `visibility.mjs`.
+   - **Done** (`overlayfit.js` `createLabelFit`, `renderer.js` `drawLabels` / `drawNames`): names and place names are
+     kept whole inside the frame (clear of the notch, the top bar, the minimap and the buttons on the right) and pushed a
+     row apart, nearest the hero first; one with no room within two rows is dropped; a plaque stays put and the rest
+     give way. A quest's mark follows its name. *Widow Pellam* now reads whole, a row under *Gunnar Slagg*; Thornwick's
+     *Nell Tolley* whole (`img/final-critic/labels.jpg`). `visibility.mjs` has `reach-town` (16 subjects, 0 under half)
+     and `tower-f1`, the Mere Tower (4, 0 under).
 8. **An image for the ending's cards.**
 
 ## Files
@@ -421,6 +433,7 @@ Fix H1 and grade the five nights, and it would read as one piece. The rest is po
   - `bosses.jpg`;
   - `cast-party-bosses.jpg`, `cast-foes.jpg`;
   - `hud.jpg`, `hud-close.jpg`;
-  - `ending.jpg`.
+  - `ending.jpg`;
+  - after the pass, the fixes' before / afters: `numbers-merged.jpg`, `labels.jpg`.
 - **Scratch:** the raw captures are under `tools/capture/out/fc-*` (gitignored).
 - **No game code, asset, bundle or sim file was changed.**
