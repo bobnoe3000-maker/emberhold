@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "The ending (content/ending.json; docs/ember-throne-plan.md §5): the cards that play once the Vessel is broken, each a heading and its lines shown a tap at a time, then the credits (the game's makers; the art's, sound's and code's sources the UI reads from assets/CREDITS.md and src/vendor/README.md), then the card back at Frosthold. Plain text everywhere: src/ui/ending.js renders it as text, never HTML.",
+  "title": "The ending (content/ending.json; docs/ember-throne-plan.md §5): the cards that play once the Vessel is broken, each a picture (optional, an in-game render), a heading and its lines shown a tap at a time, then the credits (the game's makers; the art's, sound's and code's sources the UI reads from assets/CREDITS.md and src/vendor/README.md), then the card back at Frosthold. Plain text everywhere: src/ui/ending.js renders it as text, never HTML.",
   "type": "object",
   "required": ["id", "name", "cards", "credits", "after"],
   "additionalProperties": false,
@@ -18,7 +18,8 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "title": { "type": "string", "minLength": 1, "maxLength": 40 },
-          "lines": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } }
+          "lines": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } },
+          "image": { "type": "string", "pattern": "^assets/ending/[a-z0-9_]+\\.(jpg|png|webp)$", "description": "optional: a picture above the heading, an in-game render (assets/ending/, assets/CREDITS.md); decorative, so the card reads the same without it" }
         }
       }
     },
@@ -51,7 +52,8 @@
       "additionalProperties": false,
       "properties": {
         "title": { "type": "string", "minLength": 1, "maxLength": 40 },
-        "lines": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } }
+        "lines": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "type": "string", "minLength": 1, "maxLength": 240 } },
+        "image": { "type": "string", "pattern": "^assets/ending/[a-z0-9_]+\\.(jpg|png|webp)$", "description": "optional: a picture above the heading, an in-game render (assets/ending/, assets/CREDITS.md); decorative, so the card reads the same without it" }
       }
     }
   }

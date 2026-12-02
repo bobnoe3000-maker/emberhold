@@ -670,6 +670,53 @@ barn-wight).
 - **Pace:** median 11.0 min, no wipes; par 11/16. **The contract** at 57 and 60 (smoke): same level 15w ×4; three up
   beaten at 139 s and 204 s.
 
+### Floor 1's own shape (as built, 2026-12-02: the final critic pass)
+
+[art-critic-pass-final.md](./art-critic-pass-final.md) (`greenwood-twins.jpg`): the Root Granary opened on Hollin Ford
+Barn's room. **Why they were twins:** neither a seed nor the generator. Both floor 1s were authored in plans.js on the
+same band-of-five template (the Mole's floor-1 shape, which a dozen floors share), room for room: every space's rectangle
+the same. level.js `planLevel` lays a plan's spaces down as written, centred by their extent, so the two built the same
+cells; the seed moves only the dressing. Both are in the `greenwood` kit, and convert.js `woodDress` hashes the wood by
+the tile and the room's index, so the same glades got the same trees, banks and shafts. The two first fights differed in
+1.6 % of the frame (pixels more than 48 apart in a channel).
+
+**The fix, at the cause:** floor 1 has its own plan now, the Tithe Road's last mile as the road runs: ruled straight west
+to east through three glades, the Great Oaks long down the road, the Falls up off its north side, and the Granary Door
+under the road's end, reached from the Great Oaks and from the Arcade.
+
+| id | Name | Role | Box (x, y, w × h) | lv | Joined to |
+|---|---|---|---|---|---|
+| `the_tithe_road` | The Tithe Road | entrance | 0, 39, 36 × 28 | 0 | the Great Oaks (east) |
+| `the_great_oaks` | The Great Oaks | room | 46, 36, 58 × 34 | 0 | the road both ways, the Falls (north), the Granary Door (south) |
+| `the_falls` | The Falls | offshoot | 62, 4, 24 × 22 | 1 | the Great Oaks |
+| `the_arcade` | The Arcade | room | 114, 35, 32 × 36 | 1 | the Great Oaks (west), the Granary Door (south) |
+| `the_granary_door` | The Granary Door | descent | 86, 84, 46 × 40 | 2 | the Great Oaks and the Arcade (north); the Green Warden |
+
+- **Shaped by the set pieces** (convert.js, unchanged): the falls stand past their glade's north-west corner and the
+  arcade along its glade's back, so nothing lies north-west of either. The gateway stands on the door's west side and
+  reaches about ten units west, so only wood lies there, and the Great Oaks' near edge is 35 tiles up its line of sight.
+- **Why the door has two ways in:** a room's gate is won in the rooms one ring nearer the entrance (world.js `gatesOf`).
+  Hung off the Arcade alone, the door was three rings in. The company had to win two gates on floor 1, at 10 waves
+  each: pace.mjs 12.5 min and 41 waves against 11.2 and 35. Off the Great Oaks as well, the door is two rings in, and
+  the Great Oaks win both gates, as before.
+- **Dressing:** each glade's as before. The door's `chest` comes before its fallen blocks, so it finds its edge on every
+  seed (it missed on one of the five tested).
+- **Measured** (before → after):
+  - pace.mjs, 6 seeds: median 11.2 → 10.8 min, 35 → 34 waves, 0 wipes; Hollin Ford 9.4 and the Tally-House 9.0 for the band.
+  - `boss.mjs root_granary 58 --floor 1`, 12 seeds: won 12 → 12, 108–130 → 104–128 s, lowest 57–66 → 60–68 %.
+  - Dress audits: 0 over a cap, 0 in the way, 0 lined up.
+  - `visibility.mjs granary-f1`: 0 under half in view, lowest 0.83 → 1.0.
+  - `pathing.mjs granary-f1`: 0 walked over; through 343 → 344; invisible 18 → 48, the wood's knee-high banks along
+    the longer straight edges.
+  - The first fight against Hollin Ford's: 1.6 → 9.5 % of the frame more than 48 apart, 4.8 → 27.9 % more than 24 apart.
+  - The ground as built, lined up on the entrance: all of it → 40 % in common.
+- **Test:** test/root-granary.test.mjs. No glade in a Barn glade's box, the first fights a different size, joined
+  another way, under 60 % of the ground in common, and no two Greenwood floors in one kit share a shape.
+- **Sheet:** [granary-own.jpg](img/final-critic/granary-own.jpg). Hollin Ford's first fight, the Great Oaks before
+  and after, the Granary Door after, and the two floors top-down.
+- **Left alone:** floor 2 is still the Mole's floor-2 shape, as Hollin Ford's floor 2 is, but it's drawn in the
+  `rootvault` kit, not the barn's `granary`.
+
 ## 4e. What G6 and G7 build: the First Barn, the side work, the Unpaid
 
 - **The Greenwood's Chronicle set** (`lore.js`, as the Tidemark's): eight fragments `frag_green_*`, two a floor in the

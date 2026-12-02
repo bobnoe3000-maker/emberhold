@@ -9,8 +9,8 @@ items from earlier docs are listed once at the end, not reported again as new.
 
 ## Since this pass
 
-Taken up the same day, after the doc was written (the scores below are as found, before these; items 1–3 and 6 of
-"What I'd do next" are done, 4 in part, the rest open):
+Taken up the same day and the next, after the doc was written (the scores below are as found, before these; all eight
+of "What I'd do next" are done, and the Tidemark's and the Greenwood's days with them):
 
 - **H1 fixed.** `src/render3d/hybrid.js` `regionOfWorld`: a dungeon is built under its site's region (`sites.js`), the
   page's only as a last resort (test: `test/render3d.test.mjs`). The 52 dungeon shots again, as played (the page
@@ -29,6 +29,19 @@ Taken up the same day, after the doc was written (the scores below are as found,
   Toadking's Mound, the Mere Tower and the First Barn have their fill lifted (`convert.js` `SITE_LIFT`) to 25–32 mid.
   The Undervaults' first floor already reads 27–28 with H1 fixed. Numbers and the sheet: art-final-fixes.md "After the
   critic: the nights graded", `img/final-critic/nights-after.jpg`.
+- **M (numbers) done** (2026-12-02): a target's hits within half a second fold into one rising number, at most 1.2 s
+  (`src/render/overlayfit.js`); numbers over the boss at once, Glass Prior max 4 → 2, the Vessel 5 → 2
+  (`img/final-critic/numbers-merged.jpg`). **Name labels** kept whole in the frame and stepped apart (`labels.jpg`);
+  Ashgate and the Mere Tower in `visibility.mjs`, none under half in view.
+- **The Root Granary's first floor is its own** (2026-12-02): it had been written room for room on Hollin Ford Barn's
+  template in the same kit; now the Tithe Road's last mile, 40 % of the ground in common (was 100 %), pace 10.8 min, the
+  Warden 12/12 (`granary-own.jpg`, greenwood-plan.md §4d). Other template twins in a shared kit stay open: the Drowned
+  Mole, the Lamp Fort and the Old Eel Wharf; Highmarch and the High Ramparts.
+- **The days** (2026-12-02): the Tidemark's and the Greenwood's land by day brought into line, Tidemark gate 137 → 87,
+  Tollhaven 105 → 78, Greenwood gate 101 → 76, Rookstead 110 → 81, dawn and dusk unmoved (`days-after.jpg`,
+  art-final-fixes.md "After the critic: the days"). The Heights by day, 134, is the bright one left.
+- **The ending's cards have pictures** (2026-12-02): an in-game frame each, one grade, above the heading, fitting a
+  390 × 844 phone without scrolling (`ending-cards.jpg`, ember-throne-plan.md §5).
 - **L (copy) fixed.** The credits no longer show repo paths, decision ids, URLs or dates. Since 2026-12-02 (the owner:
   "Credits, as 'No Studios' also add credits for assets and [the Luminati] engine used") they're authored in
   `content/ending.json`: made by No Studios, then the engine, the art, the sound, the type and the code, each with its
@@ -408,9 +421,21 @@ Fix H1 and grade the five nights, and it would read as one piece. The rest is po
    Tidemark's and the Greenwood's nights to 0.6–0.7 saturation, their dusks off magenta.
 3. **Boss banners clear of the dungeon minimap:** below its bottom (y > 150), or wrapped to the 250 px left of it.
 4. **Endgame numbers:** abbreviate (*623k*), and merge a target's hits within a beat into one rising number.
+   - **Done** (`src/render/overlayfit.js` `foldInto`, `renderer.js` `hitFloat`): a target's blows within 0.5 s of each
+     other fold into one number that sums (`shortNum`), keeps rising and swells as it takes another, for at most 1.2 s;
+     a crit in it turns it gold with its *!*. What the party takes, what it deals and heals stay apart. Over 30 s from the
+     boss's wave on the manual clock, the same fight before and after (numbers alive a frame, mean / max): the Glass
+     Prior's hit numbers 2.97 / 8 → 1.92 / 5, over the Prior himself 1.76 / 4 → 1.04 / 2; the vessel's 2.47 / 5 →
+     1.47 / 5, over the vessel 1.87 / 5 → 0.98 / 2. `img/final-critic/numbers-merged.jpg`.
 5. **The Root Granary's first floor:** its own layout, or at least its own first room.
 6. **The darkest rooms** (the First Barn, the Mound, the Mere Tower, the Undervaults) up to 25 or more mid as played.
 7. **Name labels** kept inside the frame and pushed apart, and Ashgate added to `visibility.mjs`.
+   - **Done** (`overlayfit.js` `createLabelFit`, `renderer.js` `drawLabels` / `drawNames`): names and place names are
+     kept whole inside the frame (clear of the notch, the top bar, the minimap and the buttons on the right) and pushed a
+     row apart, nearest the hero first; one with no room within two rows is dropped; a plaque stays put and the rest
+     give way. A quest's mark follows its name. *Widow Pellam* now reads whole, a row under *Gunnar Slagg*; Thornwick's
+     *Nell Tolley* whole (`img/final-critic/labels.jpg`). `visibility.mjs` has `reach-town` (16 subjects, 0 under half)
+     and `tower-f1`, the Mere Tower (4, 0 under).
 8. **An image for the ending's cards.**
 
 ## Files
@@ -421,6 +446,7 @@ Fix H1 and grade the five nights, and it would read as one piece. The rest is po
   - `bosses.jpg`;
   - `cast-party-bosses.jpg`, `cast-foes.jpg`;
   - `hud.jpg`, `hud-close.jpg`;
-  - `ending.jpg`.
+  - `ending.jpg`;
+  - after the pass, the fixes' before / afters: `numbers-merged.jpg`, `labels.jpg`.
 - **Scratch:** the raw captures are under `tools/capture/out/fc-*` (gitignored).
 - **No game code, asset, bundle or sim file was changed.**

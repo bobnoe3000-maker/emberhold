@@ -5,7 +5,7 @@
 // floors, a hall every fifth, the best depth saved and migrated).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { createSim } from '../src/sim/core.js';
 import { SITES, levelBand, bossAt, siteOpen, familyAt, themeAt, dressAt, hasFloorBelow, underAt, deepLevel, DEEP_BOSSES } from '../src/sim/sites.js';
 import { PLANS, checkPlan } from '../src/sim/plans.js';
@@ -217,6 +217,8 @@ test('the ending: content/ending.json\'s shape, rendered as text; the credits\' 
   assert.equal(E.id, 'ending'); assert.ok(E.cards.length >= 1);
   assert.deepEqual(E.cards.map((c) => c.id), ['flame_out', 'the_verse', 'the_faithful', 'the_lip', 'the_stair', 'the_canticle']);
   for (const c of E.cards) { assert.ok(c.title && c.lines.length >= 1); for (const l of c.lines) assert.ok(!/[<>]/.test(l), 'plain text'); }
+  // (the cards' pictures, assets/ending/: each one named is there, small enough for a phone)
+  for (const c of [...E.cards, E.after]) if (c.image) { const st = statSync(new URL('../' + c.image, import.meta.url)); assert.ok(st.size > 0 && st.size < 160 * 1024, `${c.image} there and small`); }
   assert.ok(E.credits.title && E.credits.makers.length && E.credits.sources && E.credits.last); assert.ok(E.after.title && E.after.lines.length);
   // the credits name No Studios first, then every outside work the game ships: each one assets/CREDITS.md credits (its
   // makers, its licence) and every vendored package (src/vendor/README.md), so a source added there and not here fails

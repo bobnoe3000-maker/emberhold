@@ -1051,23 +1051,31 @@ export const PLANS = {
   //    the oak's roots through its walls and floor, root curtains, earth falls), the Mole's floor-2 shape room for room:
   //    the stirred tithe in its rows, the reeve's desk, the Tithe-Reeve under his great lamp, his four soul-cages round the
   //    Lamp Hall's edge. A band of five: floor 1 at 56–58, floor 2 at 59–60 (`step` 3).
+  //    (The final critic pass, docs/art-critic-pass-final.md: floor 1 had been drawn on the band-of-five template room for
+  //    room, as Hollin Ford's floor 1 was, both in the greenwood kit: the same glades in the same places, the wood round
+  //    them hashed by the tile, so the same trees too; their first fighting rooms differed in 1.6 % of the frame. Its own
+  //    shape now, the Tithe Road's last mile as the road runs: ruled straight west to east, three glades strung on it, the
+  //    Great Oaks long along the road, the Falls up off its north side, and the way turning off the road only at its end,
+  //    down out of the Arcade to the Granary Door. The door's gateway stands on its glade's west side, so nothing lies
+  //    west of it but wood, and the Great Oaks' near edge is a gate's height and more up its line of sight.)
   root_granary: { site: 'root_granary', name: 'The Root Granary', kind: 'wood', base: 56, step: 3, floors: [
     { name: 'The Thornway', spaces: [
-      { id: 'the_tithe_road', name: 'The Tithe Road', role: 'entrance', x: 0, y: 38, w: 32, h: 30, shape: 'rect', lv: 0, kit: 'greenwood',
-        dress: ['tithe_road', 'wood_lamps', 'mossy_boulders'], note: 'Where the road comes in under the oaks, its flags still in a line under the moss.' },
-      { id: 'the_great_oaks', name: 'The Great Oaks', role: 'room', x: 42, y: 30, w: 50, h: 40, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'thornway',
-        dress: ['tithe_road', 'ruin_blocks', 'mossy_boulders', 'wood_lamps'], note: 'The oldest of the oaks, and the road between them. The reeves\' carts came this way.' },
-      { id: 'the_falls', name: 'The Falls', role: 'offshoot', x: 48, y: 0, w: 26, h: 20, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
-        dress: ['falls', 'mossy_boulders'], note: 'A glade under the falls, ferns to the knee, the spray in the air.' },
-      { id: 'the_arcade', name: 'The Arcade', role: 'room', x: 102, y: 34, w: 30, h: 30, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
-        dress: ['arcade', 'tithe_road', 'ruin_blocks', 'chest'], note: 'The empire built a gallery here to count the carts past. The moss has the gallery now.' },
-      { id: 'the_granary_door', name: 'The Granary Door', role: 'descent', x: 46, y: 80, w: 48, h: 40, shape: 'rect', lv: 2, kit: 'greenwood', foes: 'thornway', boss: 'green_warden',
-        dress: ['granary_door', 'ruin_blocks', 'wood_lamps', 'chest', 'stair_down'], note: 'The granary\'s door in under the roots, and the steps down into it. The clans sealed it the night no carts came. The Green Warden stands in it.' },
+      { id: 'the_tithe_road', name: 'The Tithe Road', role: 'entrance', x: 0, y: 39, w: 36, h: 28, shape: 'rect', lv: 0, kit: 'greenwood',
+        dress: ['tithe_road', 'wood_lamps', 'mossy_boulders'], note: 'Where the road comes in under the oaks, its flags still in a line under the moss. It runs on east, straight as a ruler.' },
+      { id: 'the_great_oaks', name: 'The Great Oaks', role: 'room', x: 46, y: 36, w: 58, h: 34, shape: 'rect', lv: 0, kit: 'greenwood', foes: 'thornway',
+        dress: ['tithe_road', 'ruin_blocks', 'mossy_boulders', 'wood_lamps'], note: 'The oldest of the oaks either side of the road, a long glade down it. The reeves\' carts came this way.' },
+      { id: 'the_falls', name: 'The Falls', role: 'offshoot', x: 62, y: 4, w: 24, h: 22, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
+        dress: ['falls', 'mossy_boulders'], note: 'Up off the road to the north, a glade under the falls, ferns to the knee, the spray in the air.' },
+      { id: 'the_arcade', name: 'The Arcade', role: 'room', x: 114, y: 35, w: 32, h: 36, shape: 'rect', lv: 1, kit: 'greenwood', foes: 'thornway',
+        dress: ['arcade', 'tithe_road', 'ruin_blocks', 'chest'], note: 'The empire built a gallery here to count the carts past. The moss has the gallery now. The road ends past it, and the way turns south.' },
+      { id: 'the_granary_door', name: 'The Granary Door', role: 'descent', x: 86, y: 84, w: 46, h: 40, shape: 'rect', lv: 2, kit: 'greenwood', foes: 'thornway', boss: 'green_warden',
+        dress: ['granary_door', 'chest', 'ruin_blocks', 'wood_lamps', 'stair_down'], note: 'Under the oldest oak at the road\'s end, the granary\'s door in under its roots, and the steps down into it. The clans sealed it the night no carts came. The Green Warden stands in it.' },
     ], halls: [
-      { from: 'the_tithe_road', to: 'the_great_oaks', x: 32, y: 44, w: 10, h: 10 },
-      { from: 'the_great_oaks', to: 'the_falls', x: 52, y: 20, w: 10, h: 10 },
-      { from: 'the_great_oaks', to: 'the_arcade', x: 92, y: 44, w: 10, h: 10 },
-      { from: 'the_great_oaks', to: 'the_granary_door', x: 48, y: 70, w: 10, h: 10 },
+      { from: 'the_tithe_road', to: 'the_great_oaks', x: 36, y: 48, w: 10, h: 10 },
+      { from: 'the_great_oaks', to: 'the_falls', x: 68, y: 26, w: 10, h: 10 },
+      { from: 'the_great_oaks', to: 'the_arcade', x: 104, y: 48, w: 10, h: 10 },
+      { from: 'the_great_oaks', to: 'the_granary_door', x: 90, y: 70, w: 10, h: 14 },
+      { from: 'the_arcade', to: 'the_granary_door', x: 118, y: 71, w: 10, h: 13 },
     ] },
     { name: 'The Root Vault', spaces: [
       { id: 'under_the_oak', name: 'Under the Oak', role: 'entrance', x: 0, y: 0, w: 30, h: 26, shape: 'rect', lv: 3, kit: 'rootvault',

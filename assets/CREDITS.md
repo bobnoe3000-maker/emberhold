@@ -47,6 +47,10 @@ plant, flowers, grasses, clover, a shelf fungus) and the scatter's rocks (`rock_
 baked from **Stylized Nature MegaKit** by Quaternius (https://quaternius.com) — **CC0 1.0**. They're scaled
 and colour-graded in the bake (`tools/actor-lab/env.json`).
 
+## Ending cards — `assets/ending/`
+The pictures on the ending's cards are in-game renders: frames of the game itself (the Ember Pit, the Heights and
+Frosthold as Luminati draws them, the HUD left out), cropped and graded. Nothing in them comes from outside the game.
+
 ## Fonts — `assets/fonts/`
 **IM Fell English** (roman and italic) and **IM Fell English SC** by Igino Marini
 (https://iginomarini.com) — **SIL Open Font License 1.1** (`assets/fonts/OFL.txt`). The Latin

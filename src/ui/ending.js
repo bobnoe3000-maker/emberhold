@@ -7,6 +7,9 @@
 // back at Frosthold. Its last tap sends the company home (the `finaleHome` command: the sim checks it's due).
 // Skip shows once this device has seen it through (localStorage, best effort); replayed from the Journal's end card
 // (the 'ending-replay' window event) it can always be skipped and sends nobody anywhere.
+// A card (and the one at Frosthold) may carry an `image` (assets/ending/: the game's own renders of the moment, the final
+// critic's next step 8): above the heading, fading in once it has loaded, the box's width and at most min(30vh, 260px) tall so
+// the card's lines still fit a 390 × 844 phone with no scroll; decorative (empty alt: the heading under it says it), and dropped if it fails.
 // Presentation only: everything is text (textContent, never HTML), and the sim is held still while it's up (setPaused).
 
 import { swallow } from './actorart.js';
@@ -22,6 +25,10 @@ const CSS = `
 #ending h2 { font: 400 30px/1.1 Georgia, serif; margin: 0 0 14px; color: #fff3df; text-shadow: 0 2px 18px rgba(0,0,0,.8); }
 #ending p { font: 17px/1.5 Georgia, serif; margin: 0 0 12px; color: #e8dccb; opacity: 0; transition: opacity .6s ease; }
 #ending p.in { opacity: 1; }
+#ending img.art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; max-height: min(30vh, 260px); object-fit: cover; margin: 0 0 16px; border-radius: 6px;
+  background: #0b0910; box-shadow: 0 8px 28px rgba(0,0,0,.65); opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+#ending img.art.in { opacity: 1; }
+@media (max-height: 720px) { #ending img.art { max-height: 24vh; margin-bottom: 12px; } }
 #ending .credits h3 { font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .16em; text-transform: uppercase; color: #d8a040; margin: 16px 0 4px; }
 #ending .credits div { font: 14px/1.45 Georgia, serif; color: #ddd2c0; margin-bottom: 4px; }
 #ending .credits .lead { font-style: italic; color: #c9bba6; margin-top: 14px; }
@@ -33,7 +40,7 @@ const CSS = `
 #ending .skip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px; min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 999px;
   font: 600 11px ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.25); color: #f3e6cf; }
 #ending button.go { width: 100%; min-height: 52px; margin-top: 18px; border-radius: 10px; border: 1px solid rgba(240,200,128,.7); background: rgba(216,160,64,.16); color: #f8dca0; font: 600 17px Georgia, serif; }
-@media (prefers-reduced-motion: reduce) { #ending, #ending p { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #ending, #ending p, #ending img.art { transition: none; } }
 `;
 const SEEN = 'emberfall.endingSeen';
 const seen = () => { try { return localStorage.getItem(SEEN) === '1'; } catch { return false; } };
@@ -46,6 +53,15 @@ export function createEnding({ sim, setPaused }) {
   document.body.appendChild(el); swallow(el);
   /** @type {any} */ let data = null;
   const load = () => (data ? Promise.resolve() : fetch('./content/ending.json').then((r) => r.json()).then((d) => { data = d; }));
+  /** the cards' pictures fetched ahead once it plays, so each is there as its card comes up (best effort) */
+  const preload = () => { for (const c of [...data.cards, data.after]) if (c && c.image) { const im = new Image(); im.decoding = 'async'; im.src = './' + c.image; } };
+  /** a card's picture: shown once loaded (faded in), gone if it can't be */
+  const art = (src) => {
+    const im = /** @type {HTMLImageElement} */ (node('img', 'art')); im.alt = ''; im.decoding = 'async'; im.draggable = false;
+    im.addEventListener('load', () => requestAnimationFrame(() => im.classList.add('in')), { once: true });
+    im.addEventListener('error', () => im.remove(), { once: true });
+    im.src = './' + src; return im;
+  };
   load().catch(() => {});
 
   let step = 0, shown = 0, home = false, open = false;
@@ -59,6 +75,7 @@ export function createEnding({ sim, setPaused }) {
     dispatchEvent(new CustomEvent('ending-card', { detail: { kind: pg.kind, i: step } }));   // (the sound's cue for the page: audio/listen.js)
     const box = node('div', 'box');
     if (pg.kind === 'card') {
+      if (pg.image) box.append(art(pg.image));
       box.append(node('div', 'kicker', data.name), node('h2', '', pg.title));
       pg.lines.forEach((l, i) => { const p = node('p', i < shown ? 'in' : '', l); box.append(p); });
       const pips = node('div', 'pips'); data.cards.forEach((_, i) => pips.append(node('i', i === step ? 'on' : '')));
@@ -73,6 +90,7 @@ export function createEnding({ sim, setPaused }) {
       cr.append(node('div', 'last', C.last));
       box.append(cr, node('div', 'hint', 'Tap to go on'));
     } else {
+      if (pg.image) box.append(art(pg.image));
       box.append(node('h2', '', pg.title));
       for (const l of pg.lines) box.append(node('p', 'in', l));
       const go = node('button', 'go', home ? 'Go home to Frosthold' : 'Close'); go.type = 'button';
@@ -100,7 +118,7 @@ export function createEnding({ sim, setPaused }) {
     load().then(() => {
       if (!data || open) return;
       open = true; home = h; step = 0; shown = 1;
-      setPaused(true);
+      setPaused(true); preload();
       paint(); el.classList.add('on'); void el.offsetWidth; el.classList.add('shown');
     }).catch(() => {});
   }
