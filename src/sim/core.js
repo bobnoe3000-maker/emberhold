@@ -1146,7 +1146,13 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   function landOpen(id) { const L = LANDS[landId(id)]; return !L.opens || !!(state.flags && state.flags[DEV_LANDS]) || (state.quests && state.quests[L.opens] && state.quests[L.opens].st === QS.DONE) || (!!L.kept && state.reached.has(L.kept)) || false; }   // (kept, v1.150: a land already stood in stays open when its gate moves)
   /** a hidden site found (a chapter's reward, the Chronicle): its way in opens on the Vale @param {string} id */
   function reveal(id) { if (SITES[id] && SITES[id].hidden && !state.revealed.has(id)) { state.revealed.add(id); bus.emit('siteRevealed', { site: id, name: SITES[id].name }); } }
-  return { standinsHeld: (/** @type {number} */ n) => { crowd = createStandins(undefined, { count: n }); }, state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
+  return { standinsHeld: (/** @type {number} */ n) => { crowd = createStandins(undefined, { count: n }); },
+    // (C5, docs/solmere-plan.md §7) for presentation, read only: a stand-in's hero as the inspect sheet and the world draw
+    // it (standins.js hero: its class, look, kit and company at state.t), and whether Invite would take it now ('' or the
+    // refusal the raid's seat would give: the sim checks again when the raid sets out)
+    standinHero: (/** @type {string} */ id) => crowd.hero(id, state.t),
+    standinInvite: (/** @type {string} */ id) => (world.city ? crowd.invite(state.t, id, state.player) : 'Invite stand-ins in Solmere'),
+    state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
     /** the raid being run (raid.js), for presentation: null, or { site, name, depth, floors, rooms, done, wave, waves, boss, t0, from } */
     get raid() { if (!raidOn) return null; const b = battle.battle; return { site: raidOn.site, name: SITES[raidOn.site].name, depth: state.depth - raidOn.top, floors: raidFloors(raidOn.site).n, rooms: raidOn.rooms, done: raidOn.done, wave: b && !b.boss ? b.wave : 0, waves: RAID.waves, boss: !!(b && b.boss), t0: raidOn.t0, from: away ? away.scene : '' }; },   // (from: the scene it set out from)
     /** the band dungeons and whether the hero can raid each now (raid.js) */

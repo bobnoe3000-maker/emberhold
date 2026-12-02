@@ -74,6 +74,25 @@
     {"id": "bilgewater_bo", "name": "bilgewater_bo", "cls": "fighter", "home": "tidemark", "band": [24,40], "manner": "sitter", "company": [{"cls": "rogue", "rank": "lamp"}]},
     {"id": "porridge_pot", "name": "porridge_pot", "cls": "mage", "home": "heights", "band": [56,75], "manner": "bowl", "company": [{"cls": "fighter", "rank": "beacon"}, {"cls": "cleric", "rank": "lantern"}]}
   ],
+  "sheet": {
+    "$comment": "The inspect sheet, a nameplate's emote and the Here channel's words (C5, docs/solmere-plan.md §7; proposal §5). `label`: the word the sheet and the Here lines mark a stand-in by (answer 1), never the nameplate. `emotes`: the one-word chip over a name for two seconds (an emote the sim gives, a wave as you pass, a wave back). Drafts for the Script Desk.",
+    "label": "stand-in",
+    "kind": "Solmere · a hero",
+    "company": "Their company",
+    "alone": "No company with them today.",
+    "found": "found",
+    "worn": "Worn",
+    "invite": "Invite",
+    "inviteSub": "a seat in your raid",
+    "wave": "Wave",
+    "waveSub": "they'll likely wave back",
+    "whisper": "Whisper",
+    "whisperNo": "Stand-ins don't read their letters.",
+    "gone": "{name} has left the city.",
+    "here": "Here",
+    "hereNote": "What's said round you in Solmere. Some of it's stand-ins.",
+    "emotes": { "wave": "waves", "bow": "bows", "cheer": "cheers", "point": "points", "shrug": "shrugs" }
+  },
   "lines": [
     {"id": "muster_cleric", "where": "muster_yard", "text": "seat open for a cleric. the Cold Seam. we go when the third turns up."},
     {"id": "muster_third", "where": "muster_yard", "text": "two for the Assay Yards, want a third. any class that stays standing."},
