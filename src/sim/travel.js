@@ -8,6 +8,9 @@
 //   overland — (in a spawn point's fight) step out, past its arena's edge · the region's town · every site you can go into (site:<id>, nearest first; a hidden one only
 //              once revealed) · landmarks
 //   town     — town square (not while you're in it) · nearest dungeon (by the road out) · road out
+//   city     — (Solmere, v1.175: city.js cityDestinations, one distance field) the Basin · the five services and the live
+//              places (place:<id>, a walk that takes `visit` on arrival) · road out · each gate (gate:<id>, greyed while
+//              its land is shut)
 //
 // A row with `journey` walks on past the scene change it ends in (core.js): the nearest dungeon
 // ('delve') and the stairs down go on to the next unexplored room; the tracked quest's row
@@ -20,13 +23,15 @@ import { hypot, sin, cos } from './detmath.js';
 import { SITES, siteOpen, levelBand, hasFloorBelow, floorWords, underAt } from './sites.js';
 import { LANDS, landId } from './regions.js';
 import { campsOf, campUp, campState, CAMP_ROOM } from './camps.js';
+import { cityDestinations } from './city.js';
 
 // sixteen ways out of a spawn point's arena, as unit steps (detmath: the sim's own trig)
 const OUT16 = Array.from({ length: 16 }, (_, i) => [cos(i * Math.PI / 8), sin(i * Math.PI / 8)]);
 
 
-export function listDestinations({ world, state, standable, heroLevel, sitesEntered, inSquare, battleRoom = -1 }) {
+export function listDestinations({ world, state, standable, heroLevel, sitesEntered, inSquare, battleRoom = -1, landOpen = undefined }) {
   if (world.kind === 'stage') return [];                   // the dev Stage (outdoor.js buildStage): nowhere to go
+  if (world.city) return cityDestinations({ world, state, landOpen });   // (v1.175: Solmere's grid is twice a town's: one field, no findPath a row)
   // standable() probes five points with climb checks; every row prices many tiles, so cache by
   // (tile, height stepped up from)
   const memo = new Map(), raw = standable;
@@ -189,7 +194,7 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
       const L = LANDS[landId(e.region)], q = L.opens && state.quests && state.quests[L.opens], open = !L.opens || (q && q.st === 3), steps = pathLen(t.tx, t.ty);
       if (steps != null) out.push({ id: 'land:' + e.region, icon: 'next', label: L.name, sub: open ? `the road there · ${steps} steps` : 'the road is shut', tx: t.tx, ty: t.ty, near: 0, steps, ...(open ? {} : { off: true }) });
     }
-    else if (e.to === 'solmere') { const steps = pathLen(t.tx, t.ty); if (steps != null) out.push({ id: 'land:solmere', icon: 'next', label: 'Solmere', sub: `the crossroads · ${steps} steps`, tx: t.tx, ty: t.ty, near: 0, steps }); }   // (v1.150: the imperial road into the dead capital, where the roads meet)
+    else if (e.to === 'city') { const steps = pathLen(t.tx, t.ty); if (steps != null) out.push({ id: 'land:solmere', icon: 'next', label: 'Solmere', sub: `the city · ${steps} steps`, tx: t.tx, ty: t.ty, near: 0, steps }); }   // (v1.150: the imperial road into the dead capital; v1.175: into the city)
     else if (e.to === 'dungeon' && SITES[e.site] && siteOpen(e.site, state.revealed || [])) { const steps = pathLen(t.tx, t.ty); if (steps != null) sites.push({ ...t, site: e.site, steps }); }
   }
   for (const d of sites.sort((a, b) => a.steps - b.steps)) {

@@ -34,6 +34,7 @@ import { QS } from './quests.js';
 import { ROOM_LEVELS_PER_FLOOR } from './world.js';
 import { SITES, SITE_IDS, bandTop } from './sites.js';
 import { levelShare } from './party.js';
+import { hasService, atService, farLine } from './city.js';
 
 export const MAX_JOBS = 3;                 // board jobs open (active or ready) at once
 export const KEEP_DONE = 12;               // finished board jobs kept for the Journal's Completed tab
@@ -158,13 +159,30 @@ export function jobOf(seed, id) {
   return offersIn(seed, +m[1], +m[3], m[2] ? 1 : 0, m[5] || 'vale')[+m[4]] || null;
 }
 
-/** @param {{ state: any, bus: any, getWorld: () => any, seed: number, quests: any }} o */
-export function createBoard({ state, bus, getWorld, seed, quests }) {
+/** (v1.175, docs/solmere-plan.md §4) the land whose jobs the Lamphall's board in Solmere posts: of the open lands with a
+ * board, the one whose dungeons' bands hold the hero's level (the first that does), else the highest that starts at or
+ * under it, else the Vale @param {number} lv @param {(id: string) => boolean} landOpen @returns {string} */
+export function cityBoardLand(lv, landOpen) {
+  let pick = 'vale';
+  for (const r of ['vale', ...LANDS_BOARD]) {
+    const ids = landSites(r); if (!ids.length || !landOpen(r)) continue;
+    const lo = Math.min(...ids.map((id) => SITES[id].base)), hi = Math.max(...ids.map((id) => bandTop(SITES[id])));
+    if (lv >= lo && lv <= hi) return r;
+    if (lv >= lo) pick = r;
+  }
+  return pick;
+}
+
+/** @param {{ state: any, bus: any, getWorld: () => any, seed: number, quests: any, landOpen?: (id: string) => boolean }} o */
+export function createBoard({ state, bus, getWorld, seed, quests, landOpen = () => true }) {
   if (!state.board) state.board = { day: -1, lv: 1, half: 0, region: 'vale' };
-  const here = () => { const r = getWorld().region; return LANDS_BOARD.includes(r) ? r : 'vale'; };
+  const here = () => { const w = getWorld(), r = w.region; return w.city ? cityBoardLand(state.party[0].level, landOpen) : LANDS_BOARD.includes(r) ? r : 'vale'; };
   const day = () => Math.floor(state.t / DAY_S);
   const half = () => ((state.t % DAY_S) >= DAY_S / 2 ? 1 : 0);                 // dusk starts the day's second half
-  const inTown = () => getWorld().kind === 'town' && (getWorld().services || []).some((v) => v.kind === 'tavern');   // (the board hangs in the tavern: a waystation's too, M8)
+  const inTown = () => hasService(getWorld(), 'tavern');   // (the board hangs in the tavern: a waystation's too, M8; posted on this alone)
+  // (v1.175) a job taken or handed in at the board: in Solmere within reach of the Lamphall's door (city.js)
+  const atBoard = () => atService(getWorld(), 'tavern', state.player);
+  const notAt = (away) => (inTown() && getWorld().city ? farLine('tavern') : away);
   const refuse = (reason) => { bus.emit('refused', { reason }); return true; };
   const today = () => (state.board.day >= 0 ? offersIn(seed, state.board.day, state.board.lv, state.board.half || 0, state.board.region || 'vale') : []);
   const open = () => Object.keys(state.quests).filter((k) => ID.test(k) && (state.quests[k].st === QS.ACTIVE || state.quests[k].st === QS.READY)).length;
@@ -179,7 +197,7 @@ export function createBoard({ state, bus, getWorld, seed, quests }) {
   }
   function command(cmd) {
     if (cmd.type === 'boardAccept') {
-      if (!inTown()) return refuse('Jobs are taken at the board in town');
+      if (!atBoard()) return refuse(notAt('Jobs are taken at the board in town'));
       const j = today().find((x) => x.id === cmd.id); if (!j) return true;
       if (state.quests[j.id]) return true;                                   // taken already (or done)
       if (open() >= MAX_JOBS) return refuse(`You can hold ${MAX_JOBS} jobs at a time`);
@@ -187,7 +205,7 @@ export function createBoard({ state, bus, getWorld, seed, quests }) {
       return true;
     }
     if (cmd.type === 'boardTurnIn') {
-      if (!inTown()) return refuse('Hand jobs in at the board in town');
+      if (!atBoard()) return refuse(notAt('Hand jobs in at the board in town'));
       if (!ID.test(String(cmd.id)) || quests.status(cmd.id) !== QS.READY) return true;
       quests.finish(cmd.id);
       const done = Object.keys(state.quests).filter((k) => ID.test(k) && state.quests[k].st === QS.DONE);

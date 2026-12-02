@@ -18,6 +18,7 @@
 import { mulberry32, streamSeed } from './rng.js';
 import { xpRate, gainXp } from './party.js';
 import { rollItem } from './items.js';
+import { atService, farLine } from './city.js';
 
 // xp: the share of active play's XP a minute (the bench earns half a member's share in play; out on the road, less)
 /** @type {Record<string, { secs: number, xp: number, item: number, fine: number, rare: number }>} */
@@ -40,12 +41,12 @@ export const isOut = (m) => !!(m && m.exp);
 /** @param {{ state: any, bus: any, getWorld: () => any, seed: number, give: (item: any, src: string) => { salvaged: number, fee: number, left: boolean } }} o */
 export function createExpeditions({ state, bus, getWorld, seed, give }) {
   const refuse = (reason) => { bus.emit('refused', { reason }); return true; };
-  const inn = () => { const w = getWorld(); return w.kind === 'town' && (w.services || []).some((s) => s.kind === 'inn'); };
+  const inn = () => atService(getWorld(), 'inn', state.player);   // (v1.175: in Solmere, within reach of the Palace Rooms' door)
 
   function command(cmd) {
     if (cmd.type !== 'expeditionSend') return false;
     const m = (state.bench || []).find((q) => q.id === cmd.id), E = EXPEDITIONS[cmd.kind];
-    if (!inn()) return refuse('Send them from an inn in town');
+    if (!inn()) return refuse(getWorld().city ? farLine('inn') : 'Send them from an inn in town');
     if (!m || !E) return true;
     if (m.exp) return refuse(`${m.name} is already out`);
     if (m.fallen) return refuse(`${m.name} is slain: raise them first`);

@@ -48,6 +48,7 @@ import { SITES, climbs } from './sites.js';
 import { CAMP_BY } from './camps.js';
 import { trialKey } from './skills.js';
 import { modeOfWorld } from './modes.js';
+import { gateFor } from './city.js';
 
 export const QS = { LOCKED: -1, AVAILABLE: 0, ACTIVE: 1, READY: 2, DONE: 3 };
 // What a quest pays in XP (GDD §9 v1.39; the owner, 2026-10-05, with the slower curve): a share of a level, at the level
@@ -696,7 +697,7 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
     let base = null;
     // (M8) somewhere in another land: out of town, out of the dungeon, or along the road to it (travel.js land:<id>)
     const here = world.region || state.region || 'vale', regionOf = (o) => (o.site && SITES[o.site] ? SITES[o.site].region : o.camp && CAMP_BY[o.camp] ? CAMP_BY[o.camp].region : o.region || (NPCS[o.npc] || {}).region || here);
-    const away = (r) => (world.kind === 'town' ? pick('road-out') : world.kind === 'dungeon' ? pick('exit') : pick('land:' + r));
+    const away = (r) => (world.city ? pick('gate:' + gateFor(r)) || pick('road-out') : world.kind === 'town' ? pick('road-out') : world.kind === 'dungeon' ? pick('exit') : pick('land:' + r));   // (v1.175: out of Solmere by that land's gate)
     const talkTo = (npc) => { const n = (world.npcs || []).find((x) => x.id === npc); return n ? { tx: Math.floor(n.x), ty: Math.floor(n.y), near: 1, then: { type: 'talk', npc: n.id }, sub: world.kind === 'town' ? 'in town' : 'here', steps: 0 } : null; };
     const takerRegion = (NPCS[takerOf(d)] || {}).region;
     const tk = NPCS[takerOf(d)], kept = tk && tk.found && !tk.visitor && !withUs(takerOf(d)) ? tk.found : null;   // (v1.49: a keeper by a dungeon's way in, Tobin: back to him there)
@@ -711,7 +712,7 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
     } else if (q.st === QS.READY) {
       if (d.companion && withUs(d.companion)) return rows;           // he's with you: hand it in from his card
       if (world.kind === 'town') {
-        if (d.kind === 'board') base = pick('square');                 // the board is in the tavern, off the square (none once you're there)
+        if (d.kind === 'board') base = world.city ? pick('place:lamphall') : pick('square');   // the board is in the tavern, off the square (none once you're there); in Solmere the Lamphall
         else { const n = (world.npcs || []).find((x) => x.id === takerOf(d)); if (n) base = { tx: Math.floor(n.x), ty: Math.floor(n.y), near: 1, then: { type: 'talk', npc: n.id }, sub: 'in town', steps: 0 }; }
       } else base = world.kind === 'dungeon' ? pick('exit') : pick('town');
     } else {
