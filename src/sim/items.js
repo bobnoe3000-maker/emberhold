@@ -51,9 +51,17 @@ export const upK = (up) => (up <= 5 ? up : 5 + ((UP_TOP - 1) * 5 * (up - 5)) / 4
 // for upgrades": from +3 it took 8, 12, 16 of each too)
 // (v1.77, the owner: "increase embers required": ×2.5 with the step's 2.5× gain, from 1, 2, 4, 6, 10 = 23 an item to 57; the right
 // party at 6 earns ~60 an hour, 48 from elites and ~12 salvaging its drops, so +5 on a piece is about an hour's cinders)
-export const UP_GOLD = [30, 60, 120, 240, 480, 720, 960, 1280, 1600], UP_CINDERS = [2, 5, 10, 15, 25, 35, 45, 60, 80];   // (+6 … +9: v1.114)
-/** the cinders an item's upgrades took @param {any} it */
-export const cindersIn = (it) => UP_CINDERS.slice(0, Math.max(0, Math.min(UP_MAX, it.up || 0))).reduce((x, y) => x + y, 0);
+// (v1.174, the owner, 2026-12-02: "Smith upgrades increase the ember use scale. Gold seems right but not embers, should be
+// at least 2x at +5 and 3x at 9": each step's cinders ×1 at +1 rising to ×2.6 at +5 and ×3.5 at +9, so the whole climb is
+// 2.3× v1.114's to +5 (57 → 130) and 3.0× to +9 (277 → 835). Cinders drop flat at every level, ~85–90 an hour through a
+// dungeon (pace.mjs ✦/h), so +5 on a piece is about 1.5 hours' and +9 about 9.5 hours')
+export const UP_GOLD = [30, 60, 120, 240, 480, 720, 960, 1280, 1600], UP_CINDERS = [2, 8, 20, 35, 65, 95, 135, 195, 280];
+/** each step's cinders before v1.174 (v1.114's): what a piece upgraded then cost, for its salvage */
+export const UP_CINDERS_V114 = [2, 5, 10, 15, 25, 35, 45, 60, 80];
+/** the cinders an item's upgrades took: what was spent on it (`cin`, kept by the smith since v1.174, failures too), or for
+ *  a piece upgraded before, its steps at the prices then (so salvaging an old piece never pays back more than it cost)
+ *  @param {any} it */
+export const cindersIn = (it) => it.cin ?? UP_CINDERS_V114.slice(0, Math.max(0, Math.min(UP_MAX, it.up || 0))).reduce((x, y) => x + y, 0);
 /** what salvaging it gives: its rarity's cinders and half of what its upgrades took @param {any} it */
 export const salvageOf = (it) => SALVAGE[it.r] + Math.floor(cindersIn(it) / 2);
 

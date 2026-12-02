@@ -1966,8 +1966,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await p.locator('#ending button.go').click();
     await p.waitForFunction(() => !document.querySelector('#ending.on'), null, { timeout: 5000 * SLOW }).catch(() => null);
     const tick2 = await p.evaluate(() => globalThis.__sim.state.tick); await p.waitForTimeout(400); const tick3 = await p.evaluate(() => globalThis.__sim.state.tick);
-    check('ending: the Vessel broken, its cards over everything, the sim held, a line at a time, no Skip the first time; then the credits with their sources; then home',
-      first.h === 'Stop' && first.lines === 1 && !first.skip && !first.html && tick1 === tick0 && /Emberfall/.test(credits) && /KayKit/.test(credits) && /preact/.test(credits) && /Thank you for playing/.test(credits) && /Frosthold/.test(after) && tick3 > tick2 && errs.length === 0,
+    check('ending: the Vessel broken, its cards over everything, the sim held, a line at a time, no Skip the first time; then the credits (No Studios, the engine, the art, the sound, the type, the code); then home',
+      first.h === 'Stop' && first.lines === 1 && !first.skip && !first.html && tick1 === tick0 && /Emberfall/.test(credits) && /No Studios/.test(credits) && /Luminati/.test(credits) && /KayKit/.test(credits) && /preact/.test(credits) && /Thank you for playing/.test(credits) && /Frosthold/.test(after) && tick3 > tick2 && errs.length === 0,
       JSON.stringify({ first, tick0, tick1, tick2, tick3, credits: credits.slice(0, 80), after }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     await p.evaluate(() => window.dispatchEvent(new CustomEvent('ending-replay')));
     await p.waitForSelector('#ending.on', { timeout: 10000 * SLOW });

@@ -29,8 +29,10 @@ Taken up the same day, after the doc was written (the scores below are as found,
   Toadking's Mound, the Mere Tower and the First Barn have their fill lifted (`convert.js` `SITE_LIFT`) to 25–32 mid.
   The Undervaults' first floor already reads 27–28 with H1 fixed. Numbers and the sheet: art-final-fixes.md "After the
   critic: the nights graded", `img/final-critic/nights-after.jpg`.
-- **L (copy) fixed.** The credits no longer show repo paths, decision ids, URLs or dates (`ending.js` `forPlayers`;
-  the test in `test/ember-throne.test.mjs` checks for them). Names, works and licences stay.
+- **L (copy) fixed.** The credits no longer show repo paths, decision ids, URLs or dates. Since 2026-12-02 (the owner:
+  "Credits, as 'No Studios' also add credits for assets and [the Luminati] engine used") they're authored in
+  `content/ending.json`: made by No Studios, then the engine, the art, the sound, the type and the code, each with its
+  licence; `test/ember-throne.test.mjs` keeps them in step with `assets/CREDITS.md` and `src/vendor/README.md`.
 
 ## Scores
 

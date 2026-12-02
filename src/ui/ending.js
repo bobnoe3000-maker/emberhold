@@ -1,9 +1,10 @@
 // @ts-check
 // ending.js — the ending (docs/ember-throne-plan.md §5, T4): once the Vessel is broken the first time the sim says so
 // ('finale' { first }, core.js) and this plays content/ending.json over everything: its cards in order, a heading and its
-// lines one a tap (a tap with every line shown goes on), then the credits (the game's makers as the story wrote them, and
-// the sources: the art's and the sound's from assets/CREDITS.md, the code's from src/vendor/README.md, read here), then
-// the card back at Frosthold. Its last tap sends the company home (the `finaleHome` command: the sim checks it's due).
+// lines one a tap (a tap with every line shown goes on), then the credits (content/ending.json: the makers, then everyone
+// whose work it's built with, the engine, the art, the sound, the type and the code, each with its licence, as
+// assets/CREDITS.md and src/vendor/README.md list them: test/ember-throne.test.mjs keeps them in step), then the card
+// back at Frosthold. Its last tap sends the company home (the `finaleHome` command: the sim checks it's due).
 // Skip shows once this device has seen it through (localStorage, best effort); replayed from the Journal's end card
 // (the 'ending-replay' window event) it can always be skipped and sends nobody anywhere.
 // Presentation only: everything is text (textContent, never HTML), and the sim is held still while it's up (setPaused).
@@ -38,48 +39,13 @@ const SEEN = 'emberfall.endingSeen';
 const seen = () => { try { return localStorage.getItem(SEEN) === '1'; } catch { return false; } };
 const markSeen = () => { try { localStorage.setItem(SEEN, '1'); } catch { /* (private mode: it shows again) */ } };
 
-/** markdown to plain text: no emphasis, code ticks or links, one line @param {string} s */
-export const plain = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
-// the repo's notes taken out of a credit for a player's screen (the final critic: paths, decision ids and URLs showed):
-// a list after the prose, a parenthesis holding a link, a path, a date or an architecture row, a clause naming the file
-// that built it ("baked by tools/…"); the names, works and licences stay
-const PATH = String.raw`(?:tools|src|assets|docs|mods)\/[\w./-]*[\w/]`;
-/** @param {string} s */
-export const forPlayers = (s) => s.split(/\s+-\s+/)[0]
-  .replace(new RegExp(String.raw`\s*\((?=[^()]*(?:https?:\/\/|${PATH}|architecture|\b20\d\d-\d\d))[^()]*\)`, 'g'), '')
-  .replace(new RegExp(String.raw`,?\s+(?:and\s+)?(?:\w+\s+)?(?:by|into|in)\s+${PATH}`, 'g'), '')
-  .split(/(?<=[.;])\s+/).filter((t) => !new RegExp(PATH + '|\\.(?:mjs|cjs|json)\\b|^\\(.*\\)[.;]?$').test(t)).join(' ')
-  .replace(/\s+([,.;:])/g, '$1').replace(/;\s*$/, '.').trim();
-
-/** the sources the credits list (pure, for the test): each `## ` section of assets/CREDITS.md as its heading (before the
- *  em dash) and its first paragraph's first two sentences, the not-yet-played music left out; then the vendored code's
- *  table rows of src/vendor/README.md, "package version (licence)" @param {string} credits @param {string} vendor
- *  @returns {{ head: string, text: string }[]} */
-export function sourcesOf(credits, vendor) {
-  const out = [];
-  for (const sec of credits.split(/^## /m).slice(1)) {
-    const [h, ...body] = sec.split('\n'), head = plain(h.split(' — ')[0]);
-    if (/^music/i.test(head)) continue;                              // (the Aria pack isn't played yet: the story's note)
-    const para = forPlayers(plain(body.join('\n').split(/\n\s*\n/).find((p) => p.trim()) || ''));
-    const text = para.replace(/^- /, '').split(/(?<=\.)\s+(?=[A-Z(])/).slice(0, 2).join(' ').trim();   // (its first two sentences: a full stop before a capital, not a version's)
-    if (text) out.push({ head, text });
-  }
-  const libs = vendor.split('\n').filter((l) => /^\|\s*[a-z]/i.test(l) && !/^\|\s*Package/i.test(l)).map((l) => l.split('|').map((c) => c.trim()))
-    .map((c) => `${c[1]} ${c[2]} (${plain(c[4]).replace(/\s*\(.*$/, '')})`);
-  if (libs.length) out.push({ head: 'Code', text: libs.join(', ') + '.' });
-  return out;
-}
-
 /** @param {{ sim: any, setPaused: (on: boolean) => void }} o */
 export function createEnding({ sim, setPaused }) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   const el = document.createElement('div'); el.id = 'ending'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-live', 'polite');
   document.body.appendChild(el); swallow(el);
-  /** @type {any} */ let data = null; /** @type {{ head: string, text: string }[]} */ let sources = [];
-  const load = () => Promise.all([
-    data ? data : fetch('./content/ending.json').then((r) => r.json()).then((d) => { data = d; }),
-    sources.length ? null : Promise.all([fetch('./assets/CREDITS.md').then((r) => r.text()), fetch('./src/vendor/README.md').then((r) => r.text()).catch(() => '')]).then(([c, v]) => { sources = sourcesOf(c, v); }).catch(() => {}),
-  ]);
+  /** @type {any} */ let data = null;
+  const load = () => (data ? Promise.resolve() : fetch('./content/ending.json').then((r) => r.json()).then((d) => { data = d; }));
   load().catch(() => {});
 
   let step = 0, shown = 0, home = false, open = false;
@@ -100,9 +66,10 @@ export function createEnding({ sim, setPaused }) {
     } else if (pg.kind === 'credits') {
       const C = data.credits, cr = node('div', 'credits');
       cr.append(node('h2', '', C.title));
-      for (const m of C.makers) { cr.append(node('h3', '', m.role)); for (const n of m.names) cr.append(node('div', '', n)); }
+      const maker = (m) => { cr.append(node('h3', '', m.role)); for (const n of m.names) cr.append(node('div', '', n)); };
+      maker(C.makers[0]);                                          // (ours; then the lead, then everyone whose work it's built with)
       cr.append(node('div', 'lead', C.sources));
-      for (const s of sources) { cr.append(node('h3', '', s.head)); cr.append(node('div', '', s.text)); }
+      C.makers.slice(1).forEach(maker);
       cr.append(node('div', 'last', C.last));
       box.append(cr, node('div', 'hint', 'Tap to go on'));
     } else {

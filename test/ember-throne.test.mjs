@@ -25,7 +25,6 @@ import { createOutdoor, oExitAt, THRONE_DOOR, THRONE_CAUSEWAY } from '../src/sim
 import { RAID_SITES } from '../src/sim/raid.js';
 import { migrate, deepFor59, SAVE_VERSION } from '../src/persist/save.js';
 import { openLeads } from '../src/ui/storystatus.js';
-import { sourcesOf, plain } from '../src/ui/ending.js';
 
 const down = (sim) => { const s = sim.world.stairsAt, p = sim.state.player; p.x = p.px = s.x + 0.5; p.y = p.py = s.y + 1.5; sim.commands.push({ type: 'harvest', tx: s.x, ty: s.y }); sim.tick(); };
 const until = (sim, f, secs, each = () => {}) => { for (let i = 0; i < secs * 20 && !f(); i++) { each(); sim.tick(); } return f(); };
@@ -219,13 +218,17 @@ test('the ending: content/ending.json\'s shape, rendered as text; the credits\' 
   assert.deepEqual(E.cards.map((c) => c.id), ['flame_out', 'the_verse', 'the_faithful', 'the_lip', 'the_stair', 'the_canticle']);
   for (const c of E.cards) { assert.ok(c.title && c.lines.length >= 1); for (const l of c.lines) assert.ok(!/[<>]/.test(l), 'plain text'); }
   assert.ok(E.credits.title && E.credits.makers.length && E.credits.sources && E.credits.last); assert.ok(E.after.title && E.after.lines.length);
-  const src = sourcesOf(readFileSync(new URL('../assets/CREDITS.md', import.meta.url), 'utf8'), readFileSync(new URL('../src/vendor/README.md', import.meta.url), 'utf8'));
-  assert.ok(src.some((s) => /Actors/.test(s.head) && /Kay/.test(s.text)));
-  assert.ok(src.some((s) => s.head === 'Code' && /preact/.test(s.text) && /inkjs/.test(s.text) && /htm/.test(s.text)));
-  assert.ok(!src.some((s) => /^Music/i.test(s.head)), 'the music not yet played is left out');
-  for (const s of src) assert.ok(!/[*`]/.test(s.head + s.text), 'no markdown left');
-  for (const s of src) assert.ok(!/https?:|\b(?:tools|src|assets|docs)\/|architecture|\.mjs\b|\(\s*\)/.test(s.text), `no repo notes on a player's screen: ${s.head}`);   // (the final critic)
-  assert.equal(plain('**KayKit** [x](http://y) `z`'), 'KayKit x z');
+  // the credits name No Studios first, then every outside work the game ships: each one assets/CREDITS.md credits (its
+  // makers, its licence) and every vendored package (src/vendor/README.md), so a source added there and not here fails
+  const M = E.credits.makers, all = M.flatMap((m) => m.names).join(' ');
+  assert.deepEqual(M[0], { role: 'Made by', names: ['No Studios'] });
+  for (const who of ['Luminati', 'three.js', 'Kay Lousberg', 'Quaternius', 'Flare', 'Clint Bellanger', 'qubodup', 'Igino Marini']) assert.ok(all.includes(who), `the credits name ${who}`);
+  for (const lic of ['MIT', 'CC0', 'CC-BY-SA 3.0', 'OFL', 'Apache-2.0']) assert.ok(all.includes(lic), `the credits give the ${lic} licence`);
+  const credits = readFileSync(new URL('../assets/CREDITS.md', import.meta.url), 'utf8');
+  for (const name of [...credits.matchAll(/\*\*([^*]+)\*\* by ([A-Z][\w ]+?) \(/g)].map((m) => m[2].trim())) assert.ok(all.includes(name), `CREDITS.md's ${name} credited`);
+  const vendor = readFileSync(new URL('../src/vendor/README.md', import.meta.url), 'utf8');
+  for (const pkg of vendor.split('\n').filter((l) => /^\|\s*[a-z]/i.test(l) && !/^\|\s*Package/i.test(l)).map((l) => l.split('|')[1].trim())) assert.ok(all.includes(pkg), `the code's ${pkg} credited`);
+  assert.ok(!/https?:|\b(?:tools|src|assets|docs)\//.test(all), 'no repo paths or links on a player\'s screen');
 });
 
 test('the last chapter, Brother Luke and the leads; the Throne\'s door at the causeway\'s end, shut till Into Her Hand reveals it', () => {
@@ -300,10 +303,10 @@ test('into the Undervaults from the Pit once the Vessel is broken, back up into 
   assert.equal(s3.state.site, 'ember_throne'); assert.equal(s3.state.depth, 2); assert.equal(s3.state.scene, 'dungeon');
   assert.equal(s3.state.deep.best, 3, 'never lowered');
   // a save from before v59: no depth yet; Into Her Hand already taken in finds the Throne
-  assert.equal(SAVE_VERSION, 59);
+  assert.ok(SAVE_VERSION >= 59);
   const old = { ...snap }; delete old.deep; old.revealed = []; old.quests = { ...(old.quests || {}), ch6_the_glass_keep: [QS.DONE, 2, 0] };
   const m = migrate({ version: 58, savedAt: 0, data: old });
-  assert.equal(m.version, 59); assert.deepEqual(m.data.deep, { best: 0 }); assert.ok(m.data.revealed.includes('ember_throne'));
+  assert.equal(m.version, SAVE_VERSION); assert.deepEqual(m.data.deep, { best: 0 }); assert.ok(m.data.revealed.includes('ember_throne'));
   assert.deepEqual(deepFor59({ revealed: [] }).revealed, []);
   const s4 = createSim(20260807, undefined, { scene: 'town' }); s4.restore({ ...snap, deep: { best: -2 } }); assert.equal(s4.state.deep.best, 0, 'a bad depth read as none');
 });

@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../src/sim/core.js';
 import { makeItem, itemStats, UP_MAX } from '../src/sim/items.js';
-import { upgradeCost, reforgeCost, salvageOf, sellPrice, buyPrice, shopStock, UP_GOLD, UP_CINDERS, BUYBACK_N } from '../src/sim/smith.js';
+import { upgradeCost, reforgeCost, salvageOf, sellPrice, buyPrice, shopStock, UP_GOLD, UP_CINDERS, BUYBACK_N, cindersIn } from '../src/sim/smith.js';
+import { UP_CINDERS_V114 } from '../src/sim/items.js';
 import { ELITE_CINDERS, BOSS_CINDERS } from '../src/sim/battle.js';
 
 const SEED = 20260807;
@@ -30,6 +31,24 @@ test('an upgrade: +20 % a step on the base stats and +10 % on the traits to +5 (
   run(s, { type: 'upgrade', uid: w.uid, offer: o });
   assert.equal(g0 - C.gold, UP_GOLD[0] * w.ilv); assert.equal(c0 - C.embers, UP_CINDERS[0]); assert.ok(!s.state.bag.some((q) => q.uid === o), 'the piece given up is spent');
   assert.equal(C.wood, 500); assert.equal(C.stone, 500, 'no wood or stone taken');
+});
+
+test('the cinders climb with the step (v1.174, the owner: "at least 2x at +5 and 3x at 9"); salvage pays back half of what a piece took, an old piece at the prices it was upgraded at', () => {
+  const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0);
+  assert.ok(UP_CINDERS[4] >= 2 * UP_CINDERS_V114[4] && UP_CINDERS[8] >= 3 * UP_CINDERS_V114[8], 'each step: 2× at +5, 3× at +9');
+  assert.ok(sum(UP_CINDERS, 5) >= 2 * sum(UP_CINDERS_V114, 5) && sum(UP_CINDERS, 9) >= 3 * sum(UP_CINDERS_V114, 9), 'the whole climb: 2× to +5, 3× to +9');
+  assert.equal(UP_CINDERS[0], UP_CINDERS_V114[0], 'the first step as it was');
+  for (let n = 1; n < 9; n++) assert.ok(UP_CINDERS[n] > UP_CINDERS[n - 1]);
+  // an old +9 piece (no `cin`) gives back half of what it cost then, not half of today's prices
+  const old = { ...makeItem('sword', 60, 'rare', { uid: 'o9' }), up: 9 };
+  assert.equal(cindersIn(old), sum(UP_CINDERS_V114, 9)); assert.equal(salvageOf(old), 5 + Math.floor(sum(UP_CINDERS_V114, 9) / 2));
+  // one upgraded now keeps what it took, a failure's too
+  const s = town(), w = s.state.party[0].gear.weapon, C = s.state.counters;
+  C.embers = 10000; C.gold = 1e7;
+  const c0 = C.embers; for (let i = 0; i < 4; i++) run(s, { type: 'upgrade', uid: w.uid, offer: offer(s) });
+  assert.equal(w.cin, c0 - C.embers, 'every cinder spent on it'); assert.equal(cindersIn(w), w.cin);
+  // and it survives a save
+  const t = town(); t.restore(JSON.parse(JSON.stringify(s.snapshot()))); assert.equal(t.state.party[0].gear.weapon.cin, w.cin);
 });
 
 test('upgrades and reforges only in town, and only when you can pay; nothing changes otherwise', () => {

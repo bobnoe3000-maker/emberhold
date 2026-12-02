@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createOutdoor } from '../src/sim/outdoor.js';
 import { LANDS } from '../src/sim/regions.js';
 import { COACH } from '../src/sim/coach.js';
-import { WALL, PLACES, LAND_AREA } from '../src/ui/wallmap.js';
+import { WALL, PLACES, LAND_AREA, CLIMB, fogLifted } from '../src/ui/wallmap.js';
 import { SITES, SITE_IDS } from '../src/sim/sites.js';
 
 const ROOT = new URL('..', import.meta.url);
@@ -66,4 +66,12 @@ test('the wall map\'s coast is in assets/maps for the fog, and every coach stop 
   const W = JSON.parse(readFileSync(new URL('assets/maps/old-provinces.json', ROOT), 'utf8'));
   assert.equal(W.w, WALL.w); assert.equal(W.h, WALL.h); assert.ok(W.coast.length > 100);
   for (const [id] of Object.entries(COACH)) assert.ok(inside(PLACES[id], W.coast), `${id} on land`);
+});
+
+test('the fog lifts off the whole map once all six lands are open, and not before (the owner, 2026-12-02)', () => {
+  const ids = CLIMB.filter((L) => L.built).map((L) => L.id);
+  assert.equal(ids.length, 6);
+  assert.equal(fogLifted(() => true), true);
+  for (const shut of ids) assert.equal(fogLifted((r) => r !== shut), false, `${shut} still shut: fog`);
+  for (const id of ids) assert.ok(LAND_AREA[id], `${id} has its ground on the map`);
 });
