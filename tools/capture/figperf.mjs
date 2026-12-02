@@ -7,7 +7,7 @@
 //     game's loop, not the manual clock);
 //   · the figures: how many stand as models, their meshes after compact and before, the JS heap.
 // Scenes: the town square (the most figures at once) and a fight (the party and a wave in a Barrows room).
-//   node tools/capture/figperf.mjs [--base url] [--secs 8] [--json out.json] [--query a=b]
+//   node tools/capture/figperf.mjs [--base url] [--secs 8] [--json out.json] [--query a=b] [--city [--allies N]]
 // Software GL on a cloud box: compare runs on the same machine (a before and an after), not against a phone.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -45,6 +45,11 @@ const SCENES = [
 ];
 // (--sites a,b: those dungeons' fights too, the kits' own floors among them: the perf pass, v1.146)
 for (const s of (opt('--sites', '') || '').split(',').filter(Boolean)) SCENES.push({ name: `${s} fight`, q: `scene=dungeon&site=${s}`, fight: true });
+// (--city: Solmere instead, docs/solmere-plan.md §10's gates: the Basin by the arrival and each service's door, by day;
+// --allies N: N figures stood round the hero there, the party's own copied, while the stand-ins aren't drawn yet: C5)
+const ALLIES = +opt('--allies', 0);
+if (args.includes('--city')) SCENES.splice(0, SCENES.length, ...[['the Basin', [206, 222]], ['the Lamphall', [127, 144]], ['the Palace Rooms', [276, 144]], ['the Mint Forge', [294, 221]], ['the Chandlery', [192, 318]], ['the Hospice', [145, 272]]]
+  .map(([name, at]) => ({ name, q: 'scene=city&tod=day', at })));
 const b = await chromium.launch();
 const out = [];
 for (const S of SCENES) {
@@ -58,6 +63,11 @@ for (const S of SCENES) {
     pl.x = pl.px = best[0] + 0.5; pl.y = pl.py = best[1] + 0.5;
     for (const m of sim.state.party) m.hp = 1e6;                                  // (standing all through the measure)
   });
+  if (S.at) await p.evaluate(([x, y, n]) => {
+    const sim = globalThis.__sim, P = sim.state.player; P.x = P.px = x + 0.5; P.y = P.py = y + 0.5; P.want = null;
+    const proto = sim.state.party[0]; sim.world.allies = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, r = 4 + (i % 3) * 3; sim.world.allies.push({ ...JSON.parse(JSON.stringify(proto)), id: 'stand' + i, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.8, px: x + Math.cos(a) * r, py: y + Math.sin(a) * r * 0.8, hp: 100, down: false }); }
+  }, [...S.at, ALLIES]);
   // every figure in view stood as a model (or a minute): what's measured is the models, not the sprites they replace
   await p.waitForFunction(() => { const s = globalThis.__world3d?.world?.stats; return s && s.actors > 0 && s.models >= s.actors; }, null, { timeout: 120000 }).catch(() => null);
   await p.waitForTimeout(1500);
