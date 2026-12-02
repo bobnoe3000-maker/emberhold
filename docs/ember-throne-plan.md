@@ -97,6 +97,13 @@ in the band the other halls sit in. The vessel's heirloom **(rec.)**: the story'
   free, the Kindler with them (*"Most of them volunteered."*); the company out on the Lip at dawn; Lucan at Frosthold,
   sweeping the Stair; the Canticle in the dark; then **the credits** (the game's makers and `assets/CREDITS.md`'s
   sources), then back to Frosthold with the post-game open.
+- **Its pictures** (2026-12-02, the final critic's next step 8, `docs/art-critic-pass-final.md`): each card and the
+  Frosthold card carry an `image`, an in-game render in `assets/ending/` (800 × 533 JPEG, 52–86 KB, HUD left out, one
+  grade and vignette for all). The flame small and blue with Lucan beside it, Lucan sitting on the dark rim, the broken
+  vessel's light going up, the company at the Lip at dawn, Brother Luke and his broom at the Stair's foot, the vessel's
+  cold mouth, and Anselm at Frosthold. `ending.js` shows each above the heading and fades it in. It is the box's width,
+  at most `min(30vh, 260px)` tall, and on a 390 × 844 phone each card fits with no scroll. It is decorative (empty alt)
+  and dropped if it fails to load. ![The six cards on a phone](img/final-critic/ending-cards.jpg)
 - **The last chapter (rec.)** `ch6_the_last_verse`, from Prior Anselm (after `ch6_the_glass_keep`, 72–75): into the
   Throne; down to the Pit; the vessel broken. The Journal's last lead and the end card become the game's: *done*.
 - **After:** Lucan at Frosthold, a lay brother with a broom (a spot on the Stair's foot; he can't speak: his lines are

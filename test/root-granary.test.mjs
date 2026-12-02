@@ -53,6 +53,26 @@ test('the Root Granary: un-parked, a band of five, the Thornway\'s glades then t
   assert.ok(DRESS.rootvault); assert.deepEqual(PAR.root_granary, [11, 16]);
 });
 
+// (the final critic pass, docs/art-critic-pass-final.md: floor 1 had been drawn on the template Hollin Ford's floor 1 is,
+// both in the greenwood kit, so the two built the same glades in the same places and their first fights looked alike, 1.6 %
+// of the frame apart. Its own shape now: the Tithe Road run east through three glades, the door under the last two)
+test('the Root Granary\'s first floor is its own, not Hollin Ford Barn\'s: no glade in the same place, the built ground mostly apart', () => {
+  const rect = (s) => `${s.x},${s.y},${s.w},${s.h}`, mine = PLANS.root_granary.floors[0], barn = PLANS.hollin_ford_barn.floors[0];
+  const theirs = new Set(barn.spaces.map(rect));
+  for (const s of mine.spaces) assert.ok(!theirs.has(rect(s)), `${s.id} stands where one of the Barn's glades does (${rect(s)})`);
+  const first = (f) => f.spaces.find((s) => s.role === 'room');
+  assert.notEqual(`${first(mine).w}x${first(mine).h}`, `${first(barn).w}x${first(barn).h}`, 'the first fighting glades a different size');
+  assert.notDeepEqual(mine.halls.map((h) => [h.from, h.to].map((id) => mine.spaces.findIndex((s) => s.id === id))),
+    barn.halls.map((h) => [h.from, h.to].map((id) => barn.spaces.findIndex((s) => s.id === id))), 'the glades joined another way');
+  // the floors as built, each lined up on its entrance's corner: under 60 % of the ground in common (the twins: all of it)
+  const ground = (site) => { const L = createWorld(1, undefined, 0, site).level, e = L.entrance, out = new Set(); for (const [k, c] of L.cells) if (c.kind === 'floor') { const [x, y] = k.split(',').map(Number); out.add(`${x - e.x0},${y - e.y0}`); } return out; };
+  const a = ground('root_granary'), b = ground('hollin_ford_barn'); let both = 0; for (const k of a) if (b.has(k)) both++;
+  assert.ok(both / (a.size + b.size - both) < 0.6, `${(100 * both / (a.size + b.size - both)).toFixed(0)} % of the ground in common`);
+  // and no two of the Greenwood's floors drawn in one kit share their glades' places
+  const gw = Object.values(PLANS).filter((p) => SITES[p.site] && SITES[p.site].region === 'greenwood').flatMap((p) => p.floors.map((f, i) => ({ at: `${p.site} floor ${i + 1}`, kits: new Set(f.spaces.map((s) => s.kit)), shape: f.spaces.map(rect).join(' ') })));
+  for (const [i, f] of gw.entries()) for (const g of gw.slice(i + 1)) if ([...f.kits].some((k) => g.kits.has(k))) assert.notEqual(f.shape, g.shape, `${f.at} and ${g.at}: one kit, one shape`);
+});
+
 test('its door under the oldest oak at the Thornway\'s end: in, down through the Granary Door, back out on the road', () => {
   const sim = createSim(7, undefined, { scene: 'overland', region: 'greenwood' }); sim.tick();
   const door = sim.world.exits.find((e) => e.site === 'root_granary'), p = sim.state.player;

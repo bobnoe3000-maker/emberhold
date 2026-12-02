@@ -7,7 +7,7 @@
 //   the stairs both ways, and each closed chest at a chest's height (0.8 units: the owner, 2026-11-12).
 // A subject passes when at least SEEN of it is in view (the rules: 0.5; a person half behind a corner still reads). Prints
 // each map's subjects, the hidden ones with what hid them, and the totals; exit 1 if any is under the bar (--warn: 0).
-//   node tools/capture/visibility.mjs [vale-town fens-town tidemark-town vale fens reach heights tidemark barrows-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
+//   node tools/capture/visibility.mjs [vale-town fens-town tidemark-town reach-town vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -24,6 +24,7 @@ export const MAPS = {
   tidemark: { scene: 'overland', region: 'tidemark' }, 'tidemark-town': { scene: 'town', region: 'tidemark' },
   greenwood: { scene: 'overland', region: 'greenwood' }, 'greenwood-town': { scene: 'town', region: 'greenwood' },   // (v1.167)
   'heights-town': { scene: 'town', region: 'heights' },   // (Frosthold: H2, docs/heights-plan.md)
+  'reach-town': { scene: 'town', region: 'reach' },   // (Ashgate: the final critic had to add it to a scratch copy, docs/art-critic-pass-final.md)
   'barrows-f1': { scene: 'dungeon', site: 'barrows', floor: 0 }, 'barrows-f2': { scene: 'dungeon', site: 'barrows', floor: 1 },
   'keep-f1': { scene: 'dungeon', site: 'wickham_keep', floor: 0 }, 'keep-f2': { scene: 'dungeon', site: 'wickham_keep', floor: 1 },
   'chapel-f1': { scene: 'dungeon', site: 'sunken_chapel', floor: 0 }, 'chapel-f2': { scene: 'dungeon', site: 'sunken_chapel', floor: 1 },
@@ -47,6 +48,8 @@ export const MAPS = {
 };
 // (docs/art-critic-pass-stone.md: the floors the stone-and-mine track dressed, items 6, 8, 9)
 Object.assign(MAPS, { 'seam-f1': { scene: 'dungeon', site: 'cold_seam', floor: 0 }, 'seam-f2': { scene: 'dungeon', site: 'cold_seam', floor: 1 }, 'assay-f2': { scene: 'dungeon', site: 'assay_yards', floor: 1 }, 'undercroft': { scene: 'dungeon', site: 'reedholm_undercroft', floor: 0 } });
+// (the Fens' Mere Tower: its one floor, the landings climbed in waves)
+Object.assign(MAPS, { 'tower-f1': { scene: 'dungeon', site: 'mere_tower', floor: 0 } });
 const want = args.filter((a) => !a.startsWith('--')), names = !want.length || want.includes('all') ? Object.keys(MAPS) : want;
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };

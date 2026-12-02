@@ -25,6 +25,7 @@ import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
 import { createSkillFX, LUM_LOOKS, LUM_HOLDS, FORGE_BEAT, FORGE_AT } from './skillfx.js';
+import { foldInto, hitText, hitLook, createLabelFit } from './overlayfit.js';
 import { siteOpen, bossAt, floorWords } from '../sim/sites.js';
 import { shrineKind } from '../sim/shrines.js';
 import { WARDENS } from '../sim/tower.js';
@@ -245,13 +246,13 @@ export function createRenderer(canvas, sim, input) {
   // ...and the party's column down the left on a phone held sideways (ui/party.js sets --party-side, CSS px; 0 when
   // the cards sit along the bottom): the camera centres the hero in the rest of the screen
   // and the notch's inset on the right, if it's there (ui/safearea.js's probe): the minimap and the room pill keep clear of it
-  let sideL = 0, safeR = 0;
+  let sideL = 0, safeR = 0, safeL = 0;
   const measureHud = () => {
     const h = typeof document !== 'undefined' && document.getElementById('hud'); if (h) hudB = Math.max(40, h.getBoundingClientRect().bottom);
     const l1 = typeof document !== 'undefined' && document.getElementById('hudL1'); hudL1 = l1 ? Math.max(24, l1.getBoundingClientRect().bottom) : hudB - 24;
     if (typeof document !== 'undefined') {
       sideL = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--party-side')) || 0;
-      const pr = document.getElementById('safeProbe'); safeR = pr ? parseFloat(getComputedStyle(pr).paddingRight) || 0 : 0;
+      const pr = document.getElementById('safeProbe'), ps = pr && getComputedStyle(pr); safeR = ps ? parseFloat(ps.paddingRight) || 0 : 0; safeL = ps ? parseFloat(ps.paddingLeft) || 0 : 0;
     }
   };
   measureHud(); window.addEventListener('resize', () => { measureHud(); requestAnimationFrame(measureHud); }); setInterval(measureHud, 1000);
@@ -1131,9 +1132,27 @@ export function createRenderer(canvas, sim, input) {
   // Place names float over nearby landmarks (the tavern, the guild hall, the keep…).
   // a door label's plaque as last drawn (canvas px), for a tap (doorAt): a way somewhere, tapped to walk there
   const doorRects = [], plaqueRects = [];   // (plaqueRects: the square's service plaques as last drawn, canvas px: a test reads them)
+  // The place names and the names over heads are laid out together each frame (overlayfit.js, the final critic: names cut
+  // by the frame's edge and sat on each other in Ashgate's square): kept inside the frame and clear of the notch, the
+  // top bar, the minimap and the buttons down the right, and pushed a row apart, nearest the hero first, the farthest
+  // dropped if there's no room; a plaque or a door's sign stays where it hangs and the rest give way to it. labA / labK:
+  // each label's alpha and kind (0 a place, 1 a person) for the frame; npcFit: each person's label, for the quest mark
+  // over it to follow.
+  const labFit = createLabelFit(96), labA = new Float32Array(96), labK = new Uint8Array(96);
+  let npcFit = new Int32Array(64), labPx = 0;
+  const labW = new Map();                                      // (each text's width at the labels' size: measured once)
+  const textW = (t, px) => { if (px !== labPx) { labW.clear(); labPx = px; } let v = labW.get(t); if (v === undefined) { v = octx.measureText(t).width; labW.set(t, v); } return v; };
+  // a label's anchor kept off what's drawn over the right of the frame: the minimap (a dungeon's, a town's or the land's
+  // when it shows) and the compass, Journal and World map buttons under it (as a service's plaque is)
+  const labelX = (sx, y, tw, k) => {
+    const mm = sim.world.kind === 'dungeon' || camT < 0.5, mmB = (mmTop() + MM_CSS + MM_PAD + 4) * k;
+    if (mm && y < mmB) return Math.min(sx, vw - tw / 2 - (MM_CSS + 2 * MM_PAD + MM_RIGHT + safeR + 4) * k);
+    if (y > (hudL1 + 114) * k && y - 14 * k < (hudL1 + 288) * k) return Math.min(sx, vw - tw / 2 - (62 + safeR) * k);
+    return sx;
+  };
   function drawLabels(ox, oy, ix, iy) {
     const k = vw / window.innerWidth, z = heightAt(sim.world, 0, 0);
-    doorRects.length = 0; plaqueRects.length = 0;
+    doorRects.length = 0; plaqueRects.length = 0; labFit.reset();
     octx.font = `600 ${Math.round(11 * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
     for (const L of sim.world.labels || []) {
       const d = Math.hypot(L.x - ix, L.y - iy); if (d > (L.service && camT > 0.5 ? 90 : L.door ? 70 : 60) || hiddenHere(L)) continue;   // (on the home screen every service's plaque, however far: the temple heads the square)
@@ -1151,6 +1170,7 @@ export function createRenderer(canvas, sim, input) {
         octx.beginPath(); octx.roundRect(sx - tw / 2, sy - th + 4 * k, tw, th, 5 * k); octx.fill(); octx.stroke();
         plaqueRects.push({ kind: L.service, ax, x0: sx - tw / 2, y0: sy - th + 4 * k, x1: sx + tw / 2, y1: sy + 4 * k });
         octx.fillStyle = `rgba(240,200,128,${a})`; octx.fillText(L.text, sx, sy);
+        labFit.add(sx, sy - th / 2 + 4 * k, tw, th, 0, true);
         continue;
       }
       if (L.door) {                                                 // a way somewhere (the Mere Tower's punt): a sign with a ›, tapped to walk there
@@ -1160,25 +1180,36 @@ export function createRenderer(canvas, sim, input) {
         octx.beginPath(); octx.roundRect(sx - tw / 2, y0, tw, th, 6 * k); octx.fill(); octx.stroke();
         octx.fillStyle = `rgba(250,214,140,${a})`; octx.fillText(t, sx, sy);
         if (a > 0.3) doorRects.push({ x0: sx - tw / 2, y0, x1: sx + tw / 2, y1: y0 + th, L });
+        labFit.add(sx, y0 + th / 2, tw, th, 0, true);
         continue;
       }
-      octx.fillStyle = `rgba(8,5,14,${0.7 * a})`; octx.fillText(L.text, sx + k, sy + k);
-      octx.fillStyle = `rgba(236,214,170,${0.92 * a})`; octx.fillText(L.text, sx, sy);
+      const tw = textW(L.text, Math.round(11 * k)) + 2 * k, j = labFit.add(labelX(sx, sy, tw, k), sy - 3.5 * k, tw, 13 * k, d, false, L.text);   // (drawn with the names, once they're laid out)
+      if (j >= 0) { labA[j] = a; labK[j] = 0; }
     }
-    drawNames(ox, oy, ix, iy);
+    drawNames(ox, oy, ix, iy, true);
   }
   // named people: their name over their head as you come near (tap them to talk); in a dungeon too (the owner, 2026-11-12,
   // of Brannoc chained in Wickham Keep's hall: "seems to be a stuck NPC in the wall. I cant attack and he isnt attacking":
   // a found companion with no name over him read as a foe that wouldn't fight)
-  function drawNames(ox, oy, ix, iy) {
-    const k = vw / window.innerWidth;
-    octx.font = `600 ${Math.round(11 * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
-    for (const n of sim.world.npcs || []) {
-      const d = Math.hypot(n.x - ix, n.y - iy), def = cast[n.id]; if (d > 12 || !def) continue;
+  function drawNames(ox, oy, ix, iy, laid = false) {
+    const k = vw / window.innerWidth, px = Math.round(11 * k), npcs = sim.world.npcs || [];
+    if (!laid) labFit.reset();                                   // (in a dungeon there are no place names before them)
+    octx.font = `600 ${px}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
+    if (npcFit.length < npcs.length) npcFit = new Int32Array(npcs.length * 2);
+    for (let i = 0; i < npcs.length; i++) {
+      const n = npcs[i], d = Math.hypot(n.x - ix, n.y - iy), def = cast[n.id]; npcFit[i] = -1; if (d > 12 || !def) continue;
       const a = Math.max(0, Math.min(1, (12 - d) / 4)), nz = heightAt(sim.world, Math.floor(n.x), Math.floor(n.y)), P = project(n.x, n.y, nz);
       const sx = (ox + P.sx) * S, sy = (oy + P.sy - 62) * S;
-      octx.fillStyle = `rgba(8,5,14,${0.75 * a})`; octx.fillText(def.name, sx + k, sy + k);
-      octx.fillStyle = `rgba(255,226,160,${a})`; octx.fillText(def.name, sx, sy);
+      if (sx < -24 * k || sx > vw + 24 * k || sy < -40 * k || sy > vh) continue;   // (someone at the frame's edge keeps their name in it; off it, none)
+      const tw = textW(def.name, px) + 2 * k, j = labFit.add(labelX(sx, sy, tw, k), sy - 3.5 * k, tw, 13 * k, d, false, def.name);
+      if (j >= 0) { labA[j] = a; labK[j] = 1; npcFit[i] = j; }
+    }
+    labFit.fit((Math.max(sideL, safeL) + 4) * k, vw - (safeR + 4) * k, (hudB + 8) * k, vh, 14 * k);
+    for (let j = 0; j < labFit.n; j++) {
+      if (!labFit.ok[j] || labFit.ref[j] == null) continue;     // (dropped for room, or a plaque: drawn already)
+      const t = labFit.ref[j], a = labA[j], x = labFit.cx[j], y = labFit.cy[j] + 3.5 * k;
+      octx.fillStyle = `rgba(8,5,14,${(labK[j] ? 0.75 : 0.7) * a})`; octx.fillText(t, x + k, y + k);
+      octx.fillStyle = labK[j] ? `rgba(255,226,160,${a})` : `rgba(236,214,170,${0.92 * a})`; octx.fillText(t, x, y);
     }
     // who has a quest for you (sim quests.js markKinds), bobbing over their head and seen from across the square: a "!"
     // for one to take, a "?" for one to hand in, the symbol saying which, not just the colour (the owner, 2026-11-11:
@@ -1188,10 +1219,11 @@ export function createRenderer(canvas, sim, input) {
     //     takes it in, dimmer               · any quest to hand in: green "?"
     // A main quest's diamond is doubled (an inner outline), so main and side differ by shape as well as colour.
     const QM = sim.quests && sim.quests.markKinds ? sim.quests.markKinds() : {}, bob = Math.sin(clock() / 380) * 2;
-    for (const n of sim.world.npcs || []) {
-      const q = QM[n.id], d = Math.hypot(n.x - ix, n.y - iy); if (!q || d > 40 || !cast[n.id]) continue;
-      const nz = heightAt(sim.world, Math.floor(n.x), Math.floor(n.y)), P = project(n.x, n.y, nz);
-      const sx = (ox + P.sx) * S, sy = (oy + P.sy - (d <= 12 ? 80 : 68) + bob) * S, r = 12 * k;   // (over the name when it shows)
+    for (let i = 0; i < npcs.length; i++) {
+      const n = npcs[i], q = QM[n.id], d = Math.hypot(n.x - ix, n.y - iy); if (!q || d > 40 || !cast[n.id]) continue;
+      const nz = heightAt(sim.world, Math.floor(n.x), Math.floor(n.y)), P = project(n.x, n.y, nz), j = npcFit[i];
+      const set = j >= 0 && labFit.ok[j], r = 12 * k;   // (over the name when it shows, where the name was set: 18 px over its line)
+      const sx = set ? labFit.cx[j] : (ox + P.sx) * S, sy = set ? labFit.cy[j] + 3.5 * k + (bob - 18) * S : (oy + P.sy - (d <= 12 ? 80 : 68) + bob) * S;
       if (sx < -20 * k || sx > vw + 20 * k || sy < (hudB + 14) * k || sy > vh) continue;
       const col = q.mark === 'ready' ? QUEST_DONE : q.main ? QUEST_MAIN : QUEST_SIDE, going = q.mark === 'going';
       const diamond = (rr) => { octx.beginPath(); octx.moveTo(sx, sy - rr * 1.25); octx.lineTo(sx + rr, sy); octx.lineTo(sx, sy + rr * 1.25); octx.lineTo(sx - rr, sy); octx.closePath(); };
@@ -1262,10 +1294,29 @@ export function createRenderer(canvas, sim, input) {
   // ── battle overlay: HP bars, floating numbers, ability callouts, the room-level · wave pill ──
   const floats = [];
   // numbers fan out: each new float near a recent one steps sideways/up so a melee doesn't stack them into mush
-  const addFloat = (x, y, text, color, size = 12, rise = 22) => {
+  // (key, kind: who a hit's number is over and which, for hitFloat; text that never folds has neither)
+  const addFloat = (x, y, text, color, size = 12, rise = 22, key = null, kind = null) => {
     const t0 = clock(), busy = floats.filter((f) => t0 - f.t0 < 450 && Math.hypot(f.x - x, f.y - y) < 1.5).length;
-    floats.push({ x, y, text, color, size, rise, t0, jx: ((busy % 3) - 1) * 11 + (busy ? 0 : 0), jy: Math.floor(busy / 3) * 9 + (busy % 2) * 4 });
+    floats.push({ x, y, text, color, size, rise, t0, jx: ((busy % 3) - 1) * 11 + (busy ? 0 : 0), jy: Math.floor(busy / 3) * 9 + (busy % 2) * 4, key, kind, w0: t0, last: t0, sum: 0, crit: false, base: 0, pop: 0 });
     if (floats.length > 40) floats.shift();
+  };
+  // who a blow or a heal landed on: the event carries where they stood, at once (the bus is synchronous), so the one there
+  // (the party first for what the party took or was given, the foes first for what was dealt); null if nobody is
+  const unitAt = (x, y, partyFirst) => {
+    const A = partyFirst ? sim.state.party : sim.world.enemies, B = partyFirst ? sim.world.enemies : sim.state.party;
+    if (A) for (const u of A) if (u.x === x && u.y === y) return u;
+    if (B) for (const u of B) if (u.x === x && u.y === y) return u;
+    return null;
+  };
+  // a hit's number (the final critic: three to five stacked over a boss, over his tell): blows on one target within a beat
+  // fold into one number that grows, rising on from where it was, its life begun again and a short swell to say it took
+  // another (overlayfit.js foldInto); what the party took (red), what it dealt and heals each their own
+  const hitFloat = (kind, x, y, amount, crit) => {
+    const now = clock(), key = unitAt(x, y, kind !== 'dealt'), i = foldInto(floats, key, kind, x, y, now);
+    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind); const f = floats[floats.length - 1]; f.sum = amount; f.crit = crit; return; }
+    const f = floats[i]; f.base += f.rise * Math.min(1, (now - f.t0) / 900);
+    f.t0 = f.last = f.pop = now; f.x = x; f.y = y; f.sum += amount; f.crit = f.crit || crit;
+    f.text = hitText(kind, f.sum, f.crit, shortNum); const L = hitLook(kind, f.crit); f.color = L[0]; f.size = L[1];
   };
   // a chest's gold rises off it, gilt; gear follows as its own beam and card (sheet.js)
   sim.bus.on('chestOpened', (c) => addFloat(c.x, c.y, '+' + c.gold + ' gold', '#ffd070', 11, 32));
@@ -1280,7 +1331,7 @@ export function createRenderer(canvas, sim, input) {
       if (st && st.burn) blast(c.x, c.y, clock(), 0.22, 1.3);                // (v1.59) a fire beetle's spit bursts into light where it lands
     }
     if (c.t === 'hit') {
-      addFloat(c.x, c.y, shortNum(c.amount) + (c.crit ? '!' : ''), c.party ? '#ff6a5a' : c.crit ? '#ffd24a' : '#f2ece0', c.crit ? 15 : 12);
+      hitFloat(c.party ? 'hurt' : 'dealt', c.x, c.y, c.amount, !!c.crit);
       const kind = c.party ? (c.boss ? 'struckBoss' : c.heavy ? 'struckHeavy' : c.crit ? 'struck' : null) : c.heavy ? (c.crit ? 'heavyCrit' : 'heavy') : c.crit ? 'crit' : null;
       if (kind) jolt(kind, c.x, c.y, c.ax, c.ay);
     }
@@ -1291,7 +1342,7 @@ export function createRenderer(canvas, sim, input) {
     else if (c.t === 'down') { addFloat(c.x, c.y, c.name + ' falls', '#ff6a5a', 12, 26); jolt('down', c.x, c.y); }
     else if (c.t === 'rise') addFloat(c.x, c.y, c.name + ' rises', '#8fd08f', 12, 26);
     else if (c.t === 'fallen') addFloat(c.x, c.y, c.name + ' is slain', '#b8c4d8', 12, 30);
-    else if (c.t === 'heal') addFloat(c.x, c.y, '+' + shortNum(c.amount), '#8fe07a', 12, 20);
+    else if (c.t === 'heal') hitFloat('heal', c.x, c.y, c.amount, false);
     else if (c.t === 'ward') addFloat(c.x, c.y, 'ward ' + shortNum(c.amount), '#8fc8ff', 11, 20);
     else if (c.t === 'warded') addFloat(c.x, c.y, 'warded', '#8fc8ff', 10);
     else if (c.t === 'wardBreak') moment('ward_break', { by: c.id, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true });   // a ward spent: it shatters (skillfx.js)
@@ -1674,8 +1725,9 @@ export function createRenderer(canvas, sim, input) {
     const t = clock();
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i], a = (t - f.t0) / 900; if (a >= 1) { floats.splice(i, 1); continue; }
-      const [sx0, sy0] = scr(f.x, f.y, 56 + (f.jy || 0) + f.rise * a), sx = sx0 + (f.jx || 0) * S, sy = sy0;
-      octx.font = `800 ${Math.round(f.size * k)}px ui-monospace, Menlo, monospace`; octx.textAlign = 'center';
+      const [sx0, sy0] = scr(f.x, f.y, 56 + (f.jy || 0) + f.base + f.rise * a), sx = sx0 + (f.jx || 0) * S, sy = sy0;
+      const swell = f.pop ? 1 + 0.28 * Math.max(0, 1 - (t - f.pop) / 150) : 1;   // (a folded number swells as it takes another blow)
+      octx.font = `800 ${Math.round(f.size * swell * k)}px ui-monospace, Menlo, monospace`; octx.textAlign = 'center';
       octx.globalAlpha = a < 0.7 ? 1 : 1 - (a - 0.7) / 0.3;
       octx.fillStyle = 'rgba(0,0,0,0.75)'; octx.fillText(f.text, sx + k, sy + k);
       octx.fillStyle = f.color; octx.fillText(f.text, sx, sy);
@@ -1911,6 +1963,8 @@ export function createRenderer(canvas, sim, input) {
     get emiLit() { let n = 0; if (sEMI) for (let i = 0; i < sEMI.length; i += 4) if (sEMI[i] | sEMI[i + 1] | sEMI[i + 2]) n++; return n; },
     /** dev: the floating numbers on screen now (they live 900 ms of the render clock: browser test §15c2) */
     get floatCount() { return floats.length; },
+    /** the live hit and heal numbers over one unit (a capture's count: tools, docs/art-critic-pass-final.md) */
+    floatsOn(u) { let n = 0; for (const f of floats) if (f.key === u) n++; return n; },
     /** dev: the native view size (px) */
     get view() { return { w: nvw, h: nvh, S }; },
     /** the player's zoom, a factor on the default scale (clamped to ZOOM_MIN..ZOOM_MAX) @param {number} z @returns {number} */

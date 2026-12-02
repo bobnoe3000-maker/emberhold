@@ -48,6 +48,10 @@ The site:
 
   The end's door is on its **west** side: at its north edge the gateway stood between the camera and the Great Oaks'
   south strip.
+
+  (2026-12-02: superseded. This was the band-of-five template that Hollin Ford's floor 1 is also drawn on, and the
+  final critic pass found the two were twins. The floor has its own shape now, the road run east through three glades
+  with the door under the last two: [greenwood-plan.md §4d](./greenwood-plan.md), "Floor 1's own shape".)
 - **Its dressing** (src/sim/world.js, `dressPlanned`), every piece at an edge, the middles open:
   - `wood_lamps`: a waymark lamp at a back corner and one by the near edge;
   - `ruin_blocks`: the empire's fallen blocks (`fallen_block`, a new `DRESS_PIECES` entry, `DRESS_CAP` 4) and a broken
