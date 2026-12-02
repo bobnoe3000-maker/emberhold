@@ -79,6 +79,7 @@ for (const [name, region, build] of BUILT) {
 
 test("Thornwick's circuit is timber; the other towns' stone", () => {
   for (const [region, list] of Object.entries(TOWN)) {
+    if (!REGIONS[region]) continue;                                // (Solmere's kit, town.json `solmere`: the city, no land's town)
     { const t = createOutdoor(1, 'town', region); if (t.waystation || t.unwalled) continue; }   // (Saltmere and Rookstead have no wall)
     const build = (n) => list.find((e) => e.id === `${region}_${n}_1`).build;
     assert.deepEqual(['curtain', 'tower', 'gatehousey'].map(build), region === 'vale' ? ['palisade', 'watchtower', 'timbergate'] : ['curtain', 'tower', 'gatehouse']);
