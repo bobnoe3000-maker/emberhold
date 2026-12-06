@@ -1354,6 +1354,26 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     check('Solmere on Luminati: the ground lands where the overlay and taps expect it (≤ 2 px, at the arrival and on the Via); a tap on the Exchange\'s building from out of reach walks there and opens its sheet; the minimap up off the Basin; no page errors',
       ok && arrival <= 2 && via <= 2 && at.under === 'exchange' && sheet === 'The Exchange' && secs <= 12 && !!mm && errs.length === 0,
       JSON.stringify({ ok, arrival: +arrival.toFixed(2), via: +via.toFixed(2), at, sheet, secs, mm }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    // (the owner, 2026-12-06: the map in Solmere showed the last land) a tap on the minimap opens the city's own map, on
+    // you: every service a lit pin, the gates, and a tap on the Mint Forge's pin offers the walk there
+    await p.evaluate(() => { document.querySelector('#citySheet .close')?.click(); for (let i = 0; i < 10; i++) globalThis.__frame(33); });
+    await p.waitForSelector('#mapBtn.on', { state: 'visible', timeout: 10000 * SLOW }).catch(() => null);
+    await p.evaluate(() => document.querySelector('#mapBtn').click());
+    await p.waitForFunction(() => { const i = document.querySelector('#worldmap .map img'); return i && i.complete && i.naturalWidth > 0 && document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'); }, null, { timeout: 20000 * SLOW }).catch(() => null);
+    await p.waitForTimeout(400);
+    const cm = await p.evaluate(() => {
+      const pin = document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'), v = document.querySelector('#worldmap .view'), me = document.querySelector('#worldmap .here'), vb = v.getBoundingClientRect();
+      const mb = me ? me.getBoundingClientRect() : null;
+      return { title: document.querySelector('#worldmap h2').textContent, tab: document.querySelector('#worldmap .tabs button.on')?.textContent, img: (document.querySelector('#worldmap .map img')?.src || '').split('/').pop(),
+        lit: document.querySelectorAll('#worldmap .pin.lit').length, gates: document.querySelectorAll('#worldmap .pin[data-key^="gate:"]').length,
+        meInView: !!mb && mb.top >= vb.top && mb.bottom <= vb.bottom && mb.left >= vb.left && mb.right <= vb.right, pin: !!pin }; });
+    await p.evaluate(() => { const n = document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'); n.scrollIntoView({ block: 'center', inline: 'center' }); });
+    const pr = await p.evaluate(() => { const r = document.querySelector('#worldmap .pin[data-key="place:mint_forge"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await p.touchscreen.tap(pr[0], pr[1]); await p.waitForTimeout(400);
+    const cc = await p.evaluate(() => ({ h: document.querySelector('#worldmap .card.on h3')?.textContent || '', go: !!document.querySelector('#worldmap .card.on .go:not(:disabled)') }));
+    check('Solmere\'s map: a tap on the minimap opens the city\'s own (its tab Solmere, land-solmere.jpg, "you are here" in view, the five services lit, the gates); a tap on the Mint Forge\'s pin offers Walk there; no page errors',
+      cm.title === 'Solmere' && cm.tab === 'Solmere' && cm.img === 'land-solmere.jpg' && cm.lit === 5 && cm.gates >= 4 && cm.meInView && cc.h === 'The Mint Forge' && cc.go && errs.length === 0,
+      JSON.stringify({ ...cm, card: cc }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     await ctx.close(); await b.close();
   }
 }

@@ -99,7 +99,7 @@ function cityScene() {
     const inside = tx > WX0 + 1 && tx < WX1 - 1 && ty > WY0 + 1 && ty < WY1 - 1;
     sc.ground[y * sc.cw + x] = band ? 13 : inside ? 12 : sc.ground[y * sc.cw + x];
   }
-  sc.pieces = w.places.filter((P) => P.kind !== 'muster' && P.kind !== 'quay').map((P) => ({ k: P.service ? 'svc' : 'site', x0: P.foot[0], y0: P.foot[1], x1: P.foot[2], y1: P.foot[3] }));
+  sc.pieces = w.places.filter((P) => P.kind !== 'muster' && P.kind !== 'quay').map((P) => ({ k: P.service ? 'svc' : 'site', id: P.id, x0: P.foot[0], y0: P.foot[1], x1: P.foot[2], y1: P.foot[3] }));
   return sc;
 }
 
@@ -222,6 +222,19 @@ g.strokeStyle = 'rgba(214,226,222,0.5)'; g.lineWidth = 1.2;
 for (let i = 0; i < 900; i++) { const x = sc.crop[0] + rand() * sc.cw, y = sc.crop[1] + rand() * sc.ch; if (at(x, y) !== 7 || at(x + 3, y) !== 7 || at(x - 3, y) !== 7 || rand() < 0.6) continue;
   g.beginPath(); g.moveTo(X(x) - 7, Y(y)); g.quadraticCurveTo(X(x) - 3.5, Y(y) - 2.5, X(x), Y(y)); g.quadraticCurveTo(X(x) + 3.5, Y(y) + 2.5, X(x) + 7, Y(y)); g.stroke(); }
 
+// (the owner, 2026-12-06: the World map in Solmere showed the last land, not the city) the city in the same hand: the
+// blocks hatched as built ground, the empire's flagged streets pale between them, the walls inked heavy, and every
+// place on its footprint (below: a service in gold, the rest in stone, the Dry Basin a ring), so the pins land true
+if (sc.city) {
+  const blocks = shape([12], 0.15, true), streets = shape([2], 0.25, true), walls = shape([13], 0.2, true);
+  g.drawImage(tint(blocks, '#cdb791'), 0, 0);
+  const hk = canvas(), hg = hk.getContext('2d'); hg.strokeStyle = 'rgba(59,47,36,0.22)'; hg.lineWidth = 1; hg.beginPath(); for (let d = -H; d < W; d += 7) { hg.moveTo(d, H); hg.lineTo(d + H, 0); } hg.stroke();
+  hg.globalCompositeOperation = 'destination-in'; hg.drawImage(blocks, 0, 0); g.drawImage(hk, 0, 0);
+  g.globalAlpha = 0.45; g.drawImage(tint(ring(streets, 0, 1.2), INK), 0, 0); g.globalAlpha = 1;
+  g.drawImage(tint(streets, '#efe5c9'), 0, 0);
+  g.drawImage(tint(grow(walls, 1.2), INK), 0, 0); g.drawImage(tint(walls, '#6a5846'), 0, 0);
+  sc.roads = sc.roads.filter((r) => r.surface !== 'cobble');   // (the streets are drawn from the ground: only the dirt roads outside and the quay's boards)
+}
 // the roads: a worn band the width the game walks, then the hand's line down it (the imperial red on the high roads,
 // a dotted track on the rest, planks on the boardwalks)
 const path = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))); };
@@ -250,6 +263,12 @@ const plan = (x, y, w, h, fill, hatch) => {
   g.fillStyle = fill; g.fillRect(x, y, w, h);
   if (hatch) { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.strokeStyle = 'rgba(59,47,36,0.35)'; g.lineWidth = 0.9; g.beginPath(); for (let d = -h; d < w; d += 4) { g.moveTo(x + d, y + h); g.lineTo(x + d + h, y); } g.stroke(); g.restore(); }
   g.strokeStyle = INK; g.lineWidth = 1.4; g.strokeRect(x, y, w, h); };
+if (sc.city) for (const p of sc.pieces) {
+  const x = X(p.x0), y = Y(p.y0), w = (p.x1 - p.x0) * P, h = (p.y1 - p.y0) * P;
+  if (p.id === 'dry_basin') { g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.48, 0, 6.2832); g.fillStyle = '#d8ccae'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();
+    g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.3, 0, 6.2832); g.lineWidth = 1; g.stroke(); continue; }
+  plan(x + w * 0.04, y + h * 0.04, w * 0.92, h * 0.92, p.k === 'svc' ? '#d9ae4e' : STONE, p.k !== 'svc');
+}
 for (const m of sc.marks) {
   const x = X(m.x0), y = Y(m.y0), w = (m.x1 - m.x0) * P, h = (m.y1 - m.y0) * P, cx = x + w / 2, cy = y + h / 2, kind = m.id.split('_')[0];
   if (m.g === 'tree') { crown(cx, cy, Math.min(w, h) * 0.3, CROWN[kind] || CROWN.oak); continue; }
@@ -350,7 +369,8 @@ for (const sc of SCENES) {
   const over = sc.id === sc.region && !sc.city, pins = over ? pinsOf(sc) : undefined;
   writeFileSync(join(OUT, `minimap-${sc.id}.json`), JSON.stringify({ scene: sc.id, region: sc.region, px: PX, x0: sc.crop[0], y0: sc.crop[1], w: sc.cw, h: sc.ch, seed: SEED, ...(pins ? { pins } : {}) }, null, 1) + '\n');
   if (over) await shoot(landPage(sc), sc.cw * LPX, sc.ch * LPX, join(OUT, `land-${sc.id}.jpg`), 'jpeg');
-  if (sc.id === 'solmere' && ASSETS) { mkdirSync(ASSETS, { recursive: true }); for (const f of ['minimap-solmere.json', 'minimap-solmere.png']) copyFileSync(join(OUT, f), join(ASSETS, f)); console.log('copied assets/maps/minimap-solmere'); }
+  if (sc.city) await shoot(landPage(sc), sc.cw * LPX, sc.ch * LPX, join(OUT, 'land-solmere.jpg'), 'jpeg');   // (the World map's Solmere tab)
+  if (sc.id === 'solmere' && ASSETS) { mkdirSync(ASSETS, { recursive: true }); for (const f of ['minimap-solmere.json', 'minimap-solmere.png', 'land-solmere.jpg']) copyFileSync(join(OUT, f), join(ASSETS, f)); console.log('copied assets/maps/minimap-solmere'); }
   if (over && ASSETS) { mkdirSync(ASSETS, { recursive: true }); for (const f of [`minimap-${sc.id}.json`, `land-${sc.id}.jpg`]) copyFileSync(join(OUT, f), join(ASSETS, f)); console.log('copied', `assets/maps/land-${sc.id}`); }
   if (sc.id === 'thornwick') { const s = sheetFor(sc); await shoot(page(sc, s), s.W, s.H, join(OUT, `map-${sc.id}.jpg`), 'jpeg'); }
 }

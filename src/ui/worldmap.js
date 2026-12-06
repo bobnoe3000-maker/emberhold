@@ -10,6 +10,10 @@
 //     town: the road out, walking on to the site), so nothing new reaches the sim but the coach. A tap on open ground
 //     (v1.72: "Let me click in the minimap to also walk to a location") drops a mark there, snapped to the nearest spot
 //     you can stand on (sim.spotNear), and its card's Walk here is a plain goto there.
+//   In Solmere (the owner, 2026-12-06: "Clicking the town mini map in solmere does not show the solmere city, just the last
+//     region i was in") that tab is the city's own: drawn by minimap.mjs in the same hand (assets/maps/land-solmere.jpg),
+//     opened twice the sheet's width and scrolled to you, a pin a place (the five services lit) and a gate; Walk there is
+//     the compass's row, or the place's door and its sheet on arrival (citymenu.js visitWalk), as the hub bar walks.
 // The old stones (GDD §19 v1.105, the owner: "Add a map marker for the stones and the event"): on the Fens' tab a pin at the
 //     stones, on the World's one by Saltmere once the Fens are open, lit while the Kingstone stands or is about to (the
 //     clock is ui/ring.js's); its card says when it stands, and Walk there walks to the ring's edge, where Enter the Ring is.
@@ -27,6 +31,8 @@ import { swallow } from './actorart.js';
 import { RING, RINGS, paidFor } from '../sim/ring.js';
 import { CAMP_BY } from '../sim/camps.js';
 import { EMBERFALL } from './wallmap.js';
+import { quarterName } from '../sim/city.js';
+import { visitWalk } from './citymenu.js';
 
 const CSS = `
 /* the button: no face of its own, laid over the minimap as the renderer draws it (renderer.minimapRect), hidden where
@@ -48,6 +54,7 @@ const CSS = `
 #worldmap .tabs button.on { background: linear-gradient(#e0a84a, #b67c2a); color: #1a1208; font-weight: 700; border-color: #f0c880; }
 #worldmap .view { position: relative; flex: 1; min-height: 0; overflow: auto; background: #cdbf9c; overscroll-behavior: contain; }
 #worldmap .view.land { background: #17121c; overflow-x: hidden; }
+#worldmap .view.land.city { overflow-x: auto; }
 #worldmap .map { position: relative; }
 #worldmap .map img { display: block; width: 100%; height: auto; }
 #worldmap .map svg.fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -106,7 +113,8 @@ const lower = (/** @type {string} */ s) => s.replace(/^The /, 'the ');
 // the wall map is drawn for a wall: at a phone's width its words are too small to read, so it opens larger, scrolled to
 // where you are (both ways): at least 800 px wide, two-thirds of its own size, where its smallest words (17 px, the
 // sites') are 11 px (art critic pass 12). The land's overland fits the sheet's width as it is.
-const WALL_ZOOM = 1.7, WALL_MIN = 800;
+const WALL_ZOOM = 1.7, WALL_MIN = 800, CITY_ZOOM = 2.2;
+const cap = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** @param {string} tag @param {string} [cls] @param {string} [text] */
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -145,6 +153,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
   /** @type {{ w: number, x0: number, y0: number } | null} */ let frame = null;   // the land tab's map: its units across and its origin (for a tap on open ground)
 
   const region = () => (LANDS[sim.state.region] ? sim.state.region : 'vale');
+  const inCity = () => !!sim.world.city;                 // (Solmere: in no land; state.region is the last one you were in)
   const S = () => sim.state;
 
   // where the tracked quest leads: its land, and the site in it (or null for the land's town)
@@ -161,10 +170,11 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
   function show(/** @type {string} */ t) {
     tab = t; sel = ''; scrolled = false;
     const r = region();
-    tabW.textContent = 'World'; tabL.textContent = LANDS[r].name;   // (the tab says World; its heading keeps the map's own name)
+    const here = inCity() ? 'Solmere' : LANDS[r].name;
+    tabW.textContent = 'World'; tabL.textContent = here;   // (the tab says World; its heading keeps the map's own name)
     tabW.classList.toggle('on', t === 'world'); tabL.classList.toggle('on', t === 'land');
-    title.textContent = t === 'world' ? 'The Old Provinces' : LANDS[r].name;
-    view.className = 'view' + (t === 'land' ? ' land' : '');
+    title.textContent = t === 'world' ? 'The Old Provinces' : here;
+    view.className = 'view' + (t === 'land' ? (inCity() ? ' land city' : ' land') : '');
     paint();
   }
 
@@ -198,6 +208,19 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
         view.scrollTop = Math.max(0, (both ? ((at[1] + nx[1]) / 2) * k - view.clientHeight * 0.45 : at[1] * k - view.clientHeight * 0.42)); };
       if (img.complete) go(); else img.addEventListener('load', go, { once: true });
       requestAnimationFrame(go);
+    } else if (inCity()) {
+      landData('solmere').then((L) => {
+        if (!open || tab !== 'land' || !L) return;
+        img.src = './assets/maps/land-solmere.jpg';
+        map.style.width = `${Math.round(view.clientWidth * CITY_ZOOM)}px`;   // (360 tiles across: at the sheet's width its doors were a pixel apart)
+        pins = cityPins(); frame = { w: L.w, x0: L.x0, y0: L.y0 };
+        place(map, pins, L.w, L.x0, L.y0);
+        // (scrolled once the picture has its height: before it, the view had nothing to scroll and opened at the Mere)
+        const go = () => { if (scrolled || !open || tab !== 'land') return; if (!img.complete || !map.clientWidth || map.clientHeight <= view.clientHeight) { requestAnimationFrame(go); return; } scrolled = true;
+          const k = map.clientWidth / L.w, pl = S().player;
+          view.scrollLeft = Math.max(0, (pl.x - L.x0) * k - view.clientWidth / 2); view.scrollTop = Math.max(0, (pl.y - L.y0) * k - view.clientHeight * 0.45); relay(); };
+        go();
+      });
     } else {
       const r = region();
       landData(r).then((L) => {
@@ -215,7 +238,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       if (!best && tab === 'land' && frame) {
         // open ground: a mark there, snapped to the nearest spot you can stand on, and a card to walk to it
         const k = map.clientWidth / frame.w, ux = frame.x0 + mx / k, uy = frame.y0 + my / k, w = sim.world;
-        const s = w.kind === 'overland' && w.region === region() ? sim.spotNear(ux, uy) : null;
+        const s = (w.kind === 'overland' && w.region === region()) || w.city ? sim.spotNear(ux, uy) : null;
         best = { key: 'spot', kind: 'spot', x: s ? s.tx + 0.5 : ux, y: s ? s.ty + 0.5 : uy, tap: false, cls: 'spot', here: '', label: '', star: false, spot: s };
         pins.push(best);
       }
@@ -418,6 +441,16 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     return out;
   }
 
+  // ── (2026-12-06) Solmere: its places (the five services lit) and its gates (shut ones grey), and you ────────────────
+  function cityPins() {
+    const w = sim.world, out = [];
+    for (const P of w.places || []) out.push({ key: 'place:' + P.id, kind: 'place', id: P.id, x: P.x, y: P.y, tap: true, here: '', star: false, cls: P.service ? 'lit' : '', label: cap(P.name) });
+    for (const G of w.cityGates || []) { if (!G.land && !G.shut) continue;   // (the breach: no road)
+      out.push({ key: 'gate:' + G.id, kind: 'gate', id: G.id, x: G.x, y: G.y, tap: true, here: '', star: false, cls: G.land && sim.landOpen(G.land) ? '' : 'off', label: cap(G.name) }); }
+    const pl = S().player; out.push({ key: 'me', kind: 'me', x: pl.x, y: pl.y, tap: false, cls: null, here: 'you are here', label: '' });
+    return out;
+  }
+
   // ── the card for the picked pin ────────────────────────────────────────────────────────────────────────────────────
   function paintCard() {
     const p = pins.find((o) => o.key === sel);
@@ -464,10 +497,22 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
       button('Walk there', 'walk', why, () => { if (go) sim.commands.push(go); close(); });
       return;
     }
+    if (p.kind === 'place' || p.kind === 'gate') {        // (Solmere) a place or a gate: the compass's row, or the place's door
+      const w = sim.world, P = p.kind === 'place' ? (w.places || []).find((/** @type {any} */ q) => q.id === p.id) : (w.cityGates || []).find((/** @type {any} */ q) => q.id === p.id);
+      const o = sim.destinations().find((/** @type {any} */ d) => d.id === p.key), shut = p.kind === 'gate' && (!P.land || !sim.landOpen(P.land));
+      card.append(el('h3', '', cap(P.name)), el('div', 'sub', p.kind === 'gate' ? (P.road || '') : quarterName(P.quarter) ? `in ${quarterName(P.quarter)}` : ''));
+      let go = null, why = '';
+      if (shut) why = P.shut || (o && o.why) || 'The road there is shut.';
+      else if (o && !o.off) { go = { type: 'goto', tx: o.tx, ty: o.ty, near: o.near, then: o.then || null, label: o.label }; info.append('The way', el('br'), el('em', '', `about ${o.steps} steps`)); }
+      else if (p.kind === 'place') { go = visitWalk(p.id); if (!go) { const s = sim.spotNear(P.x, P.y + Math.ceil(((P.foot ? P.foot[3] - P.foot[1] : 0)) / 2) + 1); if (s) { go = { type: 'goto', tx: s.tx, ty: s.ty, near: 0, then: null, label: cap(P.name) }; info.append('The way', el('br'), el('em', '', `about ${s.steps} steps`)); } } }
+      if (!go && !why) why = 'No way there from here.';
+      button('Walk there', 'walk', why, () => { if (go) sim.commands.push(go); close(); });
+      return;
+    }
     if (p.kind === 'spot') {                               // a tap on open ground (v1.72): the walk there, a plain goto
       const w = sim.world, s = p.spot;
-      card.append(el('h3', '', 'This spot'), el('div', 'sub', `open ground in ${lower(LANDS[r].name)}`));
-      const why = w.kind === 'dungeon' ? floorWords(w.site).out : w.kind === 'town' ? 'Take the road out first.' : !s ? 'No way there from here.' : '';
+      card.append(el('h3', '', 'This spot'), el('div', 'sub', w.city ? 'a street in Solmere' : `open ground in ${lower(LANDS[r].name)}`));
+      const why = w.kind === 'dungeon' ? floorWords(w.site).out : w.kind === 'town' && !w.city ? 'Take the road out first.' : !s ? 'No way there from here.' : '';
       if (s) info.append('The way', el('br'), el('em', '', `about ${s.steps} steps`));
       button('Walk here', 'walk', why, () => { if (s) sim.commands.push({ type: 'goto', tx: s.tx, ty: s.ty, near: 0, then: null, label: 'Walk here' }); close(); });
       return;
@@ -508,7 +553,7 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
 
   function openMap(/** @type {string} */ t) {
     open = true; wrap.classList.add('on'); btn.classList.remove('due');
-    show(t || (sim.world.kind === 'town' ? 'world' : 'land'));
+    show(t || (sim.world.kind === 'town' && !sim.world.city ? 'world' : 'land'));   // (Solmere opens on the city)
   }
   function close() { open = false; wrap.classList.remove('on'); view.textContent = ''; card.classList.remove('on'); }
   btn.addEventListener('click', () => (open ? close() : openMap('')));
