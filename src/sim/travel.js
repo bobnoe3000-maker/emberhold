@@ -222,7 +222,7 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
  * @param {{ world: any, state: any, standable: Function }} o @param {number} tx @param {number} ty
  * @returns {{ tx: number, ty: number, steps: number } | null} */
 export function walkSpot({ world, state, standable }, tx, ty) {
-  if (world.kind !== 'overland') return null;
+  if (world.kind !== 'overland' && !world.city) return null;   // (and Solmere's streets: the World map's city tab, 2026-12-06)
   const p = state.player; tx = Math.floor(tx); ty = Math.floor(ty);
   for (let d = 0; d <= 8; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== d || !standable(tx + dx, ty + dy, tx + dx, ty + dy)) continue;

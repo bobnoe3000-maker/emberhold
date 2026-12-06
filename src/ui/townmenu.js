@@ -65,7 +65,16 @@ import { LANDS, landId } from '../sim/regions.js';
 import { visitWalk } from './citymenu.js';
 
 const CSS = SW_CSS + LOOK_CSS + `
-#hubSheet .lookstage { position: sticky; top: -16px; z-index: 2; height: 210px; margin: 4px 0 8px; box-shadow: 0 -16px 0 #1a1422, 0 10px 14px -6px rgba(0,0,0,.75); border-radius: 12px; background: radial-gradient(ellipse at 50% 88%, rgba(216,160,64,.22), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 50% 40%, #1d1726, #0b0910 72%); overflow: hidden; }
+/* (the owner, 2026-12-06: the figure in view while the rows are changed) the look sheet as a column: its head and the
+   figure stand still, only the rows scroll under them (a sticky stage first, which Safari on the phone didn't hold) */
+#hubSheet.looking { display: flex; flex-direction: column; overflow: hidden; height: 82vh; height: 82dvh; }
+#hubSheet.looking > * { flex: none; }
+#hubSheet.looking > .back { align-self: flex-start; }
+#hubSheet.looking > .lookmount { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#hubSheet.looking p { margin-bottom: 6px; }
+#hubSheet .lookrows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+#hubSheet .lookrows > .row { margin-top: 8px; }
+#hubSheet .lookstage { position: relative; flex: none; height: min(210px, 28vh); margin: 4px 0 8px; box-shadow: 0 10px 14px -6px rgba(0,0,0,.75); border-radius: 12px; background: radial-gradient(ellipse at 50% 88%, rgba(216,160,64,.22), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 50% 40%, #1d1726, #0b0910 72%); overflow: hidden; }
 #hubSheet .lookstage canvas { position: absolute; left: 50%; bottom: 4px; height: 92%; aspect-ratio: 88 / 102; transform: translateX(-50%); image-rendering: pixelated; }
 #hubSheet .lookstage canvas.gl { bottom: 0; height: 100%; width: 100%; aspect-ratio: auto; image-rendering: auto; touch-action: none; }
 
@@ -573,13 +582,13 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
   let lookFor = null, lookDraft = null, lookWords = null, lookMount = null;
   fetch('./content/looks.json').then((r) => r.json()).then((w) => { lookWords = w; redraw(); }).catch(() => {});
   const actorOf = (m) => m.actor || CLASSES[m.cls].actor;
-  function leaveLook() { if (lookMount) { render(null, lookMount); lookMount = null; } }
+  function leaveLook() { sheet.classList.remove('looking'); if (lookMount) { render(null, lookMount); lookMount = null; } }
   function LookSheet({ m, models }) {
     const [a, setA] = useState(lookDraft), [zoom, setZoom] = useState(false), same = sameAppearance(m.appearance, a);
     lookDraft = a;
     return html`<div class="lookstage"><${FigurePreview} actor=${actorOf(m)} appearance=${a} models=${models} bare=${true} close=${zoom} /></div>
-      <${LookPicker} words=${lookWords} value=${a} onChange=${setA} onPart=${(k) => setZoom(!BODY_PARTS.has(k))} />
-      <div class="row go" data-restyle style=${same ? 'opacity:.5' : ''}><div><b>${same ? 'The look they have' : `Keep this look · ${RESTYLE_COST} gold`}</b><span>you have ${gold()} gold</span></div><div class="go-arrow">›</div></div>`;
+      <div class="lookrows"><${LookPicker} words=${lookWords} value=${a} onChange=${setA} onPart=${(k) => setZoom(!BODY_PARTS.has(k))} />
+      <div class="row go" data-restyle style=${same ? 'opacity:.5' : ''}><div><b>${same ? 'The look they have' : `Keep this look · ${RESTYLE_COST} gold`}</b><span>you have ${gold()} gold</span></div><div class="go-arrow">›</div></div></div>`;
   }
   function look(t) {
     view = 'look';
@@ -592,6 +601,7 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
           <button class="btn" data-lookfor="${q.id}">Choose</button></div>`).join('')}`;
       return;
     }
+    sheet.classList.add('looking');
     if (!lookDraft) lookDraft = m.appearance ? { ...m.appearance, marks: [...m.appearance.marks] } : anyLook();
     if (!lookMount || !sheet.contains(lookMount)) {
       sheet.innerHTML = `${head('Temple', `${esc(m.name)}’s look`, 'A part at a time, on the figure. Drag to turn them.')}<div class="lookmount"></div>`;
