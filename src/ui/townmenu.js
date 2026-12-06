@@ -65,7 +65,7 @@ import { LANDS, landId } from '../sim/regions.js';
 import { visitWalk } from './citymenu.js';
 
 const CSS = SW_CSS + LOOK_CSS + `
-#hubSheet .lookstage { position: relative; height: 210px; margin: 4px 0 8px; border-radius: 12px; background: radial-gradient(ellipse at 50% 88%, rgba(216,160,64,.22), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 50% 40%, #1d1726, #0b0910 72%); overflow: hidden; }
+#hubSheet .lookstage { position: sticky; top: -16px; z-index: 2; height: 210px; margin: 4px 0 8px; box-shadow: 0 -16px 0 #1a1422, 0 10px 14px -6px rgba(0,0,0,.75); border-radius: 12px; background: radial-gradient(ellipse at 50% 88%, rgba(216,160,64,.22), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 50% 40%, #1d1726, #0b0910 72%); overflow: hidden; }
 #hubSheet .lookstage canvas { position: absolute; left: 50%; bottom: 4px; height: 92%; aspect-ratio: 88 / 102; transform: translateX(-50%); image-rendering: pixelated; }
 #hubSheet .lookstage canvas.gl { bottom: 0; height: 100%; width: 100%; aspect-ratio: auto; image-rendering: auto; touch-action: none; }
 
