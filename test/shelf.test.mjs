@@ -113,3 +113,13 @@ test('world.js loads through the shelf, never filing a level itself', () => {
   const build = readFileSync(new URL('../tools/render3d/build.mjs', import.meta.url), 'utf8');
   assert.match(build, /'shelf\.js'/, 'build.mjs stages shelf.js beside world.js');
 });
+
+// (world.js load, the owner 2026-12-07: a trip to another land lets the land left's levels go before the new one builds)
+test('dropWhere lets the picked entries go, released, and keeps the rest', async () => {
+  const gone = [], s = createShelf({ max: 3, release: (v) => gone.push(v) });
+  let here = null;   // (each swap hands back the level it left, as world.js's does)
+  for (const k of ['vale|town', 'vale|overland', 'vale|barrows', 'fens|overland', 'fens|town']) await s.swap(k, async () => { const left = here; here = k; return left; });
+  assert.deepEqual(s.keys(), ['vale|overland', 'vale|barrows', 'fens|overland']); assert.deepEqual(gone, ['vale|town']); gone.length = 0;
+  assert.equal(s.dropWhere((k) => !k.startsWith('fens|')), 2);
+  assert.deepEqual(s.keys(), ['fens|overland']); assert.deepEqual(gone, ['vale|overland', 'vale|barrows']);
+});
