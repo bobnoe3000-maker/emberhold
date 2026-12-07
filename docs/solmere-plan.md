@@ -647,6 +647,22 @@ grid meanwhile. (3) The browser suite's alignment check in the city, and an art 
 test at the Basin at dusk on Low. (5) `bake-env.cjs` would bake the `solmere` set as cards if run whole (they're `nofoot`
 and unused: the city draws its kit in 3D only, `?landmarks=` doesn't reach it).
 
+**The art pass (2026-12-07; [art-critic-pass-solmere.md](./art-critic-pass-solmere.md)).** The owner: *"Solmere buildings
+arent as good as other town buildings.. except for the ruins, the buildings should be much better quality".* The kit
+rebuilt at the people's scale (a ground storey 3.1 units, an upper 2.6, doors 2.2: C2's were 2.2 and 1.8) on a facade
+grammar (`buildkit.js` `solRange`: shopfronts and awnings, string courses, pediments, arched heads, balconies, shutters,
+cornices, balustrades, hips, domes) as six kinds of lot piece in variants (`court`, `house`, `insula`, `palazzo`,
+`market`, `garden`) and every place its own; the C2 tenements, workshops and stalls gone (the shells and the yard walls
+kept for the ruins). The lots' choice is C2's rule held a third of a lot at a time: `convert.js` city measures, for every
+tile, the run back along the camera's ray to the nearest street and the nearest subject (and, new, the four tiles out
+from each service's door), and stands the tallest piece whose every third clears it (`allows`, the pieces' heights in
+`src/render3d/cityheights.js`, written by `tools/actor-lab/solmere-heights.mjs`), laid swapped where its dressed face
+fronts an east street. Rule 9 above is held by that measure, not by `BLOCK_FILL`'s `low` (a `low` block takes a palazzo or
+an insula only where nobody stands behind it: 8 of its 83 lots). The lots now: 35 palazzi, 26 insulae, 36 houses, 50
+courts, 19 markets, 15 gardens, and 90 shells and 59 yard walls (the empty quarters, and a lot in twelve elsewhere left
+fallen); before: 74 tenements, 28 one-storey pieces, 123 shells, 105 yard walls. No place stands squashed now (the
+Exchange was 0.5 of its height, the League's 0.36). Scores and the gates' numbers: the critic doc.
+
 ### 13d. C5 as built (2026-12-02)
 
 **Files:** `src/render/others.js` (new, pure: the bands, the plates, the chip, the line heads, the wave as you pass),
