@@ -63,6 +63,7 @@ import { LookPicker, FigurePreview, LOOK_CSS, BODY_PARTS, anyLook } from './look
 import { atService, placeFor, placeById, nearDoor } from '../sim/city.js';
 import { LANDS, landId } from '../sim/regions.js';
 import { visitWalk } from './citymenu.js';
+import { clearOf, UNDER } from './stack.js';
 
 const CSS = SW_CSS + LOOK_CSS + `
 /* (the owner, 2026-12-06: the figure in view while the rows are changed) the look sheet as a column: its head and the
@@ -621,7 +622,7 @@ export function createTownMenu(sim, partyPanel, { openParty = () => {}, openTerm
     const w = sim.world, p = sim.state.player, h = w.hub;
     const inHub = w.city ? true : !!h && Math.hypot(p.x - h.x, p.y - h.y) < h.r - 2;
     if (inHub !== wasIn) { bar.classList.toggle('on', inHub); if (hint) hint.style.opacity = inHub ? '0' : ''; if (!inHub) close(); wasIn = inHub; }
-    if (partyPanel) bar.style.bottom = `${Math.round(partyPanel.height()) + 6}px`;     // the service bar sits above the party cards
+    if (partyPanel) bar.style.bottom = `${clearOf(bar, Math.round(partyPanel.height()) + 6, UNDER.hubBar)}px`;     // the service bar sits above the party cards (and their page dots: stack.js)
     // (Solmere) a service's sheet is for its door: walked away from it, it goes; the button of the one being walked to, lit
     if (w.city && current && sheet.classList.contains('on') && !atService(w, current, p)) close();
     const d = p.dest, P = w.city && d && d.then && d.then.type === 'visit' ? placeById(d.then.place) : null, k = (P && P.service) || '';

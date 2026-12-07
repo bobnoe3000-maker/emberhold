@@ -9,6 +9,7 @@
 
 import { statsFor } from '../sim/party.js';
 import { swallow } from './actorart.js';
+import { clearOf, UNDER } from './stack.js';
 
 const CSS = `
 #stepOut { position: fixed; right: calc(12px + var(--safe-r, env(safe-area-inset-right, 0px))); bottom: 140px; z-index: 5; display: none; min-height: 44px; min-width: 112px; max-width: 46vw; padding: 6px 12px 6px 10px;
@@ -47,7 +48,7 @@ export function createStepOut({ sim, partyPanel }) {
     }
     if (html !== last) { btn.innerHTML = html; last = html; }
     btn.classList.toggle('on', !!html); btn.classList.toggle('low', low);
-    if (html) { const b2 = `${Math.round((partyPanel ? partyPanel.height() : 0) + (partyPanel && partyPanel.side && partyPanel.side() ? 14 : 8))}px`; if (btn.style.bottom !== b2) btn.style.bottom = b2; }   // (sideways: 14, clear of the rounded corner)
+    if (html) { const b2 = `${clearOf(btn, Math.round((partyPanel ? partyPanel.height() : 0) + (partyPanel && partyPanel.side && partyPanel.side() ? 14 : 8)), UNDER.stepOut)}px`; if (btn.style.bottom !== b2) btn.style.bottom = b2; }   // (sideways: 14, clear of the rounded corner; over the tracked quest where they'd meet: stack.js)
     requestAnimationFrame(watch);
   })();
   return { el: btn };

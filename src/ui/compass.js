@@ -10,6 +10,7 @@
 
 import { esc } from './actorart.js';
 import { CITY } from '../sim/solmere.js';
+import { clearOf, UNDER } from './stack.js';
 
 const ICONS = {
   next: '<path d="M4 12h12M12 6l6 6-6 6"/>',
@@ -136,12 +137,11 @@ export function createCompass(sim, { partyPanel, inSquare, questTitle = () => ''
     }
     if (html !== last) { chip.innerHTML = html; last = html; }
     chip.classList.toggle('on', !!html); chip.classList.toggle('paused', mode === 'paused');
-    const bar = document.getElementById('hubBar');
-    const barH = bar && bar.classList.contains('on') ? bar.getBoundingClientRect().height + 8 : 0;
-    const qt = document.getElementById('questTrack'), qtH = qt && qt.classList.contains('on') ? qt.getBoundingClientRect().height + 8 : 0;   // over the quest tracker (journal.js)
     // (the chat dock, ui/chatdock.js: showing, partyPanel.height() is its height, so the chip stands over it, never on
     // its handle; opened wide, the chip steps aside till it closes, the walk going on: chatdock.js body.chatWide)
-    chip.style.bottom = `${Math.round((partyPanel ? partyPanel.height() : 0) + barH + qtH + 12)}px`;
+    // over the service bar, the quest tracker, Step out and the Bowl's pace, wherever they share its columns (stack.js:
+    // it stood on Step out in a fight, the owner's 2026-12-07 shot)
+    if (html) chip.style.bottom = `${clearOf(chip, Math.round(partyPanel ? partyPanel.height() : 0) + 12, UNDER.walkChip)}px`;
     requestAnimationFrame(watch);
   })();
   return { open: openMenu, close: closeMenu };

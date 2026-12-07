@@ -17,6 +17,7 @@ import { boardWords, boardReady, SKULLS } from './boardwords.js';
 import { FRAGMENTS, SETS } from '../sim/lore.js';
 import { CLASSES } from '../sim/party.js';
 import { storyStatus, openLeads, CHAPTERS, sideOrder } from './storystatus.js';
+import { clearOf, UNDER } from './stack.js';
 
 const CSS = `
 #journalBtn { position: fixed; right: calc(12px + var(--safe-r, env(safe-area-inset-right, 0px))); top: calc(var(--hud-l1, 30px) + 174px); z-index: 5; width: 44px; height: 44px; border-radius: 22px; padding: 0;
@@ -334,8 +335,7 @@ export function createJournal({ sim, npcName, toast, partyPanel }) {
   // stacks above it, compass.js).
   (function place() {
     if (track.classList.contains('on')) {
-      const bar = document.getElementById('hubBar'), barH = bar && bar.classList.contains('on') ? bar.getBoundingClientRect().height + 8 : 0;
-      const b = `${Math.round((partyPanel ? partyPanel.height() : 0) + barH + 8)}px`;
+      const b = `${clearOf(track, Math.round(partyPanel ? partyPanel.height() : 0) + 8, UNDER.questTrack)}px`;   // (over the service bar and the cards' page dots: stack.js)
       if (track.style.bottom !== b) track.style.bottom = b;
     }
     requestAnimationFrame(place);
