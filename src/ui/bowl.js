@@ -23,6 +23,7 @@ import { statsFor } from '../sim/party.js';
 import { DAY_S } from '../sim/heroes.js';
 import { BOWL, tierOf, companyOn, fieldOn, rankOf, dayOf, tourneyOf, tourneyTable, refreshCostOf, purseFor } from '../sim/bowl.js';
 import { makeCompany } from '../sim/rivals.js';
+import { clearOf, UNDER } from './stack.js';
 
 const TIER_NAME = { sweepers: 'Sweepers', sand: 'the Sand', lower: 'Lower Tiers', upper: 'Upper Tiers', box: 'the Sun’s Box' };
 /** a class's mark on its chip's edge (its name written beside it: never by colour alone) */
@@ -230,7 +231,7 @@ export function createBowl({ sim, partyPanel, onOpen = () => {}, onClose = () =>
     const B = sim.battle && sim.battle.bout;
     if (!B) { if (bar.classList.contains('on')) { bar.classList.remove('on'); pace.classList.remove('on'); } lastKey = ''; return; }
     if (!pace.classList.contains('on')) pace.classList.add('on');
-    { const b2 = `${Math.round((partyPanel ? partyPanel.height() : 132) + (partyPanel && partyPanel.side && partyPanel.side() ? 14 : 8))}px`; if (pace.style.bottom !== b2) pace.style.bottom = b2; }   // (over the party cards, as Step out sits)
+    { const b2 = `${clearOf(pace, Math.round((partyPanel ? partyPanel.height() : 132) + (partyPanel && partyPanel.side && partyPanel.side() ? 14 : 8)), UNDER.boutSpeed)}px`; if (pace.style.bottom !== b2) pace.style.bottom = b2; }   // (over the party cards, as Step out sits)
     const left = Math.max(0, Math.ceil(B.call > 0 ? B.call : B.secs - B.t)), a = share(B.ours), r = share(B.rivals);
     const key = `${left}|${Math.round(a * 50)}|${Math.round(r * 50)}|${B.call > 0}`; if (key === lastKey) return; lastKey = key;
     bar.classList.add('on');

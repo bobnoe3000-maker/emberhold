@@ -803,6 +803,73 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await b.close();
   }
 }
+// 12a. Nothing on screen overlaps (the owner, 2026-12-07: "The continue next room overlaps the step out button. Make sure
+// no dialogue or buttons overlap"): every painted piece of the page (a button, a box with a border or a ground, text) is
+// owned by one of the body's children; no two pieces of different owners meet. In a fight walking on to the next room
+// (the owner's shot: no quest tracked, Step out up), with a companion Downed (Step out's long line) and a quest tracked,
+// walking out of Thornwick's square (the service bar), on the Vale and in Solmere, at 360 and 390 px (src/ui/stack.js)
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const bad = [], seen = [];
+    for (const [W, H] of [[360, 740], [390, 844]]) for (const c of ['fight-walk-bare', 'fight-downed', 'town-walk', 'overland-walk', 'city-walk']) {
+      const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
+      const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+      const scene = c.startsWith('fight') ? 'dungeon' : c.split('-')[0] === 'town' ? 'town' : c.split('-')[0];
+      await p.goto(`${base}/index.html?dev&manual&notitle&world=off&scene=${scene}`); await p.waitForFunction(() => !!globalThis.__sim && !!globalThis.__frame, null, { timeout: 60000 * SLOW });
+      const run = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) globalThis.__frame(1000 / 30); }, n);
+      await p.waitForTimeout(600); await run(5);
+      await p.evaluate((c) => {
+        const s = globalThis.__sim, S = s.state;
+        for (const cls of ['rogue', 'cleric']) S.party.push({ ...S.party[0], id: 'ov' + cls, name: cls === 'rogue' ? 'Pike' : 'Merrow', cls, main: false, perks: [] });
+        s.bus.emit('partyChanged', S.party);
+        if (!c.endsWith('-bare')) s.quests.begin('vale_long_way_round');
+        if (c.startsWith('fight')) { const L = s.world.level, r = L.rooms.find((q) => s.world.roomLevels.get(q.id) === 1), pl = S.player; pl.x = pl.px = r.cx + 0.5; pl.y = pl.py = r.cy + 0.5; }
+      }, c);
+      await run(60);
+      await p.evaluate((c) => {
+        const s = globalThis.__sim, S = s.state;
+        if (c === 'fight-downed') { const m = S.party[1]; m.down = true; m.hp = 0; }
+        if (c.startsWith('fight')) return;
+        const rows = s.destinations({ inSquare: false }), o = rows.find((r) => r.id === 'road-out') || rows.find((r) => !r.off && r.tx != null);
+        if (o) s.commands.push({ type: 'goto', tx: o.tx, ty: o.ty, near: o.near, then: null, label: o.label });
+      }, c);
+      await run(8); await p.waitForTimeout(300); await run(2);
+      // (the walk on to the next room through the fight, set between frames: the HUD's own loops, on real time, place it)
+      if (c.startsWith('fight')) await p.evaluate(() => { const pl = globalThis.__sim.state.player; if (!pl.path) { pl.path = [[pl.x + 30, pl.y]]; pl.dest = { label: 'Next room (LV 53)' }; } });
+      await p.waitForTimeout(400);
+      const r = await p.evaluate(() => {
+        const vw = innerWidth, vh = innerHeight, out = [];
+        const owner = (e) => { let a = e; while (a.parentElement && a.parentElement !== document.body) a = a.parentElement; return a; };
+        for (const e of document.querySelectorAll('body *')) {
+          if (['CANVAS', 'SCRIPT', 'STYLE'].includes(e.tagName) || (e.closest('svg') && e.tagName !== 'svg')) continue;
+          const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+          let hidden = false; for (let a = e.parentElement; a; a = a.parentElement) { const q = getComputedStyle(a); if (q.display === 'none' || q.visibility === 'hidden' || +q.opacity < 0.05) { hidden = true; break; } } if (hidden) continue;
+          const q = e.getBoundingClientRect(); if (q.width < 1 || q.height < 1 || q.width * q.height > 0.5 * vw * vh || q.bottom <= 0 || q.top >= vh || q.right <= 0 || q.left >= vw) continue;
+          const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (!text && !['BUTTON', 'IMG', 'svg', 'INPUT'].includes(e.tagName) && cs.backgroundColor === 'rgba(0, 0, 0, 0)' && (cs.borderStyle === 'none' || parseFloat(cs.borderWidth) === 0) && cs.backgroundImage === 'none') continue;   // draws nothing
+          const o = owner(e); out.push({ o, n: `${o.id || o.tagName.toLowerCase()}: ${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} "${(e.textContent || '').trim().slice(0, 20)}"`, r: [q.left, q.top, q.right, q.bottom] });
+        }
+        const hits = new Set();
+        for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) {
+          const A = out[i], B = out[j]; if (A.o === B.o || A.o.contains(B.o) || B.o.contains(A.o)) continue;
+          if (Math.min(A.r[2], B.r[2]) - Math.max(A.r[0], B.r[0]) > 1 && Math.min(A.r[3], B.r[3]) - Math.max(A.r[1], B.r[1]) > 1) hits.add(`${A.n} × ${B.n}`);
+        }
+        return { hits: [...hits], chip: !!document.querySelector('#walkChip.on'), step: !!document.querySelector('#stepOut.on'), bar: !!document.querySelector('#hubBar.on'), battle: !!globalThis.__sim.battle };
+      });
+      const where = `${W}px ${c}`, probs = [];
+      if (r.hits.length) probs.push(r.hits.join(', '));
+      if (!r.chip) probs.push('no walk chip to check');
+      if (c.startsWith('fight') && !(r.step && r.battle)) probs.push('no fight with Step out to check');
+      if ((c === 'town-walk' || c === 'city-walk') && !r.bar) probs.push('no service bar to check');
+      if (errs.length) probs.push(errs.join(' | '));
+      if (probs.length) bad.push(`${where}: ${probs.join('; ')}`); else seen.push(where);
+      await ctx.close();
+    }
+    check('nothing on screen overlaps: the walk chip, Step out (its Downed line too), the quest tracker, the service bar, the chat dock\'s dots, the compass, the Journal, the HUD, in a fight, out of Thornwick\'s square, on the Vale and in Solmere, at 360 and 390 px', bad.length === 0, bad.length ? bad.join(' · ') : `${seen.length} layouts`);
+    await b.close();
+  }
+}
 // 13. Tap a chest anywhere on it to open it (2026-10-01): the lid of a chest drawn at twice its old size stands
 // up the screen from its floor tile, and a tap there resolved to the tile behind — the hero walked, and the
 // chest stayed shut. The tap is matched against the chest as drawn (renderer.propAt), lid and all.
@@ -1215,6 +1282,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const far = await p.evaluate(() => { const s = globalThis.__sim, out = []; const off = s.bus.on('refused', (r) => out.push(r.reason)); s.commands.push({ type: 'rest' }); globalThis.__frame(50); globalThis.__frame(50); if (typeof off === 'function') off();
       return { said: out, view: globalThis.__ui.townMenu.view, h2: document.querySelector('#hubSheet.on h2')?.textContent || '' }; });
     await p.evaluate(() => { const s = globalThis.__sim, pl = s.state.player, a = s.world.arrivals.default; pl.x = pl.px = a.x; pl.y = pl.py = a.y; pl.path = null; }); await run(4);
+    // (the sheet closes on the menu's own frame loop, on real time: waited for, it failed now and then on a loaded box)
+    await p.waitForFunction(() => !document.querySelector('#hubSheet').classList.contains('on'), null, { timeout: 3000 * SLOW }).catch(() => null);
     const gone = await p.evaluate(() => !document.querySelector('#hubSheet').classList.contains('on'));
     // a tap on the world ends a walk to a door
     await p.locator('#hubBar button[data-k="temple"]').tap(); await run(4);
