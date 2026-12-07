@@ -28,6 +28,7 @@ import { isWalkable } from '../sim/world.js';
 import { PLANS } from '../sim/plans.js';
 import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
+import { CITY_PH } from './cityheights.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -731,11 +732,12 @@ function outdoor(w, region) {
 //   · the light: braziers (Luminati's campfires, their light in its pool of the nearest 12) in the ruins, at the gates and
 //     round the Basin; the lit windows the kit's glass (lit at dusk with the world's).
 // `places` (Luminati's units): each place's box, for hybrid.js's taps on a building (serviceAt).
+// `lots`: each lot's piece (and each place's) with its rect and its bands' clearances (test/pathing.test.mjs holds them).
 export const CITY_TILES = 380;
 /** the kit piece each place stands as (solmere.js PLACES ids; the green, the yard and the quay have none) */
 const CITY_PIECE = { lamphall: 'solmere_lamphall', palace_rooms: 'solmere_palace', mint_forge: 'solmere_mint', chandlery: 'solmere_chandlery', hospice: 'solmere_hospice',
   exchange: 'solmere_exchange', old_treasury: 'solmere_treasury', signal_office: 'solmere_signal', grand_archive: 'solmere_archive', bowl_office: 'solmere_bowloffice',
-  highmarch_quarter: 'solmere_embassy_1', league_quarter: 'solmere_embassy_2', charter_quarter: 'solmere_embassy_2', coach_stand: 'solmere_coach', great_beacon: 'solmere_beacon', dry_basin: 'solmere_basin' };
+  highmarch_quarter: 'solmere_embassy_1', league_quarter: 'solmere_embassy_2', charter_quarter: 'solmere_embassy_3', coach_stand: 'solmere_coach', great_beacon: 'solmere_beacon', dry_basin: 'solmere_basin' };
 /** a storey of the kit (buildkit.js SOL_ST 0.44 kit units × world.js KIT_UNIT 5), and the walls' raise (heights '7') */
 const SOL_STOREY = 2.2, CITY_WALL_H = 3.5;
 /** the city's terrain in finer batches than a big level's (Luminati's BIG_LEVEL_BATCHING: 48-unit batches of 48,000
@@ -796,7 +798,7 @@ function city(w) {
   };
   /** a piece on a rect of our tiles [x0, y0, x1, y1] (its footprint as drawn), turned a quarter if `turn` (a door on +x) */
   const put = (id, r, o = {}) => {
-    pieces.push({ id, x: X((r[0] + r[2]) / 2), z: Z((r[1] + r[3]) / 2), sx: r2((r[2] - r[0]) / 10), sz: r2((r[3] - r[1]) / 10), ...(o.turn ? { rot: Math.PI / 2 } : {}), ...(o.y !== undefined ? { y: o.y } : {}), ...(o.sy ? { sy: o.sy } : {}) });
+    pieces.push({ id, x: X((r[0] + r[2]) / 2), z: Z((r[1] + r[3]) / 2), sx: r2((r[2] - r[0]) / 10), sz: r2((r[3] - r[1]) / 10), ...(o.turn ? { rot: Math.PI / 2 } : {}), ...(o.swap ? { swap: 1 } : {}), ...(o.y !== undefined ? { y: o.y } : {}), ...(o.sy ? { sy: o.sy } : {}) });
     for (let ty = Math.floor(r[1] / 2) * 2; ty < r[3]; ty += 2) for (let tx = Math.floor(r[0] / 2) * 2; tx < r[2]; tx += 2) { const i = (tx - x0) / 2, j = (ty - y0) / 2; if (i >= 0 && j >= 0 && i < W && j < D && 2 * ((tx + 1) - r[0]) > 0 && tx + 1 >= r[0] && ty + 1 >= r[1]) covered[j * W + i] = 1; }
   };
   // How tall a piece may stand on a rect (level-design-rules §1: what's up-screen of something tall is hidden; plan §3 rule
@@ -806,28 +808,44 @@ function city(w) {
   // rect, along that ray; a piece no taller than a man's waist (0.875) plus 0.408 × that leaves the waist and the feet of
   // anyone stood there in view: half of the visibility rule's six points, its bar.
   const openMid = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (blockedAt(x + dx, y + dy)) return false; return true; };
-  const clearOf = (r) => {
-    let c = 40;
-    for (let y = r[3] - 1; y >= r[1] - 40; y--) for (let x = r[2] - 1; x >= r[0] - 40; x--) {
-      const tin = Math.max(r[0] - x, r[1] - y, 0), tout = Math.min(r[2] - 1 - x, r[3] - 1 - y);
-      if (tin > tout || tin >= c || !openMid(x, y)) continue;
-      c = tin;
-    }
-    return c;
-  };
+  // (the art critic pass, docs/art-critic-pass-solmere.md) the same rule held a tile at a time: for every tile, the steps
+  // back along the camera's ray (−1, −1) to the nearest open tile the party stands in the middle of (`clrOpen`), and to
+  // the nearest of the visibility rule's own subjects (`clrSubj`: every door, station, signpost and the step inside each
+  // gate); a rect's clearance is its least tile's (the shortest run from any such tile to the rect, as the ray goes)
+  // (and before each of the five services the four tiles straight out from its door, the forecourt a hero stands on to
+  // open it: the art pass, docs/art-critic-pass-solmere.md)
+  const subjects = [...(w.places || []).filter((P) => P.door).flatMap((P) => (P.service ? [0, 1, 2, 3, 4] : [0]).map((k) => (P.face === 'x' ? [P.door[0] + k, P.door[1]] : [P.door[0], P.door[1] + k]))), ...STATIONS.map((q) => [q.x, q.y]), ...(w.signposts || []).flatMap((q) => [[q.x, q.y], [q.x, q.y + 1]]), ...(w.cityGates || []).map((g) => g.inside)];
+  const N = CITY_TILES, clrOpen = new Uint8Array(N * N), clrSubj = new Uint8Array(N * N), subjAt = new Set(subjects.map(([x, y]) => Math.floor(y) * N + Math.floor(x)));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, back = x && y ? i - N - 1 : -1;
+    clrOpen[i] = openMid(x, y) ? 0 : Math.min(40, back >= 0 ? clrOpen[back] + 1 : 40);
+    clrSubj[i] = subjAt.has(i) ? 0 : Math.min(40, back >= 0 ? clrSubj[back] + 1 : 40);
+  }
+  const clearIn = (a, r) => { let c = 40; for (let y = Math.max(0, r[1]); y < Math.min(N, r[3]); y++) for (let x = Math.max(0, r[0]); x < Math.min(N, r[2]); x++) if (a[y * N + x] < c) c = a[y * N + x]; return c; };
+  const clearOf = (r) => clearIn(clrOpen, r), clearOfSubjects = (r) => clearIn(clrSubj, r);
   const tallest = (c) => 0.875 + 0.408 * c;
+  /** a rect's clearance in three bands along z (rows: its back third to its front) and along x, the back of each band
+   *  rounded back a tile (a piece's band k is the share k/3…(k+1)/3 of its depth: CITY_PH) */
+  const bandsOf = (r, clr) => ['z', 'x'].map((ax) => [0, 1, 2].map((k) => clr(ax === 'z' ? [r[0], r[1] + Math.floor(((r[3] - r[1]) * k) / 3), r[2], r[3]] : [r[0] + Math.floor(((r[2] - r[0]) * k) / 3), r[1], r[2], r[3]])));
+  /** how much of a piece's own height its ground allows (1 whole), its profile `h` ({ z, x }: its heights a band) on a
+   *  rect whose bands' clearances are `c` ([z, x]); `swap`: the piece laid with x and z swapped, `turn` a quarter turn
+   *  (its +z front to +x, its +x side to −z: the x bands run back to front) */
+  const allows = (h, c, swap = false, turn = false) => {
+    const hz = turn ? h.x.slice().reverse() : swap ? h.x : h.z, hx = turn || swap ? h.z : h.x;
+    const k = (hh, cc) => Math.min(...hh.map((v, i) => (v > 0 ? tallest(cc[i]) / v : 9)));
+    return Math.max(k(hz, c[0]), k(hx, c[1]));
+  };
   // (a place by the visibility rule's own subjects only: every door, station, signpost and the step inside each gate. The
   // plan has the Lamphall at three storeys and the Palace Rooms at four: the streets behind them are no one's door)
-  const subjects = [...(w.places || []).filter((P) => P.door).map((P) => P.door), ...STATIONS.map((q) => [q.x, q.y]), ...(w.signposts || []).flatMap((q) => [[q.x, q.y], [q.x, q.y + 1]]), ...(w.cityGates || []).map((g) => g.inside)];
-  const clearOfSubjects = (r) => { let c = 40; for (const [x, y] of subjects) { const tin = Math.max(r[0] - x, r[1] - y, 0), tout = Math.min(r[2] - 1 - x, r[3] - 1 - y); if (tin <= tout && tin < c) c = tin; } return c; };
   // the places, on their own footprints (as the sim walls them: outdoor.js buildCity); one taller than its ground allows
   // stood a little lower (the Beacon is the skyline: always whole)
-  const places = [], footOf = new Set();
+  const places = [], footOf = new Set(), lotStats = [];
   for (const P of w.places || []) {
     const id = CITY_PIECE[P.id]; if (!id) continue;
-    const f = P.foot, turn = P.face === 'x';
-    const H = (P.storeys || 1) * SOL_STOREY + 1.4, sy = P.id === 'great_beacon' || P.id === 'dry_basin' ? 1 : Math.max(P.service ? 0.55 : 0.36, Math.min(1, tallest(clearOfSubjects(f)) / H));
+    const f = P.foot, turn = P.face === 'x', h = CITY_PH[id];
+    const sy = P.id === 'great_beacon' || P.id === 'dry_basin' || !h ? 1 : Math.max(P.service ? 0.55 : 0.36, Math.min(1, allows(h, bandsOf(f, clearOfSubjects), false, turn)));
     put(id, f, { turn, ...(sy < 1 ? { sy: r2(sy) } : {}) });
+    if (h) lotStats.push({ fill: 'place', id, swap: false, c: bandsOf(f, clearOfSubjects), sy });
     for (let ty = f[1]; ty < f[3]; ty++) for (let tx = f[0]; tx < f[2]; tx++) footOf.add(tx + ',' + ty);
     const sv = (w.services || []).find((v) => v.place === P.id);
     places.push({ id: P.id, service: sv ? sv.kind : null, name: P.name, x: X((f[0] + f[2]) / 2), z: Z((f[1] + f[3]) / 2), w: (f[2] - f[0]) / 2, d: (f[3] - f[1]) / 2, h: (P.storeys || 1) * SOL_STOREY + 1 });
@@ -836,12 +854,14 @@ function city(w) {
   for (const P of w.places || []) if (P.kind === 'aqueduct') for (let x = P.foot[0]; x + 5 <= P.foot[2]; x += 10) put('solmere_aqueduct', [x, P.foot[1], Math.min(P.foot[2], x + 10), P.foot[3]]);
   // the blocks: lots on the walled tiles, never a place's or a street's
   const free = (x, y) => blockedAt(x, y) && inWalls(x, y) && !footOf.has(x + ',' + y);
-  // each block's pieces by its fill (BLOCK_FILL), the tallest its ground allows (clearOf): a piece's height in Luminati's
-  // units (the kit's storeys and roof: buildkit.js SOL), and the pieces a fill takes, tallest first
-  const PH = { solmere_tenement_1: 10.3, solmere_tenement_2: 9.7, solmere_tenement_4: 8.1, solmere_shell_3: 6.8, solmere_tenement_3: 6.3, solmere_shell_1: 4.6,
-    solmere_low_1: 2.0, solmere_low_2: 1.8, solmere_low_3: 1.4, solmere_shell_2: 1.4 };
-  const FILL = { tenement: ['solmere_tenement_1', 'solmere_tenement_2', 'solmere_tenement_4', 'solmere_tenement_3', 'solmere_shell_1', 'solmere_low_1', 'solmere_low_3', 'solmere_shell_2'],
-    shell: ['solmere_shell_3', 'solmere_shell_1', 'solmere_shell_2', 'solmere_low_3'], low: ['solmere_low_1', 'solmere_low_2', 'solmere_low_3'] };
+  // each block's pieces by its fill (BLOCK_FILL), the tallest its ground allows band by band (allows, CITY_PH), and the
+  // pieces a fill takes
+  const V = (k, n) => Array.from({ length: n }, (_, i) => `solmere_${k}_${i + 1}`);
+  const FILL = { tenement: [...V('palazzo', 4), ...V('insula', 4), ...V('house', 4), ...V('court', 4), ...V('garden', 3)],
+    low: [...V('palazzo', 4), ...V('insula', 4), ...V('house', 4), ...V('market', 2), ...V('court', 3), ...V('garden', 3)],   // (the market rows round the Basin and before the doors, palaces where nobody stands behind them: the bands keep the rule)
+    shell: ['solmere_shell_3', 'solmere_shell_1', 'solmere_shell_2', 'solmere_low_3'] };
+  // (the dead city among the living: a lot in twelve of the standing blocks stands empty, a shell or a lost top storey)
+  const DERELICT = ['solmere_shell_3', 'solmere_shell_1', 'solmere_shell_2', 'solmere_low_3'];
   const shells = [];
   for (const B of cityBlocks()) {
     if (B.fill === 'yard' || B.fill === 'green') continue;
@@ -859,9 +879,16 @@ function city(w) {
         if (r[2] - r[0] < 4 || r[3] - r[1] < 4) break;
       }
       if (r[2] - r[0] < 4 || r[3] - r[1] < 4) continue;
-      const cl = Math.min(clearOf(r), clearOfSubjects(r)), ok = F.filter((q) => PH[q] <= tallest(cl)), top = ok.length ? ok.filter((q) => PH[q] >= PH[ok[0]] - 1.2) : [F.at(-1)];
-      const id = top[hash('lot', B.c, B.r, a, b) % top.length];
-      put(id, r);
+      // the tallest of the fill's pieces its ground allows, band by band; dressed toward the street it fronts (its +z face,
+      // or swapped so the dressed face is +x on a block's east edge)
+      const c = bandsOf(r, (q) => Math.min(clearOf(q), clearOfSubjects(q))), ok = [], east = r[2] >= B.x1 - 1 && r[3] < B.y1 - 1;
+      const Fl = B.fill !== 'shell' && hash('ruin', B.c, B.r, a, b) % 12 === 0 ? DERELICT : F;
+      for (const q of Fl) for (const swap of [false, true]) if (allows(CITY_PH[q], c, swap) >= 1) ok.push({ q, swap, top: Math.max(...CITY_PH[q].z) });
+      const best = ok.length ? Math.max(...ok.map((o) => o.top)) : 0, tops = ok.filter((o) => o.top >= best - 2), facing = tops.filter((o) => o.swap === east);
+      const top = facing.length ? facing : tops.length ? tops : [{ q: 'solmere_low_3', swap: false }];
+      const pick = top[hash('lot', B.c, B.r, a, b) % top.length], id = pick.q;
+      put(id, r, pick.swap ? { swap: true } : {});
+      lotStats.push({ fill: B.fill, id, swap: pick.swap, c, r });
       if (/_shell_/.test(id)) shells.push(r);
     }
     // the Via's colonnade: broken columns on a two-tile stylobate along the block's Via side
@@ -926,7 +953,7 @@ function city(w) {
   const sp = w.spawn || w.arrivals?.default || { x: 206.5, y: 222.5 };   // (the arrival: the scene's middle is the Dry Basin, no ground to stand on)
   const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'down' },
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false, batching: CITY_BATCHING } });
-  return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D } };
+  return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D }, lots: lotStats };
 }
 
 // ── a floor's ways up and down (sim/world.js placeStairsUp, placeStairsDown), in Luminati's stair tiles ─────────────────

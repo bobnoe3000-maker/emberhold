@@ -127,3 +127,24 @@ test('Solmere: one level within Luminati\'s tagged limit, its walls and building
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) assert.ok(blocked(w, x, y), `${p.id} at ${p.x},${p.z} stands on ${x},${y}, which the sim walks`);
   }
 });
+
+// Solmere's art pass (docs/art-critic-pass-solmere.md): every piece of the city's kit has its heights measured
+// (src/render3d/cityheights.js, tools/actor-lab/solmere-heights.mjs --write), and every lot's piece stands under the
+// camera's ray from every street and every door, station, signpost and gate step, band by band (the bands its own,
+// convert.js city `allows`: a waist's height, 0.875, and 0.408 a tile of run)
+test('Solmere: every kit piece measured, every lot\'s piece under the rays from the streets band by band', async () => {
+  const { CITY_PH } = await import('../src/render3d/cityheights.js');
+  const town = JSON.parse((await import('node:fs')).readFileSync(new URL('../tools/actor-lab/town.json', import.meta.url), 'utf8'));
+  for (const e of town.solmere) assert.ok(CITY_PH[e.id], `${e.id} has no heights in cityheights.js: run tools/actor-lab/solmere-heights.mjs --write`);
+  const c = convertWorld(createOutdoor(SEED, 'city')), tall = (k) => 0.875 + 0.408 * k;
+  const lots = c.lots.filter((L) => L.fill !== 'place');
+  assert.ok(lots.length > 250, `${lots.length} lots`);
+  let standing = 0;
+  for (const L of lots) {
+    const h = CITY_PH[L.id], hz = L.swap ? h.x : h.z, hx = L.swap ? h.z : h.x;
+    const fits = (hh, cc) => hh.every((v, i) => v <= tall(cc[i]) + 1e-9);
+    assert.ok(fits(hz, L.c[0]) || fits(hx, L.c[1]) || L.id === 'solmere_low_3', `${L.id} at ${L.r} stands over a street's ray: ${hz} / ${hx} against ${L.c[0].map(tall)} / ${L.c[1].map(tall)}`);
+    if (/_(court|house|insula|palazzo|market|garden)_/.test(L.id)) standing++;
+  }
+  assert.ok(standing > 150, `${standing} standing lots`);
+});

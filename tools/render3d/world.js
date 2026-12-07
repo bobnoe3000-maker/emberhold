@@ -644,9 +644,14 @@ const cityTpl = new Map();
 /** a part's family: the glass (the world's, lit at dusk), the forge's fire, a texture (all its tints one material: each
  *  part's colour in its vertices), or flat colour (one material for every untextured part) */
 const famOf = (m, glow) => (glow ? 'glass' : m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0 && m.emissiveIntensity > 0 ? 'fire' : m.map ? 'map:' + m.map.uuid : 'flat');
-function cityTemplate(e) {
-  let t = cityTpl.get(e.id); if (t) return t;
+// (a piece laid with x and z swapped, `swap`: a lot's dressed face to the east; a place turned a quarter is built
+// `mirror`ed, town.json, so its dressed side comes round to the south: both turn the piece inside out, so each triangle's
+// winding is put back, or the lit side would shade as its back)
+const _cswap = new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1), _cmirror = new THREE.Matrix4().makeScale(-1, 1, 1);
+function cityTemplate(e, swap = false) {
+  const tk = e.id + (swap ? '|swap' : ''); let t = cityTpl.get(tk); if (t) return t;
   const src = makeBuilding(e.build, e.style, e.seed || 1, false, e.size || null); src.updateMatrixWorld(true);
+  const flip = swap ? _cswap : e.mirror ? _cmirror : null;
   const by = new Map();
   src.traverse((o) => {
     if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;
@@ -656,6 +661,7 @@ function cityTemplate(e) {
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
     for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    if (flip) { geo.applyMatrix4(flip); for (const a of Object.values(geo.attributes)) { const v = a.array, s = a.itemSize; for (let i = 0; i + 2 < a.count; i += 3) for (let k = 0; k < s; k++) { const t1 = v[(i + 1) * s + k]; v[(i + 1) * s + k] = v[(i + 2) * s + k]; v[(i + 2) * s + k] = t1; } } }
     const n = geo.attributes.position.count, col = new Float32Array(n * 3), c = m.color || { r: 1, g: 1, b: 1 };
     for (let v = 0; v < n; v++) { col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b; }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -664,7 +670,7 @@ function cityTemplate(e) {
     by.get(key).geos.push(geo);
   });
   t = [...by.values()].map(({ key, m, geos }) => { const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const q of geos) if (q !== geo) q.dispose(); return { key, m, geo }; }).filter((q) => q.geo);
-  cityTpl.set(e.id, t); return t;
+  cityTpl.set(tk, t); return t;
 }
 const _ctm = new THREE.Matrix4(), _ctq = new THREE.Quaternion(), _cts = new THREE.Vector3(), _ctp = new THREE.Vector3(), _cty = new THREE.Vector3(0, 1, 0);
 function buildCity(pieces) {
@@ -689,7 +695,7 @@ function buildCity(pieces) {
     _cts.set((KIT_UNIT * (turn ? p.sz : p.sx)) / nw, KIT_UNIT * (p.sy || 1), (KIT_UNIT * (turn ? p.sx : p.sz)) / nd);
     _ctm.compose(_ctp, _ctq, _cts);
     const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`;
-    for (const q of cityTemplate(e)) {
+    for (const q of cityTemplate(e, !!p.swap)) {
       const k = ck + '#' + q.key; let b = cells.get(k); if (!b) cells.set(k, (b = { q, geos: [] }));
       const g = q.geo.clone(); g.applyMatrix4(_ctm); b.geos.push(g); tris += g.attributes.position.count / 3;
       if (q.key !== 'glass') { let sh = shadows.get(ck); if (!sh) shadows.set(ck, (sh = [])); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', g.attributes.position); sh.push(pg); }

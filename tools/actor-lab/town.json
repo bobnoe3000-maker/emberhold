@@ -2854,35 +2854,11 @@
   ],
   "solmere": [
     {
-      "id": "solmere_tenement_1",
-      "model": "tenement",
-      "build": "tenement",
-      "style": "solmere",
-      "seed": 1,
-      "nofoot": true
-    },
-    {
-      "id": "solmere_tenement_2",
-      "model": "tenement",
-      "build": "tenement",
-      "style": "solmere",
-      "seed": 2,
-      "nofoot": true
-    },
-    {
       "id": "solmere_tenement_3",
       "model": "tenement",
       "build": "tenement",
       "style": "solmere",
       "seed": 3,
-      "nofoot": true
-    },
-    {
-      "id": "solmere_tenement_4",
-      "model": "tenement",
-      "build": "tenement",
-      "style": "solmere",
-      "seed": 4,
       "nofoot": true
     },
     {
@@ -2910,28 +2886,193 @@
       "nofoot": true
     },
     {
-      "id": "solmere_low_1",
-      "model": "low",
-      "build": "low",
-      "style": "solmere",
-      "seed": 1,
-      "nofoot": true
-    },
-    {
-      "id": "solmere_low_2",
-      "model": "low",
-      "build": "low",
-      "style": "solmere",
-      "seed": 2,
-      "nofoot": true
-    },
-    {
       "id": "solmere_low_3",
       "model": "low",
       "build": "low",
       "style": "solmere",
       "seed": 3,
       "nofoot": true
+    },
+    {
+      "id": "solmere_court_1",
+      "model": "court",
+      "build": "court",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_court_2",
+      "model": "court",
+      "build": "court",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_court_3",
+      "model": "court",
+      "build": "court",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_court_4",
+      "model": "court",
+      "build": "court",
+      "style": "solmere",
+      "seed": 4,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_garden_1",
+      "model": "garden",
+      "build": "garden",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_garden_2",
+      "model": "garden",
+      "build": "garden",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_garden_3",
+      "model": "garden",
+      "build": "garden",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_market_1",
+      "model": "market",
+      "build": "market",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_market_2",
+      "model": "market",
+      "build": "market",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_house_1",
+      "model": "house",
+      "build": "house",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_house_2",
+      "model": "house",
+      "build": "house",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_house_3",
+      "model": "house",
+      "build": "house",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_house_4",
+      "model": "house",
+      "build": "house",
+      "style": "solmere",
+      "seed": 4,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_insula_1",
+      "model": "insula",
+      "build": "insula",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_insula_2",
+      "model": "insula",
+      "build": "insula",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_insula_3",
+      "model": "insula",
+      "build": "insula",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_insula_4",
+      "model": "insula",
+      "build": "insula",
+      "style": "solmere",
+      "seed": 4,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_palazzo_1",
+      "model": "palazzo",
+      "build": "palazzo",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_palazzo_2",
+      "model": "palazzo",
+      "build": "palazzo",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_palazzo_3",
+      "model": "palazzo",
+      "build": "palazzo",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_palazzo_4",
+      "model": "palazzo",
+      "build": "palazzo",
+      "style": "solmere",
+      "seed": 4,
+      "nofoot": true
+    },
+    {
+      "id": "solmere_embassy_3",
+      "model": "embassy",
+      "build": "embassy",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true,
+      "size": [
+        3.2,
+        4
+      ],
+      "mirror": true
     },
     {
       "id": "solmere_column",
@@ -2995,7 +3136,11 @@
       "build": "basin",
       "style": "solmere",
       "seed": 1,
-      "nofoot": true
+      "nofoot": true,
+      "size": [
+        2,
+        2
+      ]
     },
     {
       "id": "solmere_aqueduct",
@@ -3071,7 +3216,8 @@
       "size": [
         2.8,
         3.4
-      ]
+      ],
+      "mirror": true
     },
     {
       "id": "solmere_chandlery",
@@ -3083,7 +3229,8 @@
       "size": [
         2.4,
         2.6
-      ]
+      ],
+      "mirror": true
     },
     {
       "id": "solmere_palace",
@@ -3107,7 +3254,8 @@
       "size": [
         3.0,
         3.4
-      ]
+      ],
+      "mirror": true
     },
     {
       "id": "solmere_exchange",
@@ -3155,7 +3303,8 @@
       "size": [
         3.4,
         3.8
-      ]
+      ],
+      "mirror": true
     },
     {
       "id": "solmere_bowloffice",
