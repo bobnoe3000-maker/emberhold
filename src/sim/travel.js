@@ -205,7 +205,7 @@ export function listDestinations({ world, state, standable, heroLevel, sitesEnte
   for (const c of campsOf(world.region || state.region)) {
     const t = standOn(c.x, c.y, 6), steps = t && pathLen(t.tx, t.ty, 3); if (steps == null) continue;
     const up = campUp(state, c), back = Math.max(1, Math.ceil((campState(state, c.id).at - state.t) / 60));
-    out.push({ id: 'camp:' + c.id, icon: 'landmark', label: c.name, sub: `${c.kind === 'camp' ? 'a camp' : 'a nest'} · ${up ? `${steps} steps` : `quiet for ${back} min`}`, tx: t.tx, ty: t.ty, near: 2, steps, camp: c.id });
+    out.push({ id: 'camp:' + c.id, icon: 'landmark', label: c.name, sub: `${c.kind === 'camp' ? 'a camp' : c.kind === 'stand' ? 'a stand' : 'a nest'} · ${up ? `${steps} steps` : `quiet for ${back} min`}`, tx: t.tx, ty: t.ty, near: 2, steps, camp: c.id });
   }
   const used = new Set(out.map((o) => o.label).concat(Object.values(SITES).map((q) => q.name)));
   const marks = (world.labels || []).filter((l) => !used.has(l.text) && !l.service).map((l) => ({ ...(standOn(l.x, l.y + 8, 10) || {}), name: l.text, near: 3 })).filter((m) => m.tx !== undefined);

@@ -692,13 +692,13 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
    * you're in. @param {any[]} rows @param {any} world @param {any} battle the fight on, or null */
   function compass(rows, world, battle = null) {
     const id = state.tracked, q = id && inst(id), d = id && defOf(id);
-    if (!q || !d || (q.st !== QS.ACTIVE && q.st !== QS.READY)) return rows;
     const pick = (...ids) => ids.map((k) => rows.find((r) => r.id === k && !r.off)).find(Boolean);
     let base = null;
     // (M8) somewhere in another land: out of town, out of the dungeon, or along the road to it (travel.js land:<id>)
     const here = world.region || state.region || 'vale', regionOf = (o) => (o.site && SITES[o.site] ? SITES[o.site].region : o.camp && CAMP_BY[o.camp] ? CAMP_BY[o.camp].region : o.region || (NPCS[o.npc] || {}).region || here);
     const away = (r) => (world.city ? pick('gate:' + gateFor(r)) || pick('road-out') : world.kind === 'town' ? pick('road-out') : world.kind === 'dungeon' ? pick('exit') : pick('land:' + r));   // (v1.175: out of Solmere by that land's gate)
     const talkTo = (npc) => { const n = (world.npcs || []).find((x) => x.id === npc); return n ? { tx: Math.floor(n.x), ty: Math.floor(n.y), near: 1, then: { type: 'talk', npc: n.id }, sub: world.kind === 'town' ? 'in town' : 'here', steps: 0 } : null; };
+    if (!q || !d || (q.st !== QS.ACTIVE && q.st !== QS.READY)) return battle ? rows : nextChapter(rows, world, pick, here, away, talkTo);   // (not in a fight: Step out leads there)
     const takerRegion = (NPCS[takerOf(d)] || {}).region;
     const tk = NPCS[takerOf(d)], kept = tk && tk.found && !tk.visitor && !withUs(takerOf(d)) ? tk.found : null;   // (v1.49: a keeper by a dungeon's way in, Tobin: back to him there)
     if (q.st === QS.READY && d.kind !== 'board' && !(d.companion && withUs(d.companion)) && takerRegion && takerRegion !== here) base = away(takerRegion);
@@ -742,6 +742,26 @@ export function createQuests({ state, bus, getWorld, extraDef = () => null, reve
     }
     if (!base) return rows;
     return [{ ...base, id: 'quest', icon: 'quest', quest: id, label: base.label || '', off: false, journey: 'quest' }, ...rows];   // it walks on through each scene change (core.js)
+  }
+  /** (the owner, 2026-12-07: "How do i figure out where to get the next quest to progress?", with the Journal's next card
+   * saying Thane Ivo is out at the Antler Stones and nothing on the compass saying which row that was) with no quest in
+   * hand to follow, the next chapter's giver as the compass's quest row: walk to him and talk, as a quest that's ready
+   * walks back to its taker. Out on this land (npcs.js `afield`), in this land's town, or the road to another land; a
+   * giver met in a dungeon or a found companion's card is left to the Journal's words.
+   * @param {any[]} rows @param {any} world @param {(...ids: string[]) => any} pick @param {string} here
+   * @param {(r: string) => any} away @param {(npc: string) => any} talkTo */
+  function nextChapter(rows, world, pick, here, away, talkTo) {
+    const id = Object.keys(QUESTS).find((k) => QUESTS[k].kind === 'chapter' && status(k) !== QS.DONE);
+    if (!id || status(id) !== QS.AVAILABLE) return rows;
+    const d = defOf(id), N = NPCS[d.giver]; if (!N || N.found) return rows;
+    const R = N.afield ? N.afield.region : N.region || d.region || 'vale';
+    let base;
+    if (R !== here) base = away(R);
+    else if (N.afield) base = world.kind === 'overland' ? talkTo(d.giver) : world.kind === 'dungeon' ? pick('exit') : world.city ? pick('gate:' + gateFor(R)) || pick('road-out') : pick('road-out');
+    else if (world.city) base = pick('gate:' + gateFor(R)) || pick('road-out');
+    else base = world.kind === 'town' ? talkTo(d.giver) : world.kind === 'dungeon' ? pick('exit') : pick('town');
+    if (!base) return rows;
+    return [{ ...base, id: 'quest', icon: 'quest', quest: id, label: '', sub: `the next chapter · ${base.then && base.then.type === 'talk' ? 'talk to its giver' : base.sub || ''}`, off: false, journey: 'quest', next: true }, ...rows];
   }
   /** @returns {{ quests: Record<string, number[]>, tracked: string|null }} */
   function snapshot() {

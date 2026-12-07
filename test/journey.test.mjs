@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../src/sim/core.js';
+import { QUESTS } from '../src/sim/quests.js';
 
 const SEED = 20260807;
 const go = (sim, row) => sim.commands.push({ type: 'goto', tx: row.tx, ty: row.ty, near: row.near, then: row.then || null, label: row.chip || row.label, room: row.room, journey: row.journey || null });
@@ -59,4 +60,21 @@ test('a plain row still ends where it said; the stick ends a journey', () => {
 test('journeys replay exactly: the same commands, the same walk', () => {
   const run = () => { const s = createSim(SEED, undefined, { scene: 'town' }); s.tick(); go(s, s.destinations().find((r) => r.id === 'to-dungeon')); walk(s, () => !!s.battle); const p = s.state.player; return [s.state.tick, p.x, p.y].join(); };
   assert.equal(run(), run());
+});
+
+// (the owner, 2026-12-07: "How do i figure out where to get the next quest to progress?": the Journal's next card said
+// Thane Ivo was out at the Antler Stones, and nothing on the compass led there) with no quest in hand, the compass's
+// quest row is the next chapter's giver, and it walks to him and talks (quests.js nextChapter)
+test('with nothing in hand, the compass walks to whoever gives the next chapter, out on the land too', () => {
+  const sim = createSim(SEED, undefined, { scene: 'overland', region: 'greenwood' }); sim.tick();
+  const snap = sim.snapshot(), quests = {};
+  for (const [id, d] of Object.entries(QUESTS)) if (d.kind === 'chapter') { if (id === 'ch5_the_tally') break; quests[id] = [3, 0, 1]; }
+  snap.party[0].level = 55; snap.quests = quests; snap.tracked = null;
+  sim.restore(snap); sim.tick();
+  const row = sim.destinations().find((r) => r.id === 'quest');
+  assert.ok(row && row.quest === 'ch5_the_tally' && row.journey === 'quest', `the Tally's giver on the compass (${row && row.quest})`);
+  let met = null; sim.bus.on('dialogue', (e) => { met = e.npc; });
+  go(sim, row);
+  walk(sim, () => !!met, 600);
+  assert.equal(met, 'thane_ivo', 'walked to Thane Ivo at the Antler Stones and talked');
 });

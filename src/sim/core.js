@@ -623,7 +623,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     const p = state.player, j = p.journey; if (!j) return;
     if (++j.legs > MAX_LEGS || state.party[0].down) { p.journey = null; return; }
     const rows = destinations(), pick = (...ids) => ids.map((k) => rows.find((r) => r.id === k && !r.off)).find(Boolean);
-    const r = j.kind === 'quest' ? (state.tracked === j.quest ? pick('quest') : null)
+    const r = j.kind === 'quest' ? rows.find((x) => x.id === 'quest' && x.quest === j.quest && !x.off)   // (the tracked quest's row, or the next chapter's giver: quests.js nextChapter)
       : world.kind === 'dungeon' ? pick('next-room', 'farm-room') : world.kind === 'town' ? pick('road-out') : (j.site ? pick('site:' + j.site) : rows.find((r) => r.id.startsWith('site:')));
     const label = j.kind === 'quest' || !r || !(r.id === 'next-room' || r.id === 'farm-room') ? j.label : `${r.label} (LV ${r.level})`;
     if (!r || !walkTo(r.tx, r.ty, r.then || null, { near: r.near, label, corridors: true, room: r.room })) p.journey = null;
@@ -683,7 +683,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       if (state.party[0].down) { leadWalk(cmd.tx, cmd.ty, cmd.near); return; }   // (your hero Downed: the one you steer walks it: Step out)
       p.resume = null; p.journey = null;
       if (walkTo(cmd.tx, cmd.ty, cmd.then || null, { near: cmd.near, label: cmd.label, corridors: true, room: cmd.room }) && JOURNEYS.has(cmd.journey) && p.path)
-        p.journey = { kind: cmd.journey, quest: state.tracked, label: String(cmd.label || ''), legs: 0, site: SITES[cmd.site] ? cmd.site : null };   // site: a picked site's row keeps to that site
+        p.journey = { kind: cmd.journey, quest: cmd.journey === 'quest' ? ((destinations().find((r) => r.id === 'quest') || {}).quest || state.tracked) : state.tracked, label: String(cmd.label || ''), legs: 0, site: SITES[cmd.site] ? cmd.site : null };   // site: a picked site's row keeps to that site
       return;
     }
     if (cmd.type === 'resume') {                           // continue a compass walk a fight interrupted
