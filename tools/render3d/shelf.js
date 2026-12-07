@@ -46,6 +46,9 @@ export function createShelf({ max, release }) {
     keys: () => [...aside.keys()],
     /** every entry let go (world.js lampsTo: the levels set aside held the old light pool) */
     clear() { for (const v of aside.values()) release(v); aside.clear(); },
+    /** the entries whose key `drop` picks let go (world.js load: a trip to another land lets the last land's levels go
+     * before the new one is built) @param {(key: string) => boolean} drop @returns {number} how many */
+    dropWhere(drop) { let n = 0; for (const [k, v] of [...aside]) if (drop(k)) { aside.delete(k); release(v); n++; } return n; },
     /**
      * Swap to the level `key`, after any swap asked for before has ended.
      * @param {string} key the level coming (its content's key)

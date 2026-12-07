@@ -27904,6 +27904,11 @@ function fm({ max: e, release: t }) {
 			for (let e of n.values()) t(e);
 			n.clear();
 		},
+		dropWhere(e) {
+			let r = 0;
+			for (let [i, a] of [...n]) e(i) && (n.delete(i), t(a), r++);
+			return r;
+		},
 		async swap(e, c) {
 			let l = ++i, u = o, d = () => {};
 			o = new Promise((e) => {
@@ -53513,7 +53518,7 @@ var Cw = (e) => Sw(e.map((e) => [
 	},
 	async load(e, t = [], n = "vale") {
 		let r = ++wm, i = Jn(e).level, a = `${n}|${Sw(i)}`, o = Cw(t);
-		zm = !0, Cm = Im.swap(a, async ({ back: e, keep: s }) => {
+		zm = !0, Vm && Vm.key !== a && Gm(), Im.current && !Im.current.startsWith(n + "|") && Im.dropWhere((e) => !e.startsWith(n + "|")), Cm = Im.swap(a, async ({ back: e, keep: s }) => {
 			let c = null;
 			if (!Z) await vS(i), Bm = "built";
 			else {

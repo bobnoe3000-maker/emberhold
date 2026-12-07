@@ -6476,6 +6476,13 @@ const api = {
     const id = ++levelId;
     const lv = normalizeLevel(level).level, key = `${region}|${levelKey(lv)}`, envKey = envKeyOf(sprites);
     loading = true;
+    // (the owner, 2026-12-07: "Just moved from one region to another and the game crashed and reloaded"; memwalk.mjs
+    // --regions round the six lands peaked at 2,064 MB against the Vale's round trips' 1,557) a level built ahead for
+    // somewhere else is let go before this one is built, not held through the swap; and a trip to another land lets the
+    // levels set aside from the land left go first (the round trips the shelf is for are within a land: its town, its
+    // overland, a floor of its dungeon), so the swap holds the level left and the one coming, not two more besides
+    if (prep && prep.key !== key) dropPrep();
+    if (shelf.current && !shelf.current.startsWith(region + '|')) shelf.dropWhere((k) => !k.startsWith(region + '|'));
     // one load at a time, its art stood in before the next swap takes the level away (shelf.js: two overlapping filed a
     // level under another's key). A load overtaken while it waited never runs.
     building = shelf.swap(key, async ({ back, keep }) => {
