@@ -37,7 +37,9 @@ function memberLines(m, i) {
 
 /**
  * @param {any} sim the running sim (core.js createSim)
- * @param {{ slot?: number, when?: string, ua?: string, view?: string, render?: any }} [page] (render: Luminati's stats, world.js
+ * @param {{ slot?: number, when?: string, ua?: string, view?: string, render?: any, box?: string }} [page] (box: the flight
+ *   recorder's log, ui/blackbox.js: the recent scene changes and errors, and how the last run ended)
+ *   (render: Luminati's stats, world.js
  *   `stats`: how the people are drawn, which as models, and the first model that failed and why)
  * @returns {string}
  */
@@ -82,6 +84,7 @@ export function debugReport(sim, page = {}) {
   L.push(`BOSSES: ${JSON.stringify(S.bosses || {})} · TRIALS: ${JSON.stringify(S.trials || {})}`);
   L.push(`FLAGS: ${Object.keys(S.flags || {}).filter((k) => S.flags[k]).join(', ') || '—'}`);
   L.push('');
+  if (page.box) { L.push('RECENT (the black box: scene changes, memory, errors, oldest first)'); L.push(page.box); L.push(''); }
   L.push('SNAPSHOT (save-shaped JSON)');
   L.push(JSON.stringify(snap));
   return L.join('\n');

@@ -8,7 +8,7 @@
 // buffers are in its GPU process: SwiftShader here, which holds them in RAM, the nearest a desktop gets to a phone's
 // shared memory), the JS heap, and Luminati's counts (geometries, textures, levels set aside, one built ahead).
 // Prints a row per change (the peak during it, what it settled at) and the walk's peak and growth.
-//   node tools/capture/memwalk.mjs [--site barrows] [--cycles 3] [--sheet] [--city] [--base url] [--query a=b] [--json out.json]
+//   node tools/capture/memwalk.mjs [--site barrows] [--cycles 3] [--sheet] [--city | --regions vale,fens,reach] [--base url] [--query a=b] [--json out.json]
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -20,6 +20,9 @@ const SITE = arg('--site', 'barrows'), CYCLES = +arg('--cycles', 3), SHEET = pro
 // (--city: Solmere's walk instead, docs/solmere-plan.md §10: Thornwick → the city → the site → the city → Thornwick, each leg a
 // restore of the slot into that scene, as a load is: the city has no road from the Vale)
 const CITY = process.argv.includes('--city');
+// (--regions vale,fens,reach: the owner, 2026-12-07, "just moved from one region to another and the game crashed and reloaded":
+// overland to overland round that ring, each leg a restore into the next region's land, as the coach's is; a cycle the whole ring)
+const REGIONS = (arg('--regions', '') || '').split(',').filter(Boolean);
 const ROOT = new URL('../..', import.meta.url).pathname;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.wasm': 'application/wasm', '.webp': 'image/webp', '.ktx2': 'image/ktx2' };
 let base = arg('--base', ''), srv = null;
@@ -84,7 +87,7 @@ const outOfDungeon = () => { const s = globalThis.__sim, a = s.world.exitAt, P =
 
 await gc(); await p.waitForTimeout(1500); pids = tree(pid);
 const start = { label: 'Thornwick (start)', peak: rss(pids), settled: rss(pids), ...(await page()) };
-console.log(`memwalk${CITY ? ' (Thornwick → Solmere → ' + SITE + ' → Solmere → Thornwick)' : ''}${SHEET ? ' (the character window open through every change)' : ''}${QUERY ? ' · ' + QUERY : ''}`);
+console.log(`memwalk${CITY ? ' (Thornwick → Solmere → ' + SITE + ' → Solmere → Thornwick)' : ''}${REGIONS.length ? ' (round ' + REGIONS.join(' → ') + ')' : ''}${SHEET ? ' (the character window open through every change)' : ''}${QUERY ? ' · ' + QUERY : ''}`);
 console.log(`${start.label.padEnd(28)} settled ${start.settled} MB  heap ${start.heap}  geo ${start.geo}  tex ${start.tex}`);
 const rows = [start];
 const into = (scene, region, site) => `(() => { const s = globalThis.__sim; s.restore({ ...JSON.parse(JSON.stringify(s.snapshot())), scene: ${JSON.stringify(scene)}, region: ${JSON.stringify(region)}, site: ${JSON.stringify(site || null)}, depth: 0, floors: [] }); })()`;
@@ -94,14 +97,18 @@ for (let c = 1; c <= CYCLES && CITY; c++) {
   rows.push(await change(`${c}: ${SITE} → Solmere`, into('city', 'vale')));
   rows.push(await change(`${c}: Solmere → Thornwick`, into('town', 'vale')));
 }
-for (let c = 1; c <= CYCLES && !CITY; c++) {
+if (REGIONS.length) rows.push(await change(`0: Thornwick → ${REGIONS[0]}`, into('overland', REGIONS[0])));
+for (let c = 1; c <= CYCLES && REGIONS.length; c++) {
+  for (let i = 0; i < REGIONS.length; i++) { const a = REGIONS[i], z = REGIONS[(i + 1) % REGIONS.length]; rows.push(await change(`${c}: ${a} → ${z}`, into('overland', z))); }
+}
+for (let c = 1; c <= CYCLES && !CITY && !REGIONS.length; c++) {
   rows.push(await change(`${c}: Thornwick → Vale`, toOverland));
   rows.push(await change(`${c}: Vale → ${SITE}`, toBarrows));
   rows.push(await change(`${c}: ${SITE} → Vale`, outOfDungeon));
   rows.push(await change(`${c}: Vale → Thornwick`, toTown));
 }
 sampling = false;
-const last = rows.at(-1), firstCycleEnd = rows[4];
+const last = rows.at(-1), firstCycleEnd = REGIONS.length ? rows[1 + REGIONS.length] : rows[4];
 const sum = { peak, startSettled: start.settled, endSettled: last.settled, growthPerCycle: CYCLES > 1 ? Math.round((last.settled - firstCycleEnd.settled) / (CYCLES - 1)) : null, errors: errs };
 console.log(`walk peak ${peak} MB · settled ${start.settled} → ${last.settled} MB · growth a cycle after the first ${sum.growthPerCycle ?? '-'} MB${errs.length ? ' · errors: ' + errs.join(' | ') : ''}`);
 if (OUT) await writeFile(OUT, JSON.stringify({ sheet: SHEET, query: QUERY, rows, ...sum }, null, 1));

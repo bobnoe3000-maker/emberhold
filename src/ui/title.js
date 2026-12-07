@@ -97,6 +97,7 @@ const CSS = `
 #title .devwho { text-align: left; margin: 0 0 6px; font: 600 15px Georgia, serif; color: #efe4cf; }
 #title .devwho small { display: block; font: 11px ui-monospace, Menlo, monospace; color: #b8aca0; margin-top: 2px; }
 #title .devnote { font: 11px ui-monospace, Menlo, monospace; color: #c8baa2; line-height: 1.45; margin: 0 0 12px; text-align: left; }
+#title .devnote.crash { color: #f0c27a; border-left: 2px solid #f0c27a; padding-left: 8px; }   /* the last run dropped (ui/blackbox.js) */
 #title .devsaid { font: 12px ui-monospace, Menlo, monospace; color: #f0c880; min-height: 1.4em; margin: 0 0 10px; }
 `;
 
@@ -104,11 +105,12 @@ const CSS = `
  * @param {{ sim: any, slot: number, audio?: any, setPaused: (on: boolean) => void, openSlots: () => void, openParty: () => void, openCreate: () => void,
  *   openChronicle: (mode: string) => void, onOpen?: () => void, onPlay?: () => void,
  *   graphics?: { read: () => any, set: (patch: any) => Promise<any>, status?: () => any, frameTest?: () => Promise<boolean> } | null, tune?: (() => void) | null,
+ *   blackbox?: { note: () => string, text: () => string } | null,
  *   devApply?: ((cmds: any[]) => void) | null, openSteps?: (() => void) | null, account?: any, openBowl?: (() => void) | null, openRaid?: (() => void) | null }} o  openRaid: Party Up (ui/partyup.js);  openBowl: the Bowl's board (ui/bowl.js), from level 6;  account: net/account.js  onPlay: the title closes into play; openSteps: the first steps again (ui/firststeps.js);
  *   graphics: the Graphics panel (src/render3d/settings.js); tune: the
  *   Brightness tray (ui/brightness.js), opened over play with the menu closed
  */
-export function createTitle({ sim, slot, audio = null, setPaused, openSlots, openParty, openCreate, openChronicle, onOpen = () => {}, onPlay = () => {}, graphics = null, tune = null, devApply = null, openSteps = null, account = null, openBowl = null, openRaid = null }) {
+export function createTitle({ sim, slot, audio = null, blackbox = null, setPaused, openSlots, openParty, openCreate, openChronicle, onOpen = () => {}, onPlay = () => {}, graphics = null, tune = null, devApply = null, openSteps = null, account = null, openBowl = null, openRaid = null }) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   const wrap = document.createElement('div'); wrap.id = 'titleWrap'; document.body.appendChild(wrap);
   swallow(wrap);
@@ -195,8 +197,9 @@ export function createTitle({ sim, slot, audio = null, setPaused, openSlots, ope
     return html`<div id="title" class="panel dev">
       <div class="mark small">DEVELOPER</div>
       <div class="grp">Reports</div>
+      ${blackbox && blackbox.note() && html`<div class="devnote crash" role="status">${blackbox.note()} Copy the debug report to send what it was doing.</div>`}
       <div class="snd">
-        <button class="go" key="report" onClick=${copyReport}><span>${copied || 'Copy debug report'}<small>stats, state and quests, for a bug report</small></span><i aria-hidden="true">›</i></button>
+        <button class="go" key="report" onClick=${copyReport}><span>${copied || 'Copy debug report'}<small>stats, state, quests and the recent scene changes, for a bug report</small></span><i aria-hidden="true">›</i></button>
         ${g && html`<div class="set" key="fps"><span>Frame rate on screen<small>frames a second, under ☰</small></span><button class=${'tog' + (g.fps === 'on' ? ' on' : '')} role="switch"
           aria-checked=${g.fps === 'on' ? 'true' : 'false'} aria-label="Frame rate on screen" data-k="fps" onClick=${() => set({ fps: g.fps === 'on' ? 'off' : 'on' })}><i></i></button></div>`}
         ${graphics && graphics.frameTest && html`<button class="go" key="ft" onClick=${() => { close(); setTimeout(() => graphics.frameTest(), 600); }}><span>Frame test<small>about a minute, hands off: each part of the picture timed on this device</small></span><i aria-hidden="true">›</i></button>`}
@@ -287,7 +290,7 @@ export function createTitle({ sim, slot, audio = null, setPaused, openSlots, ope
   // the report to the clipboard; the label says how it went (a HUD toast would sit under this menu)
   let copied = '';
   async function copyReport() {
-    const text = debugReport(sim, { slot, when: new Date().toISOString(), ua: navigator.userAgent, view: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, render: graphics && graphics.status ? graphics.status() : null });
+    const text = debugReport(sim, { slot, when: new Date().toISOString(), ua: navigator.userAgent, view: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, render: graphics && graphics.status ? graphics.status() : null, box: blackbox ? blackbox.text() : '' });
     let ok;
     try { await navigator.clipboard.writeText(text); ok = true; } catch {
       const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';

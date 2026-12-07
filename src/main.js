@@ -12,6 +12,7 @@ import { createGearSheet } from './ui/sheet.js';
 import { SLOTS, activeSlot, setActiveSlot, readSlot, writeSlot, migrateLegacy, createAutosave } from './persist/save.js';
 import { createSlotsWindow } from './ui/slots.js';
 import { createTitle } from './ui/title.js';
+import { createBlackbox } from './ui/blackbox.js';
 import { createCreation } from './ui/create.js';
 import { createFirstSteps, firstOpen } from './ui/firststeps.js';
 import { createPartyScreen } from './ui/partyscreen.js';
@@ -108,6 +109,9 @@ if (DEV) globalThis.__renderer = renderer;   // dev: hit-tests for captures and 
 // its figures' frames, everything over the world, every tap); Luminati draws the world under it (render3d/hybrid.js).
 // Not on the art review's icons and faces (?dev&scene=stage&show=icons|faces), HTML over a hidden game; on the Stage's cast, yes.
 let world3d = null;
+// the flight recorder (ui/blackbox.js): each scene change, the memory it can see, errors, so a page a phone dropped and
+// loaded again can say afterwards what it was doing (the menu's Developer panel, the debug report)
+const blackbox = createBlackbox(sim, { transiting: () => renderer.transiting, stats: () => (world3d && world3d.world && world3d.world.loadStats ? world3d.world.loadStats() : null) });
 // (Luminati only, docs/luminati-only-cleanup.md: a world it can't draw says so, with Retry, instead of staying black)
 const worldFail = createWorldFail({ retry: async () => { if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {}); location.reload(); } });
 // ?world=off (localhost only, kept for the tab: a slot's switch drops the URL's flags; ?world=on ends it): no world drawn,
@@ -238,7 +242,7 @@ const brightness = createBrightness({ sim, graphics, onHold: (p) => { previewPar
 // once the site has an online.json (docs/online-setup.md), read in the background
 let account = null; try { account = createAccount(); } catch (err) { console.warn('[account]', err); }
 if (account && !PREVIEW) loadOnline().then((online) => { if (online) account.setOnline(online); });
-const title = createTitle({ sim, slot: SLOT, audio, setPaused: (on) => { paused = on; }, openSlots: () => slots.open(),
+const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) => { paused = on; }, openSlots: () => slots.open(),
   openParty: () => partyScreen.open(), openCreate: () => cinema.intro(() => { paused = false; creation.open(); }),
   openChronicle: (mode) => { paused = true; cinema.intro(() => title.open(mode)); }, /* (the film holds the game; the menu it goes back to doesn't) */ onPlay: () => { cinema.stopMusic(); catchUp(); },
   onOpen: () => { townMenu.close(); gearSheet.close(); partyScreen.close(); worldMap.close(); if (brightness.isOpen) brightness.close(); },   // the menu comes up over a clear screen
