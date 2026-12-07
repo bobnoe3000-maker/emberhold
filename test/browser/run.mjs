@@ -1282,6 +1282,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const far = await p.evaluate(() => { const s = globalThis.__sim, out = []; const off = s.bus.on('refused', (r) => out.push(r.reason)); s.commands.push({ type: 'rest' }); globalThis.__frame(50); globalThis.__frame(50); if (typeof off === 'function') off();
       return { said: out, view: globalThis.__ui.townMenu.view, h2: document.querySelector('#hubSheet.on h2')?.textContent || '' }; });
     await p.evaluate(() => { const s = globalThis.__sim, pl = s.state.player, a = s.world.arrivals.default; pl.x = pl.px = a.x; pl.y = pl.py = a.y; pl.path = null; }); await run(4);
+    // (the sheet closes on the menu's own frame loop, on real time: waited for, it failed now and then on a loaded box)
+    await p.waitForFunction(() => !document.querySelector('#hubSheet').classList.contains('on'), null, { timeout: 3000 * SLOW }).catch(() => null);
     const gone = await p.evaluate(() => !document.querySelector('#hubSheet').classList.contains('on'));
     // a tap on the world ends a walk to a door
     await p.locator('#hubBar button[data-k="temple"]').tap(); await run(4);
