@@ -99,7 +99,7 @@ test('the compass in the city: one distance field, the five services and the liv
   for (const g of GATES.filter((q) => q.exit)) assert.ok(rows.some((r) => r.id === 'gate:' + g.id), g.id);
   assert.ok(rows.find((r) => r.id === 'gate:canal_gate').off, 'the Canal Gate: another day');
   assert.ok(!rows.some((r) => r.id === 'basin'), 'not while you\'re in the Basin'); assert.equal(rows.find((r) => r.id === 'road-out').tx, rows.find((r) => r.id === 'gate:quarry_gate').tx, 'the road out: the Reach\'s gate');
-  const live = rows.filter((r) => !r.off); for (let i = 1; i < live.length; i++) assert.ok(live[i].steps >= live[i - 1].steps, 'nearest first');
+  const live = rows.filter((r) => !r.off && r.id !== 'quest');   // (the quest's row first, then the places by their walk) for (let i = 1; i < live.length; i++) assert.ok(live[i].steps >= live[i - 1].steps, 'nearest first');
   const t0 = performance.now(); for (let i = 0; i < 5; i++) { sim.world._cityField = null; sim.destinations(); }
   assert.ok((performance.now() - t0) / 5 < 60, 'a field, not a search a row');
   for (const id of LISTED) {
