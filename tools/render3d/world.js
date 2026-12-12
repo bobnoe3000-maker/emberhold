@@ -647,17 +647,20 @@ const famOf = (m, glow) => (glow ? 'glass' : m.emissive && (m.emissive.r + m.emi
 // (a piece laid with x and z swapped, `swap`: a lot's dressed face to the east; a place turned a quarter is built
 // `mirror`ed, town.json, so its dressed side comes round to the south: both turn the piece inside out, so each triangle's
 // winding is put back, or the lit side would shade as its back)
+const SHADOW_MIN = 0.045;   // (kit units: 0.22 of Luminati's)
 const _cswap = new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1), _cmirror = new THREE.Matrix4().makeScale(-1, 1, 1);
 function cityTemplate(e, swap = false) {
   const tk = e.id + (swap ? '|swap' : ''); let t = cityTpl.get(tk); if (t) return t;
   const src = makeBuilding(e.build, e.style, e.seed || 1, false, e.size || null); src.updateMatrixWorld(true);
   const flip = swap ? _cswap : e.mirror ? _cmirror : null;
-  const by = new Map();
+  const by = new Map(), cast = [], smoke = [];
   src.traverse((o) => {
     if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;
     const glow = !!o.userData.glow, m = o.material;
     let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     geo.applyMatrix4(o.matrixWorld);
+    // (round 2) a chimney's mouth: where its smoke rises from (its top's middle; 2 a forge's stack)
+    if (o.userData.smoke) { geo.computeBoundingBox(); const b = geo.boundingBox, p = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2); if (flip) p.applyMatrix4(flip); smoke.push({ p, k: o.userData.smoke }); }
     if (!geo.attributes.normal) geo.computeVertexNormals();
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
     for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
@@ -668,8 +671,15 @@ function cityTemplate(e, swap = false) {
     const key = famOf(m, glow);
     if (!by.has(key)) by.set(key, { key, m, geos: [] });
     by.get(key).geos.push(geo);
+    // (round 2) the sun's pass: the city's masses, positions alone. Not the glass, nor what lies flat on its wall (buildkit.js
+    // pane: its shadow is the wall's), nor the trim: a part whose two lesser sides are both under SHADOW_MIN kit units (a
+    // sill, a window's head and reveal, a baluster, a pot, a crate: their shadows a few texels of the sun's map, an
+    // eighth of a figure). The walls, roofs, cornices, balconies, columns and stacks cast as before
+    if (key !== 'glass' && !o.userData.flat) { geo.computeBoundingBox(); const b = geo.boundingBox, sz = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z].sort((p, q) => p - q);
+      if (sz[1] >= SHADOW_MIN) { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', geo.attributes.position); cast.push(pg); } }
   });
   t = [...by.values()].map(({ key, m, geos }) => { const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const q of geos) if (q !== geo) q.dispose(); return { key, m, geo }; }).filter((q) => q.geo);
+  t.cast = cast.length > 1 ? mergeGeometries(cast) : cast[0] || null; t.smoke = smoke;
   cityTpl.set(tk, t); return t;
 }
 const _ctm = new THREE.Matrix4(), _ctq = new THREE.Quaternion(), _cts = new THREE.Vector3(), _ctp = new THREE.Vector3(), _cty = new THREE.Vector3(0, 1, 0);
@@ -687,20 +697,25 @@ function buildCity(pieces) {
       m.customProgramCacheKey = () => 'kitgrade:city'; }
     made.push(m); mats.set(q.key, m); return m;
   };
-  let tris = 0;
+  let tris = 0, casts = 0; const smoke = [];
   for (const p of pieces) {
     const e = KIT.get(p.id); if (!e) continue;
     const turn = Math.abs(Math.sin(p.rot || 0)) > 0.5 || !!e.faceX, rot = (p.rot || 0) + (e.faceX ? Math.PI / 2 : 0);
     _ctp.set(p.x, p.y ?? GROUND_Y_CITY, p.z); _ctq.setFromAxisAngle(_cty, rot); const nw = e.size ? e.size[0] : 1, nd = e.size ? e.size[1] : 1;   // (a piece built to its own size: scaled only by what's left)
     _cts.set((KIT_UNIT * (turn ? p.sz : p.sx)) / nw, KIT_UNIT * (p.sy || 1), (KIT_UNIT * (turn ? p.sx : p.sz)) / nd);
     _ctm.compose(_ctp, _ctq, _cts);
-    const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`;
-    for (const q of cityTemplate(e, !!p.swap)) {
+    const ck = `${Math.floor(p.x / CITY_CELL)},${Math.floor(p.z / CITY_CELL)}`, T = cityTemplate(e, !!p.swap);
+    for (const q of T) {
       const k = ck + '#' + q.key; let b = cells.get(k); if (!b) cells.set(k, (b = { q, geos: [] }));
       const g = q.geo.clone(); g.applyMatrix4(_ctm); b.geos.push(g); tris += g.attributes.position.count / 3;
-      if (q.key !== 'glass') { let sh = shadows.get(ck); if (!sh) shadows.set(ck, (sh = [])); const pg = new THREE.BufferGeometry(); pg.setAttribute('position', g.attributes.position); sh.push(pg); }
     }
+    if (T.cast) { let sh = shadows.get(ck); if (!sh) shadows.set(ck, (sh = [])); const pg = T.cast.clone(); pg.applyMatrix4(_ctm); sh.push(pg); casts += pg.attributes.position.count / 3; }
+    // (round 2) the lived-in roofs' smoke: a share of the chimneys (a hash of where each stands: the city is lived in by a
+    // twenty-fifth of the people it was built for), every forge stack
+    for (const s of T.smoke) { _csm.copy(s.p).applyMatrix4(_ctm); const h = ((Math.floor(_csm.x * 7.3) * 73856093) ^ (Math.floor(_csm.z * 5.1) * 19349663)) >>> 0;
+      if (s.k === 2 || h % 100 < SMOKE_SHARE) smoke.push(_csm.x, _csm.y, _csm.z, -((h % 89) / 89) * (s.k === 2 ? SMOKE_FORGE : SMOKE_EVERY), s.k); }   // (each its own beat)
   }
+  citySmoke = smoke.length ? new Float32Array(smoke) : null;
   for (const [k, { q, geos }] of cells) {
     const geo = geos.length > 1 ? mergeGeometries(geos) : geos[0]; for (const g of geos) if (g !== geo) g.dispose(); if (!geo) continue;
     const mesh = new THREE.Mesh(geo, famMat(q)); mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = `ember:city:${k}`; root.add(mesh);
@@ -713,13 +728,44 @@ function buildCity(pieces) {
     const mesh = new THREE.Mesh(geo, proxyMat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.name = `ember:cityshadow:${ck}`;
     makeShadowOnly(mesh, [game.lighting.sun]); root.add(mesh);
   }
-  root.userData.stats = { pieces: pieces.length, cells: shadows.size, meshes: root.children.length - shadows.size, tris: Math.round(tris) };
+  root.userData.stats = { pieces: pieces.length, cells: shadows.size, meshes: root.children.length - shadows.size, tris: Math.round(tris), casts: Math.round(casts), smoke: citySmoke ? citySmoke.length / 5 : 0 };
   root.userData.dispose = () => { for (const o of root.children) o.geometry.dispose(); for (const m of made) m.dispose(); };
   cityStats = root.userData.stats;
   return root;
 }
 const GROUND_Y_CITY = 1;   // (convert.js GROUND_Y: the city's ground, a unit up)
 let cityStats = null;
+// ── the city's chimney smoke (docs/art-critic-pass-solmere.md, round 2) ─────────────────────────────────────────────
+// A town house's chimney smokes (Luminati's House.js: a continuous emitter, a draw each); the city's roofs had their stacks
+// and no smoke. Here a share of them (SMOKE_SHARE in a hundred) and every forge stack breathe a puff of Luminati's lit smoke
+// every SMOKE_EVERY s (the forge's SMOKE_FORGE, darker), as Furnace Nine's stack does: bursts into one pool, so all the
+// city's smoke is one draw, its particles two triangles each; only the chimneys near the camera's middle (SMOKE_NEAR
+// units) and in its view, so the CPU walks a few dozen a frame. citySmoke: [x, y, z, timer, kind] a chimney
+const SMOKE_SHARE = 55, SMOKE_EVERY = 0.45, SMOKE_FORGE = 0.3, SMOKE_NEAR = 30;
+let citySmoke = /** @type {Float32Array | null} */ (null);
+const _csm = new THREE.Vector3();
+registerPresets({
+  // a hearth's smoke off a roof: pale, thin, rising and leaning off with the wind (the towns' chimneys' look, Luminati's
+  // `smoke`, a little smaller: the city's stacks are many and close); the pool emberStackSmoke's (the same pool fields)
+  emberChimneySmoke: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.6], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 1, life: [3.6, 5.4], size: [0.32, 0.48], sizeEnd: 3.4, spawnSize: [0.12, 0.04, 0.12], velocity: [0, 0.75, 0], velocityVariance: [0.08, 0.15, 0.08],
+    burstSpeed: [0.02, 0.1], burstUp: [0, 0.1], gravity: 0.06, drag: 0.3, windInfluence: 0.3, spin: [0.1, 0.4], color: '#c8c2ba', alpha: 0.5 },
+  // the Mint's stacks: the forge's, darker and fuller
+  emberForgeStackSmoke: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.6], twinkle: 0, blink: 0, nightVisibility: 0,
+    count: 1, life: [4, 6], size: [0.5, 0.75], sizeEnd: 3.8, spawnSize: [0.2, 0.05, 0.2], velocity: [0, 1.0, 0], velocityVariance: [0.1, 0.2, 0.1],
+    burstSpeed: [0.02, 0.12], burstUp: [0, 0.15], gravity: 0.1, drag: 0.32, windInfluence: 0.35, spin: [0.1, 0.4], color: '#6e6864', alpha: 0.55 },
+});
+/** the city's chimneys breathing, dt s of it (frame, after the figures: _frustum is this frame's) */
+function puffCity(dt) {
+  const P = game?.particles, S = citySmoke; if (!P || !S || !(dt > 0)) return;
+  for (let i = 0; i < S.length; i += 5) {
+    const dx = S[i] - cam.x, dz = S[i + 2] - cam.z; if (dx * dx + dz * dz > SMOKE_NEAR * SMOKE_NEAR) continue;
+    if ((S[i + 3] += dt) < 0) continue;
+    _csm.set(S[i], S[i + 1] + 1.2, S[i + 2]); if (frustumOn && !_frustum.containsPoint(_csm)) { S[i + 3] = 0; continue; }   // (its smoke a little over it in view)
+    _csm.y = S[i + 1]; const forge = S[i + 4] === 2;
+    P.burst(forge ? 'emberForgeStackSmoke' : 'emberChimneySmoke', _csm, 1); S[i + 3] -= forge ? SMOKE_FORGE : SMOKE_EVERY; if (cityStats) cityStats.puffs = (cityStats.puffs || 0) + 1;   // (counted: stats().city)
+  }
+}
 /** The stairs under arches (GDD v1.57, docs/dungeon-stairs-proposal.md option A; the owner, 2026-11-10: "the up and down
  * stairs are too narrow - make them wider and add an arch that slightly glows so its more obvious", then "Option A with
  * the current brightness"; ?stairs=plain the stairs before them): a stone arch over
@@ -4047,7 +4093,7 @@ function buildGreatOak(p) {
 }
 async function placeEnv(list, region) {
   dropEnv(envSprites, KIT_MADE); ringPieces.length = 0; cornice = null; glassFused.clear();
-  envSprites = []; KIT_MADE = new Map(); cityStats = null;
+  envSprites = []; KIT_MADE = new Map(); cityStats = null; citySmoke = null;
   if (!list?.length) { sweepSheets(); return; }
   const sets = region === 'solmere' ? ['env'] : ['env', `town-${region || 'vale'}`], mine = levelId;   // (Solmere: no cards, its pieces merged: buildCity)
   const all = await Promise.all(sets.map((n) => json(`${ASSETS}env/${n}.json`)));
@@ -4167,18 +4213,26 @@ const LAND_NIGHTS = {
   // Mere; its night a smoky blue-grey, the braziers in the ruins and the lit windows its light (convert.js city). Its day
   // taken down a little: the pale flags and walls read near white under Luminati's raw noon
   solmere: { dusk: { sky: '#7a7468', ground: '#6a5a48', sun: '#e8b07a', far: '#8c8478' }, night: { sky: '#4c5262', ground: '#22201e', moon: '#aab2c0', far: '#262a36' }, sat: [0.7, 0.7],
-    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.66, 0.66], sat: 0.85 },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)
+    lift: [1.3, 1.3], shade: [0.02, 0.03, 0.05], dk: 1.6, day: { exposure: [0.62, 0.62], sat: 1.15 },   // (dk: the pale stone took Luminati's dusk to brick red; pulled toward the dust)   // (round 2: the day's saturation 1.15, 0.85 before, and its exposure a step down, 0.66: the warm fill, `noon`, carries the colour)
     // (C5, the C2 sheet's dawn: Luminati's pink dawn on the pale flags read the most magenta of every town's dawn, 25 against
     // their 9–20 (the shot's mean of (R + B) / 2 − G), and its brightest: its dawn too pulled toward the dust and a warm sun)
-    dawn: { sky: '#8c8478', ground: '#6a5a48', sun: '#f2c28a', far: '#a4988a', top: '#8a8a90' } },
+    dawn: { sky: '#8c8478', ground: '#6a5a48', sun: '#f2c28a', far: '#a4988a', top: '#8a8a90' },
+    // (the critic's round 2, docs/art-critic-pass-solmere.md: by day the pale stone took Luminati's blue sky fill and its
+    // blue-white haze, and with the day's saturation taken down read a milky grey beside the towns' warm squares: the
+    // shots' mean saturation 0.15–0.27 against the towns' 0.28–0.46, a fifth brighter. Its day's fill, bounce, sun and far
+    // sky pulled toward the dust and the honey of old stone (`noon`: by the day's share, dayShare), the haze thinned)
+    noon: { sky: '#d2c2a0', ground: '#8a6c4a', sun: '#ffe6bc', far: '#d6c8a8', k: [0.4, 0.4, 0.3, 0.35], fog: 0.72 } },
 };
 const LAND_KF = {};   // (made at a region's first visit: mixHex is defined below)
 const landKF = (r) => (LAND_KF[r] ||= DEFAULT_KEYFRAMES.map((f) => {
   const R = LAND_NIGHTS[r];
   const n = f.night ?? 0, d = f.t >= 16.8 && f.t <= 20.5 ? (1 - 0.5 * n) * (R.dk || 1) : 0;   // (the dusk's share: the blue hour more night's than dusk's; dk: a region's dusk pulled harder)
   const w = R.dawn && f.t > 5 && f.t < 7.5 ? 1 - Math.abs(f.t - 6.3) / 1.2 : 0;   // (a land's own dawn: the pink dawn whole, pre-dawn and sunrise in part)
-  if (n <= 0 && d <= 0 && w <= 0) return f;
+  const dn = R.noon ? dayShare(f.t) : 0;   // (a land's own day: Solmere's, round 2)
+  if (n <= 0 && d <= 0 && w <= 0 && dn <= 0) return f;
   const g = { ...f };
+  if (dn > 0) { const D = R.noon, [ks, kg, ku, kf] = D.k; Object.assign(g, { hemiSky: mixHex(g.hemiSky, D.sky, ks * dn), hemiGround: mixHex(g.hemiGround, D.ground, kg * dn), sun: mixHex(g.sun, D.sun, ku * dn),
+    horizon: mixHex(g.horizon, D.far, kf * dn), bottom: mixHex(g.bottom, D.far, kf * dn), fog: g.fog * (1 - (1 - D.fog) * dn) }); }
   if (w > 0) { const D = R.dawn; Object.assign(g, { hemiSky: mixHex(g.hemiSky, D.sky, 0.7 * w), hemiGround: mixHex(g.hemiGround, D.ground, 0.6 * w), sun: mixHex(g.sun, D.sun, 0.55 * w),
     horizon: mixHex(g.horizon, D.far, 0.5 * w), bottom: mixHex(g.bottom, D.far, 0.55 * w), top: mixHex(g.top, D.top, 0.4 * w) }); }
   const k = (v) => Math.min(0.9, v * d);
@@ -6627,6 +6681,7 @@ const api = {
     }
     for (const [sheet, p] of pools) { const n = used.get(sheet) || 0; for (let i = n; i < p.length; i++) if (p[i].visible) p[i].visible = false; }
     sweepFigures();
+    puffCity(Math.max(0, Math.min(0.1, f.dt || 0)));   // (Solmere's chimneys: round 2)
     // the fight's ground
     const nk = { ring: 0, disc: 0, rim: 0, focus: 0, wfill: 0, wrim: 0, lane: 0, cone: 0, crim: 0, thin: 0, band: 0, wave: 0, shard: 0 };
     for (const r of f.rings || []) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);
@@ -6941,7 +6996,7 @@ const api = {
   ground(x, z) { return game?.tileMap ? game.tileMap.getHeight(x, z) : null; },
   get stats() {
     const shown = (k) => groundPools[k].filter((m) => m.visible).length;
-    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
+    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
       programs: game?.engine?.renderer?.info?.programs?.length ?? null };
   },
 };

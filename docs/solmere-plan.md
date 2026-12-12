@@ -663,6 +663,17 @@ courts, 19 markets, 15 gardens, and 90 shells and 59 yard walls (the empty quart
 fallen); before: 74 tenements, 28 one-storey pieces, 123 shells, 105 yard walls. No place stands squashed now (the
 Exchange was 0.5 of its height, the League's 0.36). Scores and the gates' numbers: the critic doc.
 
+**The art pass, round 2 (2026-12-12; [art-critic-pass-solmere.md](./art-critic-pass-solmere.md#round-2-the-light-the-facade-the-hospice-the-edges)).**
+Round 1's still-open 1–4. The city's day its own (`world.js` `LAND_NIGHTS.solmere.noon`: the sky's fill, the bounce, the
+sun and the haze toward dust and honey by the day's share; the grade's day saturation 1.15, was 0.85; exposure 0.62): the
+day shots' mean saturation 0.15–0.38 → 0.23–0.43 (median 0.245 → 0.296), their warmth (R − B) +1 → +16, dusk and night as they were. Every window set into
+its wall (`buildkit.js` `reveal`), smoke from 88 chimneys and the Mint's stacks (`world.js` `puffCity`: one burst pool, a
+draw), the city's shadow pass the masses alone (the casters 328k → 204k triangles). The Hospice rebuilt round its door
+(the chapel and dome in its frame, the wards' open arcades). The 934 walled cells no lot fits in the lived-in quarters a
+dressed plinth (`ϟ`) with a piece on it each under its cell's ray (`nook`: herbs, pots, goods, wells, shrines, trees,
+lamps; 741 of them); the ruined blocks' 9 still rubble. Scores 7.8 → 8.0; the gates: at most 348 draws and 694k
+triangles (≤ 429 · 725k), the GPU's high 394 → 398 MB, pathing and visibility as before.
+
 ### 13d. C5 as built (2026-12-02)
 
 **Files:** `src/render/others.js` (new, pure: the bands, the plates, the chip, the line heads, the wave as you pass),

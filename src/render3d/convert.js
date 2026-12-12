@@ -177,6 +177,7 @@ export const LEGEND = {
 Object.assign(LEGEND, {
   'ϙ': { top: 'sol_flag', side: 'sol_wall', walkable: true }, 'Ϙ': { top: 'sol_cap', side: 'sol_wall', walkable: false },
   'ϛ': { top: 'sol_dust', side: 'sol_wall', walkable: false },
+  'ϟ': { top: 'sol_cap', side: 'sol_wall', walkable: false },   // (a walled cell no lot fits, in the lived-in quarters: a dressed plinth, its nook on it)
 });
 // the Tidemark's coast (docs/dungeon-looks-plan.md item 7; docs/strand-dungeon.md; painted by world.js, ours): the sea
 // cave's wet black rock ('Σ' its walls, 'Ξ' an outcrop or the isle's rock over a cave) and its shingle ('Π'); the strand's
@@ -724,8 +725,9 @@ function outdoor(w, region) {
 //     the tiles the sim walls, never a walked one (pathing: drawn = walled). Tall at a block's south-east, low at its
 //     north-west (level-design-rules §1: what's up-screen of something tall is hidden; the streets behind a block are
 //     north and west of it), the fill of BLOCK_FILL; every place on its own footprint; a walled cell no piece stands on
-//     raised a step as rubble. Handed to world.js as one list (`city`), merged there by 64-tile cell (plan §10: a cell a
-//     draw a material, culled whole);
+//     raised a step, as rubble in the ruined blocks and as a dressed plinth with its nook in the lived-in ones (`nooks`).
+//     Handed to world.js as one list (`city`), merged there by 64-tile cell (plan §10: a cell a draw a material, culled
+//     whole);
 //   · the walls' parapet, towers between the gates, a gatehouse at each gate, the imperial arch, the breach's broken ends;
 //     the Dry Basin, the Beacon, the aqueduct's piers, the quay's posts and the punt, the coach stand, the signposts and the
 //     the Via's colonnade on its blocks' edges;
@@ -925,9 +927,32 @@ function city(w) {
   shells.forEach((r) => { if (hash('fire', r[0], r[1]) % 3 === 0) brazier((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, true); });
   // the lamps by the services' doors, lit by night (the Lamphall's the hall is named for; the Mint's forge glows always)
   for (const P of w.places || []) if (P.service && P.door) add({ type: 'light', x: X(P.door[0] + 0.5), z: Z(P.door[1] + 0.5), dy: 1.8, color: P.service === 'smith' ? '#ff8a40' : '#ffc070', intensity: P.service === 'smith' ? 3 : 2.4, distance: 6, flicker: 0.1, nightOnly: P.service !== 'smith' });
-  // a walled cell inside the walls with no piece on it: a bank of rubble a unit high (what the sim walls is drawn at a
-  // figure's height: a half-unit step read as ground, pathing.mjs)
-  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) if (!covered[j * W + i] && cellWalled(i, j) && inWalls(x0 + 2 * i, y0 + 2 * j) && heights[j][i] === '2') { heights[j][i] = '4'; tiles[j][i] = 'ϛ'; }
+  // a walled cell inside the walls with no piece on it: raised a unit (what the sim walls is drawn at a figure's height: a
+  // half-unit step read as ground, pathing.mjs). In the ruined blocks a bank of rubble. In the lived-in quarters (the
+  // critic's round 2, docs/art-critic-pass-solmere.md: 934 such cells, the yards' edges, the signposts' corners, the trims
+  // round the forecourts, had all been rubble) a dressed plinth and on it what a busy city leaves at its edges (buildkit.js
+  // nook: herbs, pots, goods, a well, a shrine, a tree in a tub, a lamp over a bench), the tallest the street's ray over the
+  // cell allows above the plinth (the lots' rule, a cell's clearance), chosen by a hash of the cell; a share left bare. A
+  // shrine's niche turned to face the street it's beside (the camera sees +z and +x), and only where one is
+  const ruined = cityBlocks().filter((B) => B.fill === 'shell'), ruinAt = (x, y) => ruined.some((B) => x >= B.x0 - 1 && x < B.x1 + 1 && y >= B.y0 - 1 && y < B.y1 + 1);
+  const nooks = [], NOOKS = Array.from({ length: 8 }, (_, k) => `solmere_nook_${k + 1}`), nookTop = (q) => Math.max(...CITY_PH[q].z, ...CITY_PH[q].x);
+  const NOOK_W = { solmere_nook_1: 3, solmere_nook_2: 3, solmere_nook_3: 3, solmere_nook_4: 1, solmere_nook_5: 3, solmere_nook_6: 2, solmere_nook_7: 1, solmere_nook_8: 2 };   // (a well or a lamp now and then; a shrine wherever it can face its street)
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const tx = x0 + 2 * i, ty = y0 + 2 * j;
+    if (covered[j * W + i] || !cellWalled(i, j) || !inWalls(tx, ty) || heights[j][i] !== '2') continue;
+    heights[j][i] = '4';
+    if (ruinAt(tx, ty)) { tiles[j][i] = 'ϛ'; continue; }
+    tiles[j][i] = 'ϟ';
+    const r = [tx, ty, tx + 2, ty + 2], c = Math.min(clearOf(r), clearOfSubjects(r)), room = tallest(c) - 1, h = hash('nook', i, j);
+    const open = (dx, dy) => { for (let k = 2; k <= 5; k++) if (!blockedAt(tx + dx * k + (dx ? 0 : 1), ty + dy * k + (dy ? 0 : 1))) return true; return false; };   // (the street within a few tiles)
+    const front = open(1, 0) ? 'x' : open(0, 1) ? 'z' : null;
+    const ok = NOOKS.filter((q) => nookTop(q) <= room + 1e-9 && (q !== 'solmere_nook_5' || front));
+    if (!ok.length || h % 100 < 22) continue;                                       // (a share left bare: the plinth alone)
+    let t = Math.floor(h / 128) % ok.reduce((a, q) => a + NOOK_W[q], 0), id = ok[0];
+    for (const q of ok) { if (t < NOOK_W[q]) { id = q; break; } t -= NOOK_W[q]; }
+    put(id, r, { y: GROUND_Y + 1, ...(id === 'solmere_nook_5' && front === 'x' ? { swap: true } : {}) });
+    nooks.push({ id, r, c });
+  }
   // the roads out, fenced on the walled ground either side of them (outside the walls the sim walks only the road: a wall
   // you bump into should be one you see, pathing.mjs)
   for (const r of w.roads || []) {
@@ -953,7 +978,7 @@ function city(w) {
   const sp = w.spawn || w.arrivals?.default || { x: 206.5, y: 222.5 };   // (the arrival: the scene's middle is the Dry Basin, no ground to stand on)
   const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'down' },
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false, batching: CITY_BATCHING } });
-  return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D }, lots: lotStats };
+  return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D }, lots: lotStats, nooks };
 }
 
 // ── a floor's ways up and down (sim/world.js placeStairsUp, placeStairsDown), in Luminati's stair tiles ─────────────────
