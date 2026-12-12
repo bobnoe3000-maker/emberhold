@@ -1,7 +1,7 @@
 // @ts-check
 // fps.js — the frame rate on screen, for testing on the phone (the owner, 2026-11-09: "should we add a menu option to
 // toggle on/off the frame rate so I can monitor?"). Off unless the menu's Graphics turns it on (render3d/settings.js,
-// per device). A small chip under the ☰ button and the top bar: frames a second over the last half second, and the slowest frame's
+// per device). A small chip under the ☰ button and the top bar (and a ring's note under it, while that's up): frames a second over the last half second, and the slowest frame's
 // milliseconds, so a hitch shows even when the average is fine. Presentation only; it takes no taps.
 
 const WINDOW_MS = 500;
@@ -18,10 +18,15 @@ export function createFpsMeter() {
   let on = false, t0 = 0, n = 0, last = 0, worst = 0;
   // under the ☰ button and the whole top bar (its third line, boons and Weakened as chips, comes and goes: placed again at
   // every reading), at the screen's left edge
+  // (the owner, 2026-12-12, a screenshot of it over "Furnace Nine burns at the Vault's mouth · 7:23 left") and under the
+  // notes that stand under the top bar too while they're up: a ring's window (ui/ring.js #ringLine, and its fight's #ringBar)
+  const UNDER = ['ringLine', 'ringBar'];
   const place = () => {
     const b = document.getElementById('menuBtn')?.getBoundingClientRect(), l3 = document.getElementById('hudLine3'), r3 = l3 && l3.childElementCount ? l3.getBoundingClientRect() : null;
+    let top = Math.max(b ? b.bottom : 50, r3 ? r3.bottom : 0);
+    for (const id of UNDER) { const n = document.getElementById(id); if (!n || getComputedStyle(n).display === 'none') continue; const q = n.getBoundingClientRect(); if (q.height > 0) top = Math.max(top, q.bottom); }
     el.style.left = `${Math.round(b ? b.left : 8)}px`;
-    el.style.top = `${Math.round(Math.max(b ? b.bottom : 50, r3 ? r3.bottom : 0) + 6)}px`;
+    el.style.top = `${Math.round(top + 6)}px`;
   };
   addEventListener('resize', () => { if (on) place(); });
   return {

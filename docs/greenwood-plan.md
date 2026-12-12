@@ -556,7 +556,7 @@ tallyman). No new kinds.
 
 **The site:** `root_granary` un-parked: base 56, `perFloor: 3`, two floors, `span: 5`, `band: true`, families
 `['thornway', 'rootvault']`, `bosses: { 1: 'green_warden', 2: 'tithe_reeve' }`. Its door under the oldest oak at the
-Tithe Road's end (`GREENWOOD.granary`).
+Tithe Road's end (`GREENWOOD.granary`). (Stood on the land 2026-12-12, the owner: "The root granery has no visible entrance": the floor's `wgate` at 1.2, the great oak over it, walled behind: `outdoor.js` GRANARY_DOOR, `convert.js`; GDD v1.179.)
 
 **Floor 1, the Tithe Road** (56–58): the prototype made a band floor, as new-dungeons-plan §4.3 has it: the Great Oaks'
 foes thorn-wardens and wolves; the Falls a level up; **the Granary Door** `descent`, with **the Green Warden**.

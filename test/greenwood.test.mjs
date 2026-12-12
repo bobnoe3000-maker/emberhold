@@ -102,3 +102,24 @@ test('the Root Granary drawn: glades in the wood, no walls, the road, the trunks
   assert.ok(!t.tavern.pieces.some((p) => p.k === 'post' || p.k === 'beam' || p.k === 'pier'), "no inn's frame, no crypt's arcade");
   assert.ok(!sprites.some((s) => ['lantern', 'brazier', 'boulder', 'fallen_block', 'brokenpillar'].includes(s.prop)), 'no piece left to a card');
 });
+
+// (the owner, 2026-12-12: "The root granery has no visible entrance") the Root Granary's door stands on the land: its way
+// in open from the Thornway, the gate, its steps and the oak behind it walled (outdoor.js GRANARY_DOOR: what's drawn
+// there, convert.js), the arrival clear, and the compass still walks you in
+test('the Root Granary has its door on the land: walled behind its way in, walked into from the Thornway', async () => {
+  const { createOutdoor, GREENWOOD } = await import('../src/sim/outdoor.js');
+  const { isWalkable } = await import('../src/sim/world.js');
+  const o = createOutdoor(20260807, 'overland', 'greenwood'), E = o.exits.find((e) => e.site === 'root_granary'), [gx, gy] = GREENWOOD.granary;
+  assert.ok(E, 'its way in');
+  for (let y = Math.ceil(E.y0); y < E.y1; y++) assert.ok(isWalkable(o, E.x1 - 0.5, y + 0.5), `the way in open at ${E.x1 - 0.5}, ${y}`);
+  for (const [x, y] of [[E.x0 - 1, gy], [E.x0 - 6, gy], [E.x0 - 10, gy - 4], [E.x0 - 2, gy + 6]]) assert.ok(!isWalkable(o, x + 0.5, y + 0.5), `the gate walled at ${x}, ${y}`);
+  assert.ok(isWalkable(o, o.arrivals.root_granary.x, o.arrivals.root_granary.y), 'the arrival clear');
+  assert.ok(gx > 0);
+  const { createSim } = await import('../src/sim/core.js');
+  const sim = createSim(20260807, undefined, { scene: 'overland', region: 'greenwood' }); sim.tick();
+  const P = sim.state.player; P.x = P.px = 70.5; P.y = P.py = 126.5;   // (on the Thornway, west of Rookstead's way in)
+  const r = sim.destinations().find((q) => q.id === 'site:root_granary');
+  sim.commands.push({ type: 'goto', tx: r.tx, ty: r.ty, near: r.near, then: null, label: r.label, journey: r.journey, site: r.site });
+  for (let i = 0; i < 20 * 120 && sim.world.kind === 'overland'; i++) sim.tick();
+  assert.equal(sim.world.kind, 'dungeon'); assert.equal(sim.world.site, 'root_granary');
+});

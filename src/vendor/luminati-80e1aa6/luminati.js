@@ -35775,8 +35775,8 @@ function $_(e, t = !1) {
 				});
 			}
 		} else if (t.k === "wgate") {
-			let n = mx(t.seed), r = t.x, i = t.z, a = t.y, o = a + 1.4, s = r - 2.1, c = r - 4.8, l = (s + c) / 2, u = s - c, d = 1.3, f = 1.5, p = o + 2.1, m = p + d + .46;
-			e.pushMatrix(new at().makeTranslation(r, a, i).multiply(new at().makeScale(1.45, 1.45, 1.45)).multiply(new at().makeTranslation(-r, -a, -i))), e.tinted([
+			let n = mx(t.seed), r = t.x, i = t.z, a = t.y, o = t.s ?? 1.45, s = a + 1.4, c = r - 2.1, l = r - 4.8, u = (c + l) / 2, d = c - l, f = 1.3, p = 1.5, m = s + 2.1, h = m + f + .46;
+			e.pushMatrix(new at().makeTranslation(r, a, i).multiply(new at().makeScale(o, o, o)).multiply(new at().makeTranslation(-r, -a, -i))), e.tinted([
 				1.3,
 				1.3,
 				1.22
@@ -35795,11 +35795,11 @@ function $_(e, t = !1) {
 				}
 				e.box("wood_ashlar", [
 					2.6,
-					o - (a - .25),
+					s - (a - .25),
 					3.6
 				], { at: [
 					r - 2.1 - 1.3 + .84,
-					(o + a - .25) / 2,
+					(s + a - .25) / 2,
 					i
 				] });
 				for (let t of [-1, 1]) e.box("wood_ashlar", [
@@ -35819,32 +35819,32 @@ function $_(e, t = !1) {
 				for (let t of [-1, 1]) {
 					let r = t > 0 && n(1) < .8, a = r ? 2.6 : 3.8;
 					if (e.box("wood_ashlar", [
-						u,
+						d,
 						a,
-						f
+						p
 					], { at: [
-						l,
-						o + a / 2,
+						u,
+						s + a / 2,
 						i + t * 2.05
 					] }), r) for (let n = 0; n < 3; n++) e.box("wood_ashlar", [
-						u * (.9 - n * .25),
+						d * (.9 - n * .25),
 						.5,
-						f * (.8 - n * .2)
+						p * (.8 - n * .2)
 					], { at: [
-						l - n * .2,
-						o + a + .25 + n * .5,
+						u - n * .2,
+						s + a + .25 + n * .5,
 						i + t * 2.05 - t * n * .12
 					] });
 				}
 				for (let t = 0; t < 9; t++) {
-					let n = t / 9 * Math.PI, r = (t + 1) / 9 * Math.PI, a = 1.48, o = [i + Math.cos(n) * a, p + Math.sin(n) * a], s = [i + Math.cos(r) * a, p + Math.sin(r) * a], c = Math.hypot(s[0] - o[0], s[1] - o[1]);
+					let n = t / 9 * Math.PI, r = (t + 1) / 9 * Math.PI, a = 1.48, o = [i + Math.cos(n) * a, m + Math.sin(n) * a], s = [i + Math.cos(r) * a, m + Math.sin(r) * a], c = Math.hypot(s[0] - o[0], s[1] - o[1]);
 					e.box("wood_ashlar", [
-						u + .1,
+						d + .1,
 						.36,
 						c + .04
 					], {
 						at: [
-							l,
+							u,
 							(o[1] + s[1]) / 2,
 							(o[0] + s[0]) / 2
 						],
@@ -35855,7 +35855,7 @@ function $_(e, t = !1) {
 						]
 					});
 				}
-				let t = s + .02, r = (n, r, i) => {
+				let t = c + .02, r = (n, r, i) => {
 					e.tri("wood_ashlar", [
 						t,
 						n[1],
@@ -35881,41 +35881,41 @@ function $_(e, t = !1) {
 						r[1],
 						r[0]
 					], [n[0] * .5, n[1] * .5], [i[0] * .5, i[1] * .5], [r[0] * .5, r[1] * .5]);
-				}, a = 1.6600000000000001, c = [];
+				}, a = 1.6600000000000001, o = [];
 				for (let e = 0; e <= 8; e++) {
 					let t = e / 8 * Math.PI;
-					c.push([i + Math.cos(t) * a, p + Math.sin(t) * a]);
+					o.push([i + Math.cos(t) * a, m + Math.sin(t) * a]);
 				}
-				for (let e = 0; e < 4; e++) r([i + a, m], c[e], c[e + 1]);
-				for (let e = 4; e < 8; e++) r([i - a, m], c[e], c[e + 1]);
-				r([i + a, m], c[4], [i, m]), r([i - a, m], [i, m], c[4]), e.box("wood_ashlar", [
-					u,
+				for (let e = 0; e < 4; e++) r([i + a, h], o[e], o[e + 1]);
+				for (let e = 4; e < 8; e++) r([i - a, h], o[e], o[e + 1]);
+				r([i + a, h], o[4], [i, h]), r([i - a, h], [i, h], o[4]), e.box("wood_ashlar", [
+					d,
 					.7,
 					4.8
 				], { at: [
-					l,
-					m + .35,
+					u,
+					h + .35,
 					i - .4
 				] }), e.box("wood_ashlar", [
-					u + .3,
+					d + .3,
 					.22,
 					4.3
 				], { at: [
-					l + .05,
-					m + .81,
+					u + .05,
+					h + .81,
 					i - .65
 				] });
 			}), c_ ||= new L({ color: "#0d0a08" }), e.box(c_, [
-				u - .2,
-				p - o + d,
-				2 * d
+				d - .2,
+				m - s + f,
+				2 * f
 			], { at: [
-				l - .2,
-				(o + p + d) / 2,
+				u - .2,
+				(s + m + f) / 2,
 				i
 			] });
 			{
-				let t = s - .12, n = (n, r, i) => {
+				let t = c - .12, n = (n, r, i) => {
 					e.tri(c_, [
 						t,
 						n[1],
@@ -35942,10 +35942,10 @@ function $_(e, t = !1) {
 						r[0]
 					], [0, 0], [0, 1], [1, 0]);
 				};
-				n([i - d, o], [i + d, o], [i + d, p]), n([i - d, o], [i + d, p], [i - d, p]);
+				n([i - f, s], [i + f, s], [i + f, m]), n([i - f, s], [i + f, m], [i - f, m]);
 				for (let e = 0; e < 10; e++) {
 					let t = e / 10 * Math.PI, r = (e + 1) / 10 * Math.PI;
-					n([i, p], [i + Math.cos(t) * d, p + Math.sin(t) * d], [i + Math.cos(r) * d, p + Math.sin(r) * d]);
+					n([i, m], [i + Math.cos(t) * f, m + Math.sin(t) * f], [i + Math.cos(r) * f, m + Math.sin(r) * f]);
 				}
 			}
 			e.box(P_, [
@@ -35953,8 +35953,8 @@ function $_(e, t = !1) {
 				.22,
 				.14
 			], { at: [
-				s - 1.5,
-				o + .5,
+				c - 1.5,
+				s + .5,
 				i + .6
 			] }), e.tinted([
 				.95,
@@ -35962,12 +35962,12 @@ function $_(e, t = !1) {
 				.85
 			], () => {
 				e.box("wood_moss", [
-					u - .1,
+					d - .1,
 					.08,
 					5.6 - 1.4
 				], { at: [
-					l,
-					m + .96,
+					u,
+					h + .96,
 					i - .6
 				] }), e.box("wood_moss", [
 					2.4,
@@ -35975,7 +35975,7 @@ function $_(e, t = !1) {
 					3.3
 				], { at: [
 					r - 2.4,
-					o + .04,
+					s + .04,
 					i
 				] });
 			}), e.tinted([
@@ -35983,11 +35983,11 @@ function $_(e, t = !1) {
 				.62,
 				.56
 			], () => e.tube("bark", [
-				c - 1.6,
+				l - 1.6,
 				a + .2,
 				i + .4
 			], [
-				c - 2,
+				l - 2,
 				a + 6.5,
 				i + .9
 			], 1.5, 1, { segments: 10 })), e.tinted([
@@ -35997,36 +35997,36 @@ function $_(e, t = !1) {
 			], () => {
 				for (let t = 0; t < 6; t++) {
 					let r = i + (t - 2.5) * .9 + (n(t + 3) - .5) * .3, a = [
-						c - 1.4,
-						m + 1.6 + n(t + 5) * .8,
+						l - 1.4,
+						h + 1.6 + n(t + 5) * .8,
 						r * .3 + (i + .4) * .7
 					], o = [
-						l,
-						m + 1,
+						u,
+						h + 1,
 						r
-					], u = [
-						s + .15,
-						m - .2 - n(t + 9) * .6,
+					], s = [
+						c + .15,
+						h - .2 - n(t + 9) * .6,
 						r + (n(t + 11) - .5) * .4
 					];
-					e.tube("wood_mossbark", a, o, .26, .18, { segments: 6 }), e.tube("wood_mossbark", o, u, .18, .06, { segments: 5 });
+					e.tube("wood_mossbark", a, o, .26, .18, { segments: 6 }), e.tube("wood_mossbark", o, s, .18, .06, { segments: 5 });
 				}
 				for (let t of [-1, 1]) {
 					let n = i + t * 2.9;
 					e.tube("wood_mossbark", [
-						c - 1.2,
-						m + .8,
+						l - 1.2,
+						h + .8,
 						n - t * .6
 					], [
-						l,
-						m,
+						u,
+						h,
 						n
 					], .3, .24, { segments: 6 }), e.tube("wood_mossbark", [
-						l,
-						m,
+						u,
+						h,
 						n
 					], [
-						s + .3,
+						c + .3,
 						a + .1,
 						n + t * .5
 					], .24, .08, { segments: 6 });
