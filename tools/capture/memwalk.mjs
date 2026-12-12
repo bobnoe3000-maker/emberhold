@@ -52,6 +52,30 @@ function rss(pids) {
 const b = await chromium.launch({ args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const pid = process.pid;   // (Playwright drives the browser in this process: its processes are ours, node's own left out below)
 const ctx = await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 3 }), p = await ctx.newPage(), errs = [];
+// (2026-12-12) the GPU memory the page holds live, counted at the WebGL calls that make and free buffers and textures, and
+// its highest through each change: what a phone's shared memory carries of the GPU's. The resident memory above is the
+// most this box's browser has held (SwiftShader keeps what it freed): a level let go doesn't show there, it shows here.
+// (Bytes as sized at upload: RGBA 4 a texel, a mipmapped texture's chain a third more; a buffer its bytes.)
+await p.addInitScript(() => {
+  const live = new Map(); let bytes = 0, high = 0;
+  const set = (o, n) => { bytes += n - (live.get(o) || 0); live.set(o, n); if (bytes > high) high = bytes; };
+  const drop = (o) => { const w = live.get(o); if (w !== undefined) { bytes -= w; live.delete(o); } };
+  /** @type {any} */ (globalThis).__gpuMem = { now: () => bytes / 1048576, high: () => { const v = high; high = bytes; return v / 1048576; } };
+  for (const C of [WebGL2RenderingContext, WebGLRenderingContext]) {
+    const P = /** @type {any} */ (C.prototype), o = { bb: P.bindBuffer, bd: P.bufferData, db: P.deleteBuffer, at: P.activeTexture, bt: P.bindTexture, ti: P.texImage2D, ts: P.texStorage2D, ts3: P.texStorage3D, ti3: P.texImage3D, dt: P.deleteTexture };
+    const tex = (gl, t) => gl.__bt && gl.__bt[(gl.__unit || 0) + ':' + (t > 34068 && t < 34075 ? 34067 : t)];
+    P.bindBuffer = function (t, x) { (this.__bb ||= {})[t] = x; return o.bb.apply(this, arguments); };
+    P.bufferData = function (t, d) { const x = this.__bb && this.__bb[t]; if (x) set(x, typeof d === 'number' ? d : d ? d.byteLength : 0); return o.bd.apply(this, arguments); };
+    P.deleteBuffer = function (x) { drop(x); return o.db.apply(this, arguments); };
+    P.activeTexture = function (u) { this.__unit = u; return o.at.apply(this, arguments); };
+    P.bindTexture = function (t, x) { (this.__bt ||= {})[(this.__unit || 0) + ':' + t] = x; return o.bt.apply(this, arguments); };
+    P.texImage2D = function (t, lvl) { const a = arguments, x = tex(this, t); if (x && lvl === 0) { const sr = a[a.length - 1], w = a.length > 6 ? a[3] : sr.width, h = a.length > 6 ? a[4] : sr.height, face = t > 34068 && t < 34075; set(x, (face ? live.get(x) || 0 : 0) + w * h * 4 * (face ? 1 : 1.33)); } return o.ti.apply(this, arguments); };
+    if (o.ts) P.texStorage2D = function (t, l, f, w, h) { const x = tex(this, t); if (x) set(x, w * h * 4 * (l > 1 ? 1.33 : 1) * (t === 34067 ? 6 : 1)); return o.ts.apply(this, arguments); };
+    if (o.ts3) P.texStorage3D = function (t, l, f, w, h, d) { const x = tex(this, t); if (x) set(x, w * h * d * 4); return o.ts3.apply(this, arguments); };
+    if (o.ti3) P.texImage3D = function (t, lvl, f, w, h, d) { const x = tex(this, t); if (x && lvl === 0) set(x, w * h * d * 4); return o.ti3.apply(this, arguments); };
+    P.deleteTexture = function (x) { drop(x); return o.dt.apply(this, arguments); };
+  }
+});
 p.on('pageerror', (e) => errs.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && /luminati|world/i.test(m.text()))) errs.push(`${m.type()}: ${m.text().slice(0, 200)}`); });   // (and what the page says went wrong: a scene change that fails quietly keeps nothing aside)
 await p.goto(`${base}/index.html?dev&notitle&world=on&tod=day&scene=town&region=vale${QUERY ? '&' + QUERY : ''}`, { waitUntil: 'commit' });
@@ -60,12 +84,13 @@ await p.waitForFunction(() => !!globalThis.__sim && !!globalThis.__world3d && gl
 let pids = tree(pid), peak = 0, sampling = true;
 const samples = [];
 (async () => { while (sampling) { const v = rss(pids); samples.push(v); if (v > peak) peak = v; await new Promise((r) => setTimeout(r, 100)); } })();
+let gpuPeak = 0;
 const page = () => p.evaluate(() => { const h = globalThis.__world3d, st = h.world.loadStats(), m = /** @type {any} */ (performance).memory; return { heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, geo: st.geometries, tex: st.textures, kept: st.kept, ahead: st.ahead, last: st.last, kind: globalThis.__sim.world.kind, site: globalThis.__sim.world.site || '' }; });
 const gc = () => p.evaluate(() => { try { /** @type {any} */ (globalThis).gc?.(); } catch { /* none */ } });
 
 /** a scene change: the hero onto the way out (the sheet open through it if asked), until the new scene is drawn and settled */
 async function change(label, where) {
-  pids = tree(pid); const from = samples.length;
+  pids = tree(pid); const from = samples.length; await p.evaluate(() => globalThis.__gpuMem.high());
   if (SHEET) await p.evaluate(() => globalThis.__gear.open(0));
   const n = await p.evaluate(() => globalThis.__world3d.state.loads);
   await p.evaluate(where);
@@ -74,9 +99,10 @@ async function change(label, where) {
   await p.waitForTimeout(2500);   // (the next door built ahead, the figures stood)
   const top = Math.max(...samples.slice(from)); if (SHEET) await p.evaluate(() => globalThis.__gear.close());
   await gc(); await p.waitForTimeout(800); pids = tree(pid);
-  const now = rss(pids), st = await page();
-  const row = { label, peak: top, settled: now, ...st };
-  console.log(`${label.padEnd(28)} peak ${String(top).padStart(5)} MB  settled ${String(now).padStart(5)} MB  heap ${String(st.heap).padStart(4)}  geo ${String(st.geo).padStart(5)}  tex ${String(st.tex).padStart(4)}  kept ${st.kept}  ahead ${st.ahead || '-'}  (${st.last})`);
+  const now = rss(pids), st = await page(), gpuHigh = Math.round(await p.evaluate(() => globalThis.__gpuMem.high())), gpu = Math.round(await p.evaluate(() => globalThis.__gpuMem.now()));
+  if (gpuHigh > gpuPeak) gpuPeak = gpuHigh;
+  const row = { label, peak: top, settled: now, gpuHigh, gpu, ...st };
+  console.log(`${label.padEnd(28)} peak ${String(top).padStart(5)} MB  settled ${String(now).padStart(5)} MB  gpu ${String(gpuHigh).padStart(4)} → ${String(gpu).padStart(4)} MB  heap ${String(st.heap).padStart(4)}  geo ${String(st.geo).padStart(5)}  tex ${String(st.tex).padStart(4)}  kept ${st.kept}  ahead ${st.ahead || '-'}  (${st.last})`);
   return row;
 }
 const toOverland = () => { const s = globalThis.__sim, e = s.world.exits.find((q) => q.to === 'overland'), P = s.state.player; P.x = P.px = (e.x0 + e.x1) / 2; P.y = P.py = (e.y0 + e.y1) / 2; };
@@ -109,7 +135,7 @@ for (let c = 1; c <= CYCLES && !CITY && !REGIONS.length; c++) {
 }
 sampling = false;
 const last = rows.at(-1), firstCycleEnd = REGIONS.length ? rows[1 + REGIONS.length] : rows[4];
-const sum = { peak, startSettled: start.settled, endSettled: last.settled, growthPerCycle: CYCLES > 1 ? Math.round((last.settled - firstCycleEnd.settled) / (CYCLES - 1)) : null, errors: errs };
-console.log(`walk peak ${peak} MB · settled ${start.settled} → ${last.settled} MB · growth a cycle after the first ${sum.growthPerCycle ?? '-'} MB${errs.length ? ' · errors: ' + errs.join(' | ') : ''}`);
+const sum = { peak, gpuPeak, startSettled: start.settled, endSettled: last.settled, growthPerCycle: CYCLES > 1 ? Math.round((last.settled - firstCycleEnd.settled) / (CYCLES - 1)) : null, errors: errs };
+console.log(`walk peak ${peak} MB · gpu at most ${gpuPeak} MB · settled ${start.settled} → ${last.settled} MB · growth a cycle after the first ${sum.growthPerCycle ?? '-'} MB${errs.length ? ' · errors: ' + errs.join(' | ') : ''}`);
 if (OUT) await writeFile(OUT, JSON.stringify({ sheet: SHEET, query: QUERY, rows, ...sum }, null, 1));
 await ctx.close(); await b.close(); srv?.close();
