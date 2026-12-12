@@ -10,7 +10,7 @@ says *Reopening*, the Archive half burned, whole quarters empty. Its buildings w
 buildings, rebuilds the standing city and its places, and scores them again. The ruins (the shells, the breach, the empty
 quarters) stay ruined.
 
-**Status: Implemented** (2026-12-07).
+**Status: Implemented** (2026-12-07; round 2, 2026-12-12: [below](#round-2-the-light-the-facade-the-hospice-the-edges)).
 
 ## How it was measured
 
@@ -242,3 +242,161 @@ triangles** (Thornwick's square, solmere-plan §10).
 6. **The phone:** the owner's Frame test at the Basin at dusk on Low, as for C5.
 7. `bake-env.cjs` run whole would bake the city's new pieces as cards too (they are `nofoot` and unused: the city draws its
    kit in 3D only), as C2 left it.
+
+## Round 2: the light, the facade, the Hospice, the edges
+
+The owner, 2026-12-12: *"do the solmere art pass"*: round 1's still-open items 1–4, the ruins left ruined. Measured as
+round 1 was (the same rig, the same spots and twelve more, and the same gates), the before being the commit before this
+round (ee7340d) served on its own.
+
+![The light by day (the arrival, the Via, the Cardo, the Exchange) and at dusk and by night, before and after](img/solmere-critic/r2-light.jpg)
+
+### 1. The city's daylight (`tools/render3d/world.js` `LAND_NIGHTS.solmere`)
+
+By day the pale stone took Luminati's blue sky fill (`hemiSky` `#a6c8f2` at noon) and its blue-white haze, and with the
+day's saturation taken down to 0.85 it read a milky grey. Measured on the shots (the lower four-fifths of a 390 × 844
+frame, the minimap and the far haze out): the towns' squares by day sit at a mean saturation of 0.28–0.46 and a luma of
+67–76; Solmere's at 0.15–0.27 and 81–100, a fifth brighter and half as coloured.
+
+- A day of its own (`noon`, by the day's share, `dayShare`: whole from 8 to 15.5, gone by 6.5 and 17.5): the sky's fill
+  0.4 of the way to a dusty sand (`#d2c2a0`), the ground's bounce 0.4 to a warm earth, the sun 0.3 to a honeyed white,
+  the far sky (the haze's colour) 0.35 to a dust, and the haze itself thinned to 0.72.
+- The grade's day: saturation 1.15 of the game's (it was 0.85), exposure 0.62 (0.66: the warm fill carries it).
+- Dawn, dusk and night untouched (their keyframes have no day share): the arrival at dusk 50.2 → 51.0 luma, by night 51.8 →
+  53.3, the same saturation to the third place.
+
+| Day shots (mean) | luma | saturation | warmth (R − B) |
+|---|---|---|---|
+| the towns (Thornwick, Ashgate, Tollhaven, Rookstead) | 67–76 | 0.28–0.46 | −11 to +0.4 |
+| Solmere before (11 day shots: the arrival, the five doors, the Via, the Cardo, the Exchange, the e250 street, the Archive) | 80.8–100.2 | 0.151–0.382 (median 0.245) | −5.2 to +5.7 (median +1.2) |
+| Solmere after | 76.3–94.9 | 0.227–0.429 (median 0.296) | +7.1 to +20.6 (median +16.3) |
+
+The city keeps its own character: the brightest of the towns, and now the warm one (old stone in a dry gold light) where
+the others are green and grey; its saturation now in the towns' range, not under it.
+
+### 2. The single facade (`tools/actor-lab/buildkit.js`, the Solmere section)
+
+- **Window reveals as real depth** (`reveal`, `sWin`). A window was its glass on the wall and a dark panel round it for a
+  reveal. Now its opening is framed out from the wall by `REV` (0.03 kit units, 0.15 of Luminati's), an architrave 0.016
+  wide on its face, the jambs' inner faces back to the glass in the darker trim, an arched head's ring and soffit too; the
+  sill and the head a step further out, the flower boxes hung before the sill, the open shutters beside the architrave.
+  The glass sits in the wall's thickness and the sky's light falls on its reveals as on a town house's. A window costs 8
+  triangles more than the dark edge did, an arched one 32; the whole kit 59,760 → 75,426 triangles (the reveals, the
+  Hospice and the new edge pieces).
+- **Smoke on the lived-in roofs** (world.js `puffCity`). A town house's chimney smokes (Luminati's `House.js`, a
+  continuous emitter a house, a draw each). The city's stacks had none. Now 55 in a hundred of the chimney pots (by a hash
+  of where each stands: 88 in the city) and every one of the Mint's forge stacks (darker and fuller) breathe a puff of
+  Luminati's lit smoke every 0.45 s (the forge's 0.3 s), as Furnace Nine's stack does: bursts into one pool, so all the
+  city's smoke is one draw and two triangles a particle, and only the chimneys within 30 units of the camera's middle and
+  in its view are walked each frame.
+- **The sun's pass takes the masses** (world.js `cityTemplate`). To pay for both, the city's shadow proxy (a depth-only
+  mesh a cell, every part's positions) leaves out what lies flat on its wall (`pane`: its shadow is the wall's) and the
+  trim, a part whose two lesser sides are both under 0.045 kit units (a sill, a window's head, a baluster, a pot, a crate:
+  shadows of a few texels of the sun's map). The walls, roofs, cornices, balconies, columns and stacks cast as before. The
+  city's casters, whole: 328k → 204k triangles (its drawn triangles 359k).
+
+### 3. The Grey Sisters' Hospice
+
+![The five services' doors, the Hospice by day and at dusk first, before and after](img/solmere-critic/r2-services.jpg)
+
+Its chapel stood at its far end, out of the frame at its door (the sim's door is the place's middle), and its cloister
+was a wall of dark panels. Rebuilt round its door: the chapel is the middle and the door its own, a tall nave end-on to
+the forecourt under a gable and a pediment, its round-headed door between the Sisters' grey banners and two lamps, a rose
+window over it (lit by night), the bell-cote on the apex, and close behind, in the door's frame, the crossing under a
+copper dome and its lantern; either side the Sisters' wards of two storeys under tile (it was a lead hip, the frame's
+largest grey), herbs at their sills, and before each an open arcade of round arches (`arcade`: piers, the arches' soffits
+and their archivolts in the pale trim, the walk's pale wall, its doors and lamps seen through them) under a terrace of
+pots; the herb garden and the benches where the sick wait before it all. Its heights over its thirds 7.2 · 12.9 · 12.5
+units (it was 7.3 · 10.5 · 9.0); nothing stands behind it, so it stands whole (its `sy` 1, as before). 4,024 triangles
+(2,485).
+
+### 4. The edges (`convert.js` city, `buildkit.js` `nook`)
+
+![The streets and the edges: the e250 street, the Archive, the League's and the Charter's quarters, Aqueduct Street, the Basin, the Quarry Gate](img/solmere-critic/r2-streets.jpg)
+
+The walled cells no lot fits (the yards' edges, the signposts' corners, the trims round the forecourts, round the places
+and along the blocks' ends: 943 cells, 934 of them in the lived-in quarters) were each raised a unit as a bank of dust and
+broken stone. In the lived-in quarters each is now a dressed plinth (`ϟ`: the walls' cap on top, the ashlar on its
+sides) and on it what a busy city leaves at its edges, a cell's piece (size 0.2: a unit of Luminati's), the tallest that
+the street's ray over the cell allows above the plinth (the lots' rule, the cell's clearance; `test/pathing.test.mjs`
+holds every one under it), chosen by a hash of the cell: 182 beds of herbs and flowers, 187 of pots and an urn, 153 of a
+merchant's goods (crates, sacks, jars, a barrel), 45 well-heads, 23 shrines in their niches (a lamp lit before the
+figure; only where one can face its street), 65 cypresses and 56 bays in tubs, 30 street lamps over a bench; 193 left
+bare. The nine cells in the ruined blocks stay rubble, and the empty quarters had none.
+
+### Scores, round 2
+
+| Building | Silhouette | Facade | Scale | Story | What reads now, and what still reads weakly |
+|---|---|---|---|---|---|
+| The fabric (the blocks) | 8 | 8 (7) | 8 | 9 (8) | Every window set in its wall, the roofs smoking here and there; the edges planted, stocked and lit where they were rubble. The low courts' roofs still plain from above |
+| The Lamphall | 8 | 8 (7) | 8 | 8 | Its windows in their reveals, its stacks' smoke; the lead hip over its middle still a flat grey from above |
+| The Palace Rooms | 8 | 8 | 8 | 8 | As round 1, its windows deeper |
+| The Mint Forge | 7 | 7 | 8 | 9 (8) | Its three stacks smoke dark over the forge's glow |
+| The Guild's Chandlery | 7 | 7 | 8 | 7 | Its upper windows in reveals; its bows were the read already |
+| The Grey Sisters' Hospice | 8 (7) | 8 (6) | 8 | 9 (7) | A chapel at its door: pediment, rose window, bell-cote, the dome in the door's frame; the wards' arcades open and pale. At play size an arch of the arcade is two tiles: it reads as a row of arches, not as a cloister |
+| The Exchange | 8 | 7 | 8 | 9 | As round 1 (its stoa is columns, not windows) |
+| The Old Treasury, the Signal Office | 7 | 7 (6) | 8 | 7 | Their barred windows set in the rustication |
+| The Grand Archive | 7 | 7 (6) | 8 | 7 | Its windows in reveals, the burned half's open on the sky |
+| The embassies | 7 | 7 | 8 | 7 | As round 1 |
+| The Dry Basin | 7 | 6 | 7 | 8 | As round 1; the market rows round it now edged with goods and pots |
+| The coach stand | 6 | 5 | 7 | 6 | As round 1 |
+| The edges (new row: round 1's rubble banks) | 6 (2) | 6 (2) | 8 (–) | 8 (2) | Beds, pots, goods, wells, shrines, trees and lamps on a dressed plinth: the city's clutter where it was heaps |
+| **Solmere, the buildings** | **8** | **8** (7) | **8** | **8** | **8.0** (7.8 after round 1, 3.3 before it), against the towns' 7.0 |
+
+(In brackets: round 1's, where it moved.) **Against the towns' bar:** the single facade now matches theirs (8): set
+windows, sills, boxes and shutters, a smoking chimney; it is still a third of a town house's triangles and no texture of
+its own on the trim. The light is not in these scores (round 1 scored the buildings alone), but it was the larger part of
+what read "grey": see the table in 1.
+
+![The towns and Solmere after round 2, by day at the same camera](img/solmere-critic/r2-towns.jpg)
+
+### Measured, round 2
+
+This box, Chromium on SwiftShader, 390 × 844 at DPR 1, by day; the before is ee7340d served on its own, the after this
+round. **The gate: ≤ 429 draws, ≤ 725,000 triangles a frame** (solmere-plan §10).
+
+| `figperf.mjs --city` | Basin | Lamphall | Palace Rooms | Mint Forge | Chandlery | Hospice |
+|---|---|---|---|---|---|---|
+| no stand-ins, before | 217 · 597k | 208 · 570k | 216 · 569k | 193 · 573k | 192 · 559k | 204 · 623k |
+| no stand-ins, after | 222 · 621k | 219 · 605k | 222 · 600k | 200 · 599k | 198 · 585k | 208 · 632k |
+| `--pack 20`, before | 343 · 659k | 336 · 632k | 325 · 612k | 321 · 635k | 320 · 621k | 332 · 685k |
+| `--pack 20`, after | 348 · 683k | 347 · 668k | 331 · 643k | 328 · 661k | 326 · 647k | 336 · 694k |
+
+- **Within the gate everywhere**: at most **348 draws and 694k triangles** (the Hospice with the cap packed round you),
+  81 draws and 31k triangles under. The round costs 4–11 draws (the smoke's pool, and the glass and flat families in a
+  few more cells: the edges' lamps and shrines) and 9–35k triangles a frame. Before the trim left the sun's pass the
+  Basin measured 692k triangles with no one round it: the shadow cut is what keeps the gate.
+- **Frame times** moved with the box (the median 533–700 ms before, 567–683 after, in software GL): read the phone.
+
+| | Before | After |
+|---|---|---|
+| `memwalk.mjs --city`, 3 cycles | walk peak **1,751 MB**, settled 841 → 1,690; growth a cycle after the first 56 MB; **GPU at most 394 MB** (206 MB on the first arrival in Solmere) | walk peak **1,814 MB**, settled 912 → 1,806; growth a cycle after the first 88 MB; **GPU at most 398 MB** (211 MB on the first arrival) |
+| `pathing.mjs solmere` | reach 30,214 · through 58 · over 0 · sunk 0 · invisible 96 (+1,655 short); walks: 65 goals, 63,210 samples, 36 on drawn solid (the same 5 tiles outside the breach and on the shore road), cut 0, grid diff 0 | the same: reach 30,214 · through 58 · over 0 · sunk 0 · invisible 96 (+1,588 short); walks the same, 36 on the same 5 tiles, cut 0, grid diff 0 |
+| `visibility.mjs solmere` | 57 subjects, **0 under 50 %**; 8 under whole, the least 67 % | 57 subjects, **0 under 50 %**; 9 under whole, the least 67 % (the coach's station 100 → 83 %: the top of a figure there behind an edge's piece, within the rule: a man's waist and feet are kept, as every lot's) |
+| `npm run check` | | passes (the replay's hash unchanged, 89684d101ebaea3f: nothing in `src/sim` moved; `test/pathing.test.mjs`: every edge's piece and its plinth under its cell's ray) |
+| the browser suite's Solmere and Luminati sections (15d0, 15d3–15d5, worldfail, render3d; `SLOW=3`) | | all 23 pass (BROWSER_OK; the ground on the overlay 1.69 px at the arrival, 0.37 on the Via) |
+
+- **Memory.** The GPU memory a phone carries (memwalk's `gpu`, the live buffers and textures): its highest through the
+  walk 394 → 398 MB (+1 %), Solmere's first arrival 206 → 211 MB. The resident memory's peak is 63 MB higher, 71 MB of it
+  the walk's start (Thornwick alone, before the city is built: the box); the JS heap on arriving 309 → 326 MB (the kit's
+  templates now each keep their casters, and the edges' 741 pieces). The resident memory's growth a cycle (56 → 88 MB) is
+  the box's SwiftShader (it keeps what it frees, ee7340d); the GPU column's highs a cycle climb the same before and after
+  (323, 360, 394 MB before; 327, 364, 398 after: +37 and +34 MB a cycle both, a trend this round neither made nor
+  changed).
+- **Pathing** is unchanged but for fewer *short* tiles (walled tiles under something lower than a man: 1,655 → 1,588,
+  the edges' plinths now carrying pieces).
+
+## Still open (after round 2)
+
+1. **The phone:** the owner's Frame test at the Basin at dusk on Low, as for C5; the smoke and the reveals at a phone's
+   zoom, read there and not on SwiftShader.
+2. **The Hospice's arcade** reads as a row of arches at play size, not yet as a cloister walk (an arch is two tiles); a
+   deeper walk would want the wards set further back from the forecourt.
+3. **The roofs from above:** the Lamphall's lead hip over its middle and the low courts' flat decks are still plain grey
+   and tan from the camera; a pass on the roofscape (tile on the Lamphall's middle, the decks' clutter) is its own.
+4. **The trim's shadows:** the sills, heads, reveals, balusters, pots and crates no longer cast into the sun's map (the
+   frame's budget: 692k → 621k triangles at the Basin with no one round you). Their contact shading on the walls is the
+   ambient's alone; a cheaper shadow (a baked dark line under each sill) would give it back.
+5. **The headroom:** 81 draws and 31k triangles under the gate at the worst spot (86 and 40k after round 1). The next
+   thing added to the city's frame should take from it, not add.
+6. `pathing.mjs`'s *short* and `bake-env.cjs` (round 1's 5 and 7) as they were.
