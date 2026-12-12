@@ -347,7 +347,12 @@ export function createJournal({ sim, npcName, toast, partyPanel }) {
     track.textContent = '';
     const b = document.createElement('b'), line = document.createElement('span');
     b.textContent = (isMain(def) ? '★ ' : '◆ ') + def.title;          // ★ the main story, ◆ a side quest
-    line.textContent = now.ready ? def.ready : now.objectives.map((o) => `${o.label.split(' ')[0]} ${o.n}/${o.of}`).join(' · ');
+    // (the owner's screenshot, 2026-12-12: "Paid in Full · The 0/1", the Tithe-Reeve's label cut to its first word) one
+    // objective: its whole label, the count first so the line's ellipsis never takes it; several: each one's first word that
+    // isn't an article, with its count
+    const word = (l) => l.split(' ').find((w) => !/^(the|a|an)$/i.test(w)) || l;
+    line.textContent = now.ready ? def.ready : now.objectives.length === 1 ? `${now.objectives[0].n}/${now.objectives[0].of} · ${now.objectives[0].label}`
+      : now.objectives.map((o) => `${word(o.label)} ${o.n}/${o.of}`).join(' · ');
     track.append(b, line);
     track.classList.toggle('ready', now.ready); track.classList.add('on');
   }

@@ -18,7 +18,7 @@
 // §5; the overlands lose a few tiles of their edges).
 // Pure: reads the world, writes nothing to it (presentation only, AGENTS.md rule 2).
 import { ENV_FOOT, DRAWN_FOOT } from '../sim/envfoot.js';
-import { G, REACH, TIDEMARK, HEIGHTS, wallCells, bareTree, homeWalls, isHome, reachKitOf } from '../sim/outdoor.js';
+import { G, REACH, TIDEMARK, HEIGHTS, GRANARY_DOOR, wallCells, bareTree, homeWalls, isHome, reachKitOf } from '../sim/outdoor.js';
 import { FLOOR_Z } from '../sim/level.js';
 import { PROP_LIGHT } from '../render/gsprite.js';
 import { KIT_TINT } from '../render/palette.js';
@@ -662,6 +662,17 @@ function outdoor(w, region) {
   if (region === 'heights' && w.kind === 'overland') stairFoot(w, { x0, y0, W, D, tiles, heights, X, Z, add });   // (H2: the Pilgrims' Stair's door)
   if (region === 'heights' && w.kind === 'overland') cracksLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (H3: the Soulcracks' splits and their door)
   if (region === 'heights' && w.kind === 'overland') heightsDoors(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites });
+  // (the owner, 2026-12-12: "The root granery has no visible entrance") the Root Granary's door under the oldest oak, its
+  // steps' foot on the way in's west edge, facing east up the Thornway: the floor's own gateway (world.js wgate) at the
+  // land's scale, its tithe-lamp lit inside; the oak over it the sim's (outdoor.js GRANARY_DOOR, its walls)
+  if (region === 'greenwood' && w.kind === 'overland') {
+    const E = (w.exits || []).find((e) => e.site === 'root_granary');
+    if (E) {
+      const S = GRANARY_DOOR.s, x = X(E.x0), z = Z((E.y0 + E.y1) / 2);
+      sprites.push({ tavern: { pieces: [{ k: 'wgate', x, z, y: GROUND_Y, s: S, seed: 41 }] } });
+      add({ type: 'light', x: r2(x - 3.2 * S), z, dy: 1.7 * S, color: '#ffb064', intensity: 2.6, distance: 5, flicker: 0.18, nightOnly: false });
+    }
+  }
   if (region === 'heights' && w.kind === 'overland') throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (T6: the causeway of plates and the Throne's half-sunk gate)   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {

@@ -1588,6 +1588,22 @@ function buildTidemark(seed) {
 // empire's tithe barn standing past the fen south of the ford, seen from the road and never entered (a structure, blocked)
 export const GREENWOOD = { entry: [262, 168], hollin: [198, 168], barn: [208, 178], tithebarn: [224, 200], tally: [124, 143], tallyhouse: [124, 136], granary: [30, 122], rookstead: [134, 60],
   ring: [116, 60], stones: [70, 40], clearing: [150, 216], firstbarn: [52, 226] };
+// (the owner, 2026-12-12: "The root granery has no visible entrance") the Root Granary's door on the land, as G5 planned it
+// and never stood it there: the forest floor's own gateway of the empire's (world.js wgate) under the oldest oak, its steps'
+// foot on the way in's west edge, facing east up the Thornway; `s` its scale (the floor's own is 1.45). In tiles from the
+// foot: the steps, the gate and the oak's trunk (world.js's units are two tiles; the piece's numbers times s), walled here
+// so nothing walks through what's drawn; the oak's crown over it is the Greenwood's great oak (buildkit.js greatoak)
+export const GRANARY_DOOR = { s: 1.2 };
+/** the Root Granary door's tiles to wall, from its steps' foot (fx, the way in's west edge) and its middle cy */
+function granaryDoorWalls(o, fx, cy) {
+  const S = GRANARY_DOOR.s * 2, x0 = Math.floor(fx - 5.0 * S), hw = 3.0 * S, tx = fx - 6.6 * S, ty = cy + 0.65 * S, tr = 1.6 * S;
+  for (let y = Math.floor(cy - hw - tr); y <= Math.ceil(cy + hw + tr); y++) for (let x = Math.floor(tx - tr); x < fx; x++) {
+    const inGate = x >= x0 && y + 0.5 >= cy - hw && y + 0.5 <= cy + hw, inTrunk = hypot(x + 0.5 - tx, y + 0.5 - ty) < tr;
+    if (!inGate && !inTrunk) continue;
+    const i = gi(o, x, y); if (i >= 0) { o.blocked[i] = 1; if (o.occ[i] !== 2) o.occ[i] = 1; }
+  }
+  return [tx, ty];
+}
 function buildGreenwood(seed) {
   const o = makeWorld(seed, 'overland', 260, 260, 90), rng = mulberry32(streamSeed(seed, 4460)), B = (t, n = 1) => `greenwood_${t}_${n}`;
   o.name = 'The Greenwood'; o.region = 'greenwood';
@@ -1646,7 +1662,9 @@ function buildGreenwood(seed) {
 
   // THE WOOD (its own stream): oak and birch, thick, the groves' clusters most of it; glades by a slow noise; nothing on a
   // road, a place, the river's water or the view in front of a place; past the edges, all wood
-  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, tallyhouse, granary, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN,
+  const doorFoot = granary[0] - 2, oak = granaryDoorWalls(o, doorFoot, granary[1]);   // (the door under the oldest oak: GRANARY_DOOR)
+  put(o, B('greatoak'), oak[0], oak[1], 'round', 0.2);
+  const keepOut = [entry, hollin, [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, tallyhouse, granary, [doorFoot - 6, granary[1]], oak, rookstead, [rookstead[0] + 10, rookstead[1]], ring, stones, clearing, firstbarn, THORN,
     ...campsOf('greenwood').map((c) => [c.x, c.y])];   // (G6: the spawn points' ground open, as the clearing's is)
   const sights = [[rookstead[0] + 10, rookstead[1]], [hollin[0] + 14, hollin[1]], barn, tithebarn, tally, granary, stones, clearing];
   const wet = (x, y) => { const g = groundAt(o, x, y).g; return g === G.POOL || g === G.WATER || g === G.BANK || g === G.MARSH; };

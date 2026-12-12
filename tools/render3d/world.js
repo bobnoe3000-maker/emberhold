@@ -1804,8 +1804,9 @@ function buildTavern(pieces, ice = false) {
       // the Root Granary's door (forest-2): a broken gateway of the empire's in under the roots, facing east into the glade;
       // five steps up out of the glade to its sill, the opening round-headed and black inside, the tithe-lamp a glint in
       // its dark; one jamb's top broken away; a great oak's roots over it and down its sides; a broken pillar by the steps
-      const R = woodRnd(p.seed), X = p.x, Z = p.z, F = p.y, top = F + 1.4, gx0 = X - 2.1, gx1 = X - 4.8, gx = (gx0 + gx1) / 2, dep = gx0 - gx1, half = 1.3, jw = 1.5, ys = top + 2.1, yT = ys + half + 0.46;
-      b.pushMatrix(new THREE.Matrix4().makeTranslation(X, F, Z).multiply(new THREE.Matrix4().makeScale(1.45, 1.45, 1.45)).multiply(new THREE.Matrix4().makeTranslation(-X, -F, -Z)));   // (round 10: half again as big, to read at a phone's size)
+      // (`s`: its scale; the Greenwood's land has it there too, a little smaller, outdoor.js GRANARY_DOOR)
+      const R = woodRnd(p.seed), X = p.x, Z = p.z, F = p.y, SC = p.s ?? 1.45, top = F + 1.4, gx0 = X - 2.1, gx1 = X - 4.8, gx = (gx0 + gx1) / 2, dep = gx0 - gx1, half = 1.3, jw = 1.5, ys = top + 2.1, yT = ys + half + 0.46;
+      b.pushMatrix(new THREE.Matrix4().makeTranslation(X, F, Z).multiply(new THREE.Matrix4().makeScale(SC, SC, SC)).multiply(new THREE.Matrix4().makeTranslation(-X, -F, -Z)));   // (round 10: half again as big, to read at a phone's size)
       b.tinted([1.3, 1.3, 1.22], () => {   // (round 10: the steps pale, each tread's edge clear)
         for (let k = 0; k < 5; k++) { const yk = F + 0.28 * (k + 1); b.box('wood_ashlar', [0.42, yk - (F - 0.25), 3.4], { at: [X - 0.21 - 0.42 * k, (yk + F - 0.25) / 2, Z] }); }   // (the steps)
         b.box('wood_ashlar', [2.6, top - (F - 0.25), 3.6], { at: [X - 2.1 - 1.3 + 0.84, (top + F - 0.25) / 2, Z] });   // (the sill's landing, run in under the gate)
