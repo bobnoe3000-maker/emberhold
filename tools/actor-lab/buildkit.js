@@ -2819,7 +2819,7 @@ const SOL = () => SOLM ||= (() => {
     cloth: mat(null, '#8a3428'), cloth2: mat(null, '#2c4a5e'), cloth3: mat(null, '#a8843a'), cloth4: mat(null, '#d8ccb0'), cloth5: mat(null, '#4e6a4a'), grey: mat(null, '#8c8a84'),
     shut: [mat(null, '#4f6a58'), mat(null, '#4d5e70'), mat(null, '#7a6038'), mat(null, '#5a4232')],
     leaf: mat(null, '#4a5a2e'), leaf2: mat(null, '#5e7236'), flower: mat(null, '#a84a50'), flower2: mat(null, '#c8a040'), pot: mat(null, '#9a5a3a'), water: mat(null, '#3a4a4c'),
-    fruit: mat(null, '#b8642a'), fruit2: mat(null, '#8a9a3a'), fire: FURNACE(),
+    fruit: mat(null, '#b8642a'), fruit2: mat(null, '#8a9a3a'), fire: FURNACE(), soil: mat(null, '#5a4834'),
   };
 })();
 // ── the parts ──
@@ -2842,8 +2842,9 @@ function obox(w, h, d, m, x = 0, y = 0, z = 0, g) {
 const onF = (f, at, u) => (f === 'z' ? (s, y, o) => [u + s, y, at + o] : (s, y, o) => [at + o, y, u - s]);
 /** triangles in a face's frame: pts a flat list of [s, y, o], three a triangle */
 function fTris(f, at, u, pts, m, g) { const P = onF(f, at, u), p = [], uv = []; for (const q of pts) { p.push(...P(...q)); uv.push(q[0] / TU, q[1] / TU); } return solGeo(p, uv, m, g); }
-/** a panel flat on a face: w × h at s = u, its bottom at y, `o` out */
-function pane(f, at, u, y, w, h, m, g, o = 0.003) { return fTris(f, at, u, [[-w / 2, y, o], [w / 2, y, o], [w / 2, y + h, o], [-w / 2, y, o], [w / 2, y + h, o], [-w / 2, y + h, o]], m, g); }
+/** a panel flat on a face: w × h at s = u, its bottom at y, `o` out (`flat`: it lies on its wall, so its shadow is the
+ *  wall's: the city leaves it out of its shadow pass, world.js cityTemplate) */
+function pane(f, at, u, y, w, h, m, g, o = 0.003) { const p = fTris(f, at, u, [[-w / 2, y, o], [w / 2, y, o], [w / 2, y + h, o], [-w / 2, y, o], [w / 2, y + h, o], [-w / 2, y + h, o]], m, g); if (o < 0.01) p.userData.flat = true; return p; }
 /** a box proud of a face: ww along it, h high, t deep, its back `out` from the face */
 function fbox(f, at, u, y, ww, h, t, m, g, out = 0) { return f === 'z' ? obox(ww, h, t, m, u, y, at + out + t / 2, g) : obox(t, h, ww, m, at + out + t / 2, y, u, g); }
 /** a round head on a face: a half disc w across, its base at y */
@@ -2894,18 +2895,40 @@ function planter(g, x, z, s = 0.07, h = 0.1, y = 0) { const M = SOL(); obox(s, 0
 /** a window on a face: its glass (lit or dark) or its shutters closed or boards, its sill and its head:
  *  kind 'flat' (a lintel) | 'seg' (a cornice head) | 'ped' (a pediment) | 'arch' (a round head) | 'none';
  *  o: { lit, shut (0 open, 1 closed, 2 boarded), sm (the shutters' colour: open shutters beside it), box (flowers), bal (a balcony) } */
+// (the critic's round 2, docs/art-critic-pass-solmere.md: a window was panels on its wall, a dark edge for its reveal,
+// where a town house's windows have real depth. Now its opening is framed out from the wall by REV, an architrave JAMB
+// wide on its face and the jambs' inner faces (and an arched head's soffit) back to the glass, the sill and the head
+// over them a step further out: the glass sits in the wall's thickness, and the sun's shadow and the sky's light fall
+// on its reveals as on a house's. The camera sees the jamb on its own side and the sill; a reveal costs 8 triangles
+// more than the dark edge did, an arched one 32)
+const REV = 0.03, JAMB = 0.016;
+/** a window's reveal: the architrave's jambs on the face, out by REV, and their inner faces back to the wall; an arched
+ *  head's ring and its soffit over them (the sill and the head are the window's own) */
+function reveal(g, f, at, u, y, ww, wh, arch) {
+  const M = SOL(), a = ww / 2, b = a + JAMB, t = REV, y1 = y + wh;
+  fTris(f, at, u, [[-b, y, t], [-a, y, t], [-a, y1, t], [-b, y, t], [-a, y1, t], [-b, y1, t], [a, y, t], [b, y, t], [b, y1, t], [a, y, t], [b, y1, t], [a, y1, t]], M.trim, g);
+  fTris(f, at, u, [[-a, y, 0], [-a, y, t], [-a, y1, t], [-a, y, 0], [-a, y1, t], [-a, y1, 0], [a, y, t], [a, y, 0], [a, y1, 0], [a, y, t], [a, y1, 0], [a, y1, t]], M.trimDk, g);
+  if (!arch) return;
+  const ring = [], soff = [], n = 6;
+  for (let i = 0; i < n; i++) { const a0 = (Math.PI * i) / n, a1 = (Math.PI * (i + 1)) / n, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const p = (r, c, s, o) => [c * r, y1 + s * r, o];
+    ring.push(p(a, c0, s0, t), p(b, c0, s0, t), p(b, c1, s1, t), p(a, c0, s0, t), p(b, c1, s1, t), p(a, c1, s1, t));
+    soff.push(p(a, c0, s0, 0), p(a, c0, s0, t), p(a, c1, s1, t), p(a, c0, s0, 0), p(a, c1, s1, t), p(a, c1, s1, 0)); }
+  fTris(f, at, u, ring, M.trim, g); fTris(f, at, u, soff, M.trimDk, g);
+}
 function sWin(g, f, at, u, y, ww, wh, kind, o = {}) {
   const M = SOL(), shut = o.shut || 0, lit = !shut && !!o.lit;
   if (shut === 1) pane(f, at, u, y, ww, wh, o.sm || M.shut[0], g);
-  else { pane(f, at, u, y - 0.008, ww + 0.022, wh + 0.016, M.shade, g, 0.0015); const gl = pane(f, at, u, y, ww, wh, lit ? M.glass : M.dark, g); gl.userData.glow = lit;   // (its reveal: a dark edge round the glass)
+  else { const gl = pane(f, at, u, y, ww, wh, lit ? M.glass : M.dark, g); gl.userData.glow = lit;
     if (!shut && wh >= 0.18) { pane(f, at, u, y, 0.01, wh, M.trim, g, 0.0045); pane(f, at, u, y + wh * 0.62, ww, 0.01, M.trim, g, 0.0045); }   // (the glazing bars)
     if (shut === 2) for (const k of [0.25, 0.6]) fbox(f, at, u, y + wh * k, ww + 0.02, 0.035, 0.008, M.board, g);
-    else if (o.sm) for (const s of [-1, 1]) pane(f, at, u + s * (ww * 0.78), y, ww * 0.5, wh, o.sm, g, 0.006); }
-  if (kind === 'arch') { const hd = arcHead(f, at, u, y + wh, ww, lit ? M.glass : M.dark, g); hd.userData.glow = lit; fbox(f, at, u, y + wh + ww / 2 - 0.01, 0.03, 0.04, 0.012, M.trim, g); }
-  fbox(f, at, u, y - 0.022, ww + 0.04, 0.022, 0.024, M.trim, g);
-  if (kind === 'flat' || kind === 'ped' || kind === 'seg') fbox(f, at, u, y + wh, ww + (kind === 'seg' ? 0.06 : 0.035), kind === 'seg' ? 0.03 : 0.022, kind === 'seg' ? 0.03 : 0.016, M.trim, g);
-  if (kind === 'ped') pedi(f, at, u, y + wh + 0.022, ww + 0.07, 0.045, M.trim, g, 0.024);
-  if (o.box) { fbox(f, at, u, y - 0.05, ww * 0.95, 0.028, 0.04, M.pot, g); fbox(f, at, u, y - 0.024, ww * 0.85, 0.024, 0.03, o.box === 2 ? M.flower : M.leaf2, g, 0.006); }
+    else if (o.sm) for (const s of [-1, 1]) pane(f, at, u + s * (ww / 2 + JAMB + ww * 0.25), y, ww * 0.5, wh, o.sm, g, 0.006); }   // (open, beside the architrave)
+  reveal(g, f, at, u, y, ww, wh, kind === 'arch');
+  if (kind === 'arch') { const hd = arcHead(f, at, u, y + wh, ww, lit ? M.glass : M.dark, g); hd.userData.glow = lit; fbox(f, at, u, y + wh + ww / 2 + JAMB - 0.01, 0.03, 0.04, REV + 0.008, M.trim, g); }
+  fbox(f, at, u, y - 0.022, ww + 0.05, 0.022, REV + 0.012, M.trim, g);
+  if (kind === 'flat' || kind === 'ped' || kind === 'seg') fbox(f, at, u, y + wh, ww + (kind === 'seg' ? 0.07 : 0.045), kind === 'seg' ? 0.03 : 0.022, REV + (kind === 'seg' ? 0.012 : 0.006), M.trim, g);
+  if (kind === 'ped') pedi(f, at, u, y + wh + 0.022, ww + 0.08, 0.045, M.trim, g, REV + 0.006);
+  if (o.box) { fbox(f, at, u, y - 0.06, ww * 0.95, 0.034, 0.04, M.pot, g, REV + 0.004); fbox(f, at, u, y - 0.026, ww * 0.85, 0.04, 0.03, o.box === 2 ? M.flower : M.leaf2, g, REV + 0.009); }   // (hung before the sill)
   if (o.bal) { const bw = ww + 0.16; fbox(f, at, u, y - 0.03, bw, 0.022, 0.1, M.stone, g); for (const s of [-1, 1]) fbox(f, at, u + s * bw * 0.36, y - 0.07, 0.025, 0.04, 0.05, M.trim, g);
     fbox(f, at, u, y + 0.09, bw, 0.014, 0.012, M.iron, g, 0.085); for (let i = 0; i <= 4; i++) fbox(f, at, u - bw / 2 + 0.006 + (i * (bw - 0.012)) / 4, y - 0.008, 0.01, 0.1, 0.01, M.iron, g, 0.086); }
 }
@@ -3000,12 +3023,29 @@ function balTop(g, x, z, w, d, y, faces = 'zx', h = 0.065) {
     for (let i = 0; i < n; i++) fbox(f, at, u0 - L / 2 + (L * (i + 0.5)) / n, y + 0.02, 0.014, h - 0.016, 0.014, M.trim, g, 0.0); }
   return y + 0.02 + h;
 }
+/** an open arcade on a face (the critic's round 2: the Hospice's cloister): n round arches across L at u0, the face at `at`,
+ *  piers to `ys` where the arches spring, the wall over them to `yt`, `t` deep (its piers and its arches' soffits back
+ *  from the face); what's behind is seen through the arches */
+function arcade(g, f, at, u0, L, n, ys, yt, t, m) {
+  const M = SOL(), bay = L / n, pw = Math.min(0.05, bay * 0.25), ra = bay / 2 - pw / 2, sp = [], so = [], av = [], k = 6;
+  for (let i = 0; i <= n; i++) fbox(f, at, Math.min(u0 + L / 2 - pw / 2, Math.max(u0 - L / 2 + pw / 2, u0 - L / 2 + i * bay)), 0, pw, ys, t, m, g, -t);
+  for (let i = 0; i < n; i++) { const u = u0 - L / 2 + (i + 0.5) * bay, hb = bay / 2, A = (j) => { const a = (Math.PI * j) / k; return [u - u0 + Math.cos(a) * ra, ys + Math.sin(a) * ra, 0]; };
+    const TR = [u - u0 + hb, yt, 0], TL = [u - u0 - hb, yt, 0], T = [u - u0, yt, 0];
+    sp.push(TR, [u - u0 + hb, ys, 0], A(0)); for (let j = 0; j < k / 2; j++) sp.push(TR, A(j), A(j + 1)); sp.push(TR, A(k / 2), T);
+    sp.push(TL, A(k / 2), A(k / 2 + 1)); for (let j = k / 2 + 1; j < k; j++) sp.push(TL, A(j), A(j + 1)); sp.push(TL, A(k), [u - u0 - hb, ys, 0]); sp.push(TL, T, A(k / 2));
+    for (let j = 0; j < k; j++) { const a = A(j), b = A(j + 1); so.push([a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], -t], [a[0], a[1], 0], [b[0], b[1], -t], [a[0], a[1], -t]);
+      const c0 = Math.cos((Math.PI * j) / k), s0 = Math.sin((Math.PI * j) / k), c1 = Math.cos((Math.PI * (j + 1)) / k), s1 = Math.sin((Math.PI * (j + 1)) / k), q = (rr, c, sn) => [u - u0 + c * rr, ys + sn * rr, 0.012];   // (the archivolt, proud in the pale trim: the arches read against the walk's shade)
+      av.push(q(ra, c0, s0), q(ra + 0.02, c0, s0), q(ra + 0.02, c1, s1), q(ra, c0, s0), q(ra + 0.02, c1, s1), q(ra, c1, s1)); } }
+  fTris(f, at, u0, sp, m, g); fTris(f, at, u0, so, M.trimDk, g); fTris(f, at, u0, av, M.trim, g);
+  for (let i = 0; i <= n; i++) fbox(f, at, Math.min(u0 + L / 2 - pw / 2, Math.max(u0 - L / 2 + pw / 2, u0 - L / 2 + i * bay)), ys - 0.02, pw + 0.014, 0.02, 0.016, M.trim, g);   // (the imposts)
+  fbox(f, at, u0, yt - 0.01, L + 0.02, 0.03, 0.03, M.trim, g, -0.015);
+}
 /** a street lamp on the kerb before a lot (an iron post, its lantern lit at dusk with the world's glass), and now and then a
  *  bench or a tub of greenery beside it */
 function kerb(g, r, z1, k = 0.42) { const M = SOL(), zk = (z1 + 0.5) / 2; if (r() < 0.55) { const x = r() < 0.5 ? k : -k; obox(0.02, 0.4, 0.02, M.iron, x, 0, zk, g); obox(0.036, 0.012, 0.036, M.iron, x, 0.4, zk, g); const l = obox(0.034, 0.05, 0.034, M.glass, x, 0.412, zk, g); l.userData.glow = true; obox(0.044, 0.012, 0.044, M.iron, x, 0.462, zk, g); }
   if (r() < 0.35) { const x = (r() - 0.5) * 0.5; obox(0.16, 0.035, 0.04, M.stone, x, 0, zk, g); } else if (r() < 0.3) planter(g, (r() - 0.5) * 0.6, zk, 0.05, 0.08); }
 /** a chimney stack */
-function solChimney(g, x, z, y, h = 0.14, m = SOL().stoneDk) { const M = SOL(); obox(0.06, h, 0.06, m, x, y, z, g); obox(0.075, 0.018, 0.075, M.trim, x, y + h, z, g); obox(0.03, 0.02, 0.03, M.soot, x, y + h + 0.018, z, g); }
+function solChimney(g, x, z, y, h = 0.14, m = SOL().stoneDk) { const M = SOL(); obox(0.06, h, 0.06, m, x, y, z, g); obox(0.075, 0.018, 0.075, M.trim, x, y + h, z, g); obox(0.03, 0.02, 0.03, M.soot, x, y + h + 0.018, z, g).userData.smoke = 1; }   // (its pot: where a lived-in roof's smoke rises, world.js puffCity)
 /** a back range (hidden from the street but on a block's east edge): plain walls, a few windows on +x, a roof */
 function backRange(g, r, x, z, w, d, n, roof, m, o = {}) {
   const M = SOL(), top = sTop(n); obox(w, top, d, m, x, 0, z, g); obox(w + 0.02, 0.02, d + 0.02, M.trim, x, top - 0.01, z, g);
@@ -3190,6 +3230,36 @@ Object.assign(TYPES, {
     else { solGable(g, 0, zc, w, d, top, 0.24, 'z', M.tile, M.rose, 0.03); const oc = new THREE.Mesh(new THREE.CircleGeometry(0.045, 8), M.dark); oc.position.set(0, top + 0.08, z1 + 0.005); g.add(oc); obox(0.12, 0.012, 0.012, M.trim, 0, top + 0.02, z1 + 0.01, g);
       solChimney(g, -0.36, zc - 0.15, top + 0.04, 0.16); solChimney(g, 0.36, zc - 0.15, top + 0.04, 0.16); }
   },
+  // ── the edges (the critic's round 2): a walled cell no lot fits (a yard's edge, a signpost's corner, the trim round a
+  // forecourt) is raised a unit as a dressed plinth (convert.js city, 'ϟ'), and on it what a busy city leaves at its edges,
+  // each its cell (size 0.2: a unit of Luminati's), as tall as the street's ray over it allows (cityheights.js): v1 a bed
+  // of herbs and flowers; v2 pots and an urn; v3 a merchant's goods (crates, sacks, jars, a barrel); v4 a well-head, its
+  // iron and its bucket; v5 a shrine in its niche, a lamp lit before the figure; v6 a cypress or a bay in its tub; v7 a
+  // street lamp over a bench. In the ruined blocks the cell stays a bank of rubble
+  nook(S, g, r, seed) { const M = SOL(), v = ((seed - 1) % 7) + 1, w = S.size[0] - 0.012, d = S.size[1] - 0.012, soil = M.soil;
+    if (v === 1) { obox(w, 0.014, d, M.trim, 0, 0, 0, g); obox(w - 0.024, 0.006, d - 0.024, soil, 0, 0.014, 0, g);
+      for (let i = 0; i < 5; i++) shrub(g, (r() - 0.5) * w * 0.6, (r() - 0.5) * d * 0.6, 0.026 + r() * 0.02, 0.016, [M.leaf, M.leaf2, M.flower, M.flower2, M.leaf2][i], 0.05 + r() * 0.02); return; }
+    if (v === 2) { for (const [px, pz, k] of [[-0.045, -0.04, 1], [0.04, -0.05, 0.8], [-0.04, 0.045, 0.7], [0.05, 0.04, 1.1]]) { const pt = new THREE.Mesh(new THREE.CylinderGeometry(0.026 * k, 0.018 * k, 0.04 * k, 6, 1, true), M.pot); pt.position.set(px, 0.02 * k, pz); g.add(pt);
+        shrub(g, px, pz, 0.035 * k, 0.034 * k, r() < 0.4 ? M.flower : M.leaf2, 0.05 * k); } return; }
+    if (v === 3) { obox(0.06, 0.05, 0.06, M.timber, -0.04, 0, -0.035, g); obox(0.05, 0.04, 0.05, M.timber, -0.035, 0.05, -0.035, g); obox(0.07, 0.025, 0.05, M.cloth4, 0.035, 0, -0.04, g); obox(0.05, 0.02, 0.04, M.cloth4, 0.03, 0.025, -0.04, g);
+      for (const [px, pz] of [[0.04, 0.035], [0.065, 0.06], [0.015, 0.06]]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.05, 6, 1, true), M.pot); j.position.set(px, 0.025, pz); g.add(j); }
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.05, 8, 1, true), M.timber); b.position.set(-0.045, 0.025, 0.045); g.add(b); obox(0.046, 0.004, 0.046, M.beam, -0.045, 0.05, 0.045, g); return; }
+    if (v === 4) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.045, 8, 1, true), M.stone); c.position.set(0, 0.0225, 0); g.add(c); obox(0.08, 0.004, 0.08, M.water, 0, 0.038, 0, g);
+      { const rg = new THREE.Mesh(new THREE.RingGeometry(0.045, 0.062, 8, 1), M.trim); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.046; g.add(rg); }
+      for (const s of [-1, 1]) obox(0.008, 0.13, 0.008, M.iron, s * 0.05, 0.045, 0, g); obox(0.108, 0.008, 0.008, M.iron, 0, 0.175, 0, g); obox(0.016, 0.016, 0.016, M.iron, 0, 0.158, 0, g);
+      obox(0.02, 0.022, 0.02, M.timber, 0.025, 0.12, 0, g); return; }
+    if (v === 5) { obox(0.13, 0.03, 0.06, M.stoneDk, 0, 0, -0.04, g); obox(0.12, 0.2, 0.03, M.stone, 0, 0.03, -0.06, g); pane('z', -0.045, 0, 0.07, 0.06, 0.1, M.shade, g); arcHead('z', -0.045, 0, 0.17, 0.06, M.shade, g);
+      for (const s of [-1, 1]) obox(0.014, 0.15, 0.014, M.trim, s * 0.045, 0.03, -0.04, g); obox(0.13, 0.016, 0.04, M.trim, 0, 0.18, -0.05, g); pedi('z', -0.03, 0, 0.196, 0.13, 0.04, M.trim, g, 0.0);
+      statue(g, 0, -0.055, 0.08, 0.06, M.verd, 0.01); const l = obox(0.014, 0.018, 0.014, M.glass, 0.03, 0.03, -0.01, g); l.userData.glow = true;
+      for (let i = 0; i < 3; i++) shrub(g, -0.04 + i * 0.04, 0.03, 0.02 + r() * 0.012, 0, i === 1 ? M.flower2 : M.flower, 0.026); return; }
+    if (v === 6) { obox(0.06, 0.05, 0.06, M.timber, 0, 0, 0, g); obox(0.066, 0.008, 0.066, M.beam, 0, 0.05, 0, g); obox(0.05, 0.004, 0.05, soil, 0, 0.05, 0, g);
+      if (seed % 2) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.3, 6), M.leaf); c.position.set(0, 0.055 + 0.15, 0); g.add(c); }
+      else { obox(0.008, 0.12, 0.008, M.beam, 0, 0.05, 0, g); shrub(g, 0, 0, 0.13, 0.15, M.leaf2, 0.12); } return; }
+    // v7: a lamp over a bench
+    obox(0.016, 0.3, 0.016, M.iron, 0.05, 0, -0.05, g); obox(0.026, 0.008, 0.026, M.iron, 0.05, 0.3, -0.05, g); const l = obox(0.024, 0.034, 0.024, M.glass, 0.05, 0.308, -0.05, g); l.userData.glow = true; obox(0.032, 0.008, 0.032, M.iron, 0.05, 0.342, -0.05, g);
+    obox(0.15, 0.012, 0.05, M.stone, -0.01, 0.035, 0.03, g); for (const s of [-1, 1]) obox(0.02, 0.035, 0.04, M.stoneDk, -0.01 + s * 0.055, 0, 0.03, g);
+    planter(g, -0.06, -0.05, 0.04, 0.06);
+  },
   // ── the ruins (the empty quarters and the dead lots: these stay fallen) ──
   // a tenement as the old kit had it, its top storey lost and ragged (v3), kept for the empty quarters' edges
   tenement(S, g, r) {
@@ -3357,7 +3427,7 @@ Object.assign(TYPES, {
   mint(S, g, r) { const M = SOL(), [w, d] = solWD(S), zf = d / 2 - 0.1, xn = -w / 2 + w / 3 + 0.08;   // (xn: its north third's edge, built mirrored and turned: kept low)
     const top = solRange(g, r, 0, -0.1, w, d - 0.2, 2, { m: M.stone, mg: M.stoneDk, rust: true, ground: 'rust', door: 0, dk: 'arch', piano: 'arch', upper: 'flat', top: 'cornice', lit: 0.5, box: 0, shutP: 0.1, board: 0, pil: true, bay: 0.3 });
     const hw = w / 2 - xn; hip(g, xn + hw / 2, -0.1, hw - 0.06, d - 0.26, top, 0.62, M.tileDk, 0.02); obox(xn + w / 2 - 0.04, 0.02, d - 0.24, M.deck, (xn - w / 2) / 2, top, -0.1, g);
-    for (const x of [xn + 0.25, xn + 0.85, xn + 1.45]) { obox(0.2, 0.78, 0.2, M.stoneDk, x, top - 0.1, -0.75, g); obox(0.24, 0.04, 0.24, M.trim, x, top + 0.68, -0.75, g); obox(0.14, 0.04, 0.14, M.soot, x, top + 0.72, -0.75, g); }
+    for (const x of [xn + 0.25, xn + 0.85, xn + 1.45]) { obox(0.2, 0.78, 0.2, M.stoneDk, x, top - 0.1, -0.75, g); obox(0.24, 0.04, 0.24, M.trim, x, top + 0.68, -0.75, g); obox(0.14, 0.04, 0.14, M.soot, x, top + 0.72, -0.75, g).userData.smoke = 2; }   // (the forge's: always smoking)
     // the forge's mouth, south of the door
     const fx = 0.78; pane('z', zf, fx, SP, 0.56, 0.38, M.fire, g, 0.004); arcHead('z', zf, fx, SP + 0.38, 0.56, M.fire, g, 0.004);
     for (let i = 0; i < 7; i++) { const a = Math.PI * (i / 6); fbox('z', zf, fx + Math.cos(a) * 0.31, SP + 0.38 + Math.sin(a) * 0.31 - 0.03, 0.06, 0.06, 0.03, M.stone, g); }
@@ -3380,25 +3450,54 @@ Object.assign(TYPES, {
     fbox('z', zf, 0.24, sTop(1) + 0.1, 0.012, 0.012, 0.14, M.iron, g); const cd = fbox('z', zf, 0.24, sTop(1) - 0.08, 0.04, 0.16, 0.04, M.cream, g, 0.1); void cd; const fl = fbox('z', zf, 0.24, sTop(1) + 0.08, 0.02, 0.04, 0.02, M.glass, g, 0.11); fl.userData.glow = true; fbox('z', zf, 0.24, sTop(1) - 0.1, 0.06, 0.02, 0.06, M.gold, g, 0.09);
     for (const x of [-0.95, 0.95]) { obox(0.12, 0.3, 0.05, M.timber, x, 0, zf + 0.06, g); for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) obox(0.012, 0.04, 0.012, M.cream, x - 0.04 + i * 0.027, 0.08 + k * 0.08, zf + 0.09, g); }
     obox(0.1, 0.08, 0.1, M.timber, 0.75, 0, zf + 0.12, g); obox(0.08, 0.07, 0.08, M.timber, 0.75, 0.08, zf + 0.11, g); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 8, 1, true), M.timber); b.position.set(-0.75, 0.06, zf + 0.12); g.add(b); },
-  // the Grey Sisters' Hospice (the temple): two storeys of grey stone round a cloister, its arcade of round arches along the
-  // front and a loggia over it, the chapel at its seen end under a lead dome with a lantern, a bell-cote, the Sisters' grey
-  // banners, an herb garden in pots and the benches where the sick wait
-  hospice(S, g, r) { const M = SOL(), [w, d] = solWD(S), cw = 0.92, mw = w - cw, zf = d / 2 - 0.02;
-    const mx = -w / 2 + mw / 2;
-    const top = solRange(g, r, mx, -0.12, mw, d - 0.24, 2, { m: M.stoneDk, ground: 'blank', door: null, piano: 'arch', upper: 'flat', top: 'cornice', lit: 0.5, box: 0, shutP: 0.15, board: 0, faces: 'z' });
-    hip(g, mx, -0.12, mw, d - 0.24, top, 0.22, M.lead, 0.03);
-    // the arcade: the cloister's round arches on its front, the door in the middle bay
-    const za = (d - 0.24) / 2 - 0.12, n = 6; obox(mw, sTop(1) - SP, 0.24, M.stoneDk, mx, SP, za + 0.12, g);   // (six bays: the fifth's middle is the place's, x 0: the sim's door)
-    for (let i = 0; i < n; i++) { const u = mx - mw / 2 + (mw * (i + 0.5)) / n; pane('z', za + 0.24, u, SP, 0.18, 0.34, M.shade, g); arcHead('z', za + 0.24, u, SP + 0.34, 0.18, M.shade, g); fbox('z', za + 0.24, u, SP + 0.34 + 0.08, 0.03, 0.04, 0.012, M.trim, g);
-      if (i === 4) { sDoor(g, 'z', za + 0.12, u, 0.16, 0.36, 'arch', SP); wallLamp(g, 'z', za + 0.12, u + 0.14, SP + 0.36); } }
-    for (let i = 0; i <= n; i++) fbox('z', za + 0.24, mx - mw / 2 + (mw * i) / n, SP, 0.035, 0.5, 0.016, M.stone, g);
-    // the chapel: a square under a drum and a dome, its door round-headed on the front, the bell-cote over the arcade
-    const cx = w / 2 - cw / 2; const ct = solRange(g, r, cx, 0, cw, d, 2, { m: M.stone, ground: 'arch', door: 0, dk: 'arch', piano: 'arch', upper: 'flat', top: 'cornice', lit: 0.6, box: 0, shutP: 0, board: 0, noShut: true, pil: true });
-    obox(cw - 0.08, 0.06, d - 0.08, M.stone, cx, ct, 0, g); dome(g, cx, 0.3, 0.36, ct + 0.06, 0.14, M.copper, M.stone, true);
-    obox(0.18, 0.4, 0.12, M.stone, mx + 0.4, top + 0.12, -0.12, g); pane('z', -0.06, mx + 0.4, top + 0.3, 0.1, 0.16, M.dark, g); arcHead('z', -0.06, mx + 0.4, top + 0.46, 0.1, M.dark, g); obox(0.06, 0.07, 0.04, M.bronze, mx + 0.4, top + 0.32, -0.12, g); pedi('z', -0.06, mx + 0.4, top + 0.52, 0.2, 0.08, M.stone, g, 0.0);
-    for (const u of [mx - 0.5, mx + 0.5]) { obox(0.1, 0.48, 0.008, M.grey, u, sTop(1) + 0.08, za + 0.24 + 0.01, g); obox(0.12, 0.02, 0.02, M.trim, u, sTop(1) + 0.56, za + 0.25, g); }
-    for (let i = 0; i < 5; i++) planter(g, mx - mw / 2 + 0.2 + i * 0.36, zf - 0.04, 0.07, 0.1);
-    for (const u of [mx - 0.68, mx + 0.2]) obox(0.24, 0.05, 0.06, M.stone, u, 0, za + 0.33, g); },
+  // the Grey Sisters' Hospice (the temple). The critic's round 2 (docs/art-critic-pass-solmere.md): its chapel and dome
+  // stood at the far end and out of the frame at its door (the sim's door is the place's middle), and its cloister was a
+  // wall of dark panels. Now the chapel is the middle and the door is its own: a tall nave end-on to the forecourt under a
+  // gable and pediment, its round-headed door, a rose window, the bell-cote on the apex, the crossing behind under a copper
+  // dome and its lantern; either side the Sisters' wards of two storeys under tile, an open arcade of round arches before
+  // each (the cloister walk: its pale wall, its doors and lamps seen through the arches, under a pent of tile); the herb
+  // garden in pots and the benches where the sick wait before them, the Sisters' grey banners on the chapel's front
+  hospice(S, g, r) { const M = SOL(), [w, d] = solWD(S), zf = d / 2 - 0.02, ww = w / 2 - 0.55, wx = 0.44 + ww / 2, zw = 0.86, za = 1.2, cz = 1.42, H = 1.5;
+    for (const s of [-1, 1]) { const x = s * wx;
+      // a ward: two storeys, its ground floor the walk's wall (cells' doors and windows in a pale plaster), herbs at its sills
+      const t = solRange(g, r, x, (zw - 0.9) / 2, ww, zw + 0.9, 2, { m: M.stone, mg: M.cream, ground: 'door', door: null, piano: 'arch', upper: 'flat', top: 'cornice', lit: 0.5, box: 0.45, shutP: 0.1, board: 0, faces: s > 0 ? 'zx' : 'z', sm: M.shut[0] });
+      hip(g, x, (zw - 0.9) / 2, ww, zw + 0.9, t, 0.2, M.tile, 0.02); solChimney(g, x + s * 0.25, -0.5, t + 0.08, 0.14);
+      // the walk: its floor, the arcade on its front, a terrace over it behind a balustrade (pots of herbs), lamps in it
+      obox(ww, 0.03, za - zw, M.stoneDk, x, 0, (zw + za) / 2, g);
+      arcade(g, 'z', za, x, ww, 4, SP + 0.28, sTop(1) - 0.03, 0.05, M.stone);
+      balTop(g, x, (zw + za) / 2, ww, za - zw, sTop(1) - 0.02, 'z', 0.05); for (const u of [x - ww / 3, x + ww / 3]) planter(g, u, (zw + za) / 2, 0.05, 0.08, sTop(1) + 0.01);
+      for (const u of [x - ww / 4, x + ww / 4]) wallLamp(g, 'z', zw, u, SP + 0.42);
+      obox(0.1, 0.46, 0.008, M.grey, x + s * 0.32, sTop(1) + 0.1, zw + 0.005, g); }
+    // the chapel: its nave end-on to the forecourt, the crossing close behind under the dome (in the door's frame), a lower
+    // apse behind that
+    const xz = 0.5, xd = 0.76, nz = xz + xd / 2, nd = cz - nz;
+    obox(0.88, SP, cz + 0.34, M.plinth, 0, 0, cz / 2 - 0.17, g); obox(0.84, H, nd, M.stone, 0, SP, nz + nd / 2, g);
+    obox(0.88, 0.035, nd + 0.04, M.trim, 0, SP + H - 0.02, nz + nd / 2, g); obox(0.86, 0.022, 0.03, M.trim, 0, SP + SG - 0.01, cz + 0.002, g);
+    solGable(g, 0, nz + nd / 2, 0.84, nd, SP + H + 0.015, 0.3, 'z', M.tile, M.stone, 0.03);
+    pedi('z', cz, 0, SP + H + 0.015, 0.92, 0.32, M.trim, g, 0.02); for (const s of [-1, 1]) fbox('z', cz, s * 0.4, SP, 0.05, H, 0.022, M.trim, g);
+    sDoor(g, 'z', cz, 0, 0.26, 0.5, 'arch', SP); for (const s of [-1, 1]) { fbox('z', cz, s * 0.17, SP, 0.04, 0.5, 0.03, M.trim, g); wallLamp(g, 'z', cz, s * 0.24, SP + 0.46); }
+    // the rose window, its ring and its spokes (lit by night)
+    { const ry = SP + 1.05, rr = 0.13; const ro = new THREE.Mesh(new THREE.CircleGeometry(rr, 10), M.glass); ro.userData.glow = true; ro.position.set(0, ry, cz + 0.004); g.add(ro);
+      const ring = []; for (let i = 0; i < 10; i++) { const a0 = (i / 10) * Math.PI * 2, a1 = ((i + 1) / 10) * Math.PI * 2, P = (q, a) => [Math.cos(a) * q, ry + Math.sin(a) * q, 0.02];
+        ring.push(P(rr, a0), P(rr + 0.03, a0), P(rr + 0.03, a1), P(rr, a0), P(rr + 0.03, a1), P(rr, a1)); } fTris('z', cz, 0, ring, M.trim, g);
+      for (let i = 0; i < 4; i++) box(0.012, rr * 2, 0.01, M.trim, 0, ry - rr, cz + 0.012, g).rotation.z = (i * Math.PI) / 4; }   // (its spokes)
+    for (const s of [-1, 1]) obox(0.09, 0.48, 0.008, M.grey, s * 0.3, SP + SG + 0.06, cz + 0.006, g);
+    // its side's tall windows over the ward's roof, the seen side (+x)
+    for (let i = 0; i < 3; i++) sWin(g, 'x', 0.42, cz - 0.3 - i * 0.36, SP + 1.16, 0.09, 0.2, 'arch', { lit: true });
+    // the bell-cote on the apex: a pier with its arch and the bell, a little pediment over
+    { const by = SP + H + 0.3, bz = cz - 0.06; obox(0.18, 0.24, 0.08, M.stone, 0, by - 0.04, bz, g); pane('z', bz + 0.04, 0, by + 0.02, 0.09, 0.09, M.dark, g); arcHead('z', bz + 0.04, 0, by + 0.11, 0.09, M.dark, g);
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.034, 0.06, 6), M.bronze); bell.position.set(0, by + 0.09, bz + 0.02); g.add(bell); pedi('z', bz + 0.04, 0, by + 0.2, 0.22, 0.07, M.stone, g, 0.0); obox(0.22, 0.02, 0.1, M.trim, 0, by + 0.2, bz, g); }
+    // the crossing and its dome, the apse behind
+    obox(0.84, H + 0.16, xd, M.stone, 0, SP, xz, g); obox(0.88, 0.035, xd + 0.04, M.trim, 0, SP + H + 0.16, xz, g);
+    for (const s of [-1, 1]) fbox('x', 0.42, xz + s * 0.3, SP, 0.05, H + 0.16, 0.022, M.trim, g);
+    dome(g, 0, xz, 0.36, SP + H + 0.19, 0.16, M.copper, M.stone, true);
+    obox(0.6, sTop(1) + 0.2, 0.5, M.stone, 0, SP, xz - xd / 2 - 0.25, g); hip(g, 0, xz - xd / 2 - 0.25, 0.6, 0.5, SP + sTop(1) + 0.2, 0.12, M.tile, 0.02);
+    // the back: a storey of the Sisters' house under tile, closing the cloister
+    const zb = (-d / 2 - 0.9) / 2, db = d / 2 - 0.9; solRange(g, r, 0, zb, w - 0.06, db, 1, { m: M.stoneDk, ground: 'arch', door: null, faces: 'x', top: 'cornice', lit: 0.3 }); hip(g, 0, zb, w - 0.1, db - 0.04, sTop(1) + 0.03, 0.12, M.tileOld, 0.0);
+    // before it: the chapel's steps, the herb garden in pots and the benches where the sick wait
+    obox(0.5, 0.04, 0.12, M.stoneDk, 0, 0, cz + 0.08, g); obox(0.38, 0.025, 0.08, M.stoneDk, 0, 0.04, cz + 0.06, g);
+    for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) planter(g, s * (0.62 + i * 0.3), zf - 0.12, 0.07, 0.11); obox(0.24, 0.05, 0.06, M.stone, s * 0.78, 0, za + 0.12, g); }
+  },
   // the Exchange (its sign still says Reopening): a stoa of ten columns two storeys high across its whole front, the
   // board over its middle under a pediment; behind it the hall's front range of three storeys and an attic under a low
   // copper dome, its middle three storeys, its back a storey of offices (the Palace quarter's signpost looks over them)

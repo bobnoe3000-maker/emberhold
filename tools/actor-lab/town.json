@@ -3383,6 +3383,102 @@
         2.8,
         3.4
       ]
+    },
+    {
+      "id": "solmere_nook_1",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 1,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_2",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 2,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_3",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 3,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_4",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 4,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_5",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 5,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_6",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 6,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_7",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 7,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "id": "solmere_nook_8",
+      "model": "nook",
+      "build": "nook",
+      "style": "solmere",
+      "seed": 13,
+      "nofoot": true,
+      "size": [
+        0.2,
+        0.2
+      ]
     }
   ]
 }

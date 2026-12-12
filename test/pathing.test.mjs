@@ -147,4 +147,8 @@ test('Solmere: every kit piece measured, every lot\'s piece under the rays from 
     if (/_(court|house|insula|palazzo|market|garden)_/.test(L.id)) standing++;
   }
   assert.ok(standing > 150, `${standing} standing lots`);
+  // (the critic's round 2) the walled cells no lot fits, in the lived-in quarters: a plinth a unit high and its nook on it,
+  // the two together under the ray over the cell; the ruined blocks' cells stay rubble
+  assert.ok(c.nooks.length > 400, `${c.nooks.length} nooks`);
+  for (const n of c.nooks) { const top = 1 + Math.max(...CITY_PH[n.id].z, ...CITY_PH[n.id].x); assert.ok(top <= tall(n.c) + 1e-9, `${n.id} at ${n.r} stands ${top} over a street's ray, ${tall(n.c)}`); }
 });
