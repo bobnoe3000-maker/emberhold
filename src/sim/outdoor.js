@@ -25,6 +25,10 @@ import { SIGNPOST_ROWS } from './city.js';
 export const G = { GRASS: 0, DIRT: 1, COBBLE: 2, WATER: 3, BANK: 4, FIELD: 5, MARSH: 6, POOL: 7, DECK: 8, SCREE: 9, SNOW: 10, SAND: 11 };
 const G_MAT = ['grass', 'dirt', 'cobble', 'water', 'bank', 'field', 'marsh', 'pool', 'deck', 'scree', 'snow', 'sand'];   // (v1.150: the Tidemark's beaches and dunes, a sea's fringe)
 const CELL = 8;                         // spatial-index cell, tiles
+// a cell's key as a number, not "cx,cy": groundAt runs millions of times as a land is built, and a string a call was
+// 184 MB of the 1,306 a region change allocated (the owner, 2026-12-12: the game dropped on a phone between regions).
+// Unique for cells within ±1024 of the origin (a land is 256 tiles, 32 cells); the same cells, the same order.
+const cellKey = (cx, cy) => (cy + 1024) * 4096 + (cx + 1024);
 
 // ── geometry helpers ─────────────────────────────────────────────────────────
 function segDist(px, py, s) {
@@ -47,7 +51,7 @@ function buildIndex(o) {
     }
   }
   o.grid = new Map();
-  const add = (cx, cy, item) => { const k = cx + ',' + cy; let a = o.grid.get(k); if (!a) o.grid.set(k, (a = [])); a.push(item); };
+  const add = (cx, cy, item) => { const k = cellKey(cx, cy); let a = o.grid.get(k); if (!a) o.grid.set(k, (a = [])); a.push(item); };
   o.segs.forEach((s, i) => {
     const r = s.w / 2 + 3;
     for (let cy = Math.floor((Math.min(s.y1, s.y2) - r) / CELL); cy <= Math.floor((Math.max(s.y1, s.y2) + r) / CELL); cy++)
@@ -61,7 +65,7 @@ function buildIndex(o) {
 const OUT = { g: 0, t: 0, lat: 0, along: 0, hw: 0, fx: 0, cap: false, track: false };
 export function groundAt(o, gx, gy) {
   const out = OUT; out.g = G.GRASS; out.t = 1; out.lat = 0; out.along = 0; out.hw = 0; out.fx = 0; out.cap = false; out.track = false;
-  const cell = o.grid.get(Math.floor(gx / CELL) + ',' + Math.floor(gy / CELL));
+  const cell = o.grid.get(cellKey(Math.floor(gx / CELL), Math.floor(gy / CELL)));
   let bestRank = 0, roadD = Infinity, riverD = Infinity;                // rank: water 4 > bank 3 > cobble 2 > dirt 1
   let deckD = Infinity, deckQ = null, deckS = null;                      // a boardwalk lies over everything (M8)
   if (cell) {
