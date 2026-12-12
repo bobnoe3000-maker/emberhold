@@ -336,7 +336,7 @@ scene is 380 × 380. **C2 starts with a spike** that decides between:
 | the same at 8, 16, 24 stand-ins, and at each service's door | `figperf.mjs` | each ≤ the Basin's |
 | memory: Thornwick → the Reach → the city → back, 3 times | `memwalk.mjs` (taught the city) | the city's peak ≤ the Vale overland's walk's + 25 %; no growth a cycle |
 | the city's level build | `memwalk.mjs` / hybrid's timing | ≤ 1.5 × the Vale overland's |
-| the phone | the owner's Frame test at the Basin at dusk, Low | **≥ 22 fps** (Thornwick's) |
+| the phone | the owner's Frame test at the Basin at dusk, Low | **≥ 22 fps** (Thornwick's) · **met** 2026-12-12: Low 33–36 fps, High 23–26 (art-critic-pass-solmere.md, round 2) |
 | the sim's build | `test/city.test.mjs` | `createOutdoor(seed, 'city')` ≤ 300 ms in node |
 
 If a gate is missed: the far band as sprites, then the drawn cap 20 → 14, then the day's 48 → 36.

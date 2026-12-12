@@ -388,8 +388,12 @@ round. **The gate: ≤ 429 draws, ≤ 725,000 triangles a frame** (solmere-plan 
 
 ## Still open (after round 2)
 
-1. **The phone:** the owner's Frame test at the Basin at dusk on Low, as for C5; the smoke and the reveals at a phone's
-   zoom, read there and not on SwiftShader.
+1. ~~**The phone**~~ **measured** (the owner, 2026-12-12, after round 2; iPhone, *Apple GPU*, 856 × 1758 drawn at 3×,
+   resolution Balanced, 16 lamp lights, shadow 2048 soft, depth of field soft): **Low 27.7 and 30.3 ms (36 and 33 fps)**,
+   past the plan's gate (≥ 22 fps on Low); High 39.2 and 44.0 ms (26 and 23 fps); as set (High) 42.4 and 40.5 ms (24,
+   25 fps); 0 % of frames at 60 in every row. JavaScript 6.0–6.8 ms a frame of 28–44: the GPU is the limit, as in
+   Thornwick (performance-options.md), and Low is worth 11–14 ms here. Its spot and hour weren't given. The smoke and the
+   reveals at a phone's zoom are still to be read by eye there.
 2. **The Hospice's arcade** reads as a row of arches at play size, not yet as a cloister walk (an arch is two tiles); a
    deeper walk would want the wards set further back from the forecourt.
 3. **The roofs from above:** the Lamphall's lead hip over its middle and the low courts' flat decks are still plain grey
