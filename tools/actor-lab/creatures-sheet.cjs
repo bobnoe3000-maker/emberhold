@@ -48,6 +48,17 @@ const ROWS = [
   { name: 'The First Pilgrim (region boss) · front', key: 'pilgrimf', spec: VAR.pilgrim, height: 2.2, cy: 1.2, half: 1.35, yaw: 0.35, shots: [['Idle', [0.3]], ['Cast', [0.5]], ['Heavy', [0.45]]] },
   { name: 'The First Pilgrim (region boss)', key: 'pilgrim', spec: VAR.pilgrim, height: 2.2, cy: 1.2, half: 1.45, yaw: -0.5, shots: SHOTS },
   { name: 'Gritch, the Foreman (boss)', key: 'foreman', spec: VAR.goblin_foreman, height: 0.86 * 1.3, cy: 0.55, half: 0.8, yaw: -0.5, shots: SHOTS },
+  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's dreads
+  { name: 'The Wickwife · front', key: 'wickwifef', spec: { kind: 'wickwife' }, height: 1.6, cy: 0.85, half: 0.95, yaw: 0.35, shots: [['Idle', [0.5]], ['Cast', [0.6]], ['Heavy', [0.55]]] },
+  { name: 'The Wickwife', key: 'wickwife', spec: { kind: 'wickwife' }, height: 1.6, cy: 0.85, half: 1.0, yaw: -0.5, shots: SHOTS },
+  { name: 'The Sheeted · front', key: 'sheetedf', spec: { kind: 'sheeted' }, height: 0.85, cy: 0.4, half: 0.6, yaw: 0.35, shots: [['Idle', [0.3]], ['Cast', [0.6]], ['Heavy', [0.5]]] },
+  { name: 'The Sheeted', key: 'sheeted', spec: { kind: 'sheeted' }, height: 0.85, cy: 0.4, half: 0.75, yaw: -0.5, shots: SHOTS },
+  { name: 'The Hush · front', key: 'hushf', spec: { kind: 'hush' }, height: 1.25, cy: 0.65, half: 0.72, yaw: 0.35, shots: [['Idle', [0.3]], ['Cast', [0.6]], ['Heavy', [0.5]]] },
+  { name: 'The Hush', key: 'hush', spec: { kind: 'hush' }, height: 1.25, cy: 0.65, half: 0.8, yaw: -0.5, shots: SHOTS },
+  { name: 'The Open Door · front', key: 'opendoorf', spec: { kind: 'opendoor' }, height: 2.0, cy: 1.0, half: 1.1, yaw: 0.35, shots: [['Idle', [0.3]], ['Cast', [0.6]], ['Heavy', [0.5]]] },
+  { name: 'The Open Door', key: 'opendoor', spec: { kind: 'opendoor' }, height: 2.0, cy: 1.0, half: 1.2, yaw: -0.5, shots: SHOTS },
+  { name: 'The Last Word (boss) · front', key: 'lastwordf', spec: { kind: 'lastword' }, height: 1.55 * 1.3, cy: 1.0, half: 1.15, yaw: 0.3, shots: [['Idle', [0.3]], ['Cast', [0.7]], ['Heavy', [0.5]]] },
+  { name: 'The Last Word (boss)', key: 'lastword', spec: { kind: 'lastword' }, height: 1.55 * 1.3, cy: 1.0, half: 1.25, yaw: -0.5, shots: SHOTS },
 ].filter((r) => !arg('only') || arg('only').split(',').includes(r.key));
 // --clips Attack,Heavy [--frames N]: each row through those clips instead, N moments of each (default 6), for reading a
 // motion (the wraith's arms, 2026-11-10); the 'beside a man' cell stays first

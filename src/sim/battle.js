@@ -290,6 +290,34 @@ Object.assign(ENEMIES, {
 Object.assign(ENEMIES, {
   rite_risen: { ...ENEMIES.warrior },
 });
+// (a PROTOTYPE, docs/dream-region-proposal.md: the Lampdream's dreads) built in code (tools/actor-lab/creatures.js), in
+// no family and no site's waves, so no fight the game has fills with them: the Stage's (?dev&scene=stage&show=fx&foes=…)
+// alone. Each a role's mirror, and its tell and the blow it warns of (`dread`: DREAD below, dreadTurn): the Wickwife an
+// elite's (a warrior's body, long arms: the snip, a cone that drains MP), the Sheeted a brute's (the rush down a lane), the
+// Hush a cutthroat's (quick, hard to hit: the blink and the ring of quiet, no skills while it holds), the Open Door a
+// warrior's (the pull down its lane, then the slam: knocked down). The Sleepers the minion's, the Last Word's echoes.
+Object.assign(ENEMIES, {
+  wickwife: { hp: 64, atk: 10.2, def: 5, crit: 6, dodge: 4, interval: 1.6, range: 3.6, speed: 2.8, xp: 17, gold: 3, dread: 'snip' },
+  sheeted:  { hp: 72, atk: 9.6, def: 6, crit: 3, dodge: 0, interval: 1.9, range: 3.0, speed: 2.4, xp: 16, gold: 2, dread: 'rush' },
+  hush:     { hp: 36, atk: 8.8, def: 3, crit: 10, dodge: 12, interval: 1.2, range: 2.8, speed: 3.6, xp: 14, gold: 2, dread: 'hush' },
+  opendoor: { hp: 54, atk: 9.0, def: 7, crit: 4, dodge: 2, interval: 1.7, range: 3.2, speed: 2.6, xp: 15, gold: 3, dread: 'door' },
+  sleeper:  { ...ENEMIES.minion, speed: 2.6 },
+});
+// (a PROTOTYPE) the dreads' tells (dreadTurn): every `every` s (half that for the first) one winds over `wind` s, its feet
+// planted, a shape on the ground filling as the Ring's do (world.js), and lands on whoever of the party is still in it as
+// `hurt` of their max HP (roomTells), with its own after it: the snip takes `mp` of their max MP; the rush carries the
+// Sheeted down its lane to its end and knocks down (`knock` s); the hush blinks the Hush to the far side of the company's
+// back line first, and its ring takes their skills `hushed` s; the door's lane pulls them `pull` tiles toward it, then
+// knocks them down; the words raise `echoes` Sleepers along their lane, never more than `max` up. `reach`: how near its
+// mark must be for it to start one. The cone's arc is the renderer's (world.js CONE_ARC). `lead`: the heavy clip's wind
+// before its impact, so the blow lands with the tell
+export const DREAD = {
+  snip:  { every: 6, wind: 1.1, reach: 4.5, r: 4.4, arc: (2 * Math.PI) / 3, hurt: 0.16, mp: 0.3, lead: 0.55 },
+  rush:  { every: 8, wind: 1.2, reach: 9, r: 9, lane: 2.4, hurt: 0.18, knock: 0.6, lead: 0.5 },
+  hush:  { every: 7, wind: 1.0, reach: 14, r: 3.4, hurt: 0.06, hushed: 2.2, lead: 0.4 },
+  door:  { every: 8, wind: 1.3, reach: 8, r: 8, lane: 2.2, pull: 3.5, hurt: 0.08, knock: 1.4, lead: 0.45 },
+  words: { every: 9, wind: 1.5, reach: 13, r: 12, lane: 2.6, hurt: 0.22, echoes: 2, max: 4, lead: 0.6 },
+};
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
  *  its table says, with the personal space widened to match (SEP_XB), so fighters stand a step apart rather than in each
@@ -530,7 +558,7 @@ export const GOLD_DROP = 0.35;
 //   vents   (the Stoker) every VENTS_S s the floor glows where slag will vent: a tell under each of the company and
 //           VENTS_MORE more about the hall, VENTS_R across, landing VENTS_WIND s later as VENTS_HURT of max HP.
 //           'bossVents' { id, by, x, y, n }
-/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir' | 'standing' | 'attention' | 'verse', escort: string[], once?: boolean, undead?: boolean, heirloom?: string }>} */
+/** @type {Record<string, { name: string, like: string, hp: number, atk: number, def: number, speed?: number, xp: number, gold: number, mech: 'call' | 'kindle' | 'line' | 'swarm' | 'mud' | 'cage' | 'vespers' | 'bells' | 'issue' | 'sluice' | 'chutes' | 'scales' | 'anvil' | 'flee' | 'vents' | 'tide' | 'boarding' | 'shieldwall' | 'canticle' | 'mark' | 'beads' | 'roots' | 'arrears' | 'cornice' | 'choir' | 'standing' | 'attention' | 'verse' | 'words', escort: string[], once?: boolean, undead?: boolean, heirloom?: string, dread?: string }>} */
 // (the owner, 2026-11-28: "retune the bosses themselves so the right party typically finishes around 30-50 % health and
 // someone occasionally goes down"; measured with tools/balance/boss.mjs over every hall: the right party at the hall's
 // level had won 76 of 76, its lowest health a median 71 %, someone down in 4 % of fights) every dungeon hall's boss
@@ -561,6 +589,9 @@ export const BOSSES = {
   goblin_chief: { name: 'Old Skarn', like: 'bruiser', hp: 26, atk: 2.1, def: 1.5, speed: 2.8, xp: 12, gold: 28, mech: 'swarm', escort: ['goblin', 'archer'], heirloom: 'skarns_drum' },
   standard: { name: 'The Standard of the Third Legion', like: 'warrior', hp: 34, atk: 2.2, def: 1.8, speed: 2.3, xp: 14, gold: 30, mech: 'line', escort: ['warrior', 'minion', 'rogue'], undead: true, heirloom: 'the_relief' },
   toadking: { name: 'The Toadking', like: 'reedcutter', hp: 18, atk: 2.1, def: 1.6, speed: 2.6, xp: 12, gold: 30, mech: 'mud', escort: ['gulper', 'fowler'], heirloom: 'the_last_tooth' },   // (v1.83: his gulper, Dumpling, at his side where a reed-cutter stood)
+  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's: the binder who spoke the order, in no site's hall (the Stage's
+  // &boss= alone); its tell and its words a dread's (DREAD.words): no mechanic of a hall's own
+  the_last_word: { name: 'The Last Word', like: 'wickwife', hp: 26, atk: 2.0, def: 1.7, speed: 2.2, xp: 14, gold: 30, mech: 'words', escort: ['sleeper', 'sleeper'], dread: 'words' },
   teague: { name: 'Brother Teague', like: 'harvester', hp: 16, atk: 2.1, def: 1.5, speed: 2.8, xp: 12, gold: 28, mech: 'cage', escort: ['drowned', 'rogue'], once: true, heirloom: 'teagues_name' },
   drowned_choir: { name: 'The Drowned Choir', like: 'cantor', hp: 26, atk: 2.0, def: 1.8, xp: 14, gold: 30, mech: 'vespers', escort: ['cantor', 'cantor', 'drowned'], undead: true, heirloom: 'vespers' },
   abbess_below: { name: 'The Abbess Below', like: 'drowned', hp: 36, atk: 2.5, def: 1.9, speed: 2.5, xp: 14, gold: 32, mech: 'bells', escort: ['drowned', 'cantor'], undead: true, heirloom: 'the_last_office' },
@@ -1001,6 +1032,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       atk: E.atk * atkScale * tough * (elite ? 1.3 : 1) * (B ? B.atk : 1) * (T ? T.atk : 1) * M.foeAtk, def: E.def * scale * (B ? B.def : 1),
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
+    { const dr = B ? B.dread : ENEMIES[k] && ENEMIES[k].dread; if (dr) u.dread = dr; }   // (a PROTOTYPE: the Lampdream's dreads, dreadTurn)
     if (B && B.body) { u.body = B.body; u.anchor = true; }   // (the Kingstone: ground it stands on, never shoved)
     if (B) { u.boss = k; u.called = 0; u.guards = []; u.kindleT = 0; u.swarmT = 0; u.mudT = 0; u.vesT = 0; u.bellT = 0; u.issueT = 0; u.sluiceT = 0; u.sluiceN = 0; u.chuteT = 0; u.scalesT = 0; u.anvilT = 0; u.forging = 0; u.ventsT = 0; u.tideT = 0; u.tideIn = 0; u.tideTold = false; u.mend = 0; u.boardT = 0; u.boards = []; u.wallT = WALL_S - WALL_FIRST; u.cantT = CANT_S - CANT_FIRST; u.singing = 0; u.songHp = 0; u.markT = 0; u.markTold = null; u.markOn = null; u.markEnd = 0; u.beadT = 0; u.beadTold = false; u.beads = 0; u.rootsT = 0; u.shields = 0; u.corniceT = 0; u.choirT = 0; }
     if (B && B.mech === 'standing') { u.hung = true; u.lampT = 0; u.lampTold = null; u.lampDue = 0; u.shieldBy = []; u.anchor = true; }   // (H4: up on its chain; once down, ground nobody stands in)
@@ -1466,12 +1498,14 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         applyHit(by, m, { dmg: Math.max(1, Math.round(statsFor(m).maxHp * t.hurt)), crit: false, raw: true }, true, w, true);
         if (t.knock && alive(m)) { m.knocked = Math.max(m.knocked || 0, t.knock); m.moving = false; }   // (H2: the cornice goes from under them: knocked down)
         if (t.volley) t.volley.tids.push(m.id);
+        if (t.dread) dreadOn(t, m);   // (a PROTOTYPE: a dread's own, past the hurt)
       }
       if (t.allies && battle.allies) for (const m of battle.allies) {   // (T3: the Vessel's lanes burn Lucan too, once he's singing)
         if (!alive(m) || m.bound || !inTell(t, m.x, m.y)) continue;
         hit++; applyHit(by, m, { dmg: Math.max(1, Math.round(statsFor(m).maxHp * t.hurt)), crit: false, raw: true }, true, w, true);
       }
       bus.emit('tellLand', { id: t.id, kind: t.kind, x: t.x, y: t.y, r: t.r, dir: t.kind === 'flame' ? t.dir : null, arc: null, ...(t.kind === 'flame' ? { lane: t.lane } : {}), hit });   // (T3: a flame lane says its line)
+      if (t.dread) dreadAfter(t, w);
       if (t.root) { const e = (w.enemies || []).find((o) => o.id === t.by); bus.emit('bossRoots', { id: e ? e.boss : 'green_warden', by: t.by, x: t.x, y: t.y, landed: true, tids: t.tids || [] }); }
       if (t.volley && --t.volley.left === 0) { const V = t.volley; bus.emit('bossCornice', { id: V.id, by: V.by, x: V.x, y: V.y, landed: true, spans: V.spans, tids: V.tids }); }   // (H2: the rearguard's cornice, once every span of it has gone)
     }
@@ -2481,7 +2515,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function melee(u, tgt, F, dt, w, isParty, move) {
     const body = tgt.body || 0, d = hypot(tgt.x - u.x, tgt.y - u.y) - body, st = station(u, tgt, F.range + body, w);   // (a body's edge is in reach: the Kingstone's)
     const inReach = d <= F.range + 0.25;
-    if (inReach && u.cd <= 0) { u.moving = false; attack(u, tgt, isParty, w, F, isParty ? pickStrike(u, tgt) : null); return; }
+    if (inReach && u.cd <= 0) { u.moving = false; attack(u, tgt, isParty, w, F, isParty && !(u.hushed > 0) ? pickStrike(u, tgt) : null); return; }
     if (u.act > 0.12) { u.moving = false; return; }                     // finishing the swing
     const goal = st || tgt;
     if (hypot(goal.x - u.x, goal.y - u.y) > 0.4 && !(inReach && !st)) move(goal.x, goal.y);
@@ -2499,7 +2533,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     let px = 0, py = 0, near = Infinity;
     for (const e of foes) { const ex = u.x - e.x, ey = u.y - e.y, de = hypot(ex, ey) || 0.01; near = Math.min(near, de); if (de < keep) { const k = (keep - de) / keep; px += (ex / de) * k; py += (ey / de) * k; } }
     if (u.act > 0.12) { u.moving = false; return; }                     // finishing the shot
-    const shoot = () => { u.moving = false; if (u.cd <= 0) attack(u, tgt, isParty, w, F, isParty ? pickStrike(u, tgt) : null); };
+    const shoot = () => { u.moving = false; if (u.cd <= 0) attack(u, tgt, isParty, w, F, isParty && !(u.hushed > 0) ? pickStrike(u, tgt) : null); };
     if (near < keep) {
       if (d <= F.range && u.cd <= 0 && near > 3.4) { shoot(); return; }   // a shot first, while nothing's in reach of you
       const L = hypot(px, py) || 1, ux = px / L, uy = py / L;
@@ -2612,10 +2646,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const d = hypot(tgt.x - m.x, tgt.y - m.y);
     m.fx = tgt.x - m.x; m.fy = tgt.y - m.y;
     if (i === 0 && state.player.moving) return;                        // the hero is yours while you steer
-    if (m.act <= 0.12 && tryInterrupt(m, foes, w, F)) return;          // (Kidney Shot: whenever a wind-up's there to cut)
-    if (m.cd <= 0 && m.act <= 0.12 && tryUtility(m, i, foes, w, F)) return;
+    const quiet = m.hushed > 0;                                        // (a PROTOTYPE: the Hush's ring: no skill, a plain blow)
+    if (!quiet && m.act <= 0.12 && tryInterrupt(m, foes, w, F)) return;          // (Kidney Shot: whenever a wind-up's there to cut)
+    if (!quiet && m.cd <= 0 && m.act <= 0.12 && tryUtility(m, i, foes, w, F)) return;
     if (i === 0) {                                          // …and autobattles when you let go
-      if ((p.steer ?? 1e9) < AUTO_DELAY || !moveHero) { if (d <= F.range + 0.25 && m.cd <= 0) attack(m, tgt, true, w, F, pickStrike(m, tgt)); return; }
+      if ((p.steer ?? 1e9) < AUTO_DELAY || !moveHero) { if (d <= F.range + 0.25 && m.cd <= 0) attack(m, tgt, true, w, F, quiet ? null : pickStrike(m, tgt)); return; }
       // autobattle: take a station, leashed to the room (a ranged hero holds its stand-off instead)
       // a probe steps first (the hero's collision decides the real move); it carries the stride
       // ramp (spd, stepAt) across ticks — a fresh probe restarted it every tick, pinning the
@@ -2748,6 +2783,62 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (isWalkable(w, tx + dx + 0.5, ty + dy + 0.5)) return [tx + dx + 0.5, ty + dy + 0.5];
     }
     return [fx, fy];
+  }
+  // (a PROTOTYPE, docs/dream-region-proposal.md) a dread's turn (DREAD): its tell started when it's due and its mark is in
+  // reach, wound with its feet planted (true: nothing else this tick), its heavy clip timed to land with it
+  function dreadTurn(e, w, dt, targets) {
+    const D = DREAD[e.dread]; if (!D) return false;
+    const T = state.t, live = targets.filter(alive);
+    if (e.dreadTell && !e.dreadTell.done) {
+      const t = e.dreadTell; e.moving = false;
+      if (!t.swung && T >= t.at - D.lead) { t.swung = true; e.atkN = (e.atkN || 0) + 1; e.atkKind = 'heavy'; }
+      return true;
+    }
+    e.dreadT = (e.dreadT ?? D.every * (0.35 + 0.5 * ((e.id * 0.618) % 1))) - dt;   // (the first one staggered by who it is: a wave's all at once read as one)
+    if (e.dreadT > 0 || !live.length) return false;
+    const at = (m) => posOf(m), mk = nearest(e, live.map(at)); if (!mk || hypot(mk.x - e.x, mk.y - e.y) > D.reach) { e.dreadT = 0.5; return false; }
+    e.dreadT = D.every;
+    if (e.dread === 'hush') {
+      // the blink: to the far side of whoever of the company stands furthest back from the fight, a step past them
+      const foes = (w.enemies || []).filter((o) => o.hp > 0 && !o.dead), cx = foes.reduce((a, o) => a + o.x, 0) / foes.length, cy = foes.reduce((a, o) => a + o.y, 0) / foes.length;
+      const back = live.map(at).reduce((a, b) => (hypot(b.x - cx, b.y - cy) > hypot(a.x - cx, a.y - cy) ? b : a));
+      const d = hypot(back.x - cx, back.y - cy) || 1, [bx, by] = onFloor(w, back.x + ((back.x - cx) / d) * 1.6, back.y + ((back.y - cy) / d) * 1.6, e.x, e.y);
+      if (roomAt(w, bx, by) === battle.room) { e.x = e.px = bx; e.y = e.py = by; }
+    }
+    if (!battle.tells) { battle.tells = []; battle.tellN = 0; }
+    const dir = atan2(mk.y - e.y, mk.x - e.x), kind = { snip: 'sweep', rush: 'rush', hush: 'hush', door: 'pull', words: 'words' }[e.dread];
+    const t = { id: ++battle.tellN, kind, x: e.x, y: e.y, r: D.r, dir, ...(D.arc ? { arc: D.arc } : {}), ...(D.lane ? { lane: D.lane } : {}), from: T, at: T + D.wind, hurt: D.hurt, by: e.id, dread: e.dread };
+    battle.tells.push(t); e.dreadTell = t; e.fx = mk.x - e.x; e.fy = mk.y - e.y; e.moving = false;
+    e.atkN = (e.atkN || 0) + 1; e.atkKind = 'cast';                  // (its tell: the Cast clip, the flame guttering, the sheet billowing)
+    bus.emit('tell', { id: t.id, kind, x: t.x, y: t.y, r: t.r, dir, arc: t.arc ?? null, lane: t.lane ?? null, wind: D.wind });
+    bus.emit('dread', { t: 'tell', id: e.dread, by: e.id, x: e.x, y: e.y, tx: mk.x, ty: mk.y });
+    return true;
+  }
+  /** a dread's tell landed on one of the company (roomTells): what it does past the hurt @param {any} t @param {any} m */
+  function dreadOn(t, m) {
+    const D = DREAD[t.dread], p = m === hero() ? state.player : m;
+    if (D.mp) m.mp = Math.max(0, m.mp - statsFor(m).maxMp * D.mp);
+    if (D.hushed) m.hushed = Math.max(m.hushed || 0, D.hushed);
+    if (D.pull) {   // (drawn toward the door down its lane, a step at a time, a wall stopping them)
+      const w = getWorld(), dx = t.x - p.x, dy = t.y - p.y, d = hypot(dx, dy) || 1, go = Math.min(D.pull, Math.max(0, d - 1.4)), n = Math.ceil(go / 0.25);
+      for (let k = 0; k < n; k++) { const nx = p.x + (dx / d) * (go / n), ny = p.y + (dy / d) * (go / n); if (!isWalkable(w, nx, ny)) break; p.x = nx; p.y = ny; }
+      m.x = p.x; m.y = p.y;
+    }
+    if (D.knock && alive(m)) { m.knocked = Math.max(m.knocked || 0, D.knock); m.moving = false; }
+  }
+  /** a dread's tell landed: the Sheeted at its lane's end, the Last Word's echoes risen along its lane @param {any} t @param {any} w */
+  function dreadAfter(t, w) {
+    const e = (w.enemies || []).find((o) => o.id === t.by && o.hp > 0 && !o.dead), D = DREAD[t.dread]; if (!e) return;
+    const ux = cos(t.dir), uy = sin(t.dir);
+    if (t.dread === 'rush') {
+      let gx = e.x, gy = e.y;
+      for (let a = 0.5; a <= t.r; a += 0.5) { const x = t.x + ux * a, y = t.y + uy * a; if (!isWalkable(w, x, y) || roomAt(w, x, y) !== battle.room) break; gx = x; gy = y; }
+      e.x = gx; e.y = gy;
+    } else if (t.dread === 'words') {
+      const up = (w.enemies || []).filter((o) => o.echo === e.id && o.hp > 0 && !o.dead).length, n = Math.max(0, Math.min(D.echoes, D.max - up)), F = fam(w), tough = battle && battle.tower ? towerK() : premiumOf(e.lvl), came = [];
+      for (let k = 0; k < n; k++) { const a = t.r * (k + 1) / (n + 1), [x, y] = onFloor(w, t.x + ux * a, t.y + uy * a, e.x, e.y); const u = foe(w, 'sleeper', e.lvl, x, y, tough, false, F); u.echo = e.id; came.push({ id: u.id, x: u.x, y: u.y }); }
+      if (came.length) bus.emit('dread', { t: 'echoes', id: 'words', by: e.id, x: e.x, y: e.y, reached: came });
+    }
   }
   /** a tell a boss puts on the ground (roomTells lands it) @param {any} e @param {string} kind */
   function tellAt2(e, kind, x, y, r, wind, hurt) {
@@ -3479,7 +3570,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       // you've set them on something
       const focus = (focusId && aim.find((e) => e.id === focusId)) || aim.find((e) => e.shieldBy && !e.hung && e.boss) || vesselFocus(aim);   // (T3: the finale's, below)
       // party AI (in a bout the rival company's too, through the same turn: memberTurn, below)
-      if (!battle.bout) for (const m of state.party) { if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt); if (m.knocked > 0) m.knocked = Math.max(0, m.knocked - dt); }   // (G5: the Green Warden's roots run out; H2: up off the cornice; a bout's are statusTick's)
+      if (!battle.bout) for (const m of state.party) { if (m.rooted > 0) m.rooted = Math.max(0, m.rooted - dt); if (m.knocked > 0) m.knocked = Math.max(0, m.knocked - dt); }
+      for (const m of state.party) if (m.hushed > 0) m.hushed = Math.max(0, m.hushed - dt);   // (a PROTOTYPE: the Hush's quiet runs out)   // (G5: the Green Warden's roots run out; H2: up off the cornice; a bout's are statusTick's)
       state.party.forEach((m, i) => { if (!battle.bout || battle.bout.ours.includes(m)) memberTurn(m, i, aim, w, dt, p, H, focus); });
       if (battle.ring) for (const c of battle.ring.companies) { const lead = c.find(alive); if (lead) c.forEach((m, i) => memberTurn(m, i + 1, aim, w, dt, lead, lead, null)); }
       if (battle.allies) { const lead = battle.allies.find((m) => alive(m) && !m.lucan); if (lead) battle.allies.forEach((m, i) => { if (alive(m) && !m.lucan) memberTurn(m, i + 1, aim, w, dt, lead, lead, null); }); }   // (T3: Lucan never walks or strikes: bound, then singing)   // (a stand's allies: their own first leads them)   // (the Ring: each AI company after its own first)
@@ -3503,6 +3595,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (e.boss) bossMech(e, w, dt);
         if (e.boss && (BOSSES[e.boss].mech === 'standing' || BOSSES[e.boss].mech === 'verse')) { statusTick(e, w, dt); e.moving = false; continue; }   // (T3: nor the Vessel: its lanes are bossMech's)   // (H4: the guard-lamp neither moves nor strikes, its guard does; its venom and holds still run down)
         if (statusTick(e, w, dt)) continue;                                  // (Downed by its poison, or held)
+        if (e.dread && dreadTurn(e, w, dt, targets)) continue;               // (a PROTOTYPE: a dread winding its tell, feet planted)
         if (e.still) { e.moving = false; continue; }                         // (T3: the flame out, the rite-risen stand still)
         if (e.feeder) { const V = w.enemies.find((o) => o.v && o.hp > 0 && !o.dead); if (V) chase(e, V.x, V.y, e.speed * RANKS_WALK * memberSlow(e), dt, w); else e.moving = false; continue; }   // (T3: a rank walking into the pit, eyes on it)
         if (e.forging > 0) { e.moving = false; continue; }                  // (Oruth at his anvil: v1.126)

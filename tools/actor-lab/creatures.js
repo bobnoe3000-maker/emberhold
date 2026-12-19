@@ -1883,7 +1883,290 @@ function vessel(o = {}) {
   return { root: R.mesh(soul, 1.0), clips };
 }
 
-const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp, vessel };
+// ── the Lampdream's dreads (a PROTOTYPE: docs/dream-region-proposal.md) ─────────────────────────────────────────────────
+// What the kept-back sleepers' dream makes of the people who bound them and of the house they were taken from: five
+// silhouettes, each read at the game's size by its outline alone and none like another foe's: a lamp post of a woman, a
+// bedsheet on many feet, a chalk figure with a neck too long, a door on a heron's legs, a hood two men tall. Each its own
+// rig (none walks like a man: a man's clips would make them people) and its own clips, the tell in Cast (the sim plays it
+// as the wind-up: battle.js dread) and the blow it warns of in Heavy.
+const mergeP = (...xs) => xs.reduce((a, b) => ({ q: { ...a.q, ...(b.q || {}) }, p: { ...a.p, ...(b.p || {}) }, s: { ...a.s, ...(b.s || {}) } }), { q: {}, p: {}, s: {} });
+const lathe = (pts, seg, at = V(0, 0, 0), sx = 1, sz = 1) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(Math.max(1e-4, r), y)), segs(seg, 8)); g.scale(sx, 1, sz); g.translate(at.x, at.y, at.z); return g; };
+// a stop-start motion (the Wickwife's): t's progress snapped into `n` jerks, each a quick move and a hold
+const jerk = (t, n) => { const x = t * n, i = Math.floor(x), f = x - i; return (i + ease(0, 0.35, f)) / n; };
+// a ragged hem: a lathe's lowest ring torn by a hash of where it is (the same tear on every face it's on)
+const tatter = (g, below, amt, s = 1) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > below) continue; const a = Math.atan2(P.getZ(i), P.getX(i)); P.setY(i, y + amt * (hash3(Math.round(a * 9), 1, 2, s) - 0.2)); } return g; };
+
+// 1. The Wickwife: a woman as tall and thin as a lamp post (1.6 men), in a long dark dress to the grass; for a head, a
+// lamp's cage of pale iron, its wick guttering inside, the only warm light on her; her arms down past her knees, each
+// hand a pair of wick-trimmer's shears. She moves in jerks, a pose and a stillness. Tell: the flame gutters low (Cast)
+// before she lunges and snips (Heavy).
+function wickwife(o = {}) {
+  const R = new Rig(o.seed || 81); R.crease = (40 * Math.PI) / 180; R.mottle = 0.06;
+  const iron = new THREE.Color('#a29e94'), ironLo = new THREE.Color('#4c4a48'), dress = new THREE.Color(o.dress || '#4a4252'), dressHi = new THREE.Color('#6a6274'), skin = new THREE.Color('#b9b0a8'), skinLo = new THREE.Color('#7a706a');
+  const dressC = (p, n) => (n.y > 0.5 ? mixC(dress, dressHi, (n.y - 0.5) * 2) : dress), skinC = (p, n) => (n.y < -0.2 ? skinLo : skin), ironC = (p, n) => (n.y > 0.4 ? mixC(iron, new THREE.Color('#d2cec4'), n.y - 0.4) : n.y < -0.3 ? ironLo : iron);
+  const blade = new THREE.Color('#c8ccd0'), bladeLo = new THREE.Color('#585c62'), bladeC = (p, n) => (n.y > 0 ? blade : bladeLo);
+  R.bone('root', null, V(0, 0.82, 0)); R.bone('spine', R.by.get('root'), V(0, 1.0, 0)); R.bone('chest', R.by.get('spine'), V(0, 1.18, 0));
+  R.bone('neck', R.by.get('chest'), V(0, 1.31, 0.01)); R.bone('head', R.by.get('neck'), V(0, 1.38, 0.02)); R.bone('flame', R.by.get('head'), V(0, 1.43, 0.02));
+  for (const s of [1, -1]) {
+    const u = R.bone(`armU${s}`, R.by.get('chest'), V(0.11 * s, 1.26, 0)), l = R.bone(`armL${s}`, u, V(0.15 * s, 0.94, 0.02)), h = R.bone(`hand${s}`, l, V(0.17 * s, 0.6, 0.05)); R.bone(`snip${s}`, h, V(0.17 * s, 0.56, 0.06));
+    const hp = R.bone(`legU${s}`, R.by.get('root'), V(0.06 * s, 0.8, 0)), k = R.bone(`legL${s}`, hp, V(0.065 * s, 0.42, 0.01)); R.bone(`foot${s}`, k, V(0.065 * s, 0.05, 0));
+  }
+  // the dress: one long bell from a narrow waist to the grass, its hem torn; a bodice to the throat, a high collar
+  R.part(tatter(lathe([[0.001, 0.03], [0.2, 0.04], [0.18, 0.3], [0.13, 0.62], [0.085, 0.9], [0.08, 0.99], [0.001, 1.0]], 14), 0.06, 0.05, 3), 'root', dressC);
+  R.part(lathe([[0.001, 0.96], [0.085, 0.97], [0.1, 1.12], [0.09, 1.24], [0.05, 1.3], [0.001, 1.31]], 12, V(0, 0, 0), 1, 0.72), 'chest', dressC);
+  R.part(lathe([[0.035, 1.27], [0.06, 1.33], [0.05, 1.35]], 10), 'neck', dressC);
+  // the cage: a base ring, six bars up to a shoulder ring, a roof and the ring it hung by; the wick inside, its flame
+  // (round 1: a third bigger, the head lost at the game's size)
+  R.part(new THREE.TorusGeometry(0.1, 0.014, 5, 14).rotateX(Math.PI / 2).translate(0, 1.35, 0.02), 'head', ironC);
+  R.part(new THREE.TorusGeometry(0.112, 0.014, 5, 14).rotateX(Math.PI / 2).translate(0, 1.54, 0.02), 'head', ironC);
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU + 0.2; R.part(limb(V(Math.cos(a) * 0.1, 1.35, 0.02 + Math.sin(a) * 0.1), V(Math.cos(a) * 0.112, 1.54, 0.02 + Math.sin(a) * 0.112), 0.01, 0.01, 4), 'head', ironC); }
+  R.part(new THREE.ConeGeometry(0.145, 0.12, 6).translate(0, 1.6, 0.02), 'head', ironC);
+  R.part(new THREE.TorusGeometry(0.032, 0.009, 4, 8).translate(0, 1.685, 0.02), 'head', ironLo);
+  R.part(limb(V(0, 1.35, 0.02), V(0, 1.4, 0.02), 0.007, 0.006, 4), 'head', new THREE.Color('#1a1614'));
+  R.part(blob(V(0, 1.43, 0.02), [0.034, 0.062, 0.034], [8, 6]), 'flame', new THREE.Color('#ffc46a'), true);   // (round 1: a spark at the game's size)
+  // the arms, bare and grey, long to the knee; the shears: a fixed blade along the hand, the other on its pivot
+  for (const s of [1, -1]) {
+    R.part(limb(V(0.11 * s, 1.26, 0), V(0.15 * s, 0.94, 0.02), 0.024, 0.02, 7), `armU${s}`, dressC);
+    R.part(limb(V(0.15 * s, 0.94, 0.02), V(0.17 * s, 0.6, 0.05), 0.019, 0.015, 7), `armL${s}`, skinC);
+    R.part(blob(V(0.17 * s, 0.585, 0.055), [0.022, 0.03, 0.018], [6, 5]), `hand${s}`, skinC);
+    R.part(new THREE.TorusGeometry(0.022, 0.006, 4, 8).rotateY(Math.PI / 2).translate(0.17 * s, 0.56, 0.035), `hand${s}`, ironLo);   // (the bows the fingers go through)
+    R.part(limb(V(0.17 * s, 0.56, 0.06), V(0.17 * s, 0.36, 0.08), 0.013, 0.002, 4).scale(1, 1, 1), `hand${s}`, bladeC);
+    R.part(limb(V(0.17 * s, 0.56, 0.06), V(0.17 * s, 0.36, 0.04), 0.013, 0.002, 4), `snip${s}`, bladeC);
+    R.part(limb(V(0.06 * s, 0.8, 0), V(0.065 * s, 0.42, 0.01), 0.03, 0.022, 6), `legU${s}`, dressC);
+    R.part(limb(V(0.065 * s, 0.42, 0.01), V(0.065 * s, 0.05, 0), 0.02, 0.014, 6), `legL${s}`, skinC);
+    R.part(blob(V(0.065 * s, 0.02, 0.05), [0.022, 0.016, 0.07], [6, 4]), `foot${s}`, skinLo);
+  }
+  const fl = (k, t) => ({ s: { flame: V(k * (1 + 0.1 * S(t * 7)), k * (1 + 0.18 * S(t * 5 + 0.3)), k * (1 + 0.1 * C(t * 6))) } });
+  const shut = (s, k) => ({ q: { [`snip${s}`]: qe(0, 0, -0.55 * s * (1 - k)) } });   // (k 1: shut; 0: open)
+  const still = (t) => mergeP(fl(1, t), shut(1, 1), shut(-1, 1));
+  const clips = [
+    clip(R, 'Idle', 3.2, (t) => { const tilt = ease(0.28, 0.3, t) * (1 - ease(0.72, 0.74, t)), tw = ease(0.5, 0.51, t) * (1 - ease(0.6, 0.61, t));
+      return mergeP(still(t), shut(1, 1 - tw), { q: { head: qe(0.05, 0, 0.42 * tilt), neck: qe(0, 0.2 * tilt, 0), armU1: qe(-0.06 * tw, 0, 0) } }); }),
+    clip(R, 'Walk', 1.4, (t) => { const u = jerk(t, 4), ph = S(u * 2), q = {};
+      for (const s of [1, -1]) { q[`legU${s}`] = qe(0.42 * ph * s, 0, 0); q[`legL${s}`] = qe(Math.max(0, 0.5 * ph * s), 0, 0); q[`armU${s}`] = qe(-0.16 * ph * s, 0, 0.05 * s); }
+      return mergeP(still(t), { q: { ...q, root: qe(0.06, 0, 0.05 * ph), head: qe(0, 0.3 * S(jerk(t, 2) * 1.5), 0.15 * C(u)) }, p: { root: V(0, 0.01 * Math.abs(ph), 0) } }); }),
+    // a snip: one arm thrown forward, the blades shut on the beat
+    ...[['Attack', 1], ['Attack2', -1]].map(([n, s]) => clip(R, n, 0.8, (t) => { const k = ease(0.1, 0.4, t) * (1 - ease(0.65, 0.95, t)), c = ease(0.42, 0.5, t);
+      return mergeP(still(t), shut(s, c), { q: { [`armU${s}`]: qe(-1.35 * k, 0, 0.1 * s), [`armL${s}`]: qe(-0.3 * k, 0, 0), chest: qe(0.12 * k, 0.15 * s * k, 0) }, p: { root: V(0, 0, 0.06 * k) } }); })),
+    // the lunge: both arms out, the shears wide, then shut across whoever's there (a cone in front of her)
+    clip(R, 'Heavy', 1.1, (t) => { const k = ease(0.05, 0.4, t) * (1 - ease(0.75, 1, t)), c = ease(0.5, 0.56, t);
+      return mergeP(fl(0.45 + 0.55 * c, t), shut(1, c), shut(-1, c), { q: { armU1: qe(-1.45 * k, 0, 0.5 * k * (1 - c)), 'armU-1': qe(-1.45 * k, 0, -0.5 * k * (1 - c)), root: qe(0.32 * k, 0, 0), head: qe(-0.2 * k, 0, 0) }, p: { root: V(0, -0.05 * k, 0.32 * k) } }); }),
+    clip(R, 'Hit', 0.45, (t) => { const k = bell(0, 0.2, 1, t); return mergeP(fl(1 - 0.5 * k, t), shut(1, 1), shut(-1, 1), { q: { root: qe(-0.15 * k, 0, 0.1 * k), head: qe(-0.4 * k, 0, 0.3 * k) } }); }),
+    // death: stiff as the post she was, she goes over backwards in one piece, the flame out
+    clip(R, 'Death', 1.3, (t) => { const f = ease(0.15, 0.7, t), b = bell(0.68, 0.75, 0.9, t); return mergeP(fl(Math.max(0.001, 1 - ease(0, 0.3, t)), t), shut(1, 0), shut(-1, 0), { q: { root: qe(-1.5 * f + 0.06 * b, 0, 0) }, p: { root: V(0, -0.72 * f, -0.1 * f) } }); }),
+    // the tell: the flame gutters low, the cage tips back, the shears open out at her sides
+    clip(R, 'Cast', 1.2, (t) => { const k = ease(0, 0.35, t), g = 1 - 0.72 * k + 0.12 * k * S(t * 9);
+      return mergeP(fl(Math.max(0.05, g), t), shut(1, 1 - k), shut(-1, 1 - k), { q: { head: qe(-0.35 * k, 0, 0.12 * k), armU1: qe(-0.25 * k, 0, 0.45 * k), 'armU-1': qe(-0.25 * k, 0, -0.45 * k), armL1: qe(-0.4 * k, 0, 0), 'armL-1': qe(-0.4 * k, 0, 0) } }); }),
+  ];
+  return { root: R.mesh('#ffc46a', 1.4), clips };
+}
+
+// 2. The Sheeted: three or four sleepers under one grey bedsheet, wide and low, their heads pushing up under it, a face
+// pressed into the cloth here and there; under the hem a crowd of bare feet, out of step. Tell: the sheet billows (Cast),
+// then the whole of it rolls down a lane (Heavy).
+function sheeted(o = {}) {
+  const R = new Rig(o.seed || 83); R.mottle = 0.05;
+  const sheet = new THREE.Color(o.sheet || '#8e8a84'), sheetLo = new THREE.Color('#5a5652'), sheetHi = new THREE.Color('#b4b0a8'), foot = new THREE.Color('#c8aa96'), footLo = new THREE.Color('#8a6e60');
+  const fold = (p, n) => { const a = Math.atan2(p.z, p.x), f = 0.5 + 0.5 * Math.sin(a * 11 + p.y * 9); const base = n.y > 0.55 ? mixC(sheet, sheetHi, (n.y - 0.55) * 1.6) : n.y < -0.2 ? sheetLo : sheet; return mixC(base, sheetLo, 0.22 * f * (1 - Math.max(0, n.y))); };
+  R.bone('root', null, V(0, 0.35, 0)); R.bone('body', R.by.get('root'), V(0, 0.4, 0));
+  const HEADS = [[-0.3, 0.68, 0.06, 0.13], [0.05, 0.74, 0.14, 0.14], [0.36, 0.64, -0.02, 0.12], [-0.06, 0.66, -0.2, 0.12]];
+  HEADS.forEach(([x, y, z], i) => R.bone(`h${i}`, R.by.get('body'), V(x, y, z)));
+  const FEET = [[-0.6, 0.18], [-0.42, 0.36], [-0.2, 0.46], [0.02, 0.48], [0.24, 0.45], [0.45, 0.34], [0.63, 0.14], [-0.3, -0.44], [0.32, -0.44]];
+  FEET.forEach(([x, z], i) => R.bone(`f${i}`, R.by.get('root'), V(x, 0.03, z)));
+  // the sheet: a low wide dome down to a hem at the ankles, torn; the heads under it pushing it up, and three of them
+  // pressed face-first into the cloth (a brow, a nose, the hollow of an open mouth: the cloth's own shape, darker in
+  // its hollows); each head's cloth on its own bone, so the heads shift under it
+  const g = new THREE.LatheGeometry([[1.03, 0.09], [1.0, 0.2], [0.93, 0.33], [0.8, 0.45], [0.6, 0.54], [0.35, 0.6], [0.001, 0.62]].map(([r, y]) => new THREE.Vector2(r, y)), 56); g.scale(0.62, 1, 0.46);
+  const face = (x, y, z) => { let hol = 0, out = 0;
+    for (const i of [0, 1, 2]) { const [hx, hy, hz] = HEADS[i]; if (z < hz) continue; const fy = hy - 0.02, dx = x - hx, gs = (u, v, r) => Math.exp(-(u * u + v * v) / (r * r));
+      out += 0.03 * gs(dx, y - fy - 0.01, 0.028) + 0.018 * gs(dx * 0.45, y - fy - 0.055, 0.03);   // (a nose, a brow)
+      hol += gs(dx, y - fy - 0.06, 0.02) * 0.5 + gs(Math.abs(dx) - 0.04, y - fy - 0.035, 0.016) + gs(dx, y - fy + 0.05, 0.024) * (i === 2 ? 0 : 1); }   // (the eyes' hollows, the mouth's)
+    return { out, hol: Math.min(1, hol) }; };
+  { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      for (const [hx, hy, hz, hr] of HEADS) { const d = Math.hypot(x - hx, (y - hy) * 1.2, z - hz); if (d < hr * 2.4) { const k = (1 - d / (hr * 2.4)) ** 2; y += k * 0.3; x += (x - hx) * k * 0.2; z += (z - hz) * k * 0.2; } }
+      const f = face(x, y, z); z += f.out - 0.02 * f.hol;
+      if (y < 0.12) { const a = Math.atan2(z, x); y += 0.05 * (hash3(Math.round(a * 8), 2, 3, 5) - 0.3); }   // (the hem, torn)
+      P.setXYZ(i, x, y, z); } g.computeVertexNormals(); }
+  const headOf = R.skin((q) => { let best = -1, bd = 1e9; HEADS.forEach(([hx, hy, hz, hr], i) => { const d = Math.hypot(q.x - hx, q.y - hy, q.z - hz) / hr; if (d < bd) { bd = d; best = i; } });
+    const w = Math.max(0, Math.min(1, 1.8 - bd * 0.8)); return w > 0.02 && best >= 0 ? [[`h${best}`, w], ['body', 1 - w]] : [['body', 1]]; });
+  R.part(g, headOf, (q, n) => mixC(fold(q, n), sheetLo, 0.9 * face(q.x, q.y, q.z).hol));
+  // the feet: bare, pale, too many, toes forward
+  FEET.forEach(([x, z], i) => { const back = z < 0, dir = back ? -1 : 1;
+    R.part(blob(V(x, 0.035, z + 0.03 * dir), [0.045, 0.03, 0.085], [7, 5]), `f${i}`, (p, n) => (n.y < 0 ? footLo : foot));
+    for (let k = 0; k < 4; k++) R.part(blob(V(x - 0.024 + k * 0.016, 0.02, z + 0.1 * dir), [0.009, 0.009, 0.014], [4, 3]), `f${i}`, footLo);
+    R.part(limb(V(x, 0.04, z), V(x, 0.1, z - 0.02 * dir), 0.024, 0.026, 5), `f${i}`, foot); });
+  const feet = (t, A = 1) => { const q = {}, p = {}; FEET.forEach((_, i) => { const ph = (i * 0.37) % 1, l = Math.max(0, S(t + ph)) * A; p[`f${i}`] = V(0, 0.05 * l, 0.03 * l); q[`f${i}`] = qe(-0.4 * l, 0, 0); }); return { q, p }; };
+  const heads = (t, A = 1) => { const q = {}, p = {}; HEADS.forEach((_, i) => { const ph = i * 0.29; p[`h${i}`] = V(0.015 * S(t + ph) * A, 0.02 * C(t * 1.3 + ph) * A, 0); q[`h${i}`] = qe(0.12 * S(t * 0.7 + ph) * A, 0.3 * S(t * 0.5 + ph) * A, 0); }); return { q, p }; };
+  const billow = (k) => ({ s: { body: V(1 + 0.18 * k, 1 + 0.32 * k, 1 + 0.2 * k) } });
+  const clips = [
+    clip(R, 'Idle', 4.0, (t) => mergeP(feet(t * 2, 0.4), heads(t * 2), billow(0.04 * S(t * 2)))),
+    clip(R, 'Walk', 1.0, (t) => mergeP(feet(t * 2), heads(t, 0.7), { q: { body: qe(0, 0, 0.05 * S(t * 2)) }, p: { body: V(0, 0.01 * Math.abs(S(t * 2)), 0) } })),
+    ...['Attack', 'Attack2'].map((n, j) => clip(R, n, 0.8, (t) => { const k = bell(0.1, 0.4, 0.9, t); return mergeP(feet(t * 2), heads(t), { q: { body: qe(0.12 * k, (j ? -0.25 : 0.25) * k, 0) }, p: { body: V(0, -0.02 * k, 0.18 * k) } }); })),
+    // the rush: the whole knot surges forward along its lane, low and long, the sheet stretched out ahead over the feet
+    clip(R, 'Heavy', 1.2, (t) => { const r = bell(0.1, 0.5, 1, t); return mergeP(feet(t * 4, 1.2), heads(t * 3, 1.5), { s: { body: V(1 - 0.06 * r, 1 - 0.15 * r, 1 + 0.35 * r) }, p: { root: V(0, -0.01 * r, 0.6 * r) } }); }),   // (round 1: pitched and stretched, the hem showed the hollow under it)
+    clip(R, 'Hit', 0.45, (t) => { const k = bell(0, 0.2, 1, t); return mergeP(feet(t, 0.3), heads(t * 4, 1 + k), { q: { body: qe(-0.2 * k, 0, 0.1 * k) }, s: { body: V(1 + 0.05 * k, 1 - 0.1 * k, 1) } }); }),
+    // death: the sheet goes down flat on the grass, nothing under it
+    clip(R, 'Death', 1.4, (t) => { const f = ease(0.1, 0.8, t), q = {}; HEADS.forEach((_, i) => { q[`h${i}`] = V(1, Math.max(0.05, 1 - f), 1); }); FEET.forEach((_, i) => { q[`f${i}`] = V(Math.max(0.01, 1 - f * 1.2), Math.max(0.01, 1 - f * 1.2), Math.max(0.01, 1 - f * 1.2)); });
+      return { s: { ...q, body: V(1 + 0.25 * f, Math.max(0.12, 1 - 0.88 * f), 1 + 0.2 * f) }, p: { body: V(0, -0.33 * f, 0) } }; }),
+    // the tell: the sheet billows up and out as if a wind had got under it (there is no wind)
+    clip(R, 'Cast', 1.2, (t) => { const k = ease(0, 0.4, t) * (0.9 + 0.1 * S(t * 3)); return mergeP(feet(t * 3, 0.6), heads(t * 3, 1.4), billow(k), { p: { body: V(0, 0.08 * k, 0) } }); }),
+  ];
+  return { root: R.mesh('#ffffff', 0), clips };
+}
+
+// 3. The Hush: chalk-white, bald, faceless but for a smooth dent where a mouth should be; one long finger held to it; the
+// neck a head too long and the head tilted on it. It doesn't walk so much as arrive (the sim's blink). Tell: the finger
+// pressed to the dent and a grey ring of quiet going out (Cast); its touch takes the voice, the skills (Heavy).
+function hush(o = {}) {
+  const R = new Rig(o.seed || 85); R.mottle = 0.04;
+  const chalk = new THREE.Color(o.chalk || '#e4e0da'), chalkLo = new THREE.Color('#a8a29c'), dent = new THREE.Color('#8c8680');
+  const chalkC = (p, n) => (n.y < -0.25 ? mixC(chalk, chalkLo, -n.y) : chalk);
+  R.bone('root', null, V(0, 0.55, 0)); R.bone('spine', R.by.get('root'), V(0, 0.7, 0)); R.bone('chest', R.by.get('spine'), V(0, 0.84, 0));
+  R.bone('neck', R.by.get('chest'), V(0, 0.92, 0.0)); R.bone('head', R.by.get('neck'), V(0.03, 1.2, 0.01));
+  for (const s of [1, -1]) {
+    const u = R.bone(`armU${s}`, R.by.get('chest'), V(0.12 * s, 0.9, 0)), l = R.bone(`armL${s}`, u, V(0.15 * s, 0.68, 0.01)), h = R.bone(`hand${s}`, l, V(0.16 * s, 0.47, 0.03)); R.bone(`finger${s}`, h, V(0.16 * s, 0.43, 0.04));
+    const hp = R.bone(`legU${s}`, R.by.get('root'), V(0.07 * s, 0.54, 0)), k = R.bone(`legL${s}`, hp, V(0.075 * s, 0.28, 0.01)); R.bone(`foot${s}`, k, V(0.075 * s, 0.04, 0));
+  }
+  // thin, the chest narrow, the shoulders sloped; the neck a long stalk; the head an egg, no ears, no eyes, the dent
+  R.part(lathe([[0.001, 0.48], [0.075, 0.5], [0.085, 0.6], [0.07, 0.72], [0.09, 0.84], [0.1, 0.9], [0.05, 0.94], [0.001, 0.95]], 12, V(0, 0, 0), 1, 0.7), 'spine', chalkC);
+  R.part(limb(V(0, 0.92, 0), V(0.03, 1.17, 0.01), 0.028, 0.024, 8), 'neck', chalkC);
+  R.part(blob(V(0.03, 1.25, 0.01), [0.068, 0.092, 0.078], [12, 10]), 'head', chalkC);
+  R.part(blob(V(0.03, 1.215, 0.079), [0.024, 0.012, 0.008], [8, 5]), 'head', dent);
+  for (const s of [1, -1]) {
+    R.part(limb(V(0.12 * s, 0.9, 0), V(0.15 * s, 0.68, 0.01), 0.022, 0.017, 7), `armU${s}`, chalkC);
+    R.part(limb(V(0.15 * s, 0.68, 0.01), V(0.16 * s, 0.47, 0.03), 0.017, 0.013, 7), `armL${s}`, chalkC);
+    R.part(blob(V(0.16 * s, 0.45, 0.035), [0.018, 0.028, 0.012], [6, 5]), `hand${s}`, chalkC);
+    R.part(limb(V(0.16 * s, 0.43, 0.04), V(0.16 * s, s > 0 ? 0.27 : 0.36, 0.045), 0.006, 0.004, 5), `finger${s}`, chalkC);   // (the right's long, a finger and a half)
+    R.part(limb(V(0.07 * s, 0.54, 0), V(0.075 * s, 0.28, 0.01), 0.03, 0.022, 7), `legU${s}`, chalkC);
+    R.part(limb(V(0.075 * s, 0.28, 0.01), V(0.075 * s, 0.04, 0), 0.021, 0.015, 7), `legL${s}`, chalkC);
+    R.part(blob(V(0.075 * s, 0.02, 0.035), [0.022, 0.016, 0.055], [6, 4]), `foot${s}`, chalkC);
+  }
+  // the hush: the right hand up, the long finger laid on the dent (a pose: elbow out, forearm up, wrist bent)
+  const shh = (k) => ({ q: { armU1: qe(-0.55 * k, 0, 0.75 * k), armL1: qe(-2.0 * k, 0.4 * k, -0.6 * k), hand1: qe(-0.3 * k, 0, 0.5 * k), finger1: qe(-0.6 * k, 0, 0) } });
+  const tilt = (k) => ({ q: { neck: qe(0.05, 0, -0.38 * k), head: qe(0, 0.2 * k, -0.28 * k) } });
+  const clips = [
+    clip(R, 'Idle', 4.0, (t) => mergeP(shh(1), tilt(0.75 + 0.25 * S(t * 0.5)), { q: { chest: qe(0.01 * S(t * 2), 0, 0) } })),
+    // the walk: a glide, the feet hardly leaving the grass, the head held level, the finger held up
+    clip(R, 'Walk', 1.2, (t) => { const ph = S(t), q = {}; for (const s of [1, -1]) { q[`legU${s}`] = qe(0.22 * ph * s, 0, 0); q[`legL${s}`] = qe(Math.max(0, 0.18 * ph * s), 0, 0); }
+      return mergeP(shh(1), tilt(0.9), { q: { ...q, 'armU-1': qe(-0.05 * ph, 0, 0) } }); }),
+    // the touch: the left hand's finger out to a face, quick
+    ...['Attack', 'Attack2'].map((n, j) => clip(R, n, 0.7, (t) => { const k = ease(0.1, 0.35, t) * (1 - ease(0.6, 0.95, t));
+      return mergeP(shh(1 - 0.3 * j * k), tilt(0.8 - 0.4 * k), { q: { 'armU-1': qe(-1.4 * k, 0, -0.1 * k), 'armL-1': qe(-0.1 * k, 0, 0), 'finger-1': qe(0.2 * k, 0, 0), chest: qe(0.25 * k, -0.2 * k, 0) }, p: { root: V(0, 0, 0.12 * k) } }); })),
+    // the heavy: it bends to you and lays the long finger on your mouth (the silence lands)
+    clip(R, 'Heavy', 1.0, (t) => { const k = ease(0.05, 0.45, t) * (1 - ease(0.8, 1, t));
+      return mergeP(tilt(1 - k), { q: { armU1: qe(-1.5 * k, 0, 0.2), armL1: qe(-0.3 * k, 0, 0), finger1: qe(-0.2 * k, 0, 0), chest: qe(0.45 * k, 0, 0), neck: qe(0.4 * k, 0, 0) }, p: { root: V(0, -0.04 * k, 0.2 * k) } }); }),
+    clip(R, 'Hit', 0.45, (t) => { const k = bell(0, 0.2, 1, t); return mergeP(shh(1 - 0.5 * k), { q: { neck: qe(-0.3 * k, 0, 0.5 * k), chest: qe(-0.2 * k, 0, 0) } }); }),
+    // death: it folds at the knees, then the long neck lays the head down last
+    clip(R, 'Death', 1.6, (t) => { const f = ease(0.05, 0.5, t), h = ease(0.45, 0.95, t);
+      return mergeP(shh(1 - f), { q: { legU1: qe(-1.3 * f, 0, 0), 'legU-1': qe(-1.3 * f, 0, 0), legL1: qe(2.2 * f, 0, 0), 'legL-1': qe(2.2 * f, 0, 0), root: qe(0.4 * f + 0.9 * h, 0, 0), neck: qe(0.6 * h, 0, -0.4) }, p: { root: V(0, -0.3 * f - 0.18 * h, 0.1 * h) } }); }),
+    // the tell: the finger pressed hard to the dent, the head comes upright and still, up on its toes
+    clip(R, 'Cast', 1.2, (t) => { const k = ease(0, 0.3, t); return mergeP(shh(1), tilt(0.75 * (1 - k)), { q: { hand1: qe(-0.5 * k, 0, 0.6), 'armU-1': qe(0, 0, -0.5 * k), foot1: qe(0.5 * k, 0, 0), 'foot-1': qe(0.5 * k, 0, 0) }, p: { root: V(0, 0.04 * k, 0) } }); }),
+  ];
+  return { root: R.mesh('#ffffff', 0), clips };
+}
+
+// 4. The Open Door: a cottage door in its frame, stalking on a heron's long legs, knees bent backward; ajar on a black
+// inside with two pinpricks of eyes far back in it. It knocks. Tell: it swings wide open and holds (Cast: the pull), then
+// slams (Heavy: the stun).
+function opendoor(o = {}) {
+  const R = new Rig(o.seed || 87); R.crease = (30 * Math.PI) / 180; R.mottle = 0.08;
+  const paint = new THREE.Color(o.paint || '#5a6656'), paintHi = new THREE.Color('#7e8a78'), frame = new THREE.Color('#4a3a2e'), frameHi = new THREE.Color('#6e5a48'), iron = new THREE.Color('#2a2828'), leg = new THREE.Color('#8a7e70'), legLo = new THREE.Color('#4a4038');
+  const paintC = (p, n) => (n.z > 0.5 || n.z < -0.5 ? (Math.abs(p.x + 0.0) % 0.12 < 0.008 ? frame : paint) : paintHi), frameC = (p, n) => (n.y > 0.5 ? frameHi : frame), legC = (p, n) => (n.y < -0.2 ? legLo : leg);
+  const B = 0.95, H = 1.05, Wd = 0.56;   // (the frame's foot over the grass, its height and width)
+  R.bone('root', null, V(0, B, 0)); R.bone('body', R.by.get('root'), V(0, B + 0.1, 0)); R.bone('leaf', R.by.get('body'), V(-Wd / 2 + 0.03, B + H / 2, 0.04));
+  for (const s of [1, -1]) { const hp = R.bone(`legU${s}`, R.by.get('root'), V(0.17 * s, B, 0)), k = R.bone(`legL${s}`, hp, V(0.2 * s, 0.62, 0.2)); R.bone(`foot${s}`, k, V(0.21 * s, 0.05, -0.04)); }
+  // the frame: two posts, a head and a sill, a lintel's drip-mould; the black inside it, deep; the eyes far back
+  for (const s of [1, -1]) R.part(new THREE.BoxGeometry(0.07, H + 0.06, 0.16).translate(s * (Wd / 2 + 0.03), B + H / 2, 0), 'body', frameC);
+  R.part(new THREE.BoxGeometry(Wd + 0.2, 0.08, 0.2).translate(0, B + H + 0.04, 0), 'body', frameC);
+  R.part(new THREE.BoxGeometry(Wd + 0.26, 0.04, 0.24).translate(0, B + H + 0.1, 0.01), 'body', frameC);
+  R.part(new THREE.BoxGeometry(Wd + 0.12, 0.06, 0.2).translate(0, B - 0.02, 0), 'body', frameC);
+  R.part(new THREE.BoxGeometry(Wd, H, 0.12).translate(0, B + H / 2, -0.03), 'body', new THREE.Color('#040306'));
+  for (const s of [1, -1]) R.part(blob(V(0.075 * s, B + H * 0.62, 0.035), [0.012, 0.009, 0.004], [6, 4]), 'body', new THREE.Color('#f2e6c0'), true);
+  // the leaf: planks, a ledge and brace, a black iron ring knocker and its latch, on its hinge (the left post); built
+  // round the hinge's place (hx, hy), its middle half a leaf out from it
+  const hx = -Wd / 2 + 0.03, hy = B + H / 2, lx = hx + Wd / 2 - 0.05;
+  R.part(new THREE.BoxGeometry(Wd - 0.04, H - 0.04, 0.045).translate(lx, hy, 0.04), 'leaf', paintC, false);
+  for (const y of [-0.34, 0.0, 0.34]) R.part(new THREE.BoxGeometry(Wd - 0.08, 0.06, 0.02).translate(lx, hy + y, 0.008), 'leaf', paint);
+  R.part(new THREE.TorusGeometry(0.045, 0.009, 5, 12).translate(hx + Wd - 0.18, hy + 0.04, 0.074), 'leaf', iron);
+  R.part(new THREE.BoxGeometry(0.05, 0.03, 0.02).translate(hx + Wd - 0.12, hy - 0.04, 0.07), 'leaf', iron);
+  for (const y of [-0.38, 0.38]) R.part(new THREE.BoxGeometry(0.22, 0.03, 0.012).translate(hx + 0.09, hy + y, 0.068), 'leaf', iron);
+  // the heron's legs: a short thigh out and down, the knee bent backward, a long shin, three long toes and a back one
+  for (const s of [1, -1]) {
+    R.part(limb(V(0.17 * s, B, 0), V(0.2 * s, 0.62, 0.2), 0.035, 0.022, 6), `legU${s}`, legC);
+    R.part(blob(V(0.2 * s, 0.62, 0.2), [0.03, 0.03, 0.03], [6, 5]), `legL${s}`, legC);
+    R.part(limb(V(0.2 * s, 0.62, 0.2), V(0.21 * s, 0.05, -0.04), 0.02, 0.013, 6), `legL${s}`, legC);
+    for (const a of [-0.45, 0, 0.45, Math.PI]) R.part(limb(V(0.21 * s, 0.03, -0.04), V(0.21 * s + Math.sin(a) * (a === Math.PI ? 0.08 : 0.17), 0.008, -0.04 + Math.cos(a) * (a === Math.PI ? 0.08 : 0.17)), 0.011, 0.004, 4), `foot${s}`, legLo);
+  }
+  const ajar = (a) => ({ q: { leaf: qe(0, -a, 0) } });   // (open: the leaf turned out toward you about its hinge)
+  const stalk = (t, A = 1) => { const q = {}, p = {}; for (const s of [1, -1]) { const ph = Math.max(0, S(t + (s > 0 ? 0 : 0.5))); q[`legU${s}`] = qe(-0.55 * ph * A, 0, 0); q[`legL${s}`] = qe(0.9 * ph * A, 0, 0); q[`foot${s}`] = qe(-0.4 * ph * A, 0, 0); } return { q, p }; };
+  const clips = [
+    clip(R, 'Idle', 3.6, (t) => mergeP(ajar(0.18 + 0.1 * bell(0.4, 0.55, 0.75, t)), { q: { body: qe(0.03 * S(t), 0, 0.02 * S(t * 0.5)) }, p: { root: V(0, 0.015 * S(t * 2), 0) } })),
+    clip(R, 'Walk', 1.2, (t) => mergeP(stalk(t), ajar(0.15 + 0.1 * S(t * 2)), { q: { body: qe(0.08, 0, 0.04 * S(t)) }, p: { root: V(0, 0.04 * Math.abs(S(t)), 0) } })),
+    // the knock: it bangs itself open and shut on you
+    clip(R, 'Attack', 0.7, (t) => { const k = bell(0.05, 0.3, 0.55, t); return mergeP(ajar(0.15 + 1.1 * k), { q: { body: qe(0.25 * bell(0.3, 0.5, 0.8, t), 0, 0) }, p: { root: V(0, 0, 0.12 * bell(0.3, 0.5, 0.8, t)) } }); }),
+    clip(R, 'Attack2', 0.7, (t) => { const k = bell(0.1, 0.4, 0.8, t); return mergeP(ajar(0.15), { q: { legU1: qe(-1.3 * k, 0, 0), legL1: qe(0.3 * k, 0, 0), body: qe(-0.15 * k, 0, 0) } }); }),
+    // the slam: wide open and leaning in, then shut with its whole weight behind it
+    clip(R, 'Heavy', 1.0, (t) => { const o2 = ease(0, 0.3, t) * (1 - ease(0.48, 0.56, t)), l = bell(0.4, 0.56, 0.95, t);
+      return mergeP(ajar(0.15 + 1.6 * o2), { q: { body: qe(0.45 * l, 0, 0) }, p: { root: V(0, -0.08 * l, 0.25 * l) } }); }),
+    clip(R, 'Hit', 0.45, (t) => { const k = bell(0, 0.2, 1, t); return mergeP(ajar(0.15 + 0.4 * k), { q: { body: qe(-0.2 * k, 0, 0.1 * k) } }); }),
+    // death: it falls flat on its face, the door shut under it, the legs folding up behind like a dead bird's
+    clip(R, 'Death', 1.3, (t) => { const f = ease(0.1, 0.65, t); return mergeP(ajar(0), { q: { root: qe(1.5 * f, 0, 0), legU1: qe(1.2 * f, 0, 0), 'legU-1': qe(1.2 * f, 0, 0), legL1: qe(-1.6 * f, 0, 0), 'legL-1': qe(-1.6 * f, 0, 0) }, p: { root: V(0, -0.78 * f, 0.1 * f) } }); }),
+    // the tell: it swings wide open and holds, its dark and its eyes toward you (the pull)
+    clip(R, 'Cast', 1.2, (t) => { const k = ease(0, 0.4, t); return mergeP(ajar(0.15 + 1.75 * k), { q: { body: qe(-0.12 * k, 0, 0) }, p: { root: V(0, 0.02 * S(t * 4) * k, 0) } }); }),
+  ];
+  return { root: R.mesh('#f2e6c0', 1.3), clips };
+}
+
+// 5. The Last Word (boss): the binder who spoke the order: a hooded robe two men tall, nothing in the hood's dark but a
+// mouth; the order's words fall from it as strokes of ash. Tell: the hood draws in, an inhale (Cast); then it speaks a
+// lane of words (Heavy), and what's said rises up as echoes (the sim's adds).
+function lastword(o = {}) {
+  const R = new Rig(o.seed || 89); R.mottle = 0.07;
+  const robe = new THREE.Color(o.robe || '#3c383c'), robeLo = new THREE.Color('#1c1a1e'), robeHi = new THREE.Color('#68626a'), ash = new THREE.Color('#c8c2ba'), lip = new THREE.Color('#b49890'), tooth = new THREE.Color('#d8d0c0'), maw = new THREE.Color('#050306');
+  const robeC = (p, n) => { const a = Math.atan2(p.z, p.x), f = 0.5 + 0.5 * Math.sin(a * 9 + p.y * 3); const b = n.y > 0.6 ? mixC(robe, robeHi, (n.y - 0.6) * 2) : n.y < -0.2 ? robeLo : robe; return mixC(b, robeLo, 0.3 * f); };
+  R.bone('root', null, V(0, 0.9, 0)); R.bone('chest', R.by.get('root'), V(0, 1.4, 0)); R.bone('hood', R.by.get('chest'), V(0, 1.68, 0.04)); R.bone('jaw', R.by.get('hood'), V(0, 1.72, 0.12));
+  for (const s of [1, -1]) { const u = R.bone(`armU${s}`, R.by.get('chest'), V(0.2 * s, 1.55, 0)), l = R.bone(`armL${s}`, u, V(0.27 * s, 1.15, 0.04)); R.bone(`hand${s}`, l, V(0.29 * s, 0.82, 0.08)); }
+  const WORDS = [0, 1, 2, 3, 4]; WORDS.forEach((i) => R.bone(`w${i}`, R.by.get('hood'), V(0, 1.7, 0.2)));
+  // the robe: a long column to the ground, wide at the hem and trailing, torn; the hood deep and peaked over its dark
+  R.part(tatter(lathe([[0.001, 0.0], [0.42, 0.01], [0.38, 0.4], [0.27, 0.95], [0.22, 1.3], [0.24, 1.5], [0.17, 1.62], [0.001, 1.63]], 16, V(0, 0, 0), 1, 0.82), 0.05, 0.07, 4), 'root', robeC);
+  const hoodG = lathe([[0.001, 1.52], [0.2, 1.54], [0.22, 1.7], [0.18, 1.86], [0.08, 1.98], [0.001, 2.02]], 14, V(0, 0, -0.01), 1, 1.05);
+  { const P = hoodG.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 1.88) P.setZ(i, P.getZ(i) - (y - 1.88) * 0.9); } hoodG.computeVertexNormals(); }
+  R.part(hoodG, 'hood', robeC);
+  R.part(blob(V(0, 1.71, 0.16), [0.13, 0.15, 0.05], [10, 8]), 'hood', maw);   // (the hood's opening, black)
+  R.part(new THREE.TorusGeometry(0.16, 0.035, 6, 16).scale(0.85, 1.05, 1).translate(0, 1.72, 0.17), 'hood', robeC);   // (its rim)
+  // the mouth in the dark: lips, and a row of teeth each jaw, a little too many
+  R.part(new THREE.TorusGeometry(0.045, 0.012, 5, 14).scale(1.2, 0.55, 1).translate(0, 1.66, 0.19), 'hood', lip);
+  for (let k = -3; k <= 3; k++) R.part(new THREE.BoxGeometry(0.011, 0.014, 0.008).translate(k * 0.012, 1.673, 0.193), 'hood', tooth);
+  R.part(new THREE.TorusGeometry(0.045, 0.012, 5, 14, Math.PI).rotateZ(Math.PI).scale(1.2, 0.8, 1).translate(0, 1.66, 0.2), 'jaw', lip);
+  for (let k = -3; k <= 3; k++) R.part(new THREE.BoxGeometry(0.011, 0.014, 0.008).translate(k * 0.012, 1.645, 0.195), 'jaw', tooth);
+  // the sleeves, long and hanging, hands of grey fingers out of them; the words (strokes of ash), kept at the mouth
+  for (const s of [1, -1]) {
+    R.part(limb(V(0.2 * s, 1.55, 0), V(0.27 * s, 1.15, 0.04), 0.07, 0.09, 8), `armU${s}`, robeC);
+    R.part(tatter(lathe([[0.09, 1.15], [0.13, 0.95], [0.16, 0.78], [0.001, 0.77]], 10, V(0.28 * s, 0, 0.06)), 0.8, 0.05, 6 + s), `armL${s}`, robeC);
+    for (let k = 0; k < 4; k++) R.part(limb(V(0.28 * s + (k - 1.5) * 0.02, 0.8, 0.08), V(0.28 * s + (k - 1.5) * 0.03, 0.64, 0.1), 0.009, 0.004, 4), `hand${s}`, new THREE.Color('#8e8680'));
+  }
+  WORDS.forEach((i) => { for (let k = 0; k < 3; k++) { const a = (k - 1) * 0.5 + i; R.part(new THREE.BoxGeometry(0.06 + 0.03 * (k % 2), 0.014, 0.008).rotateZ(a).translate((k - 1) * 0.05, 1.7 + (k % 2) * 0.02, 0.2), `w${i}`, ash); } });
+  const hidden = () => { const s = {}; WORDS.forEach((i) => { s[`w${i}`] = V(0.001, 0.001, 0.001); }); return { s }; };
+  const speak = (k, t) => { const p = {}, s = {}; WORDS.forEach((i) => { const u = Math.max(0, Math.min(1, k * 1.4 - i * 0.12)); s[`w${i}`] = u > 0 ? V(1 + u, 1 + u, 1) : V(0.001, 0.001, 0.001); p[`w${i}`] = V((i - 2) * 0.06 * u, -0.3 * u * u + 0.15 * Math.sin(i * 2 + t * 9) * u, 1.6 * u); }); return { p, s }; };
+  const clips = [
+    clip(R, 'Idle', 4.0, (t) => mergeP(hidden(), { q: { root: qe(0.02 * S(t), 0, 0.02 * C(t)), hood: qe(0.04 * S(t * 2), 0.08 * S(t), 0), armU1: qe(0.05 * S(t), 0, 0), 'armU-1': qe(0.05 * S(t + 0.5), 0, 0) }, s: { chest: V(1 + 0.02 * S(t * 2), 1, 1 + 0.02 * S(t * 2)) } })),
+    clip(R, 'Walk', 1.6, (t) => mergeP(hidden(), { q: { root: qe(0.08, 0, 0.03 * S(t)), hood: qe(0.06, 0, 0), armU1: qe(0.25, 0, 0.05), 'armU-1': qe(0.25, 0, -0.05) }, p: { root: V(0, 0.02 * S(t * 2), 0) } })),
+    // a sleeve swept across
+    ...[['Attack', 1], ['Attack2', -1]].map(([n, s]) => clip(R, n, 0.9, (t) => { const w = bell(0, 0.3, 0.45, t), k = bell(0.3, 0.5, 0.9, t);
+      return mergeP(hidden(), { q: { [`armU${s}`]: qe(-1.2 * k + 0.3 * w, 0, (0.8 * w - 0.9 * k) * s), chest: qe(0.1 * k, 0.3 * s * (w - k), 0) } }); })),
+    // the speaking: the hood thrust forward, the mouth wide, the words out of it in a stream down its lane
+    clip(R, 'Heavy', 1.3, (t) => { const k = ease(0.15, 0.85, t), m = bell(0.1, 0.3, 0.9, t);
+      return mergeP(speak(k, t), { q: { hood: qe(0.35 * m, 0, 0), chest: qe(0.25 * m, 0, 0), jaw: qe(0.6 * m, 0, 0), armU1: qe(-0.5 * m, 0, 0.6 * m), 'armU-1': qe(-0.5 * m, 0, -0.6 * m) }, p: { root: V(0, 0, 0.12 * m) } }); }),
+    clip(R, 'Hit', 0.5, (t) => { const k = bell(0, 0.2, 1, t); return mergeP(hidden(), { q: { hood: qe(-0.3 * k, 0.2 * k, 0), chest: qe(-0.12 * k, 0, 0) } }); }),
+    // death: nobody in it, the robe sinks to a heap and the hood falls on top
+    clip(R, 'Death', 1.8, (t) => { const f = ease(0.1, 0.8, t); return mergeP(hidden(), { s: { root: V(1 + 0.3 * f, Math.max(0.15, 1 - 0.85 * f), 1 + 0.3 * f) }, q: { hood: qe(1.2 * f, 0, 0.3 * f) }, p: { root: V(0, -0.1 * f, 0) } }); }),
+    // the tell: the hood draws in and back, the robe rises, a breath taken
+    clip(R, 'Cast', 1.3, (t) => { const k = ease(0, 0.6, t); return mergeP(hidden(), { q: { hood: qe(-0.3 * k, 0, 0), jaw: qe(-0.05 * k, 0, 0) }, s: { hood: V(1 - 0.22 * k, 1 + 0.1 * k, 1 - 0.1 * k), chest: V(1 + 0.12 * k, 1 + 0.06 * k, 1 + 0.12 * k) }, p: { root: V(0, 0.08 * k, -0.06 * k) } }); }),
+  ];
+  return { root: R.mesh('#ffffff', 0), clips };
+}
+
+const KINDS = { rat, spider, beetle, goblin, wraith, golem, toad, gulper, ratking, spiderqueen, hound, warhound, wolf, boar, furnace, pilgrim, guardlamp, vessel, wickwife, sheeted, hush, opendoor, lastword };
 export const CREATURE_KINDS = Object.keys(KINDS);
 
 // ── the humanoids on KayKit's rig (the owner, 2026-11-10: "goblin and other humanoids NPCs should use the same rigging,
