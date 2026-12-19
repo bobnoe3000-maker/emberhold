@@ -46,6 +46,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeShadowOnly } from '../src/engine/world/ShadowCasters.js';   // (Solmere's cells: a depth-only proxy a cell, buildCity)
 import { rockGeom } from '../src/engine/world/props/SmallProps.js';   // (the pass's faceted rock: buildPass)
 import { buildBroadleaf } from '../src/engine/world/props/Trees.js';   // (Rookstead's great oak: buildGreatOak)
+import { loadSetPieceKit } from '../src/engine/world/SetPieceKit.js';   // (the Lampdream's broken wall and its cart: buildDream)
 import ENV_LIST from './env.json';
 import TOWN_SETS from './town.json';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -3847,94 +3848,101 @@ function buildRune(pieces) {
   return out;
 }
 // ── the Lampdream's Stillhome (a PROTOTYPE: docs/dream-region-proposal.md; convert.js dreamLand, sim/dream.js) ─────────
-// What a soul-lamp's kept-back sleepers dream: their village remembered wrong. Every piece starts from the Vale's own
-// (its cottage, oak, chair, well, lamp post, fence, cart, gate, haystack, signpost, washing line) and has one or two things
-// wrong with it, not ten: scale, repetition, gravity, anatomy, melting, stillness, wrong light. Built in Luminati's own
-// textures with the Vale's tints drained a little, two sick accents only: tallow (the lamp's inside, lit) and bruise. One
-// builder for the solid pieces and one for what's lit or laid flat (no shadow): a draw a material, the whole village.
-// Each piece in its own frame: its middle on the ground at the origin, its front to +z (the camera's side), turned `turn`.
-let dreamGlow = null, dreamVoid = null, dreamSmoke = null, dreamShade = null, dreamPool = null, dreamNail = null, dreamIron = null, dreamPorcelain = null, dreamTea = null, dreamLeather = null, dreamSole = null;
-const DR = { PLASTER: [0.9, 0.87, 0.8], LIME: [0.84, 0.82, 0.78], OAK: [0.56, 0.47, 0.4], OAKD: [0.4, 0.34, 0.3], THATCH: [0.84, 0.76, 0.6], TILE: [0.9, 0.7, 0.62],
-  STONE: [0.78, 0.76, 0.74], IRON: [0.34, 0.33, 0.36], BARK: [0.74, 0.66, 0.6], SKIN: [0.86, 0.78, 0.7], LINEN: [0.92, 0.9, 0.86], HAY: [0.95, 0.84, 0.6],
-  BRUISE: [0.5, 0.36, 0.58], TALLOW: [1.05, 0.86, 0.5], STEM: [0.44, 0.52, 0.36], LEAF: [0.7, 0.78, 0.62] };
+// What a soul-lamp's kept-back sleepers dream: their village remembered wrong. Round 4 (the owner: "we should be using the
+// lumini engine"): every piece Luminati has a builder for is Luminati's own, built by its factory (its house, chair, bed,
+// well, table, haystack, staircase, lamp post, the set-piece kit's broken wall and overturned cart) and made wrong by what
+// it's handed and how it's stood: scale, a sink into the lawn, a stack, a door drawn out, a roof sagged and run down its
+// walls, a lamp post bent over like a reed, a cart stood on a wall's face. Only what Luminati has no builder for is ours
+// (the teacup, the boots, the doorway, the hand oaks' hands, the flowers that look at you, the sheets, the gates, the
+// signpost whose arms all point one way, the lamp's cage, the cut edge and its wicks), in Luminati's own textures and
+// materials; the hand oaks' leaves are its foliage cards. Everything merged at the end by the factory's own mergeStatic: a
+// draw a material, the whole village. Each piece in its own frame: its middle on the ground at the origin, its front to +z
+// (the camera's side), turned `turn`.
+let dreamGlow = null, dreamVoid = null, dreamShade = null, dreamPool = null, dreamOil = null;
+const DR = { PLASTER: [0.9, 0.87, 0.8], OAK: [0.56, 0.47, 0.4], OAKD: [0.4, 0.34, 0.3], THATCH: [0.84, 0.76, 0.6],
+  STONE: [0.78, 0.76, 0.74], IRON: [0.34, 0.33, 0.36], BARK: [0.74, 0.66, 0.6], LINEN: [0.92, 0.9, 0.86], HAY: [0.95, 0.84, 0.6],
+  BRUISE: [0.5, 0.36, 0.58], STEM: [0.44, 0.52, 0.36], LEAF: [0.92, 0.74, 0.44], PORCELAIN: [1.16, 1.14, 1.09], TEA: [0.3, 0.18, 0.1],
+  LEATHER: [0.5, 0.33, 0.22], SOLE: [0.42, 0.34, 0.3], CAGE: [3.4, 3.3, 3.05], WICK: [0.92, 0.86, 0.7], WET: [0.3, 0.2, 0.12] };
 function dreamMats() {
   dreamGlow ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a').multiplyScalar(1.8), fog: false });   // (a lamp's glass, lit: the tallow, the lamp's inside)
   dreamVoid ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#08060b'), side: THREE.DoubleSide });                                  // (a window or a door's inside, dark at noon)
-  dreamSmoke ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#8c8890'), roughness: 1, metalness: 0 });   // (smoke gone still: solid, matte)
   dreamShade ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#120a18'), transparent: true, opacity: 0.5, depthWrite: false, fog: false, side: THREE.DoubleSide });   // (a shadow nobody casts)
   // (light lying on the ground, soft to its edge: round 1's flat pools read as yellow paint)
   if (!dreamPool) { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#999'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
     const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter;
     dreamPool = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a'), alphaMap: t, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }); }
-  dreamNail ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#d8ccc4'), roughness: 0.45, metalness: 0 });   // (a toe's nail, a finger's)
-  dreamPorcelain ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#e8e4dc'), roughness: 0.32, metalness: 0, vertexColors: true });   // (the inn's crockery)
-  dreamTea ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#3a2414'), roughness: 0.12, metalness: 0 });   // (cold tea, still as glass)
-  dreamLeather ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#5a3c28'), roughness: 0.7, metalness: 0 });
-  dreamSole ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#2a1e18'), roughness: 0.9, metalness: 0 });
-  dreamIron ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c4c0b6'), roughness: 0.4, metalness: 0.6, fog: false });   // (the lamp's cage: pale iron, out of the haze so it stands over the land)
+  // (round 4) the lamp's oil the land floats on: dark, still, a little tallow-lit from the flame overhead; into the haze far off
+  dreamOil ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#1c1108'), roughness: 0.14, metalness: 0.1, emissive: new THREE.Color('#2e1806'), emissiveIntensity: 0.5 });
+}
+/** a geometry cut by planes across one axis every `step` (so a sag or a bend has vertices to move where it bends), every
+ *  attribute interpolated. Planes, not split edges: both sides of a shared edge are cut alike, no cracks */
+function sliceGeom(geom, axis, step) {
+  const g = geom.index ? geom.toNonIndexed() : geom, names = Object.keys(g.attributes), A = names.map((n) => g.attributes[n]), sz = A.map((a) => a.itemSize);
+  const pOff = sz.slice(0, names.indexOf('position')).reduce((s, n) => s + n, 0) + axis, outs = names.map(() => []);
+  const vert = (i) => { const v = []; for (let k = 0; k < A.length; k++) for (let c = 0; c < sz[k]; c++) v.push(A[k].getComponent(i, c)); return v; };
+  const mix = (p, q, t) => p.map((x, k) => x + (q[k] - x) * t);
+  const emit = (poly) => { for (let i = 1; i + 1 < poly.length; i++) for (const v of [poly[0], poly[i], poly[i + 1]]) { let o = 0; for (let k = 0; k < A.length; k++) { for (let c = 0; c < sz[k]; c++) outs[k].push(v[o + c]); o += sz[k]; } } };
+  const clip = (poly, c) => { const lo = [], hi = [];
+    for (let i = 0; i < poly.length; i++) { const P = poly[i], Q = poly[(i + 1) % poly.length], pc = P[pOff] - c, qc = Q[pOff] - c;
+      if (pc <= 0) lo.push(P); if (pc >= 0) hi.push(P);
+      if ((pc < 0 && qc > 0) || (pc > 0 && qc < 0)) { const X = mix(P, Q, pc / (pc - qc)); lo.push(X); hi.push(X); } }
+    return [lo, hi]; };
+  const n = g.attributes.position.count;
+  for (let t = 0; t + 2 < n; t += 3) {
+    let poly = [vert(t), vert(t + 1), vert(t + 2)];
+    const cs = poly.map((v) => v[pOff]), lo = Math.min(...cs), hi = Math.max(...cs);
+    for (let c = (Math.floor(lo / step) + 1) * step; c < hi - 1e-6; c += step) { const [a, b2] = clip(poly, c); if (a.length >= 3) emit(a); poly = b2; if (poly.length < 3) break; }
+    if (poly.length >= 3) emit(poly);
+  }
+  const out = new THREE.BufferGeometry();
+  names.forEach((nm, k) => out.setAttribute(nm, new THREE.Float32BufferAttribute(outs[k], sz[k])));
+  out.setIndex(Array.from({ length: outs[0].length / sz[0] }, (_, i) => i));   // (indexed, as every other piece's: mergeStatic can't merge indexed with not, and left the whole material's batch unmerged)
+  if (g !== geom) g.dispose();
+  return out;
+}
+/** a Luminati prop's own meshes moved vertex by vertex in its builder space (built at the origin, unturned): `fn` moves a
+ *  point in place; `step` > 0 cuts the geometry across `axis` first (a sag, a bend), 0 moves what's there (a door drawn out) */
+function deformProp(f, res, fn, axis = 0, step = 0) {
+  const v = new THREE.Vector3();
+  res.object.traverse((o) => {
+    if (!o.isMesh || !f._geometries.has(o.geometry)) return;
+    const g = step > 0 ? sliceGeom(o.geometry, axis, step) : o.geometry, pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); fn(v); pa.setXYZ(i, v.x, v.y, v.z); }
+    pa.needsUpdate = true;
+    if (step > 0) { g.computeVertexNormals(); f._geometries.delete(o.geometry); o.geometry.dispose(); o.geometry = g; f.track([g]); }
+    g.computeBoundingSphere(); g.computeBoundingBox();
+  });
+}
+/** a prop's meshes of one material given another (the dark windows, the lamp lit at noon) */
+const swapMat = (res, from, to) => res.object.traverse((o) => { if (o.isMesh && from(o.material)) o.material = to; });
+/** the bent lamp post's spine (round 4: Luminati's own post bent): from BEND_Y up, turning toward +x as it goes, to
+ *  BEND_MAX at its lantern's top; `bendAt(s)` the point and the angle s along it */
+const BENT_YAW = -3 * Math.PI / 4, BEND_Y = 1.2, BEND_HP = 4.3, BEND_S = BEND_HP + 0.65 - BEND_Y, BEND_MAX = 2.8, BEND_E = 2.2;
+const BEND_TAB = (() => { const N = 200, t = [[0, BEND_Y]]; let x = 0, y = BEND_Y; for (let i = 0; i < N; i++) { const s = (i + 0.5) * BEND_S / N, a = BEND_MAX * (s / BEND_S) ** BEND_E; x += Math.sin(a) * BEND_S / N; y += Math.cos(a) * BEND_S / N; t.push([x, y]); } return t; })();
+function bendAt(s) {
+  const k = Math.min(1, s / BEND_S) * (BEND_TAB.length - 1), i = Math.min(BEND_TAB.length - 2, Math.floor(k)), f = k - i, a = BEND_MAX * Math.min(1, s / BEND_S) ** BEND_E;
+  const P = [BEND_TAB[i][0] + (BEND_TAB[i + 1][0] - BEND_TAB[i][0]) * f, BEND_TAB[i][1] + (BEND_TAB[i + 1][1] - BEND_TAB[i][1]) * f], over = Math.max(0, s - BEND_S);
+  return { x: P[0] + Math.sin(a) * over, y: P[1] + Math.cos(a) * over, a };
 }
 function buildDream(pieces) {
   dreamMats();
   const f = game.world.factory, b = f.builder(), bn = f.builder(), out = new THREE.Group(); out.name = 'ember:dream';
-  const T = (c, fn) => b.tinted(c, fn);
-  // a path of tubes through points (a twisting trunk, a finger, a bent lamp post), its radius eased from r0 to r1
+  const T = (c, fn) => b.tinted(c, fn), props = [], frames = [];
+  const leafMat = f.foliageMaterial('leaves', { billboard: true }), cage = b.mat('metal', { fog: false });   // (Luminati's own leaf cards; its iron, out of the haze so the cage stands over the land)
+  // a path of tubes through points (a twisting trunk, a finger), its radius eased from r0 to r1
   const limbs = (bb, mat, pts, r0, r1, seg = 7) => { for (let i = 0; i + 1 < pts.length; i++) { const k0 = i / (pts.length - 1), k1 = (i + 1) / (pts.length - 1); bb.tube(mat, pts[i], pts[i + 1], r0 + (r1 - r0) * k0, r0 + (r1 - r0) * k1, { segments: seg }); if (i) ball(bb, mat, pts[i], r0 + (r1 - r0) * k0, 1, seg); } };
   const ball = (bb, mat, at, r, sy = 1, seg = 8) => bb.lathe(mat, [0, 0.2, 0.45, 0.7, 0.9, 1].map((t) => ({ y: (t * 2 - 1) * r * sy, r: r * Math.sqrt(Math.max(0, 1 - (t * 2 - 1) ** 2)) })), { segments: seg, at });
-  // ── a Vale cottage, ours: a stone plinth, lime-washed walls on an oak frame, a thatch (or old tile) roof with its eaves,
-  // gables east and west, a chimney; `roofAt(u, v)` bends the roof (v past 1: down the wall, the wax's drips)
-  const cottage = (o) => {
-    const { W, D, H } = o, top = 0.26 + H, ov = 0.42, RH = o.RH ?? 1.75, k = RH / (D / 2), roofMat = o.roof || 'roof_thatch', RU = b.units(b.mat(roofMat)), PU = b.units(b.mat('plaster'));
-    T(DR.STONE, () => b.box('stone_brick', [W + 0.26, 0.26, D + 0.26], { at: [0, 0.13, 0] }));
-    T(o.wall || DR.PLASTER, () => b.box('plaster', [W, H, D], { at: [0, 0.26 + H / 2, 0] }));
-    T(DR.OAKD, () => {
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('wood_planks_dark', [0.17, H, 0.17], { at: [sx * W / 2, 0.26 + H / 2, sz * D / 2] });
-      b.box('wood_planks_dark', [W + 0.06, 0.15, D + 0.06], { at: [0, top - 0.07, 0] });
-      b.box('wood_planks_dark', [W + 0.06, 0.12, D + 0.06], { at: [0, 0.32, 0] });
-    });
-    // the gables, lime-wash to the ridge
-    T(o.wall || DR.PLASTER, () => { for (const sx of [-1, 1]) {
-      const a = [sx * W / 2, top, sx * D / 2], c = [sx * W / 2, top, -sx * D / 2], r = [sx * W / 2, top + RH, 0];
-      b.tri('plaster', a, c, r, [0, 0], [D / PU[0], 0], [D / 2 / PU[0], RH / PU[1]]); } });
-    // the roof: a grid each slope, ridge (v 0) to eave (v 1), and past it (v > 1) what runs down the wall
-    const NU = o.nu || 6, NV = o.nv || 3, NX = o.drape ? (o.nx || 4) : 0, L = W + 2 * ov, span = Math.hypot(D / 2 + ov, k * (D / 2 + ov));
-    const P = (s, u, v) => {
-      const x = -L / 2 + u * L; let y, z;
-      if (v <= 1) { z = s * v * (D / 2 + ov); y = top + RH - k * v * (D / 2 + ov); }
-      else { const e = (v - 1); z = s * (D / 2 + ov * (1 - 0.7 * Math.min(1, e * 2))); y = top - k * ov - e; }
-      const d = o.roofAt ? o.roofAt(u, v, s) : null; if (d) { y += d[0]; z += s * d[1]; }
-      return [x, y, z];
-    };
-    for (const s of [1, -1]) T(o.roofTint || DR.THATCH, () => {
-      const rows = NV + NX, vOf = (j) => (j <= NV ? j / NV : 1 + ((j - NV) / NX) * o.drape);
-      for (let i = 0; i < NU; i++) for (let j = 0; j < rows; j++) {
-        const u0 = i / NU, u1 = (i + 1) / NU, v0 = vOf(j), v1 = vOf(j + 1);
-        if (j >= NV && o.dripAt && o.dripAt(u0, u1, v0, s) === false) continue;   // (the drips: only where the wax ran)
-        const a = P(s, u0, v1), c = P(s, u1, v1), d = P(s, u1, v0), e = P(s, u0, v0);
-        const uv = (u, v) => [(-L / 2 + u * L) / RU[0], (v * span) / RU[1]];
-        if (s > 0) b.quad(roofMat, [a, c, d, e], [uv(u0, v1), uv(u1, v1), uv(u1, v0), uv(u0, v0)]);
-        else b.quad(roofMat, [c, a, e, d], [uv(u1, v1), uv(u0, v1), uv(u0, v0), uv(u1, v0)]);
-      }
-      // the eave's thickness (a thatch's or a tile's edge), and the ridge's roll
-      if (!o.drape) b.box(roofMat, [L, 0.2, 0.22], { at: [0, top - k * ov - 0.06, s * (D / 2 + ov - 0.04)], rot: [s * Math.atan(k) * 0.5, 0, 0] });
-    });
-    T(o.roofTint || DR.THATCH, () => b.box(roofMat, [L, 0.22, 0.34], { at: [0, top + RH + 0.02, 0] }));
-    return { top, RH, ov, k };
+  /** a Luminati prop built at the origin, stood in the piece's frame `pg`: offset, turned (x, y, z), scaled */
+  const stand = (pg, res, at = [0, 0, 0], rot = [0, 0, 0], scale = null) => {
+    const o = res.object; o.position.set(at[0], at[1], at[2]); o.rotation.set(rot[0], rot[1], rot[2]); if (scale) o.scale.set(...(Array.isArray(scale) ? scale : [scale, scale, scale]));
+    pg.add(o); props.push(res); return o;
   };
-  // a window on the front (+z) wall: its frame, its glass or a dark inside, shutters
-  const windowAt = (x, y, w, h, z, { dark = false, lit = false, shutters = true } = {}) => {
-    T(DR.OAKD, () => { b.box('wood_planks_dark', [w + 0.16, 0.1, 0.08], { at: [x, y - h / 2 - 0.04, z + 0.03] }); b.box('wood_planks_dark', [w + 0.12, 0.08, 0.06], { at: [x, y + h / 2 + 0.03, z + 0.03] }); });
-    if (dark || lit) (lit ? bn : b).box(lit ? dreamGlow : dreamVoid, [w, h, 0.04], { at: [x, y, z + 0.01] });
-    else b.box('window', [w, h, 0.04], { at: [x, y, z + 0.01], uv: 'fit' });
-    if (shutters) T(DR.BRUISE, () => { for (const sx of [-1, 1]) b.box('wood_planks', [w * 0.5, h, 0.05], { at: [x + sx * (w * 0.75 + 0.04), y, z + 0.04] }); });
-  };
-  const doorAt = (x, w, h, z, { open = false } = {}) => {
-    T(DR.OAKD, () => { b.box('wood_planks_dark', [w + 0.2, 0.12, 0.1], { at: [x, 0.26 + h + 0.06, z + 0.04] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.1, h, 0.1], { at: [x + sx * (w / 2 + 0.05), 0.26 + h / 2, z + 0.04] }); });
-    if (open) b.box(dreamVoid, [w, h, 0.04], { at: [x, 0.26 + h / 2, z + 0.01] });
-    else b.box('door', [w, h, 0.05], { at: [x, 0.26 + h / 2, z + 0.02], uv: 'fit' });
-    T(DR.STONE, () => b.box('stone_brick', [w + 0.4, 0.14, 0.5], { at: [x, 0.07, z + 0.3] }));
-  };
-  const chimney = (x, z, top, h) => T(DR.STONE, () => { b.box('chimney_stone', [0.55, h, 0.55], { at: [x, top + h / 2 - 0.4, z] }); b.box('chimney_stone', [0.66, 0.14, 0.66], { at: [x, top + h - 0.4, z] }); });
+  // the Vale's cottage, Luminati's (the twins' own, convert.js: plaster on a stone plinth, thatch, shutters, a chimney): a
+  // plinth of 0.5 and a storey of 3, its eaves at 3.5; the seed and the rest the piece's
+  const HOUSE = { width: 4.2, depth: 3.0, stories: 1, wall: 'plaster', roof: 'roof_thatch', chimney: true, shutters: true, doorHood: false, woodpile: false, gableFront: false, sign: false, lantern: false, pitch: 42 };
+  const EAVE = 3.5, HD = 1.5;
+  const house = (o) => f.house(0, 0, 0, { ...HOUSE, ...o });
   // a flower: a stem and a head, its face turned to the camera (the camera's side: +x, up, +z)
   const CAM = new THREE.Vector3(0.62, 0.62, 0.48).normalize();
   const flower = (x, z, h, R, petal) => {
@@ -3943,185 +3951,153 @@ function buildDream(pieces) {
     T(petal, () => b.lathe('linen', [{ y: 0, r: 0.02 }, { y: 0.03, r: R }, { y: 0.05, r: R * 0.92 }, { y: 0.055, r: 0 }], { segments: 9, at: [x, h, z], rot: [e.x, e.y, e.z] }));
     T([0.3, 0.22, 0.34], () => b.lathe('linen', [{ y: 0.05, r: R * 0.5 }, { y: 0.08, r: R * 0.42 }, { y: 0.09, r: 0 }], { segments: 9, at: [x, h, z], rot: [e.x, e.y, e.z] }));
   };
-  // a kitchen chair, the inn's (turned legs, a rush seat, a ladder back), S times a real one's size, its seat's middle at the
-  // frame's origin on the ground: the big chair's and the chairs' staircase's
-  const kitchenChair = (S) => {
-    const LH = 0.45 * S, SW = 0.44 * S, SD = 0.42 * S, BH = 0.5 * S, LR = 0.025 * S;
-    T(DR.OAK, () => {
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: LR * 0.8 }, { y: LH * 0.3, r: LR }, { y: LH * 0.36, r: LR * 1.3 }, { y: LH * 0.42, r: LR }, { y: LH, r: LR * 1.1 }], { segments: 8, at: [sx * (SW / 2 - LR), 0, sz * (SD / 2 - LR)] });
-      for (const sx of [-1, 1]) b.box('furniture_wood', [LR * 1.4, LR * 1.4, SD], { at: [sx * (SW / 2 - LR), LH * 0.33, 0] });
-      b.box('furniture_wood', [SW, LR * 1.4, LR * 1.4], { at: [0, LH * 0.22, SD / 2 - LR] });
-      b.box('furniture_wood', [SW + 0.1 * S / 6, 0.1 * S / 2.2, SD + 0.1 * S / 6], { at: [0, LH, 0] });
-      for (const sx of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: LR * 1.1 }, { y: BH * 0.9, r: LR * 0.9 }, { y: BH, r: LR * 1.4 }, { y: BH * 1.04, r: 0 }], { segments: 8, at: [sx * (SW / 2 - LR), LH, -(SD / 2 - LR)] });
-      for (let k = 0; k < 3; k++) b.box('furniture_wood', [SW - LR * 2, 0.06 * S, 0.02 * S], { at: [0, LH + BH * (0.38 + 0.25 * k), -(SD / 2 - LR)], rot: [0.06, 0, 0] });
-    });
-    T(DR.HAY, () => b.box('hay', [SW - 0.1 * S / 6, 0.05 * S / 6, SD - 0.1 * S / 6], { at: [0, LH + 0.08 * S / 6, 0] }));
+  // a clump of Luminati's leaf cards (its broadleaf's: two cards, the second lower and darker, facing the camera, the
+  // crown's shading from `C` out), for the hand oaks' last leaves
+  const clump = (P, C, s, tint) => {
+    for (const [dp, shade] of [[[0, 0, 0], 1], [[0.3, -0.25, 0.2], 0.86]]) {
+      const Q = [P[0] + dp[0] * s, P[1] + dp[1] * s, P[2] + dp[2] * s], h = s / 2, d = [Q[0] - C[0], Q[1] - C[1], Q[2] - C[2]], L = Math.hypot(...d) || 1;
+      b.center = Q; b.phase = Q[0] * 1.7 + Q[2];
+      const pts = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([ox, oy]) => [Q[0] + ox, Q[1] + oy, Q[2]]);
+      const nrm = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([ox, oy]) => { const n = [d[0] / L + ox / s * 0.5, d[1] / L + oy / s * 0.6 + 0.45, d[2] / L + 0.25], l = Math.hypot(...n); return n.map((c) => c / l); });
+      const col = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([, oy]) => tint.map((c) => c * shade * (oy < 0 ? 0.8 : 1.06)));
+      b.quad(leafMat, pts, [[0, 0], [1, 0], [1, 1], [0, 1]], { normals: nrm, colors: col });
+    }
+    b.center = [0, 0, 0]; b.phase = 0;
   };
   let prev = null;
   for (const p of pieces) {
-    const R = glassR((p.seed || 1) + 7), w = p.w || 1, d = p.d || 1;
+    const R = glassR((p.seed || 1) + 7), w = p.w || 1;
+    const pg = new THREE.Group(); pg.position.set(p.x, p.y, p.z); pg.rotation.y = p.turn || 0; out.add(pg); frames.push(pg);
     for (const bb of [b, bn]) bb.push([p.x, p.y, p.z], [0, p.turn || 0, 0]);
     if (p.k === 'waxhouse') {
-      // the cottage, its old red tile gone soft: the ridge sagging in the middle, the eaves running down the front and the
-      // gable ends like candle wax, a drip longer here and there, a bead at each drip's end (one wrongness: melting)
-      const W = 4.2, D = 3.0, H = 2.3, sag = (u) => 1.05 * Math.sin(Math.PI * u) ** 1.4;   // (round 1: at 0.55 it read as any red roof)
-      const drip = (u, s) => { const n = Math.floor(u * 8); return 0.7 + 1.5 * glassR(31 + (s > 0 ? 0 : 50))(n) * (n % 2 ? 1 : 0.5); };
-      const c = cottage({ W, D, H, roof: 'roof_oldtile', roofTint: DR.TILE, nu: 8, nv: 3, drape: 1, nx: 3, roofAt: (u, v, s) => {
-        const dv = v > 1 ? -(v - 1) * (drip(u, s) - 1) : 0;
-        return [-sag(u) * (0.6 + 0.4 * Math.min(1, v)) + dv, v > 0.7 ? 0.12 * Math.min(1, (v - 0.7) * 3) * sag(u) : 0]; },
-        dripAt: () => true });
-      doorAt(-0.6, 0.95, 2.0, D / 2);
-      windowAt(1.25, 1.55, 0.75, 0.7, D / 2);
-      T(DR.TILE, () => { for (let n = 0; n < 8; n++) { if (n % 2 === 0) continue; const u = (n + 0.5) / 8, x = -(W + 0.84) / 2 + u * (W + 0.84), L = drip(u, 1); ball(b, 'roof_oldtile', [x, c.top - c.k * c.ov - L - sag(u) * 0.95 + 0.05, D / 2 + c.ov * 0.3], 0.17, 1.3); } });
-      chimney(1.3, -0.5, c.top + c.RH - 0.3, 1.3);
+      // Luminati's cottage, its old red tile gone soft: the ridge and the walls' top sagging in the middle, the eaves run
+      // down the front and back in tongues like candle wax over the windows (one wrongness: melting). The house cut every
+      // 0.12 along its length so the sag has somewhere to bend
+      const r = house({ roof: 'roof_oldtile', seed: p.seed || 11, chimneySide: 1, pitch: 40 }), L = 4.2 + 0.7;
+      const sag = (x) => 1.25 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x + L / 2) / L))) ** 1.4;
+      const tongue = (x, s) => { const u = (x + L / 2) * 4.6 + (s > 0 ? 0.4 : 2.1); return 0.25 + 1.5 * Math.max(0, Math.sin(u)) ** 3 * (0.65 + 0.35 * Math.sin(u * 0.37 + 1.3)); };
+      deformProp(f, r, (v) => {
+        if (v.y < 2.9) return;   // (the roof, its eaves and the walls' top; the walls' last cut is at 2.6)
+        const outK = Math.min(1, Math.max(0, (Math.abs(v.z) - HD - 0.04) / 0.4));
+        v.y -= sag(v.x) + tongue(v.x, Math.sign(v.z)) * outK;
+      }, 0, 0.12);
+      stand(pg, r);
     } else if (p.k === 'tallhouse') {
-      // the cottage as anyone would draw it, but its door three times too tall, up past the eaves into the thatch, and its
-      // windows small and high up under them, as a child remembers a house (one wrongness: scale)
-      const W = 4.2, D = 3.0, H = 2.3, c = cottage({ W, D, H });
-      const DH = 5.4, DW = 0.95;
-      T(DR.OAKD, () => { b.box('wood_planks_dark', [DW + 0.22, 0.12, 0.16], { at: [0, 0.26 + DH + 0.06, D / 2 + 0.36] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.11, DH, 0.12], { at: [sx * (DW / 2 + 0.05), 0.26 + DH / 2, D / 2 + 0.36] }); });
-      b.box('door', [DW, DH, 0.06], { at: [0, 0.26 + DH / 2, D / 2 + 0.34], uv: 'fit' });
-      T(DR.PLASTER, () => b.box('plaster', [DW + 0.5, DH - H + 0.6, 0.32], { at: [0, 0.26 + H + (DH - H) / 2 + 0.05, D / 2 + 0.16] }));   // (its wall carried up round it, out through the thatch)
-      T(DR.STONE, () => b.box('stone_brick', [DW + 0.4, 0.14, 0.55], { at: [0, 0.07, D / 2 + 0.6] }));
-      for (const x of [-1.55, 1.55]) windowAt(x, 0.26 + H - 0.3, 0.32, 0.24, D / 2, { shutters: false });
-      chimney(-1.4, -0.4, c.top + c.RH - 0.3, 1.2);
+      // Luminati's cottage, but its door drawn out to two and a half times its height, up past the eaves into the thatch,
+      // and the wall carried up round it through the roof (one wrongness: scale)
+      const r = house({ seed: p.seed || 23, doorOffset: 0, chimneySide: -1 }), K = 2.55;
+      deformProp(f, r, (v) => { if (Math.abs(v.x) < 0.8 && v.z > HD - 0.06 && v.y > 0.6) v.y = 0.5 + (v.y - 0.5) * K; });
+      stand(pg, r);
+      T(DR.PLASTER, () => b.box('plaster', [1.75, 3.25, 0.62], { at: [0, EAVE - 0.3 + 3.25 / 2, HD - 0.3] }));   // (its wall carried up round it, out through the thatch)
+      T(DR.THATCH, () => b.box('roof_thatch', [2.1, 0.2, 0.95], { at: [0, EAVE + 2.98, HD - 0.3] }));
     } else if (p.k === 'smokehouse') {
-      // the cottage with its chimney's smoke stopped in the air, a grey column you could lean on (stillness), and its windows
-      // black inside while their light lies on the grass outside them, as if it fell in (wrong light)
-      const W = 4.2, D = 3.0, H = 2.3, c = cottage({ W, D, H });
-      doorAt(0.2, 0.95, 2.0, D / 2, { open: true });
-      for (const x of [-1.3, 1.45]) {
-        windowAt(x, 1.5, 0.72, 0.68, D / 2, { dark: true });
-        // the light that should come out of it, lying on the grass outside, narrowing to the window: falling in
-        bn.quad(dreamPool, [[x - 0.7, 0.03, D / 2 + 2.1], [x + 0.7, 0.03, D / 2 + 2.1], [x + 0.34, 0.03, D / 2 + 0.12], [x - 0.34, 0.03, D / 2 + 0.12]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
-      }
-      const cx = 1.25, cz = -0.45, ct = c.top + c.RH - 0.3; chimney(cx, cz, ct, 1.2);
-      const rings = []; for (let i = 0; i <= 14; i++) { const t = i / 14, r = 0.28 + 0.2 * t + 0.09 * Math.sin(i * 1.9) + (i === 14 ? -0.3 : 0); rings.push({ y: t * 5.6, r: Math.max(0.05, r), cx: 0.5 * t * t + 0.05 * Math.sin(i * 1.3), cz: -0.25 * t * t }); }
-      b.lathe(dreamSmoke, rings, { segments: 10, at: [cx, ct + 0.82, cz] });
-      for (let i = 0; i < 5; i++) ball(b, dreamSmoke, [cx + 0.5 + (R(i) - 0.5) * 0.9, ct + 0.82 + 5.0 + R(i + 5) * 0.6, cz - 0.25 + (R(i + 9) - 0.5) * 0.7], 0.42 + R(i + 3) * 0.25, 0.75);
-    } else if (p.k === 'doorwell') {
-      // the green's well, as every Vale green has one: a round stone curb, two posts and a little roof over the windlass;
-      // and in the curb's side, a front door a hand tall, shut, with a step and a knocker (one wrongness: a well with a door)
-      T(DR.STONE, () => b.lathe('well_stone', [{ y: 0, r: 1.0 }, { y: 0.95, r: 0.98 }, { y: 1.02, r: 1.06 }, { y: 1.08, r: 0.86 }, { y: 0.5, r: 0.84 }], { segments: 16 }));
-      b.lathe(dreamVoid, [{ y: 0.55, r: 0.82 }, { y: 0.56, r: 0 }], { segments: 16 });
-      T(DR.OAKD, () => { for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.14, 1.9, 0.14], { at: [sx * 0.95, 1.0, 0] }); b.box('wood_planks_dark', [2.1, 0.12, 0.12], { at: [0, 1.95, 0] });
-        b.tube('wood_planks_dark', [-0.8, 1.45, 0], [0.8, 1.45, 0], 0.09, 0.09, { segments: 7 }); });
-      T(DR.THATCH, () => { b.box('roof_thatch', [2.5, 0.12, 0.95], { at: [0, 2.28, 0.33], rot: [0.62, 0, 0] }); b.box('roof_thatch', [2.5, 0.12, 0.95], { at: [0, 2.28, -0.33], rot: [-0.62, 0, 0] }); });
-      T(DR.ROPE || DR.LINEN, () => b.box('rope', [0.03, 0.7, 0.03], { at: [0.1, 1.1, 0] }));
-      // (round 3: a hand tall was a few pixels at the game's size: a full front door now, taller than the curb, its frame and
-      // its step standing proud of the stones)
-      b.box('door', [0.7, 1.35, 0.06], { at: [0.05, 0.7, 1.04], uv: 'fit' });
-      T(DR.OAKD, () => { b.box('wood_planks_dark', [0.92, 0.12, 0.14], { at: [0.05, 1.43, 1.04] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.1, 1.45, 0.14], { at: [0.05 + sx * 0.41, 0.72, 1.04] }); b.box('stone_brick', [1.0, 0.12, 0.4], { at: [0.05, 0.06, 1.25] }); });
-      T(DR.TALLOW, () => ball(b, 'metal', [0.28, 0.72, 1.09], 0.05));
+      // Luminati's cottage with its chimney's smoke stopped in the air (Luminati's smoke, held still: convert.js
+      // DREAM_STILL), and its windows and door black inside while their light lies on the grass outside them, as if it
+      // fell in (stillness, wrong light). Its chimney ours, where the still smoke stands
+      const r = house({ seed: p.seed || 31, chimney: false, doorOffset: 0, shutters: false });
+      const win = f.windowMaterial();
+      swapMat(r, (m) => m === win || m.userData?.texture === 'door', dreamVoid);
+      stand(pg, r);
+      T(DR.STONE, () => { b.box('chimney_stone', [0.74, 5.85 - 3.3, 0.74], { at: [1.3, (5.85 + 3.3) / 2, -0.6] }); b.box('stone_brick', [0.94, 0.16, 0.94], { at: [1.3, 5.93, -0.6] }); });
+      b.box(dreamVoid, [0.5, 0.02, 0.5], { at: [1.3, 6.02, -0.6] });
+      for (const x of [-1.45, 1.45]) bn.quad(dreamPool, [[x - 0.75, 0.03, HD + 2.3], [x + 0.75, 0.03, HD + 2.3], [x + 0.36, 0.03, HD + 0.25], [x - 0.36, 0.03, HD + 0.25]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
     } else if (p.k === 'sunkhouse') {
-      // (round 3) the Vale's cottage sunk in the lawn to its eaves, as if the grass were water: only its roof, its chimney and
-      // the tops of its windows above it, and the lawn rippled round it in rings, the ripples stopped (scale, gravity, stillness)
-      b.push([0, -2.05, 0]); const c = cottage({ W: 4.2, D: 3.0, H: 2.3 }); windowAt(-1.2, 2.3, 0.62, 0.36, 1.5, { dark: true, shutters: false }); windowAt(1.2, 2.3, 0.62, 0.36, 1.5, { lit: true, shutters: false }); chimney(1.3, -0.5, c.top + c.RH - 0.3, 1.3); b.pop();
-      for (const [r0, r1, a] of [[3.3, 3.55, 0.5], [4.3, 4.5, 0.36], [5.4, 5.55, 0.22]]) b.lathe(dreamShade, [{ y: 0.03, r: r1 }, { y: 0.03, r: r0 }], { segments: 40, scale: [1, 1, 0.78], color: [a, a, a] });
+      // Luminati's cottage sunk in the lawn to its eaves, as if the grass were water: its roof, its chimney and the tops of
+      // its windows above it; the lawn rippled round it in rings, the ripples stopped (scale, gravity, stillness)
+      stand(pg, house({ seed: p.seed || 5, chimneySide: 1, door: 'back' }), [0, -2.45, 0]);   // (its eaves a step over the lawn, the windows' lintels a sliver above it: at 2.15 the walls showed, a low cottage, not a sunk one)
+      for (const [r0, r1, a] of [[3.3, 3.55, 0.5], [4.3, 4.5, 0.36], [5.4, 5.55, 0.22]]) bn.lathe(dreamShade, [{ y: 0.03, r: r1 }, { y: 0.03, r: r0 }], { segments: 40, scale: [1, 1, 0.78], color: [a, a, a] });
       T([1.1, 1.12, 1.0], () => { for (const r of [3.45, 4.42]) b.lathe('dream_lawn', [{ y: 0.0, r: r + 0.12 }, { y: 0.07, r }, { y: 0.0, r: r - 0.12 }], { segments: 40, scale: [1, 1, 0.78] }); });   // (the ripples' crests)
     } else if (p.k === 'teacup') {
-      // (round 3) a teacup and its saucer, the inn's own pattern, the size of a hand cart; cold tea in it, a spoon left in (scale)
-      T([1.06, 1.04, 1.0], () => {
-        b.lathe(dreamPorcelain, [{ y: 0, r: 0.0 }, { y: 0.02, r: 1.9 }, { y: 0.12, r: 2.1 }, { y: 0.18, r: 2.2 }, { y: 0.14, r: 1.95 }, { y: 0.09, r: 0.0 }], { segments: 28 });   // the saucer
-        b.lathe(dreamPorcelain, [{ y: 0.08, r: 0.7 }, { y: 0.16, r: 0.9 }, { y: 0.7, r: 1.25 }, { y: 1.45, r: 1.5 }, { y: 1.52, r: 1.52 }, { y: 1.48, r: 1.42 }, { y: 0.4, r: 1.05 }], { segments: 28 });   // the cup, its rim and its inside
-        for (let k = 0; k <= 8; k++) { const a = -0.1 + (k / 8) * Math.PI * 0.95, pt = [1.32 + Math.sin(a) * 0.62, 0.78 + Math.cos(a) * 0.48, 0]; if (k) b.tube(dreamPorcelain, prev, pt, 0.11, 0.11, { segments: 8 }); prev = pt; }   // the handle
+      // a teacup and its saucer the size of a hand cart, cold tea in it, a spoon left in (scale). Luminati has no crockery:
+      // ours, in its lime-wash glazed white and its metal
+      T(DR.PORCELAIN, () => {
+        b.lathe('plaster', [{ y: 0, r: 0.0 }, { y: 0.02, r: 1.9 }, { y: 0.12, r: 2.1 }, { y: 0.18, r: 2.2 }, { y: 0.14, r: 1.95 }, { y: 0.09, r: 0.0 }], { segments: 28 });   // the saucer
+        b.lathe('plaster', [{ y: 0.08, r: 0.7 }, { y: 0.16, r: 0.9 }, { y: 0.7, r: 1.25 }, { y: 1.45, r: 1.5 }, { y: 1.52, r: 1.52 }, { y: 1.48, r: 1.42 }, { y: 0.4, r: 1.05 }], { segments: 28 });   // the cup, its rim and its inside
+        for (let k = 0; k <= 8; k++) { const a = -0.1 + (k / 8) * Math.PI * 0.95, pt = [1.32 + Math.sin(a) * 0.62, 0.78 + Math.cos(a) * 0.48, 0]; if (k) b.tube('plaster', prev, pt, 0.11, 0.11, { segments: 8 }); prev = pt; }   // the handle
       });
-      T([0.42, 0.34, 0.62], () => { b.lathe(dreamPorcelain, [{ y: 1.2, r: 1.38 }, { y: 1.3, r: 1.42 }], { segments: 28 }); b.lathe(dreamPorcelain, [{ y: 0.13, r: 2.02 }, { y: 0.16, r: 2.12 }], { segments: 28 }); });   // (the bruise-blue band round each)
-      b.lathe(dreamTea, [{ y: 1.36, r: 1.34 }, { y: 1.37, r: 0 }], { segments: 28 });
+      T([0.42, 0.34, 0.62], () => { b.lathe('plaster', [{ y: 1.2, r: 1.38 }, { y: 1.3, r: 1.42 }], { segments: 28 }); b.lathe('plaster', [{ y: 0.13, r: 2.02 }, { y: 0.16, r: 2.12 }], { segments: 28 }); });   // (the bruise-blue band round each)
+      T(DR.TEA, () => b.lathe('dirt', [{ y: 1.36, r: 1.34 }, { y: 1.37, r: 0 }], { segments: 28 }));
       T(DR.IRON, () => { b.tube('metal', [0.3, 1.25, 0.2], [-0.6, 2.4, -0.4], 0.05, 0.04, { segments: 6 }); ball(b, 'metal', [-0.65, 2.48, -0.43], 0.14, 0.5); });
     } else if (p.k === 'boots') {
-      // (round 3) a pair of a carter's boots the size of a hay wain, stood side by side, unlaced, the laces lying out on the
-      // lawn (scale)
+      // a pair of a carter's boots the size of a hay wain, side by side, unlaced, the laces out on the lawn (scale). No
+      // boots in Luminati: ours, in its lime-wash stained to leather, its dark planks for the soles and its rope
       for (const sx of [-1, 1]) {
         const x = sx * 1.25, toe = sx > 0 ? 0.08 : -0.12;
-        b.lathe(dreamLeather, [{ y: 0, r: 0.0 }, { y: 0.01, r: 0.86 }, { y: 0.35, r: 0.92 }, { y: 0.6, r: 0.8 }, { y: 0.66, r: 0.0 }], { segments: 16, at: [x, 0, 0.75 + toe], scale: [0.95, 1, 1.35] });   // the foot
-        b.lathe(dreamLeather, [{ y: 0.3, r: 0.78 }, { y: 1.6, r: 0.72 }, { y: 2.3, r: 0.78 }, { y: 2.32, r: 0.66 }, { y: 1.4, r: 0.58 }], { segments: 16, at: [x, 0, -0.25] });   // the leg, open at its top
-        b.box(dreamSole, [1.75, 0.16, 3.1], { at: [x, 0.08, 0.42 + toe] });
+        T(DR.LEATHER, () => { b.lathe('plaster', [{ y: 0, r: 0.0 }, { y: 0.01, r: 0.86 }, { y: 0.35, r: 0.92 }, { y: 0.6, r: 0.8 }, { y: 0.66, r: 0.0 }], { segments: 16, at: [x, 0, 0.75 + toe], scale: [0.95, 1, 1.35] });   // the foot
+          b.lathe('plaster', [{ y: 0.3, r: 0.78 }, { y: 1.6, r: 0.72 }, { y: 2.3, r: 0.78 }, { y: 2.32, r: 0.66 }, { y: 1.4, r: 0.58 }], { segments: 16, at: [x, 0, -0.25] }); });   // the leg, open at its top
+        T(DR.SOLE, () => b.box('wood_planks_dark', [1.75, 0.16, 3.1], { at: [x, 0.08, 0.42 + toe] }));
         T(DR.LINEN, () => { for (let k = 0; k < 4; k++) b.box('rope', [0.7, 0.05, 0.06], { at: [x, 1.0 + k * 0.32, 0.5 - k * 0.06], rot: [0.2, 0, k % 2 ? 0.3 : -0.3] });
           b.tube('rope', [x + 0.2, 0.9, 0.62], [x + 1.0 * sx, 0.04, 2.1], 0.04, 0.04, { segments: 5 }); b.tube('rope', [x - 0.2, 0.9, 0.62], [x + 0.4 * sx, 0.04, 2.6], 0.04, 0.04, { segments: 5 }); });
       }
     } else if (p.k === 'doorway') {
-      // (round 3) a cottage's front doorway standing alone on the open lawn, its frame and lintel and step, the door open
-      // on a black you can't see past, though there's grass behind it (logic); the path walks through it
+      // a cottage's front doorway standing alone on the open lawn, its frame and lintel and step, the door open on a black
+      // you can't see past, though there's grass behind it (logic); the path walks through it
       T(DR.STONE, () => { for (const sx of [-1, 1]) b.box('stone_brick', [0.42, 2.7, 0.5], { at: [sx * 0.78, 1.35, 0] }); b.box('stone_brick', [2.0, 0.42, 0.56], { at: [0, 2.9, 0] }); b.box('stone_brick', [1.6, 0.14, 0.7], { at: [0, 0.07, 0.15] }); });
       b.box(dreamVoid, [1.16, 2.62, 0.04], { at: [0, 1.32, 0] });
       b.push([-0.57, 0, 0.04], [0, -1.15, 0]); b.box('door', [1.1, 2.5, 0.07], { at: [0.55, 1.27, 0], uv: 'fit' }); b.pop();
     } else if (p.k === 'chairstair') {
-      // (round 3) a staircase of kitchen chairs, the same chair each time, each stood on the last one's seat and a step on,
-      // up past the cottages' roofs, and nothing at the top (scale, gravity). (Stepped along the ground, from the camera's
-      // height they read as a row of chairs: stood each on the last one's seat they climb)
-      const S2 = 1.7, step = 0.45 * S2 + 0.06 * S2 / 6;
-      for (let k = 0; k < 6; k++) { b.push([-1.0 + k * 0.32, k * step, -k * 0.12], [0, (k % 2 ? 0.1 : -0.08), 0]); kitchenChair(S2); b.pop(); }
+      // a staircase of Luminati's kitchen chair, the same chair six times at three times its size, each stood on
+      // the last one's seat and a step on, up past the cottages' roofs, and nothing at the top (scale, gravity). Round 3's
+      // at 1.7 read as a toy on the lawn
+      const S = 3.2, step = (0.47 + 0.03) * S;
+      for (let k = 0; k < 6; k++) stand(pg, f.chair(0, 0, 0, { seed: 4 }), [-1.2 + k * 0.55, k * step, 0.3 - k * 0.2], [0, k % 2 ? 0.1 : -0.08, 0], S);
     } else if (p.k === 'flowergrid') {
-      // (round 3) a bed in the lawn of flowers in perfect rows, six by five, every head turned to look at you: a crowd
+      // a bed in the lawn of flowers in perfect rows, six by five, every head turned to look at you: a crowd
       // (repetition, attention)
       for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) flower(-2.5 + c, -1.6 + r * 0.8, 0.95, 0.24, (r + c) % 3 === 1 ? [1.0, 0.9, 0.62] : [0.94, 0.92, 0.88]);
-    } else if (p.k === 'rim') {
-      // (round 3) the lamp's foot: a band of pale iron along the land's south and east edges, where the lawn stops, riveted,
-      // so the edge reads as the lamp's and not a world that ran out (Luminati's outer wood is off on this land)
-      T([1, 1, 1], () => { b.box(dreamIron, [p.len, 0.9, 0.7], { at: [0, 0.45, 0] }); b.box(dreamIron, [p.len, 0.18, 0.9], { at: [0, 0.95, 0] });
-        for (let k = 0; k < Math.floor(p.len / 2.5); k++) ball(b, dreamIron, [-p.len / 2 + 1.25 + k * 2.5, 0.55, 0.36], 0.09, 1, 6); });
+    } else if (p.k === 'cut') {
+      // (round 4, the lamp's foot: "make the bare pale ground there mean something") the lawn stops at a cut edge, a sod of
+      // it lifted out of the world: under Luminati's own grass lip and skirt the soil cut clean (its cliff in bands), and out
+      // of its underside the roots hanging down into the lamp's oil far below, drinking, pale as wicks: Stillhome is the
+      // wick bed of the lamp that keeps its sleepers. The face toward +z, `len` long; the oil is the 'oil' piece's
+      const L = p.len, N = Math.floor(L / 0.9);
+      T([0.5, 0.42, 0.38], () => b.box('cliff', [L, 1.5, 0.3], { at: [0, -1.0 - 0.75, -0.16], faces: { ny: false, nz: false } }));
+      T([0.3, 0.24, 0.22], () => b.box('dirt_side', [L, 0.5, 0.32], { at: [0, -2.5 - 0.25, -0.17], faces: { nz: false } }));
+      for (let k = 0; k < N; k++) {
+        const x = -L / 2 + (k + 0.3 + 0.4 * R(k)) * (L / N), len = 1.4 + 2.4 * R(k + 50), sw = (R(k + 90) - 0.5) * 0.5, r0 = 0.05 + 0.04 * R(k + 130);
+        const pts = [[x, -2.8, -0.15], [x + sw * 0.4, -2.8 - len * 0.4, -0.05 + 0.15 * R(k + 7)], [x + sw, -2.8 - len * 0.8, 0.05], [x + sw * 1.1, -2.8 - len, 0.08]];
+        T(DR.WICK, () => limbs(b, 'rope', pts.slice(0, 3), r0, r0 * 0.8, 5));
+        T(len > 3.0 ? DR.WET : DR.WICK, () => limbs(b, 'rope', pts.slice(2), r0 * 0.8, r0 * 0.6, 5));   // (the long ones reach the oil and are dark with it)
+      }
+    } else if (p.k === 'oil') {
+      // the lamp's oil, still, far under the lawn's edge and out to the haze; the cage's ribs stand in it
+      b.box(dreamOil, [p.len, 0.02, p.len], { at: [0, -4.4, 0] });
     } else if (p.k === 'cagerib') {
-      // (round 3) the lamp's cage: a rib of pale iron up out of the lawn past the land's edge, curving in overhead toward the
-      // lamp's crown over the village: seen as bars rising across the top of the frame and out of it
+      // the lamp's cage: a rib of pale iron (Luminati's) up out of the oil past the land's edge, curving in overhead toward
+      // the lamp's crown over the village: seen as bars rising across the top of a frame and out of it
       const ax = (p.ax ?? p.x) - p.x, az = (p.az ?? p.z) - p.z, H = p.h || 30, pts = [];
-      for (let k = 0; k <= 12; k++) { const t = (k / 12) * 0.92, f = 1 - Math.cos((t * Math.PI) / 2); pts.push([ax * f, H * Math.sin((t * Math.PI) / 2), az * f]); }
-      T([1, 1, 1], () => { limbs(b, dreamIron, pts, 0.5, 0.32, 8); b.lathe(dreamIron, [{ y: 0, r: 1.1 }, { y: 0.6, r: 0.7 }, { y: 1.0, r: 0.5 }], { segments: 8 }); });
+      for (let k = 0; k <= 12; k++) { const t = (k / 12) * 0.92, f2 = 1 - Math.cos((t * Math.PI) / 2); pts.push([ax * f2, -4.4 + (H + 4.4) * Math.sin((t * Math.PI) / 2), az * f2]); }
+      T(DR.CAGE, () => { limbs(b, cage, pts, 0.5, 0.32, 8); b.lathe(cage, [{ y: -4.4, r: 1.1 }, { y: -3.8, r: 0.7 }, { y: -3.4, r: 0.5 }], { segments: 8 }); });
     } else if (p.k === 'bigchair') {
-      // a kitchen chair (the inn's: turned legs, a rush seat, a ladder back) the size of a cottage, pulled out from no table
-      // (one wrongness: scale). Its seat a man and a half up
-      kitchenChair(6);
+      // Luminati's kitchen chair the size of a cottage, pulled out from no table (one wrongness: scale). Its seat a man
+      // and a half up
+      stand(pg, f.chair(0, 0, 0, { seed: 4 }), [0, 0, 0], [0, 0, 0], 6);
     } else if (p.k === 'bed') {
-      // a bed in the meadow, made: an oak frame, a plum quilt turned down, the pillow dented by a head that isn't there
-      T(DR.OAK, () => { b.box('furniture_wood', [1.1, 0.32, 2.1], { at: [0, 0.32, 0] }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('furniture_wood', [0.1, 0.4, 0.1], { at: [sx * 0.52, 0.2, sz * 1.02] });
-        b.box('furniture_wood', [1.16, 0.9, 0.1], { at: [0, 0.6, -1.08] }); b.box('furniture_wood', [1.16, 0.5, 0.1], { at: [0, 0.4, 1.08] }); });
-      T(DR.LINEN, () => b.box('linen', [1.02, 0.12, 2.0], { at: [0, 0.54, 0] }));
-      T([0.82, 0.74, 0.86], () => { b.box('quilt_plum', [1.08, 0.1, 1.3], { at: [0, 0.62, 0.36] }); b.box('quilt_plum', [1.08, 0.08, 0.3], { at: [0, 0.66, -0.36], rot: [-0.2, 0, 0] }); });
-      T(DR.LINEN, () => { b.lathe('linen', [{ y: -0.08, r: 0 }, { y: -0.06, r: 0.32 }, { y: 0.06, r: 0.32 }, { y: 0.08, r: 0 }], { segments: 10, at: [0, 0.68, -0.78], scale: [1.3, 1, 0.6] }); });
-      b.lathe(dreamShade, [{ y: 0, r: 0.13 }, { y: 0.001, r: 0 }], { segments: 10, at: [0.02, 0.77, -0.77], scale: [1.2, 1, 0.9] });   // (the dent)
-    } else if (p.k === 'loopfence') {
-      // a field fence of split rails that runs round and in on itself, a spiral round nothing, its gate at the middle
-      // (one wrongness: logic). Posts a stride apart, two rails between
-      const pts = []; for (let t = 0; t <= 1.0001; t += 1 / 30) { const a = t * Math.PI * 3.6 + 0.4, r = 2.7 - 2.1 * t; pts.push([Math.cos(a) * r * (w / 2 / 2.8), Math.sin(a) * r * (d / 2 / 2.8)]); }
-      T([1.08, 1.04, 0.96], () => {   // (round 1: dark posts a scribble on the grass: whitewashed, taller)
-        for (const [x, z] of pts) b.box('fence_wood', [0.15, 1.25, 0.15], { at: [x, 0.62, z] });
-        for (let i = 0; i + 1 < pts.length; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
-          for (const y of [0.4, 0.75, 1.08]) b.box('fence_wood', [L + 0.06, 0.09, 0.07], { at: [(x0 + x1) / 2, y, (z0 + z1) / 2], rot: [0, -a, 0] }); }
-      });
+      // Luminati's bed in the meadow, made, plum, turned down, nobody in it (wrong place)
+      stand(pg, f.bed(0, 0, 0, { width: 1.2, length: 2.2, blanket: 'plum', seed: 2 }), [0, 0, 0], [0, Math.PI, 0]);
     } else if (p.k === 'wallcart') {
-      // a dry-stone garden wall, and a hay cart standing on its face, its wheels to the stones and its shafts up at the sky,
-      // as if the ground were the wall (one wrongness: gravity)
-      const WL = w * 1.0, WZ = -d * 0.3;   // (w, d: the half-footprint in tiles, so the whole in Luminati's units)
-      T(DR.STONE, () => { b.box('stone_brick', [WL, 1.25, 0.5], { at: [0, 0.62, WZ] }); b.box('stone_brick', [WL + 0.1, 0.12, 0.6], { at: [0, 1.28, WZ] }); });
-      b.push([0.4, 1.2, WZ + 0.25], [Math.PI / 2, 0, 0]);   // (the cart's ground is the wall's face: its local up out of the wall (+z), its shafts (local −z) up at the sky)
-      T(DR.OAK, () => {
-        b.box('wood_planks', [1.4, 0.1, 2.2], { at: [0, 0.6, 0] });
-        for (const sx of [-1, 1]) b.box('wood_planks', [0.08, 0.45, 2.2], { at: [sx * 0.7, 0.85, 0] });
-        b.box('wood_planks', [1.4, 0.45, 0.08], { at: [0, 0.85, 1.1] });
-        for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.08, 0.08, 1.6], { at: [sx * 0.45, 0.55, -1.85] });
-        b.box('wood_planks_dark', [1.6, 0.12, 0.12], { at: [0, 0.48, -0.2] });
-      });
-      T(DR.OAKD, () => { for (const sx of [-1, 1]) { b.lathe('wood_planks_dark', [{ y: -0.06, r: 0.5 }, { y: 0.06, r: 0.5 }], { segments: 12, at: [sx * 0.86, 0.5, -0.2], rot: [0, 0, Math.PI / 2], capTop: true, capBottom: true }); } });
-      T(DR.HAY, () => b.box('hay', [1.3, 0.35, 1.6], { at: [0, 0.82, -0.2] }));
-      b.pop();
+      // the set-piece kit's broken garden wall, and its overturned cart stood on the wall's face, its wheels and its
+      // spilled sacks on the stones, its shaft out at you, as if the wall were the ground (one wrongness: gravity)
+      for (const sx of [-1, 1]) stand(pg, f.debris(0, 0, 0, { kind: 'wall', size: 1.05, seed: 3 + sx }), [sx * 1.32, 0, -0.3], [0, sx > 0 ? Math.PI : 0, 0]);
+      stand(pg, f.debris(0, 0, 0, { kind: 'cart', size: 0.95, seed: 6 }), [0.3, 1.15, -0.06], [Math.PI / 2, 0, 0.1]);
     } else if (p.k === 'stairs') {
-      // a flight of field-stone steps, banked with earth, up to the height of a loft door, and nothing at the top (gravity)
-      const N = 9, rise = 0.32, run = 0.42;
-      T(DR.STONE, () => { for (let i = 0; i < N; i++) b.box('stone_brick', [1.5, rise * (i + 1), run], { at: [0, rise * (i + 1) / 2, d * 0.5 - run * (i + 0.5)] });
-        b.box('stone_brick', [1.6, 0.12, run + 0.1], { at: [0, rise * N + 0.04, d * 0.5 - run * (N - 0.5)] }); });
-      T(DR.OAKD, () => { b.box('wood_planks_dark', [0.08, 0.9, 0.08], { at: [0.78, rise * N + 0.45, d * 0.5 - run * (N - 0.5)] }); });   // (a rail's last post, at the top, holding nothing)
+      // Luminati's staircase, out on the grass, nine steps up to the height of a loft door and nothing at the top (gravity)
+      stand(pg, f.staircase(0, 0, 0, { dir: 'up', width: 1.4, steps: 10, height: 3.4, rail: true, seed: 3 }));
     } else if (p.k === 'bentlamp') {
-      // the lane's lamp post, its iron gone soft: bent over like a reed, its lamp hung over the path, toward you, lit at
-      // noon (drooping; wrong light: the tallow is the lamp's inside)
-      const pts = [[0, 0, 0], [0, 1.6, 0], [0.02, 2.8, 0.06], [0.06, 3.6, 0.45], [0.08, 3.95, 1.15], [0.08, 3.7, 1.85], [0.05, 3.05, 2.15]];   // (round 1: a gentle bend read as a straight post: over like a reed in a flood)
-      T(DR.IRON, () => { b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.26, r: 0.15 }, { y: 0.36, r: 0.09 }], { segments: 8 }); limbs(b, 'metal', pts, 0.09, 0.05); });
-      const L = [0.05, 2.62, 2.15];
-      T(DR.IRON, () => { b.box('metal', [0.36, 0.06, 0.36], { at: [L[0], L[1] + 0.26, L[2]] }); b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.16, r: 0.02 }], { segments: 4, phase: Math.PI / 4, at: [L[0], L[1] + 0.28, L[2]] }); b.box('metal', [0.3, 0.05, 0.3], { at: [L[0], L[1] - 0.22, L[2]] }); });
-      bn.box(dreamGlow, [0.22, 0.42, 0.22], { at: L });
-      bn.quad(dreamPool, [[L[0] - 1.5, 0.03, L[2] + 1.5], [L[0] + 1.5, 0.03, L[2] + 1.5], [L[0] + 1.5, 0.03, L[2] - 1.5], [L[0] - 1.5, 0.03, L[2] - 1.5]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+      // Luminati's lamp post, its iron gone soft: bent over like a reed (cut every 0.07 up its height to bend), its lantern
+      // hanging head-down over the path, toward you, lit at noon (drooping; wrong light: the tallow is the lamp's inside).
+      // Bent toward its +x, stood turned so that's toward the piece's front
+      const r = f.lamppost(0, 0, 0, { style: 'top', height: BEND_HP });
+      deformProp(f, r, (v) => { if (v.y <= BEND_Y) return; const s = v.y - BEND_Y, q = bendAt(s), c = Math.cos(q.a), sn = Math.sin(q.a); const x0 = v.x; v.x = q.x + x0 * c; v.y = q.y - x0 * sn; }, 1, 0.07);
+      const glass = f.glassMaterial(); swapMat(r, (m) => m === glass, dreamGlow);
+      // (bent south-west, across the camera's line, whatever the piece's turn: bent toward the camera it read as a short
+      // straight post)
+      const yaw = BENT_YAW - (p.turn || 0), L = bendAt(BEND_HP + 0.45 - BEND_Y);
+      stand(pg, r, [0, 0, 0], [0, yaw, 0]);
+      bn.push([0, 0, 0], [0, yaw, 0]); bn.quad(dreamPool, [[L.x - 1.5, 0.03, 1.5], [L.x + 1.5, 0.03, 1.5], [L.x + 1.5, 0.03, -1.5], [L.x - 1.5, 0.03, -1.5]], [[0, 0], [1, 0], [1, 1], [0, 1]]); bn.pop();
     } else if (p.k === 'signpost') {
       // the green's signpost, a man and a half tall, and every one of its four arms pointing the same way: back down the lane
-      // the way you came (attention; round 1's arms turned to the camera read as nothing at all from it)
+      // the way you came (attention). Ours: Luminati's signpost turns its arms each its own way
       T(DR.OAK, () => { b.box('furniture_wood', [0.2, 3.9, 0.2], { at: [0, 1.95, 0] }); b.lathe('furniture_wood', [{ y: 0, r: 0.17 }, { y: 0.2, r: 0 }], { segments: 4, phase: Math.PI / 4, at: [0, 3.9, 0] }); });
       T([1.02, 0.96, 0.86], () => { for (let k = 0; k < 4; k++) { const y = 2.2 + k * 0.42, L2 = 1.5 - 0.12 * (k % 2), z = (k % 2 ? 0.06 : -0.06);
         b.box('sign_board', [L2, 0.3, 0.07], { at: [-L2 / 2 - 0.08, y, z] });
@@ -4129,8 +4105,8 @@ function buildDream(pieces) {
         b.tri('sign_board', [-L2 - 0.08, y - 0.15, z - 0.036], [-L2 - 0.32, y, z - 0.036], [-L2 - 0.08, y + 0.15, z - 0.036], [0, 0], [0, 0.5], [0, 1]); } });
     } else if (p.k === 'gate') {
       // a five-bar field gate on its two posts, no fence either side, open the same way: the same gate three times up the
-      // orchard path (repetition; the path walks through each)
-      T([1.05, 1.0, 0.92], () => {   // (round 1: the oak's brown lost on the grass: weathered silver-grey)
+      // orchard path (repetition; the path walks through each). Luminati has fences, not gates
+      T([1.05, 1.0, 0.92], () => {
         for (const sx of [-1, 1]) b.box('fence_wood', [0.22, 1.6, 0.22], { at: [sx * 1.15, 0.8, 0] });
         b.push([-1.15, 0, 0], [0, -1.05, 0]);
         for (let k = 0; k < 5; k++) b.box('fence_wood', [1.95, 0.08, 0.06], { at: [1.02, 0.25 + k * 0.2, 0] });
@@ -4138,11 +4114,9 @@ function buildDream(pieces) {
         b.pop();
       });
     } else if (p.k === 'haytable') {
-      // a haystack at the field's edge, stood up on a kitchen table's four turned legs, high as a man's shoulder (scale, logic)
-      const TH = 1.55, TW = w * 0.85;
-      T(DR.OAK, () => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: 0.07 }, { y: TH * 0.45, r: 0.09 }, { y: TH * 0.5, r: 0.06 }, { y: TH, r: 0.08 }], { segments: 7, at: [sx * TW / 2, 0, sz * TW / 2] });
-        b.box('furniture_wood', [TW + 0.3, 0.12, TW + 0.3], { at: [0, TH + 0.06, 0] }); });
-      T(DR.HAY, () => b.lathe('hay', [{ y: 0, r: TW * 0.62 }, { y: 0.7, r: TW * 0.64 }, { y: 1.4, r: TW * 0.5 }, { y: 1.95, r: TW * 0.24 }, { y: 2.15, r: 0 }], { segments: 12, at: [0, TH + 0.1, 0] }));
+      // Luminati's haystack up on Luminati's kitchen table, the table's legs drawn out to a man's shoulder (scale, logic)
+      stand(pg, f.table(0, 0, 0, { shape: 'rect', width: 2.2, depth: 2.2, cloth: false, items: false, candle: false, seed: 6 }), [0, 0, 0], [0, 0, 0], [1, 2.0, 1]);
+      stand(pg, f.haystack(0, 0, 0, { size: 1.25, seed: 9 }), [0, 1.62, 0]);
     } else if (p.k === 'washline') {
       // the washing line between two props, four sheets hanging to the grass and never stirring; in two of them the shape of
       // a face pressed into the cloth from behind (stillness; and the Sheeted's, docs/dream-region-proposal.md)
@@ -4152,54 +4126,55 @@ function buildDream(pieces) {
       for (let k = 0; k < 4; k++) {
         const x = -L / 2 + (k + 0.5) * (L / 4), sw = L / 4 - 0.12;
         T(k % 2 ? [0.86, 0.84, 0.82] : DR.LINEN, () => b.box('linen', [sw, 2.12, 0.03], { at: [x, 1.08, 0] }));
-        if (k === 1 || k === 2) T(DR.LINEN, () => { ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.4, 0.03], 0.3, 1.3); ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.38, 0.3], 0.08, 1.3); b.lathe(dreamShade, [{ y: 0, r: 0.09 }, { y: 0.001, r: 0 }], { segments: 10, at: [x + (k - 1.5) * 0.1, 1.15, 0.27], rot: [Math.PI / 2, 0, 0], scale: [1.4, 1, 0.7] }); });   // (a brow, a nose, a mouth's shadow: round 3, twice the size)
+        if (k === 1 || k === 2) T(DR.LINEN, () => { ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.4, 0.03], 0.3, 1.3); ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.38, 0.3], 0.08, 1.3); b.lathe(dreamShade, [{ y: 0, r: 0.09 }, { y: 0.001, r: 0 }], { segments: 10, at: [x + (k - 1.5) * 0.1, 1.15, 0.27], rot: [Math.PI / 2, 0, 0], scale: [1.4, 1, 0.7] });
+          for (const ex of [-0.12, 0.12]) b.lathe(dreamShade, [{ y: 0, r: 0.075 }, { y: 0.001, r: 0 }], { segments: 10, at: [x + (k - 1.5) * 0.1 + ex, 1.5, 0.28], rot: [Math.PI / 2, 0, 0], scale: [1.1, 1, 0.8] }); });   // (a brow, a nose, a mouth's shadow; round 4, the eyes' hollows, so a face reads at play's size)
       }
     } else if (p.k === 'handoak') {
-      // an oak: but its trunk twists up into a wrist, its crown a hand, five long branches its fingers, two joints each, held
-      // up and a little curled; its roots toes, knuckled, gripping the grass, a pale nail on each (anatomy). A leaf or two
-      // left at the fingertips, as on an oak in late autumn
-      const tw = (R(1) - 0.5) * 0.6;
+      // an oak: but its trunk twists up into a wrist, its crown a hand, five long branches its fingers, two joints each,
+      // held up and a little curled; its roots toes, knuckled, gripping the grass (anatomy). Its last leaves at the
+      // fingertips and in the palm, as on an oak in late autumn: Luminati's own leaf cards (round 4: round 3's were balls)
+      const tw = (R(1) - 0.5) * 0.6, tips = [];
       T(DR.BARK, () => {
         b.lathe('bark', [{ y: 0, r: 0.5 }, { y: 0.4, r: 0.38 }, { y: 1.2, r: 0.3 }, { y: 2.2, r: 0.26 }, { y: 2.9, r: 0.3 }], { segments: 9, radiusFn: (i, j, a) => 1 + 0.12 * Math.sin(a * 3 + i * 1.7), yFn: () => 0 });
         b.lathe('bark', [{ y: 0, r: 0.34 }, { y: 0.45, r: 0.52, cz: 0.08 }, { y: 0.95, r: 0.55, cz: 0.1 }, { y: 1.25, r: 0.32 }], { segments: 9, at: [0.06, 2.85, 0], scale: [1, 1, 0.55] });   // (the palm, flat)
-        // the fingers: from the palm's top edge, spread, each three bones; the thumb from its side
         for (let k = 0; k < 4; k++) { const sp = (k - 1.5) * 0.26 + tw, L2 = [0.95, 1.15, 1.1, 0.85][k], x0 = (k - 1.5) * 0.24;
           const a0 = [x0, 3.95, 0.04], a1 = [x0 + Math.sin(sp) * L2, 3.95 + Math.cos(sp) * L2, 0.12], a2 = [a1[0] + Math.sin(sp * 1.2) * L2 * 0.8, a1[1] + Math.cos(sp * 1.2) * L2 * 0.75, 0.38], a3 = [a2[0] + Math.sin(sp * 1.3) * L2 * 0.55, a2[1] + L2 * 0.35, 0.72];
           limbs(b, 'bark', [a0, a1, a2, a3], 0.13, 0.05);
           for (const q of [a1, a2]) ball(b, 'bark', q, 0.13, 1);
-          b.tinted([1, 1, 1], () => ball(b, dreamNail, a3, 0.06, 0.6)); }
-        const th = [[0.45, 3.2, 0.05], [0.95, 3.45, 0.2], [1.3, 3.9, 0.35]]; limbs(b, 'bark', th, 0.15, 0.07); ball(b, 'bark', th[1], 0.14);
-        // the toes: out from the trunk's foot and down into the grass, knuckled
+          tips.push(a3); }
+        const th = [[0.45, 3.2, 0.05], [0.95, 3.45, 0.2], [1.3, 3.9, 0.35]]; limbs(b, 'bark', th, 0.15, 0.07); ball(b, 'bark', th[1], 0.14); tips.push(th[2]);
         for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + R(k) * 0.6, r = 0.9 + R(k + 5) * 0.4, c = Math.cos(a), s2 = Math.sin(a);
           const t0 = [c * 0.35, 0.3, s2 * 0.35], t1 = [c * r * 0.75, 0.42, s2 * r * 0.75], t2 = [c * r, 0.02, s2 * r];
-          limbs(b, 'bark', [t0, t1, t2], 0.16, 0.08); ball(b, 'bark', t1, 0.15, 0.9);
-          ball(b, dreamNail, [t2[0] + c * 0.05, 0.08, t2[2] + s2 * 0.05], 0.08, 0.45); }
+          limbs(b, 'bark', [t0, t1, t2], 0.16, 0.08); ball(b, 'bark', t1, 0.15, 0.9); }
       });
-      T(DR.LEAF, () => { for (let k = 0; k < 4; k++) ball(b, 'leaves', [(k - 1.5) * 0.7 + R(k + 20) * 0.3, 5.2 + R(k + 24) * 0.6, 0.6], 0.32 + R(k + 28) * 0.15, 0.7, 7); });
+      const C = [0.1, 4.6, 0.3];
+      tips.forEach((q, k) => { if (k === 0 || k === 2 || k === 4) clump([q[0], q[1] + 0.1, q[2]], C, 0.75 + 0.15 * R(k + 40), DR.LEAF); });   // (round 4's first try, a crown of them, made it a tree: the hand lost)
     } else if (p.k === 'flowers') {
       // a front garden's bed of seven tall flowers, every head turned to look at you (the camera's side), its dark middle a
-      // face's: the same bed in every garden (attention; repetition. Round 1's twelve small ones were a speckle)
+      // face's: the same bed in every garden (attention; repetition)
       T([0.5, 0.42, 0.36], () => b.box('stone_brick', [2.6, 0.14, 1.0], { at: [0, 0.07, 0] }));
       for (let k = 0; k < 7; k++) { const x = -1.05 + k * 0.35, z = (k % 2 ? 0.22 : -0.2); flower(x, z, 1.05 + 0.12 * ((k * 5) % 3), 0.27, k % 3 === 1 ? [1.0, 0.9, 0.62] : [0.94, 0.92, 0.88]); }
-    } else if (p.k === 'cagebar') {
-      // (the region as a whole, round 1: from the game's camera it read as the Vale in a haze, no frame saying where you are)
-      // the lamp's cage: past the land's north and west edges, bars of pale iron as tall as a tower stand up out of the
-      // ground and lean in over it, the sky between them the lamp's glass; one in three banded where the cage's rings were
-      const H = 20 + R(1) * 3, lean = 5 + R(2) * 2, pts = [];
-      for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([0, t * H, lean * t * t]); }
-      T([1, 1, 1], () => { limbs(b, dreamIron, pts, 0.42, 0.3, 8); b.lathe(dreamIron, [{ y: 0, r: 0.9 }, { y: 0.5, r: 0.55 }, { y: 0.9, r: 0.42 }], { segments: 8 });
-        if (Math.round(R(3) * 3) === 0) for (const t of [0.3, 0.6]) b.lathe(dreamIron, [{ y: -0.2, r: 0.5 }, { y: 0.2, r: 0.5 }], { segments: 8, at: [0, t * H, lean * t * t], capTop: true, capBottom: true }); });
     } else if (p.k === 'shadow') {
       // a man's shadow, long, lying across the lane away from the sun's side, with nobody standing at its feet (wrong light)
       const S = [[0, 0], [0.32, 0.1], [0.38, 1.4], [0.28, 2.6], [0.62, 3.1], [0.56, 3.6], [0.26, 3.8], [0.3, 4.3], [0, 4.6], [-0.3, 4.3], [-0.26, 3.8], [-0.56, 3.6], [-0.62, 3.1], [-0.28, 2.6], [-0.38, 1.4], [-0.32, 0.1]];
       bn.poly(dreamShade, S.map(([u, v]) => [u, 0.035, -v]), { uAxis: [1, 0, 0], vAxis: [0, 0, -1], normal: [0, 1, 0] });
+    } else if (p.k === 'doorwell') {
+      // Luminati's well on the green, its curb, its posts and its little thatch roof; and in the curb's side a front door,
+      // shut, with a step and a knocker (one wrongness: a well with a door)
+      stand(pg, f.well(0, 0, 0, { roof: 'roof_thatch', seed: 3 }));
+      b.box('door', [0.7, 1.35, 0.06], { at: [0.05, 0.7, 0.9], uv: 'fit' });
+      T(DR.OAKD, () => { b.box('wood_planks_dark', [0.92, 0.12, 0.14], { at: [0.05, 1.43, 0.9] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.1, 1.45, 0.14], { at: [0.05 + sx * 0.41, 0.72, 0.9] }); b.box('stone_brick', [1.0, 0.12, 0.4], { at: [0.05, 0.06, 1.12] }); });
+      T([1.05, 0.86, 0.5], () => ball(b, 'metal', [0.28, 0.72, 0.95], 0.05));
     }
     b.pop(); bn.pop();
   }
-  const main = b.build('ember:dream').group; main.updateMatrixWorld(true);
-  const lit = bn.build('ember:dream:lit', { castShadow: false, receiveShadow: false }).group; lit.updateMatrixWorld(true);
-  out.add(main, lit);
-  out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
+  const mb = b.build('ember:dream:ours'), ml = bn.build('ember:dream:lit', { castShadow: false, receiveShadow: false });
+  f.track(mb.geometries); f.track(ml.geometries); out.add(mb.group, ml.group);
+  out.updateMatrixWorld(true);
+  // every static mesh of every piece, Luminati's and ours, merged by material (the leaf cards keep theirs: they turn to the camera)
+  const merged = f.mergeStatic([...frames, mb.group, ml.group], { name: 'ember:dream:static' });
+  out.add(merged.object);
+  out.dispose = () => { merged.dispose(); for (const r of props) r.dispose(); out.traverse((o) => { if (o.isMesh && f._geometries.has(o.geometry)) { o.geometry.dispose(); f._geometries.delete(o.geometry); } }); };
   return out;
 }
 /** the glassed pilgrims this frame: one the sim has woken (its prop gone) hidden; one the glass is cracking on (a 'choir'
@@ -4474,7 +4449,10 @@ async function placeEnv(list, region) {
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
-    if (p.dream) { const g = buildDream(p.dream.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (a PROTOTYPE: the Lampdream's Stillhome, docs/dream-region-proposal.md)
+    if (p.dream) {   // (a PROTOTYPE: the Lampdream's Stillhome, docs/dream-region-proposal.md; round 4: the set-piece kit's broken wall and cart)
+      await loadSetPieceKit(); if (mine !== levelId) return;
+      const g = buildDream(p.dream.pieces); game.engine.scene.add(g); envSprites.push(g); continue;
+    }
     if (p.rune) { const g = buildRune(p.rune.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (T6: the Ember Throne's runeplate)   // (H3: the Soulcracks' glass)   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
@@ -4647,6 +4625,9 @@ function skyFor(lv, region) {
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
   skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : env.dream ? DREAM_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
+  const Bl = game.postfx?.settings?.bloom, Df = game.postfx?.settings?.dof;
+  if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : {}); }
+  if (Df) { tiltOwn ??= Df.tiltShift; Df.tiltShift = env.dream ? DREAM_TILT : tiltOwn; }
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
   gradedLand = land ? LAND_NIGHTS[land] : null;
@@ -4707,7 +4688,13 @@ const DREAM_KEYFRAMES = DEFAULT_KEYFRAMES.map((f) => {
     sun: mixHex(mixHex(f.sun, '#ffd8a0', 0.7 * d), '#c0a0c8', 0.85 * n), sunI: f.sunI * 0.62, hemiSky: mixHex(mixHex(f.hemiSky, '#d8c49e', 0.65 * d), '#6a4c74', 0.85 * n), hemiGround: mixHex(f.hemiGround, '#5c4664', 0.7),
     hemiI: f.hemiI * (1.18 - 0.1 * n), fog: f.fog * 0.7, clouds: 0 };
 });
-const DREAM_GRADE = { saturation: 0.55, exposure: 0.94, contrast: 0.94, vignette: 0.68, shadowsTint: [0.045, 0.006, 0.06] };   // (round 1: the shadows' navy Luminati's own grade adds, toward the bruise)
+const DREAM_GRADE = { saturation: 0.55, exposure: 0.94, contrast: 0.94, vignette: 0.68, shadowsTint: [0.045, 0.006, 0.06],   // (round 1: the shadows' navy Luminati's own grade adds, toward the bruise)
+  vignetteColor: [0.09, 0.02, 0.1], highlightsTint: [0.08, 0.04, -0.03], grain: 0.06, chromaticAberration: 0.004 };   // (round 4, Luminati's post through its settings: the frame's edge closing in bruise, the lights tallow, a little grain and a lens's fringe, as through old glass)
+/** (round 4) Luminati's bloom on the dream's lights: the lamps' tallow and the lit windows haloed, as a lamp seen through
+ *  its glass; and its tilt-shift band narrower, the top and bottom of the frame softer (a dream's edges). Kept for the
+ *  dream alone: every other level's are as they were (`bloomOwn`, `tiltOwn`) */
+const DREAM_BLOOM = { strength: 0.85, threshold: 0.68, warmth: 0.55 }, DREAM_TILT = 0.7;
+let bloomOwn = null, tiltOwn = null;
 let dreamOn = false;
    // (round 5: the references' saturated blues; darker toward the frame's edges)   // (round 1: at 1.6 the cloud swallowed the ledges' faces)
 // the Ashwater murky (slate over rust silt, not a mountain stream's blue); the land past the map's edge in cracked dark
