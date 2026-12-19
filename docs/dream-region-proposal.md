@@ -20,7 +20,7 @@ Round 3's against the Vale at Thornwick: [r3-vale-vs-stillhome.jpg](img/dream/r3
 
 | What | Where |
 |---|---|
-| The land | `?scene=overland&region=dream` (`&tod=dawn\|day\|dusk\|night` with `?dev`) |
+| The land | the menu: ☰ → **Developer** → **Prototypes · The Lampdream** (on the site too, the owner 2026-12-19: "add it as a menu item"; the slot saved first, the preview a fresh hero that never saves, and **Back to your game** there); or `?scene=overland&region=dream` (`&tod=dawn\|day\|dusk\|night` with `?dev`) |
 | The five dreads and the Sleeper, lined up | `?dev&scene=stage&show=cast&cast=creature_wickwife,creature_sheeted,creature_hush,creature_opendoor,boss_lastword,npc_sleeper` |
 | A fight with them | `?dev&scene=stage&show=fx&foes=wickwife,sheeted,hush,opendoor` (one kind a room: `&foes=hush`) |
 | The Last Word in a hall | `?dev&scene=stage&show=fx&boss=the_last_word` |
