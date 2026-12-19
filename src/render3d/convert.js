@@ -29,6 +29,7 @@ import { PLANS } from '../sim/plans.js';
 import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
+import { DREAM_FIGURES } from '../sim/dream.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -163,6 +164,7 @@ export const LEGEND = {
   // the greenwood (docs/greenwood-dungeon.md; the Root Granary's way in, from the owner's two references): the glades' moss
   // and fern with stones in it, leaf litter in drifts, the Tithe Road's cracked flags half swallowed; off the glades the wood's
   // own ground a step up, its banks earth and roots (painted by world.js, ours). Runic letters: clear of every other kit's
+  ['\u2058']: { top: 'dream_lawn', side: 'dirt_side', lip: 'grass_side', walkable: true },   // (a PROTOTYPE: the Lampdream's lawn, world.js)
   ['\u16A0']: { top: 'wood_moss', side: 'wood_bank', walkable: true }, ['\u16A2']: { top: 'wood_litter', side: 'wood_bank', walkable: true },
   ['\u16A6']: { top: 'tithe_flag', side: 'wood_bank', walkable: true }, ['\u16A8']: { top: 'wood_ground', side: 'wood_bank', walkable: false },
   // its stair up: the empire's grey steps, flagged and in ashlar (round 10: the shared stair tiles read as a pallet)
@@ -279,9 +281,12 @@ export const BIOMES = {
   // the square trodden earth, not the empire's flags; the wood's trees oak, no pines
   greenwood: { ground: { c: '\u16A6' }, litter: '\u16A2', scree: () => '\u16A2', town: { ground: { c: 'd' }, turf: (h) => (h < 70 ? 'G' : h < 76 ? 'f' : 'g') }, turf: (h, i, j) => woodTurf(h, i, j),
     trees: { pine: 'oak' }, stone: '', mountain: 'x', env: {} },
+  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: grass too even (one tile, no patches, no
+  // flowers but the beds that watch you), the lane plain dirt; its light its own (world.js DREAM_KEYFRAMES, env.dream)
+  dream: { ground: { g: '\u2058', G: '\u2058', f: '\u2058' }, turf: () => '\u2058', trees: {}, stone: '', mountain: 'x', env: { dream: true, weather: 'clear' } },
 };
 /** the biome a region draws in */
-export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland', greenwood: 'greenwood' };
+export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland', greenwood: 'greenwood', dream: 'dream' };
 /** the level's cells (Luminati's, two of ours) a road runs over (its line within half its width and a tile), 1 each */
 function roadCells(w, x0, y0, W, D) {
   const m = new Uint8Array(W * D);
@@ -673,6 +678,7 @@ function outdoor(w, region) {
       add({ type: 'light', x: r2(x - 3.2 * S), z, dy: 1.7 * S, color: '#ffb064', intensity: 2.6, distance: 5, flicker: 0.18, nightOnly: false });
     }
   }
+  if (region === 'dream' && w.dream) dreamLand(w, { X, Z, add, sprites, figures, inside });   // (the Lampdream's prototype: its pieces, its orchard, its figures)
   if (region === 'heights' && w.kind === 'overland') throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (T6: the causeway of plates and the Throne's half-sunk gate)   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
@@ -722,6 +728,29 @@ function outdoor(w, region) {
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
+}
+
+// (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: its uncanny pieces (sim/dream.js DREAM_PIECES,
+// the sim walls their half-footprints) handed to world.js buildDream as one list, merged there by material; the orchard
+// one oak of Luminati's own, cloned to the leaf (one seed, one height, one lean); a tallow light under each bent lamp (lit
+// day and night: the lamps burn at noon); the nightmares stood about as figures (hybrid.js decor: idle, never the sim's)
+const DREAM_TREE = { kind: 'oak', height: 2.9, seed: 211 };
+function dreamLand(w, { X, Z, add, sprites, figures, inside }) {
+  const pieces = [];
+  for (const p of w.dream) {
+    const x = X(p.x), z = Z(p.y); if (!inside(x, z, -2)) continue;
+    // (the three cottages in a row: Luminati's own Vale cottage, the same seed and the same options three times, so the
+    // same door, the same shutters, the same chimney: the Vale's house, repeated)
+    if (p.k === 'twin') { add({ type: 'house', x, z, rotation: 0, light: false, opts: { width: 4.1, depth: 3.1, stories: 1, wall: 'plaster', roof: 'roof_thatch', chimney: true, shutters: true, doorHood: false, woodpile: false, gableFront: false, sign: false, upperWall: '', seed: p.seed || 7 } }); continue; }
+    pieces.push({ k: p.k, x, z, y: GROUND_Y, turn: p.turn || 0, seed: p.seed || hash(p.k, p.x, p.y) % 997, ...(p.foot ? { w: p.foot[0], d: p.foot[1] } : {}) });
+    if (p.k === 'bentlamp') { const t = p.turn || 0; add({ type: 'light', x: r2(x + Math.sin(t) * 2.15), z: r2(z + Math.cos(t) * 2.15), dy: 2.4, color: '#ffc46a', intensity: 2.2, distance: 5, flicker: 0, nightOnly: false }); }
+  }
+  // the lamp's cage past the land's north and west edges (world.js 'cagebar'; round 1: the region read as the Vale in a haze)
+  for (let x = -6; x <= w.W + 6; x += 16) pieces.push({ k: 'cagebar', x: X(x), z: Z(-5), y: GROUND_Y, turn: 0, seed: hash('cb', x) % 997 });
+  for (let y = 10; y <= w.H; y += 16) pieces.push({ k: 'cagebar', x: X(-5), z: Z(y), y: GROUND_Y, turn: Math.PI / 2, seed: hash('cw', y) % 997 });
+  sprites.push({ dream: { pieces } });
+  for (const [x, y] of w.orchard || []) add({ type: 'tree', x: X(x), z: Z(y), collider: false, opts: { ...DREAM_TREE } });
+  for (const [name, x, y, row] of DREAM_FIGURES) figures.push({ name, x: X(x), z: Z(y), air: 0, row });
 }
 
 // ── Solmere, the city (docs/solmere-plan.md step C2) ────────────────────────────────────────────────────────────────
