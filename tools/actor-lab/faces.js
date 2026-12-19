@@ -576,6 +576,7 @@ const PEXPR = {
   smug:      { brow: 0.05, lift: 0, lid: 0.34, mouth: 'smirk', oneBrow: true },
   surprised: { brow: -0.1, lift: 0.028, lid: 0, mouth: 'open', small: true },
   fierce:    { brow: 0.26, lift: -0.01, lid: 0.18, mouth: 'fangs', creases: true },
+  asleep:    { brow: -0.04, lift: -0.004, lid: 1, mouth: 'line' },   // (a PROTOTYPE: the Lampdream's Sleepers, eyes shut)
 };
 const faceCache = new Map();
 /** the face's picture, a canvas texture shared by every face drawn alike */

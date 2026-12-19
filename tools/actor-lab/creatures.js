@@ -1966,7 +1966,7 @@ function wickwife(o = {}) {
 // then the whole of it rolls down a lane (Heavy).
 function sheeted(o = {}) {
   const R = new Rig(o.seed || 83); R.mottle = 0.05;
-  const sheet = new THREE.Color(o.sheet || '#8e8a84'), sheetLo = new THREE.Color('#5a5652'), sheetHi = new THREE.Color('#b4b0a8'), foot = new THREE.Color('#c8aa96'), footLo = new THREE.Color('#8a6e60');
+  const sheet = new THREE.Color(o.sheet || '#8e8a84'), sheetLo = new THREE.Color('#5a5652'), sheetHi = new THREE.Color('#b4b0a8'), sheetShadow = new THREE.Color('#1c1818'), foot = new THREE.Color('#c8aa96'), footLo = new THREE.Color('#8a6e60');
   const fold = (p, n) => { const a = Math.atan2(p.z, p.x), f = 0.5 + 0.5 * Math.sin(a * 11 + p.y * 9); const base = n.y > 0.55 ? mixC(sheet, sheetHi, (n.y - 0.55) * 1.6) : n.y < -0.2 ? sheetLo : sheet; return mixC(base, sheetLo, 0.22 * f * (1 - Math.max(0, n.y))); };
   R.bone('root', null, V(0, 0.35, 0)); R.bone('body', R.by.get('root'), V(0, 0.4, 0));
   const HEADS = [[-0.3, 0.68, 0.06, 0.13], [0.05, 0.74, 0.14, 0.14], [0.36, 0.64, -0.02, 0.12], [-0.06, 0.66, -0.2, 0.12]];
@@ -1979,17 +1979,17 @@ function sheeted(o = {}) {
   const g = new THREE.LatheGeometry([[1.03, 0.09], [1.0, 0.2], [0.93, 0.33], [0.8, 0.45], [0.6, 0.54], [0.35, 0.6], [0.001, 0.62]].map(([r, y]) => new THREE.Vector2(r, y)), 56); g.scale(0.62, 1, 0.46);
   const face = (x, y, z) => { let hol = 0, out = 0;
     for (const i of [0, 1, 2]) { const [hx, hy, hz] = HEADS[i]; if (z < hz) continue; const fy = hy - 0.02, dx = x - hx, gs = (u, v, r) => Math.exp(-(u * u + v * v) / (r * r));
-      out += 0.03 * gs(dx, y - fy - 0.01, 0.028) + 0.018 * gs(dx * 0.45, y - fy - 0.055, 0.03);   // (a nose, a brow)
-      hol += gs(dx, y - fy - 0.06, 0.02) * 0.5 + gs(Math.abs(dx) - 0.04, y - fy - 0.035, 0.016) + gs(dx, y - fy + 0.05, 0.024) * (i === 2 ? 0 : 1); }   // (the eyes' hollows, the mouth's)
+      out += 0.065 * gs(dx, y - fy - 0.01, 0.04) + 0.04 * gs(dx * 0.4, y - fy - 0.065, 0.045) + 0.03 * gs(dx * 0.5, y - fy + 0.1, 0.045);   // (a nose, a brow, a chin: round 3, twice the relief, to read at 56 px)
+      hol += gs(Math.abs(dx) - 0.055, y - fy - 0.035, 0.026) + gs(dx * 0.8, y - fy + 0.055, 0.034) * (i === 2 ? 0.5 : 1.2); }   // (the eyes' hollows, the mouth's)
     return { out, hol: Math.min(1, hol) }; };
   { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
       for (const [hx, hy, hz, hr] of HEADS) { const d = Math.hypot(x - hx, (y - hy) * 1.2, z - hz); if (d < hr * 2.4) { const k = (1 - d / (hr * 2.4)) ** 2; y += k * 0.3; x += (x - hx) * k * 0.2; z += (z - hz) * k * 0.2; } }
-      const f = face(x, y, z); z += f.out - 0.02 * f.hol;
+      const f = face(x, y, z); z += f.out - 0.05 * f.hol;
       if (y < 0.12) { const a = Math.atan2(z, x); y += 0.05 * (hash3(Math.round(a * 8), 2, 3, 5) - 0.3); }   // (the hem, torn)
       P.setXYZ(i, x, y, z); } g.computeVertexNormals(); }
   const headOf = R.skin((q) => { let best = -1, bd = 1e9; HEADS.forEach(([hx, hy, hz, hr], i) => { const d = Math.hypot(q.x - hx, q.y - hy, q.z - hz) / hr; if (d < bd) { bd = d; best = i; } });
     const w = Math.max(0, Math.min(1, 1.8 - bd * 0.8)); return w > 0.02 && best >= 0 ? [[`h${best}`, w], ['body', 1 - w]] : [['body', 1]]; });
-  R.part(g, headOf, (q, n) => mixC(fold(q, n), sheetLo, 0.9 * face(q.x, q.y, q.z).hol));
+  R.part(g, headOf, (q, n) => mixC(fold(q, n), sheetShadow, Math.min(1, 1.1 * face(q.x, q.y, q.z).hol)));   // (the hollows near black: an open mouth's shadow, the eyes')
   // the feet: bare, pale, too many, toes forward
   FEET.forEach(([x, z], i) => { const back = z < 0, dir = back ? -1 : 1;
     R.part(blob(V(x, 0.035, z + 0.03 * dir), [0.045, 0.03, 0.085], [7, 5]), `f${i}`, (p, n) => (n.y < 0 ? footLo : foot));
@@ -2073,23 +2073,28 @@ function opendoor(o = {}) {
   const paint = new THREE.Color(o.paint || '#5a6656'), paintHi = new THREE.Color('#7e8a78'), frame = new THREE.Color('#4a3a2e'), frameHi = new THREE.Color('#6e5a48'), iron = new THREE.Color('#2a2828'), leg = new THREE.Color('#8a7e70'), legLo = new THREE.Color('#4a4038');
   const paintC = (p, n) => (n.z > 0.5 || n.z < -0.5 ? (Math.abs(p.x + 0.0) % 0.12 < 0.008 ? frame : paint) : paintHi), frameC = (p, n) => (n.y > 0.5 ? frameHi : frame), legC = (p, n) => (n.y < -0.2 ? legLo : leg);
   const B = 0.95, H = 1.05, Wd = 0.56;   // (the frame's foot over the grass, its height and width)
-  R.bone('root', null, V(0, B, 0)); R.bone('body', R.by.get('root'), V(0, B + 0.1, 0)); R.bone('leaf', R.by.get('body'), V(-Wd / 2 + 0.03, B + H / 2, 0.04));
+  R.bone('root', null, V(0, B, 0)); R.bone('body', R.by.get('root'), V(0, B + 0.1, 0)); R.bone('leaf', R.by.get('body'), V(-Wd / 2 + 0.03, B + H / 2, 0.04).applyAxisAngle(V(0, 1, 0), 0.5));   // (round 3: the door turned YAW, below)
   for (const s of [1, -1]) { const hp = R.bone(`legU${s}`, R.by.get('root'), V(0.17 * s, B, 0)), k = R.bone(`legL${s}`, hp, V(0.2 * s, 0.62, 0.2)); R.bone(`foot${s}`, k, V(0.21 * s, 0.05, -0.04)); }
   // the frame: two posts, a head and a sill, a lintel's drip-mould; the black inside it, deep; the eyes far back
-  for (const s of [1, -1]) R.part(new THREE.BoxGeometry(0.07, H + 0.06, 0.16).translate(s * (Wd / 2 + 0.03), B + H / 2, 0), 'body', frameC);
-  R.part(new THREE.BoxGeometry(Wd + 0.2, 0.08, 0.2).translate(0, B + H + 0.04, 0), 'body', frameC);
-  R.part(new THREE.BoxGeometry(Wd + 0.26, 0.04, 0.24).translate(0, B + H + 0.1, 0.01), 'body', frameC);
-  R.part(new THREE.BoxGeometry(Wd + 0.12, 0.06, 0.2).translate(0, B - 0.02, 0), 'body', frameC);
-  R.part(new THREE.BoxGeometry(Wd, H, 0.12).translate(0, B + H / 2, -0.03), 'body', new THREE.Color('#040306'));
-  for (const s of [1, -1]) R.part(blob(V(0.075 * s, B + H * 0.62, 0.035), [0.012, 0.009, 0.004], [6, 4]), 'body', new THREE.Color('#f2e6c0'), true);
+  // (round 3: side on, a frame 0.16 deep was a stick: a deep oak frame, a porch hood over it, a step under it; and the door
+  // turned a third of the way to its right, YAW, so its face shows from the side as well as the front)
+  const YAW = 0.5, turn = (g) => g.rotateY(YAW);
+  for (const s of [1, -1]) R.part(turn(new THREE.BoxGeometry(0.11, H + 0.06, 0.36).translate(s * (Wd / 2 + 0.05), B + H / 2, -0.06)), 'body', frameC);
+  R.part(turn(new THREE.BoxGeometry(Wd + 0.36, 0.05, 0.42).translate(0, B + H + 0.2, 0.08).rotateX(0.18)), 'body', frameC);
+  for (const s of [1, -1]) R.part(turn(new THREE.BoxGeometry(0.04, 0.2, 0.04).translate(s * (Wd / 2 + 0.12), B + H + 0.1, 0.24)), 'body', frameC);
+  R.part(turn(new THREE.BoxGeometry(Wd + 0.24, 0.08, 0.36).translate(0, B + H + 0.04, -0.06)), 'body', frameC);
+  R.part(turn(new THREE.BoxGeometry(Wd + 0.3, 0.04, 0.4).translate(0, B + H + 0.1, -0.04)), 'body', frameC);
+  R.part(turn(new THREE.BoxGeometry(Wd + 0.2, 0.06, 0.4).translate(0, B - 0.02, 0.02)), 'body', frameC);
+  R.part(turn(new THREE.BoxGeometry(Wd, H, 0.3).translate(0, B + H / 2, -0.12)), 'body', new THREE.Color('#040306'));
+  for (const s of [1, -1]) R.part(turn(blob(V(0.075 * s, B + H * 0.62, 0.035), [0.016, 0.012, 0.004], [6, 4])), 'body', new THREE.Color('#f2e6c0'), true);
   // the leaf: planks, a ledge and brace, a black iron ring knocker and its latch, on its hinge (the left post); built
   // round the hinge's place (hx, hy), its middle half a leaf out from it
   const hx = -Wd / 2 + 0.03, hy = B + H / 2, lx = hx + Wd / 2 - 0.05;
-  R.part(new THREE.BoxGeometry(Wd - 0.04, H - 0.04, 0.045).translate(lx, hy, 0.04), 'leaf', paintC, false);
-  for (const y of [-0.34, 0.0, 0.34]) R.part(new THREE.BoxGeometry(Wd - 0.08, 0.06, 0.02).translate(lx, hy + y, 0.008), 'leaf', paint);
-  R.part(new THREE.TorusGeometry(0.045, 0.009, 5, 12).translate(hx + Wd - 0.18, hy + 0.04, 0.074), 'leaf', iron);
-  R.part(new THREE.BoxGeometry(0.05, 0.03, 0.02).translate(hx + Wd - 0.12, hy - 0.04, 0.07), 'leaf', iron);
-  for (const y of [-0.38, 0.38]) R.part(new THREE.BoxGeometry(0.22, 0.03, 0.012).translate(hx + 0.09, hy + y, 0.068), 'leaf', iron);
+  R.part(turn(new THREE.BoxGeometry(Wd - 0.04, H - 0.04, 0.045).translate(lx, hy, 0.04)), 'leaf', paintC, false);
+  for (const y of [-0.34, 0.0, 0.34]) R.part(turn(new THREE.BoxGeometry(Wd - 0.08, 0.06, 0.02).translate(lx, hy + y, 0.008)), 'leaf', paint);
+  R.part(turn(new THREE.TorusGeometry(0.045, 0.009, 5, 12).translate(hx + Wd - 0.18, hy + 0.04, 0.074)), 'leaf', iron);
+  R.part(turn(new THREE.BoxGeometry(0.05, 0.03, 0.02).translate(hx + Wd - 0.12, hy - 0.04, 0.07)), 'leaf', iron);
+  for (const y of [-0.38, 0.38]) R.part(turn(new THREE.BoxGeometry(0.22, 0.03, 0.012).translate(hx + 0.09, hy + y, 0.068)), 'leaf', iron);
   // the heron's legs: a short thigh out and down, the knee bent backward, a long shin, three long toes and a back one
   for (const s of [1, -1]) {
     R.part(limb(V(0.17 * s, B, 0), V(0.2 * s, 0.62, 0.2), 0.035, 0.022, 6), `legU${s}`, legC);

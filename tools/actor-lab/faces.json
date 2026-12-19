@@ -1494,5 +1494,18 @@
    "wrinkles"
   ],
   "shape": "thin"
+ },
+ "sleeper": {
+  "skin": "fair",
+  "hair": "bun",
+  "hairColor": "ash",
+  "brows": "straight",
+  "eyes": "tired",
+  "iris": "grey",
+  "mouth": "line",
+  "expression": "asleep",
+  "marks": [
+   "wrinkles"
+  ]
  }
 }
