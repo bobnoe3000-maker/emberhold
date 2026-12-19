@@ -21,6 +21,7 @@ import { beastOf, beastFrame } from './beasts.js';
 import { TW, HW, HH, ZH, project, resolveTap } from './iso.js';
 import { buildProps } from './gsprite.js';
 import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
+import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
 import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
@@ -198,6 +199,10 @@ const PHONE_CSS = 390 / (VIEW_TILES * 16); // an iPhone 13 upright: CSS px per n
  * @param {HTMLCanvasElement} canvas  the taps' surface (never drawn: Luminati draws the world, src/render3d/hybrid.js
  *   setExternal) @param {any} sim @param {any} input
  */
+// ?motion=arpg: the ARPG motion prototype (docs/arpg-motion-proposal.md), presentation only; CORPSE_S: how long one of
+// the slain lies once the sim has let it go, the last CORPSE_SINK of it sinking; at most CORPSE_MAX at once
+const ARPG = typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'arpg';
+const CORPSE_S = 3.5, CORPSE_MAX = 10;
 export function createRenderer(canvas, sim, input) {
   /** @type {(() => any) | null} */ let ringClock = null;   // the Kingstone's hour (ui/ring.js: the device's clock), for the minimap's old stones
 
@@ -275,7 +280,15 @@ export function createRenderer(canvas, sim, input) {
   // did, every atlas into per-frame sprites, for Emberlit's painting: docs/luminati-only-cleanup.md step 4). Until its
   // JSON is in, a figure isn't drawn.
   let heroAtlas = null, outMap = null;
-  const pickAnim = createAnimator();                   // per-unit clip playback (anim.js)
+  const pickAnim0 = createAnimator();                  // per-unit clip playback (anim.js)
+  // ?motion=arpg (a PROTOTYPE, docs/arpg-motion-proposal.md): the models posed by motion.js over the animator's pick (a.mo:
+  // continuous facing, crossfades, time-warped swings, flinches, falls; world.js poseMotion), the slain kept a while; off,
+  // the animator alone, as before
+  let motion = null;
+  if (ARPG) fetch('./assets/motion/motion.json').then((r) => r.json()).then((t) => { motion = createMotion(sim, t); }).catch((e) => console.warn('[motion]', e));
+  const pickAnim = !ARPG ? pickAnim0 : (u, atl, o) => { const a = pickAnim0(u, atl, o); if (motion) a.mo = motion.step(u, atl, o, a); return a; };
+  const corpses = new Map();                           // (?motion=arpg) a slain foe the sim has let go: its last draw, kept CORPSE_S
+
   const fx = createFX();                               // weapon trails / glints / cast shimmer + hit sparks (fx.js)
   const sfx = createSkillFX(fx.primitives);            // each class skill's own effect, and what it leaves on people (skillfx.js)
   const skelAtlases = [], enemyAtlases = new Map();   // actor name → atlas, or a promise while it loads
@@ -1061,9 +1074,25 @@ export function createRenderer(canvas, sim, input) {
       if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
         if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
         if (dk && Cl.sit && Cl.sitdown) { const t = (now - vesselDarkAt.get(e)) / 1000; a.frame = t < Cl.sitdown.len / Cl.sitdown.fps ? Cl.sitdown.start + Math.min(Cl.sitdown.len - 1, Math.floor(t * Cl.sitdown.fps)) : Cl.sit.start; a.atk = null; } }
-      const fade = dead && !lying ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;
+      const fade = dead && !lying && !(ARPG && a.mo) ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;   // (?motion=arpg: no dissolve; the body lies, then sinks: corpses)
+      if (ARPG && dead && !lying && a.mo && !e.boss && !e.fled) corpses.set(e, { atl: skelAtlas, x: exi, y: eyi, big: bigOf(e, skelAtlas, sim.world) || undefined, gone: 0, w: sim.world });
       const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
       draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
+    }
+    // (?motion=arpg) the slain the sim has let go: lying where they fell (thrown), CORPSE_S, the last CORPSE_SINK sinking
+    if (corpses.size) {
+      let live = null;
+      for (const [e, c] of corpses) {
+        if (!c.gone) { if (!live) live = new Set(sim.world.enemies || []); if (live.has(e) && e.hp <= 0) continue; if (live.has(e)) { corpses.delete(e); continue; } c.gone = now; }
+        const age = (now - c.gone) / 1000, over = corpses.size > CORPSE_MAX ? Math.max(0, CORPSE_S - CORPSE_SINK) : 0;   // (too many: the oldest sink at once)
+        if (age + over >= CORPSE_S || c.w !== sim.world) { corpses.delete(e); continue; }
+        if (over) c.gone = Math.min(c.gone, now - over * 1000);
+        const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (CORPSE_S - CORPSE_SINK)));
+        const cz = heightAt(sim.world, Math.floor(c.x), Math.floor(c.y)), cp = project(c.x, c.y, cz);
+        const a = pickAnim(e, c.atl, { now, x: c.x, y: c.y, moving: false, dead: true, deadT: DEATH_T + (now - c.gone) / 1000, sink, facing: false, dir0: 2, stride: STRIDE.walk, seed: (e.id * 0.37) % 1 });
+        if (!a.mo) { corpses.delete(e); continue; }
+        draws.push({ d: c.x + c.y, fx: ox + cp.sx, fy: oy + cp.sy, h: cz * ZH, k: c.x + c.y, look: { flash: 0, warn: 0, dissolve: 0, fade: GHOSTLY[c.atl.name] || 0 }, atl: c.atl, a, uid: e.id, u: e, foe: true, big: c.big });
+      }
     }
     // bolts in flight: small glowing sprites, a little above the ground
     for (const b of sim.world.projectiles || []) {

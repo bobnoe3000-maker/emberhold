@@ -50,7 +50,8 @@ import { loadSetPieceKit } from '../src/engine/world/SetPieceKit.js';   // (the 
 import ENV_LIST from './env.json';
 import TOWN_SETS from './town.json';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { build as buildFigure, fitPpu, pose as poseFigure, compact, findNode } from './figure.js';
+import { build as buildFigure, fitPpu, pose as poseFigure, compact, findNode, applyHeroic, applyFrame, applyLook, plumb } from './figure.js';
+import { applyFit } from './creatures.js';
 import { setFaceStyle, forgetFace } from './faces.js';
 // (GDD v1.79: every face is the painted head, faces.js paintedFace; ?faces=mesh the 3D parts, as before, for a comparison)
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
@@ -499,18 +500,23 @@ function placeFigure(a, key, dt, camAz) {
   const a0 = d.from ?? 0, a1 = d.to ?? 1, u = d.once ? a0 + (a1 - a0) * (f.fpos / Math.max(1, n - 1)) : a0 + (a1 - a0) * (f.fpos / n);
   for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
   // facing: the octant's yaw as the bake turns it (135° − 45° a step, its camera at 45°), on the camera's yaw here
-  const want = (135 - 45 * a.row) * Math.PI / 180 + camAz - Math.PI / 4;
-  if (f.yaw === null || f.seen < figSeen - 1) f.yaw = want;
+  // (?motion=arpg: a.mo.d, the facing as a continuous octant, already turned and eased: render/motion.js)
+  const mo = MOTION && a.mo && !(a.mv && def.moves) ? a.mo : null;
+  const want = (135 - 45 * (mo ? mo.d : a.row)) * Math.PI / 180 + camAz - Math.PI / 4;
+  if (mo || f.yaw === null || f.seen < figSeen - 1) f.yaw = want;
   else { let df = want - f.yaw; df -= 2 * Math.PI * Math.round(df / (2 * Math.PI)); f.yaw += df * (1 - Math.exp(-dt * 16)); }
   f.root.rotation.y = f.yaw;
+  if (MOTION) { if (f.root.rotation.order !== 'YXZ') f.root.rotation.order = 'YXZ'; leanFigure(f, mo); }
   for (const s of f.souls) s.visible = !a.empty;
   for (const s of f.elite) s.visible = !!a.eliteParts;
   // a Vault in flight (src/render/leap.js): its pose, the chop over the jump's legs, on a model that carries the clips
   if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
-  else poseFigure(f, d.clip, Math.min(0.999, u), true);
+  else if (!(mo && poseMotion(f, mo, def.v.model))) { const t0 = DEV_FIGS ? performance.now() : 0; poseFigure(f, d.clip, Math.min(0.999, u), true); if (DEV_FIGS) { oldN++; oldMs += performance.now() - t0; } }
+  if (f.mb && (!mo || (a.mv && def.moves))) f.mb.has = false;   // (posed another way this frame: the next motion pose starts from itself)
   const k = (a.cw && meta.cw ? a.cw / meta.cw : 1) * T.ppu / NATIVE_PER_UNIT;
   const L = T.look; if (L) f.root.scale.set(k * L.w, k * L.h, k * L.w); else f.root.scale.setScalar(k);   // (a build's girth, a height's stature)
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
+  if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
   f.root.updateMatrixWorld(true);
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
@@ -529,6 +535,84 @@ function placeFigure(a, key, dt, camAz) {
   f.root.visible = true; f.seen = figSeen; f.seenAt = figNow;
   return true;
 }
+// ── ?motion=arpg (a PROTOTYPE, docs/arpg-motion-proposal.md): the figures posed by src/render/motion.js's layers ─────────
+// Off (the default) none of this runs. On: each figure's pose is its layers (a.mo.L: a clip by name, how far through it,
+// its weight, the whole body or the upper body alone) sampled and blended in the clip's own space, then crossfaded out of
+// the pose it last showed when the pose changes (a.mo.cut: inertial, from the snapshot, no second sample), then the
+// heroic pass and the rest as figure.js pose does. The clips the prototype adds (a second flinch and fall, a stance, an
+// aim, a third swing) come from assets/motion/<Model>.glb (tools/actor-lab/motion.mjs), loaded with the first figure of
+// that model; until they're in, a layer that wants one is left out.
+const MOTION = typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'arpg';
+const motionClips = new Map();                                // model → its added clips by name (null while loading)
+let moSamples = 0, moMs = 0, oldN = 0, oldMs = 0;                                  // (dev: the clips sampled and the ms they took, figperf's ?motion=arpg)
+function extrasOf(model) {
+  if (!model) return null;
+  let m = motionClips.get(model); if (m !== undefined) return m;
+  motionClips.set(model, null);
+  gltfLoader.loadAsync(`${ASSETS}motion/${model}.glb${cast && cast._v ? `?v=${cast._v}` : ''}`).then((g) => motionClips.set(model, new Map(g.animations.map((c) => [c.name, c]))))
+    .catch((e) => { console.warn('[luminati] motion clips', model, e); motionClips.set(model, new Map()); });
+  return null;
+}
+/** the figure's buffers: each bone's position, rotation and scale (10 floats), the blend, a sample, the last pose shown, the pose it crossfades from */
+function moBufs(f) {
+  if (f.mb) return f.mb;
+  const N = f.bones.length, upper = new Uint8Array(N);
+  f.bones.forEach(([b], i) => { for (let q = b; q; q = q.parent) if (q.name === 'spine') { upper[i] = 1; break; } });
+  const byName = new Map(); for (const c of f.clips) byName.set(c.name, c);
+  return (f.mb = { N, upper, byName, acc: new Float32Array(N * 10), tmp: new Float32Array(N * 10), out: new Float32Array(N * 10), from: new Float32Array(N * 10), cut: -1, has: false });
+}
+function readBones(f, buf) {
+  const B = f.bones; for (let i = 0, o = 0; i < B.length; i++, o += 10) { const b = B[i][0], p = b.position, q = b.quaternion, s = b.scale;
+    buf[o] = p.x; buf[o + 1] = p.y; buf[o + 2] = p.z; buf[o + 3] = q.x; buf[o + 4] = q.y; buf[o + 5] = q.z; buf[o + 6] = q.w; buf[o + 7] = s.x; buf[o + 8] = s.y; buf[o + 9] = s.z; }
+}
+const LIN = [0, 1, 2, 7, 8, 9];                               // (a bone's position and scale in its 10 floats)
+/** b = lerp(b, a, w) over the bones `mask` allows (null: all); rotations by normalised lerp the short way round */
+function blendInto(b, a, w, N, mask) {
+  for (let i = 0, o = 0; i < N; i++, o += 10) {
+    if (mask && !mask[i]) continue;
+    for (let j = 0; j < 6; j++) { const k = o + LIN[j]; b[k] += (a[k] - b[k]) * w; }
+    const sg = b[o + 3] * a[o + 3] + b[o + 4] * a[o + 4] + b[o + 5] * a[o + 5] + b[o + 6] * a[o + 6] < 0 ? -1 : 1;
+    let x = b[o + 3] + (a[o + 3] * sg - b[o + 3]) * w, y = b[o + 4] + (a[o + 4] * sg - b[o + 4]) * w, z = b[o + 5] + (a[o + 5] * sg - b[o + 5]) * w, ww = b[o + 6] + (a[o + 6] * sg - b[o + 6]) * w;
+    const l = Math.hypot(x, y, z, ww) || 1; b[o + 3] = x / l; b[o + 4] = y / l; b[o + 5] = z / l; b[o + 6] = ww / l;
+  }
+}
+/** a figure posed by its motion layers: false when its base clip isn't on it (posed as before) */
+function poseMotion(f, mo, model) {
+  const M = moBufs(f), X = model && !f.creature ? extrasOf(model) : null, t0 = DEV_FIGS ? performance.now() : 0;
+  let first = true;
+  for (let i = 0; i < mo.n; i++) {
+    const l = mo.L[i], clip = M.byName.get(l.c) || (X && X.get(l.c)) || null; if (!clip || (!first && l.w <= 0.001)) continue;
+    if (first && i > 0) return false;                         // (its base isn't on this figure: as before)
+    for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
+    f.mixer.stopAllAction(); f.mixer.clipAction(clip).play(); f.mixer.setTime(Math.max(0, Math.min(0.9995, l.u)) * clip.duration); moSamples++;
+    if (first) { readBones(f, M.acc); first = false; }
+    else { readBones(f, M.tmp); blendInto(M.acc, M.tmp, Math.min(1, l.w), M.N, l.m === 1 ? M.upper : null); }
+  }
+  if (first) return false;
+  // the crossfade: out of the pose shown when this one began, over mo.fade s
+  if (mo.cut !== M.cut) { if (M.has) M.from.set(M.out); M.cut = mo.cut; }
+  if (M.has && mo.fade > 0 && mo.ft < mo.fade) { const x = Math.max(0, mo.ft / mo.fade), w = x * x * (3 - 2 * x); M.tmp.set(M.acc); M.acc.set(M.from); blendInto(M.acc, M.tmp, w, M.N, null); }
+  M.out.set(M.acc); M.has = true;
+  const A = M.acc; for (let i = 0, o = 0; i < M.N; i++, o += 10) { const b = f.bones[i][0]; b.position.set(A[o], A[o + 1], A[o + 2]); b.quaternion.set(A[o + 3], A[o + 4], A[o + 5], A[o + 6]); b.scale.set(A[o + 7], A[o + 8], A[o + 9]); }
+  if (f.creature) applyFit(f.root);
+  else applyHeroic(f.root);
+  if (f.frame) applyFrame(f.root, f.frame);
+  if (f.look && !f.creature) applyLook(f.root, f.look);
+  f.root.updateMatrixWorld(true);
+  plumb(f.root);
+  if (DEV_FIGS) moMs += performance.now() - t0;
+  return true;
+}
+/** the body's lean (a.mo.lx, lz: a tilt toward that way on the floor, radians) as the root's pitch and roll about its feet */
+function leanFigure(f, mo) {
+  if (!mo) { f.root.rotation.x = 0; f.root.rotation.z = 0; return; }
+  const sy = Math.sin(f.yaw), cy = Math.cos(f.yaw);
+  f.root.rotation.x = mo.lx * sy + mo.lz * cy;                // (forward: the model faces +z, turned by its yaw)
+  f.root.rotation.z = -(mo.lx * cy - mo.lz * sy);
+}
+// (dev, localhost: the figures for the motion captures, tools/capture/motion.mjs)
+const DEV_FIGS = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (DEV_FIGS) globalThis.__lumFigs = { figs, motion: MOTION, stats: () => ({ samples: moSamples, ms: moMs, oldN, oldMs }) };
 /** the figures not drawn this frame hidden; one unseen for a minute let go */
 function sweepFigures() {
   for (const [k, f] of figs) {
