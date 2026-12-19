@@ -27,12 +27,12 @@ test('a swing is time-warped so its contact pose lands on the sim\'s blow, on th
   assert.equal(SWING.light.T, hitAfter(WINDUP)); assert.equal(SWING.heavy.T, hitAfter(WINDUP_HEAVY));
   assert.ok(Math.abs(hitAfter(0.18) - 0.15) < 1e-9 && Math.abs(hitAfter(0.38) - 0.35) < 1e-9, 'three ticks, seven ticks');
   const c = { hit: 0.55, up: 0.45, hold: 0.05, rec: 0.3 }, T = 0.15;
-  assert.equal(swingU(0, T, c), 0);
+  assert.equal(swingU(0, T, c), c.up / 2, 'it starts half way up (the crossfade out of the stance carries it there)');
   assert.ok(Math.abs(swingU(T - 1e-6, T, c) - c.hit) < 1e-3, 'contact at the blow');
-  assert.ok(Math.abs(swingU(T * 0.5, T, c) - c.up) < 1e-9, 'the top of the swing reached in the first half');
-  let prev = 0; for (let t = 0; t <= swingLen(T, c) + 0.01; t += 0.005) { const u = swingU(t, T, c); assert.ok(u >= prev - 1e-9, 'never back'); prev = u; }
+  assert.ok(Math.abs(swingU(T * 0.6, T, c) - c.up) < 1e-9, 'the top of the swing reached in the first 60 %');
+  let prev = c.up / 2; for (let t = 0; t <= swingLen(T, c) + 0.01; t += 0.005) { const u = swingU(t, T, c); assert.ok(u >= prev - 1e-9, 'never back'); prev = u; }
   assert.ok(Math.abs(swingU(swingLen(T, c), T, c) - 1) < 1e-9, 'ends at the clip\'s end');
-  // the strike is fast: the last half of the wind-up covers the clip from the top to contact with its speed rising
+  // the strike is fast: the last 40 % of the wind-up covers the clip from the top to contact with its speed rising
   const v = (t) => (swingU(t + 0.001, T, c) - swingU(t, T, c)) / 0.001;
   assert.ok(v(T - 0.002) > v(T * 0.7), 'fastest at contact');
   assert.ok(swingU(T + 0.04, T, c) - c.hit < 0.03, 'held at contact');

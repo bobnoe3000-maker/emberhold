@@ -52,19 +52,22 @@ export const TICK = 0.05;
 /** when a wind-up's blow lands after its swing, on the sim's ticks @param {number} w */
 export const hitAfter = (w) => (Math.ceil(w / TICK - 1e-9) - 1) * TICK;
 export const SWING = { light: { T: hitAfter(0.18), hold: 0.05, rec: 0.3 }, heavy: { T: hitAfter(0.38), hold: 0.08, rec: 0.45 } };
-// (ANTIC 0.6 with a square strike measured as a snap of 50°+ a frame in a bone as the strike met its hold: the top reached
-// at half the wind-up, the strike accelerating as t^1.6, its last frame 1.6× the strike's mean speed, not 2×)
-const ANTIC = 0.5, STRIKE = 1.6;
+// (ANTIC 0.6 with a square strike measured as a snap of 50°+ a frame in a bone as the strike met its hold: the strike
+// accelerates as t^1.6, its last frame 1.6× the strike's mean speed, not 2×. And the clip's whole raise squeezed into the
+// first part of 0.35 s moved the hand faster than the strike, 340 against 200 (fight capture, the knight's heavy chop): the
+// swing starts at START of the way up, the crossfade out of the stance carrying it there, and the top is reached at ANTIC)
+const ANTIC = 0.6, STRIKE = 1.6, START = 0.5;
 /**
  * the clip's moment (a fraction of the whole clip) t s into a swing whose blow lands T s in
  * @param {number} t @param {number} T @param {{ hit: number, up: number, end?: number, hold?: number, rec?: number }} c
  */
 export function swingU(t, T, c) {
   const end = c.end ?? 1, hold = c.hold ?? 0.05, rec = c.rec ?? 0.3, up = Math.min(c.up, c.hit);
-  if (t <= 0) return 0;
+  const u0 = up * START;
+  if (t <= 0) return u0;
   if (t < T) {
     const x = t / T;
-    if (x < ANTIC) return up * smooth(x / ANTIC);
+    if (x < ANTIC) return u0 + (up - u0) * smooth(x / ANTIC);
     const y = (x - ANTIC) / (1 - ANTIC); return up + (c.hit - up) * Math.pow(y, STRIKE);   // (accelerating: fastest at contact)
   }
   const creep = Math.min(0.02, (end - c.hit) * 0.25);
@@ -95,10 +98,12 @@ export function flingAt(t, dist, lift) {
 /** a crossfade's weight s into it @param {number} t @param {number} dur */
 export const fadeW = (t, dur) => (dur <= 0 ? 1 : smooth(t / dur));
 
-// the crossfades' lengths (s): into a swing fast, out of it slower; a flinch snaps in
-export const FADE = { start: 0.1, stop: 0.14, swingIn: 0.06, swingOut: 0.16, idle: 0.2, death: 0.08, own: 0.12 };
+// the crossfades' lengths (s): into a swing fast (0.06 s whipped the hand from a stance to the swing's start faster than the
+// strike itself, 272 against 200: 0.12 s, and the swing begins half way up, START), out of it slower
+export const FADE = { start: 0.1, stop: 0.14, swingIn: 0.12, swingOut: 0.16, idle: 0.2, death: 0.08, own: 0.12 };
 const LEAN_MAX = 0.16, LEAN_K = 0.0026, HIT_LEAN = 0.22, STAGGER_LEAN = 0.34;   // radians; LEAN_K a tile/s² of acceleration
 const KNOCK = 0.16, KNOCK_HEAVY = 0.42;   // tiles
+const DEATH_B = 0.75;                     // s Death_B's last 70 % is played over
 const CORPSE_SINK = 1.0;                  // s a body takes to sink into the floor at the end of its linger (renderer.js corpses)
 
 /**
@@ -213,8 +218,10 @@ export function createMotion(sim, table) {
     let key, fade, ox = 0, oz = 0, oy = 0, lx = 0, lz = 0;
     if (o.dead) {
       const D = s.death, t = (now - D.t0) / 1000, deadT = o.deadT ?? t;
-      // (Death_B, a longer fall, played at 1.7×: down in the sim's DEATH_T as Death_A is; Death_A at the bake's own pace)
-      if (D.B) put(A.x.deathB, clamp01((deadT * 1.7) / ((table.clips[A.m] && table.clips[A.m][A.x.deathB]?.d) || 2.6)), 1, 0);
+      // (Death_B: a stagger, then the fall from 55 % to 65 % of its 2.63 s, then lying. Its first 30 % left out and the
+      // rest played over DEATH_B s, so the body is down 0.25–0.35 s after the blow, as Death_A's is (0.28–0.52 s); at a
+      // flat 1.7× it was still staggering, upright, half a second after it died. Death_A at the bake's own pace)
+      if (D.B) put(A.x.deathB, 0.3 + 0.7 * clamp01(deadT / DEATH_B), 1, 0);
       else put(A.k.death[0], span(A.k.death, a.ck === 'death' ? a.cu : 1), 1, 0);
       const F = flingAt(t, D.dist, D.lift); ox = D.dx * F.g; oz = D.dy * F.g; oy = F.y;
       if (o.sink > 0) oy -= o.sink;                                 // (a corpse at the end of its linger: renderer.js)

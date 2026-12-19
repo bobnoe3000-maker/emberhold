@@ -1081,10 +1081,10 @@ export function createRenderer(canvas, sim, input) {
     }
     // (?motion=arpg) the slain the sim has let go: lying where they fell (thrown), CORPSE_S, the last CORPSE_SINK sinking
     if (corpses.size) {
-      let live = null;
+      let live = null, extra = corpses.size - CORPSE_MAX;               // (too many: the oldest, first in the map, sink at once)
       for (const [e, c] of corpses) {
         if (!c.gone) { if (!live) live = new Set(sim.world.enemies || []); if (live.has(e) && e.hp <= 0) continue; if (live.has(e)) { corpses.delete(e); continue; } c.gone = now; }
-        const age = (now - c.gone) / 1000, over = corpses.size > CORPSE_MAX ? Math.max(0, CORPSE_S - CORPSE_SINK) : 0;   // (too many: the oldest sink at once)
+        const age = (now - c.gone) / 1000, over = extra-- > 0 ? CORPSE_S - CORPSE_SINK : 0;
         if (age + over >= CORPSE_S || c.w !== sim.world) { corpses.delete(e); continue; }
         if (over) c.gone = Math.min(c.gone, now - over * 1000);
         const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (CORPSE_S - CORPSE_SINK)));
