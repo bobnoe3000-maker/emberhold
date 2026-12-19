@@ -152,6 +152,53 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await b.close();
   }
 }
+// 2b. the Lampdream with your company (a PROTOTYPE, docs/dream-region-proposal.md §7): a slot with a company → the menu's
+//     Developer → The Lampdream (its row says your company goes in) → the preview on Stillhome with that company → walking
+//     into the Wickwife starts her fight at the hero's level → Back to your game → the slot exactly as it was saved
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    const game = `${base}/index.html`, LV = 23;
+    // (the slot's game: what the dream could have changed, were it kept. The page that opens the slot saves it again as it
+    // boots, so not the stored text itself: its seed, clock, purse, company, where it stands and what it carries)
+    const slotNow = () => p.evaluate(async () => { const m = await import('/src/persist/save.js'), r = await m.readSlot(3), d = r && r.data;
+      return d ? JSON.stringify({ seed: d.seed, t: d.t, counters: d.counters, party: d.party.map((q) => [q.name, q.cls, q.level, q.xp, q.hp]), scene: d.scene, region: d.region, x: d.player.x, y: d.player.y, bag: (d.bag || []).length, camps: d.camps || {}, bosses: d.bosses || {} }) : null; });
+    await p.goto(game + '?slot=3&notitle&dev'); await booted(p);
+    await p.evaluate((lv) => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Dreamer' }); for (let i = 0; i < 3; i++) s.tick(); }
+      s.state.counters.gold = 1e6; for (const i of [1, 3]) { s.commands.push({ type: 'hire', idx: i }); s.tick(); }   // (a company: the hero and two hires from the board)
+      for (const m of s.state.party) m.level = lv; s.state.counters.gold = 4321; window.dispatchEvent(new Event('pagehide')); }, LV);
+    await p.waitForTimeout(400);
+    await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+    await p.locator('#title button', { hasText: 'Developer' }).click();
+    const row = await p.locator('#title button', { hasText: 'The Lampdream' }).textContent();
+    await Promise.all([p.waitForURL(/region=dream/, { timeout: 30000 * SLOW }), p.locator('#title button', { hasText: 'The Lampdream' }).click()]);
+    const went = p.url(), handed = await p.evaluate(() => { try { const d = JSON.parse(sessionStorage.getItem('emberfall.dreamer') || 'null'); return d ? { slot: d.slot, lv: d.data.party[0].level } : null; } catch { return null; } });
+    await p.goto(went + '&dev'); await booted(p);   // (the menu's link has no ?dev; the copy is the tab's, carried over)
+    const before = await slotNow();   // (the slot as the menu's go saved it, on its way into the dream)
+    const inDream = await p.evaluate(() => { const s = globalThis.__sim; return { region: s.world.region, kind: s.world.kind, name: s.state.party[0].name, lv: s.state.party[0].level, n: s.state.party.length, gold: s.state.counters.gold }; });
+    const fight = await p.evaluate(() => {
+      const s = globalThis.__sim, p0 = s.state.player, c = { x: 90, y: 42, reach: 6 };   // (camps.js dream_wickwife)
+      p0.x = p0.px = c.x; p0.y = p0.py = c.y + c.reach - 0.8; p0.path = null;
+      for (let i = 0; i < 20 && !(s.battle && s.battle.camp); i++) s.tick();
+      const b = s.battle, got = b && b.camp ? { camp: b.camp.id, level: b.level, foes: (s.world.enemies || []).filter((e) => !e.idle).map((e) => e.kind + e.lvl), xp0: s.state.party[0].xp } : null;
+      if (got) for (let i = 0; i < 300 && s.battle; i++) { for (const m of s.state.party) m.hp = Math.max(m.hp, 9999); s.tick(); }   // (fought a while, the company kept standing: what it pays, were the dream kept)
+      if (got) got.xp = s.state.party[0].xp;
+      return got;
+    });
+    await p.evaluate(() => globalThis.__ui.title.open('pause'));
+    await p.locator('#title button', { hasText: 'Developer' }).click();
+    await Promise.all([p.waitForURL(/slot=3/, { timeout: 30000 * SLOW }), p.locator('#title button', { hasText: 'Back to your game' }).click()]);
+    const after = await slotNow(), copy = await p.evaluate(() => { try { return sessionStorage.getItem('emberfall.dreamer'); } catch { return 'x'; } });
+    check('dream: the menu\'s row says your company goes in, and nothing there is kept', /Your company goes in; nothing there is kept/.test(row || ''), row);
+    check('dream: the menu hands the slot\'s company to the preview, and it wakes on Stillhome with it', /scene=overland&region=dream/.test(went) && handed && handed.slot === 3 && handed.lv === LV && inDream.region === 'dream' && inDream.kind === 'overland' && inDream.name === 'Dreamer' && inDream.lv === LV && inDream.n === 3 && inDream.gold === 4321, JSON.stringify({ went, handed, inDream }));
+    check('dream: walking into the Wickwife starts her fight at the hero\'s level, and it pays (in the dream)', !!fight && fight.camp === 'dream_wickwife' && fight.level === LV && fight.foes.includes('wickwife' + LV) && fight.xp > fight.xp0, JSON.stringify(fight));
+    check('dream: a fight in the dream, then Back to your game: the slot exactly as it was saved going in, the copy let go', !!before && after === before && copy === null, after === before ? `${(before || '').length} chars` : `${before} → ${after}`);
+    check('dream: no page errors', errs.length === 0, errs.join(' | '));
+    await b.close();
+  }
+}
 // 3. M3 exit test: create → play → Fallen → temple → resurrect → wipe → temple → inn → reload
 {   // (on Luminati, the only renderer: docs/luminati-only-cleanup.md; it ran on both, 2026-11-02 to 11-09)
   const b = await launch(chromium, 'chromium');
