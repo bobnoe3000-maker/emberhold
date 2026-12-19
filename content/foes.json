@@ -206,6 +206,26 @@
     "rite_risen": {
       "a": "one of the Cult's risen faithful",
       "elite": "one of the first to take the Rite"
+    },
+    "wickwife": {
+      "a": "a Wickwife",
+      "elite": "a Wickwife with a fresh wick"
+    },
+    "sheeted": {
+      "a": "the Sheeted",
+      "elite": "the Sheeted, more of them under it"
+    },
+    "hush": {
+      "a": "a Hush",
+      "elite": "a Hush, finger already up"
+    },
+    "opendoor": {
+      "a": "an Open Door",
+      "elite": "an Open Door with the latch off"
+    },
+    "sleeper": {
+      "a": "a Sleeper",
+      "elite": "a Sleeper who knows the way"
     }
   }
 }

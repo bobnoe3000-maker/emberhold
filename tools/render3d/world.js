@@ -3846,6 +3846,296 @@ function buildRune(pieces) {
   out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
   return out;
 }
+// ── the Lampdream's Stillhome (a PROTOTYPE: docs/dream-region-proposal.md; convert.js dreamLand, sim/dream.js) ─────────
+// What a soul-lamp's kept-back sleepers dream: their village remembered wrong. Every piece starts from the Vale's own
+// (its cottage, oak, chair, well, lamp post, fence, cart, gate, haystack, signpost, washing line) and has one or two things
+// wrong with it, not ten: scale, repetition, gravity, anatomy, melting, stillness, wrong light. Built in Luminati's own
+// textures with the Vale's tints drained a little, two sick accents only: tallow (the lamp's inside, lit) and bruise. One
+// builder for the solid pieces and one for what's lit or laid flat (no shadow): a draw a material, the whole village.
+// Each piece in its own frame: its middle on the ground at the origin, its front to +z (the camera's side), turned `turn`.
+let dreamGlow = null, dreamVoid = null, dreamSmoke = null, dreamShade = null, dreamPool = null, dreamNail = null, dreamIron = null;
+const DR = { PLASTER: [0.9, 0.87, 0.8], LIME: [0.84, 0.82, 0.78], OAK: [0.56, 0.47, 0.4], OAKD: [0.4, 0.34, 0.3], THATCH: [0.84, 0.76, 0.6], TILE: [0.9, 0.7, 0.62],
+  STONE: [0.78, 0.76, 0.74], IRON: [0.34, 0.33, 0.36], BARK: [0.74, 0.66, 0.6], SKIN: [0.86, 0.78, 0.7], LINEN: [0.92, 0.9, 0.86], HAY: [0.95, 0.84, 0.6],
+  BRUISE: [0.5, 0.36, 0.58], TALLOW: [1.05, 0.86, 0.5], STEM: [0.44, 0.52, 0.36], LEAF: [0.7, 0.78, 0.62] };
+function dreamMats() {
+  dreamGlow ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a').multiplyScalar(1.8), fog: false });   // (a lamp's glass, lit: the tallow, the lamp's inside)
+  dreamVoid ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#08060b'), side: THREE.DoubleSide });                                  // (a window or a door's inside, dark at noon)
+  dreamSmoke ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#8c8890'), roughness: 1, metalness: 0 });   // (smoke gone still: solid, matte)
+  dreamShade ||= new THREE.MeshBasicMaterial({ color: new THREE.Color('#120a18'), transparent: true, opacity: 0.5, depthWrite: false, fog: false, side: THREE.DoubleSide });   // (a shadow nobody casts)
+  // (light lying on the ground, soft to its edge: round 1's flat pools read as yellow paint)
+  if (!dreamPool) { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#999'); gr.addColorStop(1, '#000'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.LinearFilter;
+    dreamPool = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc46a'), alphaMap: t, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }); }
+  dreamNail ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#d8ccc4'), roughness: 0.45, metalness: 0 });   // (a toe's nail, a finger's)
+  dreamIron ||= new THREE.MeshStandardMaterial({ color: new THREE.Color('#c4c0b6'), roughness: 0.4, metalness: 0.6, fog: false });   // (the lamp's cage: pale iron, out of the haze so it stands over the land)
+}
+function buildDream(pieces) {
+  dreamMats();
+  const f = game.world.factory, b = f.builder(), bn = f.builder(), out = new THREE.Group(); out.name = 'ember:dream';
+  const T = (c, fn) => b.tinted(c, fn);
+  // a path of tubes through points (a twisting trunk, a finger, a bent lamp post), its radius eased from r0 to r1
+  const limbs = (bb, mat, pts, r0, r1, seg = 7) => { for (let i = 0; i + 1 < pts.length; i++) { const k0 = i / (pts.length - 1), k1 = (i + 1) / (pts.length - 1); bb.tube(mat, pts[i], pts[i + 1], r0 + (r1 - r0) * k0, r0 + (r1 - r0) * k1, { segments: seg }); if (i) ball(bb, mat, pts[i], r0 + (r1 - r0) * k0, 1, seg); } };
+  const ball = (bb, mat, at, r, sy = 1, seg = 8) => bb.lathe(mat, [0, 0.2, 0.45, 0.7, 0.9, 1].map((t) => ({ y: (t * 2 - 1) * r * sy, r: r * Math.sqrt(Math.max(0, 1 - (t * 2 - 1) ** 2)) })), { segments: seg, at });
+  // ── a Vale cottage, ours: a stone plinth, lime-washed walls on an oak frame, a thatch (or old tile) roof with its eaves,
+  // gables east and west, a chimney; `roofAt(u, v)` bends the roof (v past 1: down the wall, the wax's drips)
+  const cottage = (o) => {
+    const { W, D, H } = o, top = 0.26 + H, ov = 0.42, RH = o.RH ?? 1.75, k = RH / (D / 2), roofMat = o.roof || 'roof_thatch', RU = b.units(b.mat(roofMat)), PU = b.units(b.mat('plaster'));
+    T(DR.STONE, () => b.box('stone_brick', [W + 0.26, 0.26, D + 0.26], { at: [0, 0.13, 0] }));
+    T(o.wall || DR.PLASTER, () => b.box('plaster', [W, H, D], { at: [0, 0.26 + H / 2, 0] }));
+    T(DR.OAKD, () => {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('wood_planks_dark', [0.17, H, 0.17], { at: [sx * W / 2, 0.26 + H / 2, sz * D / 2] });
+      b.box('wood_planks_dark', [W + 0.06, 0.15, D + 0.06], { at: [0, top - 0.07, 0] });
+      b.box('wood_planks_dark', [W + 0.06, 0.12, D + 0.06], { at: [0, 0.32, 0] });
+    });
+    // the gables, lime-wash to the ridge
+    T(o.wall || DR.PLASTER, () => { for (const sx of [-1, 1]) {
+      const a = [sx * W / 2, top, sx * D / 2], c = [sx * W / 2, top, -sx * D / 2], r = [sx * W / 2, top + RH, 0];
+      b.tri('plaster', a, c, r, [0, 0], [D / PU[0], 0], [D / 2 / PU[0], RH / PU[1]]); } });
+    // the roof: a grid each slope, ridge (v 0) to eave (v 1), and past it (v > 1) what runs down the wall
+    const NU = o.nu || 6, NV = o.nv || 3, NX = o.drape ? (o.nx || 4) : 0, L = W + 2 * ov, span = Math.hypot(D / 2 + ov, k * (D / 2 + ov));
+    const P = (s, u, v) => {
+      const x = -L / 2 + u * L; let y, z;
+      if (v <= 1) { z = s * v * (D / 2 + ov); y = top + RH - k * v * (D / 2 + ov); }
+      else { const e = (v - 1); z = s * (D / 2 + ov * (1 - 0.7 * Math.min(1, e * 2))); y = top - k * ov - e; }
+      const d = o.roofAt ? o.roofAt(u, v, s) : null; if (d) { y += d[0]; z += s * d[1]; }
+      return [x, y, z];
+    };
+    for (const s of [1, -1]) T(o.roofTint || DR.THATCH, () => {
+      const rows = NV + NX, vOf = (j) => (j <= NV ? j / NV : 1 + ((j - NV) / NX) * o.drape);
+      for (let i = 0; i < NU; i++) for (let j = 0; j < rows; j++) {
+        const u0 = i / NU, u1 = (i + 1) / NU, v0 = vOf(j), v1 = vOf(j + 1);
+        if (j >= NV && o.dripAt && o.dripAt(u0, u1, v0, s) === false) continue;   // (the drips: only where the wax ran)
+        const a = P(s, u0, v1), c = P(s, u1, v1), d = P(s, u1, v0), e = P(s, u0, v0);
+        const uv = (u, v) => [(-L / 2 + u * L) / RU[0], (v * span) / RU[1]];
+        if (s > 0) b.quad(roofMat, [a, c, d, e], [uv(u0, v1), uv(u1, v1), uv(u1, v0), uv(u0, v0)]);
+        else b.quad(roofMat, [c, a, e, d], [uv(u1, v1), uv(u0, v1), uv(u0, v0), uv(u1, v0)]);
+      }
+      // the eave's thickness (a thatch's or a tile's edge), and the ridge's roll
+      if (!o.drape) b.box(roofMat, [L, 0.2, 0.22], { at: [0, top - k * ov - 0.06, s * (D / 2 + ov - 0.04)], rot: [s * Math.atan(k) * 0.5, 0, 0] });
+    });
+    T(o.roofTint || DR.THATCH, () => b.box(roofMat, [L, 0.22, 0.34], { at: [0, top + RH + 0.02, 0] }));
+    return { top, RH, ov, k };
+  };
+  // a window on the front (+z) wall: its frame, its glass or a dark inside, shutters
+  const windowAt = (x, y, w, h, z, { dark = false, lit = false, shutters = true } = {}) => {
+    T(DR.OAKD, () => { b.box('wood_planks_dark', [w + 0.16, 0.1, 0.08], { at: [x, y - h / 2 - 0.04, z + 0.03] }); b.box('wood_planks_dark', [w + 0.12, 0.08, 0.06], { at: [x, y + h / 2 + 0.03, z + 0.03] }); });
+    if (dark || lit) (lit ? bn : b).box(lit ? dreamGlow : dreamVoid, [w, h, 0.04], { at: [x, y, z + 0.01] });
+    else b.box('window', [w, h, 0.04], { at: [x, y, z + 0.01], uv: 'fit' });
+    if (shutters) T(DR.BRUISE, () => { for (const sx of [-1, 1]) b.box('wood_planks', [w * 0.5, h, 0.05], { at: [x + sx * (w * 0.75 + 0.04), y, z + 0.04] }); });
+  };
+  const doorAt = (x, w, h, z, { open = false } = {}) => {
+    T(DR.OAKD, () => { b.box('wood_planks_dark', [w + 0.2, 0.12, 0.1], { at: [x, 0.26 + h + 0.06, z + 0.04] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.1, h, 0.1], { at: [x + sx * (w / 2 + 0.05), 0.26 + h / 2, z + 0.04] }); });
+    if (open) b.box(dreamVoid, [w, h, 0.04], { at: [x, 0.26 + h / 2, z + 0.01] });
+    else b.box('door', [w, h, 0.05], { at: [x, 0.26 + h / 2, z + 0.02], uv: 'fit' });
+    T(DR.STONE, () => b.box('stone_brick', [w + 0.4, 0.14, 0.5], { at: [x, 0.07, z + 0.3] }));
+  };
+  const chimney = (x, z, top, h) => T(DR.STONE, () => { b.box('chimney_stone', [0.55, h, 0.55], { at: [x, top + h / 2 - 0.4, z] }); b.box('chimney_stone', [0.66, 0.14, 0.66], { at: [x, top + h - 0.4, z] }); });
+  // a flower: a stem and a head, its face turned to the camera (the camera's side: +x, up, +z)
+  const CAM = new THREE.Vector3(0.62, 0.62, 0.48).normalize();
+  const flower = (x, z, h, R, petal) => {
+    T(DR.STEM, () => { b.box('linen', [0.05, h, 0.05], { at: [x, h / 2, z] }); b.box('linen', [0.2, 0.03, 0.08], { at: [x + 0.08, h * 0.45, z], rot: [0, 0, 0.5] }); });
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), CAM), e = new THREE.Euler().setFromQuaternion(q);
+    T(petal, () => b.lathe('linen', [{ y: 0, r: 0.02 }, { y: 0.03, r: R }, { y: 0.05, r: R * 0.92 }, { y: 0.055, r: 0 }], { segments: 9, at: [x, h, z], rot: [e.x, e.y, e.z] }));
+    T([0.3, 0.22, 0.34], () => b.lathe('linen', [{ y: 0.05, r: R * 0.5 }, { y: 0.08, r: R * 0.42 }, { y: 0.09, r: 0 }], { segments: 9, at: [x, h, z], rot: [e.x, e.y, e.z] }));
+  };
+  for (const p of pieces) {
+    const R = glassR((p.seed || 1) + 7), w = p.w || 1, d = p.d || 1;
+    for (const bb of [b, bn]) bb.push([p.x, p.y, p.z], [0, p.turn || 0, 0]);
+    if (p.k === 'waxhouse') {
+      // the cottage, its old red tile gone soft: the ridge sagging in the middle, the eaves running down the front and the
+      // gable ends like candle wax, a drip longer here and there, a bead at each drip's end (one wrongness: melting)
+      const W = 4.2, D = 3.0, H = 2.3, sag = (u) => 1.05 * Math.sin(Math.PI * u) ** 1.4;   // (round 1: at 0.55 it read as any red roof)
+      const drip = (u, s) => { const n = Math.floor(u * 8); return 0.7 + 1.5 * glassR(31 + (s > 0 ? 0 : 50))(n) * (n % 2 ? 1 : 0.5); };
+      const c = cottage({ W, D, H, roof: 'roof_oldtile', roofTint: DR.TILE, nu: 8, nv: 3, drape: 1, nx: 3, roofAt: (u, v, s) => {
+        const dv = v > 1 ? -(v - 1) * (drip(u, s) - 1) : 0;
+        return [-sag(u) * (0.6 + 0.4 * Math.min(1, v)) + dv, v > 0.7 ? 0.12 * Math.min(1, (v - 0.7) * 3) * sag(u) : 0]; },
+        dripAt: () => true });
+      doorAt(-0.6, 0.95, 2.0, D / 2);
+      windowAt(1.25, 1.55, 0.75, 0.7, D / 2);
+      T(DR.TILE, () => { for (let n = 0; n < 8; n++) { if (n % 2 === 0) continue; const u = (n + 0.5) / 8, x = -(W + 0.84) / 2 + u * (W + 0.84), L = drip(u, 1); ball(b, 'roof_oldtile', [x, c.top - c.k * c.ov - L - sag(u) * 0.95 + 0.05, D / 2 + c.ov * 0.3], 0.17, 1.3); } });
+      chimney(1.3, -0.5, c.top + c.RH - 0.3, 1.3);
+    } else if (p.k === 'tallhouse') {
+      // the cottage as anyone would draw it, but its door three times too tall, up past the eaves into the thatch, and its
+      // windows small and high up under them, as a child remembers a house (one wrongness: scale)
+      const W = 4.2, D = 3.0, H = 2.3, c = cottage({ W, D, H });
+      const DH = 5.4, DW = 0.95;
+      T(DR.OAKD, () => { b.box('wood_planks_dark', [DW + 0.22, 0.12, 0.16], { at: [0, 0.26 + DH + 0.06, D / 2 + 0.36] }); for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.11, DH, 0.12], { at: [sx * (DW / 2 + 0.05), 0.26 + DH / 2, D / 2 + 0.36] }); });
+      b.box('door', [DW, DH, 0.06], { at: [0, 0.26 + DH / 2, D / 2 + 0.34], uv: 'fit' });
+      T(DR.PLASTER, () => b.box('plaster', [DW + 0.5, DH - H + 0.6, 0.32], { at: [0, 0.26 + H + (DH - H) / 2 + 0.05, D / 2 + 0.16] }));   // (its wall carried up round it, out through the thatch)
+      T(DR.STONE, () => b.box('stone_brick', [DW + 0.4, 0.14, 0.55], { at: [0, 0.07, D / 2 + 0.6] }));
+      for (const x of [-1.55, 1.55]) windowAt(x, 0.26 + H - 0.3, 0.32, 0.24, D / 2, { shutters: false });
+      chimney(-1.4, -0.4, c.top + c.RH - 0.3, 1.2);
+    } else if (p.k === 'smokehouse') {
+      // the cottage with its chimney's smoke stopped in the air, a grey column you could lean on (stillness), and its windows
+      // black inside while their light lies on the grass outside them, as if it fell in (wrong light)
+      const W = 4.2, D = 3.0, H = 2.3, c = cottage({ W, D, H });
+      doorAt(0.2, 0.95, 2.0, D / 2, { open: true });
+      for (const x of [-1.3, 1.45]) {
+        windowAt(x, 1.5, 0.72, 0.68, D / 2, { dark: true });
+        // the light that should come out of it, lying on the grass outside, narrowing to the window: falling in
+        bn.quad(dreamPool, [[x - 0.7, 0.03, D / 2 + 2.1], [x + 0.7, 0.03, D / 2 + 2.1], [x + 0.34, 0.03, D / 2 + 0.12], [x - 0.34, 0.03, D / 2 + 0.12]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+      }
+      const cx = 1.25, cz = -0.45, ct = c.top + c.RH - 0.3; chimney(cx, cz, ct, 1.2);
+      const rings = []; for (let i = 0; i <= 14; i++) { const t = i / 14, r = 0.28 + 0.2 * t + 0.09 * Math.sin(i * 1.9) + (i === 14 ? -0.3 : 0); rings.push({ y: t * 5.6, r: Math.max(0.05, r), cx: 0.5 * t * t + 0.05 * Math.sin(i * 1.3), cz: -0.25 * t * t }); }
+      b.lathe(dreamSmoke, rings, { segments: 10, at: [cx, ct + 0.82, cz] });
+      for (let i = 0; i < 5; i++) ball(b, dreamSmoke, [cx + 0.5 + (R(i) - 0.5) * 0.9, ct + 0.82 + 5.0 + R(i + 5) * 0.6, cz - 0.25 + (R(i + 9) - 0.5) * 0.7], 0.42 + R(i + 3) * 0.25, 0.75);
+    } else if (p.k === 'doorwell') {
+      // the green's well, as every Vale green has one: a round stone curb, two posts and a little roof over the windlass;
+      // and in the curb's side, a front door a hand tall, shut, with a step and a knocker (one wrongness: a well with a door)
+      T(DR.STONE, () => b.lathe('well_stone', [{ y: 0, r: 1.0 }, { y: 0.95, r: 0.98 }, { y: 1.02, r: 1.06 }, { y: 1.08, r: 0.86 }, { y: 0.5, r: 0.84 }], { segments: 16 }));
+      b.lathe(dreamVoid, [{ y: 0.55, r: 0.82 }, { y: 0.56, r: 0 }], { segments: 16 });
+      T(DR.OAKD, () => { for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.14, 1.9, 0.14], { at: [sx * 0.95, 1.0, 0] }); b.box('wood_planks_dark', [2.1, 0.12, 0.12], { at: [0, 1.95, 0] });
+        b.tube('wood_planks_dark', [-0.8, 1.45, 0], [0.8, 1.45, 0], 0.09, 0.09, { segments: 7 }); });
+      T(DR.THATCH, () => { b.box('roof_thatch', [2.5, 0.12, 0.95], { at: [0, 2.28, 0.33], rot: [0.62, 0, 0] }); b.box('roof_thatch', [2.5, 0.12, 0.95], { at: [0, 2.28, -0.33], rot: [-0.62, 0, 0] }); });
+      T(DR.ROPE || DR.LINEN, () => b.box('rope', [0.03, 0.7, 0.03], { at: [0.1, 1.1, 0] }));
+      b.box('door', [0.36, 0.62, 0.05], { at: [0.05, 0.36, 0.99], uv: 'fit' });
+      T(DR.OAKD, () => { b.box('wood_planks_dark', [0.48, 0.06, 0.06], { at: [0.05, 0.7, 1.0] }); b.box('wood_planks_dark', [0.5, 0.06, 0.24], { at: [0.05, 0.03, 1.08] }); });
+      T(DR.TALLOW, () => ball(b, 'metal', [0.17, 0.38, 1.04], 0.025));
+    } else if (p.k === 'bigchair') {
+      // a kitchen chair (the inn's: turned legs, a rush seat, a ladder back) the size of a cottage, pulled out from no table
+      // (one wrongness: scale). Its seat a man and a half up; you'd walk under it if the sim let you
+      const S = 6, LH = 0.45 * S, SW = 0.44 * S, SD = 0.42 * S, BH = 0.5 * S, LR = 0.025 * S;
+      T(DR.OAK, () => {
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: LR * 0.8 }, { y: LH * 0.3, r: LR }, { y: LH * 0.36, r: LR * 1.3 }, { y: LH * 0.42, r: LR }, { y: LH, r: LR * 1.1 }], { segments: 8, at: [sx * (SW / 2 - LR), 0, sz * (SD / 2 - LR)] });
+        for (const sx of [-1, 1]) b.box('furniture_wood', [LR * 1.4, LR * 1.4, SD], { at: [sx * (SW / 2 - LR), LH * 0.33, 0] });
+        b.box('furniture_wood', [SW, LR * 1.4, LR * 1.4], { at: [0, LH * 0.22, SD / 2 - LR] });
+        b.box('furniture_wood', [SW + 0.1, 0.1 * S / 2.2, SD + 0.1], { at: [0, LH, 0] });
+        for (const sx of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: LR * 1.1 }, { y: BH * 0.9, r: LR * 0.9 }, { y: BH, r: LR * 1.4 }, { y: BH * 1.04, r: 0 }], { segments: 8, at: [sx * (SW / 2 - LR), LH, -(SD / 2 - LR)] });
+        for (let k = 0; k < 3; k++) b.box('furniture_wood', [SW - LR * 2, 0.06 * S, 0.02 * S], { at: [0, LH + BH * (0.38 + 0.25 * k), -(SD / 2 - LR)], rot: [0.06, 0, 0] });
+      });
+      T(DR.HAY, () => b.box('hay', [SW - 0.1, 0.05, SD - 0.1], { at: [0, LH + 0.08, 0] }));   // (the rush seat)
+    } else if (p.k === 'bed') {
+      // a bed in the meadow, made: an oak frame, a plum quilt turned down, the pillow dented by a head that isn't there
+      T(DR.OAK, () => { b.box('furniture_wood', [1.1, 0.32, 2.1], { at: [0, 0.32, 0] }); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box('furniture_wood', [0.1, 0.4, 0.1], { at: [sx * 0.52, 0.2, sz * 1.02] });
+        b.box('furniture_wood', [1.16, 0.9, 0.1], { at: [0, 0.6, -1.08] }); b.box('furniture_wood', [1.16, 0.5, 0.1], { at: [0, 0.4, 1.08] }); });
+      T(DR.LINEN, () => b.box('linen', [1.02, 0.12, 2.0], { at: [0, 0.54, 0] }));
+      T([0.82, 0.74, 0.86], () => { b.box('quilt_plum', [1.08, 0.1, 1.3], { at: [0, 0.62, 0.36] }); b.box('quilt_plum', [1.08, 0.08, 0.3], { at: [0, 0.66, -0.36], rot: [-0.2, 0, 0] }); });
+      T(DR.LINEN, () => { b.lathe('linen', [{ y: -0.08, r: 0 }, { y: -0.06, r: 0.32 }, { y: 0.06, r: 0.32 }, { y: 0.08, r: 0 }], { segments: 10, at: [0, 0.68, -0.78], scale: [1.3, 1, 0.6] }); });
+      b.lathe(dreamShade, [{ y: 0, r: 0.13 }, { y: 0.001, r: 0 }], { segments: 10, at: [0.02, 0.77, -0.77], scale: [1.2, 1, 0.9] });   // (the dent)
+    } else if (p.k === 'loopfence') {
+      // a field fence of split rails that runs round and in on itself, a spiral round nothing, its gate at the middle
+      // (one wrongness: logic). Posts a stride apart, two rails between
+      const pts = []; for (let t = 0; t <= 1.0001; t += 1 / 30) { const a = t * Math.PI * 3.6 + 0.4, r = 2.7 - 2.1 * t; pts.push([Math.cos(a) * r * (w / 2 / 2.8), Math.sin(a) * r * (d / 2 / 2.8)]); }
+      T([1.08, 1.04, 0.96], () => {   // (round 1: dark posts a scribble on the grass: whitewashed, taller)
+        for (const [x, z] of pts) b.box('fence_wood', [0.15, 1.25, 0.15], { at: [x, 0.62, z] });
+        for (let i = 0; i + 1 < pts.length; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
+          for (const y of [0.4, 0.75, 1.08]) b.box('fence_wood', [L + 0.06, 0.09, 0.07], { at: [(x0 + x1) / 2, y, (z0 + z1) / 2], rot: [0, -a, 0] }); }
+      });
+    } else if (p.k === 'wallcart') {
+      // a dry-stone garden wall, and a hay cart standing on its face, its wheels to the stones and its shafts up at the sky,
+      // as if the ground were the wall (one wrongness: gravity)
+      const WL = w * 1.0, WZ = -d * 0.3;   // (w, d: the half-footprint in tiles, so the whole in Luminati's units)
+      T(DR.STONE, () => { b.box('stone_brick', [WL, 1.25, 0.5], { at: [0, 0.62, WZ] }); b.box('stone_brick', [WL + 0.1, 0.12, 0.6], { at: [0, 1.28, WZ] }); });
+      b.push([0.4, 1.2, WZ + 0.25], [Math.PI / 2, 0, 0]);   // (the cart's ground is the wall's face: its local up out of the wall (+z), its shafts (local −z) up at the sky)
+      T(DR.OAK, () => {
+        b.box('wood_planks', [1.4, 0.1, 2.2], { at: [0, 0.6, 0] });
+        for (const sx of [-1, 1]) b.box('wood_planks', [0.08, 0.45, 2.2], { at: [sx * 0.7, 0.85, 0] });
+        b.box('wood_planks', [1.4, 0.45, 0.08], { at: [0, 0.85, 1.1] });
+        for (const sx of [-1, 1]) b.box('wood_planks_dark', [0.08, 0.08, 1.6], { at: [sx * 0.45, 0.55, -1.85] });
+        b.box('wood_planks_dark', [1.6, 0.12, 0.12], { at: [0, 0.48, -0.2] });
+      });
+      T(DR.OAKD, () => { for (const sx of [-1, 1]) { b.lathe('wood_planks_dark', [{ y: -0.06, r: 0.5 }, { y: 0.06, r: 0.5 }], { segments: 12, at: [sx * 0.86, 0.5, -0.2], rot: [0, 0, Math.PI / 2], capTop: true, capBottom: true }); } });
+      T(DR.HAY, () => b.box('hay', [1.3, 0.35, 1.6], { at: [0, 0.82, -0.2] }));
+      b.pop();
+    } else if (p.k === 'stairs') {
+      // a flight of field-stone steps, banked with earth, up to the height of a loft door, and nothing at the top (gravity)
+      const N = 9, rise = 0.32, run = 0.42;
+      T(DR.STONE, () => { for (let i = 0; i < N; i++) b.box('stone_brick', [1.5, rise * (i + 1), run], { at: [0, rise * (i + 1) / 2, d * 0.5 - run * (i + 0.5)] });
+        b.box('stone_brick', [1.6, 0.12, run + 0.1], { at: [0, rise * N + 0.04, d * 0.5 - run * (N - 0.5)] }); });
+      T(DR.OAKD, () => { b.box('wood_planks_dark', [0.08, 0.9, 0.08], { at: [0.78, rise * N + 0.45, d * 0.5 - run * (N - 0.5)] }); });   // (a rail's last post, at the top, holding nothing)
+    } else if (p.k === 'bentlamp') {
+      // the lane's lamp post, its iron gone soft: bent over like a reed, its lamp hung over the path, toward you, lit at
+      // noon (drooping; wrong light: the tallow is the lamp's inside)
+      const pts = [[0, 0, 0], [0, 1.6, 0], [0.02, 2.8, 0.06], [0.06, 3.6, 0.45], [0.08, 3.95, 1.15], [0.08, 3.7, 1.85], [0.05, 3.05, 2.15]];   // (round 1: a gentle bend read as a straight post: over like a reed in a flood)
+      T(DR.IRON, () => { b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.26, r: 0.15 }, { y: 0.36, r: 0.09 }], { segments: 8 }); limbs(b, 'metal', pts, 0.09, 0.05); });
+      const L = [0.05, 2.62, 2.15];
+      T(DR.IRON, () => { b.box('metal', [0.36, 0.06, 0.36], { at: [L[0], L[1] + 0.26, L[2]] }); b.lathe('metal', [{ y: 0, r: 0.2 }, { y: 0.16, r: 0.02 }], { segments: 4, phase: Math.PI / 4, at: [L[0], L[1] + 0.28, L[2]] }); b.box('metal', [0.3, 0.05, 0.3], { at: [L[0], L[1] - 0.22, L[2]] }); });
+      bn.box(dreamGlow, [0.22, 0.42, 0.22], { at: L });
+      bn.quad(dreamPool, [[L[0] - 1.5, 0.03, L[2] + 1.5], [L[0] + 1.5, 0.03, L[2] + 1.5], [L[0] + 1.5, 0.03, L[2] - 1.5], [L[0] - 1.5, 0.03, L[2] - 1.5]], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    } else if (p.k === 'signpost') {
+      // the green's signpost, a man and a half tall, and every one of its four arms pointing the same way: back down the lane
+      // the way you came (attention; round 1's arms turned to the camera read as nothing at all from it)
+      T(DR.OAK, () => { b.box('furniture_wood', [0.2, 3.9, 0.2], { at: [0, 1.95, 0] }); b.lathe('furniture_wood', [{ y: 0, r: 0.17 }, { y: 0.2, r: 0 }], { segments: 4, phase: Math.PI / 4, at: [0, 3.9, 0] }); });
+      T([1.02, 0.96, 0.86], () => { for (let k = 0; k < 4; k++) { const y = 2.2 + k * 0.42, L2 = 1.5 - 0.12 * (k % 2), z = (k % 2 ? 0.06 : -0.06);
+        b.box('sign_board', [L2, 0.3, 0.07], { at: [-L2 / 2 - 0.08, y, z] });
+        b.tri('sign_board', [-L2 - 0.08, y + 0.15, z + 0.036], [-L2 - 0.32, y, z + 0.036], [-L2 - 0.08, y - 0.15, z + 0.036], [0, 1], [0, 0.5], [0, 0]);
+        b.tri('sign_board', [-L2 - 0.08, y - 0.15, z - 0.036], [-L2 - 0.32, y, z - 0.036], [-L2 - 0.08, y + 0.15, z - 0.036], [0, 0], [0, 0.5], [0, 1]); } });
+    } else if (p.k === 'gate') {
+      // a five-bar field gate on its two posts, no fence either side, open the same way: the same gate three times up the
+      // orchard path (repetition; the path walks through each)
+      T([1.05, 1.0, 0.92], () => {   // (round 1: the oak's brown lost on the grass: weathered silver-grey)
+        for (const sx of [-1, 1]) b.box('fence_wood', [0.22, 1.6, 0.22], { at: [sx * 1.15, 0.8, 0] });
+        b.push([-1.15, 0, 0], [0, -1.05, 0]);
+        for (let k = 0; k < 5; k++) b.box('fence_wood', [1.95, 0.08, 0.06], { at: [1.02, 0.25 + k * 0.2, 0] });
+        b.box('fence_wood', [0.08, 1.0, 0.07], { at: [1.95, 0.65, 0] }); b.box('fence_wood', [2.2, 0.08, 0.06], { at: [1.0, 0.65, 0], rot: [0, 0, 0.45] });
+        b.pop();
+      });
+    } else if (p.k === 'haytable') {
+      // a haystack at the field's edge, stood up on a kitchen table's four turned legs, high as a man's shoulder (scale, logic)
+      const TH = 1.55, TW = w * 0.85;
+      T(DR.OAK, () => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.lathe('furniture_wood', [{ y: 0, r: 0.07 }, { y: TH * 0.45, r: 0.09 }, { y: TH * 0.5, r: 0.06 }, { y: TH, r: 0.08 }], { segments: 7, at: [sx * TW / 2, 0, sz * TW / 2] });
+        b.box('furniture_wood', [TW + 0.3, 0.12, TW + 0.3], { at: [0, TH + 0.06, 0] }); });
+      T(DR.HAY, () => b.lathe('hay', [{ y: 0, r: TW * 0.62 }, { y: 0.7, r: TW * 0.64 }, { y: 1.4, r: TW * 0.5 }, { y: 1.95, r: TW * 0.24 }, { y: 2.15, r: 0 }], { segments: 12, at: [0, TH + 0.1, 0] }));
+    } else if (p.k === 'washline') {
+      // the washing line between two props, four sheets hanging to the grass and never stirring; in two of them the shape of
+      // a face pressed into the cloth from behind (stillness; and the Sheeted's, docs/dream-region-proposal.md)
+      const L = w * 1.0;
+      T(DR.OAKD, () => { for (const sx of [-1, 1]) { b.box('wood_planks_dark', [0.1, 2.3, 0.1], { at: [sx * L / 2, 1.15, 0] }); b.box('wood_planks_dark', [0.5, 0.08, 0.08], { at: [sx * L / 2, 2.2, 0] }); } });
+      T(DR.LINEN, () => b.box('rope', [L, 0.025, 0.025], { at: [0, 2.15, 0] }));
+      for (let k = 0; k < 4; k++) {
+        const x = -L / 2 + (k + 0.5) * (L / 4), sw = L / 4 - 0.12;
+        T(k % 2 ? [0.86, 0.84, 0.82] : DR.LINEN, () => b.box('linen', [sw, 2.12, 0.03], { at: [x, 1.08, 0] }));
+        if (k === 1 || k === 2) T(DR.LINEN, () => { ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.45, 0.03], 0.17, 1.3); ball(b, 'linen', [x + (k - 1.5) * 0.1, 1.42, 0.14], 0.045, 1.2); });   // (a brow, a nose)
+      }
+    } else if (p.k === 'handoak') {
+      // an oak: but its trunk twists up into a wrist, its crown a hand, five long branches its fingers, two joints each, held
+      // up and a little curled; its roots toes, knuckled, gripping the grass, a pale nail on each (anatomy). A leaf or two
+      // left at the fingertips, as on an oak in late autumn
+      const tw = (R(1) - 0.5) * 0.6;
+      T(DR.BARK, () => {
+        b.lathe('bark', [{ y: 0, r: 0.5 }, { y: 0.4, r: 0.38 }, { y: 1.2, r: 0.3 }, { y: 2.2, r: 0.26 }, { y: 2.9, r: 0.3 }], { segments: 9, radiusFn: (i, j, a) => 1 + 0.12 * Math.sin(a * 3 + i * 1.7), yFn: () => 0 });
+        b.lathe('bark', [{ y: 0, r: 0.34 }, { y: 0.45, r: 0.52, cz: 0.08 }, { y: 0.95, r: 0.55, cz: 0.1 }, { y: 1.25, r: 0.32 }], { segments: 9, at: [0.06, 2.85, 0], scale: [1, 1, 0.55] });   // (the palm, flat)
+        // the fingers: from the palm's top edge, spread, each three bones; the thumb from its side
+        for (let k = 0; k < 4; k++) { const sp = (k - 1.5) * 0.26 + tw, L2 = [0.95, 1.15, 1.1, 0.85][k], x0 = (k - 1.5) * 0.24;
+          const a0 = [x0, 3.95, 0.04], a1 = [x0 + Math.sin(sp) * L2, 3.95 + Math.cos(sp) * L2, 0.12], a2 = [a1[0] + Math.sin(sp * 1.2) * L2 * 0.8, a1[1] + Math.cos(sp * 1.2) * L2 * 0.75, 0.38], a3 = [a2[0] + Math.sin(sp * 1.3) * L2 * 0.55, a2[1] + L2 * 0.35, 0.72];
+          limbs(b, 'bark', [a0, a1, a2, a3], 0.13, 0.05);
+          for (const q of [a1, a2]) ball(b, 'bark', q, 0.13, 1);
+          b.tinted([1, 1, 1], () => ball(b, dreamNail, a3, 0.06, 0.6)); }
+        const th = [[0.45, 3.2, 0.05], [0.95, 3.45, 0.2], [1.3, 3.9, 0.35]]; limbs(b, 'bark', th, 0.15, 0.07); ball(b, 'bark', th[1], 0.14);
+        // the toes: out from the trunk's foot and down into the grass, knuckled
+        for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + R(k) * 0.6, r = 0.9 + R(k + 5) * 0.4, c = Math.cos(a), s2 = Math.sin(a);
+          const t0 = [c * 0.35, 0.3, s2 * 0.35], t1 = [c * r * 0.75, 0.42, s2 * r * 0.75], t2 = [c * r, 0.02, s2 * r];
+          limbs(b, 'bark', [t0, t1, t2], 0.16, 0.08); ball(b, 'bark', t1, 0.15, 0.9);
+          ball(b, dreamNail, [t2[0] + c * 0.05, 0.08, t2[2] + s2 * 0.05], 0.08, 0.45); }
+      });
+      T(DR.LEAF, () => { for (let k = 0; k < 4; k++) ball(b, 'leaves', [(k - 1.5) * 0.7 + R(k + 20) * 0.3, 5.2 + R(k + 24) * 0.6, 0.6], 0.32 + R(k + 28) * 0.15, 0.7, 7); });
+    } else if (p.k === 'flowers') {
+      // a front garden's bed of seven tall flowers, every head turned to look at you (the camera's side), its dark middle a
+      // face's: the same bed in every garden (attention; repetition. Round 1's twelve small ones were a speckle)
+      T([0.5, 0.42, 0.36], () => b.box('stone_brick', [2.6, 0.14, 1.0], { at: [0, 0.07, 0] }));
+      for (let k = 0; k < 7; k++) { const x = -1.05 + k * 0.35, z = (k % 2 ? 0.22 : -0.2); flower(x, z, 1.05 + 0.12 * ((k * 5) % 3), 0.27, k % 3 === 1 ? [1.0, 0.9, 0.62] : [0.94, 0.92, 0.88]); }
+    } else if (p.k === 'cagebar') {
+      // (the region as a whole, round 1: from the game's camera it read as the Vale in a haze, no frame saying where you are)
+      // the lamp's cage: past the land's north and west edges, bars of pale iron as tall as a tower stand up out of the
+      // ground and lean in over it, the sky between them the lamp's glass; one in three banded where the cage's rings were
+      const H = 20 + R(1) * 3, lean = 5 + R(2) * 2, pts = [];
+      for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([0, t * H, lean * t * t]); }
+      T([1, 1, 1], () => { limbs(b, dreamIron, pts, 0.42, 0.3, 8); b.lathe(dreamIron, [{ y: 0, r: 0.9 }, { y: 0.5, r: 0.55 }, { y: 0.9, r: 0.42 }], { segments: 8 });
+        if (Math.round(R(3) * 3) === 0) for (const t of [0.3, 0.6]) b.lathe(dreamIron, [{ y: -0.2, r: 0.5 }, { y: 0.2, r: 0.5 }], { segments: 8, at: [0, t * H, lean * t * t], capTop: true, capBottom: true }); });
+    } else if (p.k === 'shadow') {
+      // a man's shadow, long, lying across the lane away from the sun's side, with nobody standing at its feet (wrong light)
+      const S = [[0, 0], [0.32, 0.1], [0.38, 1.4], [0.28, 2.6], [0.62, 3.1], [0.56, 3.6], [0.26, 3.8], [0.3, 4.3], [0, 4.6], [-0.3, 4.3], [-0.26, 3.8], [-0.56, 3.6], [-0.62, 3.1], [-0.28, 2.6], [-0.38, 1.4], [-0.32, 0.1]];
+      bn.poly(dreamShade, S.map(([u, v]) => [u, 0.035, -v]), { uAxis: [1, 0, 0], vAxis: [0, 0, -1], normal: [0, 1, 0] });
+    }
+    b.pop(); bn.pop();
+  }
+  const main = b.build('ember:dream').group; main.updateMatrixWorld(true);
+  const lit = bn.build('ember:dream:lit', { castShadow: false, receiveShadow: false }).group; lit.updateMatrixWorld(true);
+  out.add(main, lit);
+  out.dispose = () => { out.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
+  return out;
+}
 /** the glassed pilgrims this frame: one the sim has woken (its prop gone) hidden; one the glass is cracking on (a 'choir'
  *  tell at its tile) shivering, its glass burning up toward the wake @param {string[] | null} gone @param {any[]} tells @param {number} dt */
 function glassFrame(gone, tells, dt) {
@@ -4118,6 +4408,7 @@ async function placeEnv(list, region) {
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (p.dream) { const g = buildDream(p.dream.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (a PROTOTYPE: the Lampdream's Stillhome, docs/dream-region-proposal.md)
     if (p.rune) { const g = buildRune(p.rune.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }   // (T6: the Ember Throne's runeplate)   // (H3: the Soulcracks' glass)   // (the pass's ledges and the Praetory's frost: docs/pass-dungeon.md)
     if (p.shallows) { const g = buildShallows(p.shallows); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.wet) { const g = buildWetTrim(p.wet.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
@@ -4247,6 +4538,7 @@ let gradedLand = /** @type {any} */ (null), landDay = { exposure: 1, sat: 1 }, l
 const landShade = [0, 0, 0];   // (the grade's shadows tint on the land: its own array, gradeOwn's left as it was for the next level)
 const dayShare = (t) => (t <= 6.5 || t >= 17.5 ? 0 : t < 8 ? (t - 6.5) / 1.5 : t > 15.5 ? (17.5 - t) / 2 : 1);
 function gradeByHour() {
+  if (dreamOn) globalUniforms.uWindStrength.value = 0;   // (the Lampdream: no wind, nothing stirs; a prototype)
   const G = game?.postfx?.settings?.grade, n = game?.lighting?.state?.night ?? 1;
   if (gradedLand && G) {
     const d = dayShare(game.lighting.timeOfDay ?? 12);
@@ -4288,7 +4580,7 @@ function skyFor(lv, region) {
   const L = game?.lighting; if (!L) return;
   const env = lv.environment || {}, G = game.postfx?.settings?.grade, ash = region === 'reach' && !env.interior;
   skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
-  if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
+  if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : env.dream ? DREAM_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
   gradedLand = land ? LAND_NIGHTS[land] : null;
@@ -4303,6 +4595,8 @@ function skyFor(lv, region) {
   if (env.coast) coastAir();   // (after the wet's: a sea cave's floor is both, and the sea round it is the coast's)
   seaAir(lv, region);
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
+  dreamOn = !!env.dream;
+  if (env.dream) { if (skyShown !== 'dream') { L.setKeyframes(DREAM_KEYFRAMES); skyShown = 'dream'; } return; }   // (the Lampdream's lamp-glass sky: a prototype)
   if (env.greenwood) { greenwoodAir(); if (skyShown !== 'greenwood') { L.setKeyframes(WOOD_KEYFRAMES); skyShown = 'greenwood'; } return; }   // (the greenwood: its own gloom, docs/greenwood-dungeon.md)
   // (the critic's re-score, 2026-12-02, "Light carried over": underground the keyframes were whatever the level before had
   // left, the Greenwood's gloom darkening the next inn or barrow by a fifth. A room's light is the level's alone now:
@@ -4337,7 +4631,19 @@ const REACH_GRADE = { saturation: 0.86, contrast: 1.05, vignette: 0.8 };
 // backdrop) so what's far off goes into it. The hour is held (convert.js KIT_LOOK.pass `held`), so one frame matters
 const PASS_KEYFRAMES = DEFAULT_KEYFRAMES.map((f) => ({ ...f, top: '#7d95c2', horizon: '#a9bad6', bottom: '#90a4c8', sun: mixHex(f.sun, '#f6f9ff', 0.8), sunI: f.sunI * 0.66,
   hemiSky: mixHex(f.hemiSky, '#94b4ee', 0.7), hemiGround: mixHex(f.hemiGround, '#4a5f92', 0.8), fog: f.fog * 0.8, clouds: 0 }));   // (round 5: the shade bluer, the sun whiter)
-const PASS_GRADE = { saturation: 1.14, contrast: 1.06, vignette: 0.8 };   // (round 5: the references' saturated blues; darker toward the frame's edges)   // (round 1: at 1.6 the cloud swallowed the ledges' faces)
+const PASS_GRADE = { saturation: 1.14, contrast: 1.06, vignette: 0.8 };
+// (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's light: the inside of a lamp's glass. A hazy amber sky, a
+// tallow sun a little weak and the fill strong (the light a little too even: shadows soft, nothing quite shaded), the
+// ground's bounce bruise-violet; no cloud and thick air. By night the glass goes to a bruise and the lamps' tallow leads
+const DREAM_KEYFRAMES = DEFAULT_KEYFRAMES.map((f) => {
+  const n = f.night ?? 0, d = 1 - n;
+  return { ...f, top: mixHex(mixHex(f.top, '#a8885e', 0.75 * d), '#2a2034', 0.8 * n), horizon: mixHex(mixHex(f.horizon, '#e2bc80', 0.8 * d), '#4a3448', 0.75 * n), bottom: mixHex(mixHex(f.bottom, '#c49c6c', 0.8 * d), '#2e2230', 0.8 * n),
+    sun: mixHex(mixHex(f.sun, '#ffd8a0', 0.7 * d), '#c0a0c8', 0.85 * n), sunI: f.sunI * 0.62, hemiSky: mixHex(mixHex(f.hemiSky, '#d8c49e', 0.65 * d), '#6a4c74', 0.85 * n), hemiGround: mixHex(f.hemiGround, '#5c4664', 0.7),
+    hemiI: f.hemiI * (1.18 - 0.1 * n), fog: f.fog * 0.7, clouds: 0 };
+});
+const DREAM_GRADE = { saturation: 0.55, exposure: 0.94, contrast: 0.94, vignette: 0.68, shadowsTint: [0.045, 0.006, 0.06] };   // (round 1: the shadows' navy Luminati's own grade adds, toward the bruise)
+let dreamOn = false;
+   // (round 5: the references' saturated blues; darker toward the frame's edges)   // (round 1: at 1.6 the cloud swallowed the ledges' faces)
 // the Ashwater murky (slate over rust silt, not a mountain stream's blue); the land past the map's edge in cracked dark
 // earth (the arid climate lays it in orange dry dirt); the climate's gold dust motes as ash
 const MURK = ['#6e5440', '#4c3e33', '#30302e', '#1c1e21'], MURK_CREST = '#8c7c6a', MURK_FOAM = '#a89a88';
@@ -4829,6 +5135,21 @@ function reedWeave(s, K, R, seed) {
 // cinders, cobbles in charcoal without their moss, red sand as rust-stained mud, red rock iron-dark, dry grass ash-grey, ash a step darker;
 // and the dungeons' stone for the Reach's other sites and the Fens' kits (below).
 let reachLib = null;
+// (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's lawn: the Vale's grass remembered too even, mown in stripes
+// nobody mowed, its green drained toward the lamp's straw, nothing growing in it (Luminati grows its tufts on its own
+// grass tops alone, so this top stands bare: the critic's round 1, the ground's speckle read as a summer meadow)
+registerTextureSet((K) => {
+  const P = (a) => a.map((c) => K.parseColor(c)), at = (R, t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
+  const LAWN = P(['#4e5640', '#555e46', '#5c654c', '#636c52', '#6a7358', '#71795e']);
+  return {
+    dream_lawn: { px: [64, 64], normalScale: 0.35, gen: (s) => {
+      const N = K.field(s.w, s.h, 8, 8, 1301, { oct: 2 });
+      s.each((x, y, i) => { const band = Math.floor((x + y) / 32) % 2, blade = K.hash2(x, y, 1303) > 0.86 ? 0.08 : 0;
+        s.set(x, y, at(LAWN, 0.44 + (band ? 0.07 : -0.03) + (N[i] - 0.5) * 0.12 + blade)); s.hf[i] = 0.3 + blade; });
+      return { normal: 0.6 };
+    } },
+  };
+});
 registerTextureSet((K) => {
   const P = (a) => a.map((c) => K.parseColor(c)), at = (R, t) => R[Math.max(0, Math.min(R.length - 1, Math.round(t * (R.length - 1))))];
   const lum = (c) => (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255;
@@ -5900,7 +6221,8 @@ const SONG = [255, 222, 150], SONG_HOT = [255, 246, 222], SONG_INK = [44, 32, 12
 const SHOT_LANE = [120, 150, 176], SHOT_EDGE = [214, 232, 240];
 // (G7, the Unpaid's rows: the dead rising in lanes, straw-gold over the warnings' red)
 const ROWS = [240, 206, 120], ROWS_HOT = [255, 240, 196];
-const VFLAME = [255, 120, 36];   // (T6: the vessel's flame lanes)
+const VFLAME = [255, 120, 36];
+const DREAD_ASH = [176, 168, 160], DREAD_ASH_HOT = [236, 230, 222], DREAD_HUSH = [186, 182, 198];   // (a PROTOTYPE: the Lampdream's words and its quiet)   // (T6: the vessel's flame lanes)
 const GAZE = [255, 150, 50], SIGIL = [235, 36, 28], SIGIL_HOT = [255, 92, 60], GAZE_EYE = 4.3, GAZE_FWD = 0.45;   // (the eye's height over his feet and how far before them, units: round G2, measured on his model in the gaze's frames, drawn ×1.5)
 // a beam: a cylinder from his eye to the lane's far end, additive, unlit, pooled
 let BEAM_GEO = null, gazeFlare = 0; const beamPool = [];
@@ -6499,7 +6821,7 @@ function levelKey(o) {
 }
 
 /** our art's list as a key: what stands where (a chest opened is another prop's canvas, an id of its own: hybrid.js) */
-const envKeyOf = (list) => levelKey(list.map((q) => [q.id, q.x, q.z, q.prop || '', q.arch ? 1 : 0, q.tavern ? q.tavern.pieces.length : 0, q.fleet ? (q.fleet.lit ? 1 : 2) : 0]));
+const envKeyOf = (list) => levelKey(list.map((q) => [q.id, q.x, q.z, q.prop || '', q.arch ? 1 : 0, q.tavern ? q.tavern.pieces.length : 0, q.fleet ? (q.fleet.lit ? 1 : 2) : 0, ...(q.dream ? [q.dream.pieces.length] : [])]));
 
 /** the frame's API, for src/render3d/hybrid.js */
 const api = {
@@ -6779,6 +7101,24 @@ const api = {
         continue;
       }
       const e = 1 - (1 - t.p) * (1 - t.p), hot = t.hit > 0, col = hot ? WARN_HOT : WARN, out = hot ? t.hit : 1;
+      // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's dreads' tells, in the warnings' grammar: the Sheeted's
+      // rush and the Open Door's pull a lane in the red, filling as they wind, the pull's marks running back down it toward
+      // the door; the Last Word's words a lane of ash, the red at its edge; the Hush's ring of quiet grey inside the red rim
+      if (t.kind === 'rush' || t.kind === 'pull' || t.kind === 'words') {
+        const tx = t.x + t.dx * t.r, tz = t.z + t.dz * t.r, wd = t.kind === 'words';
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w * 1.3, WARN_INK, 0.42 * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, 1, t.w, hot ? WARN_HOT : wd ? DREAD_ASH : WARN, (0.16 + 0.14 * t.p) * out);
+        placeLane(groundMesh('lane', nk.lane++), t.x, t.z, tx, tz, e, t.w * 0.55, hot ? WARN_HOT : wd ? DREAD_ASH_HOT : WARN, (0.3 + 0.4 * t.p) * out);
+        if (t.kind === 'pull' && !hot) for (let k = 0; k < 4; k++) { const u = 1 - ((performance.now() * 0.0011 + k / 4) % 1);
+          placeGround(groundMesh('disc', nk.disc++), t.x + (tx - t.x) * u, t.z + (tz - t.z) * u, t.w * 0.2, WARN_HOT, 0.55 * t.p * Math.sin(u * Math.PI)); }
+        continue;
+      }
+      if (t.kind === 'hush') {
+        placeGround(groundMesh('wrim', nk.wrim++), t.x, t.z, t.r * 1.08, WARN_INK, 0.5 * out);
+        placeGround(groundMesh('wfill', nk.wfill++), t.x, t.z, t.r * e, hot ? WARN_HOT : DREAD_HUSH, (0.3 + 0.35 * t.p) * out);
+        placeGround(groundMesh('wrim', nk.wrim++), t.x, t.z, t.r, hot ? WARN_HOT : WARN, (0.75 + 0.25 * t.p) * out);
+        continue;
+      }
       // (v1.147) the First Pilgrim's gaze: a lane from his feet, filling outward as it winds, its edges dark; his sight
       // along it, a thin line from the eye in the wind's last part; landed, the beam, white-hot in its orange, gone in
       // half a second; a red sigil turning at his feet while he looks (docs/art-critic-pass-pilgrim.md)

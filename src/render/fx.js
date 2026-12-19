@@ -77,6 +77,15 @@ export const FX_STYLES = {
   // tongue thrown at its mark (a thrust), its fangs, its whole weight come down (the room shakes)
   creature_toad:     { col: [214, 196, 140], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [224, 206, 160], heavySpark: [150, 120, 70], wide: 1.15 },
   creature_gulper:   { col: [226, 150, 140], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [236, 190, 170], heavySpark: [150, 120, 70], wide: 1.45, quake: true },
+  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's dreads: the Wickwife's shears (her snip in the wick's
+  // tallow), the Sheeted's weight, the Hush's touch (thin, chalk), the Open Door's slam (the room shakes), the Last Word's
+  // sleeve (ash)
+  creature_wickwife: { col: [255, 214, 150], attack: 'stab', attack2: 'stab', heavy: 'arc', spark: [255, 226, 170], heavySpark: [255, 196, 106], thin: true },
+  creature_sheeted:  { col: [214, 210, 202], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [224, 220, 212], wide: 1.5, quake: true },
+  creature_hush:     { col: [236, 232, 226], attack: 'stab', attack2: 'stab', heavy: 'stab', spark: [240, 236, 230], thin: true },
+  creature_opendoor: { col: [190, 160, 130], attack: 'arc', attack2: 'stab', heavy: 'arc', spark: [210, 180, 150], wide: 1.3, quake: true },
+  npc_sleeper:       { col: [214, 208, 198], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [224, 218, 208] },   // (its hands, reaching)
+  boss_lastword:     { col: [200, 194, 186], attack: 'arc', attack2: 'arc', heavy: 'arc', spark: [210, 204, 196], wide: 1.4 },
   boss_ratking:      { col: [230, 205, 180], attack: 'stab', attack2: 'arc', heavy: 'arc', spark: [240, 220, 200], wide: 1.3 },
   // (v1.53) the Cold Seam's: the slag hauler's coal shovel swung, its heavy a load tipped (the room shakes); Gritch's claws
   // and his tally-stick, in his lamp's brass

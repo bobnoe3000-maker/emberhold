@@ -56,6 +56,7 @@ const ENEMY_ACTOR = { warrior: 'skeleton_warrior', minion: 'skeleton_minion', ro
   quartermaster: 'boss_quartermaster', vatwarden: 'boss_vatwarden',   // (v1.48)
   firebeetle: 'creature_firebeetle', gob: 'creature_goblin', wraith: 'creature_wraith', golem: 'creature_golem',   // (v1.59) the bestiary, built in code
   mudtoad: 'creature_toad', gulper: 'creature_gulper',   // (v1.83) the Toadking's toads, built in code
+  wickwife: 'creature_wickwife', sheeted: 'creature_sheeted', hush: 'creature_hush', opendoor: 'creature_opendoor', sleeper: 'npc_sleeper', the_last_word: 'boss_lastword',   // (a PROTOTYPE: the Lampdream's dreads, built in code; docs/dream-region-proposal.md)
   rat_king: 'boss_ratking', spider_queen: 'boss_spiderqueen',
   kingstone: 'creature_golem',
   hauler: 'enemy_hauler', foreman: 'boss_foreman',
@@ -1765,6 +1766,7 @@ export function createRenderer(canvas, sim, input) {
     beads: ['moves a bead', 'every bead it moves brings a tallyman out of the frame: put it down fast'],
     roots: ['puts down roots', 'the ground it marks goes green: step off it or the roots hold you'],
     arrears: ['collects', 'a shield for every soul he holds: stand at a cage to open it'], call: ['calls his men to him', 'he stands behind them until they fall'], kindle: ['kindles the dead', 'the last one down gets back up'], line: ['holds the line', 'the dead near it take half: knock it down first'], swarm: ['drums', 'while he drums, more come out of the tunnels: put him down'],
+    words: ['draws breath', 'the hood draws in, then it speaks down a line: step out of it, and put down what gets up'],   // (a PROTOTYPE: the Last Word's)
     mud: ['stamps', 'mud comes up round your feet: step out of it'], cage: ['carries a lit cage', 'while his cage burns he mends: break it first'],
     vespers: ['sings', 'while a cantor sings, the drowned mend: silence them'], bells: ['rings the bells', 'the water comes in from the walls: keep to the middle'],
     issue: ['issues arms', 'the most broken of his ranks stands up whole: put him down first'], sluice: ['opens the sluice', 'the vat runs across the floor: step out of it'],

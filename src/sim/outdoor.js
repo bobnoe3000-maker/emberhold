@@ -16,6 +16,7 @@ import { hypot, sin, cos } from './detmath.js';
 import { campsOf, CAMP_BY } from './camps.js';
 import { CITY as CITY_LAYOUT, ARRIVAL as CITY_ARRIVAL, BASIN as CITY_BASIN, BREACH as CITY_BREACH, PLACES as CITY_PLACES, GATES as CITY_GATES, STREETS as CITY_STREETS, blocks as cityBlocks } from './solmere.js';
 import { SIGNPOST_ROWS } from './city.js';
+import { DREAM_W, DREAM_H, DREAM_LANE, DREAM_PATH, DREAM_GREEN, DREAM_FIELD, DREAM_ARRIVE, DREAM_PIECES, DREAM_ORCHARD } from './dream.js';
 
 // ground codes (pixel + tile)
 // (M8: the Fens' swamp ground, docs/region-towns-proposal.md: MARSH is wet peat and reeds you can walk; POOL still bog
@@ -1828,6 +1829,27 @@ function buildCity() {
   return o;
 }
 
+// (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: a lamp's kept-back sleepers' village, remembered
+// wrong. A preview only (`?scene=overland&region=dream`): no road, coach or quest leads here, and no other land reads it.
+// Its pieces are the renderer's own (dream.js DREAM_PIECES: convert.js, world.js buildDream), walled here on their
+// half-footprints as drawn; the orchard's one tree, cloned, walled at its trunk. No draw: the same on every seed.
+function buildDream(seed) {
+  const o = makeWorld(seed, 'overland', DREAM_W, DREAM_H, 24);
+  o.name = 'Stillhome'; o.region = 'dream';
+  o.roads.push({ w: 4, surface: 'dirt', pts: fillet(DREAM_LANE, 10) }, { w: 3, surface: 'track', pts: fillet(DREAM_PATH, 8) });
+  o.fields.push({ ...DREAM_FIELD, axis: 'x' });
+  finalizeGround(o);
+  const wall = (x0, y0, x1, y1) => { for (let ty = Math.floor(y0); ty < Math.ceil(y1); ty++) for (let tx = Math.floor(x0); tx < Math.ceil(x1); tx++) { const i = gi(o, tx, ty); if (i >= 0) { o.blocked[i] = 1; if (o.occ[i] !== 2) o.occ[i] = 1; } } };
+  o.dream = DREAM_PIECES.map((p) => ({ ...p }));
+  for (const p of o.dream) if (p.foot && !p.walk) wall(p.x - p.foot[0], p.y - p.foot[1], p.x + p.foot[0], p.y + p.foot[1]);
+  for (const p of o.dream) if (p.k === 'gate') for (const s of [-1, 1]) wall(p.x + s * 2.3 - 0.5, p.y - 0.5, p.x + s * 2.3 + 0.5, p.y + 0.5);   // (a gate's posts, either side of the path)
+  o.orchard = DREAM_ORCHARD.map(([x, y]) => [x, y]);
+  for (const [x, y] of o.orchard) wall(x - TRUNK_R, y - TRUNK_R, x + TRUNK_R, y + TRUNK_R);
+  o.labels.push({ x: DREAM_GREEN.cx, y: DREAM_GREEN.cy - 6, text: 'Stillhome' });
+  o.arrivals = { default: { ...DREAM_ARRIVE } }; o.spawn = o.arrivals.default;
+  return o;
+}
+
 // The Stage (docs/character-stage-proposal.md; src/dev/stage.js): a dev-only preview scene, a flat field
 // with nothing on it, where figures are lined up and drawn through the real renderer for captures. Grass
 // by default; `cobble` lays one wide cobbled square under it. No structures, people, foes or ways out.
@@ -1847,7 +1869,8 @@ function buildStage(seed, floor) {
 /** @param {number} seed @param {string} kind @param {string} [region] */
 export function createOutdoor(seed, kind, region = 'vale') {
   if (kind === 'stage') return buildStage(seed, region);
-  if (kind === 'city') return buildCity();   // (Solmere, docs/solmere-plan.md C1: the scene 'city', whatever land you came from; the same on every seed)
+  if (kind === 'city') return buildCity();
+  if (region === 'dream') return buildDream(seed);   // (a prototype's preview, either kind: docs/dream-region-proposal.md)   // (Solmere, docs/solmere-plan.md C1: the scene 'city', whatever land you came from; the same on every seed)
   if (region === 'fens') return kind === 'town' ? buildWaystation(seed, 'fens') : dressCamps(buildFens(seed), 'fens');   // (M8: Saltmere, the Fens)
   if (kind === 'overland' && region === 'reach') return dressCamps(buildReach(seed), 'reach');
   if (kind === 'overland' && region === 'heights') return dressCamps(buildHeights(seed), 'heights');

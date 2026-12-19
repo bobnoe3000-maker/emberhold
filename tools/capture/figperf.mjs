@@ -59,6 +59,11 @@ const busiest = (x, y) => { if (STANDINS === null) return 0; const c = createSta
   for (let t = 905; t < 1795; t += 5) { const n = c.at(t, 0).filter((q) => Math.hypot(q.x - x - 0.5, q.y - y - 0.5) <= 24).length; if (n > best[0]) best = [n, t]; } return best[1]; };
 if (args.includes('--city')) SCENES.splice(0, SCENES.length, ...[['the Basin', [206, 222]], ['the Lamphall', [127, 144]], ['the Palace Rooms', [276, 144]], ['the Mint Forge', [294, 221]], ['the Chandlery', [192, 318]], ['the Hospice', [145, 272]]]
   .map(([name, at]) => ({ name, q: `scene=city&tod=day&weather=clear${STANDINS !== null ? `&standins=${STANDINS}` : ''}`, at, t: busiest(at[0], at[1]) })));
+// --dream (a PROTOTYPE, docs/dream-region-proposal.md): the Lampdream's preview land at four spots (its arrival on the lane,
+// the green, the north houses and the orchard, the field's edge), the nightmares stood about it, against Thornwick's gate
+if (args.includes('--dream')) SCENES.splice(0, SCENES.length, { name: 'Thornwick (the gate)', q: 'scene=town&tod=day&weather=clear' },
+  ...[['Stillhome: the lane', [14, 80]], ['Stillhome: the green', [62, 70]], ['Stillhome: the north houses', [64, 54]], ['Stillhome: the orchard', [72, 30]], ['Stillhome: the field edge', [104, 64]]]
+    .map(([name, at]) => ({ name, q: 'scene=overland&region=dream&tod=day&weather=clear', at })));
 const b = await chromium.launch();
 const out = [];
 for (const S of SCENES) {

@@ -59,8 +59,8 @@ if (show === 'fx') {
   const ids = FOES ? FOES.split(',') : BOSSES ? BOSSES.split(',') : cls ? SKILLS[cls].map((q) => q.id) : wanted === 'all' ? Object.values(SKILLS).flat().map((q) => q.id) : wanted.split(',');
   const rowQuery = (id) => FOES ? { foes: id } : BOSSES ? { boss: id } : null;   // (a page a row: its own room)
   // which of a row's moments to shoot: a creature's heavy blow or shot before a plain one; a boss's mechanic first
-  const pickOf = (id) => (FOES ? (L) => L.find((q) => q.id === id + ':heavy' || q.id === id + ':shot') || L.find((q) => q.id.startsWith(id + ':'))
-    : BOSSES ? (L) => L.find((q) => q.id === id + ':swarm' || q.id === id + ':call' || q.id === id + ':mark' || q.id === id + ':beads' || q.id === id + ':roots' || q.id === id + ':cage') || L.find((q) => q.id === id + ':heavy')
+  const pickOf = (id) => (FOES ? (L) => L.find((q) => q.id === id + ':tell') || L.find((q) => q.id === id + ':heavy' || q.id === id + ':shot') || L.find((q) => q.id.startsWith(id + ':'))
+    : BOSSES ? (L) => L.find((q) => q.id === id + ':tell') || L.find((q) => q.id === id + ':swarm' || q.id === id + ':call' || q.id === id + ':mark' || q.id === id + ':beads' || q.id === id + ':roots' || q.id === id + ':cage') || L.find((q) => q.id === id + ':heavy')
       : (L) => L.find((q) => q.id === id && q.at === 'cast') || L.find((q) => q.id === id));
   const AT = arg('at', '0,150,300,500,800,1200').split(',').map(Number), WAIT = +arg('wait', '40'), CW = 300, CH = 260;
   const open = async (extra) => {
@@ -88,7 +88,7 @@ if (show === 'fx') {
     for (let t = 0; t < WAIT * 1000 && !c; t += 250) {
       await advance(250);
       const L = await page.evaluate(() => globalThis.__stage.casts), late = t > WAIT * 700;   // (a creature's heavy blow or shot, waited for; a plain blow only late)
-      const got = (FOES || BOSSES) && !late ? L.find((q) => q.id === id + (BOSSES ? ':swarm' : ':heavy') || q.id === id + (BOSSES ? ':call' : ':shot')) : pick(L.slice().reverse());   // (late: the latest, where they are now)
+      const got = (FOES || BOSSES) && !late ? L.find((q) => q.id === id + ':tell') || L.find((q) => q.id === id + (BOSSES ? ':swarm' : ':heavy') || q.id === id + (BOSSES ? ':call' : ':shot')) : pick(L.slice().reverse());   // (late: the latest, where they are now)
       if (got && await inView(got)) c = got;
     }
     if (!c) { console.log(`${secs().padStart(8)}  ${id}: didn't fire in ${WAIT} s`); rows.push({ id, frames: [] }); continue; }

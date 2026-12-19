@@ -12509,5 +12509,141 @@
   ],
   "face": "lucan",
   "height": 1.02
+ },
+ {
+  "id": "CR14",
+  "cls": "Creature",
+  "label": "The Wickwife \u00b7 the Lampdream's (a prototype): as tall and thin as a lamp post, a long dark dress, a pale-iron lamp cage for a head with its wick guttering, arms to her knees ending in wick-trimmer's shears (creatures.js wickwife; docs/dream-region-proposal.md)",
+  "creature": {
+   "kind": "wickwife"
+  },
+  "height": 1.6
+ },
+ {
+  "id": "CR15",
+  "cls": "Creature",
+  "label": "The Sheeted \u00b7 the Lampdream's (a prototype): three or four sleepers under one grey bedsheet, faces pressed into the cloth, a crowd of bare feet under the hem (creatures.js sheeted)",
+  "creature": {
+   "kind": "sheeted"
+  },
+  "height": 0.85
+ },
+ {
+  "id": "CR16",
+  "cls": "Creature",
+  "label": "The Hush \u00b7 the Lampdream's (a prototype): chalk-white, bald, faceless but a dent where a mouth should be, one long finger held to it, the neck a head too long (creatures.js hush)",
+  "creature": {
+   "kind": "hush"
+  },
+  "height": 1.25
+ },
+ {
+  "id": "CR17",
+  "cls": "Creature",
+  "label": "The Open Door \u00b7 the Lampdream's (a prototype): a cottage door in its frame on a heron's long legs, ajar on a black inside with two pinprick eyes (creatures.js opendoor)",
+  "creature": {
+   "kind": "opendoor"
+  },
+  "height": 2.0
+ },
+ {
+  "id": "CR18",
+  "cls": "Boss",
+  "label": "The Last Word \u00b7 the Lampdream's boss (a prototype): the binder who spoke the order, a hooded robe two men tall, nothing in the hood but a mouth, the words falling out of it as ash (creatures.js lastword; a boss: drawn 1.3\u00d7)",
+  "creature": {
+   "kind": "lastword"
+  },
+  "height": 1.55
+ },
+ {
+  "id": "NSL1",
+  "cls": "NPC",
+  "label": "A Sleeper \u00b7 the Lampdream's (a prototype): a villager in a nightgown, walking with her eyes shut (npc_villager_1 in a grey-white nightgown)",
+  "model": "Rogue",
+  "show": [],
+  "swatches": [
+   {
+    "tile": [
+     0,
+     1
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     1,
+     1
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     7,
+     1
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     3,
+     2
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     2
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     5,
+     0
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     6,
+     0
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   },
+   {
+    "tile": [
+     0,
+     0
+    ],
+    "to": [
+     "#cfcac2",
+     "#5e5a56"
+    ]
+   }
+  ],
+  "face": "farmhand",
+  "height": 0.93
  }
 ]
