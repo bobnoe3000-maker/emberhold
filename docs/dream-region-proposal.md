@@ -4,7 +4,8 @@
 overhead, the motes; round 4, the owner's *"we should be using the lumini engine"*: every piece Luminati has a builder
 for is now Luminati's own, made wrong by how it's built and stood, and the land ends at a cut edge over the lamp's oil;
 round 5, the owner's yes to *"make them real fights on Stillhome"*: the dreads are spawn points on the land, at your
-level, and your own company can go in, §7). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
+level, and your own company can go in, §7; round 6, the owner on the phone: the village at one end and open ground
+elsewhere, Luminati's own grass, pieces that move, motes you can see, and harder fights, §8). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
 canon below is a **proposal**: `docs/emberfall-world.md` is untouched until the owner approves it.
 
 The owner: *"Let's prototype a new type of level, a dream nightmare region. Important for this is the art design, similar
@@ -23,7 +24,8 @@ Round 3's against the Vale at Thornwick: [r3-vale-vs-stillhome.jpg](img/dream/r3
 | What | Where |
 |---|---|
 | The land | the menu: ☰ → **Developer** → **Prototypes · The Lampdream** (on the site too, the owner 2026-12-19: "add it as a menu item"; the slot saved first, **your company goes in** (round 5, §7), the preview never saves, and **Back to your game** there); or `?scene=overland&region=dream` (a fresh hero; `&tod=dawn\|day\|dusk\|night` with `?dev`) |
-| The fights | on the land: walk into a dread's camp (§7), at your hero's level; headless `node tools/balance/camps.mjs --camp dream_wickwife,dream_sheeted,dream_hush,dream_opendoor,dream_lastword --lv 12` |
+| The fights | on the land: walk into a dread's camp (§7, §8), at your hero's level and two over; headless `node tools/balance/camps.mjs --camp dream_wickwife,dream_sheeted,dream_hush,dream_opendoor,dream_lastword --lv 12` (`--save slot.json`: a slot's own company, as the menu carries it; `--blind`: nobody steps out of a tell) |
+| The plan | `node tools/worldmap/dream.mjs [out.png] [--src dir]`: Stillhome from above, drawn from the sim (§8) |
 | The five dreads and the Sleeper, lined up | `?dev&scene=stage&show=cast&cast=creature_wickwife,creature_sheeted,creature_hush,creature_opendoor,boss_lastword,npc_sleeper` |
 | A fight with them | `?dev&scene=stage&show=fx&foes=wickwife,sheeted,hush,opendoor` (one kind a room: `&foes=hush`) |
 | The Last Word in a hall | `?dev&scene=stage&show=fx&boss=the_last_word` |
@@ -77,7 +79,8 @@ signpost and washing line. Each gets **one or two** things wrong, never ten. The
 | **Wrong light** | windows dark inside while their light lies on the grass outside, narrowing to the window as if it fell in; lamps lit at noon; a man's shadow on the lane with nobody to cast it |
 | **Attention** | the flower heads all turned to the camera, their dark middles faces; the signpost's four arms all pointing back the way you came |
 
-- **Palette.** The Vale's palette drained: the grade's saturation 0.55 (the Vale's 0.74–0.92), contrast a little flat. One
+- **Palette.** The Vale's palette drained: the grade's saturation 0.5 (round 6: Luminati's weather held every level's
+  at its own 1.3 until then, so rounds 3–5's 0.55 never took; §8), contrast a little flat. One
   sick accent pair: **tallow** (`#ffc46a`, the lamp's inside: lamp glass, the Wickwife's wick, the light pools) and
   **bruise** (`#5a3c6a`: shutters, the flowers' middles, the shadows' tint, the night).
 - **Built in Luminati** (round 4, the owner: *"we should be using the lumini engine"*). The cottages, the chairs, the
@@ -168,7 +171,7 @@ the dread plants its feet and plays its Cast. Its Heavy is timed to land with th
 | **The Sheeted** | a knot of sleepers under one grey bedsheet, wide and low (0.85 men), heads pushing it up, faces pressed in, a crowd of bare feet under the hem | brute | the sheet billows (1.2 s) → it rushes down a lane 9 tiles long, 18 % of max HP and a knockdown; the Sheeted ends at the lane's end | HP 72, ATK 9.6, DEF 6, speed 2.4, every 8 s | *"Four of them shared the one bed for the warmth. They went to the tithe as they were."* |
 | **The Hush** | chalk-white, bald, faceless but a dent for a mouth, one long finger held to it; the neck a head too long, the head tilted | disabler, assassin; a cutthroat's (quick, hard to hit) | it **blinks** to the far side of the company's back line, the finger pressed to the dent, a grey ring of quiet (1.0 s) → **no skills for 2.2 s**, 6 % of max HP | HP 36, ATK 8.8, DODGE 12, speed 3.6, every 7 s | *"The last thing the village was told was to be quiet. It's still telling them."* |
 | **The Open Door** | a cottage door in its frame on a heron's long legs, knees bent backward; ajar on a black inside with two pinprick eyes | controller; a warrior's | it swings wide and holds, the lane's marks running back to it (1.3 s) → whoever's in the lane is **pulled 3.5 tiles toward it**, then the slam: knocked down 1.4 s, 8 % of max HP | HP 54, ATK 9.0, DEF 7, speed 2.6, every 8 s | *"It knocks. Don't answer. It has never once waited to be let in."* |
-| **The Last Word** (boss) | a hooded robe two men tall, nothing in the hood's dark but a mouth; the words fall from it as strokes of ash | hall boss (like the Wickwife ×26 HP, ×2.0 ATK) | the hood draws in, an inhale (1.5 s) → it speaks a lane of words 12 tiles long, 22 % of max HP; **two Sleepers rise** along the lane (at most four up) | a hall boss's; its escort two Sleepers; every 9 s | *"It said one thing to Stillhome, once. Stillhome has it word for word."* |
+| **The Last Word** (boss) | a hooded robe two men tall, nothing in the hood's dark but a mouth; the words fall from it as strokes of ash | hall boss (like the Wickwife ×26 HP, ×2.0 ATK) | the hood draws in, an inhale (1.5 s) → it speaks a lane of words 12 tiles long, 32 % of max HP (round 6; 22 % before); **two Sleepers rise** along the lane (at most four up) | a hall boss's; its escort two Sleepers; every 9 s | *"It said one thing to Stillhome, once. Stillhome has it word for word."* |
 | *The Sleepers* | villagers in dark nightgowns, their faces pale over them, eyes shut (`npc_villager_1` re-tinted; round 4: the gown darkened and the shut lids drawn heavy so the face reads at play's size) | minion; the Last Word's echoes | — | the skeleton minion's, slower | *"They walk to the granary every night. Nobody has told them it's empty."* |
 
 **Measured** (`node tools/balance/dreads.mjs --lv 12`: the right party at 12, a Barrows room of one kind alone, every wave
@@ -236,15 +239,15 @@ lands.*
 
 **The fights are spawn points** (`src/sim/camps.js`, the overland's own fights, GDD §10.3: a band idle at its posts,
 seen before it sees you, its reach and its arena, back after its respawn). There's one for each dread, standing where
-its figure stood (the figures are gone; three Sleepers still only stand):
+its figure stood (the figures are gone; three Sleepers still only stand). Round 6 moved them onto the route (§8):
 
 | Camp | Where (tiles) | Band | Back after |
 |---|---|---|---|
-| The Wickwife | 90, 42, past the tall-door house toward the field | the Wickwife, two Sleepers | 8 s |
-| The Sheeted | 38, 89, by the boots and the bed | the Sheeted, a Sleeper | 8 s |
-| The Hush | 100, 75, east of the smoke house | the Hush, two Sleepers | 8 s |
-| The Open Door | 64, 92, east of the chairs' staircase | the Open Door, a Sleeper | 8 s |
-| **The Last Word** | 70, 56, the green's north-east edge | the Last Word (its boss), two Sleepers | 60 s |
+| The Wickwife | 82, 50, where the orchard path leaves the lane (round 5: 90, 42) | the Wickwife, two Sleepers | 8 s |
+| The Sheeted | 30, 92, the village's south edge (38, 89) | the Sheeted, a Sleeper | 8 s |
+| The Hush | 50, 90, the village's south edge (100, 75) | the Hush, two Sleepers | 8 s |
+| The Open Door | 100, 98, in the field (64, 92) | the Open Door, a Sleeper | 8 s |
+| **The Last Word** | 116, 80, the lane's end by the east edge (70, 56) | the Last Word (its boss), two Sleepers | 60 s |
 
 - **Reach** is 6 and the **arena** 10: Stillhome is a village's lawn, and the lane runs through all of it. Each reach is
   clear of the lane and the orchard path by more than 2 tiles, each arena clear of the others' reach and of the
@@ -291,3 +294,29 @@ kit loses two in six to it.
 **Fixed on the way:** a dread's tell that downs the last of the company (a lone hero) ended the fight in the middle of
 `roomTells`, and the step went on with the fight gone (a TypeError: the overland's first lone fights met it). The step
 now leaves the fight there (`battle.js` `fight:`). No replay reaches it, so the hash is the same (89684d101ebaea3f).
+
+## 8. Round 6: the layout, the ground, what moves, the motes, harder fights
+
+The owner, on the phone: *"Next round do a design review of the area lay out, eg town buildings at one end and open
+areas elsewhere. Odd item like chairs or lamps move a bit. Take screen shots, the ground doesn't look good like other in
+game regions are we using iluminati engine? Where are the floating moats? Level 59 fights were easy."* The critic
+pass's [round 6](./art-critic-pass-dream.md#round-6) has the review, the plans before and after, the sheets and the
+numbers. In short:
+
+- **The layout** (`src/sim/dream.js`): the village at the west end (the twins along the lane, the houses behind, the
+  green and its well), the open ground east with the big pieces as landmarks against grass, and a route: the arrival →
+  the lane through the village → the open ground → the Last Word at the lane's end. The Sheeted and the Hush at the
+  village's south edge, the Wickwife where the orchard path leaves the lane, the Open Door in the field. `DREAM_ROUTE`
+  is the route, and `tools/worldmap/dream.mjs` draws the plan from the sim.
+- **The ground** (`convert.js` `BIOMES.dream`, `dreamTurf`): Luminati's own grass tops (bright, dark and flowered),
+  laid in stripes and on a lattice nobody planted; our flat lawn only as a mown square round the well. The grade's
+  saturation (0.5) now takes, through Luminati's weather tuning.
+- **What moves** (`world.js` `dreamMovers`, presentation only): the big chair and the staircase's top chair turned
+  each time they leave the frame, the sunk house deeper each time, the bent lamps leaning toward the hero, the spoon
+  stirring.
+- **The motes**: 25 areas, 2,952 particles (1,346), half again as big, darker, off every camp's reach.
+- **The fights** (`camps.js`: `over`, `tough`, `ramp`, `gear`, `again`; `battle.js` `toughen`, `campCall`): the
+  dreads two levels over the dreamer, tougher, more so with level and with the company's worn kit; at half health a
+  dread calls its Sleepers back. The camps take 36–53 s with the lowest at 36–64 %; the Last Word 2–2¾ minutes with
+  the lowest at 35–46 %, and it kills a company that ignores its tells. The owner's company: 36–43 s a camp (round 5:
+  4–5 s), and the Last Word four times in six in about two minutes (26 s).
