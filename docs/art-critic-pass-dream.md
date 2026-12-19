@@ -1,7 +1,8 @@
 # Art critic pass: the Lampdream (a prototype)
 
 *2026-12-19 · **Prototype**: the region and its dreads are in [dream-region-proposal.md](./dream-region-proposal.md).
-Two rounds: captured, scored, fixed, captured again.*
+Three rounds: captured, scored, fixed, captured again. Round 3 (the owner: "go", with the coordinator's critique of
+round 2 and the owner's motes, darker, for this land alone) is at the end.*
 
 The owner: *"…similar but uncanny trees, buildings, objects.. like a fever dream. And a new class of nightmare NPCs..
 come up with 5 frightening NPCs. Do a critic pass on all of this.. show me"*
@@ -205,7 +206,7 @@ Every uncanny piece together is one group, merged by material: **25 meshes, 29,7
 7,686; the custom materials, the smoke and the cage's iron, 8,512). Stillhome is well inside Thornwick's gate: at most
 148 draws against 429, and 421,066 triangles against 725,000. Not measured on a phone.
 
-## Still to do (round 3)
+## Left for round 3 (as written after round 2)
 
 1. **What's too small for play size:** the well's door, the sheets' faces, the Hush's dent, the Last Word's mouth. Scale
    them up, or let them go.
@@ -219,3 +220,187 @@ Every uncanny piece together is one group, merged by material: **25 meshes, 29,7
 7. **Stillness in motion:** the wind is held at 0 (`gradeByHour`), but no motion trace was taken. Nothing was checked
    in motion.
 8. **On a phone:** nothing here has been seen on the owner's phone.
+
+## Round 3
+
+The coordinator, on round 2: *"At the game's camera it reads as a calm village on a flat olive lawn."* The boldest pieces
+sat outside the main framings, and the arrival showed mostly ordinary cottages. The asks:
+- a first screen that says "something's wrong here" in two seconds;
+- more wrong scale, read from the camera;
+- a lawn that's too perfect, not unfinished;
+- the lamp felt overhead;
+- the south border gone;
+- the Sheeted's faces and its glow;
+- the Open Door side on;
+- the Sleepers.
+
+The owner, then: *"Add the motes or sparkle effects but darker for this type of level"* (this land alone).
+
+![The arrival, round 2 and round 3, day, dusk and night](img/dream/r3-arrival-r2-vs-r3.jpg)
+
+### What changed
+
+**The first screen** (`src/sim/dream.js`). The arrival moves to (10.5, 81.5) on the lane, and four of the strongest
+wrongnesses stand round it, none on the lane, none down-screen of the hero taller than a man:
+- up-screen, **a cottage sunk to its eaves** in the lawn, the lawn rippled round it in stopped rings;
+- up the lane, **the kitchen chair the size of a cottage**;
+- down-right, **a teacup and saucer the size of a hand cart**, a spoon left in the cold tea;
+- beyond it, **a pair of carter's boots the size of a hay wain**, unlaced;
+- down-left, **a doorway standing alone on the open lawn**, its door open on a black you can't see past, with a Sleeper
+  standing in it (you can walk through it, between its walled jambs, to the same lawn);
+- a Hush standing a few steps off the lane.
+
+The twins move along the lane to frame the second screen, each with its flower bed.
+
+**New and cut** (`tools/render3d/world.js` `buildDream`):
+- **A staircase of kitchen chairs**, each stood on the last one's seat, up past the cottages' eaves.
+- **A lawn bed of flowers in perfect rows**, six by five, every face turned to you.
+- **Cut: the loop fence.** It was a scribble at every size tried.
+- **The well's door** is a full front door, taller than the curb (it was a hand tall).
+- **The sheets' faces** are twice the size, with a mouth's shadow.
+
+**The lamp, overhead.**
+- The sixteen short bars are now **ribs**: up out of the lawn past the north and west edges, curving in toward the lamp's
+  crown over the village's middle (30 units up), so they rise across the top of a frame and out of it. Out of the haze
+  (`fog: false`).
+- By night they're the ghost of a cage. At dusk their long shadows lie across the whole lawn.
+
+**The south border.** Luminati's outer scenery is off on this land alone (`BIOMES.dream.env.outerScenery`: false). That
+was the green and autumn-orange wood past the edge. Where the lawn stops, **the lamp's foot** runs along the south and
+east edges: a riveted band of pale iron.
+
+**The lawn** (`dream_lawn`). A parquet of two-unit squares, each mown the other way, stripes plain in each, blades in it,
+a step lighter (sage, not olive). It repeats too perfectly, as asked.
+
+**The motes** (`convert.js` `DREAM_MOTES`, this land alone):
+- soot and lamp-black flecks, alpha-blended, a little lit by the sky;
+- half rise slowly and half hang still, as the smoke does;
+- a few dim bruise and tallow specks, additive and faint, more at night;
+- thick round the bent lamps, the cage's feet, the sunk house, the doorway and the chair, and none laid over the lane.
+
+Luminati's sparkle area is turned into a drifting area (its dust areas are the weather's, and a clear sky had them at
+nothing). It's tagged `emberExhibit`, which the game's rule against floating dots (`ground.js`) lets through for a level
+that asks. Thornwick has none, so the browser suite's check still holds. Two pools, so two draws.
+
+**The dreads** (`tools/actor-lab/creatures.js`, rebaked):
+- **The Sheeted:**
+  - the faces pressed in deeper (twice the relief: a nose, a brow, a chin);
+  - the eyes' and the open mouth's hollows near black;
+  - its figure glow capped (`world.js` `GLOW_CAP`): its pale sheet had read as a lit lamp.
+- **The Open Door:**
+  - its frame 0.36 deep, not 0.16, with a porch hood over it and a sill;
+  - the whole door turned a third of the way to its right (YAW 0.5) on its heron's legs, so its face shows from the side.
+- **The Sleeper:**
+  - a nightgown a step paler;
+  - a face of its own, eyes shut (`faces.js` expression `asleep`, `faces.json` `sleeper`);
+  - its idle KayKit's `Spellcasting` (both arms out in front) and its walk `Walking_C` at 6 fps, a slow drag.
+
+### The region as a whole
+
+![The Vale and Stillhome's arrival at the same camera, round 3](img/dream/r3-vale-vs-stillhome.jpg)
+
+**8.3** (round 2: 7.0). The first screen passes the two-second test:
+- a sunk cottage in rippled grass;
+- a teacup you could bathe in;
+- boots bigger than the bed beside them;
+- a chair over the lane;
+- a doorway to nothing;
+- iron ribs going up out of the frame.
+
+The lawn reads as an unnatural, too-perfect parquet, not unfinished ground. The rest of the village still reads as a
+village, its pieces wrong one or two at a time, as the brief asked.
+
+What's still weak:
+- **The south and east edges:** past the iron band is a pale void, the background's colour. It reads as the edge of
+  something, not as the world falling off, but it's a decision for the owner.
+- **The top of most frames:** pale haze between the ribs.
+
+![Round 2 and round 3: the green, the north houses, the orchard, the meadow at dusk, the green by night](img/dream/r3-land-r2-vs-r3.jpg)
+
+### The pieces
+
+| Piece | Round 2 | Round 3 | Read · Uncanny · Fit · Cost now | Note |
+|---|---|---|---|---|
+| **The arrival's first screen** | 5.0 | **8.5** | 9 · 9 · 7 · 9 | Round 2's: a chair, a sheet and a bed on a flat lawn. Round 3's: five wrongnesses and the ribs at once |
+| The sunk cottage (new) | — | 8.5 | 9 · 9 · 8 · 8 | The strongest single read: grass as water |
+| The teacup (new) | — | 8.5 | 9 · 9 · 7 · 9 | Reads at a glance beside the hero |
+| The boots (new) | — | 8.0 | 9 · 8 · 7 · 8 | The bed beside them sets their scale |
+| The doorway (new) | — | 7.0 | 6 · 8 · 7 · 7 | Its black reads; at the arrival's left edge it's often half cut by the frame |
+| The chairs' staircase (new) | — | 6.5 | 5 · 7 · 7 · 7 | Climbs, but small (each chair 1.7×). Bigger chairs would read better |
+| The flower crowd (new) | — | 7.0 | 7 · 7 · 7 · 7 | Rows of pale faces on the green |
+| The lamp's foot (new) | — | 6.0 | 6 · 5 · 6 · 7 | The edge reads as the lamp's, but the void past it is pale and flat |
+| The twins | 7.8 | 8.0 | 8 · 7 · 9 · 8 | Three in a row on the second screen, the same flower bed before each |
+| The flower beds | 6.5 | 6.5 | 6 · 6 · 7 · 7 | — |
+| The wax house | 7.8 | 7.8 | 8 · 8 · 7 · 8 | — |
+| The tall-door house | 7.5 | 7.5 | 7 · 7 · 7 · 9 | Not changed |
+| The smoke house | 7.8 | 7.8 | 7 · 8 · 8 · 8 | — |
+| The door well | 6.3 | 6.8 | 7 · 6 · 7 · 7 | A full door now: reads as one. The signpost stands in front of it from the green |
+| The big chair | 7.5 | 8.0 | 8 · 8 · 7 · 9 | On the arrival's first screen now |
+| The bed | 7.3 | 7.5 | 6 · 7 · 8 · 9 | Beside the boots it reads small: the scale joke lands both ways |
+| The loop fence | 5.3 | **cut** | — | A scribble at every size |
+| The wall and its cart | 6.0 | 6.0 | 5 · 4 · 6 · 9 | **Still not fixed** |
+| The steps | 7.3 | 7.3 | 7 · 6 · 7 · 9 | — |
+| The bent lamps | 7.8 | 7.8 | 7 · 8 · 7 · 9 | — |
+| The signpost | 7.0 | 7.0 | 7 · 6 · 7 · 8 | — |
+| The gates | 6.0 | 6.0 | 5 · 5 · 6 · 8 | — |
+| The hay table | 7.0 | 7.0 | 6 · 6 · 7 · 9 | — |
+| The washing line | 6.3 | 6.5 | 6 · 5 · 7 · 8 | The faces twice the size. At play size they're a lump in the sheet, no more |
+| The hand oaks | 6.8 | 6.8 | 7 · 7 · 6 · 7 | The fingertip leaves still green balls |
+| The shadow | 6.5 | 6.5 | 4 · 5 · 7 · 10 | — |
+| The orchard | 7.5 | 7.5 | 7 · 7 · 8 · 8 | — |
+| The lamp's cage | 6.3 | **8.5** | 9 · 9 · 7 · 8 | Ribs up out of the frame. By night the ghost of a cage. At dusk their shadows over everything |
+| The lawn | 6.8 | 7.5 | 7 · 8 · 7 · 8 | Too perfect, as asked, and lighter. From close it can read as parquet flooring: a lawn laid like a floor isn't wrong for a dream |
+| **The motes** (new) | — | 6.0 | 5 · 7 · 6 · 9 | Do they add dread, or noise? **Dread, faintly.** Soot hanging still against the pale sky band, between the ribs and round the sunk house, reads as the air inside a sooty glass. Over the lawn they're lost, and at 2–5 px they never read as noise. They don't cross the lane or a tell. **By night they're lost entirely:** soot on a bruise, and the dim specks too faint to show, against the owner's "a little more visible at dusk and night". Round 4: the dim specks brighter by night. More or bigger soot would start to read as dirt on the screen |
+
+![The motes at dusk and by night: the arrival, a bent lamp](img/dream/r3-motes-dusk-night.jpg)
+
+### The dreads
+
+![Round 3 in the game: idle, walk, heavy](img/dream/r3-dreads-in-game.jpg)
+
+![Side on (the camera's right): the Open Door, the Sheeted, the Sleeper walking](img/dream/r3-dreads-side-on.jpg)
+
+![The model sheet: the Sheeted's faces and the Open Door, front and through its clips](img/dream/r3-dreads-sheet.jpg)
+
+| Dread | Round 2 | Round 3 | Read · Uncanny · Fit · Cost now | Note |
+|---|---|---|---|---|
+| The Wickwife | 8.3 | 8.3 | 7 · 8 · 8 · 10 | — |
+| The Sheeted | 7.0 | 7.8 | 7 · 8 · 7 · 9 | The faces read at 56 px as dark hollows pressed into the grey (eyes, an open mouth). Its glow is gone: a sheet, not a lamp |
+| The Hush | 8.3 | 8.3 | 8 · 8 · 7 · 10 | — |
+| The Open Door | 8.5 | 8.8 | 9 · 9 · 7 · 10 | Side on, a slab with a hood, not a stick. Front on, the porch reads |
+| The Last Word | 8.0 | 8.0 | 8 · 7 · 7 · 10 | — |
+| The Sleeper | 6.5 | 7.0 | 7 · 5 · 9 · 9 | Arms out before it as it drags along: a sleepwalker. The shut eyes don't show at 56 px |
+
+The tells weren't recaptured. Their sim and their marks are as round 2, and the Open Door's turn is the model's alone.
+
+### Cost (round 3)
+
+`node tools/capture/figperf.mjs --dream` (software GL: the draws and the triangles):
+
+| Scene | Draws | Triangles | Figures (models) |
+|---|---|---|---|
+| Thornwick, the gate (the budget: ≤ 429, ≤ 725,000) | 426 | 722,529 | 17 |
+| Stillhome, the arrival | 133 | 288,108 | 5 |
+| Stillhome, the lane | 156 | 290,106 | 5 |
+| Stillhome, the green | 161 | 308,752 | 4 |
+| Stillhome, the north houses | 163 | 322,548 | 5 |
+| Stillhome, the orchard | 133 | 270,354 | 4 |
+| Stillhome, the field edge | 131 | 276,554 | 4 |
+
+- **The uncanny kit's group:** 30 meshes (one a material), 49,582 triangles (round 2: 25, 29,764). The new pieces'
+  custom materials (porcelain, tea, leather, the cage's iron) are 21,012 of them.
+- **The motes:** two pooled particle draws.
+- **The total fell** against round 2 (354,238–421,066): the outer wood is gone.
+- **Visibility** (`node tools/capture/visibility.mjs dream`, new): the arrival and the lane and the orchard path every
+  few steps, 16 subjects, every one wholly in view (1.0; the bar 0.5).
+
+## Still to do (round 4)
+
+1. **The edges.** The pale void past the lamp's foot is the owner's call: an amber glass wall beyond the band, a darker
+   void, or Luminati's wood drained.
+2. **The chairs' staircase** wants bigger chairs. **The doorway** wants moving a step into the frame.
+3. **Still not fixed:** the wall and its cart; the hand oaks' fingertip leaves.
+4. **The Sleepers' shut eyes** and the sheets' faces don't read at play size and probably never will. The poses carry
+   them.
+5. **The motes by night** want their dim specks brighter (they don't show). **Stillness in motion and the motes' drift** haven't been seen in a motion trace, only in stills.
+6. **On a phone:** nothing here has been seen on the owner's phone.

@@ -18,10 +18,10 @@ export const DREAM_PATH = [[62, 72], [60, 60], [58, 44], [58, 26], [60, 12]];
 /** the green (grass round the well) and the wheat by the field edge */
 export const DREAM_GREEN = { cx: 64, cy: 62, r: 9 };
 export const DREAM_FIELD = { x0: 96, y0: 32, x1: 122, y1: 52 };
-export const DREAM_ARRIVE = { x: 6.5, y: 81.5 };
+export const DREAM_ARRIVE = { x: 10.5, y: 81.5 };   // (round 3: the first screen framed by four of the strongest wrongnesses)
 
 /**
- * @typedef {{ k: string, x: number, y: number, foot?: [number, number], round?: boolean, walk?: boolean, seed?: number, turn?: number, n?: number }} DreamPiece
+ * @typedef {{ k: string, x: number, y: number, foot?: [number, number], round?: boolean, walk?: boolean, seed?: number, turn?: number, n?: number, posts?: [number, number][] }} DreamPiece
  */
 // (k: the piece's kind, world.js buildDream; turn: radians about the vertical, 0 its front to the south (+y), toward
 // the camera's side; the camera sees a piece's south and east faces)
@@ -29,13 +29,25 @@ export const DREAM_ARRIVE = { x: 6.5, y: 81.5 };
 export const DREAM_PIECES = [
   // three cottages in a row on the lane, the same cottage three times: the same door, the same crooked shutter, the same
   // pot by the step (repetition)
-  { k: 'twin', x: 18, y: 66, foot: [4.5, 3.5], seed: 7 },
-  { k: 'twin', x: 30, y: 64, foot: [4.5, 3.5], seed: 7 },
-  { k: 'twin', x: 42, y: 62, foot: [4.5, 3.5], seed: 7 },
+  { k: 'twin', x: 32, y: 65, foot: [4.5, 3.5], seed: 7 },
+  { k: 'twin', x: 43, y: 63, foot: [4.5, 3.5], seed: 7 },
+  { k: 'twin', x: 54, y: 61, foot: [4.5, 3.5], seed: 7 },
   // their front gardens' flower beds, every head turned to look at you (wrong attention)
-  { k: 'flowers', x: 18, y: 72, walk: true, seed: 3 },
-  { k: 'flowers', x: 30, y: 70, walk: true, seed: 3 },
-  { k: 'flowers', x: 42, y: 68, walk: true, seed: 3 },
+  { k: 'flowers', x: 32, y: 71, walk: true, seed: 3 },
+  { k: 'flowers', x: 43, y: 69, walk: true, seed: 3 },
+  { k: 'flowers', x: 54, y: 67, walk: true, seed: 3 },
+  // (round 3) the arrival's first screen, round the hero as they arrive on the lane: a cottage sunk to its eaves in the
+  // lawn, frozen ripples round it (scale, gravity); the kitchen chair the size of a cottage up the lane; a teacup and its
+  // saucer the size of a cart, a pair of boots as big as a hay wain, unlaced (scale); a doorway standing alone in the open
+  // lawn, its door open on black (logic: the path walks through it to nowhere)
+  { k: 'sunkhouse', x: 4, y: 66, foot: [5, 3.5] },
+  { k: 'teacup', x: 18, y: 91, foot: [2.6, 2.6] },
+  { k: 'boots', x: 31, y: 87, foot: [3, 2] },
+  { k: 'doorway', x: 2, y: 92, walk: true, posts: [[-1.4, 0], [1.4, 0]] },
+  // a staircase of kitchen chairs, each stood on the last one's seat, up to nothing (scale, gravity)
+  { k: 'chairstair', x: 56, y: 92, foot: [4, 2.5] },
+  // a lawn bed of flowers in perfect rows, every head turned to you (repetition, attention)
+  { k: 'flowergrid', x: 66, y: 84, walk: true },
   // a cottage whose roof has gone soft and run down its walls like warm wax (melting)
   { k: 'waxhouse', x: 50, y: 48, foot: [5, 3.5] },
   // a cottage with its door three times too tall and its windows tiny and high up under the eaves (scale)
@@ -46,11 +58,10 @@ export const DREAM_PIECES = [
   // the well on the green, with a little front door in its side (logic)
   { k: 'doorwell', x: 64, y: 61, foot: [2, 2] },
   // a kitchen chair the size of a cottage, pulled out from no table (scale)
-  { k: 'bigchair', x: 14, y: 96, foot: [4, 4] },
+  { k: 'bigchair', x: 22, y: 70, foot: [4, 4] },
   // a bed in the meadow, made, the pillow dented (wrong place)
   { k: 'bed', x: 34, y: 94, foot: [1.5, 2.6] },
-  // a fence that runs round and back in on itself, a spiral round nothing (logic)
-  { k: 'loopfence', x: 56, y: 92, foot: [6, 5] },
+  // (the loop fence: cut in round 3, a scribble at the game's size; the chairs' staircase stands where it was)
   // a garden wall with a cart standing on its face, wheels to the stones (gravity)
   { k: 'wallcart', x: 78, y: 88, foot: [6, 2] },
   // a flight of steps up to nothing (gravity)
@@ -83,6 +94,6 @@ export const DREAM_ORCHARD = (() => { const a = []; for (let r = 0; r < 4; r++) 
 /** where the nightmares stand about the village as figures (the renderer's own, never the sim's: hybrid.js decor),
  *  [actor, x, y, row (0..7: its facing, the atlas's row)] */
 export const DREAM_FIGURES = [
-  ['creature_wickwife', 74, 58, 2], ['creature_sheeted', 22, 88, 3], ['creature_hush', 98, 70, 1], ['creature_opendoor', 46, 88, 2],
-  ['npc_sleeper', 26, 90, 3], ['npc_sleeper', 70, 82, 1], ['npc_sleeper', 86, 57, 2],
+  ['creature_wickwife', 74, 58, 2], ['creature_sheeted', 40, 89, 3], ['creature_hush', 98, 70, 1], ['creature_opendoor', 48, 86, 2],
+  ['npc_sleeper', 25, 95, 3], ['npc_sleeper', 70, 82, 1], ['npc_sleeper', 86, 57, 2], ['creature_hush', 15, 74, 2], ['npc_sleeper', 2, 93.4, 2],   // (round 3: one standing in the lone doorway)
 ];

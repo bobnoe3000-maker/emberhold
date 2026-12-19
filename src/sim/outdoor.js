@@ -1843,6 +1843,7 @@ function buildDream(seed) {
   o.dream = DREAM_PIECES.map((p) => ({ ...p }));
   for (const p of o.dream) if (p.foot && !p.walk) wall(p.x - p.foot[0], p.y - p.foot[1], p.x + p.foot[0], p.y + p.foot[1]);
   for (const p of o.dream) if (p.k === 'gate') for (const s of [-1, 1]) wall(p.x + s * 2.3 - 0.5, p.y - 0.5, p.x + s * 2.3 + 0.5, p.y + 0.5);   // (a gate's posts, either side of the path)
+  for (const p of o.dream) for (const [dx, dy] of p.posts || []) wall(p.x + dx - 0.5, p.y + dy - 0.5, p.x + dx + 0.5, p.y + dy + 0.5);   // (a lone doorway's jambs: walked through between them)
   o.orchard = DREAM_ORCHARD.map(([x, y]) => [x, y]);
   for (const [x, y] of o.orchard) wall(x - TRUNK_R, y - TRUNK_R, x + TRUNK_R, y + TRUNK_R);
   o.labels.push({ x: DREAM_GREEN.cx, y: DREAM_GREEN.cy - 6, text: 'Stillhome' });

@@ -283,7 +283,7 @@ export const BIOMES = {
     trees: { pine: 'oak' }, stone: '', mountain: 'x', env: {} },
   // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: grass too even (one tile, no patches, no
   // flowers but the beds that watch you), the lane plain dirt; its light its own (world.js DREAM_KEYFRAMES, env.dream)
-  dream: { ground: { g: '\u2058', G: '\u2058', f: '\u2058' }, turf: () => '\u2058', trees: {}, stone: '', mountain: 'x', env: { dream: true, weather: 'clear' } },
+  dream: { ground: { g: '\u2058', G: '\u2058', f: '\u2058' }, turf: () => '\u2058', trees: {}, stone: '', mountain: 'x', env: { dream: true, weather: 'clear', outerScenery: false } },   // (round 3: Luminati's outer scenery, the green and autumn-orange wood past the south edge, broke the drained palette)
 };
 /** the biome a region draws in */
 export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland', greenwood: 'greenwood', dream: 'dream' };
@@ -678,7 +678,7 @@ function outdoor(w, region) {
       add({ type: 'light', x: r2(x - 3.2 * S), z, dy: 1.7 * S, color: '#ffb064', intensity: 2.6, distance: 5, flicker: 0.18, nightOnly: false });
     }
   }
-  if (region === 'dream' && w.dream) dreamLand(w, { X, Z, add, sprites, figures, inside });   // (the Lampdream's prototype: its pieces, its orchard, its figures)
+  if (region === 'dream' && w.dream) dreamLand(w, { X, Z, add, sprites, figures, inside, W, D });   // (the Lampdream's prototype: its pieces, its orchard, its figures)
   if (region === 'heights' && w.kind === 'overland') throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (T6: the causeway of plates and the Throne's half-sunk gate)   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
@@ -735,7 +735,15 @@ function outdoor(w, region) {
 // one oak of Luminati's own, cloned to the leaf (one seed, one height, one lean); a tallow light under each bent lamp (lit
 // day and night: the lamps burn at noon); the nightmares stood about as figures (hybrid.js decor: idle, never the sim's)
 const DREAM_TREE = { kind: 'oak', height: 2.9, seed: 211 };
-function dreamLand(w, { X, Z, add, sprites, figures, inside }) {
+/** the lamp's crown over the village (sim tiles): where the cage's ribs lean toward */
+const DREAM_CROWN = [64, 64];
+/** the motes' areas (sim tiles): [x, y, count, width in Luminati's units]: the bent lamps, the cage's feet, the arrival's things */
+const DREAM_MOTES = [[24, 75, 26, 3], [48, 71, 26, 3], [82, 64, 26, 3], [104, 57.5, 26, 3], [4, 66, 30, 7], [2, 92, 18, 3], [22, 70, 22, 5], [18, 91, 14, 4],
+  [10, 2, 40, 12], [42, 2, 40, 12], [74, 2, 40, 12], [106, 2, 40, 12], [2, 30, 34, 10], [2, 58, 30, 8], [92, 74, 18, 5], [50, 48, 18, 5]];
+/** soot and lamp-black, alpha-blended (dark on the lawn, a little lit by the sky); the dim specks, additive, faint */
+const MOTE_DARK = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'normal', texture: 'square', colors: ['#120e12', '#1e171b', '#2a2128', '#3a2c3c'], hdr: 1, alpha: 0.9, size: [0.13, 0.24], sizeEnd: 1, lit: 0.45, twinkle: 0, nightVisibility: 0, windInfluence: 0, turbulence: [0.04, 0.2], fade: [0.3, 0.3] };
+const MOTE_DIM = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'additive', texture: 'glow', colors: ['#4a3058', '#5a4428'], hdr: 1.3, alpha: 0.55, size: [0.1, 0.16], sizeEnd: 1, twinkle: 0.2, nightVisibility: 0.55, windInfluence: 0, turbulence: [0.05, 0.2], velocity: [0, 0.05, 0], life: [9, 15] };
+function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
   const pieces = [];
   for (const p of w.dream) {
     const x = X(p.x), z = Z(p.y); if (!inside(x, z, -2)) continue;
@@ -745,9 +753,26 @@ function dreamLand(w, { X, Z, add, sprites, figures, inside }) {
     pieces.push({ k: p.k, x, z, y: GROUND_Y, turn: p.turn || 0, seed: p.seed || hash(p.k, p.x, p.y) % 997, ...(p.foot ? { w: p.foot[0], d: p.foot[1] } : {}) });
     if (p.k === 'bentlamp') { const t = p.turn || 0; add({ type: 'light', x: r2(x + Math.sin(t) * 2.15), z: r2(z + Math.cos(t) * 2.15), dy: 2.4, color: '#ffc46a', intensity: 2.2, distance: 5, flicker: 0, nightOnly: false }); }
   }
-  // the lamp's cage past the land's north and west edges (world.js 'cagebar'; round 1: the region read as the Vale in a haze)
-  for (let x = -6; x <= w.W + 6; x += 16) pieces.push({ k: 'cagebar', x: X(x), z: Z(-5), y: GROUND_Y, turn: 0, seed: hash('cb', x) % 997 });
-  for (let y = 10; y <= w.H; y += 16) pieces.push({ k: 'cagebar', x: X(-5), z: Z(y), y: GROUND_Y, turn: Math.PI / 2, seed: hash('cw', y) % 997 });
+  // the lamp's cage (world.js 'cagerib'; round 1: the region read as the Vale in a haze; round 3: felt overhead): ribs of
+  // pale iron up out of the lawn past the north and west edges, curving in toward the lamp's crown over the village's
+  // middle, so they rise across the top of a frame and out of it
+  const crown = { ax: X(DREAM_CROWN[0]), az: Z(DREAM_CROWN[1]), h: 30 };
+  for (let x = -6; x <= w.W + 6; x += 16) pieces.push({ k: 'cagerib', x: X(x), z: Z(-5), y: GROUND_Y, turn: 0, seed: hash('cb', x) % 997, ...crown });
+  for (let y = 10; y <= w.H; y += 16) pieces.push({ k: 'cagerib', x: X(-5), z: Z(y), y: GROUND_Y, turn: 0, seed: hash('cw', y) % 997, ...crown });
+  // the lamp's foot along the land's south and east edges (world.js 'rim'), where the lawn stops
+  pieces.push({ k: 'rim', x: W / 2, z: D - 0.45, y: GROUND_Y, turn: 0, len: W, seed: 1 }, { k: 'rim', x: W - 0.45, z: D / 2, y: GROUND_Y, turn: Math.PI / 2, len: D, seed: 2 });
+  // (round 3, the owner: "Add the motes or sparkle effects but darker for this type of level": this land's alone) soot and
+  // lamp-black flecks in the air as inside a sooty lamp glass, some rising slowly, some hung still as the smoke is, and a
+  // few dim bruise and tallow specks that barely catch the light; thick round the bent lamps, the cage's feet and the
+  // arrival's wrong things, none laid over the lane or the paths. Luminati's sparkle area made a drifting area of dark
+  // flecks (a preset the weather doesn't drive: its dust's areas are the weather's, and a clear sky had them at nothing; `emberExhibit`: the
+  // game's rule against floating dots, ground.js, lets a level's own exhibit through), two pools: two draws
+  for (const [x, y, n, wide] of DREAM_MOTES) {
+    const at = { x: X(x), z: Z(y) }, sz = [wide, 3.2, wide];
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.9, size: sz, count: n, emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0.12, 0], velocityVariance: [0.01, 0.04, 0.01], life: [8, 14] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.7, size: sz, count: Math.round(n * 0.7), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0, 0], velocityVariance: [0, 0, 0], turbulence: [0, 0], life: [14, 22] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 2.0, size: sz, count: Math.max(2, Math.round(n * 0.18)), emberExhibit: true, params: MOTE_DIM });
+  }
   sprites.push({ dream: { pieces } });
   for (const [x, y] of w.orchard || []) add({ type: 'tree', x: X(x), z: Z(y), collider: false, opts: { ...DREAM_TREE } });
   for (const [name, x, y, row] of DREAM_FIGURES) figures.push({ name, x: X(x), z: Z(y), air: 0, row });

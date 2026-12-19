@@ -62,7 +62,7 @@ if (args.includes('--city')) SCENES.splice(0, SCENES.length, ...[['the Basin', [
 // --dream (a PROTOTYPE, docs/dream-region-proposal.md): the Lampdream's preview land at four spots (its arrival on the lane,
 // the green, the north houses and the orchard, the field's edge), the nightmares stood about it, against Thornwick's gate
 if (args.includes('--dream')) SCENES.splice(0, SCENES.length, { name: 'Thornwick (the gate)', q: 'scene=town&tod=day&weather=clear' },
-  ...[['Stillhome: the lane', [14, 80]], ['Stillhome: the green', [62, 70]], ['Stillhome: the north houses', [64, 54]], ['Stillhome: the orchard', [72, 30]], ['Stillhome: the field edge', [104, 64]]]
+  ...[['Stillhome: the arrival', [10, 81]], ['Stillhome: the lane', [30, 78]], ['Stillhome: the green', [62, 70]], ['Stillhome: the north houses', [64, 54]], ['Stillhome: the orchard', [72, 30]], ['Stillhome: the field edge', [104, 64]]]
     .map(([name, at]) => ({ name, q: 'scene=overland&region=dream&tod=day&weather=clear', at })));
 const b = await chromium.launch();
 const out = [];

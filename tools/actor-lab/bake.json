@@ -10878,15 +10878,15 @@
       "clips": [
         {
           "key": "idle",
-          "clip": "Idle",
+          "clip": "Spellcasting",
           "frames": 8,
-          "fps": 5
+          "fps": 3
         },
         {
           "key": "walk",
-          "clip": "Walking_B",
+          "clip": "Walking_C",
           "frames": 10,
-          "fps": 7
+          "fps": 6
         },
         {
           "key": "attack",
