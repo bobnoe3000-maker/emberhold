@@ -1,8 +1,9 @@
 # Art critic pass: the Lampdream (a prototype)
 
 *2026-12-19 · **Prototype**: the region and its dreads are in [dream-region-proposal.md](./dream-region-proposal.md).
-Three rounds: captured, scored, fixed, captured again. Round 3 (the owner: "go", with the coordinator's critique of
-round 2 and the owner's motes, darker, for this land alone) is at the end.*
+Four rounds: captured, scored, fixed, captured again. Round 3 (the owner: "go", with the coordinator's critique of
+round 2 and the owner's motes, darker, for this land alone) and round 4 (the owner: "we should be using the lumini
+engine") are at the end.*
 
 The owner: *"…similar but uncanny trees, buildings, objects.. like a fever dream. And a new class of nightmare NPCs..
 come up with 5 frightening NPCs. Do a critic pass on all of this.. show me"*
@@ -394,7 +395,7 @@ The tells weren't recaptured. Their sim and their marks are as round 2, and the 
 - **Visibility** (`node tools/capture/visibility.mjs dream`, new): the arrival and the lane and the orchard path every
   few steps, 16 subjects, every one wholly in view (1.0; the bar 0.5).
 
-## Still to do (round 4)
+## Left for round 4 (as written after round 3)
 
 1. **The edges.** The pale void past the lamp's foot is the owner's call: an amber glass wall beyond the band, a darker
    void, or Luminati's wood drained.
@@ -404,3 +405,164 @@ The tells weren't recaptured. Their sim and their marks are as round 2, and the 
    them.
 5. **The motes by night** want their dim specks brighter (they don't show). **Stillness in motion and the motes' drift** haven't been seen in a motion trace, only in stills.
 6. **On a phone:** nothing here has been seen on the owner's phone.
+
+## Round 4
+
+The owner: *"Do round 4, we should be using the lumini engine"*. Stillhome already rendered in Luminati. The coordinator
+read the ask as: build the pieces and the effects with Luminati's **own** engine features wherever it has them, not a
+hand-built kit beside it. The uncanny versions come from handing Luminati's own builders wrong options and standing them
+wrong. Also on the list: round 3's "still to do", the coordinator's, and anything round 3's critic said was weakest.
+
+![The arrival, round 3 and round 4, day, dusk and night](img/dream/r4-arrival-r3-vs-r4.jpg)
+
+### Whose is what
+
+Round 3's land was mostly ours: `buildDream` drew every uncanny piece with a builder of its own, in Luminati's textures
+but not with its props. Round 4 moves everything Luminati has a builder for onto it.
+
+| Part | Round 3 | Round 4 |
+|---|---|---|
+| The twins, the orchard, the bent lamps' lights | Luminati's (level objects) | Luminati's (unchanged) |
+| The sunk, wax, tall-door and smoke cottages | **ours** (`cottage()`: boxes, a roof grid) | **Luminati's house** (`factory.house`): sunk 2.45; the wax house cut every 0.12 along its length and its roof, eaves and walls' top sagged and run down in tongues; the tall-door house's door drawn out ×2.55; the smoke house's windows and door given the dark |
+| The big chair, the chairs' staircase | **ours** (`kitchenChair()`) | **Luminati's chair** (`factory.chair`) ×6, and six stacked at ×3.2 |
+| The bed | ours | **Luminati's bed** |
+| The door well | ours (a curb, posts, a roof) | **Luminati's well**; its front door ours, in its `door` texture |
+| The hay table | ours (turned legs, a lathe of hay) | **Luminati's table** (its legs drawn out ×2) and **its haystack** |
+| The steps | ours (stone boxes) | **Luminati's staircase** |
+| The bent lamps | ours (tubes) | **Luminati's lamp post**, cut every 0.07 up its height and bent along a spine, its lantern head-down, lit at noon (its glass given the tallow) |
+| The wall and its cart | ours (boxes, a cart of planks) | **the set-piece kit's broken wall** ×2 and **its overturned cart**, stood on the wall's face (`loadSetPieceKit`, then `factory.debris`) |
+| The hand oaks | ours, leaves as balls | the hands ours; **the last leaves Luminati's foliage cards** (its billboard leaf material, its broadleaf's clump of two) |
+| The teacup, the boots, the doorway, the flowers, the sheets, the gates, the signpost, the shadow, the cage | ours, in our own materials (porcelain, tea, leather, sole, the cage's iron) | **still ours**: Luminati has no crockery, boots, lone doorway, gate or one-way signpost (its signpost turns each arm its own way). But they're now **in Luminati's library materials** (its lime-wash, dirt, dark planks and metal; the cage its metal with the fog off), not five materials of ours. Four of ours are left: the void, the tallow glass, the shade and the light pools |
+| The merge | our builder's own groups | **Luminati's `mergeStatic`** over its props and ours together: a draw a material |
+| The motes | Luminati's area emitter (its sparkle preset made an area) | the same, retuned (below) |
+| The still smoke | ours (a solid lathe column) | **Luminati's smoke particles** held still: four areas up a leaning column, no rise, wind, turbulence or spin, each puff 40–60 s with a 30 % fade |
+| The oil's mist | — | **Luminati's smoke** as a slow area along the cut edge, the still smoke's pool |
+| The lens | the grade alone (`DREAM_GRADE`) | **Luminati's post settings**: its bloom stronger and warmer on the dream (`DREAM_BLOOM`: the lamps and lit windows haloed); its tilt-shift band narrower (`DREAM_TILT` 0.7: the top and bottom of the frame soft); its grade's vignette in bruise, its highlights tallow, a little grain and fringe. Every other level's are put back as they were |
+
+### What changed (the list)
+
+1. **The ground past the lamp's foot** (round 3's pale void, the owner's call). Chosen: **the field stops at a cut
+   edge over the lamp's oil, its roots hanging down into it like wicks.** Under Luminati's own grass lip the soil is cut
+   clean in bands (its `cliff` and `dirt_side`), and out of the sod's underside hang the roots, pale as wicks, the long
+   ones dark where they reach the oil. The oil lies still and dark under the whole land and out to the haze, and the
+   cage's ribs stand in it. Why this one: it makes the edge part of the story. Stillhome is the wick bed of the
+   lamp that keeps its sleepers, and the land drinks from it. It also reads from the game's camera on every south and
+   east edge, which the glass floor (transparent, lost at 30°) and the lamp's base from inside (a wall) wouldn't. Round
+   3's riveted band is gone.
+2. **The chairs' staircase** is bigger: Luminati's chair at ×3.2, each on the last one's seat, up past the roofs.
+3. **The motes** are denser (×1.6 rising, ×1.1 hanging, the dim specks ×0.3 of the area, not ×0.18) and darker. The
+   soot is a step nearer black and a little bigger (0.15–0.28). The dim specks are brighter (alpha 0.8, hdr 1.8) and
+   show by night (night visibility 0.8). They're still clear of the lane and the tells.
+4. **The small faces:**
+   - **The Sleepers:** a dark nightgown (`#3e3848`), a porcelain face over it, and the shut eyes drawn heavy
+     (`faces.js` `asleep.shut`: a sunk socket and a thick lash line curved down). Rebaked; `models.mjs` rerun.
+   - **The sheets' faces** got the eyes' hollows.
+   - **The Sheeted** is accepted as round 3 left it: its hollows read as a face at 56 px.
+5. **The wall and its cart** use Luminati's kit. **The hand oaks' leaves** are its leaf cards. Round 4's first try, a
+   crown of them, made the oak a tree and lost the hand. There are three small clumps now, at the fingertips.
+6. **Round 3's weakest** (the lamp's foot, the motes, the wall and cart, the gates, the chairs' staircase, the flower
+   beds, the shadow, the washing line): the first five are above. The gates, the flower beds and the shadow are as
+   they were.
+
+![Round 3 and round 4: the north houses, the green, the smoke house at dusk, the meadow, the field's stairs, the green by night](img/dream/r4-land-r3-vs-r4.jpg)
+
+![The wax house sagging, the tall door through the thatch, the hand oak's last leaves; the bent lamp beside the stacked chairs](img/dream/r4-pieces-close.jpg)
+
+![The south edge, round 3's iron band and round 4's cut edge over the oil](img/dream/r4-edge-r3-vs-r4.jpg)
+
+### The region as a whole
+
+**8.6** (round 3: 8.3). The village now sits in Luminati's own look: its plaster, timber, thatch, windows and flower boxes
+on every cottage, its chair, bed, well and lamp post. The wrongness comes from how they're built and stood, not from a
+second kit beside them. The wax house's roof running down over its windows is the best new read. The edge now means
+something: from the meadow and the field it reads as a sod cut out of the world with roots hanging into a dark lamp.
+
+What's weaker than round 3:
+- **The void past the north and west edges** is the oil seen far off: a flat brown in the arrival's top left where round
+  3's was pale haze. It's heavier and darker, and only at the cut does it read as oil.
+- **The cage's ribs** in Luminati's metal are banded and darker. They're less of a ghost by night, more of a chain by
+  day.
+- **The still smoke** is Luminati's soft puffs now. In a still it reads as ordinary smoke. Round 3's solid column read as
+  *stopped* at a glance. It holds dead still in play (no rise, no wind), but nobody has seen that in a motion trace.
+
+### The pieces
+
+| Piece | Round 3 | Round 4 | Read · Uncanny · Fit · Cost now | Note |
+|---|---|---|---|---|
+| **The arrival's first screen** | 8.5 | 8.5 | 9 · 9 · 8 · 8 | Every thing in it is Luminati's or in its materials; the brown oil top left is heavier than round 3's haze |
+| The sunk cottage | 8.5 | 8.5 | 9 · 9 · 9 · 7 | Luminati's house to its eaves (2.15 first showed its walls: a low cottage, not a sunk one) |
+| The teacup | 8.5 | 8.3 | 9 · 9 · 7 · 8 | Lime-wash white is matte: no glaze |
+| The boots | 8.0 | 8.0 | 9 · 8 · 7 · 8 | Tan, a suede more than a leather |
+| The doorway | 7.0 | 7.0 | 6 · 8 · 7 · 7 | Not changed |
+| The chairs' staircase | 6.5 | **8.0** | 8 · 8 · 8 · 8 | Climbs past the roofs; reads as chairs, stacked |
+| The flower crowd | 7.0 | 7.0 | 7 · 7 · 7 · 7 | — |
+| The cut edge and its wicks (was the lamp's foot) | 6.0 | **7.5** | 7 · 8 · 8 · 7 | The sod cut, the wicks hanging into the oil; the oil far off a flat brown |
+| The twins | 8.0 | 8.0 | 8 · 7 · 9 · 8 | — |
+| The wax house | 7.8 | **8.5** | 9 · 9 · 9 · 7 | Luminati's house melting: the ridge down, the eaves in tongues over the windows |
+| The tall-door house | 7.5 | 7.5 | 7 · 7 · 8 · 8 | The door drawn out reads as a door in a tower of wall; the tiny high windows are gone with our cottage |
+| The smoke house | 7.8 | 7.3 | 7 · 6 · 9 · 7 | The house is better; its smoke reads as smoke, not stopped smoke, in a still |
+| The door well | 6.8 | 7.0 | 7 · 6 · 8 · 7 | Luminati's well, its door ours |
+| The big chair | 8.0 | 8.3 | 8 · 8 · 9 · 8 | Luminati's chair ×6, its grain at the giant's scale |
+| The bed | 7.5 | 7.5 | 6 · 7 · 9 · 8 | Luminati's |
+| The wall and its cart | 6.0 | 6.3 | 5 · 5 · 8 · 7 | Luminati's quality; the cart on the wall's face still hard to read from the camera |
+| The steps | 7.3 | 7.3 | 7 · 6 · 8 · 8 | A joiner's staircase on the lawn, its rail to nowhere |
+| The bent lamps | 7.8 | **8.3** | 8 · 9 · 8 · 8 | Bent across the camera's line now (toward it they read as short straight posts), lanterns head-down |
+| The signpost | 7.0 | 7.0 | 7 · 6 · 7 · 8 | Ours (see above) |
+| The gates | 6.0 | 6.0 | 5 · 5 · 6 · 8 | Not changed: still read as posts from the camera |
+| The hay table | 7.0 | 7.5 | 7 · 7 · 8 · 8 | Luminati's table and stack |
+| The washing line | 6.5 | 6.8 | 6 · 6 · 7 · 8 | The eyes' hollows: a face, just, at play size |
+| The hand oaks | 6.8 | 7.3 | 7 · 7 · 8 · 7 | Luminati's leaf cards at the fingertips; the hand still reads |
+| The shadow | 6.5 | 6.5 | 4 · 5 · 7 · 10 | — |
+| The orchard | 7.5 | 7.5 | 7 · 7 · 8 · 8 | — |
+| The lamp's cage | 8.5 | 8.0 | 9 · 8 · 8 · 7 | Luminati's banded metal: darker, chain-like by day, less of a ghost by night |
+| The lawn | 7.5 | 7.5 | 7 · 8 · 7 · 8 | — |
+| **The motes** | 6.0 | **7.0** | 6 · 8 · 7 · 8 | Dread, more than faintly now: soot thick round the sunk house and the lamps by day, a haze of it at dusk, and by night dim soot specks with a few bruise and tallow ones over the violet lawn and the lit lane. They're still not noise: 2–5 px, never over the lane's middle |
+| **The lens** (new) | — | 7.0 | 7 · 7 · 8 · 6 | Halos on the lamps, the frame's top and bottom soft, a bruise vignette: a dream's edges. The grain and fringe are faint at phone size |
+
+![The motes at dusk and by night, round 3 and round 4](img/dream/r4-motes-r3-vs-r4.jpg)
+
+### The dreads
+
+![The Sleeper, round 3 and round 4, idle and walking (×3)](img/dream/r4-sleeper-r3-vs-r4.jpg)
+
+| Dread | Round 3 | Round 4 | Read · Uncanny · Fit · Cost now | Note |
+|---|---|---|---|---|
+| The Sheeted | 7.8 | 7.8 | 7 · 8 · 7 · 9 | Accepted as it is: its hollows read as a face at 56 px |
+| The Sleeper | 7.0 | **7.8** | 8 · 7 · 9 · 9 | A pale face over a dark gown: the face reads first, and its shut eyes read as two dark lids at ×3. At 56 px they're two dark marks, eyes or shut |
+
+The Wickwife, the Hush, the Open Door and the Last Word aren't changed (8.3, 8.3, 8.8, 8.0).
+
+### Cost (round 4)
+
+`node tools/capture/figperf.mjs --dream` (software GL: the draws and the triangles):
+
+| Scene | Draws (r3 → r4) | Triangles (r3 → r4) |
+|---|---|---|
+| Thornwick, the gate (the budget: ≤ 429, ≤ 725,000) | 426 | 722,529 |
+| Stillhome, the arrival | 133 → 141 | 288,108 → 326,134 |
+| Stillhome, the lane | 156 → 163 | 290,106 → 328,460 |
+| Stillhome, the green | 161 → 178 | 308,752 → 348,880 |
+| Stillhome, the north houses | 163 → 180 | 322,548 → 362,636 |
+| Stillhome, the orchard | 133 → 147 | 270,354 → 310,304 |
+| Stillhome, the field edge | 131 → 148 | 276,554 → 316,338 |
+
+- **The uncanny group:** 37 merged meshes, 68,742 triangles (round 3: 30, 49,582), plus the hand oaks' leaf cards (one
+  mesh, 36). The extra triangles are the slices: the bent posts cut every 0.07 (the cage's and lamps' metal, 17,664)
+  and the wicks (rope, 12,572).
+- **The extra draws:** Luminati's cottage brings more materials than ours (its trim, glass and flower boxes), plus one
+  particle pool for the still smoke and the mist.
+- **A trap, measured:** the first build drew 157–251. Luminati's `mergeStatic` can't merge an indexed geometry with an
+  unindexed one, and the sliced houses and posts were unindexed. That left every material they shared (plaster,
+  timber, metal, stone) unmerged. Indexing the slices fixed it.
+- **Visibility** (`node tools/capture/visibility.mjs dream`): 16 subjects, every one wholly in view (1.0).
+
+## Still to do (round 5)
+
+1. **The oil far off.** It's a flat brown past the north and west. It wants a sheen (the lamp's flame on it), or the
+   haze carried lower over it.
+2. **The cage:** Luminati's banded metal or round 3's pale smooth iron? Round 3's read better as a lamp's cage. This
+   round's fits the world's look better.
+3. **The still smoke** wants a motion trace to show it's stopped. If it reads as ordinary smoke in play too, it needs
+   bigger, denser puffs, or the solid column back inside the puffs.
+4. **Not changed:** the gates, the flower beds, the shadow, the doorway at the frame's edge.
+5. **On a phone:** nothing here has been seen on the owner's phone yet.

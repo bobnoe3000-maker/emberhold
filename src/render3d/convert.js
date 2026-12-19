@@ -741,8 +741,16 @@ const DREAM_CROWN = [64, 64];
 const DREAM_MOTES = [[24, 75, 26, 3], [48, 71, 26, 3], [82, 64, 26, 3], [104, 57.5, 26, 3], [4, 66, 30, 7], [2, 92, 18, 3], [22, 70, 22, 5], [18, 91, 14, 4],
   [10, 2, 40, 12], [42, 2, 40, 12], [74, 2, 40, 12], [106, 2, 40, 12], [2, 30, 34, 10], [2, 58, 30, 8], [92, 74, 18, 5], [50, 48, 18, 5]];
 /** soot and lamp-black, alpha-blended (dark on the lawn, a little lit by the sky); the dim specks, additive, faint */
-const MOTE_DARK = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'normal', texture: 'square', colors: ['#120e12', '#1e171b', '#2a2128', '#3a2c3c'], hdr: 1, alpha: 0.9, size: [0.13, 0.24], sizeEnd: 1, lit: 0.45, twinkle: 0, nightVisibility: 0, windInfluence: 0, turbulence: [0.04, 0.2], fade: [0.3, 0.3] };
-const MOTE_DIM = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'additive', texture: 'glow', colors: ['#4a3058', '#5a4428'], hdr: 1.3, alpha: 0.55, size: [0.1, 0.16], sizeEnd: 1, twinkle: 0.2, nightVisibility: 0.55, windInfluence: 0, turbulence: [0.05, 0.2], velocity: [0, 0.05, 0], life: [9, 15] };
+const MOTE_DARK = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'normal', texture: 'square', colors: ['#0c090c', '#151014', '#1e171d', '#2a2030'], hdr: 1, alpha: 0.95, size: [0.15, 0.28], sizeEnd: 1, lit: 0.45, twinkle: 0, nightVisibility: 0, windInfluence: 0, turbulence: [0.04, 0.2], fade: [0.3, 0.3] };
+/** (round 4) the bent lamp's lantern, Luminati's post bent over (world.js bendAt): this far out south-west */
+const BENT_REACH = 1.77;
+/** the still smoke's puffs: [dx, dy, dz, count] up a column leaning east as it rises (Luminati units) */
+const DREAM_STILL = [[0, 0, 0, 8], [0.25, 1.5, -0.1, 8], [0.6, 3.0, -0.25, 7], [1.0, 4.4, -0.4, 6]];
+/** Luminati's smoke held still: no rise, no stir, no spin, long lives, slow fades; one pool with the mist */
+const STILL_SMOKE = { mode: 'area', motion: 'drift', velocity: [0, 0, 0], velocityVariance: [0, 0, 0], gravity: 0, drag: 0, windInfluence: 0, turbulence: [0, 0], spin: [0, 0], life: [40, 60], size: [1.15, 1.6], sizeEnd: 1, color: '#a8a4ac', colorEnd: '#8e8a94', alpha: 0.94, fade: [0.3, 0.3], lit: 0.9 };
+/** the oil's vapour, rising slow off it along the cut edge, tallow-grey: Luminati's smoke as an area, the still smoke's pool */
+const OIL_MIST = { ...STILL_SMOKE, velocity: [0, 0.08, 0], velocityVariance: [0.03, 0.03, 0.03], turbulence: [0.08, 0.3], life: [14, 22], size: [1.4, 2.2], sizeEnd: 1.6, color: '#c8b296', colorEnd: '#8c7a6a', alpha: 0.45 };
+const MOTE_DIM = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'additive', texture: 'glow', colors: ['#5a3a6c', '#6a5030'], hdr: 1.8, alpha: 0.8, size: [0.13, 0.2], sizeEnd: 1, twinkle: 0.2, nightVisibility: 0.8, windInfluence: 0, turbulence: [0.05, 0.2], velocity: [0, 0.05, 0], life: [9, 15] };
 function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
   const pieces = [];
   for (const p of w.dream) {
@@ -751,7 +759,11 @@ function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
     // same door, the same shutters, the same chimney: the Vale's house, repeated)
     if (p.k === 'twin') { add({ type: 'house', x, z, rotation: 0, light: false, opts: { width: 4.1, depth: 3.1, stories: 1, wall: 'plaster', roof: 'roof_thatch', chimney: true, shutters: true, doorHood: false, woodpile: false, gableFront: false, sign: false, upperWall: '', seed: p.seed || 7 } }); continue; }
     pieces.push({ k: p.k, x, z, y: GROUND_Y, turn: p.turn || 0, seed: p.seed || hash(p.k, p.x, p.y) % 997, ...(p.foot ? { w: p.foot[0], d: p.foot[1] } : {}) });
-    if (p.k === 'bentlamp') { const t = p.turn || 0; add({ type: 'light', x: r2(x + Math.sin(t) * 2.15), z: r2(z + Math.cos(t) * 2.15), dy: 2.4, color: '#ffc46a', intensity: 2.2, distance: 5, flicker: 0, nightOnly: false }); }
+    if (p.k === 'bentlamp') add({ type: 'light', x: r2(x - BENT_REACH * Math.SQRT1_2), z: r2(z + BENT_REACH * Math.SQRT1_2), dy: 2.9, color: '#ffc46a', intensity: 2.2, distance: 5, flicker: 0, nightOnly: false });   // (world.js: bent south-west, across the camera's line)
+    // (round 4) the smoke house's smoke stopped in the air: Luminati's own smoke, a leaning column of it held still (no rise,
+    // no wind, no stir; each puff lives most of a minute and fades as slowly), over its chimney (world.js: 1.3 east and 0.6
+    // north of its middle, its top 6 up)
+    if (p.k === 'smokehouse') for (const [ox, oy, oz, n] of DREAM_STILL) add({ type: 'emitter', x: r2(x + 1.3 + ox), z: r2(z - 0.6 + oz), preset: 'smoke', dy: 6.6 + oy, size: [0.7, 1.6, 0.7], count: n, emberExhibit: true, params: STILL_SMOKE });
   }
   // the lamp's cage (world.js 'cagerib'; round 1: the region read as the Vale in a haze; round 3: felt overhead): ribs of
   // pale iron up out of the lawn past the north and west edges, curving in toward the lamp's crown over the village's
@@ -759,8 +771,13 @@ function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
   const crown = { ax: X(DREAM_CROWN[0]), az: Z(DREAM_CROWN[1]), h: 30 };
   for (let x = -6; x <= w.W + 6; x += 16) pieces.push({ k: 'cagerib', x: X(x), z: Z(-5), y: GROUND_Y, turn: 0, seed: hash('cb', x) % 997, ...crown });
   for (let y = 10; y <= w.H; y += 16) pieces.push({ k: 'cagerib', x: X(-5), z: Z(y), y: GROUND_Y, turn: 0, seed: hash('cw', y) % 997, ...crown });
-  // the lamp's foot along the land's south and east edges (world.js 'rim'), where the lawn stops
-  pieces.push({ k: 'rim', x: W / 2, z: D - 0.45, y: GROUND_Y, turn: 0, len: W, seed: 1 }, { k: 'rim', x: W - 0.45, z: D / 2, y: GROUND_Y, turn: Math.PI / 2, len: D, seed: 2 });
+  // (round 4) where the lawn stops: a cut edge along the south and east (world.js 'cut': the soil cut clean, the roots
+  // hanging down out of it into the oil, pale as wicks), and the lamp's oil under the whole land and out to the haze
+  // (world.js 'oil'), the cage's ribs standing in it; Luminati's mist rising off it along the cut
+  pieces.push({ k: 'cut', x: W / 2, z: D, y: GROUND_Y, turn: 0, len: W + 0.3, seed: 1 }, { k: 'cut', x: W, z: D / 2, y: GROUND_Y, turn: Math.PI / 2, len: D + 0.3, seed: 2 },
+    { k: 'oil', x: W / 2, z: D / 2, y: GROUND_Y, turn: 0, len: 700, seed: 3 });
+  for (let i = 0; i < 4; i++) add({ type: 'emitter', x: r2(W * (i + 0.5) / 4), z: r2(D - 0.6), preset: 'smoke', dy: -3.6, size: [W / 4, 1.6, 3.2], count: 9, emberExhibit: true, params: OIL_MIST });
+  for (let j = 0; j < 4; j++) add({ type: 'emitter', x: r2(W - 0.6), z: r2(D * (j + 0.5) / 4), preset: 'smoke', dy: -3.6, size: [3.2, 1.6, D / 4], count: 9, emberExhibit: true, params: OIL_MIST });
   // (round 3, the owner: "Add the motes or sparkle effects but darker for this type of level": this land's alone) soot and
   // lamp-black flecks in the air as inside a sooty lamp glass, some rising slowly, some hung still as the smoke is, and a
   // few dim bruise and tallow specks that barely catch the light; thick round the bent lamps, the cage's feet and the
@@ -769,9 +786,9 @@ function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
   // game's rule against floating dots, ground.js, lets a level's own exhibit through), two pools: two draws
   for (const [x, y, n, wide] of DREAM_MOTES) {
     const at = { x: X(x), z: Z(y) }, sz = [wide, 3.2, wide];
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.9, size: sz, count: n, emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0.12, 0], velocityVariance: [0.01, 0.04, 0.01], life: [8, 14] } });
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.7, size: sz, count: Math.round(n * 0.7), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0, 0], velocityVariance: [0, 0, 0], turbulence: [0, 0], life: [14, 22] } });
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 2.0, size: sz, count: Math.max(2, Math.round(n * 0.18)), emberExhibit: true, params: MOTE_DIM });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.9, size: sz, count: Math.round(n * 1.6), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0.12, 0], velocityVariance: [0.01, 0.04, 0.01], life: [8, 14] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.7, size: sz, count: Math.round(n * 1.1), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0, 0], velocityVariance: [0, 0, 0], turbulence: [0, 0], life: [14, 22] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 2.0, size: sz, count: Math.max(3, Math.round(n * 0.3)), emberExhibit: true, params: MOTE_DIM });
   }
   sprites.push({ dream: { pieces } });
   for (const [x, y] of w.orchard || []) add({ type: 'tree', x: X(x), z: Z(y), collider: false, opts: { ...DREAM_TREE } });

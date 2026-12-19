@@ -576,7 +576,7 @@ const PEXPR = {
   smug:      { brow: 0.05, lift: 0, lid: 0.34, mouth: 'smirk', oneBrow: true },
   surprised: { brow: -0.1, lift: 0.028, lid: 0, mouth: 'open', small: true },
   fierce:    { brow: 0.26, lift: -0.01, lid: 0.18, mouth: 'fangs', creases: true },
-  asleep:    { brow: -0.04, lift: -0.004, lid: 1, mouth: 'line' },   // (a PROTOTYPE: the Lampdream's Sleepers, eyes shut)
+  asleep:    { brow: -0.04, lift: -0.004, lid: 1, mouth: 'line', shut: true },   // (a PROTOTYPE: the Lampdream's Sleepers, eyes shut; round 4: `shut`, the lids drawn heavy so they read at play's size)
 };
 const faceCache = new Map();
 /** the face's picture, a canvas texture shared by every face drawn alike */
@@ -607,6 +607,10 @@ function facePicture(f) {
       const ly = -ry + 2 * ry * lid, slant = sd * (ex.brow > 0 ? 0.25 : ex.brow < 0 ? -0.2 : 0) * ry;
       g.fillStyle = hex(skin); g.beginPath(); g.moveTo(-rx * 1.3, -ry * 1.3); g.lineTo(rx * 1.3, -ry * 1.3); g.lineTo(rx * 1.3, ly - slant); g.lineTo(-rx * 1.3, ly + slant); g.closePath(); g.fill();
       g.strokeStyle = ink; g.lineWidth = ry * 0.16; g.lineCap = 'round'; g.beginPath(); g.moveTo(-rx * 0.98, ly + slant * 0.98); g.lineTo(rx * 0.98, ly - slant * 0.98); g.stroke();
+      if (ex.shut) {                                              // (the Sleepers': a sunk socket over the shut eye and a heavy lash line, curved down, wider than the eye)
+        g.fillStyle = hex(skin.clone().multiplyScalar(0.62)); g.globalAlpha = 0.7; g.beginPath(); g.ellipse(0, ry * 0.1, rx * 1.35, ry * 1.05, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+        g.strokeStyle = ink; g.lineWidth = ry * 0.5; g.beginPath(); g.moveTo(-rx * 1.2, ry * 0.35); g.quadraticCurveTo(0, ry * 1.25, rx * 1.2, ry * 0.35); g.stroke();
+      }
     }
     if (ex.glad) { g.strokeStyle = hex(skin); g.lineWidth = ry * 0.5; g.beginPath(); g.ellipse(0, ry * 1.05, rx * 1.2, ry * 0.7, 0, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }   // (a happy eye's lower lid rising)
     if (E.lash || f.lashes) { g.strokeStyle = ink; g.lineWidth = ry * 0.14; g.lineCap = 'round'; g.beginPath(); g.moveTo(sd * rx * 0.7, -ry * 0.72); g.quadraticCurveTo(sd * rx * 1.2, -ry * 0.9, sd * rx * 1.45, -ry * 1.05); g.stroke(); }

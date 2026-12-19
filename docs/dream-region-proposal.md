@@ -1,7 +1,8 @@
 # The Lampdream: a dream-nightmare region (a proposal and a prototype)
 
 **Status: Prototype** (2026-12-19; round 3 the same day: the first screen re-laid, wrong scale added, the lamp's ribs
-overhead, the motes). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
+overhead, the motes; round 4, the owner's *"we should be using the lumini engine"*: every piece Luminati has a builder
+for is now Luminati's own, made wrong by how it's built and stood, and the land ends at a cut edge over the lamp's oil). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
 canon below is a **proposal**: `docs/emberfall-world.md` is untouched until the owner approves it.
 
 The owner: *"Let's prototype a new type of level, a dream nightmare region. Important for this is the art design, similar
@@ -10,10 +11,10 @@ NPCs. Do a critic pass on all of this.. show me"*
 
 The critic pass is [art-critic-pass-dream.md](./art-critic-pass-dream.md).
 
-![The Vale and Stillhome's arrival at the same camera, day, dusk and night](img/dream/r3-vale-vs-stillhome.jpg)
+![Stillhome's arrival, round 3 and round 4, day, dusk and night](img/dream/r4-arrival-r3-vs-r4.jpg)
 
-*Left: the Hollow Vale's land at Thornwick. Right: Stillhome's arrival after round 3, the same camera and the same
-hour (`tools/capture/rig.mjs`).*
+*Left: the arrival after round 3. Right: after round 4, the same camera and the same hour (`tools/capture/rig.mjs`).
+Round 3's against the Vale at Thornwick: [r3-vale-vs-stillhome.jpg](img/dream/r3-vale-vs-stillhome.jpg).*
 
 ## How to see it
 
@@ -64,11 +65,11 @@ signpost and washing line. Each gets **one or two** things wrong, never ten. The
 
 | Wrongness | Built as |
 |---|---|
-| **Scale** | the kitchen chair the size of a cottage; a teacup the size of a hand cart; boots the size of a hay wain; the door three times too tall, its windows tiny and high; the haystack up on a table's legs |
+| **Scale** | the kitchen chair the size of a cottage; a teacup the size of a hand cart; boots the size of a hay wain; the door drawn out two and a half times up through the thatch; the haystack up on a table's legs drawn out to a man's shoulder |
 | **Repetition** | the same cottage three times (Luminati's Vale cottage, one seed); the same flower bed in each garden; a bed of flowers in perfect rows; the lawn mown in a pattern that repeats too perfectly; the same gate three times up the path; the orchard one tree cloned to the leaf |
 | **Gravity, logic** | a cottage sunk to its eaves in the lawn as in water; a doorway alone on the open lawn, open on black; a staircase of chairs; steps up to nothing; a cart standing on a wall's face; a well with a front door |
 | **Anatomy** | oaks whose trunks become wrists, their crowns hands with knuckled branch fingers, roots as toes with pale nails |
-| **Melting** | the old red tile roof sagging and running down the walls like warm wax; the lamp posts bent over the lane like reeds |
+| **Melting** | the old red tile roof sagging and running down the walls like warm wax; the lamp posts bent over like reeds, their lanterns hanging head-down |
 | **Stillness** | chimney smoke stopped as a solid grey column; sheets on the line that never stir; no wind at all (the foliage's sway held at 0) |
 | **Wrong light** | windows dark inside while their light lies on the grass outside, narrowing to the window as if it fell in; lamps lit at noon; a man's shadow on the lane with nobody to cast it |
 | **Attention** | the flower heads all turned to the camera, their dark middles faces; the signpost's four arms all pointing back the way you came |
@@ -76,21 +77,33 @@ signpost and washing line. Each gets **one or two** things wrong, never ten. The
 - **Palette.** The Vale's palette drained: the grade's saturation 0.55 (the Vale's 0.74–0.92), contrast a little flat. One
   sick accent pair: **tallow** (`#ffc46a`, the lamp's inside: lamp glass, the Wickwife's wick, the light pools) and
   **bruise** (`#5a3c6a`: shutters, the flowers' middles, the shadows' tint, the night).
+- **Built in Luminati** (round 4, the owner: *"we should be using the lumini engine"*). The cottages, the chairs, the
+  bed, the well, the table and its haystack, the staircase, the lamp posts, the broken wall and the overturned cart are
+  Luminati's own builders (its factory and its set-piece kit), handed wrong options and stood wrong: scaled, stacked,
+  sunk, a door drawn out, a roof sagged by cutting the house into slices and moving them, a post bent the same way. Only
+  what Luminati has no builder for is ours (the teacup, the boots, the doorway, the hands of the hand oaks, the flowers,
+  the sheets, the gates, the signpost, the cage, the cut), in Luminati's own textures; the hand oaks' last leaves are its
+  foliage cards. The still smoke and the oil's mist are its smoke particles, held still or slowed; the motes its area
+  emitters; the lens its bloom, tilt-shift and grade (`DREAM_BLOOM`, `DREAM_TILT`, `DREAM_GRADE`).
 - **Light** (`world.js` `DREAM_KEYFRAMES`, `DREAM_GRADE`). A hazy amber sky like the inside of a lamp's glass. The sun is
   weak and the fill strong, so the light is a little too even. The ground's bounce is bruise-violet. There's no cloud, and
   the grade's near-blacks go toward violet, not Luminati's navy. By night the glass bruises and the lamps' tallow leads.
 - **Ground** (`world.js` `dream_lawn`). The grass is too even: a parquet of two-unit squares, each mown the other way,
   in sage with blades in it, nothing growing in it. Luminati grows its tufts only on its own grass tops.
 - **The frame: inside a lamp** (round 1's finding: the land read as the Vale in a haze). The lamp's **cage**: ribs of
-  pale iron up out of the lawn past the north and west edges, curving in overhead toward the lamp's crown over the
-  village (round 3), rising across the top of every frame and out of it. Along the south and east edges is **the lamp's
-  foot**, a band of riveted pale iron where the lawn stops. Luminati's outer wood is off on this land.
+  Luminati's iron up past the north and west edges, curving in overhead toward the lamp's crown over the village (round
+  3), rising across the top of every frame and out of it. **The land is the lamp's wick bed** (round 4): along the south
+  and east edges the lawn stops at a cut edge, a sod lifted out of the world, the soil cut clean under Luminati's grass
+  lip, and out of its underside the roots hang down into **the lamp's oil**, pale as wicks, the long ones dark where
+  they drink. The oil lies dark and still under the whole land and out into the haze, the ribs standing in it, a mist
+  of Luminati's smoke rising slowly off it along the cut. Luminati's outer wood is off on this land.
 - **Motes, dark** (the owner, round 3: *"Add the motes or sparkle effects but darker for this type of level"*: this land
   alone; the rest of the game keeps its rule against floating dots):
   - soot and lamp-black flecks, half rising slowly, half hanging still;
   - a few dim bruise and tallow specks;
   - thick round the bars, the bent lamps and the arrival's things, none over the lane;
-  - two pooled draws.
+  - two pooled draws (round 4: denser by half again, a little darker, the dim specks brighter by night so the soot
+    shows against the violet).
 - **Readability first.** The lane and the orchard path stay clear and walkable. Every piece is walled on what's drawn
   (`sim/dream.js` `foot`; the flower beds, the shadow and the gates' openings are walkable). The pieces stand off the
   lane, and the tall ones stand north of it (up-screen).
@@ -98,37 +111,39 @@ signpost and washing line. Each gets **one or two** things wrong, never ten. The
 ## 3. The pieces (as built)
 
 `src/sim/dream.js` (the layout, the footprints the sim walls), `src/render3d/convert.js` `dreamLand`,
-`tools/render3d/world.js` `buildDream`. They're merged by material into one group: **30 draws and 49,582 triangles** for
-every uncanny piece together (round 3), plus Luminati's three cottages and twelve orchard oaks, and the motes' two.
+`tools/render3d/world.js` `buildDream`. Luminati's pieces and ours are merged together by material with Luminati's own
+`mergeStatic`: **37 meshes and 68,742 triangles** for every uncanny piece (round 4; round 3's hand-built kit: 30 and
+49,582), the hand oaks' leaf cards one more, plus the three twin cottages and twelve orchard oaks as level objects, the
+motes' two pools and the smoke's one.
 
 | Piece | Starts from | What's wrong |
 |---|---|---|
-| The sunk cottage | the cottage | sunk to its eaves in the lawn, the grass rippled round it in stopped rings (the arrival's) |
+| The sunk cottage | Luminati's cottage | sunk to its eaves in the lawn, the grass rippled round it in stopped rings (the arrival's) |
 | The teacup | the inn's crockery | a teacup and saucer the size of a hand cart, cold tea, a spoon left in (the arrival's) |
 | The boots | a carter's boots | the size of a hay wain, unlaced, beside a made bed (the arrival's) |
 | The doorway | a cottage's front door | standing alone on the open lawn, open on black, a Sleeper in it (the arrival's) |
-| The chairs' staircase | the inn's kitchen chair | six, each stood on the last one's seat, climbing to nothing |
+| The chairs' staircase | Luminati's kitchen chair | six at three times their size, each stood on the last one's seat, climbing past the roofs to nothing |
 | The flower crowd | a flower bed | six by five in perfect rows on the lawn, every face to you |
-| The lamp's foot | — (the lamp) | riveted pale iron along the land's south and east edges |
+| The cut edge and its wicks | — (the lamp) | the lawn cut off along the south and east, roots hanging out of it into the lamp's oil like wicks (round 4; round 3's riveted iron band is gone) |
 | The twins (×3) | Luminati's Vale cottage | the same cottage three times in a row, to the shutter |
 | The flower beds (×3) | a front garden's bed | seven tall flowers, every head turned to look at you, the dark middle a face; the same bed in every garden |
-| The wax house | the cottage under old red tile | the ridge sags; the eaves run down the walls in drips, a bead at each end |
-| The tall-door house | the cottage | its door three times too tall, up through the thatch; its windows tiny, high under the eaves |
-| The smoke house | the cottage | chimney smoke stopped as a solid column; windows black inside, their light lying on the grass outside, narrowing in |
-| The door well | the green's well | a front door in its curb, taller than the curb, with a step and a brass knob |
-| The big chair | the inn's kitchen chair | the size of a cottage, pulled out from no table |
-| The bed | a made bed | in the meadow, the pillow dented by a head that isn't there |
-| The wall and its cart | a garden wall, a hay cart | the cart stands on the wall's face, wheels to the stones, shafts at the sky |
-| The steps | field-stone steps | up to the height of a loft door, and nothing at the top |
-| The bent lamps (×4) | the lane's lamp posts | bent over the lane like reeds, lamps lit at noon over the path |
+| The wax house | Luminati's cottage under old red tile | the ridge and the walls' top sag; the eaves run down the walls in tongues over the windows |
+| The tall-door house | Luminati's cottage | its door drawn out two and a half times, up through the thatch, the wall carried up round it |
+| The smoke house | Luminati's cottage | chimney smoke stopped in the air (Luminati's smoke, held still); windows and door black inside, their light lying on the grass outside, narrowing in |
+| The door well | Luminati's well | a front door in its curb, taller than the curb, with a step and a brass knob |
+| The big chair | Luminati's kitchen chair | six times its size, pulled out from no table |
+| The bed | Luminati's bed | in the meadow, made, plum, nobody in it |
+| The wall and its cart | Luminati's broken wall and overturned cart (its set-piece kit) | the cart stands on the wall's face, its wheels and spilled sacks on the stones, its shaft out at you |
+| The steps | Luminati's staircase | out on the grass, ten steps up to the height of a loft door, and nothing at the top |
+| The bent lamps (×4) | Luminati's lamp post | bent over like reeds, lanterns head-down over the path, lit at noon |
 | The signpost | the green's signpost | four arms, all pointing back the way you came |
 | The gates (×3) | a five-bar field gate | no fence, open the same way, the same gate three times up the path |
-| The hay table | a haystack | up on a kitchen table's turned legs |
-| The washing line | a line and its props | the sheets hang to the grass and never stir; two have faces pressed in from behind |
-| The hand oaks (×3) | an oak | trunk to wrist, crown to hand, branches long knuckled fingers, roots toes with nails |
+| The hay table | Luminati's table and haystack | the haystack up on the table, its legs drawn out to a man's shoulder |
+| The washing line | a line and its props | the sheets hang to the grass and never stir; two have faces pressed in from behind, the eyes dark hollows |
+| The hand oaks (×3) | an oak | trunk to wrist, crown to hand, branches long knuckled fingers, roots toes; a few of Luminati's leaf cards left at the fingertips |
 | The shadow | — | a man's shadow lying across the lane, nobody there |
 | The orchard (×12) | Luminati's oak | one tree, cloned to the leaf, in rows |
-| The lamp's cage (×16) | — (the lamp) | ribs of pale iron up out of the lawn past the north and west edges, curving in overhead |
+| The lamp's cage (×16) | — (the lamp) | ribs of Luminati's iron up out of the oil past the north and west edges, curving in overhead |
 | The lawn | the Vale's grass | too even: a parquet of mown squares, repeating too perfectly |
 
 ## 4. The dreads (a new bestiary family)
@@ -150,7 +165,7 @@ the dread plants its feet and plays its Cast. Its Heavy is timed to land with th
 | **The Hush** | chalk-white, bald, faceless but a dent for a mouth, one long finger held to it; the neck a head too long, the head tilted | disabler, assassin; a cutthroat's (quick, hard to hit) | it **blinks** to the far side of the company's back line, the finger pressed to the dent, a grey ring of quiet (1.0 s) → **no skills for 2.2 s**, 6 % of max HP | HP 36, ATK 8.8, DODGE 12, speed 3.6, every 7 s | *"The last thing the village was told was to be quiet. It's still telling them."* |
 | **The Open Door** | a cottage door in its frame on a heron's long legs, knees bent backward; ajar on a black inside with two pinprick eyes | controller; a warrior's | it swings wide and holds, the lane's marks running back to it (1.3 s) → whoever's in the lane is **pulled 3.5 tiles toward it**, then the slam: knocked down 1.4 s, 8 % of max HP | HP 54, ATK 9.0, DEF 7, speed 2.6, every 8 s | *"It knocks. Don't answer. It has never once waited to be let in."* |
 | **The Last Word** (boss) | a hooded robe two men tall, nothing in the hood's dark but a mouth; the words fall from it as strokes of ash | hall boss (like the Wickwife ×26 HP, ×2.0 ATK) | the hood draws in, an inhale (1.5 s) → it speaks a lane of words 12 tiles long, 22 % of max HP; **two Sleepers rise** along the lane (at most four up) | a hall boss's; its escort two Sleepers; every 9 s | *"It said one thing to Stillhome, once. Stillhome has it word for word."* |
-| *The Sleepers* | villagers in grey-white nightgowns (`npc_villager_1` re-tinted) | minion; the Last Word's echoes | — | the skeleton minion's, slower | *"They walk to the granary every night. Nobody has told them it's empty."* |
+| *The Sleepers* | villagers in dark nightgowns, their faces pale over them, eyes shut (`npc_villager_1` re-tinted; round 4: the gown darkened and the shut lids drawn heavy so the face reads at play's size) | minion; the Last Word's echoes | — | the skeleton minion's, slower | *"They walk to the granary every night. Nobody has told them it's empty."* |
 
 **Measured** (`node tools/balance/dreads.mjs --lv 12`: the right party at 12, a Barrows room of one kind alone, every wave
 that kind, its elite too. This is harsher than any family would ever be):
@@ -198,5 +213,8 @@ come one at a time among Sleepers (§6).
    fragment?
 6. **How far the uncanny goes.** The lamp's cage over the land is the strongest single read. Does the owner want it
    stronger (the cage overhead, its glass in the sky) or quieter?
-7. **The Sleepers.** They are recoloured townsfolk with a plain walk. A sleepwalker's clip (arms out, eyes shut) needs
-   one from the KayKit packs or a creature rig of their own. Is that worth doing?
+7. **The Sleepers.** They are recoloured townsfolk with KayKit's arms-out idle and a slow walk, eyes shut and pale over a
+   dark gown (rounds 3–4). A real sleepwalker's clip needs a creature rig of their own. Is that worth doing?
+8. **The edge** (round 4's call, made for the owner to overrule): the land ends at a cut edge over the lamp's oil, its
+   roots hanging into the oil like wicks. The alternatives were a glass floor going down, or the lamp's base seen from
+   inside.
