@@ -566,3 +566,245 @@ The Wickwife, the Hush, the Open Door and the Last Word aren't changed (8.3, 8.3
    bigger, denser puffs, or the solid column back inside the puffs.
 4. **Not changed:** the gates, the flower beds, the shadow, the doorway at the frame's edge.
 5. **On a phone:** nothing here has been seen on the owner's phone yet.
+
+## Round 5
+
+The dreads became fights on Stillhome in round 5. That round is written up in the proposal,
+[§7](./dream-region-proposal.md#7-the-dreads-as-fights-on-stillhome-round-5), with its shots at dusk.
+
+## Round 6
+
+The owner played it on the phone: *"Next round do a design review of the area lay out, eg town buildings at one end and
+open areas elsewhere. Odd item like chairs or lamps move a bit. Take screen shots, the ground doesn't look good like
+other in game regions are we using iluminati engine? Where are the floating moats? Level 59 fights were easy."*
+
+Six things, in the owner's order: the layout, the things that move, the ground, the motes, the fights, and the shots.
+Every shot this round is the phone's frame (390 × 844 at DPR 3), at day, dusk and night, round 5 on the left and round 6
+on the right, the arrival first. The full-size sheets are the same names in the scratch folder the coordinator collects.
+
+![The arrival, round 5 and round 6, day, dusk and night](img/dream/r6-arrival.jpg)
+
+### The layout: a design review
+
+![Stillhome from above, round 5: everything everywhere](img/dream/r6-plan-before.png)
+
+*Round 5 from above (`node tools/worldmap/dream.mjs --src <a round-5 checkout>`): north is up, the camera looks from the
+south-east. Dark boxes are the pieces, circles the camps' reach and arena, the yellow dot the arrival.*
+
+**What was wrong, measured on the plan.**
+
+1. **No village.** The ten buildings (three twins, the wax, tall-door, smoke and sunk houses, the well, the washing
+   line, the wall and its cart) were spread over a box 88 tiles east to west (x 4 to 92) and 40 north to south: the sunk
+   house at the west edge, the wall and its cart 74 tiles east of it in the field. From the game's camera a frame held
+   one building, rarely two, so nothing read as a place.
+2. **No open ground.** Between the buildings stood the set pieces: the teacup, the boots, the bed, the big chair, the
+   chairs' staircase, the hay table. Every frame had a building and a set piece in it, so the land had one texture
+   everywhere. The big pieces never stood against empty grass, where their scale would tell.
+3. **No route.** The lane ran west to east through the middle, and the five camps sat beside it in no order: the Last
+   Word, the boss, was the second fight from the arrival, 50 tiles in, at the green's edge. The orchard's path went north
+   from the middle, and nothing was there but the orchard.
+4. **The arrival was cluttered.** The teacup, the boots and the bed all stood in the first frame, with a Sheeted 30 tiles
+   on. The first screen said "things", not "a village in a dream".
+
+**The plan.** One rule, the owner's: *the village at one end, open ground everywhere else, the big pieces as landmarks
+in the open.* Then a route that walks through it:
+
+- **The arrival** (6.5, 80.5) on the lane at the west edge, with nothing in the first frame but the lane, its bent
+  lamps leading east, and the washing line and the hand oak at the edge.
+- **The village** (the west third, x 6 to 62): the three twins in a row along the lane's north side, their flower beds
+  facing them across it; behind them the wax, tall-door and smoke houses; the green with the well (22, 63), its one
+  too-perfect square of lawn (below); the signpost where the lane enters it; the washing line, the wall and its cart and
+  the shadow on the lane. The four bent lamps line the lane through it. Two fights stand at the village's south edge,
+  off the lane: **the Sheeted** (30, 92) and **the Hush** (50, 90).
+- **The open ground** (the east two-thirds). North of the lane the tall landmarks: the chairs' staircase (66, 48), the
+  big chair (114, 60), the steps (120, 50), with the hand oak (66, 30) between them. The orchard's path, now three gates
+  on a path that leaves the lane at (86, 71) and goes north to the orchard (92–128, 10–40). **The Wickwife** (82, 50)
+  stands where the path leaves the lane, before the first gate. South of the lane the low pieces: the teacup (60, 86),
+  the flower grid (74, 84), the boots (84, 94), the bed (62, 104), the sunk house (78, 108), the lone doorway (90, 114)
+  and the hay table on the field (94–122, 84–106). **The Open Door** (100, 98) stands in the field.
+- **The Last Word** (116, 80) at the lane's end, on the open ground by the land's east edge. It is the last thing on
+  the route, the farthest from the arrival (110 tiles), with nothing tall between it and the camera.
+
+![Stillhome from above, round 6: the village west, the open ground east, the route dashed](img/dream/r6-plan-after.png)
+
+*Round 6 from above (`node tools/worldmap/dream.mjs`): the route dashed from the arrival along the lane to the Last
+Word, and up the orchard path.*
+
+**Kept:** every camp's reach is clear of the lane and the path by 2 tiles or more, every arena clear of the others'
+reach (more than 20 tiles between camps) and of the arrival (`test/dream.test.mjs`, `test/camps.test.mjs`). The
+pieces' footprints are blocked in the sim as before. **Visibility** (`node tools/capture/visibility.mjs dream`): the
+first layout put the big chair at (106, 58), on the camera's line to the orchard path, and hid a point of it whole
+(0 % in view); at (114, 60) all 14 subjects (the arrival, the ways, the camps, the Sleepers, the path) are wholly in
+view.
+
+**Measured on the plan:** the village's nine buildings now stand in a box 50 tiles by 42 (x 8 to 58), the west
+two-fifths of the land; east of x 62 there is no building but the sunk house, which is a set piece now (a house sunk in
+the open lawn). **Read from the camera** (the sheets): the village frame holds three to five buildings, the lane and its
+lamps: a place. The open-ground frames hold one big piece against grass (the chair, the boots, the teacup). The first frame is
+the lane going east between lamps.
+
+![The village, round 5 and round 6, day, dusk and night](img/dream/r6-village.jpg)
+
+![The open ground, round 5 and round 6: the same spot by day and dusk, then the big chair at dusk and night](img/dream/r6-open.jpg)
+
+### The things that move
+
+The owner: *"odd item like chairs or lamps move a bit"*. All of it is presentation (`tools/render3d/world.js`
+`dreamMovers`, `dreamMove`): nothing in the sim, nothing saved, nothing allocated a frame. Each moving piece is kept out
+of Luminati's merge (`userData.dynamic`) and its world position worked out once when it's built.
+
+| What | How it moves | When |
+|---|---|---|
+| The big chair, the top chair of the chairs' staircase | turned to another angle, up to 20° off (a cycle of six: +11°, −8°, +19°, +3°, −15°, +8°) | the moment it leaves the frame: it's never seen moving, only found moved |
+| The sunk house | a tenth of a unit deeper, to two-thirds of a unit | each time it leaves the frame |
+| The four bent lamps | lean toward the hero, 7° over, when the hero is within 16 units (32 tiles); crept at 2° a second | always, slowly: you see it if you stand and watch |
+| The teacup's spoon | stirs, a turn a minute | always |
+
+The first try turned the chairs 3–7°. Side by side it didn't show, so it's 8–19° now. A frame check (the camera's
+frustum, a sphere round each piece) decides "left the frame".
+
+![The big chair: on arrival, after leaving and coming back once, and twice; the sunk house before and after seven visits](img/dream/r6-movers.jpg)
+
+*`movers.mjs` (scratch), day, 390 × 844 at DPR 1: the big chair as first seen, after walking away and back, and again;
+then the sunk house before and after seven visits.*
+
+### The ground
+
+The owner: *"the ground doesn't look good like other in game regions, are we using iluminati engine?"* It was
+Luminati, but the ground wasn't Luminati's own. Since round 3 the whole land was our own flat lawn tile (`⁘`,
+`dream_lawn`), mown into stripes. It drew in Luminati, but it had none of Luminati's terrain: no grass texture of its
+own, no ground cover (Luminati grows its tufts and flowers only on its own grass tops).
+
+**Now:** the land is **Luminati's own grass**, the Vale's three tops (`g` bright grass, `G` dark grass, `f` the
+flowered), laid by the biome's turf (`convert.js` `dreamTurf`): dark grass as the base, a bright stripe every few tiles
+running north-east (mown by nobody), and a flowered tile on an exact 5-tile lattice (too regular). So it has Luminati's
+texture, its tufts and its flowers, as the Vale has. What makes it uncanny is Luminati's own means: the stripes and the
+lattice in how the tiles are laid, and Luminati's grade drained (below).
+
+**Our flat tile stays in one place only, deliberately:** a 7 × 7 square round the well on the green, too even, the one
+lawn somebody mows.
+
+**A bug found on the way.** `DREAM_GRADE.saturation` (0.55 since round 3) **never took effect.** Luminati's weather sets
+the grade's saturation again every frame from its own tuning (`Weather.update`: `gradeSaturation`, 1.3 on every level).
+So the dream's grade only ever changed its exposure, contrast and tints. The drained look in rounds 3–5 was our lawn's
+own colour, not the grade. Round 3's notes and the proposal's §2 said "saturation 0.55"; that was wrong. Now the dream
+sets the weather's tuning (`skyFor`: 0.5 on the dream, and it puts back the level's own value when you leave). Every
+other level's grade is untouched.
+
+![Stillhome's village against the Vale at Thornwick, the same camera, day, dusk and night](img/dream/r6-stillhome-vs-vale.jpg)
+
+*Stillhome (left) and the Vale (right), the same camera and hour. The same grass, tufts and flowers, Stillhome's
+drained, striped and on a lattice.*
+
+### The motes
+
+The owner: *"where are the floating moats?"* They were there, but on a phone they were too small and too few to see:
+specks 0.15–0.28 units across, in sixteen areas, half of them over the oil past the edges.
+
+| | Round 5 | Round 6 |
+|---|---|---|
+| Areas | 16 (8 over the oil) | 25: at every bent lamp, the big pieces, the cage's feet, the camps' edges (outside their reach) |
+| Particles | 1,346 | 2,952 |
+| The dark specks | 0.15–0.28 units, `#0c090c`–`#2a2030`, alpha 0.95 | 0.22–0.42 (×1.5), `#060406`–`#20182a`, alpha 1 |
+| The dim specks (additive) | 0.13–0.2, glow ×1.8, alpha 0.8 | 0.2–0.32 (×1.6), glow ×2.4, alpha 0.95 |
+
+They stay dark (soot and lamp-black, not sparkles), and they stay off the camps' reach, so they never cover a tell. In
+the sheets they show as dark specks drifting by the lamps and the big pieces, at all three hours; at night the dim specks
+carry them.
+
+### The fights
+
+The owner: *"level 59 fights were easy."* They were. Round 5's camps were a flat band at the hero's level, and a company
+at 59 in rare kit at +5 to +9 cleared each in 4–5 s.
+
+**What changed** (`src/sim/camps.js`, `src/sim/battle.js`; the dream's camps only):
+
+1. **Two levels over** (`over: 2`): the dreads at the dreamer's level + 2. The Last Word stays at the dreamer's level.
+2. **Tougher** (`tough: [health, blows]`): the Wickwife ×4 health, ×0.8 blows; the Sheeted ×5 and ×1.45; the Hush ×3.6
+   and ×0.72; the Open Door ×5 and ×1.5; the Last Word ×1.4 and ×1.4.
+3. **A ramp with level** (`ramp`): above 12, each level adds 0.2 % health and 0.3 % blows to the camps (the Last Word
+   0.6 % and 1.25 %). A company's kit and skills outgrow the dreads' plain scaling, so a plain rule held at 12 was a walk
+   at 59.
+4. **Your kit counts** (`gearOf`, `gear`): the company's worn kit, 0 (class kit) to 1 (rare and up, +8), adds up to
+   120 % health and 80 % blows to the camps (the Last Word 280 % and 20 %). The owner's company is 0.81.
+5. **A dread calls its Sleepers back** (`again`, `callAt`): at half its health, the Wickwife and the Hush call three
+   Sleepers, the Sheeted and the Open Door two, up in a ring round the dread (`battle.js` `campCall`, a `dread` event
+   `call`).
+6. **The Last Word's words hit harder:** 22 % → 32 % of a member's health.
+
+All of it is a sim rule, deterministic: the hero's level, the company's worn kit, nothing else. No other land's spawn
+points change (tested), the room contract doesn't move, and the smoke replay's hash is the same (89684d101ebaea3f).
+
+**Measured** (`node tools/balance/camps.mjs --camp dream_* --n 6 --lv N`, a lone fighter and the right party in class
+kit, from the reach's edge; `--save` the owner's own slot carried in as the menu carries it, a level-58 fighter, shaman
+and mage in rare and fine kit at +5 to +9; `--blind` nobody steps out of a tell; the time and the lowest health are the
+wins' mean):
+
+| Camp | Party at 12 (r5 → r6) | Party at 59 (r5 → r6) | The owner's company (r5 → r6) | Lone at 12 / 59 (r6) |
+|---|---|---|---|---|
+| The Wickwife | 5 s · 91 % → **45 s · 58 %** | 6 s · 87 % → **53 s · 56 %** | 4–5 s · 97–99 % → **43 s · 57 %** | 0/6 · 0/6 |
+| The Sheeted | 4 s · 95 % → **41 s · 57 %** | 4 s · 93 % → **50 s · 52 %** | → **36 s · 57 %** | 0/6 · 0/6 |
+| The Hush | 5 s · 92 % → **38 s · 64 %** | 6 s · 89 % → **5/6 · 42 s · 36 %** | → **39 s · 55 %** | 0/6 · 0/6 |
+| The Open Door | 4 s · 95 % → **38 s · 58 %** | 5 s · 94 % → **47 s · 48 %** | → **36 s · 50 %** | 0/6 · 0/6 |
+| **The Last Word** | 109 s · 63 % → **5/6 · 155 s · 35 %** | 73 s · 65 % → **8/8 · 161 s · 46 %** | 26 s · 86 % → **4/6 · 124 s · 38 %** | 0/6 · 0/8 |
+| The Last Word, `--blind` | | **12: 0/6; 59: 3/6 · 162 s · 30 %** | | |
+
+The right party won every camp 6 of 6 but the Hush at 59 (5 of 6), and the Last Word 5 of 6 at 12 and 8 of 8 at 59; a lone hero won none (round 5: a lone fighter won the Sheeted and the Open
+Door, and at 59 most of them).
+
+- **The camps** take 36–53 s now (the brief: 30–60), the lowest health 36–64 % (the brief: 35–60; the Hush at 12 a
+  little easy, and at 59 it downed the company once in six).
+- **The Last Word** takes 2–2¾ minutes, the lowest 35–46 % (the brief: 20–40; at 59 a little easy). It can wipe the
+  company: one time in six at 12, none in eight at 59. Ignore its tells (`--blind`) and the company falls every time at
+  12 and half the time at 59.
+- **The owner's company** wins every camp in 36–43 s with the lowest at 50–57 %, and the Last Word four times in six in
+  about two minutes (lowest 38 %). Round 5 was 4–5 s and 26 s.
+
+The Last Word took the most tuning: its blows' ramp at 1.5 % a level lost 6 of 6 at 59, and at 1.2 % the right party
+never dropped under 46 %. 1.25 % is between.
+
+### Cost (round 6)
+
+`node tools/capture/figperf.mjs --dream` (software GL; the tool's own six spots, the same before and after, so in round
+6 "the green" is the village's east end and "the north houses" the chairs' staircase):
+
+| Scene | Draws (r5 → r6) | Triangles (r5 → r6) |
+|---|---|---|
+| Thornwick, the gate (the budget: ≤ 429, ≤ 725,000) | 426 | 722,529 |
+| Stillhome, the arrival (10, 81) | 143 → 193 | 332,816 → 421,538 |
+| Stillhome, the lane (30, 78) | 169 → 257 | 345,756 → 467,340 |
+| Stillhome, (62, 70) | 192 → 266 | 391,256 → 434,630 |
+| Stillhome, (64, 54) | 184 → 250 | 359,122 → 454,402 |
+| Stillhome, the orchard (72, 30) | 169 → 183 | 367,926 → 397,188 |
+| Stillhome, (104, 64) | 170 → 191 | 373,960 → 401,488 |
+
+- **Up 14–88 draws and 29,000–122,000 triangles, every spot still well under Thornwick's.** The most is in the village,
+  where most of it is now.
+- **Where it comes from:** Luminati's grass grows its tufts and flowers on its own tops (the triangles; our lawn had
+  none), and the pieces that move are kept out of the merge, a draw a material each (two chairs, the sunk house, four
+  lamps and the spoon).
+- **The motes** are particles in Luminati's pools; these counts don't split them out.
+- **Visibility:** 14 subjects, all wholly in view (above).
+
+### Scores (round 6)
+
+| | Round 5 | Round 6 | Why |
+|---|---|---|---|
+| The layout | 4 | 7 | A village at one end, landmarks in the open, a route to the boss. Still a lane through a lawn: no second street, no square |
+| The ground | 4 | 7 | Luminati's own grass and tufts, made wrong by its stripes, its lattice and the grade drained. It now reads as the same world as the Vale |
+| Motion | 2 | 6 | The chairs and the house found moved, the lamps leaning, the spoon. Subtle on purpose. Needs a phone to judge |
+| The motes | 3 | 6 | Visible at all three hours. Dark specks on dark grass at night still need the dim ones |
+| The fights | 3 | 7 | Half a minute to a minute each, the boss two to three, a lone hero loses. The boss's tells kill if ignored |
+
+### Still to do (round 7)
+
+1. **The owner's phone.** The motes, the moving pieces and the fights all need the owner's eye on the phone. The sheets
+   are from software GL.
+2. **The boss at 59** is a little easy for the right party (lowest 46 %) and a little hard for the owner's company (lost 2
+   in 6). Its tells don't take `from`, so the members' AI never steps out of a dread's tell, only the hero's own steps.
+   Making the AI see the dread's tells would split the two cases.
+3. **The Hush at 12** is a little easy (lowest 64 %).
+4. **The village** is one row along the lane. A second row behind, or a small square at the green, would make it more of
+   a place.
+5. **Carried over:** the oil far off, the cage's metal, the still smoke's trace, and the gates, the flower beds, the
+   shadow and the doorway.

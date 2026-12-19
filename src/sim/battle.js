@@ -51,7 +51,7 @@ import { gateShutOf, gateUp } from './world.js';
 import { LAMPS, lampOf, CAGE_KINDS, CAGE_PICKUP_S, CAGE_REACH, countOf, credit } from './lamps.js';
 import { HAZARD, hazardAt, openGround, edgeDistances, ageHazards, tellAt, inTell } from './hazards.js';
 import { RING, ringByCamp, hpStepOf } from './ring.js';
-import { campsOf, campNear, campUp, campState, campLevel, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
+import { campsOf, campNear, campUp, campState, campLevel, toughOf, gearOf, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
 import { makeCompany, makeRival } from './rivals.js';
 import { BOUT, modeOf, foeHpOf } from './modes.js';
 
@@ -316,7 +316,7 @@ export const DREAD = {
   rush:  { every: 8, wind: 1.2, reach: 9, r: 9, lane: 2.4, hurt: 0.18, knock: 0.6, lead: 0.5 },
   hush:  { every: 7, wind: 1.0, reach: 14, r: 3.4, hurt: 0.06, hushed: 2.2, lead: 0.4 },
   door:  { every: 8, wind: 1.3, reach: 8, r: 8, lane: 2.2, pull: 3.5, hurt: 0.08, knock: 1.4, lead: 0.45 },
-  words: { every: 9, wind: 1.5, reach: 13, r: 12, lane: 2.6, hurt: 0.22, echoes: 2, max: 4, lead: 0.6 },
+  words: { every: 9, wind: 1.5, reach: 13, r: 12, lane: 2.6, hurt: 0.32, echoes: 2, max: 4, lead: 0.6 },
 };
 export const ENEMY_KINDS = Object.keys(ENEMIES);
 /** (v1.87) the room a melee blow is struck across: every melee reach, the party's and every foe's, is this much longer than
@@ -999,11 +999,28 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const elite = band.elite && i === band.kinds.length - 1, [x, y] = postOf(c, i), [ox, oy] = isWalkable(w, x, y) ? [x, y] : openNear(w, x, y);
       const B = c.boss && k === c.boss ? BOSSES[k] : null;     // (a PROTOTYPE: the Lampdream's Last Word, a boss at its camp: its mechanic and its escort the band's)
       const u = foe(w, elite ? F.elite : k, b.level, ox, oy, premiumOf(b.level), elite, F, B);
+      if (c.tough) toughen(u, toughOf(c, b.level, b.gearK));             // (the Lampdream's: its fights a test at the dreamer's level)
       u.spawn = 0;                                             // (already out, at their posts or the hole: no rising)
     });
     if (c.boss && BOSSES[c.boss]) { b.boss = c.boss; b.bossUp = true; bus.emit('bossWave', { id: c.boss, name: BOSSES[c.boss].name }); }
     b.wave += 1;
     bus.emit('wave', { wave: b.wave, level: b.level, tide: 0, camp: c.id });
+  }
+  /** (a PROTOTYPE) a Lampdream camp's foe made tougher: [its health ×, its blows ×] (camps.js `tough`) @param {any} u @param {number[]} k */
+  function toughen(u, k) { u.hp = u.maxHp = Math.round(u.maxHp * k[0]); u.atk *= k[1]; }
+  // (a PROTOTYPE, docs/dream-region-proposal.md §7, round 6: "level 59 fights were easy") a Lampdream camp's dread, under
+  // `callAt` of its health, calls its Sleepers back (camps.js `again`): they rise round it, once a fight, at its level and
+  // toughness. No draw: where they rise is a ring round the dread
+  function campCall(w) {
+    const c = battle.camp, d = (w.enemies || []).find((e) => !e.idle && e.kind === c.band[0] && e.hp > 0 && !e.dead);
+    if (!d || d.hp > d.maxHp * (c.callAt || 0.5)) return;
+    battle.called = true;
+    const F = FAMILIES[c.family], came = [];
+    c.again.forEach((k, i) => {
+      const a = (i / c.again.length) * 2 * Math.PI, [x, y] = onFloor(w, d.x + cos(a) * 2.2, d.y + sin(a) * 2.2, d.x, d.y);
+      const u = foe(w, k, battle.level, x, y, premiumOf(battle.level), false, F); if (c.tough) toughen(u, toughOf(c, battle.level, battle.gearK)); came.push({ id: u.id, x: u.x, y: u.y });
+    });
+    bus.emit('dread', { t: 'call', id: d.dread || d.kind, by: d.id, x: d.x, y: d.y, reached: came });
   }
   // the Mere Tower's next wave (tower.js): a level-12 room's, TOUGH[n] strong, of its block's kind; every tenth a warden
   // and an escort of the block's. Its strength shows on the room pill as a tide would (b.tide).
@@ -1098,7 +1115,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; }
     const room = CAMP_ROOM(i);
     battle = { room, camp: c, t0: state.t, lastBlow: null, level: campLevel(state, c), wave: 0, lull: 0, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),   // (the Lampdream's at the hero's: camps.js campLevel)
-      tide: 0, boss: null, bossUp: false, quiet: false, lastSlain: null, hazards: [], flood: 0, edge: null, size: 'large' };
+      tide: 0, boss: null, bossUp: false, quiet: false, lastSlain: null, hazards: [], flood: 0, edge: null, size: 'large', gearK: c.meets ? gearOf(state.party) : 0 };
     w.enemies = []; w.projectiles = [];
     rng = mulberry32(streamSeed(seed ^ (room * 7919), 0xb477));
     bus.emit('battle', { on: true, room, level: battle.level, camp: c.id, stand: !!c.stand });
@@ -3522,6 +3539,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (calmT >= CAGE_PICKUP_S && inDungeon && alive(H)) pickCages(w, p);
     fight: if (battle) {   // (left at once if a tell's landing ends the fight: roomTells)
       ageHazards(battle, state.t);
+      if (battle.camp && battle.camp.again && !battle.called) campCall(w);   // (a PROTOTYPE: a dread at half its health calls its Sleepers back)
       // waves (a bout has none: its clock, boutTick)
       if (battle.bout) boutTick(dt);
       else if (battle.ring) ringTick(w, dt);                     // (the Ring has no waves: its clock, its tells, ringTick)

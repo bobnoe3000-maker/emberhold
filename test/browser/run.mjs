@@ -179,7 +179,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const before = await slotNow();   // (the slot as the menu's go saved it, on its way into the dream)
     const inDream = await p.evaluate(() => { const s = globalThis.__sim; return { region: s.world.region, kind: s.world.kind, name: s.state.party[0].name, lv: s.state.party[0].level, n: s.state.party.length, gold: s.state.counters.gold }; });
     const fight = await p.evaluate(() => {
-      const s = globalThis.__sim, p0 = s.state.player, c = { x: 90, y: 42, reach: 6 };   // (camps.js dream_wickwife)
+      const s = globalThis.__sim, p0 = s.state.player, c = { x: 82, y: 50, reach: 6 };   // (camps.js dream_wickwife)
       p0.x = p0.px = c.x; p0.y = p0.py = c.y + c.reach - 0.8; p0.path = null;
       for (let i = 0; i < 20 && !(s.battle && s.battle.camp); i++) s.tick();
       const b = s.battle, got = b && b.camp ? { camp: b.camp.id, level: b.level, foes: (s.world.enemies || []).filter((e) => !e.idle).map((e) => e.kind + e.lvl), xp0: s.state.party[0].xp } : null;
@@ -193,7 +193,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const after = await slotNow(), copy = await p.evaluate(() => { try { return sessionStorage.getItem('emberfall.dreamer'); } catch { return 'x'; } });
     check('dream: the menu\'s row says your company goes in, and nothing there is kept', /Your company goes in; nothing there is kept/.test(row || ''), row);
     check('dream: the menu hands the slot\'s company to the preview, and it wakes on Stillhome with it', /scene=overland&region=dream/.test(went) && handed && handed.slot === 3 && handed.lv === LV && inDream.region === 'dream' && inDream.kind === 'overland' && inDream.name === 'Dreamer' && inDream.lv === LV && inDream.n === 3 && inDream.gold === 4321, JSON.stringify({ went, handed, inDream }));
-    check('dream: walking into the Wickwife starts her fight at the hero\'s level, and it pays (in the dream)', !!fight && fight.camp === 'dream_wickwife' && fight.level === LV && fight.foes.includes('wickwife' + LV) && fight.xp > fight.xp0, JSON.stringify(fight));
+    check('dream: walking into the Wickwife starts her fight at the hero\'s level and two over (camps.js over), and it pays (in the dream)', !!fight && fight.camp === 'dream_wickwife' && fight.level === LV + 2 && fight.foes.includes('wickwife' + (LV + 2)) && fight.xp > fight.xp0, JSON.stringify(fight));
     check('dream: a fight in the dream, then Back to your game: the slot exactly as it was saved going in, the copy let go', !!before && after === before && copy === null, after === before ? `${(before || '').length} chars` : `${before} → ${after}`);
     check('dream: no page errors', errs.length === 0, errs.join(' | '));
     await b.close();

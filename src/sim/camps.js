@@ -19,7 +19,8 @@ import { hypot } from './detmath.js';
  * @typedef {{ id: string, region: string, kind: 'camp' | 'nest' | 'stand', name: string, x: number, y: number, reach: number,
  *   arena: number, level: number, family: string, band: string[], min?: number, elite: number, respawn: number,
  *   posts?: [number, number][], face?: [number, number], hole?: [number, number], dress?: [string, number, number][], ring?: string,
- *   stand?: { waves: number, quest: string, flag: string, from: [number, number], allies: string[] }, meets?: boolean, boss?: string }} Camp
+ *   stand?: { waves: number, quest: string, flag: string, from: [number, number], allies: string[] }, meets?: boolean, boss?: string,
+ *   over?: number, tough?: [number, number], ramp?: [number, number], gear?: [number, number], again?: string[], callAt?: number }} Camp
  */
 // (the owner, 2026-11-10: "increase the chase radius, I have to get right on top, and respawn should be half as fast as
 // in the dungeons. Same radius and respawn rate change for the rat nest": reach 7 → 12 and 5 → 10, the arenas with them;
@@ -34,6 +35,8 @@ export const REACH_WIDE = 21;
  *  through all of it); the dread at the middle, its Sleepers either side and a step toward the lane; the Last Word back
  *  a minute after it falls (the others a spawn point's RESPAWN) */
 const DREAM_REACH = 6, DREAM_BOSS_BACK = 60;
+/** (round 6: "level 59 fights were easy") the dream two levels over its dreamer, and each foe in it tougher (`tough`: [health ×, blows ×]) */
+const DREAM_OVER = 2;
 /** @type {[number, number][]} */
 const DREAM_POSTS = [[0, 0], [-1.8, 1.2], [1.8, 1.2]];
 /** every land's spawn points (each region's overland, outdoor.js; the Vale's two: GDD §10.3, world doc §3.1 v1.39)
@@ -195,16 +198,16 @@ export const CAMPS = [
   // the camera and its fight. The Last Word on the
   // green's north-east edge, its fight a boss's (`boss`: battle.js spawnCamp, its tell, its lane, its Sleepers rising), back a
   // while after it falls. On the dream land alone: no other land's spawn points or generation change.
-  { id: 'dream_wickwife', region: 'dream', kind: 'camp', name: 'The Wickwife', x: 90, y: 42, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
-    family: 'dream', band: ['wickwife', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
-  { id: 'dream_sheeted', region: 'dream', kind: 'camp', name: 'The Sheeted', x: 38, y: 89, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
-    family: 'dream', band: ['sheeted', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
-  { id: 'dream_hush', region: 'dream', kind: 'camp', name: 'The Hush', x: 100, y: 75, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
-    family: 'dream', band: ['hush', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
-  { id: 'dream_opendoor', region: 'dream', kind: 'camp', name: 'The Open Door', x: 64, y: 92, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
-    family: 'dream', band: ['opendoor', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
-  { id: 'dream_lastword', region: 'dream', kind: 'camp', name: 'The Last Word', x: 70, y: 56, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true, boss: 'the_last_word',
-    family: 'dream', band: ['the_last_word', 'sleeper', 'sleeper'], elite: 0, respawn: DREAM_BOSS_BACK, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_wickwife', region: 'dream', kind: 'camp', name: 'The Wickwife', x: 82, y: 50, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    over: DREAM_OVER, tough: [4, 0.8], again: ['sleeper', 'sleeper', 'sleeper'], family: 'dream', band: ['wickwife', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_sheeted', region: 'dream', kind: 'camp', name: 'The Sheeted', x: 30, y: 92, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    over: DREAM_OVER, tough: [5, 1.45], again: ['sleeper', 'sleeper'], family: 'dream', band: ['sheeted', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_hush', region: 'dream', kind: 'camp', name: 'The Hush', x: 50, y: 90, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    over: DREAM_OVER, tough: [3.6, 0.72], again: ['sleeper', 'sleeper', 'sleeper'], family: 'dream', band: ['hush', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_opendoor', region: 'dream', kind: 'camp', name: 'The Open Door', x: 100, y: 98, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    over: DREAM_OVER, tough: [5, 1.5], again: ['sleeper', 'sleeper'], family: 'dream', band: ['opendoor', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_lastword', region: 'dream', kind: 'camp', name: 'The Last Word', x: 116, y: 80, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true, boss: 'the_last_word',
+    over: 0, tough: [1.4, 1.4], ramp: [0.006, 0.0125], gear: [2.8, 0.2], family: 'dream', band: ['the_last_word', 'sleeper', 'sleeper'], elite: 0, respawn: DREAM_BOSS_BACK, posts: DREAM_POSTS, face: [0, 4] },
 ];
 export const CAMP_BY = Object.fromEntries(CAMPS.map((c) => [c.id, c]));
 /** a land's spawn points @param {string} region */
@@ -214,13 +217,30 @@ export const CAMP_ROOM = (i) => 9000 + i;
 
 /** the most a spawn point meeting its dreamer can be (the hero's level past it: this) */
 const MEET_MAX = 99;
-/** a spawn point's level: its own; one that `meets` its dreamer (the Lampdream's) the visiting hero's, so any company
- *  finds a fair fight in it (deterministic: the hero's level, nothing else) @param {any} state @param {Camp} c */
+/** a spawn point's level: its own; one that `meets` its dreamer (the Lampdream's) the visiting hero's and its `over`, so
+ *  any company finds a fight in it (deterministic: the hero's level, nothing else) @param {any} state @param {Camp} c */
 export const campLevel = (state, c) => {
   if (!c.meets) return c.level;
   const lv = state && state.party && state.party[0] && state.party[0].level;
-  return Number.isInteger(lv) && lv >= 1 ? Math.min(MEET_MAX, lv) : c.level;
+  return Number.isInteger(lv) && lv >= 1 ? Math.min(MEET_MAX, lv + (c.over || 0)) : c.level;
 };
+/** (a PROTOTYPE) a Lampdream camp's foes made tougher at a level: its `tough` [health ×, blows ×], each a little more past
+ *  level 12 (`ramp`: [health, blows] a level, the camps' 0.2 % and 0.3 %, the Last Word's its own), and more for a company
+ *  in better kit (`gear` × `g`, gearOf) (a strong company's kit and skills outgrow the dreads' plain scaling: at 59 the
+ *  right party held them a third longer than at 12 with the same `tough`) @param {Camp} c @param {number} lv
+ *  @param {number} [g] the company's kit, gearOf @returns {[number, number]} */
+export const toughOf = (c, lv, g = 0) => { const t = c.tough || [1, 1], r = c.ramp || [0.002, 0.003], k = c.gear || GEAR_K, up = Math.max(0, lv - 12); return [t[0] * (1 + r[0] * up) * (1 + k[0] * g), t[1] * (1 + r[1] * up) * (1 + k[1] * g)]; };
+/** how a company's worn kit runs past a plain kit at its level, 0 (common, never bettered) to 1: each worn piece its rarity
+ *  (fine 1, rare and heirloom 2) and its smith's steps (four of them a rarity), over 4, the company's mean. The dream meets its dreamer's
+ *  kit as well as its level (round 6: the owner's company of 58 in rare +5–9 held the dreads half as long as a party in
+ *  plain kit) @param {any[]} party */
+export function gearOf(party) {
+  let n = 0, k = 0;
+  for (const m of party || []) for (const it of Object.values((m && m.gear) || {})) { if (!it) continue; n++; k += Math.min(1, ((it.r === 'fine' ? 1 : it.r === 'rare' || it.r === 'heirloom' ? 2 : 0) + (Number.isFinite(it.up) ? it.up : 0) / 4) / 4); }
+  return n ? k / n : 0;
+}
+/** a camp's health and blows × (1 + this × gearOf): its `gear`, else these */
+const GEAR_K = [1.2, 0.8];
 /** a spawn point's saved state (absent: full) @param {any} state @param {string} id */
 export const campState = (state, id) => (state.camps && state.camps[id]) || { at: 0, n: 0 };
 /** is it full (its band there to fight) at the sim's time? @param {any} state @param {Camp} c */

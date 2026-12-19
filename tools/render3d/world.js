@@ -3859,6 +3859,13 @@ function buildRune(pieces) {
 // draw a material, the whole village. Each piece in its own frame: its middle on the ground at the origin, its front to +z
 // (the camera's side), turned `turn`.
 let dreamGlow = null, dreamVoid = null, dreamShade = null, dreamPool = null, dreamOil = null;
+// (round 6, the owner: "odd item like chairs or lamps move a bit") the pieces that move, presentation only (no sim state):
+// each kept out of the merge (`userData.dynamic`), moved by dreamMove each frame with nothing allocated. A big chair, the
+// chairs' staircase's top chair: set at another angle, up to twenty degrees off, each time they leave the frame (you
+// notice on a second look; a first try at three to seven degrees wasn't seen side by side); the sunk cottage a tenth
+// deeper each time, to two-thirds of a unit; the bent lamps leaning toward the hero when near, seven degrees over,
+// creeping at two degrees a second; the teacup's spoon stirring, a turn a minute
+const dreamMovers = [], _dmS = new THREE.Sphere(), DM_TURNS = [0.2, -0.14, 0.34, 0.06, -0.26, 0.14];
 const DR = { PLASTER: [0.9, 0.87, 0.8], OAK: [0.56, 0.47, 0.4], OAKD: [0.4, 0.34, 0.3], THATCH: [0.84, 0.76, 0.6],
   STONE: [0.78, 0.76, 0.74], IRON: [0.34, 0.33, 0.36], BARK: [0.74, 0.66, 0.6], LINEN: [0.92, 0.9, 0.86], HAY: [0.95, 0.84, 0.6],
   BRUISE: [0.5, 0.36, 0.58], STEM: [0.44, 0.52, 0.36], LEAF: [0.92, 0.74, 0.44], PORCELAIN: [1.16, 1.14, 1.09], TEA: [0.3, 0.18, 0.1],
@@ -3929,6 +3936,9 @@ function buildDream(pieces) {
   dreamMats();
   const f = game.world.factory, b = f.builder(), bn = f.builder(), out = new THREE.Group(); out.name = 'ember:dream';
   const T = (c, fn) => b.tinted(c, fn), props = [], frames = [];
+  dreamMovers.length = 0;
+  /** a piece that moves (dreamMove): out of the merge, its middle and radius for the frame's test, `turn` its piece's */
+  const mover = (kind, obj, r, turn = 0) => { obj.userData.dynamic = true; dreamMovers.push({ kind, obj, r, turn, at: new THREE.Vector3(), base: 0, n: 0, seen: true }); return obj; };
   const leafMat = f.foliageMaterial('leaves', { billboard: true }), cage = b.mat('metal', { fog: false });   // (Luminati's own leaf cards; its iron, out of the haze so the cage stands over the land)
   // a path of tubes through points (a twisting trunk, a finger), its radius eased from r0 to r1
   const limbs = (bb, mat, pts, r0, r1, seg = 7) => { for (let i = 0; i + 1 < pts.length; i++) { const k0 = i / (pts.length - 1), k1 = (i + 1) / (pts.length - 1); bb.tube(mat, pts[i], pts[i + 1], r0 + (r1 - r0) * k0, r0 + (r1 - r0) * k1, { segments: seg }); if (i) ball(bb, mat, pts[i], r0 + (r1 - r0) * k0, 1, seg); } };
@@ -4004,9 +4014,9 @@ function buildDream(pieces) {
     } else if (p.k === 'sunkhouse') {
       // Luminati's cottage sunk in the lawn to its eaves, as if the grass were water: its roof, its chimney and the tops of
       // its windows above it; the lawn rippled round it in rings, the ripples stopped (scale, gravity, stillness)
-      stand(pg, house({ seed: p.seed || 5, chimneySide: 1, door: 'back' }), [0, -2.45, 0]);   // (its eaves a step over the lawn, the windows' lintels a sliver above it: at 2.15 the walls showed, a low cottage, not a sunk one)
+      mover('sink', stand(pg, house({ seed: p.seed || 5, chimneySide: 1, door: 'back' }), [0, -2.45, 0]), 5.5);   // (its eaves a step over the lawn, the windows' lintels a sliver above it: at 2.15 the walls showed, a low cottage, not a sunk one)
       for (const [r0, r1, a] of [[3.3, 3.55, 0.5], [4.3, 4.5, 0.36], [5.4, 5.55, 0.22]]) bn.lathe(dreamShade, [{ y: 0.03, r: r1 }, { y: 0.03, r: r0 }], { segments: 40, scale: [1, 1, 0.78], color: [a, a, a] });
-      T([1.1, 1.12, 1.0], () => { for (const r of [3.45, 4.42]) b.lathe('dream_lawn', [{ y: 0.0, r: r + 0.12 }, { y: 0.07, r }, { y: 0.0, r: r - 0.12 }], { segments: 40, scale: [1, 1, 0.78] }); });   // (the ripples' crests)
+      T([1.1, 1.12, 1.0], () => { for (const r of [3.45, 4.42]) b.lathe('grass', [{ y: 0.0, r: r + 0.12 }, { y: 0.07, r }, { y: 0.0, r: r - 0.12 }], { segments: 40, scale: [1, 1, 0.78] }); });   // (the ripples' crests: Luminati's grass, round 6)
     } else if (p.k === 'teacup') {
       // a teacup and its saucer the size of a hand cart, cold tea in it, a spoon left in (scale). Luminati has no crockery:
       // ours, in its lime-wash glazed white and its metal
@@ -4017,7 +4027,8 @@ function buildDream(pieces) {
       });
       T([0.42, 0.34, 0.62], () => { b.lathe('plaster', [{ y: 1.2, r: 1.38 }, { y: 1.3, r: 1.42 }], { segments: 28 }); b.lathe('plaster', [{ y: 0.13, r: 2.02 }, { y: 0.16, r: 2.12 }], { segments: 28 }); });   // (the bruise-blue band round each)
       T(DR.TEA, () => b.lathe('dirt', [{ y: 1.36, r: 1.34 }, { y: 1.37, r: 0 }], { segments: 28 }));
-      T(DR.IRON, () => { b.tube('metal', [0.3, 1.25, 0.2], [-0.6, 2.4, -0.4], 0.05, 0.04, { segments: 6 }); ball(b, 'metal', [-0.65, 2.48, -0.43], 0.14, 0.5); });
+      { const sb = f.builder(); sb.tinted(DR.IRON, () => { sb.tube('metal', [0.3, 1.25, 0.2], [-0.6, 2.4, -0.4], 0.05, 0.04, { segments: 6 }); ball(sb, 'metal', [-0.65, 2.48, -0.43], 0.14, 0.5); });   // (the spoon on its own, stirring: dreamMove)
+        const sg = sb.build('ember:dream:spoon'); f.track(sg.geometries); const spin = new THREE.Group(); spin.add(sg.group); pg.add(spin); mover('spin', spin, 2.5); }
     } else if (p.k === 'boots') {
       // a pair of a carter's boots the size of a hay wain, side by side, unlaced, the laces out on the lawn (scale). No
       // boots in Luminati: ours, in its lime-wash stained to leather, its dark planks for the soles and its rope
@@ -4040,7 +4051,7 @@ function buildDream(pieces) {
       // the last one's seat and a step on, up past the cottages' roofs, and nothing at the top (scale, gravity). Round 3's
       // at 1.7 read as a toy on the lawn
       const S = 3.2, step = (0.47 + 0.03) * S;
-      for (let k = 0; k < 6; k++) stand(pg, f.chair(0, 0, 0, { seed: 4 }), [-1.2 + k * 0.55, k * step, 0.3 - k * 0.2], [0, k % 2 ? 0.1 : -0.08, 0], S);
+      for (let k = 0; k < 6; k++) { const o = stand(pg, f.chair(0, 0, 0, { seed: 4 }), [-1.2 + k * 0.55, k * step, 0.3 - k * 0.2], [0, k % 2 ? 0.1 : -0.08, 0], S); if (k === 5) mover('turn', o, 3); }   // (the top one turns)
     } else if (p.k === 'flowergrid') {
       // a bed in the lawn of flowers in perfect rows, six by five, every head turned to look at you: a crowd
       // (repetition, attention)
@@ -4071,7 +4082,7 @@ function buildDream(pieces) {
     } else if (p.k === 'bigchair') {
       // Luminati's kitchen chair the size of a cottage, pulled out from no table (one wrongness: scale). Its seat a man
       // and a half up
-      stand(pg, f.chair(0, 0, 0, { seed: 4 }), [0, 0, 0], [0, 0, 0], 6);
+      mover('turn', stand(pg, f.chair(0, 0, 0, { seed: 4 }), [0, 0, 0], [0, 0, 0], 6), 4.5);
     } else if (p.k === 'bed') {
       // Luminati's bed in the meadow, made, plum, turned down, nobody in it (wrong place)
       stand(pg, f.bed(0, 0, 0, { width: 1.2, length: 2.2, blanket: 'plum', seed: 2 }), [0, 0, 0], [0, Math.PI, 0]);
@@ -4093,7 +4104,7 @@ function buildDream(pieces) {
       // (bent south-west, across the camera's line, whatever the piece's turn: bent toward the camera it read as a short
       // straight post)
       const yaw = BENT_YAW - (p.turn || 0), L = bendAt(BEND_HP + 0.45 - BEND_Y);
-      stand(pg, r, [0, 0, 0], [0, yaw, 0]);
+      const lean = new THREE.Group(); pg.add(lean); stand(lean, r, [0, 0, 0], [0, yaw, 0]); mover('lean', lean, 3.5, p.turn || 0);   // (leaning toward the hero: dreamMove)
       bn.push([0, 0, 0], [0, yaw, 0]); bn.quad(dreamPool, [[L.x - 1.5, 0.03, 1.5], [L.x + 1.5, 0.03, 1.5], [L.x + 1.5, 0.03, -1.5], [L.x - 1.5, 0.03, -1.5]], [[0, 0], [1, 0], [1, 1], [0, 1]]); bn.pop();
     } else if (p.k === 'signpost') {
       // the green's signpost, a man and a half tall, and every one of its four arms pointing the same way: back down the lane
@@ -4172,10 +4183,31 @@ function buildDream(pieces) {
   f.track(mb.geometries); f.track(ml.geometries); out.add(mb.group, ml.group);
   out.updateMatrixWorld(true);
   // every static mesh of every piece, Luminati's and ours, merged by material (the leaf cards keep theirs: they turn to the camera)
-  const merged = f.mergeStatic([...frames, mb.group, ml.group], { name: 'ember:dream:static' });
+  for (const q of dreamMovers) { q.obj.getWorldPosition(q.at); q.at.y += q.r * 0.5; q.base = q.kind === 'sink' ? q.obj.position.y : q.obj.rotation.y; }
+  const merged = f.mergeStatic([...frames, mb.group, ml.group], { name: 'ember:dream:static' });   // (the movers' own meshes kept out: userData.dynamic)
   out.add(merged.object);
-  out.dispose = () => { merged.dispose(); for (const r of props) r.dispose(); out.traverse((o) => { if (o.isMesh && f._geometries.has(o.geometry)) { o.geometry.dispose(); f._geometries.delete(o.geometry); } }); };
+  out.dispose = () => { dreamMovers.length = 0; merged.dispose(); for (const r of props) r.dispose(); out.traverse((o) => { if (o.isMesh && f._geometries.has(o.geometry)) { o.geometry.dispose(); f._geometries.delete(o.geometry); } }); };
   return out;
+}
+/** (round 6) the Lampdream's pieces that move (dreamMovers), this frame: presentation only, nothing allocated. `frustum`
+ *  the camera's this frame; `hero` [x, z] or null @param {number} dt @param {number[] | null} hero @param {THREE.Frustum} frustum */
+function dreamMove(dt, hero, frustum) {
+  for (const q of dreamMovers) {
+    _dmS.center.copy(q.at); _dmS.radius = q.r; const seen = frustum.intersectsSphere(_dmS), o = q.obj;
+    if (q.kind === 'spin') o.rotation.y += dt * 0.105;                                     // (the spoon stirring: a turn a minute)
+    else if (q.kind === 'lean') {
+      // toward the hero, near: seven degrees over, crept at 0.035 rad a second, in the piece's own frame (its `turn`)
+      let tx = 0, tz = 0;
+      if (hero) { const dx = hero[0] - q.at.x, dz = hero[1] - q.at.z, d = Math.hypot(dx, dz);
+        if (d < 16 && d > 0.5) { const c = Math.cos(q.turn), sn = Math.sin(q.turn), lx = dx * c - dz * sn, lz = dx * sn + dz * c; tx = 0.12 * lz / d; tz = -0.12 * lx / d; } }
+      const st = 0.035 * dt; o.rotation.x += Math.max(-st, Math.min(st, tx - o.rotation.x)); o.rotation.z += Math.max(-st, Math.min(st, tz - o.rotation.z));
+    } else if (!seen && q.seen) {                                                           // (just out of the frame: a step on, out of sight)
+      q.n++;
+      if (q.kind === 'turn') o.rotation.y = q.base + DM_TURNS[q.n % DM_TURNS.length];
+      else if (q.kind === 'sink') o.position.y = q.base - Math.min(0.65, 0.1 * q.n);
+    }
+    q.seen = seen;
+  }
 }
 /** the glassed pilgrims this frame: one the sim has woken (its prop gone) hidden; one the glass is cracking on (a 'choir'
  *  tell at its tile) shivering, its glass burning up toward the wake @param {string[] | null} gone @param {any[]} tells @param {number} dt */
@@ -4628,6 +4660,10 @@ function skyFor(lv, region) {
   const Bl = game.postfx?.settings?.bloom, Df = game.postfx?.settings?.dof;
   if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : {}); }
   if (Df) { tiltOwn ??= Df.tiltShift; Df.tiltShift = env.dream ? DREAM_TILT : tiltOwn; }
+  // (round 6: the grade's saturation is Luminati's weather's, set again from its tuning every frame (Weather.update): the
+  // dream's never stuck, and the drained land was only ever our lawn's own colour. The dream's through the tuning; every
+  // other level's as it was)
+  const WT = game.weather?.tuning; if (WT && env.dream) { satOwn ??= WT.gradeSaturation; WT.gradeSaturation = DREAM_GRADE.saturation; } else if (WT && satOwn !== null) { WT.gradeSaturation = satOwn; satOwn = null; }   // (another land's untouched unless the dream changed it)
   graded = region === 'vale' && !env.interior; gradedReach = ash; gradedHeights = region === 'heights' && !env.interior && !env.pass;
   const land = !env.interior && env.border === 'forest' && !env.climate && !env.season && LAND_NIGHTS[region] ? region : null;   // (the land and the towns, never a dungeon: theirs are border 'none')
   gradedLand = land ? LAND_NIGHTS[land] : null;
@@ -4688,13 +4724,13 @@ const DREAM_KEYFRAMES = DEFAULT_KEYFRAMES.map((f) => {
     sun: mixHex(mixHex(f.sun, '#ffd8a0', 0.7 * d), '#c0a0c8', 0.85 * n), sunI: f.sunI * 0.62, hemiSky: mixHex(mixHex(f.hemiSky, '#d8c49e', 0.65 * d), '#6a4c74', 0.85 * n), hemiGround: mixHex(f.hemiGround, '#5c4664', 0.7),
     hemiI: f.hemiI * (1.18 - 0.1 * n), fog: f.fog * 0.7, clouds: 0 };
 });
-const DREAM_GRADE = { saturation: 0.55, exposure: 0.94, contrast: 0.94, vignette: 0.68, shadowsTint: [0.045, 0.006, 0.06],   // (round 1: the shadows' navy Luminati's own grade adds, toward the bruise)
+const DREAM_GRADE = { saturation: 0.5, exposure: 0.92, contrast: 0.94, vignette: 0.68, shadowsTint: [0.045, 0.006, 0.06],   // (round 1: the shadows' navy Luminati's own grade adds, toward the bruise)
   vignetteColor: [0.09, 0.02, 0.1], highlightsTint: [0.08, 0.04, -0.03], grain: 0.06, chromaticAberration: 0.004 };   // (round 4, Luminati's post through its settings: the frame's edge closing in bruise, the lights tallow, a little grain and a lens's fringe, as through old glass)
 /** (round 4) Luminati's bloom on the dream's lights: the lamps' tallow and the lit windows haloed, as a lamp seen through
  *  its glass; and its tilt-shift band narrower, the top and bottom of the frame softer (a dream's edges). Kept for the
  *  dream alone: every other level's are as they were (`bloomOwn`, `tiltOwn`) */
 const DREAM_BLOOM = { strength: 0.85, threshold: 0.68, warmth: 0.55 }, DREAM_TILT = 0.7;
-let bloomOwn = null, tiltOwn = null;
+let bloomOwn = null, tiltOwn = null, satOwn = null;
 let dreamOn = false;
    // (round 5: the references' saturated blues; darker toward the frame's edges)   // (round 1: at 1.6 the cloud swallowed the ledges' faces)
 // the Ashwater murky (slate over rust silt, not a mountain stream's blue); the land past the map's edge in cracked dark
@@ -7033,6 +7069,7 @@ const api = {
     figSeen++; figNow = performance.now(); figCulled = 0;
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
+    if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
