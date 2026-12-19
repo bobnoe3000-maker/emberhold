@@ -1,0 +1,221 @@
+# Art critic pass: the Lampdream (a prototype)
+
+*2026-12-19 · **Prototype**: the region and its dreads are in [dream-region-proposal.md](./dream-region-proposal.md).
+Two rounds: captured, scored, fixed, captured again.*
+
+The owner: *"…similar but uncanny trees, buildings, objects.. like a fever dream. And a new class of nightmare NPCs..
+come up with 5 frightening NPCs. Do a critic pass on all of this.. show me"*
+
+## How it was measured
+
+- **The land.** `node tools/capture/rig.mjs <shots.json> --sheet --base http://localhost:8084`: eight spots in
+  Stillhome at day, dusk and night (`scene: overland, region: dream`), and the Vale's land at Thornwick at the same three
+  hours, the same camera, as the reference. The phone frame is 390 × 844.
+- **The dreads.** `node tools/actor-lab/creatures-sheet.cjs … --only wickwifef,sheetedf,hushf,opendoorf,lastwordf`: each
+  beside the KayKit knight at its height in the game, at idle, its tell (Cast) and its blow (Heavy). In the game,
+  `node tools/capture/stage.mjs --show cast …`: the five, the Sleeper, the knight, a skeleton warrior and the wraith in a
+  Barrows room at the game's scale, idle, cast and heavy.
+- **The tells.** `stage.mjs --show fx --foes wickwife,sheeted,hush,opendoor --lv 12` and `--bosses the_last_word`: a
+  real fight against a quiet party, from each one's first tell, +0 to 1.3 s (1.8 s for the boss).
+- **The cost.** `node tools/capture/figperf.mjs --dream`: draws and triangles a frame, counted at the WebGL context, at
+  five spots, against Thornwick's gate. The uncanny pieces' own group was counted in the page (its meshes and triangles).
+- **Scores, 1–10.** **Read**: the silhouette at play size, and whether it reads at all from the game's camera.
+  **Uncanny**: the one or two wrong things read, and nothing else is wrong. **Fit**: it sits in the game's look, Luminati
+  and the KayKit cast. **Cost**: 10 is free on the owner's phone. The mean is the score.
+
+## Round 1
+
+![Round 1 against round 2: the green by day, the north houses, the orchard, the meadow at dusk, the green by night](img/dream/land-before-after.jpg)
+
+### The region as a whole, against the Vale
+
+**4.5.** At the game's camera Stillhome read as **the Vale on a summer day in a haze**. Luminati's bright grass and its
+speckle of flower tufts covered half of every frame. The top of the frame was a dull haze. At dusk it was the Vale's
+golden hour. At night it was Luminati's saturated navy. Nothing in the frame said *dream*, except a piece when it was big
+enough to read. Most weren't.
+
+### The pieces
+
+| Piece | Read | Uncanny | Fit | Cost | Mean | What didn't work |
+|---|---|---|---|---|---|---|
+| The twins | 7 | 5 | 9 | 9 | 7.5 | Luminati's own cottage three times. The repetition reads only when two are in the frame |
+| The flower beds | 2 | 2 | 6 | 8 | 4.5 | Twelve small heads a speckle. "Facing you" can't read at 56 px |
+| The wax house | 6 | 3 | 7 | 8 | 6.0 | A sag of 0.55 and drips of half a unit: **any red roof** |
+| The tall-door house | 7 | 7 | 7 | 9 | 7.5 | Reads, but first as a chimney or a tower |
+| The smoke house | 7 | 6 | 7 | 8 | 7.0 | The column reads at once. The light on the grass read as **yellow paint**, a flat decal |
+| The door well | 6 | 3 | 7 | 9 | 6.3 | A well. Its little door is a few pixels |
+| The big chair | 7 | 7 | 7 | 9 | 7.5 | Reads as a chair, too big |
+| The bed | 5 | 6 | 8 | 10 | 7.3 | Small, but a bed in a field reads |
+| The loop fence | 3 | 2 | 6 | 8 | 4.8 | Dark posts on dark grass: a **scribble** |
+| The wall and its cart | 5 | 4 | 6 | 9 | 6.0 | A box stuck to a wall. "Gravity" doesn't come through |
+| The steps | 7 | 6 | 7 | 9 | 7.3 | Read |
+| The bent lamps | 4 | 2 | 7 | 9 | 5.5 | A gentle bend read as a **straight post** |
+| The signpost | 2 | 1 | 6 | 10 | 4.8 | Arms turned to the camera are seen end on: **nothing** |
+| The gates | 3 | 3 | 6 | 9 | 5.3 | Brown on green, thin. Posts |
+| The hay table | 6 | 6 | 7 | 9 | 7.0 | Reads as a stall at first |
+| The washing line | 5 | 4 | 7 | 9 | 6.3 | The faces in the sheets don't read at play size |
+| The hand oaks | 7 | 7 | 6 | 7 | 6.8 | The hand reads. The leaf clumps on the fingertips are green balls |
+| The shadow | 4 | 5 | 7 | 10 | 6.5 | A dark streak on the lane. It works when you notice it |
+| The orchard | 6 | 2 | 8 | 7 | 5.8 | Nine tiles apart, the crowns ran together: **a wood**. The sameness was lost |
+| The ground (Luminati's grass) | — | 2 | 8 | 8 | — | Bright green and a speckle of flowers: summer, not "too even" |
+
+### The dreads (round 1)
+
+![Round 1: the model sheet](img/dream/dreads-sheet-r1.jpg)
+
+![Round 1 in the game, idle, cast and heavy, beside the knight, a skeleton warrior and the wraith](img/dream/dreads-in-game-r1.jpg)
+
+| Dread | Read | Uncanny | Fit | Cost | Mean | What didn't work |
+|---|---|---|---|---|---|---|
+| The Wickwife | 5 | 8 | 7 | 10 | 7.5 | The dress near black: on a dark floor only the arms and the cage read. The cage is small and its flame a spark |
+| The Sheeted | 4 | 3 | 6 | 8 | 5.3 | Its heads were **balls sat on top** of the sheet, faces like ducks' bills. The hem flared out into a **hat's brim**. The roll showed the hollow underneath |
+| The Hush | 8 | 8 | 7 | 10 | 8.3 | Reads; the pose carries. The dent doesn't show at 56 px |
+| The Open Door | 3 | 4 | 7 | 10 | 6.0 | A bug: the leaf was built at the origin and lay on the floor in front of it |
+| The Last Word | 8 | 7 | 7 | 10 | 8.0 | Reads: two men tall, the dark hood. The mouth is small |
+| The Sleeper | 6 | 2 | 9 | 9 | 6.5 | A villager in a grey dress. Nothing says asleep |
+
+### The tells (round 1)
+
+![Round 1: each dread's first tell in a real fight](img/dream/tells-r1.jpg)
+
+- **Wickwife (7):** the cone fills under her and lands white.
+- **Sheeted (7):** its lane is plain, and the rush carries it to the lane's end.
+- **Open Door (7):** the lane's marks run back toward the door, then the slam.
+- **Hush (3):** every Hush in the wave started its tell on the same tick (each one's first at half its interval), so the
+  room's five blinked at once onto the healer. The grey ring was lost under them and the crop missed it.
+
+### Cost (round 1)
+
+Not measured with figperf in round 1. The pieces were already merged by material into one group (one draw a material),
+which round 2 measures.
+
+## What changed
+
+**The land** (`tools/render3d/world.js`, `src/render3d/convert.js`, `src/sim/dream.js`):
+1. **The ground:** a lawn of its own (`dream_lawn`): too even, mown in broad stripes nobody mowed, drained to olive.
+   Luminati grows its tufts only on its own grass tops, so the speckle is gone.
+2. **The grade:** saturation 0.62 → 0.55, the near-blacks toward the bruise (`shadowsTint`), the night's fill, moon and
+   sky toward violet (`DREAM_KEYFRAMES`). (The haze was thinned before round 1's captures: at 1.7× the base fog the top
+   half of the first test frame was milk; 0.7× since.)
+3. **The lamp's cage:** sixteen bars of pale iron past the north and west edges, leaning in, out of the haze
+   (`fog: false`): the one thing every northward frame has that the Vale doesn't.
+4. **The wax house:** the sag doubled (1.05), the drips 0.7–2.2 units, the beads bigger.
+5. **The bent lamps:** over like a reed in a flood: up 3.9 and the lamp hung 2.15 out at head height, thicker iron.
+6. **The signpost:** a man and a half tall, its four arms all pointing back the way you came (west), arrowheads on.
+7. **The flower beds:** seven tall flowers each, their heads big, every face to the camera, a dark bruise middle.
+8. **The loop fence** whitewashed and taller, three rails. **The gates** weathered silver-grey and taller.
+9. **The light on the grass:** a soft radial falloff (an alpha map), not a flat decal; under the lamps a square of it.
+10. **The orchard:** twelve apart, three by four. The sameness reads.
+11. **The dreads stood about** off the lane (the Sleepers had stood on it).
+
+**The dreads** (`tools/actor-lab/creatures.js`; rebaked, `models.mjs`):
+1. **The Open Door:** the leaf built round its hinge (the bug).
+2. **The Sheeted:** the heads now push the sheet up from under it, each head's cloth on its own bone so they shift.
+   The faces are the cloth's own shape (a brow, a nose, an open mouth's hollow, darker in the hollows). The hem hangs as
+   a skirt to the ankles, and a crowd of bare feet shows out from under it. The rush is a surge along the lane, low and
+   long, no pitch: pitched, it showed the hollow. The grey is a step darker.
+3. **The Wickwife:** the dress a bruise-grey (`#4a4252`), the cage a third bigger, the flame twice the size.
+
+**The tells** (`src/sim/battle.js`): each dread's first tell is staggered by who it is (0.35–0.85 of its interval), so a
+wave's don't all go at once.
+
+## Round 2
+
+![The Vale and Stillhome at the same camera, round 2](img/dream/vale-vs-stillhome.jpg)
+
+### The region as a whole
+
+**7.0.** It no longer reads as the Vale. By day it's a drained, too-even lawn under a lamp's amber, a hamlet with its
+roofs melting, its lamps bent and lit at noon, figures standing where nobody should. At dusk the cage's long shadows
+reach across the meadow from nothing you can see in the frame: an accident of the build, and the most unsettling thing
+in it. By night it's a bruise, with the lamps' tallow the only warm light. It's still a Vale hamlet: the brief's
+"almost right".
+
+### The pieces
+
+| Piece | Round 1 | Round 2 | Read · Uncanny · Fit · Cost now | Still wrong |
+|---|---|---|---|---|
+| The twins | 7.5 | 7.8 | 7 · 6 · 9 · 9 | The repetition is clearer beside the identical beds; it still needs two in the frame |
+| The flower beds | 4.5 | 6.5 | 6 · 6 · 7 · 7 | A crowd of pale heads reads; "watching" only half reads at play size |
+| The wax house | 6.0 | 7.8 | 8 · 8 · 7 · 8 | Reads at once. The walls stand straight under it: a slump of the walls would finish it |
+| The tall-door house | 7.5 | 7.5 | 7 · 7 · 7 · 9 | Not changed. It reads as a tower first |
+| The smoke house | 7.0 | 7.8 | 7 · 8 · 8 · 8 | The falling-in light reads by dusk. By day it's soft |
+| The door well | 6.3 | 6.3 | 6 · 3 · 7 · 9 | **Not fixed:** the door is too small for play size |
+| The big chair | 7.5 | 7.5 | 7 · 7 · 7 · 9 | — |
+| The bed | 7.3 | 7.3 | 5 · 6 · 8 · 10 | — |
+| The loop fence | 4.8 | 5.3 | 4 · 4 · 6 · 7 | **Still a scribble.** Luminati's `fence_wood` is red-brown under any tint; it needs its own pale rail |
+| The wall and its cart | 6.0 | 6.0 | 5 · 4 · 6 · 9 | **Not fixed:** reads as a box on a wall |
+| The steps | 7.3 | 7.3 | 7 · 6 · 7 · 9 | — |
+| The bent lamps | 5.5 | 7.8 | 7 · 8 · 7 · 9 | A shepherd's crook over the lane, lit at noon |
+| The signpost | 4.8 | 7.0 | 7 · 6 · 7 · 8 | Reads as a signpost; "all one way" reads when you look |
+| The gates | 5.3 | 6.0 | 5 · 5 · 6 · 8 | Three gates in a row read from the path only |
+| The hay table | 7.0 | 7.0 | 6 · 6 · 7 · 9 | — |
+| The washing line | 6.3 | 6.3 | 5 · 4 · 7 · 9 | **Not fixed:** the faces in the sheets don't read at play size |
+| The hand oaks | 6.8 | 6.8 | 7 · 7 · 6 · 7 | The fingertip leaves are still green balls |
+| The shadow | 6.5 | 6.5 | 4 · 5 · 7 · 10 | — |
+| The orchard | 5.8 | 7.5 | 7 · 7 · 8 · 8 | One tree in rows: the sameness reads |
+| The lamp's cage | — | 6.3 | 5 · 7 · 6 · 7 | The depth of field's blur softens it at the frame's top. Seen mostly from the north half |
+| The ground | 2 (uncanny) | 6.8 | — · 7 · 6 · 7 | Too even, as asked, but drab. The stripes can read as a texture's seam |
+
+### The dreads
+
+![Round 2: the model sheet](img/dream/dreads-sheet-r2.jpg)
+
+![Round 2 in the game](img/dream/dreads-in-game-r2.jpg)
+
+| Dread | Round 1 | Round 2 | Read · Uncanny · Fit · Cost now | Still wrong |
+|---|---|---|---|---|
+| The Wickwife | 7.5 | 8.3 | 7 · 8 · 8 · 10 | The shears are thin at 56 px |
+| The Sheeted | 5.3 | 7.0 | 6 · 7 · 7 · 8 | A sheet on many feet. The heads are faint bumps from the camera's height |
+| The Hush | 8.3 | 8.3 | 8 · 8 · 7 · 10 | The dent is still too small to see |
+| The Open Door | 6.0 | 8.5 | 8 · 9 · 7 · 10 | **Seen edge on** (facing across the screen) it's a stick on legs |
+| The Last Word | 8.0 | 8.0 | 8 · 7 · 7 · 10 | The mouth is small in the hood |
+| The Sleeper | 6.5 | 6.5 | 6 · 2 · 9 · 9 | **Not fixed:** reads as a villager, not a sleepwalker |
+
+Cost: the Wickwife 2,316 triangles, 2 draws; the Sheeted 5,226, 1; the Hush 1,966, 1; the Open Door 1,108, 2; the Last
+Word 2,276, 1. Every one is under the goblin's 10,884. A room of five Sheeted is about 26,000 skinned triangles.
+
+### The tells
+
+![Round 2: each dread's first tell in a real fight](img/dream/tells-r2.jpg)
+
+![The Last Word: the hood draws in, the words down their lane, the Sleepers up along it](img/dream/last-word-words.jpg)
+
+- **Hush 3 → 6:** staggered now, each tell its own. The ring reads (an orange rim round a grey fill when it lands).
+  There's no flash for the blink: it just arrives.
+- **The Last Word (new, 7):** the hood draws in and the lane fills in ash grey with the red at its edge. It lands white,
+  and two Sleepers stand up in the lane.
+- Wickwife 7, Sheeted 7, Open Door 7: as round 1.
+
+### Cost (round 2)
+
+`node tools/capture/figperf.mjs --dream` (software GL on the cloud box: the draws and triangles are what matter, not the
+frame times):
+
+| Scene | Draws | Triangles | Figures (models) |
+|---|---|---|---|
+| Thornwick, the gate (the budget) | 426 | 722,529 | 17 |
+| Stillhome, the lane | 121 | 356,098 | 4 |
+| Stillhome, the green | 146 | 393,868 | 3 |
+| Stillhome, the north houses | 148 | 421,066 | 5 |
+| Stillhome, the orchard | 126 | 354,238 | 4 |
+| Stillhome, the field edge | 129 | 354,302 | 4 |
+
+Every uncanny piece together is one group, merged by material: **25 meshes, 29,764 triangles** (the hand oaks' bark
+7,686; the custom materials, the smoke and the cage's iron, 8,512). Stillhome is well inside Thornwick's gate: at most
+148 draws against 429, and 421,066 triangles against 725,000. Not measured on a phone.
+
+## Still to do (round 3)
+
+1. **What's too small for play size:** the well's door, the sheets' faces, the Hush's dent, the Last Word's mouth. Scale
+   them up, or let them go.
+2. **The loop fence and the wall's cart** don't land. The fence wants a pale rail of its own (not Luminati's
+   `fence_wood`). The cart wants its wheels and shafts to read: bigger, and the wall lower.
+3. **The Open Door edge on:** give the frame depth (a step, a porch roof), or keep it facing a little toward the camera.
+4. **The Sleepers** want a sleepwalker's walk: arms out, eyes shut.
+5. **The south edge:** Luminati's outer scenery (its border trees, green and autumn orange) is the most saturated thing
+   in the bottom of every south-facing frame. It needs the dream's own (the same tree cloned, drained) or none.
+6. **The lawn's stripes** can read as a seam. They could be wider, or broken by a mower's turn at the lane.
+7. **Stillness in motion:** the wind is held at 0 (`gradeByHour`), but no motion trace was taken. Nothing was checked
+   in motion.
+8. **On a phone:** nothing here has been seen on the owner's phone.
