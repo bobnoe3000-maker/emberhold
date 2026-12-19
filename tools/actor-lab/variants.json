@@ -12558,7 +12558,7 @@
  {
   "id": "NSL1",
   "cls": "NPC",
-  "label": "A Sleeper \u00b7 the Lampdream's (a prototype): a villager in a nightgown, walking with her eyes shut (npc_villager_1 in a grey-white nightgown)",
+  "label": "A Sleeper \u00b7 the Lampdream's (a prototype): a villager in a nightgown, walking with her eyes shut (npc_villager_1 in a dark nightgown, her face pale over it)",
   "model": "Rogue",
   "show": [],
   "swatches": [
@@ -12568,8 +12568,8 @@
      1
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12578,8 +12578,8 @@
      1
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12588,8 +12588,8 @@
      1
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12598,8 +12598,8 @@
      2
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12608,8 +12608,8 @@
      2
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12618,8 +12618,8 @@
      0
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12628,8 +12628,8 @@
      0
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    },
    {
@@ -12638,8 +12638,8 @@
      0
     ],
     "to": [
-     "#dcd8d2",
-     "#6a6672"
+     "#3e3848",
+     "#24212c"
     ]
    }
   ],
