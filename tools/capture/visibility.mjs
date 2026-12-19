@@ -7,7 +7,7 @@
 //   the stairs both ways, and each closed chest at a chest's height (0.8 units: the owner, 2026-11-12).
 // A subject passes when at least SEEN of it is in view (the rules: 0.5; a person half behind a corner still reads). Prints
 // each map's subjects, the hidden ones with what hid them, and the totals; exit 1 if any is under the bar (--warn: 0).
-//   node tools/capture/visibility.mjs [vale-town fens-town tidemark-town reach-town solmere vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
+//   node tools/capture/visibility.mjs [dream vale-town fens-town tidemark-town reach-town solmere vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -25,6 +25,7 @@ export const MAPS = {
   greenwood: { scene: 'overland', region: 'greenwood' }, 'greenwood-town': { scene: 'town', region: 'greenwood' },   // (v1.167)
   'heights-town': { scene: 'town', region: 'heights' },   // (Frosthold: H2, docs/heights-plan.md)
   'reach-town': { scene: 'town', region: 'reach' },
+  dream: { scene: 'overland', region: 'dream' },   // (a PROTOTYPE: the Lampdream's Stillhome, docs/dream-region-proposal.md; its arrival and the lane and the orchard path every few steps)
   solmere: { scene: 'city' },   // (Solmere, the city: docs/solmere-plan.md C2; every door, stand-in station, signpost and the step inside each gate)   // (Ashgate: the final critic had to add it to a scratch copy, docs/art-critic-pass-final.md)
   'barrows-f1': { scene: 'dungeon', site: 'barrows', floor: 0 }, 'barrows-f2': { scene: 'dungeon', site: 'barrows', floor: 1 },
   'keep-f1': { scene: 'dungeon', site: 'wickham_keep', floor: 0 }, 'keep-f2': { scene: 'dungeon', site: 'wickham_keep', floor: 1 },
@@ -110,6 +111,7 @@ export async function survey(page, name) {
     } else if (w.kind === 'overland') {
       for (const e of w.exits || []) add(`way:${e.site || e.to}${e.region ? ':' + e.region : ''}`, (e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2);   // (its middle, or its step)
       for (const [k, a] of Object.entries(w.arrivals || {})) if (k !== 'default') add(`arrive:${k}`, a.x, a.y);
+      if (w.region === 'dream') { add('arrive', w.spawn.x, w.spawn.y); for (const r of w.roads || []) r.pts.forEach(([x, y], i) => { if (i % 3 === 0 && x >= 0 && x <= w.W && y >= 0 && y <= w.H) add(`path:${Math.round(x)},${Math.round(y)}`, x, y); }); }
     } else {
       const L = w.level;
       if (w.exitAt) add('stair up', w.exitAt.x, w.exitAt.y + 1);
