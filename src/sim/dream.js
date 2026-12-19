@@ -94,6 +94,7 @@ export const DREAM_ORCHARD = (() => { const a = []; for (let r = 0; r < 4; r++) 
 /** where the nightmares stand about the village as figures (the renderer's own, never the sim's: hybrid.js decor),
  *  [actor, x, y, row (0..7: its facing, the atlas's row)] */
 export const DREAM_FIGURES = [
-  ['creature_wickwife', 74, 58, 2], ['creature_sheeted', 40, 89, 3], ['creature_hush', 98, 70, 1], ['creature_opendoor', 48, 86, 2],
-  ['npc_sleeper', 25, 95, 3], ['npc_sleeper', 70, 82, 1], ['npc_sleeper', 86, 57, 2], ['creature_hush', 15, 74, 2], ['npc_sleeper', 2, 93.4, 2],   // (round 3: one standing in the lone doorway)
+  // (the dreads themselves are fights now, at their spawn points: camps.js `dream_*`, the sim's own foes idle at their
+  // posts; these are the Sleepers who only stand, out of every camp's arena)
+  ['npc_sleeper', 25, 95, 3], ['npc_sleeper', 70, 82, 1], ['npc_sleeper', 2, 93.4, 2],   // (round 3: one standing in the lone doorway)
 ];

@@ -24,6 +24,7 @@ import { placeNpcs, placeFound, placeAfield, createTalk, stepFolk, partOf, NPCS 
 import { placeRoad, createRoad } from './road.js';
 import { createQuests, TRIAL_LEVEL, QS, QUESTS } from './quests.js';
 import { LANDS, landId } from './regions.js';
+import { DREAM_ARRIVE } from './dream.js';
 import { placeById, nearDoor, farLine, CITY_ID } from './city.js';
 import { TRIAL_CLASSES } from './skills.js';
 import { createBoard } from './board.js';
@@ -1049,14 +1050,14 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     const t2 = Math.floor(t / was) * DAY_S + (t % was) * (DAY_S / was), shift = (/** @type {any} */ m) => (m.weakUntil > 0 ? { ...m, weakUntil: m.weakUntil - t + t2 } : m);
     return { ...data, t: t2, dayS: DAY_S, party: Array.isArray(data.party) ? data.party.map(shift) : data.party, bench: Array.isArray(data.bench) ? data.bench.map(shift) : data.bench };
   }
-  function restore(raw) {
+  function restore(raw, into = '') {
     stopWalk();
     const data = retime(raw);
     state.t = data.t ?? 0; state.tick = data.tick ?? 0;
     state.depth = data.depth ?? 0;
     curScene = data.scene ?? 'dungeon';
     curSite = SITES[data.site] ? data.site : 'barrows';     // v10 and older: the Old Barrows were the only site
-    curRegion = landId(data.region);                       // v17 and older: the Vale was the only land
+    curRegion = into || landId(data.region);                // v17 and older: the Vale was the only land; `into`: dreamIn's
     state.counters.wood = data.counters?.wood ?? 0;
     state.counters.stone = data.counters?.stone ?? 0;
     state.counters.gold = data.counters?.gold ?? 0;
@@ -1135,6 +1136,14 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     bus.emit('partyChanged', state.party);
   }
 
+  /** (a PROTOTYPE, docs/dream-region-proposal.md §7: "take your own company in") a slot's snapshot read back as a save
+   *  is (restore: every field checked, nothing taken on trust), then the company put on Stillhome where anyone arrives:
+   *  the overland's scene, the dream's land, no floors, the hero at the arrival. Only the preview calls it (main.js), and
+   *  a preview never writes a slot: what the company does in the dream is never kept. @param {any} data */
+  function dreamIn(data) {
+    restore({ ...data, scene: 'overland', depth: 0, floors: [], mods: [], hp: [], discovered: [], visited: [], player: { x: DREAM_ARRIVE.x, y: DREAM_ARRIVE.y, dir: 'down' } }, 'dream');
+    return curScene === 'overland' && curRegion === 'dream' && world.region === 'dream';
+  }
   // compass destinations for where you are now (read-only; see travel.js)
   function destinations({ inSquare = false } = {}) {
     const L = battle.lead, st = L ? { ...state, player: { ...state.player, x: L.x, y: L.y } } : state;   // (your hero Downed: the ways from the one you steer)
@@ -1152,7 +1161,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     // refusal the raid's seat would give: the sim checks again when the raid sets out)
     standinHero: (/** @type {string} */ id) => crowd.hero(id, state.t),
     standinInvite: (/** @type {string} */ id) => (world.city ? crowd.invite(state.t, id, state.player) : 'Invite stand-ins in Solmere'),
-    state, bus, commands, tick, snapshot, restore, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
+    state, bus, commands, tick, snapshot, restore, dreamIn, destinations, spotNear, heroes, quests, board, lore, smith, reveal, landOpen, seed: baseSeed, get world() { return world; }, get battle() { return battle.battle; }, get focusId() { return battle.focusId; }, get lead() { return battle.lead; },
     /** the raid being run (raid.js), for presentation: null, or { site, name, depth, floors, rooms, done, wave, waves, boss, t0, from } */
     get raid() { if (!raidOn) return null; const b = battle.battle; return { site: raidOn.site, name: SITES[raidOn.site].name, depth: state.depth - raidOn.top, floors: raidFloors(raidOn.site).n, rooms: raidOn.rooms, done: raidOn.done, wave: b && !b.boss ? b.wave : 0, waves: RAID.waves, boss: !!(b && b.boss), t0: raidOn.t0, from: away ? away.scene : '' }; },   // (from: the scene it set out from)
     /** the band dungeons and whether the hero can raid each now (raid.js) */

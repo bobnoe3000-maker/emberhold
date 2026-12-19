@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createOutdoor } from '../src/sim/outdoor.js';
 import { isWalkable } from '../src/sim/world.js';
-import { DREAM_PIECES, DREAM_ARRIVE, DREAM_LANE } from '../src/sim/dream.js';
+import { DREAM_PIECES, DREAM_ARRIVE, DREAM_LANE, DREAM_PATH, DREAM_FIGURES } from '../src/sim/dream.js';
 import { FAMILIES, BOSSES, ENEMIES, DREAD } from '../src/sim/battle.js';
 import { SITES } from '../src/sim/sites.js';
-import { CAMPS } from '../src/sim/camps.js';
+import { CAMPS, campsOf, campLevel, postOf, CAMP_BY } from '../src/sim/camps.js';
 import { createSim } from '../src/sim/core.js';
 import { statsFor } from '../src/sim/party.js';
 import { starterKit } from '../src/sim/items.js';
@@ -31,10 +31,11 @@ test('Stillhome: built on any seed the same, its pieces walled, the lane open fr
   }
 });
 
-test('the dreads: in no family, no camp, no site hall; the Last Word a boss only the Stage places', () => {
+test('the dreads: in no family but the dream\'s, no camp but Stillhome\'s, no site hall; the Last Word a boss only the Stage and Stillhome place', () => {
   for (const k of DREADS) assert.ok(ENEMIES[k], k);
-  for (const [id, F] of Object.entries(FAMILIES)) for (const k of DREADS) assert.ok(!F.melee.includes(k) && !F.ranged.includes(k) && F.elite !== k, `${id} names ${k}`);
-  for (const c of CAMPS) for (const k of DREADS) assert.ok(!c.band.includes(k), `${c.id} names ${k}`);
+  for (const [id, F] of Object.entries(FAMILIES)) if (id !== 'dream') for (const k of DREADS) assert.ok(!F.melee.includes(k) && !F.ranged.includes(k) && F.elite !== k, `${id} names ${k}`);
+  for (const c of CAMPS) if (c.region !== 'dream') for (const k of [...DREADS, 'the_last_word']) assert.ok(!c.band.includes(k) && c.boss !== k, `${c.id} names ${k}`);
+  for (const S of Object.values(SITES)) assert.notEqual(S.family, 'dream');
   for (const [id, S] of Object.entries(SITES)) assert.ok(!Object.values(S.bosses || {}).includes('the_last_word'), `${id}'s hall`);
   assert.equal(BOSSES.the_last_word.dread, 'words');
   const cast = JSON.parse(readFileSync('assets/models/cast.json', 'utf8')).actors;
@@ -83,4 +84,83 @@ test('a hushed member strikes plainly: no skill while the quiet holds', () => {
   sim.state.party[0].hushed = 1e9;
   for (let t = 0; t < 400; t++) sim.tick();
   assert.deepEqual(skills, []);
+});
+
+// ── (round 5, docs/dream-region-proposal.md §7) the dreads as fights on Stillhome: spawn points (camps.js) that meet their
+// dreamer, the Last Word a boss at its camp, and the preview with the company of the slot it was opened from
+
+const segD = (px, py, [x0, y0], [x1, y1]) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - x0 - t * dx, py - y0 - t * dy); };
+const lineD = (L, x, y) => { let d = 1e9; for (let i = 0; i + 1 < L.length; i++) d = Math.min(d, segD(x, y, L[i], L[i + 1])); return d; };
+
+test('Stillhome has its dreads\' camps, one a kind and the Last Word, and no other land has them', () => {
+  const list = campsOf('dream'), o = createOutdoor(1, 'overland', 'dream');
+  assert.deepEqual(list.map((c) => c.band[0]).sort(), ['hush', 'opendoor', 'sheeted', 'the_last_word', 'wickwife']);
+  assert.equal(list.filter((c) => c.boss).map((c) => c.boss).join(), 'the_last_word');
+  for (const c of CAMPS) if (c.region !== 'dream') assert.ok(!c.meets && !c.boss, `${c.id}: no other land's spawn point meets its dreamer or holds a boss`);
+  for (const r of ['vale', 'fens', 'reach', 'heights', 'tidemark', 'greenwood']) assert.ok(campsOf(r).every((c) => c.family !== 'dream'), r);
+  for (const c of list) {
+    assert.ok(c.meets && c.family === 'dream', c.id);
+    c.band.forEach((_, i) => { const [x, y] = postOf(c, i); assert.ok(isWalkable(o, x, y), `${c.id}'s post ${i} on open ground`); });
+    assert.ok(lineD(DREAM_LANE, c.x, c.y) > c.reach + 2, `${c.id}: the lane clear of its reach`);
+    assert.ok(lineD(DREAM_PATH, c.x, c.y) > c.reach + 2, `${c.id}: the orchard path clear of its reach`);
+    assert.ok(Math.hypot(c.x - DREAM_ARRIVE.x, c.y - DREAM_ARRIVE.y) > c.arena + 4, `${c.id}: the arrival clear of its arena`);
+    for (const q of list) if (q !== c) assert.ok(Math.hypot(c.x - q.x, c.y - q.y) > c.reach + q.arena, `${c.id}'s reach clear of ${q.id}'s arena`);
+    for (const [name, x, y] of DREAM_FIGURES) assert.ok(Math.hypot(x - c.x, y - c.y) > c.arena, `${name} at ${x},${y}: a figure that only stands, out of ${c.id}'s arena`);
+  }
+  assert.ok(!DREAM_FIGURES.some(([n]) => /creature_/.test(n)), 'the dreads stand as foes now, not figures');
+});
+
+test('a spawn point meeting its dreamer is at the hero\'s level; every other at its own', () => {
+  const st = (lv) => ({ party: [{ level: lv }] });
+  for (const c of campsOf('dream')) for (const lv of [1, 12, 59]) assert.equal(campLevel(st(lv), c), lv);
+  for (const c of CAMPS) if (c.region !== 'dream') assert.equal(campLevel(st(59), c), c.level, c.id);
+  assert.equal(campLevel({ party: [] }, CAMP_BY.dream_hush), CAMP_BY.dream_hush.level, 'no hero: its own');
+});
+
+/** a company at `lv` (fighter, rogue, cleric) made in a town, carried into the dream as the preview carries a slot's */
+function company(lv, seed = 1) {
+  const town = createSim(seed, undefined, { scene: 'town' }); town.state.counters.gold = 1e9;
+  for (const i of [1, 3]) { town.commands.push({ type: 'hire', idx: i }); town.tick(); }
+  for (const m of town.state.party) { m.level = lv; m.attrs = null; autoAllocate(m); m.gear = starterKit(m); m.hp = statsFor(m).maxHp; m.mp = statsFor(m).maxMp; }
+  return JSON.parse(JSON.stringify(town.snapshot()));
+}
+
+test('the preview takes a slot\'s company in: read back as a save is, put on Stillhome\'s lane, the copy untouched', () => {
+  const snap = company(59), keep = JSON.stringify(snap), sim = createSim(7, undefined, { scene: 'overland', region: 'dream' });
+  assert.equal(sim.dreamIn(snap), true);
+  assert.equal(sim.world.region, 'dream'); assert.equal(sim.world.kind, 'overland');
+  assert.deepEqual(sim.state.party.map((m) => [m.cls, m.level]), [['fighter', 59], ['rogue', 59], ['cleric', 59]]);
+  assert.ok(Math.hypot(sim.state.player.x - DREAM_ARRIVE.x, sim.state.player.y - DREAM_ARRIVE.y) < 1, 'at the arrival');
+  assert.equal(JSON.stringify(snap), keep, 'the slot\'s copy is read, never written');
+});
+
+test('walking into each of Stillhome\'s camps starts its fight at the hero\'s level', () => {
+  for (const lv of [1, 12, 59]) {
+    const sim = createSim(3, undefined, { scene: 'overland', region: 'dream' }); sim.dreamIn(company(lv));
+    for (const c of campsOf('dream')) {
+      let got = null, boss = null; const off = sim.bus.on('battle', (b) => { if (b.on && b.camp === c.id) got = b.level; });
+      const ob = sim.bus.on('bossWave', (b) => { boss = b.id; });
+      const p = sim.state.player; p.x = p.px = c.x; p.y = p.py = c.y + c.reach - 0.8;
+      for (let t = 0; t < 10 && got === null; t++) sim.tick();
+      assert.equal(got, lv, `${c.id} at ${lv}`);
+      assert.ok((sim.world.enemies || []).some((e) => !e.idle && e.kind === c.band[0] && e.lvl === lv), `${c.id}: its dread in the fight at ${lv}`);
+      if (c.boss) assert.equal(boss, c.boss);
+      if (typeof off === 'function') off(); if (typeof ob === 'function') ob();
+      p.x = p.px = DREAM_ARRIVE.x; p.y = p.py = DREAM_ARRIVE.y; for (let t = 0; t < 20; t++) sim.tick();   // (walked off: the fight's let go)
+      assert.equal(sim.battle, null, `${c.id}: walked out of`);
+    }
+  }
+});
+
+test('the Last Word on the green: the right party at 12 holds it, its words landing and its Sleepers rising', () => {
+  const sim = createSim(5, undefined, { scene: 'overland', region: 'dream' }); sim.dreamIn(company(12));
+  const c = CAMP_BY.dream_lastword, seen = { tells: 0, echoes: 0, down: false, cleared: false, lost: false };
+  sim.bus.on('dread', (e) => { if (e.t === 'tell' && e.id === 'words') seen.tells++; if (e.t === 'echoes') seen.echoes += e.reached.length; });
+  sim.bus.on('bossDown', (e) => { if (e.id === 'the_last_word') seen.down = true; });
+  sim.bus.on('campCleared', (e) => { if (e.id === c.id) seen.cleared = true; });
+  sim.bus.on('defeat', () => (seen.lost = true));
+  const p = sim.state.player; p.x = p.px = c.x; p.y = p.py = c.y + c.reach - 0.8;
+  for (let t = 0; t < 20 * 240 && !seen.cleared && !seen.lost; t++) sim.tick();
+  assert.ok(seen.down && seen.cleared && !seen.lost, JSON.stringify(seen));
+  assert.ok(seen.tells > 0 && seen.echoes > 0, `its words and its Sleepers: ${JSON.stringify(seen)}`);
 });
