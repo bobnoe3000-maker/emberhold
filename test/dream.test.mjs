@@ -10,7 +10,7 @@ import { isWalkable } from '../src/sim/world.js';
 import { DREAM_PIECES, DREAM_ARRIVE, DREAM_LANE, DREAM_PATH, DREAM_FIGURES } from '../src/sim/dream.js';
 import { FAMILIES, BOSSES, ENEMIES, DREAD } from '../src/sim/battle.js';
 import { SITES } from '../src/sim/sites.js';
-import { CAMPS, campsOf, campLevel, postOf, CAMP_BY } from '../src/sim/camps.js';
+import { CAMPS, campsOf, campLevel, postOf, CAMP_BY, gearOf, toughOf } from '../src/sim/camps.js';
 import { createSim } from '../src/sim/core.js';
 import { statsFor } from '../src/sim/party.js';
 import { starterKit } from '../src/sim/items.js';
@@ -110,9 +110,9 @@ test('Stillhome has its dreads\' camps, one a kind and the Last Word, and no oth
   assert.ok(!DREAM_FIGURES.some(([n]) => /creature_/.test(n)), 'the dreads stand as foes now, not figures');
 });
 
-test('a spawn point meeting its dreamer is at the hero\'s level; every other at its own', () => {
+test('a spawn point meeting its dreamer is at the hero\'s level and its `over`; every other at its own', () => {
   const st = (lv) => ({ party: [{ level: lv }] });
-  for (const c of campsOf('dream')) for (const lv of [1, 12, 59]) assert.equal(campLevel(st(lv), c), lv);
+  for (const c of campsOf('dream')) for (const lv of [1, 12, 59]) assert.equal(campLevel(st(lv), c), lv + (c.over || 0));
   for (const c of CAMPS) if (c.region !== 'dream') assert.equal(campLevel(st(59), c), c.level, c.id);
   assert.equal(campLevel({ party: [] }, CAMP_BY.dream_hush), CAMP_BY.dream_hush.level, 'no hero: its own');
 });
@@ -134,7 +134,7 @@ test('the preview takes a slot\'s company in: read back as a save is, put on Sti
   assert.equal(JSON.stringify(snap), keep, 'the slot\'s copy is read, never written');
 });
 
-test('walking into each of Stillhome\'s camps starts its fight at the hero\'s level', () => {
+test('walking into each of Stillhome\'s camps starts its fight at the hero\'s level (and its `over`)', () => {
   for (const lv of [1, 12, 59]) {
     const sim = createSim(3, undefined, { scene: 'overland', region: 'dream' }); sim.dreamIn(company(lv));
     for (const c of campsOf('dream')) {
@@ -142,8 +142,9 @@ test('walking into each of Stillhome\'s camps starts its fight at the hero\'s le
       const ob = sim.bus.on('bossWave', (b) => { boss = b.id; });
       const p = sim.state.player; p.x = p.px = c.x; p.y = p.py = c.y + c.reach - 0.8;
       for (let t = 0; t < 10 && got === null; t++) sim.tick();
-      assert.equal(got, lv, `${c.id} at ${lv}`);
-      assert.ok((sim.world.enemies || []).some((e) => !e.idle && e.kind === c.band[0] && e.lvl === lv), `${c.id}: its dread in the fight at ${lv}`);
+      const want = lv + (c.over || 0);
+      assert.equal(got, want, `${c.id} at ${lv}`);
+      assert.ok((sim.world.enemies || []).some((e) => !e.idle && e.kind === c.band[0] && e.lvl === want), `${c.id}: its dread in the fight at ${want}`);
       if (c.boss) assert.equal(boss, c.boss);
       if (typeof off === 'function') off(); if (typeof ob === 'function') ob();
       p.x = p.px = DREAM_ARRIVE.x; p.y = p.py = DREAM_ARRIVE.y; for (let t = 0; t < 20; t++) sim.tick();   // (walked off: the fight's let go)
@@ -163,4 +164,19 @@ test('the Last Word on the green: the right party at 12 holds it, its words land
   for (let t = 0; t < 20 * 240 && !seen.cleared && !seen.lost; t++) sim.tick();
   assert.ok(seen.down && seen.cleared && !seen.lost, JSON.stringify(seen));
   assert.ok(seen.tells > 0 && seen.echoes > 0, `its words and its Sleepers: ${JSON.stringify(seen)}`);
+});
+
+test('(round 6) a dread at half its health calls its Sleepers back; the dream meets its dreamer\'s kit as well as its level', () => {
+  const sim = createSim(5, undefined, { scene: 'overland', region: 'dream' }); sim.dreamIn(company(12));
+  const c = CAMP_BY.dream_wickwife; let call = null;
+  sim.bus.on('dread', (e) => { if (e.t === 'call') call = e; });
+  const p = sim.state.player; p.x = p.px = c.x; p.y = p.py = c.y + c.reach - 0.8;
+  for (let t = 0; t < 20 * 90 && !call; t++) sim.tick();
+  assert.ok(call && call.reached.length === c.again.length, `the Wickwife called her Sleepers back: ${JSON.stringify(call)}`);
+  assert.ok(sim.world.enemies.filter((e) => !e.idle && e.kind === 'sleeper').length >= c.again.length, 'they stand in the fight');
+  // the kit: a plain one counts nothing, a better one more; never past 1; and the camps' toughness rises with both
+  const plain = company(59).party, fine = plain.map((m) => ({ ...m, gear: Object.fromEntries(Object.entries(m.gear).map(([k, it]) => [k, it && { ...it, r: 'rare', up: 6 }])) }));
+  assert.equal(gearOf(plain), 0); assert.ok(gearOf(fine) > 0.8 && gearOf(fine) <= 1, String(gearOf(fine)));
+  for (const q of campsOf('dream')) { const a = toughOf(q, 12, 0), b2 = toughOf(q, 59, 0), g = toughOf(q, 59, 1); assert.ok(b2[0] >= a[0] && b2[1] >= a[1] && g[0] > b2[0] && g[1] >= b2[1], q.id); }
+  for (const q of CAMPS) if (q.region !== 'dream') assert.ok(!q.tough && !q.again && !q.over, `${q.id}: no other land's spawn point made tougher`);
 });
