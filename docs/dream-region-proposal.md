@@ -2,7 +2,9 @@
 
 **Status: Prototype** (2026-12-19; round 3 the same day: the first screen re-laid, wrong scale added, the lamp's ribs
 overhead, the motes; round 4, the owner's *"we should be using the lumini engine"*: every piece Luminati has a builder
-for is now Luminati's own, made wrong by how it's built and stood, and the land ends at a cut edge over the lamp's oil). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
+for is now Luminati's own, made wrong by how it's built and stood, and the land ends at a cut edge over the lamp's oil;
+round 5, the owner's yes to *"make them real fights on Stillhome"*: the dreads are spawn points on the land, at your
+level, and your own company can go in, §7). Nothing in normal play changes: no road, coach, quest or spawn table leads here. The
 canon below is a **proposal**: `docs/emberfall-world.md` is untouched until the owner approves it.
 
 The owner: *"Let's prototype a new type of level, a dream nightmare region. Important for this is the art design, similar
@@ -20,7 +22,8 @@ Round 3's against the Vale at Thornwick: [r3-vale-vs-stillhome.jpg](img/dream/r3
 
 | What | Where |
 |---|---|
-| The land | the menu: ☰ → **Developer** → **Prototypes · The Lampdream** (on the site too, the owner 2026-12-19: "add it as a menu item"; the slot saved first, the preview a fresh hero that never saves, and **Back to your game** there); or `?scene=overland&region=dream` (`&tod=dawn\|day\|dusk\|night` with `?dev`) |
+| The land | the menu: ☰ → **Developer** → **Prototypes · The Lampdream** (on the site too, the owner 2026-12-19: "add it as a menu item"; the slot saved first, **your company goes in** (round 5, §7), the preview never saves, and **Back to your game** there); or `?scene=overland&region=dream` (a fresh hero; `&tod=dawn\|day\|dusk\|night` with `?dev`) |
+| The fights | on the land: walk into a dread's camp (§7), at your hero's level; headless `node tools/balance/camps.mjs --camp dream_wickwife,dream_sheeted,dream_hush,dream_opendoor,dream_lastword --lv 12` |
 | The five dreads and the Sleeper, lined up | `?dev&scene=stage&show=cast&cast=creature_wickwife,creature_sheeted,creature_hush,creature_opendoor,boss_lastword,npc_sleeper` |
 | A fight with them | `?dev&scene=stage&show=fx&foes=wickwife,sheeted,hush,opendoor` (one kind a room: `&foes=hush`) |
 | The Last Word in a hall | `?dev&scene=stage&show=fx&boss=the_last_word` |
@@ -152,7 +155,8 @@ Built in code (`tools/actor-lab/creatures.js`: `wickwife`, `sheeted`, `hush`, `o
 its own. A man's clips would make them people. Each has idle, walk, attack, attack2, heavy, hit, death and **cast**, its
 tell. They're baked (`assets/actors/creature_*`, `boss_lastword`), cast as models (`assets/models/cast.json`) and stood in
 Luminati's world as the toads are. In the sim (`src/sim/battle.js`) each mirrors a role's numbers, as the toads do. They
-are in **no family, no camp and no site's hall**: only the Stage's `foes=` and `boss=` fill a room with them.
+are in **no site's family or hall**: the Stage's `foes=` and `boss=` fill a room with them, and on Stillhome alone they're
+spawn points of their own (round 5, §7).
 
 Their tells (`battle.js` `DREAD`, `dreadTurn`, landing in `roomTells`) use the warnings' grammar (`world.js`): a shape
 on the ground filling as it winds, white as it lands, the party's AI stepping out once it's seen. While the tell winds,
@@ -188,8 +192,9 @@ come one at a time among Sleepers (§6).
   'dream'`). Every other land builds byte for byte as before: the sha1 of `createOutdoor(seed, 'overland' | 'town',
   region)` for all six lands at seeds 1, 7 and 20261219, and Solmere's, are the same before and after.
 - `src/render3d/convert.js`: the `dream` biome (`BIOME_OF.dream`), the lawn tile `⁘`, `dreamLand` (the pieces, the
-  twins as Luminati houses, the orchard, the cage, a tallow light under each bent lamp, the dreads stood about as
-  figures: `dream.js` `DREAM_FIGURES`, `hybrid.js` decor, never the sim's).
+  twins as Luminati houses, the orchard, the cage, a tallow light under each bent lamp, the Sleepers who only stand as
+  figures: `dream.js` `DREAM_FIGURES`, `hybrid.js` decor, never the sim's; the dreads themselves are the sim's foes at
+  their camps since round 5, §7).
 - `tools/render3d/world.js`: `buildDream`, `dream_lawn`, `DREAM_KEYFRAMES`, `DREAM_GRADE`, the wind held at 0, and the
   tells' kinds `rush`, `pull`, `words` and `hush`. The vendor bundle is rebuilt.
 - `tools/actor-lab/creatures.js`: the five builders. `variants.json` CR14–CR18 and NSL1, `bake.json`, the atlases, and
@@ -218,3 +223,71 @@ come one at a time among Sleepers (§6).
 8. **The edge** (round 4's call, made for the owner to overrule): the land ends at a cut edge over the lamp's oil, its
    roots hanging into the oil like wicks. The alternatives were a glass floor going down, or the lamp's base seen from
    inside.
+
+## 7. The dreads as fights on Stillhome (round 5)
+
+The owner said yes to *"Should I make them real fights on Stillhome, so you can take them on from your phone?"*
+
+![Fights on Stillhome at dusk: the Wickwife's snip winding, the Open Door's pull, the Last Word's words, its Sleepers risen](img/dream/r5-fights-dusk.jpg)
+
+*At dusk, the right party at 12 carried in as the menu carries a company (left to right): the Wickwife's cone of the snip
+filling; the Open Door's lane pulling; the Last Word's lane of words; and its Sleepers risen along the lane after it
+lands.*
+
+**The fights are spawn points** (`src/sim/camps.js`, the overland's own fights, GDD §10.3: a band idle at its posts,
+seen before it sees you, its reach and its arena, back after its respawn). There's one for each dread, standing where
+its figure stood (the figures are gone; three Sleepers still only stand):
+
+| Camp | Where (tiles) | Band | Back after |
+|---|---|---|---|
+| The Wickwife | 90, 42, past the tall-door house toward the field | the Wickwife, two Sleepers | 8 s |
+| The Sheeted | 38, 89, by the boots and the bed | the Sheeted, a Sleeper | 8 s |
+| The Hush | 100, 75, east of the smoke house | the Hush, two Sleepers | 8 s |
+| The Open Door | 64, 92, east of the chairs' staircase | the Open Door, a Sleeper | 8 s |
+| **The Last Word** | 70, 56, the green's north-east edge | the Last Word (its boss), two Sleepers | 60 s |
+
+- **Reach** is 6 and the **arena** 10: Stillhome is a village's lawn, and the lane runs through all of it. Each reach is
+  clear of the lane and the orchard path by more than 2 tiles, each arena clear of the others' reach and of the
+  arrival. Nothing tall stands down-screen of a fight, between it and the camera. The Last Word moved twice for that:
+  the tall-door house, then the smoke house's still smoke, stood in front of it. The test holds the rules
+  (`test/dream.test.mjs`).
+- **The Last Word is a boss at its camp**, the smallest sound thing camps needed: a camp's `boss` (`battle.js`
+  `spawnCamp`). Its first kind is stood up with the boss's numbers and mechanic (`BOSSES.the_last_word`, its tell, its
+  lane of words, Sleepers rising along it, at most four up), the HUD's boss banner and bar (`bossWave`), and its fall
+  as a boss's (`bossDown`). Not a stand (`stand` waits on a chapter and never comes back), and not the Ring (its
+  windows and companies).
+- **The dream meets the dreamer** (`camps.js` `campLevel`): a camp marked `meets` is at the visiting hero's level, from
+  1 to 99. A fresh preview hero and the owner's company of 59 each find a fair fight. It's a sim rule, deterministic:
+  the hero's level, nothing else. It's on these five camps alone; every other land's spawn points keep their own level
+  (tested).
+
+**Your company goes in** (`src/main.js`, `sim.dreamIn`). The menu's **The Lampdream** saves the slot, then hands this tab
+a copy of the slot's snapshot (`sessionStorage`, `emberfall.dreamer`) and opens the preview:
+- The preview reads the copy back as a save is read (`restore`'s checks: nothing is taken on trust) and puts the company
+  on Stillhome's lane, where anyone arrives. The row's small text says so: *"Your company goes in; nothing there is
+  kept"*.
+- A preview never writes a slot. What the company earns in the dream (XP, coin, drops) goes with the tab.
+- **Back to your game** drops the copy and opens the slot as it was saved on the way in. The browser suite's check
+  compares them: the seed, the clock, the purse, the company, where it stands, what it carries, its camps and bosses.
+- With no hero made, a copy that won't read, or one too big for the tab, the preview is the fresh hero it was.
+- There's no new command, and no new path to progress.
+
+**Measured** (`node tools/balance/camps.mjs --camp dream_* --n 6 --lv N`: a lone fighter, and the right party, in their
+class kit, from the edge of the reach; six seeds; the time and the lowest health are the wins' mean):
+
+| Camp | Party at 1 | Party at 12 | Party at 59 | Lone fighter at 12 | Lone fighter at 59 |
+|---|---|---|---|---|---|
+| The Wickwife | 6/6 · 7 s · 93 % | 6/6 · 5 s · 91 % | 6/6 · 6 s · 87 % | 0/6 (3 %) | 4/6 · 14 s · 4 % |
+| The Sheeted | 6/6 · 4 s · 97 % | 6/6 · 4 s · 95 % | 6/6 · 4 s · 93 % | 6/6 · 14 s · 55 % | 6/6 · 13 s · 30 % |
+| The Hush | 6/6 · 5 s · 94 % | 6/6 · 5 s · 92 % | 6/6 · 6 s · 89 % | 3/6 · 15 s · 18 % | 6/6 · 13 s · 16 % |
+| The Open Door | 6/6 · 4 s · 97 % | 6/6 · 4 s · 95 % | 6/6 · 5 s · 94 % | 6/6 · 13 s · 56 % | 6/6 · 12 s · 45 % |
+| **The Last Word** | 4/6 · 102 s · 32 % | **6/6 · 109 s · 63 %** | **6/6 · 73 s · 65 %** | 0/6 (4 %) | 0/6 (6 %) |
+
+A camp is one band, flat (§10.3: not the room contract). The company wins it comfortably at any level, and a lone hero
+can, at a cost; the Wickwife and the Hush are a lone hero's hardest. The Last Word wants a company: at 12 and 59 it falls
+in the hall bosses' band (BOSS_TUNE: 100–150 s, the lowest 50–70 %; a little quick at 59). At 1, the company's starter
+kit loses two in six to it.
+
+**Fixed on the way:** a dread's tell that downs the last of the company (a lone hero) ended the fight in the middle of
+`roomTells`, and the step went on with the fight gone (a TypeError: the overland's first lone fights met it). The step
+now leaves the fight there (`battle.js` `fight:`). No replay reaches it, so the hash is the same (89684d101ebaea3f).
