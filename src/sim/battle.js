@@ -51,7 +51,7 @@ import { gateShutOf, gateUp } from './world.js';
 import { LAMPS, lampOf, CAGE_KINDS, CAGE_PICKUP_S, CAGE_REACH, countOf, credit } from './lamps.js';
 import { HAZARD, hazardAt, openGround, edgeDistances, ageHazards, tellAt, inTell } from './hazards.js';
 import { RING, ringByCamp, hpStepOf } from './ring.js';
-import { campsOf, campNear, campUp, campState, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
+import { campsOf, campNear, campUp, campState, campLevel, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
 import { makeCompany, makeRival } from './rivals.js';
 import { BOUT, modeOf, foeHpOf } from './modes.js';
 
@@ -419,6 +419,9 @@ export const FAMILIES = {
   // mages, a zealot the elite. (T5) the Undervaults hold both, by turns
   throne: { melee: ['zealot', 'rite_risen'], ranged: ['inner_priest', 'inner_priest'], elite: 'praetorian', undead: (k) => k === 'rite_risen' || k === 'praetorian' },
   pit: { melee: ['rite_risen', 'revenant'], ranged: ['mage', 'mage'], elite: 'zealot', undead: (k) => k === 'rite_risen' || k === 'revenant' || k === 'mage' },
+  // (a PROTOTYPE, docs/dream-region-proposal.md §7) the Lampdream's spawn points (camps.js): a dread and the Sleepers it
+  // keeps; remembered, not risen (Turn Undead does nothing to them); no elite drawn (each camp's `elite` 0)
+  dream: { melee: ['sleeper', 'sleeper'], ranged: ['sleeper', 'sleeper'], elite: 'wickwife', undead: () => false },
 };
 // Bosses (M5, docs/m5-plan.md §3): a floor's stairs-down hall (sites.js `bosses`) opens with its boss and
 // an escort; once the boss falls the room goes quiet for the visit. A boss is its `like` archetype's
@@ -994,9 +997,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const c = b.camp, F = FAMILIES[c.family], band = bandOf(seed, c, campState(state, c.id).n);
     band.kinds.forEach((k, i) => {
       const elite = band.elite && i === band.kinds.length - 1, [x, y] = postOf(c, i), [ox, oy] = isWalkable(w, x, y) ? [x, y] : openNear(w, x, y);
-      const u = foe(w, elite ? F.elite : k, b.level, ox, oy, premiumOf(b.level), elite, F);
+      const B = c.boss && k === c.boss ? BOSSES[k] : null;     // (a PROTOTYPE: the Lampdream's Last Word, a boss at its camp: its mechanic and its escort the band's)
+      const u = foe(w, elite ? F.elite : k, b.level, ox, oy, premiumOf(b.level), elite, F, B);
       u.spawn = 0;                                             // (already out, at their posts or the hole: no rising)
     });
+    if (c.boss && BOSSES[c.boss]) { b.boss = c.boss; b.bossUp = true; bus.emit('bossWave', { id: c.boss, name: BOSSES[c.boss].name }); }
     b.wave += 1;
     bus.emit('wave', { wave: b.wave, level: b.level, tide: 0, camp: c.id });
   }
@@ -1092,7 +1097,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     pending = [];
     for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; }
     const room = CAMP_ROOM(i);
-    battle = { room, camp: c, t0: state.t, lastBlow: null, level: c.level, wave: 0, lull: 0, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),
+    battle = { room, camp: c, t0: state.t, lastBlow: null, level: campLevel(state, c), wave: 0, lull: 0, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),   // (the Lampdream's at the hero's: camps.js campLevel)
       tide: 0, boss: null, bossUp: false, quiet: false, lastSlain: null, hazards: [], flood: 0, edge: null, size: 'large' };
     w.enemies = []; w.projectiles = [];
     rng = mulberry32(streamSeed(seed ^ (room * 7919), 0xb477));
@@ -1155,7 +1160,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const band = bandOf(seed, c, campState(state, c.id).n), F = FAMILIES[c.family], [fx, fy] = c.face || [0, 0];
       band.kinds.forEach((k, i) => {
         const [x, y] = postOf(c, i), dx = c.x + fx - x, dy = c.y + fy - y, d = hypot(dx, dy) || 1, elite = band.elite && i === band.kinds.length - 1;
-        w.enemies.push({ id: nextId++, kind: elite ? F.elite : k, idle: c.id, elite, lvl: c.level, x, y, px: x, py: y, hp: 1, maxHp: 1, dead: 0, spawn: 0, moving: false, fx: dx / d, fy: dy / d, dir: 2, flash: 0 });
+        w.enemies.push({ id: nextId++, kind: elite ? F.elite : k, idle: c.id, elite: elite || k === c.boss, lvl: campLevel(state, c), x, y, px: x, py: y, hp: 1, maxHp: 1, dead: 0, spawn: 0, moving: false, fx: dx / d, fy: dy / d, dir: 2, flash: 0, ...(k === c.boss ? { boss: k, body: BOSSES[k].body } : {}) });
       });
     }
   }
@@ -1486,6 +1491,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   function roomTells(w) {
     const T = state.t;
     for (const t of battle.tells) {
+      if (!battle) return;                                       // (a landing ended the fight: a lone hero downed by a dread's tell on the overland, its camp let go)
       if (t.done || T < t.at || t.kind === 'board' || t.kind === 'canticle' || t.kind === 'choir') continue;   // (H3: the choir's cracking glass lands nothing: bossMech 'choir')   // (Lucan's song's ring lands nothing: bossMech 'canticle')   // (Hesk's grapples' landings are his to resolve: bossMech 'boarding')
       t.done = true; let hit = 0;
       const by = (w.enemies || []).find((o) => o.id === t.by) || { x: t.x, y: t.y, kind: 'foreman', boss: true };   // (the load still falls after he does)
@@ -1509,7 +1515,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       if (t.root) { const e = (w.enemies || []).find((o) => o.id === t.by); bus.emit('bossRoots', { id: e ? e.boss : 'green_warden', by: t.by, x: t.x, y: t.y, landed: true, tids: t.tids || [] }); }
       if (t.volley && --t.volley.left === 0) { const V = t.volley; bus.emit('bossCornice', { id: V.id, by: V.by, x: V.x, y: V.y, landed: true, spans: V.spans, tids: V.tids }); }   // (H2: the rearguard's cornice, once every span of it has gone)
     }
-    battle.tells = battle.tells.filter((t) => !t.done || T - t.at < 0.6);
+    if (battle) battle.tells = battle.tells.filter((t) => !t.done || T - t.at < 0.6);
   }
   // the Ring's clock: the companies coming, the Downed getting up, the parts kept; the end at its fall or the window's
   function ringTick(w, dt) {
@@ -3514,12 +3520,12 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (!foes.length) atEase(dt, w, p, H);
     calmT = foes.length || (battle && !battle.between && battle.wave > 0) ? 0 : calmT + dt;   // (a wave between its last fall and its lull isn't calm yet)
     if (calmT >= CAGE_PICKUP_S && inDungeon && alive(H)) pickCages(w, p);
-    if (battle) {
+    fight: if (battle) {   // (left at once if a tell's landing ends the fight: roomTells)
       ageHazards(battle, state.t);
       // waves (a bout has none: its clock, boutTick)
       if (battle.bout) boutTick(dt);
       else if (battle.ring) ringTick(w, dt);                     // (the Ring has no waves: its clock, its tells, ringTick)
-      if (!battle.ring && battle.tells && battle.tells.length) roomTells(w);   // (the Foreman's loads: v1.124)
+      if (!battle.ring && battle.tells && battle.tells.length) { roomTells(w); if (!battle) break fight; }   // (the Foreman's loads: v1.124; a dread's tell that downs the last of the company ends the fight in it)
       else if (!foes.length && !w.enemies.some((e) => e.dead > 0 || e.spawn > 0)) {
         if (battle.wave > 0 && !battle.between) {               // a wave just fell: start the lull
           battle.between = true; battle.lull = battle.camp ? battle.camp.respawn : LULL;   // (a spawn point's next band after its respawn: twice a room's lull)

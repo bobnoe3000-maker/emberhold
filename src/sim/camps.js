@@ -19,7 +19,7 @@ import { hypot } from './detmath.js';
  * @typedef {{ id: string, region: string, kind: 'camp' | 'nest' | 'stand', name: string, x: number, y: number, reach: number,
  *   arena: number, level: number, family: string, band: string[], min?: number, elite: number, respawn: number,
  *   posts?: [number, number][], face?: [number, number], hole?: [number, number], dress?: [string, number, number][], ring?: string,
- *   stand?: { waves: number, quest: string, flag: string, from: [number, number], allies: string[] } }} Camp
+ *   stand?: { waves: number, quest: string, flag: string, from: [number, number], allies: string[] }, meets?: boolean, boss?: string }} Camp
  */
 // (the owner, 2026-11-10: "increase the chase radius, I have to get right on top, and respawn should be half as fast as
 // in the dungeons. Same radius and respawn rate change for the rat nest": reach 7 → 12 and 5 → 10, the arenas with them;
@@ -30,6 +30,12 @@ export const RESPAWN = 8;
  * the owner, 2026-11-11: "Reduce the overland aggro radius for the rats, goblins and other NPCs by 20%": every reach 0.8 of
  * what it was, to the tile, 26 → 21; each arena, the leash, 4 past it as before) */
 export const REACH_WIDE = 21;
+/** (a PROTOTYPE) the Lampdream's spawn points: a village's lawn, not a land's wilds, so a small reach (its lane runs
+ *  through all of it); the dread at the middle, its Sleepers either side and a step toward the lane; the Last Word back
+ *  a minute after it falls (the others a spawn point's RESPAWN) */
+const DREAM_REACH = 6, DREAM_BOSS_BACK = 60;
+/** @type {[number, number][]} */
+const DREAM_POSTS = [[0, 0], [-1.8, 1.2], [1.8, 1.2]];
 /** every land's spawn points (each region's overland, outdoor.js; the Vale's two: GDD §10.3, world doc §3.1 v1.39)
  * @type {Camp[]} */
 export const CAMPS = [
@@ -181,6 +187,24 @@ export const CAMPS = [
   { id: 'antler_moot', region: 'greenwood', kind: 'stand', name: 'The Antler Stones', x: 70.5, y: 40.5, reach: 8, arena: 12, level: 51,
     family: 'moot', band: ['carter', 'thornwarden', 'carter'], elite: 0, respawn: RESPAWN, posts: [[7, -2], [8, 0.4], [7, 2.6]], face: [-10, 0],
     stand: { waves: 8, quest: 'ch5_moot_of_antlers', flag: 'moot_held', from: [10, 0], allies: ['fighter', 'rogue', 'cleric'] } },
+  // ── (a PROTOTYPE, docs/dream-region-proposal.md §7) the Lampdream's: its dreads as fights on Stillhome, each where its
+  // figure stood, a dread and the Sleepers it keeps, idle at their posts facing the lane until you come near (the owner,
+  // 2026-12-19: "make them real fights on Stillhome"). `meets`: the dream meets the dreamer, its level the visiting hero's
+  // (campLevel), so any company finds a fair fight in it, a fresh hero or a company of 59. Each well off the lane and the
+  // orchard path (its reach clear of both; test/dream.test.mjs), its arena clear of the others', and nothing tall down-screen of it (south or east: the camera's side) to stand between
+  // the camera and its fight. The Last Word on the
+  // green's north-east edge, its fight a boss's (`boss`: battle.js spawnCamp, its tell, its lane, its Sleepers rising), back a
+  // while after it falls. On the dream land alone: no other land's spawn points or generation change.
+  { id: 'dream_wickwife', region: 'dream', kind: 'camp', name: 'The Wickwife', x: 90, y: 42, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    family: 'dream', band: ['wickwife', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_sheeted', region: 'dream', kind: 'camp', name: 'The Sheeted', x: 38, y: 89, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    family: 'dream', band: ['sheeted', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_hush', region: 'dream', kind: 'camp', name: 'The Hush', x: 100, y: 75, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    family: 'dream', band: ['hush', 'sleeper', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_opendoor', region: 'dream', kind: 'camp', name: 'The Open Door', x: 64, y: 92, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true,
+    family: 'dream', band: ['opendoor', 'sleeper'], elite: 0, respawn: RESPAWN, posts: DREAM_POSTS, face: [0, 4] },
+  { id: 'dream_lastword', region: 'dream', kind: 'camp', name: 'The Last Word', x: 70, y: 56, reach: DREAM_REACH, arena: DREAM_REACH + 4, level: 12, meets: true, boss: 'the_last_word',
+    family: 'dream', band: ['the_last_word', 'sleeper', 'sleeper'], elite: 0, respawn: DREAM_BOSS_BACK, posts: DREAM_POSTS, face: [0, 4] },
 ];
 export const CAMP_BY = Object.fromEntries(CAMPS.map((c) => [c.id, c]));
 /** a land's spawn points @param {string} region */
@@ -188,6 +212,15 @@ export const campsOf = (region) => CAMPS.filter((c) => c.region === region);
 /** battle.js's room id for a spawn point (a dungeon's rooms count up from 0: these never meet them) @param {number} i */
 export const CAMP_ROOM = (i) => 9000 + i;
 
+/** the most a spawn point meeting its dreamer can be (the hero's level past it: this) */
+const MEET_MAX = 99;
+/** a spawn point's level: its own; one that `meets` its dreamer (the Lampdream's) the visiting hero's, so any company
+ *  finds a fair fight in it (deterministic: the hero's level, nothing else) @param {any} state @param {Camp} c */
+export const campLevel = (state, c) => {
+  if (!c.meets) return c.level;
+  const lv = state && state.party && state.party[0] && state.party[0].level;
+  return Number.isInteger(lv) && lv >= 1 ? Math.min(MEET_MAX, lv) : c.level;
+};
 /** a spawn point's saved state (absent: full) @param {any} state @param {string} id */
 export const campState = (state, id) => (state.camps && state.camps[id]) || { at: 0, n: 0 };
 /** is it full (its band there to fight) at the sim's time? @param {any} state @param {Camp} c */

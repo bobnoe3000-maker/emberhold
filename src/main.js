@@ -80,9 +80,17 @@ await migrateLegacy();                                            // the v3 sing
 const SLOT = params.has('slot') ? Math.max(1, Math.min(SLOTS, +params.get('slot') || 1)) : activeSlot();
 if (params.has('slot')) setActiveSlot(SLOT);
 const saved = PREVIEW ? null : await readSlot(SLOT);
+// (a PROTOTYPE, docs/dream-region-proposal.md §7: "take your own company in") the Lampdream's preview with the company of
+// the slot it was opened from: the menu's go hands this tab a copy of the slot's snapshot (sessionStorage, DREAMER); the
+// preview reads it back as a save is read (sim.dreamIn: restore's checks) and never writes a slot, so nothing done in the
+// dream is kept. No copy, a copy with no hero, or one that won't read: a fresh hero, as before
+const DREAMER = 'emberfall.dreamer';
+const dreamer = PREVIEW && SCENE0 === 'overland' && REGION === 'dream' ? (() => {
+  try { const d = JSON.parse(sessionStorage.getItem(DREAMER) || 'null'); return d && d.data && d.data.created && Array.isArray(d.data.party) && d.data.party.length ? d : null; } catch { return null; }
+})() : null;
 // (?dev&seed=N, localhost only, with a preview's ?scene=: a fresh world on that seed, so a generated floor's other draws can
 // be shot, the Mere Tower's among them: docs/art-critic-pass-stone.md)
-const SEED = saved ? saved.data.seed >>> 0 : DEV && PREVIEW && params.get('seed') ? +params.get('seed') >>> 0 : SLOT === 1 ? WORLD_SEED : crypto.getRandomValues(new Uint32Array(1))[0];
+const SEED = saved ? saved.data.seed >>> 0 : dreamer && Number.isFinite(dreamer.data.seed) ? dreamer.data.seed >>> 0 : DEV && PREVIEW && params.get('seed') ? +params.get('seed') >>> 0 : SLOT === 1 ? WORLD_SEED : crypto.getRandomValues(new Uint32Array(1))[0];
 const sim = createSim(SEED, THEME, { scene: SCENE, region: REVIEW ? (params.get('floor') || 'grass') : REGION, site: SITE });   // (the Stage's floor in region's place: outdoor.js)
 if (DEV && params.has('standins')) sim.standinsHeld(Number(params.get('standins')));   // (?dev&standins=N, localhost: that many stand-ins in Solmere, for figperf: docs/solmere-plan.md §9)
 if (DEV) globalThis.__sim = sim;   // dev inspection hook
@@ -174,6 +182,7 @@ const dialogue = createDialogue({ sim, cast: () => cast, openService: (kind) => 
 // Restore the slot's game (party, counters, the dungeon overlay, discovery). Must run before
 // the first render so restored mods are reflected in chunk bakes.
 if (saved) sim.restore(saved.data);
+else if (dreamer) { try { if (!sim.dreamIn(dreamer.data)) throw new Error('not in the dream'); } catch { try { sessionStorage.removeItem(DREAMER); } catch { /* */ } location.reload(); } }   // (a copy that won't read: the fresh preview)
 // Autosave only a game that has its hero: a slot stays empty until creation's Begin.
 const startAutosave = () => { if (PREVIEW || autosave) return; autosave = createAutosave(sim, SLOT); autosave.save(); };
 if (sim.state.created) startAutosave();
@@ -253,9 +262,15 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
   // (the owner, 2026-12-19: "How do i get to it, add it as a menu item") the Lampdream's preview land, a PROTOTYPE
   // (docs/dream-region-proposal.md): the menu's Developer opens it, this slot saved first; the preview starts fresh and
   // never saves, so the way back is this slot as it was
-  dream: { here: PREVIEW && REGION === 'dream',
-    go: async () => { if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {}); location.href = `${location.pathname}?scene=overland&region=dream&notitle`; },
-    back: () => { location.href = `${location.pathname}?slot=${SLOT}`; } },
+  // (round 5: "take your own company in") the slot's snapshot handed to the preview with it (DREAMER, this tab's alone): the
+  // company goes in, and nothing done there is kept; the way back drops the copy and opens the slot as it was saved
+  dream: { here: PREVIEW && REGION === 'dream', get company() { return PREVIEW ? !!dreamer : !!sim.state.created; },
+    go: async () => {
+      try { sessionStorage.removeItem(DREAMER); } catch { /* */ }
+      if (!PREVIEW && sim.state.created) { await writeSlot(SLOT, sim).catch(() => {}); try { sessionStorage.setItem(DREAMER, JSON.stringify({ slot: SLOT, data: sim.snapshot() })); } catch { /* too big or blocked: a fresh hero */ } }
+      location.href = `${location.pathname}?scene=overland&region=dream&notitle`;
+    },
+    back: () => { try { sessionStorage.removeItem(DREAMER); } catch { /* */ } location.href = `${location.pathname}?slot=${dreamer ? dreamer.slot : SLOT}`; } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));
 else document.getElementById('bootSplash')?.remove();
