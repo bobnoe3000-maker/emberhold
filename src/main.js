@@ -250,6 +250,12 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
   // the menu's Developer tools (sim/dev.js: commands that mark the slot a dev game): applied at once, a tick of the sim
   // (the game runs on under the menu in play), and the slot saved with them
   account,
+  // (the owner, 2026-12-19: "How do i get to it, add it as a menu item") the Lampdream's preview land, a PROTOTYPE
+  // (docs/dream-region-proposal.md): the menu's Developer opens it, this slot saved first; the preview starts fresh and
+  // never saves, so the way back is this slot as it was
+  dream: { here: PREVIEW && REGION === 'dream',
+    go: async () => { if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {}); location.href = `${location.pathname}?scene=overland&region=dream&notitle`; },
+    back: () => { location.href = `${location.pathname}?slot=${SLOT}`; } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));
 else document.getElementById('bootSplash')?.remove();
