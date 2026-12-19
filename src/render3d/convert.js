@@ -29,7 +29,7 @@ import { PLANS } from '../sim/plans.js';
 import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
-import { DREAM_FIGURES } from '../sim/dream.js';
+import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -281,10 +281,17 @@ export const BIOMES = {
   // the square trodden earth, not the empire's flags; the wood's trees oak, no pines
   greenwood: { ground: { c: '\u16A6' }, litter: '\u16A2', scree: () => '\u16A2', town: { ground: { c: 'd' }, turf: (h) => (h < 70 ? 'G' : h < 76 ? 'f' : 'g') }, turf: (h, i, j) => woodTurf(h, i, j),
     trees: { pine: 'oak' }, stone: '', mountain: 'x', env: {} },
-  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: grass too even (one tile, no patches, no
-  // flowers but the beds that watch you), the lane plain dirt; its light its own (world.js DREAM_KEYFRAMES, env.dream)
-  dream: { ground: { g: '\u2058', G: '\u2058', f: '\u2058' }, turf: () => '\u2058', trees: {}, stone: '', mountain: 'x', env: { dream: true, weather: 'clear', outerScenery: false } },   // (round 3: Luminati's outer scenery, the green and autumn-orange wood past the south edge, broke the drained palette)
+  // (a PROTOTYPE, docs/dream-region-proposal.md) the Lampdream's Stillhome: round 6 (the owner: "the ground doesn't look
+  // good like other in game regions, are we using iluminati engine?"), Luminati's own grass, its tufts and its edges, as
+  // the Vale's land has them, made wrong by Luminati's own means: its two grasses mown in stripes too even to be a field,
+  // and its flowers on a lattice, the same patch every five cells; drained by the land's grade and keyframes (world.js
+  // DREAM_KEYFRAMES, env.dream). Our flat lawn tile (⁘) only where it means something: one too-perfect mown square on the
+  // green (dreamLand)
+  dream: { ground: {}, turf: (h, i, j) => dreamTurf(i, j), trees: {}, stone: '', mountain: 'x', env: { dream: true, weather: 'clear', outerScenery: false } },   // (round 3: Luminati's outer scenery, the green and autumn-orange wood past the south edge, broke the drained palette)
 };
+/** (a PROTOTYPE) the Lampdream's open ground in Luminati's tiles: its dark grass, as the Vale's, a stripe of its bright
+ *  one every third, four cells wide, as a lawn mown with a rule; its flowered grass on a lattice @param {number} i @param {number} j */
+function dreamTurf(i, j) { return i % 5 === 2 && j % 5 === 2 ? 'f' : Math.floor((i + j) / 4) % 3 === 0 ? 'g' : 'G'; }
 /** the biome a region draws in */
 export const BIOME_OF = { vale: 'vale', fens: 'grassland', reach: 'ash', heights: 'snow', tidemark: 'grassland', greenwood: 'greenwood', dream: 'dream' };
 /** the level's cells (Luminati's, two of ours) a road runs over (its line within half its width and a tile), 1 each */
@@ -678,7 +685,7 @@ function outdoor(w, region) {
       add({ type: 'light', x: r2(x - 3.2 * S), z, dy: 1.7 * S, color: '#ffb064', intensity: 2.6, distance: 5, flicker: 0.18, nightOnly: false });
     }
   }
-  if (region === 'dream' && w.dream) dreamLand(w, { X, Z, add, sprites, figures, inside, W, D });   // (the Lampdream's prototype: its pieces, its orchard, its figures)
+  if (region === 'dream' && w.dream) dreamLand(w, { X, Z, add, sprites, figures, inside, W, D, tiles, heights });   // (the Lampdream's prototype: its pieces, its orchard, its figures)
   if (region === 'heights' && w.kind === 'overland') throneLand(w, { x0, y0, W, D, tiles, heights, X, Z, add, sprites, tm });   // (T6: the causeway of plates and the Throne's half-sunk gate)   // (H4, H5: the Praetory's watch gate, the Charnel's cellar door)
   // the lit things on the ground (the town's braziers: a fire each, sharing Luminati's lamps)
   for (const [k, kind] of w.props || []) {
@@ -737,11 +744,15 @@ function outdoor(w, region) {
 const DREAM_TREE = { kind: 'oak', height: 2.9, seed: 211 };
 /** the lamp's crown over the village (sim tiles): where the cage's ribs lean toward */
 const DREAM_CROWN = [64, 64];
-/** the motes' areas (sim tiles): [x, y, count, width in Luminati's units]: the bent lamps, the cage's feet, the arrival's things */
-const DREAM_MOTES = [[24, 75, 26, 3], [48, 71, 26, 3], [82, 64, 26, 3], [104, 57.5, 26, 3], [4, 66, 30, 7], [2, 92, 18, 3], [22, 70, 22, 5], [18, 91, 14, 4],
-  [10, 2, 40, 12], [42, 2, 40, 12], [74, 2, 40, 12], [106, 2, 40, 12], [2, 30, 34, 10], [2, 58, 30, 8], [92, 74, 18, 5], [50, 48, 18, 5]];
+/** the motes' areas (sim tiles): [x, y, count, width in Luminati's units]: (round 6, the zoned land) over the bent lamps
+ *  on the village's lane (north of it), the back row's houses, the cage's feet, the open ground's landmarks and the
+ *  edges of the dreads' camps (never over the lane, the orchard path or a camp's middle, where its tells land) */
+const DREAM_MOTES = [[16, 72, 30, 3], [32, 70, 30, 3], [46, 68.5, 30, 3], [62, 66.5, 30, 3], [14, 47, 20, 4], [46, 49, 22, 4],
+  [10, 2, 40, 12], [42, 2, 40, 12], [74, 2, 40, 12], [106, 2, 40, 12], [2, 30, 34, 10], [2, 58, 30, 8],
+  [66, 46, 24, 5], [114, 58, 26, 5], [120, 48, 14, 3], [66, 28, 18, 4], [60, 85, 18, 4], [78, 107, 34, 7], [90, 112, 20, 3], [62, 103, 14, 3],
+  [82, 42, 24, 5], [124, 86, 22, 4], [104, 109, 20, 4], [22, 100, 18, 4], [56, 98, 18, 4]];
 /** soot and lamp-black, alpha-blended (dark on the lawn, a little lit by the sky); the dim specks, additive, faint */
-const MOTE_DARK = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'normal', texture: 'square', colors: ['#0c090c', '#151014', '#1e171d', '#2a2030'], hdr: 1, alpha: 0.95, size: [0.15, 0.28], sizeEnd: 1, lit: 0.45, twinkle: 0, nightVisibility: 0, windInfluence: 0, turbulence: [0.04, 0.2], fade: [0.3, 0.3] };
+const MOTE_DARK = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'normal', texture: 'square', colors: ['#060406', '#0e0a0e', '#161016', '#20182a'], hdr: 1, alpha: 1, size: [0.22, 0.42], sizeEnd: 1, lit: 0.45, twinkle: 0, nightVisibility: 0, windInfluence: 0, turbulence: [0.04, 0.2], fade: [0.3, 0.3] };
 /** (round 4) the bent lamp's lantern, Luminati's post bent over (world.js bendAt): this far out south-west */
 const BENT_REACH = 1.77;
 /** the still smoke's puffs: [dx, dy, dz, count] up a column leaning east as it rises (Luminati units) */
@@ -750,9 +761,12 @@ const DREAM_STILL = [[0, 0, 0, 8], [0.25, 1.5, -0.1, 8], [0.6, 3.0, -0.25, 7], [
 const STILL_SMOKE = { mode: 'area', motion: 'drift', velocity: [0, 0, 0], velocityVariance: [0, 0, 0], gravity: 0, drag: 0, windInfluence: 0, turbulence: [0, 0], spin: [0, 0], life: [40, 60], size: [1.15, 1.6], sizeEnd: 1, color: '#a8a4ac', colorEnd: '#8e8a94', alpha: 0.94, fade: [0.3, 0.3], lit: 0.9 };
 /** the oil's vapour, rising slow off it along the cut edge, tallow-grey: Luminati's smoke as an area, the still smoke's pool */
 const OIL_MIST = { ...STILL_SMOKE, velocity: [0, 0.08, 0], velocityVariance: [0.03, 0.03, 0.03], turbulence: [0.08, 0.3], life: [14, 22], size: [1.4, 2.2], sizeEnd: 1.6, color: '#c8b296', colorEnd: '#8c7a6a', alpha: 0.45 };
-const MOTE_DIM = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'additive', texture: 'glow', colors: ['#5a3a6c', '#6a5030'], hdr: 1.8, alpha: 0.8, size: [0.13, 0.2], sizeEnd: 1, twinkle: 0.2, nightVisibility: 0.8, windInfluence: 0, turbulence: [0.05, 0.2], velocity: [0, 0.05, 0], life: [9, 15] };
-function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
+const MOTE_DIM = { mode: 'area', motion: 'drift', pulse: 0, spin: [0, 0], gravity: 0, drag: 0, blending: 'additive', texture: 'glow', colors: ['#7a4a94', '#8a6a38'], hdr: 2.4, alpha: 0.95, size: [0.2, 0.32], sizeEnd: 1, twinkle: 0.2, nightVisibility: 0.6, windInfluence: 0, turbulence: [0.05, 0.2], velocity: [0, 0.05, 0], life: [9, 15] };
+function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D, tiles, heights }) {
   const pieces = [];
+  // (round 6) the green's one too-perfect square of lawn, our mown tile (⁘), seven cells a side round the well, among
+  // Luminati's grass: the only place the flat tile stands, where it means something
+  { const ci = Math.floor(X(DREAM_GREEN.cx)), cj = Math.floor(Z(DREAM_GREEN.cy)); for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) if (tiles[j] && /^[gGf]$/.test(tiles[j][i]) && heights[j][i] === '2') tiles[j][i] = '\u2058'; }
   for (const p of w.dream) {
     const x = X(p.x), z = Z(p.y); if (!inside(x, z, -2)) continue;
     // (the three cottages in a row: Luminati's own Vale cottage, the same seed and the same options three times, so the
@@ -786,9 +800,9 @@ function dreamLand(w, { X, Z, add, sprites, figures, inside, W, D }) {
   // game's rule against floating dots, ground.js, lets a level's own exhibit through), two pools: two draws
   for (const [x, y, n, wide] of DREAM_MOTES) {
     const at = { x: X(x), z: Z(y) }, sz = [wide, 3.2, wide];
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.9, size: sz, count: Math.round(n * 1.6), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0.12, 0], velocityVariance: [0.01, 0.04, 0.01], life: [8, 14] } });
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.7, size: sz, count: Math.round(n * 1.1), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0, 0], velocityVariance: [0, 0, 0], turbulence: [0, 0], life: [14, 22] } });
-    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 2.0, size: sz, count: Math.max(3, Math.round(n * 0.3)), emberExhibit: true, params: MOTE_DIM });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.9, size: sz, count: Math.round(n * 2.4), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0.12, 0], velocityVariance: [0.01, 0.04, 0.01], life: [8, 14] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 1.7, size: sz, count: Math.round(n * 1.6), emberExhibit: true, params: { ...MOTE_DARK, velocity: [0, 0, 0], velocityVariance: [0, 0, 0], turbulence: [0, 0], life: [14, 22] } });
+    add({ type: 'emitter', ...at, preset: 'sparkle', dy: 2.0, size: sz, count: Math.max(4, Math.round(n * 0.5)), emberExhibit: true, params: MOTE_DIM });
   }
   sprites.push({ dream: { pieces } });
   for (const [x, y] of w.orchard || []) add({ type: 'tree', x: X(x), z: Z(y), collider: false, opts: { ...DREAM_TREE } });
