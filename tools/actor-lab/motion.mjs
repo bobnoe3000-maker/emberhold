@@ -4,9 +4,10 @@
 // game as it ships downloads nothing more, and models.mjs, which empties assets/models, never touches it):
 //   · <Model>.glb for each KayKit model the cast plays: its skeleton's nodes alone (no mesh, skin or texture) and the
 //     clips the prototype adds that the shipped model hasn't (a second flinch, a second fall, a combat stance, a third
-//     light swing, an aim, a channel, a skeleton's taunt). three binds a clip by its bones' names, so a clip from here
+//     light swing, an aim, a channel, a skeleton's taunt, the company's four dodges). three binds a clip by its bones' names, so a clip from here
 //     plays on the shipped figure;
-//   · motion.json: every baked actor's model, style and clips as the prototype needs them (key → [clip, from, to]), and
+//   · motion.json: every baked actor's model, style and clips as the prototype needs them (key → [clip, from, to]), its
+//     tuning (`t`: how hard it's shoved, how far it leans, how much it flinches, how far it's thrown), and
 //     for every swing its timing measured from the clip itself (forward kinematics on the source model, no browser):
 //     `hit`, where the weapon hand moves fastest (the blow's contact: melee), or the bake's own impact frame (a shot, a
 //     spell: the release isn't the hand's fastest moment); `up`, the top of the swing before it (the hand slowest), the
@@ -124,12 +125,32 @@ const STYLE = {
   melee2h: { third: '2H_Melee_Attack_Stab', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle' },
   dual: { third: 'Dualwield_Melee_Attack_Chop', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle' },
   unarmed: { third: 'Unarmed_Melee_Attack_Kick', stance: null, ready: null },
-  ranged1h: { third: null, stance: null, ready: '1H_Ranged_Aiming' },
-  ranged2h: { third: null, stance: null, ready: '2H_Ranged_Aiming' },
+  // (phase 2, the look pass: a shooter stands with its bow or crossbow up between shots, aimed, not slung at its side; at
+  // the game's scale an aim held only for its last 0.45 s before the shot read as nothing in any still)
+  ranged1h: { third: null, stance: '1H_Ranged_Aiming', ready: '1H_Ranged_Aiming' },
+  ranged2h: { third: null, stance: '2H_Ranged_Aiming', ready: '2H_Ranged_Aiming' },
   caster: { third: null, stance: null, ready: 'Spellcasting' },
   civil: { third: null, stance: null, ready: null },
 };
 const EVERY = ['Hit_B', 'Death_B'], SKELETONS = /^Skeleton_/;
+// the company's own dodges (phase 2): KayKit's four 0.4 s rolls, played when the AI steps a member out of a tell
+const DODGES = ['Dodge_Forward', 'Dodge_Backward', 'Dodge_Left', 'Dodge_Right'];
+// how each takes a blow (phase 2 and 5's presentation: per weapon and family), multiplying motion.js's own: `knock` the
+// shove, `lean` the tip away, `flinch` the flinch's weight (a golem's stone barely moves), `fling` how far the killing blow
+// throws it. A style's, then a creature kind's (variants.json creature.kind), a model's (the skeletons: light bones)
+const TUNE_STYLE = { melee2h: { knock: 0.8, lean: 0.85 }, dual: { knock: 1.15, lean: 1.15 }, unarmed: { knock: 1.1 }, caster: { knock: 1.15, lean: 1.1 },
+  ranged1h: { knock: 1.1 }, ranged2h: { knock: 1.05 } };
+const TUNE_KIND = {
+  rat: { knock: 1.5, lean: 1.2, fling: 1.6 }, spider: { knock: 1.2, fling: 1.3 }, beetle: { knock: 0.7, lean: 0.6, fling: 0.8 },
+  goblin: { knock: 1.25, lean: 1.2, fling: 1.3 }, wraith: { knock: 1.4, lean: 0.7, flinch: 0.7, fling: 1.4 },
+  golem: { knock: 0.12, lean: 0.2, flinch: 0.25, fling: 0.15 },                      // (stone: it barely rocks)
+  toad: { knock: 0.9, lean: 0.8 }, gulper: { knock: 0.6, lean: 0.6, fling: 0.6 }, hound: { knock: 1.15, lean: 1.1 }, warhound: { knock: 1.1 },
+  wolf: { knock: 1.15 }, boar: { knock: 0.75, lean: 0.7 }, ratking: { knock: 0.5, lean: 0.6 }, spiderqueen: { knock: 0.4, lean: 0.5 },
+  furnace: { knock: 0.05, lean: 0.1, flinch: 0.15, fling: 0.1 }, pilgrim: { knock: 0.08, lean: 0.15, flinch: 0.3, fling: 0.1 },
+  guardlamp: { knock: 0, lean: 0.2, flinch: 0.5, fling: 0 }, vessel: { knock: 0, lean: 0.1, flinch: 0.4, fling: 0 },
+};
+const TUNE_MODEL = { Skeleton_Minion: { knock: 1.15, lean: 1.15, fling: 1.2 }, Skeleton_Warrior: { knock: 1.05 }, Skeleton_Rogue: { knock: 1.15, lean: 1.1 }, Skeleton_Mage: { knock: 1.2, lean: 1.1 } };
+const tuneOf = (...parts) => { const t = {}; for (const p of parts) for (const [k, v] of Object.entries(p || {})) t[k] = +((t[k] ?? 1) * v).toFixed(3); return Object.keys(t).length ? t : undefined; };
 
 const shipped = new Map();   // model → the clips its shipped .glb carries
 const want = new Map();      // model → the clips the prototype adds
@@ -137,7 +158,11 @@ const actors = {};
 for (const a of bake.actors) {
   const v = variants[a.variant], c = cast.actors[a.out]; if (!c) throw new Error(`${a.out}: not in cast.json (run models.mjs first)`);
   const keys = Object.fromEntries(a.clips.map((k) => [k.key, [k.clip, k.from ?? 0, k.to ?? 1, k.impact != null ? +(((k.from ?? 0) + ((k.to ?? 1) - (k.from ?? 0)) * (k.impact / Math.max(1, k.frames - 1)))).toFixed(3) : null]]));
-  if (v.creature) { actors[a.out] = { m: null, s: 'creature', k: keys }; continue; }   // (built in code, or on a KayKit rig under its own names: its clips only)
+  // (built in code, or on a KayKit rig under its own names: its clips only. One built in code (no rig) also carries a
+  // second flinch and fall, its own mirrored left for right (creatures.js mirrorClip): Hit2 and Death2, chosen by the side
+  // the blow came from)
+  if (v.creature) { const kind = v.creature.kind, rig = !!v.creature.rig;
+    actors[a.out] = { m: null, s: 'creature', k: keys, ...(rig ? {} : { x: { hitB: 'Hit2', deathB: 'Death2', mirror: 1 } }), ...(tuneOf(TUNE_KIND[kind]) ? { t: tuneOf(TUNE_KIND[kind]) } : {}) }; continue; }
   const st = styleOf(keys.attack && keys.attack[0]), S = STYLE[st], m = v.model;
   if (!shipped.has(m)) { const j = readGlb(readFileSync(join(ROOT, 'assets', 'models', `${m}.glb`))).json; shipped.set(m, new Set((j.animations || []).map((x) => x.name))); }
   const add = want.get(m) || new Set(); want.set(m, add);
@@ -148,7 +173,9 @@ for (const a of bake.actors) {
   if (S.stance) { add.add(S.stance); x.stance = S.stance; }
   if (S.ready) { add.add(S.ready); x.ready = S.ready; }
   if (SKELETONS.test(m) && st !== 'civil') { add.add('Taunt'); x.taunt = 'Taunt'; }
-  actors[a.out] = { m, s: st, k: keys, x };
+  if (/^hero_/.test(a.out)) { for (const d of DODGES) add.add(d); x.dodge = 1; }   // (the company's: the AI steps them out of a tell)
+  const t = tuneOf(TUNE_STYLE[st], TUNE_MODEL[m]);
+  actors[a.out] = { m, s: st, k: keys, x, ...(t ? { t } : {}) };
 }
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 const clips = {}; let bytes = 0;
