@@ -1,7 +1,7 @@
 // roomlv.mjs — the room-level balance harness (AGENTS.md rule 6). Puts a party of a given
 // level in a room of a given level and lets it autobattle, reporting HP cost per wave.
 //
-//   node tools/balance/roomlv.mjs <secs> <roomLv> <heroLv> [hires e.g. 0,2] [seed] [--src dir] [--site id] [--no-trials] [--hero cls] [--rogue base] [--perks keep|a,b/c,d] [--fresh] [--up N] [--size small|medium|large] [--floor N] [--part id] [--off id,id] [--born m,g,f,fo] [--trait id,id] [--look actor]
+//   node tools/balance/roomlv.mjs <secs> <roomLv> <heroLv> [hires e.g. 0,2] [seed] [--arpg] [--rules k=v,…] [--src dir] [--site id] [--no-trials] [--hero cls] [--rogue base] [--perks keep|a,b/c,d] [--fresh] [--up N] [--size small|medium|large] [--floor N] [--part id] [--off id,id] [--born m,g,f,fo] [--trait id,id] [--look actor]
 //
 // Every member is on its class's recommended build (attributes.js) and wears its class kit at its
 // level (common), so the numbers compare with the class-table curve (gear carries a real share of
@@ -49,6 +49,10 @@ const bi = args.indexOf('--born'), BORN = bi >= 0 ? args.splice(bi, 2)[1].split(
 const tri = args.indexOf('--trait'), TRAIT = tri >= 0 ? args.splice(tri, 2)[1].split(',') : null;
 // --look actor: the hero in that look, with its own kit where it has one (items.js STARTER_LOOK: the Barbarian's furs, GDD v1.65)
 const lki = args.indexOf('--look'), LOOK = lki >= 0 ? args.splice(lki, 2)[1] : null;
+// --arpg: the Action-RPG rules on (a PROTOTYPE, sim/arpg.js, docs/arpg-motion-proposal.md §7): the 'arpg' command, as the
+// page sends it from the menu's Developer → Prototypes, before the first tick
+// --rules k=v,k=v: the rules on with those of sim/arpg.js ARPG's numbers changed (a search: tokens=3,foeAtk=1.1)
+const ai = args.indexOf('--arpg'), rui = args.indexOf('--rules'), RULES = rui >= 0 ? args.splice(rui, 2)[1] : null, ARPG_ON = ai >= 0 ? (args.splice(ai, 1), true) : !!RULES;
 const load = (f) => import(pathToFileURL(path.join(SRC, f)).href);
 const { createSim } = await load('sim/core.js'), { isWalkable } = await load('sim/world.js'), { statsFor } = await load('sim/party.js');
 const attrs = await load('sim/attributes.js').catch(() => null);
@@ -93,13 +97,33 @@ const dealt = {}, taken = {}; if (process.env.DMG) sim.bus.on('combat', (c) => {
 const mpOf = {}, inF = () => sim.world.enemies.some((e) => !e.dead && e.hp > 0);
 const cheapest = (m) => { const l = skillsMod && skillsMod.inPlay ? skillsMod.inPlay(m, sim.state.trials) : []; return l.length ? Math.min(...l.map((q) => q.mp)) : 0; };
 if (process.env.MP) sim.bus.on('skill', (e) => { if (e.at !== 'land' || !sim.state.party.some((q) => q.id === e.by)) return; (mpOf[e.cls] ||= { n: 0, t: 0, sum: 0, short: 0, casts: 0 }).casts++; });   // (a cast where it landed: one a cast)
+// PACK=1: how the foes stand and strike (docs/arpg-motion-proposal.md §7, phase 4's targets), sampled every 0.5 s of the
+// fight: pairs of foes within 0.9 tiles of each other (the most in one sample, the share of samples with one or more, with
+// two or more), the most other foes within 0.9 of one foe, the melee foes mid-swing at one member at once (the most, the
+// mean where any are), the ranged foes' distance to the nearest member (mean, the share inside 3.5), the share of melee
+// foes' samples spent waiting on a token, and the rules' events
+const pk = { n: 0, pairs: 0, p1: 0, p2: 0, crowd: 0, sw: 0, swSum: 0, swN: 0, rd: 0, rn: 0, rin: 0, melee: 0, wait: 0, ev: {} };
+if (process.env.PACK) sim.bus.on('combat', (c) => { if (c.t === 'stagger' || c.t === 'alert' || c.t === 'cut') pk.ev[c.t] = (pk.ev[c.t] || 0) + 1; });
+const packSample = () => {
+  const up = sim.world.enemies.filter((e) => e.hp > 0 && !e.dead && !(e.spawn > 0) && !e.idle && !e.inert && !e.rival); if (!up.length) return;
+  const mem = sim.state.party.filter((m) => !m.down && !m.fallen); let pairs = 0, crowd = 0;
+  for (let i = 0; i < up.length; i++) { let c = 0; for (let j = 0; j < up.length; j++) { if (i === j) continue; if (Math.hypot(up[i].x - up[j].x, up[i].y - up[j].y) < 0.9) { c++; if (j > i) pairs++; } } crowd = Math.max(crowd, c); }
+  pk.n++; pk.pairs = Math.max(pk.pairs, pairs); if (pairs >= 1) pk.p1++; if (pairs >= 2) pk.p2++; pk.crowd = Math.max(pk.crowd, crowd);
+  for (const m of mem) { const n = up.filter((e) => !e.bolt && !e.boss && e.act > 0 && e.aim === m).length; pk.sw = Math.max(pk.sw, n); if (n) { pk.swSum += n; pk.swN++; } }
+  for (const e of up) { if (!e.bolt && !e.boss) { pk.melee++; if (e.waitT > 0) pk.wait++; } }   // (arpg.js: a melee foe waiting on a token)
+  for (const e of up) { if (!e.bolt || e.boss || !mem.length) continue; const d = Math.min(...mem.map((m) => Math.hypot(m.x - e.x, m.y - e.y))); pk.rd += d; pk.rn++; if (d < 3.5) pk.rin++; }
+};
+if (RULES) { const { ARPG } = await load('sim/arpg.js'); for (const kv of RULES.split(',')) { const [k, v] = kv.split('='); if (k in ARPG) ARPG[k] = +v; } }
+if (ARPG_ON) sim.commands.push({ type: 'arpg', on: true });
 for (let t = 0; t < 20 * secs && !def; t++) {
   sim.tick(); if (sim.world.enemies.length) low = Math.min(low, frac());
+  if (process.env.PACK && t % 10 === 0) packSample();
   if (process.env.MPINF) for (const m of sim.state.party) if (!m.down && !m.fallen) m.mp = statsFor(m).maxMp;
   if (process.env.MP && inF()) for (const m of sim.state.party) { if (m.down || m.fallen) continue; const o = (mpOf[m.cls] ||= { n: 0, t: 0, sum: 0, short: 0, casts: 0 }); o.t++; o.sum += m.mp / statsFor(m).maxMp; if (m.mp < cheapest(m)) o.short++; }
 }
 if (process.env.MP) console.log('  mana', Object.entries(mpOf).map(([k, o]) => `${k}: mean ${Math.round(100 * o.sum / Math.max(1, o.t))} % · short ${Math.round(100 * o.short / Math.max(1, o.t))} % of the fight · ${(o.casts / Math.max(1e-9, o.t / 20 / 60)).toFixed(1)} casts/min`).join(' | '));
 const avg = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
-console.log(`${SITE === 'barrows' ? '' : SITE + ' '}${GIVE ? `{${GIVE.map((g) => g.join('+') || '-').join(' / ')}} ` : ''}${HERO || ROGUE ? `[${sim.state.party.map((m) => m.cls + (m.cls === 'rogue' ? ':' + m.gear.weapon.base : '')).join(' ')}] ` : ''}room L${RL} hero L${HL}${hire.length ? ' +' + hire.length : ''}: ${def ? 'DEFEAT' : 'held'} ${sim.state.t.toFixed(0)}s · ${costs.length} waves · end lv ${sim.state.party.map((m) => m.level).join('/')} · cost/wave first10 ${Math.round(100 * avg(costs.slice(0, 10)))}% · lowest ${Math.round(100 * Math.min(1, ...lows))}% · downs ${downs} · fallen ${fallen} · gold ${sim.state.counters.gold}`);
+console.log(`${ARPG_ON ? '[arpg] ' : ''}${SITE === 'barrows' ? '' : SITE + ' '}${GIVE ? `{${GIVE.map((g) => g.join('+') || '-').join(' / ')}} ` : ''}${HERO || ROGUE ? `[${sim.state.party.map((m) => m.cls + (m.cls === 'rogue' ? ':' + m.gear.weapon.base : '')).join(' ')}] ` : ''}room L${RL} hero L${HL}${hire.length ? ' +' + hire.length : ''}: ${def ? 'DEFEAT' : 'held'} ${sim.state.t.toFixed(0)}s · ${costs.length} waves · end lv ${sim.state.party.map((m) => m.level).join('/')} · cost/wave first10 ${Math.round(100 * avg(costs.slice(0, 10)))}% · lowest ${Math.round(100 * Math.min(1, ...lows))}% · downs ${downs} · fallen ${fallen} · gold ${sim.state.counters.gold}`);
 if (process.env.DMG) console.log('  dealt', JSON.stringify(dealt), '· taken', JSON.stringify(taken));
+if (process.env.PACK) { const pc = (a) => (100 * a / Math.max(1, pk.n)).toFixed(1); console.log(`  pack${ARPG_ON ? ' (arpg)' : ''}: ${pk.n} samples · foe pairs within 0.9: most ${pk.pairs}, ≥1 in ${pc(pk.p1)} %, ≥2 in ${pc(pk.p2)} % · most within 0.9 of one foe ${pk.crowd} · melee mid-swing at one member: most ${pk.sw}, mean ${(pk.swSum / Math.max(1, pk.swN)).toFixed(2)} · ranged foes' nearest member ${(pk.rd / Math.max(1, pk.rn)).toFixed(1)} tiles, inside 3.5 ${Math.round(100 * pk.rin / Math.max(1, pk.rn))} % · melee foes waiting on a token ${(100 * pk.wait / Math.max(1, pk.melee)).toFixed(1)} % · ${Object.entries(pk.ev).map(([k, v]) => `${k} ${v}`).join(' · ') || 'no rule events'}`); }
 if (process.env.SKILLS) console.log('  casts', Object.entries(casts).map(([id, c]) => `${id} ${c.n}${c.reach ? ` (${(c.reach / c.n).toFixed(1)} each)` : ''}`).join(' · '));

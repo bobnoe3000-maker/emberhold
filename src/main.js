@@ -42,7 +42,7 @@ import { screenDirToWorld } from './render/iso.js';
 import { createAudio } from './audio/engine.js';
 import { createListener } from './audio/listen.js';
 import { holdWeather } from './render/weatherfx.js';
-import { readGraphics, writeGraphics, feelK, motionArpg } from './render3d/settings.js';
+import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg } from './render3d/settings.js';
 import { createFpsMeter } from './ui/fps.js';
 import { createFrameTest } from './ui/frametest.js';
 import { createAccount, loadOnline } from './net/account.js';
@@ -183,6 +183,9 @@ const dialogue = createDialogue({ sim, cast: () => cast, openService: (kind) => 
 // the first render so restored mods are reflected in chunk bakes.
 if (saved) sim.restore(saved.data);
 else if (dreamer) { try { if (!sim.dreamIn(dreamer.data)) throw new Error('not in the dream'); } catch { try { sessionStorage.removeItem(DREAMER); } catch { /* */ } location.reload(); } }   // (a copy that won't read: the fresh preview)
+// (a PROTOTYPE, docs/arpg-motion-proposal.md §7) the sim's Action-RPG rules as this device has them (the menu's Developer →
+// Prototypes, render3d/settings.js rulesArpg): a command, so the slot keeps them and a replay sees them (sim/arpg.js)
+if (rulesArpg() !== !!sim.state.arpg) sim.commands.push({ type: 'arpg', on: rulesArpg() });
 // Autosave only a game that has its hero: a slot stays empty until creation's Begin.
 const startAutosave = () => { if (PREVIEW || autosave) return; autosave = createAutosave(sim, SLOT); autosave.save(); };
 if (sim.state.created) startAutosave();
@@ -280,6 +283,15 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
     const q = new URLSearchParams(location.search);
     if (!q.has('motion')) { location.reload(); return; }
     q.delete('motion'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
+  } },
+  // (a PROTOTYPE beside it) the sim's Action-RPG rules (sim/arpg.js), kept on this device as the motion is: read as the page
+  // loads and handed to the sim as a command, so a change saves the slot and reloads, the URL's own ?rules= dropped
+  rules: { on: rulesArpg(), set: async (/** @type {boolean} */ on) => {
+    if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
+    writeGraphics({ rules: on ? 'arpg' : 'classic' });
+    const q = new URLSearchParams(location.search);
+    if (!q.has('rules')) { location.reload(); return; }
+    q.delete('rules'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
   } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));

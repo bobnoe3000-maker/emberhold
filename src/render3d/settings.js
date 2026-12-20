@@ -25,16 +25,20 @@
 //   · the motion (the owner, 2026-12-20: "I want to access this via the dev menu"): 'classic' (the default) or 'arpg', the
 //     ARPG motion prototype (docs/arpg-motion-proposal.md), set from the menu's Developer → Prototypes; read once, as the
 //     page loads (motionArpg: render/renderer.js and Luminati's world.js), so the menu saves the slot and reloads.
+//   · the rules (a PROTOTYPE beside the motion, docs/arpg-motion-proposal.md §7 phases 3 and 4): 'classic' (the default) or
+//     'arpg', the sim's Action-RPG rules (sim/arpg.js: the stick cuts a wind-up, foes fight as a pack), set from the menu's
+//     Developer → Prototypes and read once as the page loads (rulesArpg), so the menu saves the slot and reloads.
 // A stored `renderer` from before (the choice there was, 2026-10-31 to 11-09) is ignored, and dropped at the next write.
-// Presentation only: nothing here reaches the sim or a save.
+// Presentation only, but for `rules`: nothing else here reaches the sim or a save. The rules reach the sim only as the
+// page's command ('arpg', main.js), as the slot loads; the sim never reads this device's storage or the URL.
 
 const KEY = 'emberfall.graphics';
 /** @typedef {{ dawn: number, day: number, dusk: number, night: number }} Bright percentages, 100 the shipped look */
-/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low', motion: 'classic' | 'arpg' }} Graphics */
+/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low', motion: 'classic' | 'arpg', rules: 'classic' | 'arpg' }} Graphics */
 /** a touch screen for a pointer (a phone or a tablet): its GPU the one to spare */
 const touch = () => { try { return !!globalThis.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } };
 /** @type {Graphics} */
-const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high', motion: 'classic' };
+const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high', motion: 'classic', rules: 'classic' };
 /** the zoom's range, percent of the default (render/renderer.js ZOOM_MIN, ZOOM_MAX) */
 export const ZOOM_PCT_MIN = 67, ZOOM_PCT_MAX = 150;
 /** a stored zoom, a whole percent within the range (100 where missing or unreadable) @param {any} z */
@@ -55,13 +59,19 @@ export const feelK = (f) => (f === 'off' ? 0 : f === 'light' ? 0.5 : 1);
 export function readGraphics() {
   let v;
   try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { v = {}; }
-  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality, motion: MOTIONS.includes(v.motion) ? v.motion : DEFAULTS.motion };
+  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality, motion: MOTIONS.includes(v.motion) ? v.motion : DEFAULTS.motion, rules: MOTIONS.includes(v.rules) ? v.rules : DEFAULTS.rules };
 }
 /** the ARPG motion prototype on for this page: ?motion=arpg on, ?motion=classic off, else the stored setting (Luminati's
  * world.js reads it by the same rule) @returns {boolean} */
 export function motionArpg() {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('motion') : null;
   return q ? q === 'arpg' : readGraphics().motion === 'arpg';
+}
+/** the Action-RPG rules wanted for this page's game: ?rules=arpg on, ?rules=classic off, else the stored setting. The page
+ *  hands it to the sim as the 'arpg' command (main.js) @returns {boolean} */
+export function rulesArpg() {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('rules') : null;
+  return q ? q === 'arpg' : readGraphics().rules === 'arpg';
 }
 /** store a change (merged over what's stored) @param {Partial<Graphics>} patch @returns {Graphics} */
 export function writeGraphics(patch) {
