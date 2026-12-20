@@ -183,7 +183,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       p0.x = p0.px = c.x; p0.y = p0.py = c.y + c.reach - 0.8; p0.path = null;
       for (let i = 0; i < 20 && !(s.battle && s.battle.camp); i++) s.tick();
       const b = s.battle, got = b && b.camp ? { camp: b.camp.id, level: b.level, foes: (s.world.enemies || []).filter((e) => !e.idle).map((e) => e.kind + e.lvl), xp0: s.state.party[0].xp } : null;
-      if (got) for (let i = 0; i < 300 && s.battle; i++) { for (const m of s.state.party) m.hp = Math.max(m.hp, 9999); s.tick(); }   // (fought a while, the company kept standing: what it pays, were the dream kept)
+      if (got) for (let i = 0; i < 1600 && s.battle && s.state.party[0].xp === got.xp0; i++) { for (const m of s.state.party) m.hp = Math.max(m.hp, 9999); s.tick(); }   // (fought to its first kill, up to 80 s, the company kept standing: what it pays, were the dream kept; since round 6 a dread takes 36–53 s, so a fixed 15 s was a coin toss)
       if (got) got.xp = s.state.party[0].xp;
       return got;
     });
