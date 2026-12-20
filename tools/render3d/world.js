@@ -256,6 +256,7 @@ function figureFor(key, name, T) {
     if (!o.isMesh) return;
     meshes.push(o);
     o.castShadow = !o.userData.face || HEAD_SHADOW; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
+    o.onBeforeShadow = freshDepth;   // (its depth program at its first shadow draw: freshDepth)
     o.material = o.material.clone();
     // matte, as the atlases are (they're baked unlit): KayKit's sheen took the hero's carry light, a light at the shoulder,
     // as a white blaze on the helmet
@@ -6242,6 +6243,88 @@ function setLight(L) {
   if (L.key) light.mat.uniforms.uKey.value.set(L.key.base, L.key.step, L.key.origin, 1);
 }
 
+// ── the shadow pass's programs, compiled at the load (the load-times check, test/browser/run.mjs 15c4) ────────────────
+// three.js (r186, WebGLShadowMap) draws every plain caster into the sun's map with one shared depth material, copying
+// each caster's face side and map onto it without marking it changed; it picks a new program for it only when something
+// else forces one (a skinned caster after a plain one, an instanced one, a clone of its own), and then the variant of
+// whichever caster came first. So which depth programs got compiled, and when, followed the order the shadow pass met
+// the casters in: what stood in the sun's frustum, which people were in the scene. The browser check's count on the
+// fourth trip read 82 or 83 as it happened (Thornwick's watermill, a mapped front-faced kit piece, the first plain caster
+// after a figure on one trip, not on another), and in play that was a compile mid-walk. And Luminati's swap compiles
+// its level's programs and primes its depth programs (Game._compileScene, ShadowCasters.primeShadowPrograms) before
+// our art is stood in it (placeEnv: the kit's pieces, the cards), so a kit piece's own programs compiled when it first
+// came into view. Now, once our art stands (warmOurs): every program of the scene compiled, then one shadow-only proxy a
+// depth variant of the scene's casters (keyed as three derives the program), each marking its depth material changed as
+// it's drawn, so each variant's program is compiled by that frame, behind the overlay; and a figure's meshes do the
+// same at their first shadow draw (figureFor: their programs with the figure, not when the order turns them up).
+const SHADOW_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+let depthPrimer = null, warmStat = null;   // (warmStat, loadStats: the last warm-up's ms and depth variants)
+/** (WebGLShadowMap getDepthMaterial) what of a caster's material its depth program is keyed by: the mesh's custom depth
+ *  material (by its program, not itself), else its own clone of three's (alpha-tested and the like) or the shared one;
+ *  each given the material's face side, map, alpha map and test, displacement and clipping */
+function depthVariant(m, dm) {
+  const own = !!((m.displacementMap && m.displacementScale !== 0) || ((m.alphaMap || m.map) && m.alphaTest > 0) || m.alphaToCoverage || m.clipShadows);
+  const kind = dm ? `${dm.type}/${dm.customProgramCacheKey()}/${dm.depthPacking ?? ''}/${dm.defines ? JSON.stringify(dm.defines) : ''}` : own ? 'own' : 'shared';
+  const side = m.shadowSide ?? SHADOW_SIDE[m.side];
+  return `${kind}:${side}:${m.map ? 'm' + m.map.channel : ''}:${m.alphaMap ? 'a' + m.alphaMap.channel : ''}:${m.alphaTest > 0 || m.alphaToCoverage ? 't' : ''}:${m.displacementMap ? 'd' : ''}:${m.clipShadows && m.clippingPlanes ? m.clippingPlanes.length + (m.clipIntersection ? 'i' : 'u') : ''}`;
+}
+/** (a caster's onBeforeShadow, once a material: three picks the program of this caster's own variant) */
+function freshDepth(renderer, object, camera, shadowCamera, geometry, depthMaterial) {
+  depthMaterial.needsUpdate = true;
+  const u = object.userData; u.depthMarks = (u.depthMarks || 0) + 1;
+  if (u.depthMarks >= (Array.isArray(object.material) ? object.material.length : 1)) { delete object.onBeforeShadow; delete u.depthMarks; }
+}
+/** one shadow-only proxy a depth variant of the plain, instanced, point and line casters under root (skinned ones: a
+ *  figure's own, freshDepth); `drawn` once a frame's sun pass has drawn every one */
+function primeDepth(root, lights) {
+  const best = new Map();
+  root.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine) || !o.castShadow || !o.geometry || o.isSkinnedMesh || o.isBatchedMesh) return;
+    const g = o.geometry, dm = o.customDepthMaterial, mats = [].concat(o.material);
+    if (!mats.some((m) => m && m.visible)) return;
+    let key = o.isInstancedMesh ? `I${o.instanceColor ? 'c' : ''}${o.morphTexture ? 'm' : ''}` : o.isPoints ? 'P' : o.isLine ? `L${o.isLineSegments ? 's' : o.isLineLoop ? 'l' : ''}` : 'M';
+    key += `|${Object.keys(g.attributes).sort().join(',')}|${Object.keys(g.morphAttributes).sort().join(',')}`;
+    for (const m of mats) key += m && m.visible ? '|' + depthVariant(m, dm) : '|-';
+    const n = g.index ? g.index.count : (g.attributes.position?.count ?? 0), had = best.get(key);
+    if (!had || n < had.n) best.set(key, { o, n });
+  });
+  const group = new THREE.Group(), proxies = [], shadowOnly = (fr) => lights.some((L) => L.shadow?.getFrustum?.() === fr);
+  group.name = 'ember:depthPrimer'; group.position.set(0, -1000, 0);   // (far under the world: the sun's map clips it)
+  let drawn = 0;
+  const seen = function () { if (!this.userData.primed) { this.userData.primed = true; drawn++; } };
+  for (const { o } of best.values()) {
+    const p = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, o.material, 1) : o.isPoints ? new THREE.Points(o.geometry, o.material) : o.isLineSegments ? new THREE.LineSegments(o.geometry, o.material) : o.isLineLoop ? new THREE.LineLoop(o.geometry, o.material) : o.isLine ? new THREE.Line(o.geometry, o.material) : new THREE.Mesh(o.geometry, o.material);
+    if (o.isInstancedMesh && o.instanceColor) p.setColorAt(0, new THREE.Color(1, 1, 1));
+    if (o.isInstancedMesh && o.morphTexture) p.morphTexture = o.morphTexture;
+    if (o.customDepthMaterial) p.customDepthMaterial = o.customDepthMaterial;
+    p.castShadow = true; p.receiveShadow = false; p.frustumCulled = true; p.intersectsFrustum = shadowOnly;   // (the sun's pass alone, whatever its frustum)
+    p.onBeforeShadow = freshDepth; p.onAfterShadow = seen;
+    group.add(p); proxies.push(p);
+  }
+  return { object: group, count: proxies.length, get drawn() { return drawn >= proxies.length; },
+    dispose() { group.removeFromParent(); for (const p of proxies) if (p.isInstancedMesh) { p.morphTexture = null; p.dispose(); } proxies.length = 0; } };   // (an instanced proxy's own buffers; the morph texture is the caster's)
+}
+function dropDepthPrimer() { if (depthPrimer) { depthPrimer.dispose(); depthPrimer = null; } }
+/** our art's programs, once it stands in a level: every one of the scene's (those compiled before only looked up), and
+ *  the depth programs, drawn by one frame behind the overlay (the primer stays till a frame of the sun's pass has drawn
+ *  it: none while the shadows are off) */
+async function warmOurs() {
+  if (!game?.engine) return;
+  const t0 = performance.now();
+  try {
+    await game._compileScene();
+    const tc = performance.now();
+    dropDepthPrimer();
+    const sun = game.lighting?.sun; if (!sun) return;
+    depthPrimer = primeDepth(game.engine.scene, [sun]);
+    game.engine.scene.add(depthPrimer.object);
+    const n = depthPrimer.count;
+    await game._frames(1);
+    if (depthPrimer?.drawn) dropDepthPrimer();
+    warmStat = { ms: Math.round(performance.now() - t0), compile: Math.round(tc - t0), variants: n };
+  } catch (err) { console.warn('[luminati] warming our art:', err); }
+}
+
 // ── the menu's Quality (above: quality) ───────────────────────────────────────────────────────────────────────────
 // applied at once and at every level built (settings()); a change of shadow type or light count recompiles the lit
 // programs once, three.js seeing the change
@@ -7026,10 +7109,11 @@ const api = {
   },
   /** (for checks) Luminati's game */
   get game() { return game; },
-  /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU */
+  /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
+   * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
     const R = game?.engine?.renderer;
-    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats };
+    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats, warm: warmStat };
   },
   /** build a level (the sim's world, converted), then stand our art in it; resolves when it's drawn (false: another
    * load was asked for meanwhile, and this level isn't the one shown) */
@@ -7048,6 +7132,7 @@ const api = {
     // level under another's key). A load overtaken while it waited never runs.
     building = shelf.swap(key, async ({ back, keep }) => {
       let left = null;
+      dropDepthPrimer();   // (never set aside with the level left)
       if (!game) { await boot(lv); lastWay = 'built'; }
       else {
         const ahead = !back && prep && prep.key === key ? prep : null; if (ahead) prep = null;
@@ -7071,11 +7156,13 @@ const api = {
         api.settings({ dof });
         skyFor(lv, region);
       }
+      let warm = true;
       if (id === levelId && back && back.envKey === envKey) {   // its art as it was: stood back in
         dropEnv(envSprites, KIT_MADE);
         envSprites = back.env; KIT_MADE = back.made;
         for (const o of envSprites) { game.engine.scene.add(o); o.update?.(0, game.engine.camera); }
         curEnvKey = envKey;
+        warm = false;   // (its programs, our art's and the depth variants, compiled when it was first built: warmOurs then)
       } else {
         if (back) dropEnv(back.env, back.made);
         if (id === levelId) await placeEnv(sprites, region);
@@ -7083,6 +7170,7 @@ const api = {
         if (id === levelId) curEnvKey = envKey;
         else { dropEnv(envSprites, KIT_MADE); envSprites = []; KIT_MADE = new Map(); curEnvKey = ''; }
       }
+      if (id === levelId && warm) await warmOurs();
       return left;
     });
     try { await building; sweepSheets(); } finally { loading = shelf.busy; }
@@ -7139,6 +7227,7 @@ const api = {
    */
   frame(f) {
     if (!game || !game.engine) return;
+    if (depthPrimer?.drawn) dropDepthPrimer();   // (warmOurs: its depth programs compiled)
     brightHour = f.bright > 0 ? f.bright : 1;
     cam.x = f.focus[0]; cam.y = f.focus[1]; cam.z = f.focus[2]; cam.ppu = f.ppu;
     if (Number.isFinite(f.hour) && Math.abs((game.lighting?.timeOfDay ?? -1) - f.hour) > 0.004) game.setTime(f.hour);

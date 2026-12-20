@@ -1250,7 +1250,11 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
 // 15c4. Load times (the owner, 2026-11-11: "Load times from town to the main map takes up to 5-6 seconds"): Thornwick's
 // overland built ahead while you stand in the square (world.js prepare) and taken by the trip out; the trip back finds
 // Thornwick set aside and re-attaches it, as does the next trip out the overland, building nothing; and no shader
-// program is compiled for a level already met (the fixed light pool: every level the same lights)
+// program is compiled for a level already met (the fixed light pool: every level the same lights; our art's programs and
+// the shadow pass's depth programs compiled at the load, world.js warmOurs: the count once wandered 82 to 83 on the
+// fourth trip, as the order the sun's pass met the casters turned up a depth variant). The fourth trip against the
+// third: into Thornwick, met, with nothing in it not met. A figure met for the first time compiles with it (a skeleton
+// wandering onto the overland on the third trip: 83 → 88), a first meeting, not this check's
 {
   const b = await launch(chromium, 'chromium');
   if (b) {
@@ -1266,7 +1270,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
         const w = sim.world, P = sim.state.player, e = w.kind === 'town' ? w.exits.find((q) => q.to === 'overland') : w.exits.find((q) => q.to === 'town'), n = h().state.loads + 1;
         P.x = P.px = (e.x0 + e.x1) / 2; P.y = P.py = (e.y0 + e.y1) / 2;
         const ok = await settle(n), st = h().world.loadStats();
-        return { to: sim.world.kind, ok, last: st.last, swap: st.swap, programs: st.programs };
+        return { to: sim.world.kind, ok, last: st.last, swap: st.swap, programs: st.programs, warm: st.warm };
       };
       if (!(await settle(1))) return { err: 'Thornwick never built' };
       const ready = await ahead();

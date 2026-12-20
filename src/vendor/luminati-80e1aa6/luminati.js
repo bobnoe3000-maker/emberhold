@@ -29288,7 +29288,7 @@ function Jh(e, t, n) {
 	let i = Oo(n.root), a = [], o = [];
 	i.traverse((e) => {
 		if (!e.isMesh) return;
-		o.push(e), e.castShadow = !e.userData.face || Lh, e.receiveShadow = !0, e.frustumCulled = !1, e.material = e.material.clone(), e.material.isMeshStandardMaterial && (e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
+		o.push(e), e.castShadow = !e.userData.face || Lh, e.receiveShadow = !0, e.frustumCulled = !1, e.onBeforeShadow = DC, e.material = e.material.clone(), e.material.isMeshStandardMaterial && (e.material.metalness = 0, e.material.roughness = Math.max(e.material.roughness ?? 1, .92));
 		let t = /Eyes/.test(e.name) || !!e.userData.glow && !e.material.userData.rarity || !e.material.emissive;
 		t || (e.material.emissive = e.material.map ? new j(16771538) : e.material.color.clone(), e.material.map && (e.material.emissiveMap = e.material.map)), !t && e.material.vertexColors && (e.material.onBeforeCompile = (e) => {
 			e.fragmentShader = e.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef USE_COLOR\n	totalEmissiveRadiance *= vColor.rgb;\n#endif");
@@ -29344,7 +29344,7 @@ function Jh(e, t, n) {
 		stack: n.creature === "furnace" ? Zh(i) : null,
 		puff: 0,
 		puffN: 0,
-		eye: n.creature === "pilgrim" ? Sw(i) : null
+		eye: n.creature === "pilgrim" ? Aw(i) : null
 	}, X.engine.scene.add(i), Uh.set(e, r), r;
 }
 var Yh = .14, Xh = 5;
@@ -30667,7 +30667,7 @@ cn({
 function v_(e) {
 	let t = X?.particles, n = g_;
 	if (t && n && e > 0) for (let r = 0; r < n.length; r += 5) {
-		let i = n[r] - OC.x, a = n[r + 2] - OC.z;
+		let i = n[r] - IC.x, a = n[r + 2] - IC.z;
 		if (i * i + a * a > 900 || (n[r + 3] += e) < 0) continue;
 		if (__.set(n[r], n[r + 1] + 1.2, n[r + 2]), Vh && !Rh.containsPoint(__)) {
 			n[r + 3] = 0;
@@ -50845,7 +50845,7 @@ function Nx(e, t) {
 		sharpen: i.sharpen,
 		grain: i.grain,
 		chromaticAberration: i.chromaticAberration
-	}, wC());
+	}, MC());
 	let o = X.postfx?.settings?.bloom, s = X.postfx?.settings?.dof;
 	o && (Ux ||= { ...o }, Object.assign(o, Ux, r.dream ? Vx : {})), s && (Wx ??= s.tiltShift, s.tiltShift = r.dream ? Hx : Wx);
 	let c = X.weather?.tuning;
@@ -54076,15 +54076,89 @@ function SC(e) {
 		(!bC.tex || bC.tex.image.width !== e.w || bC.tex.image.height !== e.h || bC.tex.image.data !== e.emi) && (bC.tex?.dispose(), bC.tex = new oe(e.emi, e.w, e.h, he), bC.tex.flipY = !1, bC.tex.magFilter = bC.tex.minFilter = ze, bC.tex.generateMipmaps = !1, bC.mat.uniforms.tEmi.value = bC.tex, bC.mat.uniforms.uTexel.value.set(1 / e.w, 1 / e.h)), bC.tex.needsUpdate = !0, bC.mat.uniforms.uRect.value.set(e.x, e.y, e.w * e.px, e.h * e.px), bC.mat.uniforms.uView.value.set(innerWidth, innerHeight), bC.keyed = !!e.key, e.key && bC.mat.uniforms.uKey.value.set(e.key.base, e.key.step, e.key.origin, 1);
 	}
 }
-function CC() {
+var CC = {
+	0: 1,
+	1: 0,
+	2: 2
+}, wC = null, TC = null;
+function EC(e, t) {
+	let n = !!(e.displacementMap && e.displacementScale !== 0 || (e.alphaMap || e.map) && e.alphaTest > 0 || e.alphaToCoverage || e.clipShadows);
+	return `${t ? `${t.type}/${t.customProgramCacheKey()}/${t.depthPacking ?? ""}/${t.defines ? JSON.stringify(t.defines) : ""}` : n ? "own" : "shared"}:${e.shadowSide ?? CC[e.side]}:${e.map ? "m" + e.map.channel : ""}:${e.alphaMap ? "a" + e.alphaMap.channel : ""}:${e.alphaTest > 0 || e.alphaToCoverage ? "t" : ""}:${e.displacementMap ? "d" : ""}:${e.clipShadows && e.clippingPlanes ? e.clippingPlanes.length + (e.clipIntersection ? "i" : "u") : ""}`;
+}
+function DC(e, t, n, r, i, a) {
+	a.needsUpdate = !0;
+	let o = t.userData;
+	o.depthMarks = (o.depthMarks || 0) + 1, o.depthMarks >= (Array.isArray(t.material) ? t.material.length : 1) && (delete t.onBeforeShadow, delete o.depthMarks);
+}
+function OC(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	e.traverse((e) => {
+		if (!(e.isMesh || e.isPoints || e.isLine) || !e.castShadow || !e.geometry || e.isSkinnedMesh || e.isBatchedMesh) return;
+		let t = e.geometry, r = e.customDepthMaterial, i = [].concat(e.material);
+		if (!i.some((e) => e && e.visible)) return;
+		let a = e.isInstancedMesh ? `I${e.instanceColor ? "c" : ""}${e.morphTexture ? "m" : ""}` : e.isPoints ? "P" : e.isLine ? `L${e.isLineSegments ? "s" : e.isLineLoop ? "l" : ""}` : "M";
+		a += `|${Object.keys(t.attributes).sort().join(",")}|${Object.keys(t.morphAttributes).sort().join(",")}`;
+		for (let e of i) a += e && e.visible ? "|" + EC(e, r) : "|-";
+		let o = t.index ? t.index.count : t.attributes.position?.count ?? 0, s = n.get(a);
+		(!s || o < s.n) && n.set(a, {
+			o: e,
+			n: o
+		});
+	});
+	let r = new O(), i = [], a = (e) => t.some((t) => t.shadow?.getFrustum?.() === e);
+	r.name = "ember:depthPrimer", r.position.set(0, -1e3, 0);
+	let o = 0, s = function() {
+		this.userData.primed || (this.userData.primed = !0, o++);
+	};
+	for (let { o: e } of n.values()) {
+		let t = e.isInstancedMesh ? new pe(e.geometry, e.material, 1) : e.isPoints ? new st(e.geometry, e.material) : e.isLineSegments ? new Ce(e.geometry, e.material) : e.isLineLoop ? new et(e.geometry, e.material) : e.isLine ? new xe(e.geometry, e.material) : new A(e.geometry, e.material);
+		e.isInstancedMesh && e.instanceColor && t.setColorAt(0, new j(1, 1, 1)), e.isInstancedMesh && e.morphTexture && (t.morphTexture = e.morphTexture), e.customDepthMaterial && (t.customDepthMaterial = e.customDepthMaterial), t.castShadow = !0, t.receiveShadow = !1, t.frustumCulled = !0, t.intersectsFrustum = a, t.onBeforeShadow = DC, t.onAfterShadow = s, r.add(t), i.push(t);
+	}
+	return {
+		object: r,
+		count: i.length,
+		get drawn() {
+			return o >= i.length;
+		},
+		dispose() {
+			r.removeFromParent();
+			for (let e of i) e.isInstancedMesh && (e.morphTexture = null, e.dispose());
+			i.length = 0;
+		}
+	};
+}
+function kC() {
+	wC &&= (wC.dispose(), null);
+}
+async function AC() {
+	if (!X?.engine) return;
+	let e = performance.now();
+	try {
+		await X._compileScene();
+		let t = performance.now();
+		kC();
+		let n = X.lighting?.sun;
+		if (!n) return;
+		wC = OC(X.engine.scene, [n]), X.engine.scene.add(wC.object);
+		let r = wC.count;
+		await X._frames(1), wC?.drawn && kC(), TC = {
+			ms: Math.round(performance.now() - e),
+			compile: Math.round(t - e),
+			variants: r
+		};
+	} catch (e) {
+		console.warn("[luminati] warming our art:", e);
+	}
+}
+function jC() {
 	let e = X?.engine?.renderer;
 	if (!e) return;
 	let t = Wm === "low" ? 0 : 1;
 	e.shadowMap.type !== t && (e.shadowMap.type = t, e.shadowMap.needsUpdate = !0, X.engine.scene.traverse((e) => {
 		if (e.material) for (let t of [].concat(e.material)) t.needsUpdate = !0;
-	})), wC(), TC(Ym()), EC();
+	})), MC(), NC(Ym()), PC();
 }
-function wC() {
+function MC() {
 	let e = X?.postfx?.settings?.grade;
 	e && Km && Object.assign(e, Wm === "low" ? {
 		sharpen: 0,
@@ -54092,7 +54166,7 @@ function wC() {
 		chromaticAberration: 0
 	} : Km);
 }
-function TC(e) {
+function NC(e) {
 	let t = X?.lightPool;
 	if (!t || Gm === e || !X.lighting) return;
 	Xm.clear(), ex(), ah();
@@ -54104,24 +54178,24 @@ function TC(e) {
 	let r = X.world;
 	r && (r._sharedPool = n, r._wireLights()), t.dispose();
 }
-function EC() {
+function PC() {
 	let e = X?.vfxLights?._slots;
 	if (e) for (let t of e) t.handle.light.visible = Wm !== "low" || qm.includes(t);
 }
-var DC = () => new Set((X?.vfxLights?._slots || []).filter((e) => e.loan)), OC = {
+var FC = () => new Set((X?.vfxLights?._slots || []).filter((e) => e.loan)), IC = {
 	x: 0,
 	y: 1,
 	z: 0,
 	ppu: 22,
 	ready: !1
 };
-function kC() {
-	let e = X.rig, t = X.engine.camera, n = innerHeight / (2 * OC.ppu * Math.tan(Om / 2 * Math.PI / 180));
-	e.target = null, e.bounds = null, e.lift = 0, e.minDistance = 1, e.maxDistance = 1e6, e.minPitch = 0, e.maxPitch = Math.PI / 2, e.freeYaw = !0, e.yaw = e.yawTarget = Hm * Math.PI / 180, e.pitch = e.pitchTarget = Um * Math.PI / 180, e.distance = e.distanceTarget = n, e.focusPoint.set(OC.x, OC.y, OC.z), (Math.abs(t.fov - Om) > 1e-6 || Math.abs(t.far - (n + 600)) > 1) && (t.fov = Om, t.near = Math.max(1, n - 300), t.far = n + 600, t.updateProjectionMatrix()), e._apply(0), Ga(n - 7);
+function LC() {
+	let e = X.rig, t = X.engine.camera, n = innerHeight / (2 * IC.ppu * Math.tan(Om / 2 * Math.PI / 180));
+	e.target = null, e.bounds = null, e.lift = 0, e.minDistance = 1, e.maxDistance = 1e6, e.minPitch = 0, e.maxPitch = Math.PI / 2, e.freeYaw = !0, e.yaw = e.yawTarget = Hm * Math.PI / 180, e.pitch = e.pitchTarget = Um * Math.PI / 180, e.distance = e.distanceTarget = n, e.focusPoint.set(IC.x, IC.y, IC.z), (Math.abs(t.fov - Om) > 1e-6 || Math.abs(t.far - (n + 600)) > 1) && (t.fov = Om, t.near = Math.max(1, n - 300), t.far = n + 600, t.updateProjectionMatrix()), e._apply(0), Ga(n - 7);
 	let r = X.postfx?.settings?.dof;
 	r && (r.autoFocus = !1, r.focusDistance = n);
 }
-async function AC(e) {
+async function RC(e) {
 	await Pm, Object.assign(globalThis, {
 		__emberUiRoot: Im,
 		__emberInputTarget: new EventTarget(),
@@ -54156,22 +54230,22 @@ async function AC(e) {
 		}
 		return Promise.resolve(void 0);
 	}, X.engine.events.on("lateUpdate", () => {
-		X && kC();
+		X && LC();
 	}), X.engine.events.on("update", Sx), X.engine.events.on("update", () => {
-		let e = Jw, t = X?.lighting;
+		let e = nT, t = X?.lighting;
 		e && t?.hemi && (t.hemi.color.setRGB(e.sky[0], e.sky[1], e.sky[2]), t.hemi.groundColor.setRGB(e.ground[0], e.ground[1], e.ground[2]), t.hemi.intensity = e.i, t.sun && (t.sun.intensity *= e.sun));
-	}), X.lighting && (X.lighting._shadowExtent = Math.max(X.lighting._shadowExtent || 22, 34)), RT.settings({});
+	}), X.lighting && (X.lighting._shadowExtent = Math.max(X.lighting._shadowExtent || 22, 34)), KT.settings({});
 }
-function jC() {
+function zC() {
 	let e = X.player;
 	e && (e.sprite && (e.sprite.visible = !1), e.visible = !1);
 }
-var MC = new u(.46, .6, 40), NC = new Be(1, 40), PC = new u(.8, 1, 40), FC = (() => {
+var BC = new u(.46, .6, 40), VC = new Be(1, 40), HC = new u(.8, 1, 40), UC = (() => {
 	let e = [];
 	for (let t = 0; t < 4; t++) e.push(new u(.7, .8, 10, 1, t * Math.PI / 2 + .25, Math.PI / 2 - .5));
-	return IC(e);
+	return WC(e);
 })();
-function IC(e) {
+function WC(e) {
 	let t = [], n = [], r = 0;
 	for (let i of e) {
 		let e = i.getAttribute("position"), a = i.getIndex();
@@ -54182,7 +54256,7 @@ function IC(e) {
 	let i = new Re();
 	return i.setAttribute("position", new E(t, 3)), i.setIndex(n), i;
 }
-var LC = new u(.88, 1, 40), RC = new x(1, 1).translate(.5, 0, 0), zC = 2 * Math.PI / 3, BC = new Be(1, 36, -zC / 2, zC), VC = new u(.93, 1, 36, 1, -zC / 2, zC), HC = new u(.965, 1, 72), UC = new u(.88, 1, 72), WC = (() => {
+var GC = new u(.88, 1, 40), KC = new x(1, 1).translate(.5, 0, 0), qC = 2 * Math.PI / 3, JC = new Be(1, 36, -qC / 2, qC), YC = new u(.93, 1, 36, 1, -qC / 2, qC), XC = new u(.965, 1, 72), ZC = new u(.88, 1, 72), QC = (() => {
 	let e = [], t = [];
 	for (let t = 0; t <= 120; t++) {
 		let n = t / 120 * Math.PI * 2, r = 1 + .022 * Math.sin(16 * n);
@@ -54191,21 +54265,21 @@ var LC = new u(.88, 1, 40), RC = new x(1, 1).translate(.5, 0, 0), zC = 2 * Math.
 	for (let e = 0; e < 120; e++) t.push(2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 1, 2 * e + 3, 2 * e + 2);
 	let n = new Re();
 	return n.setAttribute("position", new E(e, 3)), n.setIndex(t), n;
-})(), GC = (() => {
+})(), $C = (() => {
 	let e = [];
 	for (let t = 0; t < 9; t++) {
 		let n = t / 9 * Math.PI * 2 + .12 * Math.sin(t * 2.3);
 		e.push(new u(.9, 1, 8, 1, n, Math.PI * 2 / 9 - .22 - t % 3 * .06));
 	}
-	return IC(e);
-})(), KC = () => new I({
+	return WC(e);
+})(), ew = () => new I({
 	transparent: !0,
 	depthWrite: !1,
 	polygonOffset: !0,
 	polygonOffsetFactor: -2,
 	polygonOffsetUnits: -2,
 	toneMapped: !1
-}), qC = {
+}), tw = {
 	ring: [],
 	disc: [],
 	rim: [],
@@ -54219,114 +54293,114 @@ var LC = new u(.88, 1, 40), RC = new x(1, 1).translate(.5, 0, 0), zC = 2 * Math.
 	band: [],
 	wave: [],
 	shard: []
-}, JC = {
-	ring: MC,
-	disc: NC,
-	rim: PC,
-	focus: FC,
-	wfill: NC,
-	wrim: LC,
-	lane: RC,
-	cone: BC,
-	crim: VC,
-	thin: HC,
-	band: UC,
-	wave: WC,
-	shard: GC
-}, YC = [
+}, nw = {
+	ring: BC,
+	disc: VC,
+	rim: HC,
+	focus: UC,
+	wfill: VC,
+	wrim: GC,
+	lane: KC,
+	cone: JC,
+	crim: YC,
+	thin: XC,
+	band: ZC,
+	wave: QC,
+	shard: $C
+}, rw = [
 	255,
 	200,
 	96
-], XC = [
+], iw = [
 	255,
 	240,
 	190
-], ZC = /* @__PURE__ */ new Set(["wave", "shard"]);
+], aw = /* @__PURE__ */ new Set(["wave", "shard"]);
 function Z(e, t) {
-	let n = qC[e];
+	let n = tw[e];
 	for (; n.length <= t;) {
-		let t = new A(JC[e], KC());
-		ZC.has(e) && (t.material.side = 2), t.rotation.x = -Math.PI / 2, t.renderOrder = 2, t.visible = !1, X.engine.scene.add(t), n.push(t);
+		let t = new A(nw[e], ew());
+		aw.has(e) && (t.material.side = 2), t.rotation.x = -Math.PI / 2, t.renderOrder = 2, t.visible = !1, X.engine.scene.add(t), n.push(t);
 	}
 	return n[t];
 }
-function QC(e, t, n, r, i, a) {
+function ow(e, t, n, r, i, a) {
 	e.visible = a > .01, e.visible && (e.position.set(t, X.tileMap.getHeight(t, n) + .03, n), e.scale.setScalar(r), e.material.color.setRGB(i[0] / 255, i[1] / 255, i[2] / 255, o), e.material.opacity = a);
 }
-function $C(e, t, n, r, i, a, s, c, l) {
+function sw(e, t, n, r, i, a, s, c, l) {
 	let u = r - t, d = i - n, f = Math.hypot(u, d) * a;
 	e.visible = l > .01 && f > .02, e.visible && (e.position.set(t, Math.max(X.tileMap.getHeight(t, n), X.tileMap.getHeight(r, i)) + .05, n), e.rotation.z = Math.atan2(-d, u), e.scale.set(f, s, 1), e.material.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255, o), e.material.opacity = l);
 }
-var ew = [
+var cw = [
 	255,
 	86,
 	30
-], tw = [
+], lw = [
 	255,
 	238,
 	220
-], nw = [
+], uw = [
 	24,
 	6,
 	4
-], rw = [
+], dw = [
 	255,
 	222,
 	150
-], iw = [
+], fw = [
 	255,
 	246,
 	222
-], aw = [
+], pw = [
 	44,
 	32,
 	12
-], ow = [
+], mw = [
 	120,
 	150,
 	176
-], sw = [
+], hw = [
 	214,
 	232,
 	240
-], cw = [
+], gw = [
 	240,
 	206,
 	120
-], lw = [
+], _w = [
 	255,
 	240,
 	196
-], uw = [
+], vw = [
 	255,
 	120,
 	36
-], dw = [
+], yw = [
 	176,
 	168,
 	160
-], fw = [
+], bw = [
 	236,
 	230,
 	222
-], pw = [
+], xw = [
 	186,
 	182,
 	198
-], mw = [
+], Sw = [
 	255,
 	150,
 	50
-], hw = [
+], Cw = [
 	235,
 	36,
 	28
-], gw = [
+], ww = [
 	255,
 	92,
 	60
-], _w = 4.3, vw = .45, yw = null, bw = 0, xw = [];
-function Sw(e) {
+], Tw = 4.3, Ew = .45, Dw = null, Ow = 0, kw = [];
+function Aw(e) {
 	let t = null;
 	if (e.traverse((e) => {
 		!t && e.isSkinnedMesh && /^Eyes$/.test(e.name) && (t = e);
@@ -54341,47 +54415,47 @@ function Sw(e) {
 		idx: r
 	};
 }
-var Cw = new M();
-function ww() {
+var jw = new M();
+function Mw() {
 	for (let e of Uh.values()) if (e.eye && e.root.visible) {
 		let { m: t, idx: n } = e.eye;
-		return Cw.fromBufferAttribute(t.geometry.attributes.position, n), t.applyBoneTransform(n, Cw), Cw.applyMatrix4(t.matrixWorld);
+		return jw.fromBufferAttribute(t.geometry.attributes.position, n), t.applyBoneTransform(n, jw), jw.applyMatrix4(t.matrixWorld);
 	}
 	return null;
 }
-function Tw(e) {
-	for (yw ||= new D(1, 1, 1, 10, 1, !0).translate(0, .5, 0).rotateX(Math.PI / 2); xw.length <= e;) {
-		let e = new A(yw, new I({
+function Nw(e) {
+	for (Dw ||= new D(1, 1, 1, 10, 1, !0).translate(0, .5, 0).rotateX(Math.PI / 2); kw.length <= e;) {
+		let e = new A(Dw, new I({
 			transparent: !0,
 			depthWrite: !1,
 			blending: 2,
 			toneMapped: !1
 		}));
-		e.renderOrder = 3, e.visible = !1, e.frustumCulled = !1, X.engine.scene.add(e), xw.push(e);
+		e.renderOrder = 3, e.visible = !1, e.frustumCulled = !1, X.engine.scene.add(e), kw.push(e);
 	}
-	return xw[e];
+	return kw[e];
 }
-var Ew = new M(), Dw = new M();
-function Ow(e, t, n, r, i, a, s, c) {
+var Pw = new M(), Fw = new M();
+function Iw(e, t, n, r, i, a, s, c) {
 	if (e.visible = c > .01, !e.visible) return;
-	let l = r - t, u = i - n, d = Math.hypot(l, u) || 1, f = ww();
-	f ? Ew.copy(f) : Ew.set(t + l / d * vw, X.tileMap.getHeight(t, n) + _w, n + u / d * vw), Dw.set(r, X.tileMap.getHeight(r, i) + .05, i), e.position.copy(Ew), e.lookAt(Dw), e.scale.set(a, a, Ew.distanceTo(Dw)), e.material.color.setRGB(s[0] / 255 * c, s[1] / 255 * c, s[2] / 255 * c, o), e.material.opacity = 1;
+	let l = r - t, u = i - n, d = Math.hypot(l, u) || 1, f = Mw();
+	f ? Pw.copy(f) : Pw.set(t + l / d * Ew, X.tileMap.getHeight(t, n) + Tw, n + u / d * Ew), Fw.set(r, X.tileMap.getHeight(r, i) + .05, i), e.position.copy(Pw), e.lookAt(Fw), e.scale.set(a, a, Pw.distanceTo(Fw)), e.material.color.setRGB(s[0] / 255 * c, s[1] / 255 * c, s[2] / 255 * c, o), e.material.opacity = 1;
 }
-var kw = [
+var Lw = [
 	255,
 	122,
 	24
-], Aw = [
+], Rw = [
 	255,
 	206,
 	96
-], jw = [
+], zw = [
 	232,
 	186,
 	92
-], Mw = 2.8, Nw = null, Pw = null, Fw = [];
-function Iw() {
-	if (Nw) return Nw;
+], Bw = 2.8, Vw = null, Hw = null, Uw = [];
+function Ww() {
+	if (Vw) return Vw;
 	let e = [], t = [
 		[0, 0],
 		[.55, .015],
@@ -54402,13 +54476,13 @@ function Iw() {
 		for (let e of Object.keys(t.attributes)) e !== "position" && e !== "normal" && t.deleteAttribute(e);
 		return t.attributes.normal || t.computeVertexNormals(), t;
 	});
-	Nw = fn(i);
-	for (let t of [...e, ...i]) t !== Nw && t.dispose();
-	return Nw;
+	Vw = fn(i);
+	for (let t of [...e, ...i]) t !== Vw && t.dispose();
+	return Vw;
 }
-function Lw(e) {
-	for (; Fw.length <= e;) {
-		Pw ||= new l({
+function Gw(e) {
+	for (; Uw.length <= e;) {
+		Hw ||= new l({
 			color: new j("#b8893a"),
 			metalness: .55,
 			roughness: .42,
@@ -54416,16 +54490,16 @@ function Lw(e) {
 			emissiveIntensity: .12,
 			side: 2
 		});
-		let e = new A(Iw(), Pw.clone());
-		e.castShadow = !0, e.receiveShadow = !1, e.visible = !1, e.name = "ember:pan", X.engine.scene.add(e), Fw.push(e);
+		let e = new A(Ww(), Hw.clone());
+		e.castShadow = !0, e.receiveShadow = !1, e.visible = !1, e.name = "ember:pan", X.engine.scene.add(e), Uw.push(e);
 	}
-	return Fw[e];
+	return Uw[e];
 }
-var Rw = (e) => e * e * e, zw = new i(), Bw = /* @__PURE__ */ new WeakMap();
-function Vw(e, t) {
+var Kw = (e) => e * e * e, qw = new i(), Jw = /* @__PURE__ */ new WeakMap();
+function Yw(e, t) {
 	let n = e && e.map, r = n && n.image;
 	if (!t || !r || !r.width) return null;
-	let i = Bw.get(r);
+	let i = Jw.get(r);
 	if (!i) {
 		try {
 			let e = document.createElement("canvas");
@@ -54439,14 +54513,14 @@ function Vw(e, t) {
 		} catch {
 			return null;
 		}
-		Bw.set(r, i);
+		Jw.set(r, i);
 	}
 	let a = n.offset.x + t.x * n.repeat.x, o = n.offset.y + t.y * n.repeat.y;
 	a -= Math.floor(a), o -= Math.floor(o);
 	let s = Math.min(i.w - 1, Math.floor(a * i.w)), c = Math.min(i.h - 1, Math.floor((n.flipY ? 1 - o : o) * i.h));
 	return i.px[(c * i.w + s) * 4 + 3];
 }
-var Hw = 6, Uw = 1.6, Ww = null, Gw = null, Kw = -1, qw = 0, Jw = null, Yw = !1, Xw = {
+var Xw = 6, Zw = 1.6, Qw = null, $w = null, eT = -1, tT = 0, nT = null, rT = !1, iT = {
 	body: [
 		1.15,
 		.8,
@@ -54472,7 +54546,7 @@ var Hw = 6, Uw = 1.6, Ww = null, Gw = null, Kw = -1, qw = 0, Jw = null, Yw = !1,
 		.56,
 		.1
 	]
-}, Zw = {
+}, aT = {
 	body: [
 		.32,
 		.85,
@@ -54483,21 +54557,21 @@ var Hw = 6, Uw = 1.6, Ww = null, Gw = null, Kw = -1, qw = 0, Jw = null, Yw = !1,
 		1.65,
 		.25
 	]
-}, Qw = [
+}, oT = [
 	.45,
 	.75,
 	1.4
-], $w = [
+], sT = [
 	1.6,
 	.85,
 	.25
-], eT = [
+], cT = [
 	1.6,
 	.8,
 	.3
-], Q = (e) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e), tT = (e) => e < 0 ? 0 : e > 1 ? 1 : e, nT = (e) => e <= 0 ? 0 : e < .55 ? 1.15 * (1 - (1 - e / .55) ** 3) : e < 1 ? 1.15 - .15 * Q((e - .55) / .45) : 1, rT = null, iT = null, aT = /* @__PURE__ */ new Map(), oT = {}, sT = new M();
-function cT() {
-	if (rT || !X?.engine) return rT;
+], Q = (e) => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e), lT = (e) => e < 0 ? 0 : e > 1 ? 1 : e, uT = (e) => e <= 0 ? 0 : e < .55 ? 1.15 * (1 - (1 - e / .55) ** 3) : e < 1 ? 1.15 - .15 * Q((e - .55) / .45) : 1, dT = null, fT = null, pT = /* @__PURE__ */ new Map(), mT = {}, hT = new M();
+function gT() {
+	if (dT || !X?.engine) return dT;
 	let e = X.engine.scene, t = new ii({ capacity: 48 }), n = new ai({
 		capacity: 4,
 		heightField: {
@@ -54527,7 +54601,7 @@ function cT() {
 		mode: "billboard",
 		a: 1,
 		halo: 1
-	}), rT = {
+	}), dT = {
 		crystals: t,
 		frost: n,
 		quads: r,
@@ -54538,44 +54612,44 @@ function cT() {
 		warmQuad: c,
 		warmN: 4,
 		domeOf: null
-	}, rT;
+	}, dT;
 }
 function $(e, t) {
-	for (let e in oT) delete oT[e];
-	Object.assign(oT, t), rT.quads.set(e, oT);
+	for (let e in mT) delete mT[e];
+	Object.assign(mT, t), dT.quads.set(e, mT);
 }
-function lT(e) {
-	for (let t of e.blades || []) rT.blades.free(t);
-	for (let t of e.rocks || []) rT.rocks.free(t);
-	for (let t of e.bells || []) rT.bells.free(t);
-	e.dome && rT.domeOf === e && (rT.dome.hide(), rT.domeOf = null);
-	for (let t of e.crystals) rT.crystals.free(t);
-	for (let t of e.quads) rT.quads.free(t);
-	e.gf >= 0 && rT.frost.free(e.gf);
+function _T(e) {
+	for (let t of e.blades || []) dT.blades.free(t);
+	for (let t of e.rocks || []) dT.rocks.free(t);
+	for (let t of e.bells || []) dT.bells.free(t);
+	e.dome && dT.domeOf === e && (dT.dome.hide(), dT.domeOf = null);
+	for (let t of e.crystals) dT.crystals.free(t);
+	for (let t of e.quads) dT.quads.free(t);
+	e.gf >= 0 && dT.frost.free(e.gf);
 }
-var uT = [], dT = /* @__PURE__ */ new Map(), fT = [], pT = null;
-function mT(e) {
-	if (!fT[e]) {
-		pT ||= new l({
+var vT = [], yT = /* @__PURE__ */ new Map(), bT = [], xT = null;
+function ST(e) {
+	if (!bT[e]) {
+		xT ||= new l({
 			color: 3816002,
 			roughness: .45,
 			metalness: .5
 		});
-		let t = new A(new k(.17, 8, 6), pT);
-		t.castShadow = !0, X.engine.scene.add(t), fT[e] = t;
+		let t = new A(new k(.17, 8, 6), xT);
+		t.castShadow = !0, X.engine.scene.add(t), bT[e] = t;
 	}
-	return fT[e];
+	return bT[e];
 }
-function hT(e, t) {
-	let n = e.length || dT.size ? cT() : null;
+function CT(e, t) {
+	let n = e.length || yT.size ? gT() : null;
 	if (!n) {
-		for (let e of fT) e.visible &&= !1;
+		for (let e of bT) e.visible &&= !1;
 		return;
 	}
 	let r = /* @__PURE__ */ new Set(), i = { n: 0 };
 	for (let t of e) {
 		r.add(t.key);
-		let e = dT.get(t.key);
+		let e = yT.get(t.key);
 		e || (e = {
 			flash: n.quads.alloc(),
 			smoke: [
@@ -54594,11 +54668,11 @@ function hT(e, t) {
 			seed: Math.abs(Math.round(t.x * 37 + t.z * 91 + t.dx * 53)) % 97,
 			t,
 			L: null
-		}, dT.set(t.key, e)), e.t = t, e.L = t.land, gT(e, t, t.land, i);
+		}, yT.set(t.key, e)), e.t = t, e.L = t.land, wT(e, t, t.land, i);
 	}
-	for (let [e, a] of dT) if (!r.has(e)) {
+	for (let [e, a] of yT) if (!r.has(e)) {
 		if (a.L != null && a.L < 3.2) {
-			a.L += t, gT(a, a.t, a.L, i);
+			a.L += t, wT(a, a.t, a.L, i);
 			continue;
 		}
 		for (let e of [
@@ -54606,11 +54680,11 @@ function hT(e, t) {
 			...a.smoke,
 			...a.kicks
 		]) n.quads.free(e);
-		dT.delete(e);
+		yT.delete(e);
 	}
-	for (let e = i.n; e < fT.length; e++) fT[e].visible && (fT[e].visible = !1);
+	for (let e = i.n; e < bT.length; e++) bT[e].visible && (bT[e].visible = !1);
 }
-function gT(e, t, n, r) {
+function wT(e, t, n, r) {
 	let i = X.tileMap.getHeight(t.x, t.z), a = t.r;
 	if (n == null) {
 		$(e.flash, {
@@ -54679,7 +54753,7 @@ function gT(e, t, n, r) {
 		});
 	});
 	for (let i = 0; i < 3; i++) {
-		let o = n - i * .08 - e.seed % 5 * .01, s = mT(r.n++);
+		let o = n - i * .08 - e.seed % 5 * .01, s = ST(r.n++);
 		if (o <= 0) {
 			s.visible = !1;
 			continue;
@@ -54702,14 +54776,14 @@ function gT(e, t, n, r) {
 		});
 	}
 }
-var _T = /* @__PURE__ */ new Map(), vT = /* @__PURE__ */ new Set();
-function yT(e, t, n, r, i) {
-	vT.clear();
+var TT = /* @__PURE__ */ new Map(), ET = /* @__PURE__ */ new Set();
+function DT(e, t, n, r, i) {
+	ET.clear();
 	let a = null;
 	for (let o of e || []) {
 		if (o.kind !== "pitch") continue;
-		vT.add(o.key);
-		let e = _T.get(o.key);
+		ET.add(o.key);
+		let e = TT.get(o.key);
 		e || (e = {
 			quads: [
 				0,
@@ -54722,7 +54796,7 @@ function yT(e, t, n, r, i) {
 			splash: t.quads.alloc(),
 			smoke: t.quads.alloc(),
 			seed: Math.abs(Math.round(o.x * 97 + o.z * 31)) % 97 + 1
-		}, _T.set(o.key, e));
+		}, TT.set(o.key, e));
 		let s = n(o.x, o.z), c = o.a, l = o.age, u = e.seed;
 		e.quads.forEach((e, t) => {
 			let n = t / 5 * Math.PI * 2 + u * .7, a = o.r * (t ? .55 : .05) * (.8 + .2 * ((u + t) % 3)), d = .8 + .25 * Math.sin(l * 7 + t * 1.9 + u);
@@ -54794,35 +54868,35 @@ function yT(e, t, n, r, i) {
 			]
 		});
 	}
-	for (let [e, n] of _T) if (!vT.has(e)) {
+	for (let [e, n] of TT) if (!ET.has(e)) {
 		for (let e of [
 			...n.quads,
 			n.embers,
 			n.splash,
 			n.smoke
 		]) t.quads.free(e);
-		_T.delete(e);
+		TT.delete(e);
 	}
 	return a;
 }
-function bT(e, t, n, r, i) {
-	if (!rT && !r && !e.length) return;
-	let a = cT();
+function OT(e, t, n, r, i) {
+	if (!dT && !r && !e.length) return;
+	let a = gT();
 	if (!a) return;
 	a.warmN > 0 && --a.warmN === 0 && (a.crystals.unwarm(), a.frost.unwarm(), a.dome.unwarm(), a.blades.unwarm(), a.rocks.unwarm(), a.bells.unwarm(), a.quads.free(a.warmQuad));
 	let o = /* @__PURE__ */ new Set(), s = (e, t) => X.tileMap.getHeight(e, t);
-	X.engine.camera.getWorldDirection(sT);
-	let c = Math.hypot(sT.x, sT.z) || 1, l = -sT.x / c, u = -sT.z / c, d = null;
+	X.engine.camera.getWorldDirection(hT);
+	let c = Math.hypot(hT.x, hT.z) || 1, l = -hT.x / c, u = -hT.z / c, d = null;
 	for (let n of e) {
 		o.add(n.key);
-		let e = aT.get(n.key);
+		let e = pT.get(n.key);
 		e || (e = {
 			crystals: [],
 			quads: [],
 			gf: -1,
 			landed: !1,
 			seed: (n.seed >>> 0) % 8192
-		}, aT.set(n.key, e));
+		}, pT.set(n.key, e));
 		let r = n.land;
 		if (n.id === "frost_nova") {
 			if (e.gf < 0 && (e.gf = a.frost.add({
@@ -54877,7 +54951,7 @@ function bT(e, t, n, r, i) {
 				if (n.h < 0) continue;
 				let e = (r - n.start) / .13, i = Q((r - .55) / .3), o = Q((r - .88) / .3);
 				a.crystals.set(n.h, {
-					rise: nT(e) * (1 - o),
+					rise: uT(e) * (1 - o),
 					crack: i,
 					glint: Q((r - .08 - n.start) / .38),
 					glow: 1 + .35 * Math.exp(-Math.max(0, r - n.start - .07) / .1) + .2 * t + .5 * i
@@ -54905,9 +54979,9 @@ function bT(e, t, n, r, i) {
 				mode: "flat",
 				scale: 2 * n.r / 8 * (.35 + .65 * t),
 				rot: n.age * .9,
-				r: Xw.glyph[0],
-				g: Xw.glyph[1],
-				b: Xw.glyph[2],
+				r: iT.glyph[0],
+				g: iT.glyph[1],
+				b: iT.glyph[2],
 				a: .85 * t * i * (r != null && r < .12 ? 1.25 : 1)
 			}), r != null) {
 				e.landed || (e.landed = !0, e.ring = a.quads.alloc(), e.over = a.quads.alloc(), e.quads.push(e.ring, e.over), e.dead = n.reached.slice(0, 6).map((t) => {
@@ -54930,9 +55004,9 @@ function bT(e, t, n, r, i) {
 					z: n.z,
 					mode: "flat",
 					scale: 2.2 * n.r / 6 * (.15 + .85 * t),
-					r: Xw.ring[0],
-					g: Xw.ring[1],
-					b: Xw.ring[2],
+					r: iT.ring[0],
+					g: iT.ring[1],
+					b: iT.ring[2],
 					a: .9 * (1 - Q((r - .2) / .3))
 				}), $(e.over, {
 					frame: "partySunburst",
@@ -54942,9 +55016,9 @@ function bT(e, t, n, r, i) {
 					z: n.z + u * .3,
 					mode: "billboard",
 					scale: 1.5,
-					r: Xw.burst[0],
-					g: Xw.burst[1],
-					b: Xw.burst[2],
+					r: iT.burst[0],
+					g: iT.burst[1],
+					b: iT.burst[2],
 					a: 1 - Q((r - .15) / .2),
 					halo: 1
 				});
@@ -54971,9 +55045,9 @@ function bT(e, t, n, r, i) {
 						z: t.z + u * .15,
 						mode: "billboard",
 						scale: i,
-						r: Xw.body[0],
-						g: Xw.body[1],
-						b: Xw.body[2],
+						r: iT.body[0],
+						g: iT.body[1],
+						b: iT.body[2],
 						a: .9 * Math.max(0, Math.min(1, (.32 - e) / .14))
 					}), $(t.core, {
 						frame: "partyPillar",
@@ -54983,9 +55057,9 @@ function bT(e, t, n, r, i) {
 						z: t.z + u * .17,
 						mode: "billboard",
 						scale: i,
-						r: Xw.core[0],
-						g: Xw.core[1],
-						b: Xw.core[2],
+						r: iT.core[0],
+						g: iT.core[1],
+						b: iT.core[2],
 						a: Math.max(0, Math.min(1, (.24 - e) / .1)),
 						halo: 1
 					}), $(t.foot, {
@@ -54997,9 +55071,9 @@ function bT(e, t, n, r, i) {
 						mode: "flat",
 						scale: 1.1,
 						rot: e * 2,
-						r: Xw.burst[0],
-						g: Xw.burst[1],
-						b: Xw.burst[2],
+						r: iT.burst[0],
+						g: iT.burst[1],
+						b: iT.burst[2],
 						a: Math.max(0, 1 - e / .4),
 						halo: 1
 					});
@@ -55024,7 +55098,7 @@ function bT(e, t, n, r, i) {
 			].map(() => a.quads.alloc()), e.body = a.quads.alloc(), e.core = a.quads.alloc(), e.foot = a.quads.alloc(), e.quads.push(...e.orbs, e.body, e.core, e.foot));
 			let t = s(n.x, n.z) + 1.2, i = s(n.tx, n.tz) + .9;
 			e.orbs.forEach((e, a) => {
-				let o = tT((r - a * .05) / .3), s = Math.sin(o * Math.PI) * .6;
+				let o = lT((r - a * .05) / .3), s = Math.sin(o * Math.PI) * .6;
 				$(e, {
 					frame: "partyHolyOrb",
 					index: Math.floor(r * 12) % 2,
@@ -55033,9 +55107,9 @@ function bT(e, t, n, r, i) {
 					z: n.z + (n.tz - n.z) * o + u * .2,
 					mode: "billboard",
 					scale: 1.2,
-					r: Zw.core[0],
-					g: Zw.core[1],
-					b: Zw.core[2],
+					r: aT.core[0],
+					g: aT.core[1],
+					b: aT.core[2],
 					a: +(o > 0 && o < 1),
 					halo: 1
 				});
@@ -55049,10 +55123,10 @@ function bT(e, t, n, r, i) {
 				z: n.tz + u * .3,
 				mode: "billboard",
 				scale: f,
-				r: Zw.body[0],
-				g: Zw.body[1],
-				b: Zw.body[2],
-				a: o > 0 ? .85 * tT((.45 - o) / .18) : 0
+				r: aT.body[0],
+				g: aT.body[1],
+				b: aT.body[2],
+				a: o > 0 ? .85 * lT((.45 - o) / .18) : 0
 			}), $(e.core, {
 				frame: "partyPillar",
 				index: 0,
@@ -55061,10 +55135,10 @@ function bT(e, t, n, r, i) {
 				z: n.tz + u * .32,
 				mode: "billboard",
 				scale: f,
-				r: Zw.core[0],
-				g: Zw.core[1],
-				b: Zw.core[2],
-				a: o > 0 ? tT((.28 - o) / .1) : 0,
+				r: aT.core[0],
+				g: aT.core[1],
+				b: aT.core[2],
+				a: o > 0 ? lT((.28 - o) / .1) : 0,
 				halo: 1
 			}), $(e.foot, {
 				frame: "partySunburst",
@@ -55075,9 +55149,9 @@ function bT(e, t, n, r, i) {
 				mode: "flat",
 				scale: 1,
 				rot: o * 2,
-				r: Zw.core[0],
-				g: Zw.core[1],
-				b: Zw.core[2],
+				r: aT.core[0],
+				g: aT.core[1],
+				b: aT.core[2],
 				a: o > 0 ? Math.max(0, 1 - o / .5) : 0,
 				halo: 1
 			});
@@ -55103,9 +55177,9 @@ function bT(e, t, n, r, i) {
 				mode: "flat",
 				scale: .32 + .14 * Q(r / .3),
 				rot: r * .8,
-				r: Xw.glyph[0],
-				g: Xw.glyph[1],
-				b: Xw.glyph[2],
+				r: iT.glyph[0],
+				g: iT.glyph[1],
+				b: iT.glyph[2],
 				a: .9 * t
 			}), e.bursts.forEach((e, t) => {
 				let i = n.reached[t], a = r - .15;
@@ -55117,9 +55191,9 @@ function bT(e, t, n, r, i) {
 					z: i.z + u * .2,
 					mode: "billboard",
 					scale: .9,
-					r: Xw.burst[0],
-					g: Xw.burst[1],
-					b: Xw.burst[2],
+					r: iT.burst[0],
+					g: iT.burst[1],
+					b: iT.burst[2],
 					a: a > 0 ? Math.max(0, 1 - a / .4) : 0,
 					halo: 1
 				});
@@ -55171,7 +55245,7 @@ function bT(e, t, n, r, i) {
 				});
 			});
 		} else if (n.id === "shield_wall" && r != null) e.snaps || (e.snaps = n.reached.slice(0, 8).map(() => a.quads.alloc()), e.quads.push(...e.snaps)), e.snaps.forEach((e, t) => {
-			let i = n.reached[t], a = tT(r / .35);
+			let i = n.reached[t], a = lT(r / .35);
 			$(e, {
 				frame: "partyRing",
 				index: a < .5 ? 0 : 1,
@@ -55180,14 +55254,14 @@ function bT(e, t, n, r, i) {
 				z: i.z,
 				mode: "flat",
 				scale: .25 + .2 * a,
-				r: $w[0],
-				g: $w[1],
-				b: $w[2],
+				r: sT[0],
+				g: sT[1],
+				b: sT[2],
 				a: 1 - a
 			});
 		});
 		else if (n.id === "aura_wall") {
-			if ((!a.domeOf || !aT.has(a.domeOf.key)) && (a.dome.show({
+			if ((!a.domeOf || !pT.has(a.domeOf.key)) && (a.dome.show({
 				x: n.x,
 				y: s(n.x, n.z),
 				z: n.z,
@@ -55197,7 +55271,7 @@ function bT(e, t, n, r, i) {
 				let r = e.t * .6 % 1;
 				a.dome.set({
 					rise: Q(e.t / .35),
-					dissolve: 1 - tT(n.k / .8),
+					dissolve: 1 - lT(n.k / .8),
 					sweepA: r,
 					sweepB: (r + .5) % 1
 				});
@@ -55210,9 +55284,9 @@ function bT(e, t, n, r, i) {
 			mode: "flat",
 			scale: .85 + .05 * Math.sin(e.t * 4),
 			rot: e.t * .5,
-			r: Qw[0],
-			g: Qw[1],
-			b: Qw[2],
+			r: oT[0],
+			g: oT[1],
+			b: oT[2],
 			a: .9 * Q(e.t / .25),
 			halo: 1
 		});
@@ -55223,7 +55297,7 @@ function bT(e, t, n, r, i) {
 				2,
 				3
 			].map(() => a.quads.alloc()), e.quads.push(e.pot, e.fire, ...e.smoke), e.t = 0), e.t += t;
-			let r = tT(n.k), i = .45 + .28 * Math.hypot(n.tx - n.fx, n.tz - n.fz), o = (e) => {
+			let r = lT(n.k), i = .45 + .28 * Math.hypot(n.tx - n.fx, n.tz - n.fz), o = (e) => {
 				let t = n.fx + (n.tx - n.fx) * e, r = n.fz + (n.tz - n.fz) * e;
 				return [
 					t,
@@ -55303,9 +55377,9 @@ function bT(e, t, n, r, i) {
 			z: n.z + u * .2,
 			mode: "billboard",
 			scale: 1.5,
-			r: eT[0],
-			g: eT[1],
-			b: eT[2],
+			r: cT[0],
+			g: cT[1],
+			b: cT[2],
 			a: 1,
 			halo: 1
 		});
@@ -55329,9 +55403,9 @@ function bT(e, t, n, r, i) {
 					z: n.tz + Math.sin(s) * c,
 					mode: "billboard",
 					scale: .9 + .3 * t,
-					r: eT[0],
-					g: eT[1],
-					b: eT[2],
+					r: cT[0],
+					g: cT[1],
+					b: cT[2],
 					a: t,
 					halo: 1
 				});
@@ -55349,93 +55423,93 @@ function bT(e, t, n, r, i) {
 				a: +(r < .3),
 				halo: 1
 			});
-		} else if (FT[n.id]) {
-			let i = FT[n.id](n, e, r, a, s, l, u, t);
+		} else if (UT[n.id]) {
+			let i = UT[n.id](n, e, r, a, s, l, u, t);
 			i && (!d || i.k > d.k) && (d = i);
 		}
 	}
-	for (let [e, t] of aT) o.has(e) || (lT(t), aT.delete(e));
+	for (let [e, t] of pT) o.has(e) || (_T(t), pT.delete(e));
 	{
-		let e = yT(i, a, s, l, u);
+		let e = DT(i, a, s, l, u);
 		e && (!d || e.k > d.k) && (d = e);
 	}
-	iT && (d && d.k > .02 ? iT.set(d.x, s(d.x, d.z) + 1.4, d.z, {
+	fT && (d && d.k > .02 ? fT.set(d.x, s(d.x, d.z) + 1.4, d.z, {
 		color: d.color,
 		intensity: 2.6 * d.k / (n ?? 1),
 		distance: 6.5,
 		decay: 1.5,
 		flicker: .08
-	}) : iT.off()), a.domeOf && !aT.has(a.domeOf.key) && (a.dome.hide(), a.domeOf = null), a.crystals.update(t), a.frost.update(t), a.blades.update(t), a.rocks.update(t), a.bells.update(t), a.quads.update();
+	}) : fT.off()), a.domeOf && !pT.has(a.domeOf.key) && (a.dome.hide(), a.domeOf = null), a.crystals.update(t), a.frost.update(t), a.blades.update(t), a.rocks.update(t), a.bells.update(t), a.quads.update();
 }
-var xT = [
+var kT = [
 	1.6,
 	1.3,
 	.85
-], ST = [
+], AT = [
 	2,
 	1.85,
 	1.45
-], CT = [
+], jT = [
 	1.7,
 	.22,
 	.32
-], wT = [
+], MT = [
 	.45,
 	1.5,
 	.6
-], TT = [
+], NT = [
 	.75,
 	.72,
 	.8
-], ET = [
+], PT = [
 	.55,
 	.75,
 	1.7
-], DT = [
+], FT = [
 	.55,
 	.95,
 	1.9
-], OT = [
+], IT = [
 	.35,
 	1.45,
 	1.25
-], kT = [
+], LT = [
 	.75,
 	1.55,
 	.3
-], AT = [
+], RT = [
 	1.15,
 	.45,
 	1.65
-], jT = [
+], zT = [
 	.7,
 	.58,
 	.42
-], MT = (e, t = 1) => ({
+], BT = (e, t = 1) => ({
 	r: e[0] * t,
 	g: e[1] * t,
 	b: e[2] * t
 });
-function NT(e, t, n) {
+function VT(e, t, n) {
 	if (!e[t]) {
 		e[t] = [];
 		for (let r = 0; r < n; r++) {
-			let n = rT.quads.alloc();
+			let n = dT.quads.alloc();
 			n >= 0 && (e[t].push(n), e.quads.push(n));
 		}
 	}
 	return e[t];
 }
-var PT = (e, t) => {
+var HT = (e, t) => {
 	let n = Math.hypot(e, t) || 1;
 	return {
 		dirX: t / n,
 		dirZ: -e / n
 	};
-}, FT = {
+}, UT = {
 	vault(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = e.air || .3, c = e.hit == null ? n >= s + .25 ? n - s : null : e.hit, [l, u, d, f, ...p] = NT(t, "q", 11), m = p.slice(0, 5), h = p.slice(5), g = i(e.tx, e.tz), _ = i(e.fx, e.fz), v = Q(n / s), y = c == null ? 1 : 1 - Q((c - .3) / .4);
+		let s = e.air || .3, c = e.hit == null ? n >= s + .25 ? n - s : null : e.hit, [l, u, d, f, ...p] = VT(t, "q", 11), m = p.slice(0, 5), h = p.slice(5), g = i(e.tx, e.tz), _ = i(e.fx, e.fz), v = Q(n / s), y = c == null ? 1 : 1 - Q((c - .3) / .4);
 		$(l, {
 			frame: "heroSigil",
 			x: e.tx,
@@ -55444,7 +55518,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: .1 + .14 * v,
 			rot: n * 2.2,
-			...MT(xT, .5 + .6 * v),
+			...BT(kT, .5 + .6 * v),
 			a: .95 * y
 		}), h.forEach((t, r) => {
 			let i = r * 3.1416 + .8, a = n, o = .25 + .45 * Q(a / .35);
@@ -55456,7 +55530,7 @@ var PT = (e, t) => {
 				z: e.fz + Math.sin(i) * o,
 				mode: "billboard",
 				scale: 1.6,
-				...MT(jT),
+				...BT(zT),
 				a: .8 * (1 - Q(a / .45))
 			});
 		});
@@ -55468,7 +55542,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .62 * Q(b / .1),
-			...MT(xT, .9),
+			...BT(kT, .9),
 			a: b >= 0 ? 1 - Q((b - .45) / .4) : 0
 		}), $(d, {
 			frame: "impact",
@@ -55478,7 +55552,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 2.8,
-			...MT(ST),
+			...BT(AT),
 			a: +(b >= 0 && b < .25),
 			halo: 1
 		}), $(f, {
@@ -55489,7 +55563,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .15 + .5 * Q(b / .35),
-			...MT(jT, 1.2),
+			...BT(zT, 1.2),
 			a: b >= 0 ? .8 * (1 - Q(b / .45)) : 0
 		}), m.forEach((n, r) => {
 			let i = r * 1.2566 + t.seed % 5 * .2, a = .35 + .9 * Q(b / .45);
@@ -55501,7 +55575,7 @@ var PT = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: 2.3,
-				...MT(jT),
+				...BT(zT),
 				a: b >= 0 ? 1 - Q(b / .6) : 0
 			});
 		}), c == null ? {
@@ -55526,7 +55600,7 @@ var PT = (e, t) => {
 	},
 	cutting_wave(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = NT(t, "q", 3), u = e.tx - e.fx, d = e.tz - e.fz, f = Math.hypot(u, d) || 1, p = u / f, m = d / f, h = 3 * Q(n / .35), g = 1 - Q((n - .45) / .35), _ = e.fx + p * h, v = e.fz + m * h, y = i(_, v), b = PT(u, d);
+		let [s, c, l] = VT(t, "q", 3), u = e.tx - e.fx, d = e.tz - e.fz, f = Math.hypot(u, d) || 1, p = u / f, m = d / f, h = 3 * Q(n / .35), g = 1 - Q((n - .45) / .35), _ = e.fx + p * h, v = e.fz + m * h, y = i(_, v), b = HT(u, d);
 		return $(s, {
 			frame: "heroWaveLit",
 			index: Math.floor(n * 24) % 4,
@@ -55536,7 +55610,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			...b,
 			scale: .75,
-			...MT(ST),
+			...BT(AT),
 			a: g,
 			halo: 1
 		}), $(c, {
@@ -55548,7 +55622,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			...b,
 			scale: .6,
-			...MT(xT),
+			...BT(kT),
 			a: .8 * g
 		}), $(l, {
 			frame: "heroFangCrestLit",
@@ -55558,7 +55632,7 @@ var PT = (e, t) => {
 			z: v + o * .2,
 			mode: "billboard",
 			scale: .85,
-			...MT(ST),
+			...BT(AT),
 			a: g,
 			halo: 1
 		}), {
@@ -55574,7 +55648,7 @@ var PT = (e, t) => {
 	},
 	earthshatter(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = i(e.x, e.z), [c, l, ...u] = NT(t, "q", 8);
+		let s = i(e.x, e.z), [c, l, ...u] = VT(t, "q", 8);
 		if (!t.rocks) {
 			t.rocks = [], t.spec = [];
 			for (let n = 0; n < 12; n++) {
@@ -55597,7 +55671,7 @@ var PT = (e, t) => {
 			}
 		}
 		for (let e of t.spec) r.rocks.set(e.h, {
-			rise: nT((n - e.start) / .14) * (1 - Q((n - 1) / .35)),
+			rise: uT((n - e.start) / .14) * (1 - Q((n - 1) / .35)),
 			crack: Q((n - .65) / .3)
 		});
 		return $(c, {
@@ -55608,7 +55682,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: .35 * Q(n / .15),
 			rot: t.seed % 7 * .4,
-			...MT(jT, 1.1),
+			...BT(zT, 1.1),
 			a: 1 - Q((n - 1) / .35)
 		}), $(l, {
 			frame: "partyRing",
@@ -55618,7 +55692,7 @@ var PT = (e, t) => {
 			z: e.z,
 			mode: "flat",
 			scale: .2 + .4 * Q(n / .3),
-			...MT(xT, .9),
+			...BT(kT, .9),
 			a: 1 - Q((n - .1) / .3)
 		}), u.forEach((t, r) => {
 			let i = r * 1.047 + .3, a = n - .12, o = .6 + .8 * Q(a / .5);
@@ -55630,7 +55704,7 @@ var PT = (e, t) => {
 				z: e.z + Math.sin(i) * o,
 				mode: "billboard",
 				scale: 2.4,
-				...MT(jT),
+				...BT(zT),
 				a: a > 0 ? 1 - Q(a / .7) : 0
 			});
 		}), {
@@ -55659,7 +55733,7 @@ var PT = (e, t) => {
 			palette: 0,
 			seed: t.seed + n * 13
 		}));
-		let [s] = NT(t, "q", 1), c = i(e.x, e.z) + .6, l = Q(n / .25), u = Q((n - 4.6) / .45), d = .8;
+		let [s] = VT(t, "q", 1), c = i(e.x, e.z) + .6, l = Q(n / .25), u = Q((n - 4.6) / .45), d = .8;
 		return t.blades.forEach((t, i) => {
 			if (t < 0) return;
 			let a = n * 5.2 + i * Math.PI * 2 / 3, o = Math.cos(a), s = Math.sin(a);
@@ -55688,7 +55762,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: .32,
 			rot: -n * 6,
-			...MT(xT, .75),
+			...BT(kT, .75),
 			a: .75 * l * (1 - u)
 		}), {
 			x: e.x,
@@ -55703,7 +55777,7 @@ var PT = (e, t) => {
 	},
 	kidney_shot(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = NT(t, "q", 2), l = i(e.tx, e.tz);
+		let [s, c] = VT(t, "q", 2), l = i(e.tx, e.tz);
 		return $(s, {
 			frame: "crit",
 			index: Math.min(3, Math.floor(n * 12)),
@@ -55712,7 +55786,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 2.4,
-			...MT(CT, 1.2),
+			...BT(jT, 1.2),
 			a: +(n < .35),
 			halo: 1
 		}), $(c, {
@@ -55741,7 +55815,7 @@ var PT = (e, t) => {
 	},
 	fan_of_knives(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = NT(t, "q", 5), c = NT(t, "h", Math.min(4, e.reached.length)), l = Math.atan2(e.tz - e.z, e.tx - e.x), u = 3 * Q(n / .28), d = i(e.x, e.z) + .6;
+		let s = VT(t, "q", 5), c = VT(t, "h", Math.min(4, e.reached.length)), l = Math.atan2(e.tz - e.z, e.tx - e.x), u = 3 * Q(n / .28), d = i(e.x, e.z) + .6;
 		return s.forEach((t, r) => {
 			let i = l + (r - 2) * .26, a = Math.cos(i), o = Math.sin(i);
 			$(t, {
@@ -55751,9 +55825,9 @@ var PT = (e, t) => {
 				y: d,
 				z: e.z + o * (.3 + u),
 				mode: "flat",
-				...PT(a, o),
+				...HT(a, o),
 				scale: .6,
-				...MT(wT, 1.2),
+				...BT(MT, 1.2),
 				a: +(n < .3),
 				halo: 1
 			});
@@ -55767,7 +55841,7 @@ var PT = (e, t) => {
 				z: s.z + o * .3,
 				mode: "billboard",
 				scale: 2,
-				...MT(wT, 1.3),
+				...BT(MT, 1.3),
 				a: +(c > 0 && c < .28),
 				halo: 1
 			});
@@ -55775,7 +55849,7 @@ var PT = (e, t) => {
 	},
 	shadowstep(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = e.air || 0, c = (e.hit == null ? n >= s + .25 ? n - s : null : e.hit) ?? -1, l = NT(t, "p", 8), [u, d] = NT(t, "q", 2), f = i(e.tx, e.tz);
+		let s = e.air || 0, c = (e.hit == null ? n >= s + .25 ? n - s : null : e.hit) ?? -1, l = VT(t, "p", 8), [u, d] = VT(t, "q", 2), f = i(e.tx, e.tz);
 		return l.forEach((t, r) => {
 			let a = r < 4 ? {
 				x: e.fx,
@@ -55808,7 +55882,7 @@ var PT = (e, t) => {
 			mode: "billboard",
 			scale: 1.1,
 			rot: .6,
-			...MT(CT, 1.3),
+			...BT(jT, 1.3),
 			a: +(c >= 0 && c < .28),
 			halo: 1
 		}), $(d, {
@@ -55819,7 +55893,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .32,
 			mode: "billboard",
 			scale: 2.4,
-			...MT(CT, 1.4),
+			...BT(jT, 1.4),
 			a: +(c > .02 && c < .38),
 			halo: 1
 		}), c >= 0 ? {
@@ -55835,9 +55909,9 @@ var PT = (e, t) => {
 	},
 	caltrops(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = NT(t, "q", 14), [c] = NT(t, "r", 1), l = 1 - Q((n - 5.4) / .6), u = Math.max(.6, e.r);
+		let s = VT(t, "q", 14), [c] = VT(t, "r", 1), l = 1 - Q((n - 5.4) / .6), u = Math.max(.6, e.r);
 		return s.forEach((r, a) => {
-			let o = (a * 137.5 + t.seed) % 360 * Math.PI / 180, s = u * .85 * Math.sqrt((a * 61 + t.seed) % 97 / 97), c = e.tx + Math.cos(o) * s, d = e.tz + Math.sin(o) * s, f = tT((n - a * .015) / .25), p = .6 + .4 * Math.sin(n * 6 + a * 1.7);
+			let o = (a * 137.5 + t.seed) % 360 * Math.PI / 180, s = u * .85 * Math.sqrt((a * 61 + t.seed) % 97 / 97), c = e.tx + Math.cos(o) * s, d = e.tz + Math.sin(o) * s, f = lT((n - a * .015) / .25), p = .6 + .4 * Math.sin(n * 6 + a * 1.7);
 			$(r, {
 				frame: "partyIceShard",
 				index: a % 4,
@@ -55846,7 +55920,7 @@ var PT = (e, t) => {
 				z: d,
 				mode: "billboard",
 				scale: .55,
-				...MT(TT, .8 + .6 * p),
+				...BT(NT, .8 + .6 * p),
 				a: f > 0 ? l : 0
 			});
 		}), $(c, {
@@ -55857,13 +55931,13 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * u / 6,
-			...MT(CT, .5),
+			...BT(jT, .5),
 			a: .7 * Q(n / .3) * l
 		}), null;
 	},
 	flare(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u, ...d] = NT(t, "q", 10), f = i(e.tx, e.tz), p = n - .7;
+		let [s, c, l, u, ...d] = VT(t, "q", 10), f = i(e.tx, e.tz), p = n - .7;
 		return $(s, {
 			frame: "heroSigil",
 			x: e.tx,
@@ -55872,7 +55946,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: .1 + .12 * Q(n / .7),
 			rot: n * 2.2,
-			...MT(eT, .9),
+			...BT(cT, .9),
 			a: n < .7 ? .8 + .2 * Math.sin(n * 30) : 1 - Q(p / .3)
 		}), $(c, {
 			frame: "pillar",
@@ -55882,7 +55956,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .2,
 			mode: "billboard",
 			scale: 1.4,
-			...MT(eT, 1.1),
+			...BT(cT, 1.1),
 			a: p > 0 ? 1 - Q((p - .25) / .3) : 0,
 			halo: 1
 		}), $(l, {
@@ -55896,7 +55970,7 @@ var PT = (e, t) => {
 			r: 2,
 			g: 1.5,
 			b: .7,
-			a: p > 0 ? tT((.25 - p) / .1) : 0,
+			a: p > 0 ? lT((.25 - p) / .1) : 0,
 			halo: 1
 		}), $(u, {
 			frame: "impact",
@@ -55921,7 +55995,7 @@ var PT = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: 1,
-				...MT(eT),
+				...BT(cT),
 				a: p > 0 ? 1 - Q((p - .25) / .35) : 0,
 				halo: 1
 			});
@@ -55938,7 +56012,7 @@ var PT = (e, t) => {
 	},
 	gather(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = NT(t, "q", 2), l = NT(t, "p", Math.min(5, e.reached.length)), u = i(e.tx, e.tz), d = 1 - Q((n - .5) / .35);
+		let [s, c] = VT(t, "q", 2), l = VT(t, "p", Math.min(5, e.reached.length)), u = i(e.tx, e.tz), d = 1 - Q((n - .5) / .35);
 		return $(s, {
 			frame: "partySwirl",
 			index: Math.floor(n * 8) % 2,
@@ -55948,7 +56022,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: e.r * 2 / 5 * (1 - .6 * Q(n / .5)),
 			rot: n * 7,
-			...MT(ET, 1.1),
+			...BT(PT, 1.1),
 			a: d
 		}), $(c, {
 			frame: "partySwirl",
@@ -55959,7 +56033,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: e.r * 2 / 7 * (1 - .6 * Q(n / .5)),
 			rot: -n * 9,
-			...MT(ET, 1.4),
+			...BT(PT, 1.4),
 			a: .8 * d,
 			halo: 1
 		}), l.forEach((t, r) => {
@@ -55971,9 +56045,9 @@ var PT = (e, t) => {
 				y: i(s, c) + .4,
 				z: c,
 				mode: "flat",
-				...PT(e.tx - a.x, e.tz - a.z),
+				...HT(e.tx - a.x, e.tz - a.z),
 				scale: .45,
-				...MT(ET, 1.3),
+				...BT(PT, 1.3),
 				a: +(n < .45)
 			});
 		}), {
@@ -56008,7 +56082,7 @@ var PT = (e, t) => {
 				1.9
 			]
 		};
-		let s = NT(t, "s", Math.min(5, e.reached.length)), c = Q((n - 2.4) / .3);
+		let s = VT(t, "s", Math.min(5, e.reached.length)), c = Q((n - 2.4) / .3);
 		if (!t.spikes) {
 			t.spikes = [];
 			for (let n of e.reached.slice(0, 5)) for (let e = 0; e < 2; e++) {
@@ -56027,7 +56101,7 @@ var PT = (e, t) => {
 			}
 		}
 		return t.spikes.forEach((e) => r.crystals.set(e, {
-			rise: nT(n / .13) * (1 - c),
+			rise: uT(n / .13) * (1 - c),
 			crack: Q((n - 2.1) / .3),
 			glint: Q(n / .4),
 			glow: 1.1
@@ -56046,7 +56120,7 @@ var PT = (e, t) => {
 				z: s.z + o * .12,
 				mode: "billboard",
 				scale: 1.15 - .1 * Q(n / .1),
-				...MT(DT, .85),
+				...BT(FT, .85),
 				a: +(n > .05) * (1 - c),
 				halo: 1
 			});
@@ -56063,7 +56137,7 @@ var PT = (e, t) => {
 	},
 	blizzard(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = NT(t, "q", 3), u = NT(t, "f", 18), d = i(e.tx, e.tz), f = Q(n / .4) * (1 - Q((n - 5.4) / .6)), p = Math.max(.6, e.r);
+		let [s, c, l] = VT(t, "q", 3), u = VT(t, "f", 18), d = i(e.tx, e.tz), f = Q(n / .4) * (1 - Q((n - 5.4) / .6)), p = Math.max(.6, e.r);
 		return $(l, {
 			frame: "partyFrostFloor",
 			x: e.tx,
@@ -56072,7 +56146,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 4,
 			rot: .3,
-			...MT(DT, .55),
+			...BT(FT, .55),
 			a: .8 * f
 		}), $(s, {
 			frame: "partySwirl",
@@ -56083,7 +56157,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 5 * 1.1,
 			rot: n * 2.4,
-			...MT(DT, .9),
+			...BT(FT, .9),
 			a: .85 * f
 		}), $(c, {
 			frame: "partySwirl",
@@ -56094,7 +56168,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 5 * .75,
 			rot: -n * 3.6,
-			...MT(DT, 1.1),
+			...BT(FT, 1.1),
 			a: .85 * f,
 			halo: 1
 		}), u.forEach((t, r) => {
@@ -56107,7 +56181,7 @@ var PT = (e, t) => {
 				z: c,
 				mode: "billboard",
 				scale: 1.4,
-				...MT(DT, 1.3),
+				...BT(FT, 1.3),
 				a: f * +(i < .95)
 			});
 		}), {
@@ -56123,7 +56197,7 @@ var PT = (e, t) => {
 	},
 	sanctuary(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s] = NT(t, "q", 1), c = NT(t, "m", 8), l = NT(t, "r", Math.min(3, e.reached.length)), u = i(e.tx, e.tz), d = Q(n / .3) * (1 - Q((n - 3.5) / .5)), f = Math.max(.6, e.r);
+		let [s] = VT(t, "q", 1), c = VT(t, "m", 8), l = VT(t, "r", Math.min(3, e.reached.length)), u = i(e.tx, e.tz), d = Q(n / .3) * (1 - Q((n - 3.5) / .5)), f = Math.max(.6, e.r);
 		return $(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -56132,7 +56206,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * f / 8,
 			rot: n * .6,
-			...MT(Zw.core, .8),
+			...BT(aT.core, .8),
 			a: .9 * d,
 			halo: 1
 		}), c.forEach((t, r) => {
@@ -56145,7 +56219,7 @@ var PT = (e, t) => {
 				z: e.tz + Math.sin(a) * o,
 				mode: "billboard",
 				scale: .9,
-				...MT(Zw.core),
+				...BT(aT.core),
 				a: d * (1 - i),
 				halo: 1
 			});
@@ -56159,7 +56233,7 @@ var PT = (e, t) => {
 				mode: "flat",
 				scale: .9,
 				rot: n,
-				...MT(Zw.core, .9),
+				...BT(aT.core, .9),
 				a: d,
 				halo: 1
 			});
@@ -56176,7 +56250,7 @@ var PT = (e, t) => {
 	},
 	consecrate(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c] = NT(t, "q", 2), l = NT(t, "s", 5), u = i(e.tx, e.tz), d = Q(n / .4) * (1 - Q((n - 7.4) / .6)), f = Math.max(.6, e.r);
+		let [s, c] = VT(t, "q", 2), l = VT(t, "s", 5), u = i(e.tx, e.tz), d = Q(n / .4) * (1 - Q((n - 7.4) / .6)), f = Math.max(.6, e.r);
 		return $(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -56185,7 +56259,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * f / 8,
 			rot: -n * .3,
-			...MT(Xw.glyph, 1),
+			...BT(iT.glyph, 1),
 			a: .9 * d,
 			halo: 1
 		}), $(c, {
@@ -56196,7 +56270,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * f / 6,
-			...MT(Xw.ring, 1.1),
+			...BT(iT.ring, 1.1),
 			a: .8 * d
 		}), l.forEach((t, r) => {
 			let i = r * 1.2566 + n * .2, a = f * .6, o = (n * .5 + r * .2) % 1;
@@ -56208,7 +56282,7 @@ var PT = (e, t) => {
 				z: e.tz + Math.sin(i) * a,
 				mode: "billboard",
 				scale: .45,
-				...MT(Xw.body, .7),
+				...BT(iT.body, .7),
 				a: d * .6 * Math.sin(o * Math.PI)
 			});
 		}), {
@@ -56224,7 +56298,7 @@ var PT = (e, t) => {
 	},
 	revive(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u] = NT(t, "q", 4), d = NT(t, "m", 6), f = i(e.tx, e.tz), p = .9, m = 3 * p;
+		let [s, c, l, u] = VT(t, "q", 4), d = VT(t, "m", 6), f = i(e.tx, e.tz), p = .9, m = 3 * p;
 		return $(s, {
 			frame: "partyPillar",
 			index: 1 + Math.min(2, Math.floor(n / .15)),
@@ -56233,8 +56307,8 @@ var PT = (e, t) => {
 			z: e.tz + o * .2,
 			mode: "billboard",
 			scale: p,
-			...MT(Xw.body),
-			a: .95 * tT((1 - n) / .4)
+			...BT(iT.body),
+			a: .95 * lT((1 - n) / .4)
 		}), $(c, {
 			frame: "partyPillar",
 			index: 0,
@@ -56243,8 +56317,8 @@ var PT = (e, t) => {
 			z: e.tz + o * .22,
 			mode: "billboard",
 			scale: p,
-			...MT(Xw.core),
-			a: tT((.5 - n) / .2),
+			...BT(iT.core),
+			a: lT((.5 - n) / .2),
 			halo: 1
 		}), $(l, {
 			frame: "partySunburst",
@@ -56255,7 +56329,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 1.4,
 			rot: n * 2,
-			...MT(Xw.burst),
+			...BT(iT.burst),
 			a: Math.max(0, 1 - n / .6),
 			halo: 1
 		}), $(u, {
@@ -56266,11 +56340,11 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.4,
-			...MT(Xw.burst),
+			...BT(iT.burst),
 			a: n > .3 ? 1 - Q((n - .45) / .25) : 0,
 			halo: 1
 		}), d.forEach((t, r) => {
-			let i = tT((n - r * .08) / 1.1), a = r * 1.047;
+			let i = lT((n - r * .08) / 1.1), a = r * 1.047;
 			$(t, {
 				frame: "partyHolyOrb",
 				index: r % 2,
@@ -56279,7 +56353,7 @@ var PT = (e, t) => {
 				z: e.tz + Math.sin(a) * .3,
 				mode: "billboard",
 				scale: .9,
-				...MT(Xw.core),
+				...BT(iT.core),
 				a: i > 0 && i < 1 ? 1 - i : 0,
 				halo: 1
 			});
@@ -56296,7 +56370,7 @@ var PT = (e, t) => {
 	},
 	judgement(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l, u] = NT(t, "q", 4), d = NT(t, "six", 6), f = i(e.tx, e.tz), p = Math.max(.6, e.r), m = n - .8;
+		let [s, c, l, u] = VT(t, "q", 4), d = VT(t, "six", 6), f = i(e.tx, e.tz), p = Math.max(.6, e.r), m = n - .8;
 		$(s, {
 			frame: "partyGlyphHoly",
 			x: e.tx,
@@ -56305,7 +56379,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2 * p / 8 * (.4 + .6 * Q(n / .4)),
 			rot: n * 1.2,
-			...MT(Xw.glyph),
+			...BT(iT.glyph),
 			a: .9 * (1 - Q((n - 1.2) / .4)),
 			halo: 1
 		}), d.forEach((t, r) => {
@@ -56318,8 +56392,8 @@ var PT = (e, t) => {
 				z: u + o * .1,
 				mode: "billboard",
 				scale: .5,
-				...MT(Xw.body),
-				a: c > 0 ? tT((.35 - c) / .12) : 0,
+				...BT(iT.body),
+				a: c > 0 ? lT((.35 - c) / .12) : 0,
 				halo: 1
 			});
 		});
@@ -56332,8 +56406,8 @@ var PT = (e, t) => {
 			z: e.tz + o * .25,
 			mode: "billboard",
 			scale: h,
-			...MT(Xw.body, 1.2),
-			a: m > 0 ? tT((.45 - m) / .15) : 0
+			...BT(iT.body, 1.2),
+			a: m > 0 ? lT((.45 - m) / .15) : 0
 		}), $(l, {
 			frame: "partyPillar",
 			index: 0,
@@ -56342,8 +56416,8 @@ var PT = (e, t) => {
 			z: e.tz + o * .27,
 			mode: "billboard",
 			scale: h,
-			...MT(Xw.core, 1.2),
-			a: m > 0 ? tT((.3 - m) / .1) : 0,
+			...BT(iT.core, 1.2),
+			a: m > 0 ? lT((.3 - m) / .1) : 0,
 			halo: 1
 		}), $(u, {
 			frame: "partySunburst",
@@ -56354,7 +56428,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 1.8,
 			rot: m * 2,
-			...MT(Xw.burst),
+			...BT(iT.burst),
 			a: m > 0 ? Math.max(0, 1 - m / .45) : 0,
 			halo: 1
 		}), {
@@ -56370,7 +56444,7 @@ var PT = (e, t) => {
 	},
 	binding_roots(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s] = NT(t, "q", 1), c = NT(t, "t", Math.min(15, e.reached.length * 3)), l = i(e.tx, e.tz), u = 1 - Q((n - 2.1) / .4);
+		let [s] = VT(t, "q", 1), c = VT(t, "t", Math.min(15, e.reached.length * 3)), l = i(e.tx, e.tz), u = 1 - Q((n - 2.1) / .4);
 		return $(s, {
 			frame: "partyRing",
 			index: n < .15 ? 0 : 1,
@@ -56379,7 +56453,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * Math.max(.6, e.r) / 6 * (.4 + .6 * Q(n / .25)),
-			...MT(kT, .9),
+			...BT(LT, .9),
 			a: 1 - Q((n - .3) / .4)
 		}), c.forEach((t, r) => {
 			let s = e.reached[Math.floor(r / 3)], c = r % 3 * 2.094 + .5, l = s.x + Math.cos(c) * .22, d = s.z + Math.sin(c) * .22;
@@ -56409,7 +56483,7 @@ var PT = (e, t) => {
 	},
 	old_marks(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = NT(t, "q", 3), u = i(e.tx, e.tz), d = e.k || 1;
+		let [s, c, l] = VT(t, "q", 3), u = i(e.tx, e.tz), d = e.k || 1;
 		return $(s, {
 			frame: "heroRunes",
 			index: (d - 1) % 2,
@@ -56418,7 +56492,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: .7 + .15 * d,
-			...MT(d >= 3 ? AT : OT, 1.1 + .2 * d),
+			...BT(d >= 3 ? RT : IT, 1.1 + .2 * d),
 			a: 1 - Q((n - .45) / .3),
 			halo: 1
 		}), $(c, {
@@ -56429,7 +56503,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .32,
 			mode: "billboard",
 			scale: 2.6,
-			...MT(AT, 1.3),
+			...BT(RT, 1.3),
 			a: +(d >= 3 && n < .35),
 			halo: 1
 		}), $(l, {
@@ -56440,7 +56514,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.3,
-			...MT(AT, 1.2),
+			...BT(RT, 1.2),
 			a: d >= 3 ? Math.max(0, 1 - n / .4) : 0,
 			halo: 1
 		}), d >= 3 ? {
@@ -56456,7 +56530,7 @@ var PT = (e, t) => {
 	},
 	spirit_totem(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let s = i(e.tx, e.tz), c = Q(n / .4), l = Q((n - 7.4) / .6), u = n % 1.5 / 1.5, [d, f] = NT(t, "q", 2);
+		let s = i(e.tx, e.tz), c = Q(n / .4), l = Q((n - 7.4) / .6), u = n % 1.5 / 1.5, [d, f] = VT(t, "q", 2);
 		t.bells ||= [r.bells.spawn({
 			x: e.tx,
 			y: -500,
@@ -56487,7 +56561,7 @@ var PT = (e, t) => {
 			mode: "flat",
 			scale: 2.2,
 			rot: n * .4,
-			...MT(OT, .8),
+			...BT(IT, .8),
 			a: .85 * c * (1 - l),
 			halo: 1
 		}), $(f, {
@@ -56498,7 +56572,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: .3 + .7 * (1 - u),
-			...MT(OT, 1.2),
+			...BT(IT, 1.2),
 			a: c * (1 - l) * (1 - Q(u / .8))
 		}), {
 			x: e.tx,
@@ -56513,7 +56587,7 @@ var PT = (e, t) => {
 	},
 	thunder_drum(e, t, n, r, i, a, o) {
 		if (n == null) return null;
-		let [s, c, l] = NT(t, "q", 3), u = NT(t, "g", Math.min(5, e.reached.length)), d = i(e.tx, e.tz), f = Q(n / .3), p = Math.max(.6, e.r);
+		let [s, c, l] = VT(t, "q", 3), u = VT(t, "g", Math.min(5, e.reached.length)), d = i(e.tx, e.tz), f = Q(n / .3), p = Math.max(.6, e.r);
 		return $(s, {
 			frame: "partyRing",
 			index: n < .12 ? 0 : 1,
@@ -56522,7 +56596,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * p / 6 * (.15 + .95 * f),
-			...MT(OT, 1.4),
+			...BT(IT, 1.4),
 			a: 1 - Q((n - .25) / .3),
 			halo: 1
 		}), $(c, {
@@ -56533,7 +56607,7 @@ var PT = (e, t) => {
 			z: e.tz,
 			mode: "flat",
 			scale: 2 * p / 6 * (.1 + .7 * f),
-			...MT([
+			...BT([
 				1.6,
 				1.6,
 				1.9
@@ -56547,7 +56621,7 @@ var PT = (e, t) => {
 			z: e.tz + o * .3,
 			mode: "billboard",
 			scale: 1.5,
-			...MT(OT, 1.3),
+			...BT(IT, 1.3),
 			a: Math.max(0, 1 - n / .3),
 			halo: 1
 		}), u.forEach((t, r) => {
@@ -56559,9 +56633,9 @@ var PT = (e, t) => {
 				y: i(a.x, a.z) + .4,
 				z: a.z,
 				mode: "flat",
-				...PT(a.x - e.tx, a.z - e.tz),
+				...HT(a.x - e.tx, a.z - e.tz),
 				scale: .55,
-				...MT(OT, 1.2),
+				...BT(IT, 1.2),
 				a: +(o > 0 && o < .4)
 			});
 		}), {
@@ -56576,7 +56650,7 @@ var PT = (e, t) => {
 		};
 	},
 	aura_stun(e, t, n, r, i, a, o, s) {
-		let [c] = NT(t, "q", 1);
+		let [c] = VT(t, "q", 1);
 		return t.t = (t.t || 0) + s, $(c, {
 			frame: "stun",
 			index: Math.floor(t.t * 10) % 4,
@@ -56593,7 +56667,7 @@ var PT = (e, t) => {
 		}), null;
 	},
 	aura_frozen(e, t, n, r, i, a, o, s) {
-		let [c] = NT(t, "q", 1);
+		let [c] = VT(t, "q", 1);
 		return t.t = (t.t || 0) + s, $(c, {
 			frame: "partyIceShellLit",
 			index: 0,
@@ -56602,13 +56676,13 @@ var PT = (e, t) => {
 			z: e.z + o * .12,
 			mode: "billboard",
 			scale: 1.1,
-			...MT(DT, .85),
+			...BT(FT, .85),
 			a: Q(t.t / .1),
 			halo: 1
 		}), null;
 	},
 	aura_root(e, t, n, r, i, a, o, s) {
-		let c = NT(t, "q", 3);
+		let c = VT(t, "q", 3);
 		return t.t = (t.t || 0) + s, c.forEach((t, n) => {
 			let r = n * 2.094 + .5, s = e.x + Math.cos(r) * .22, c = e.z + Math.sin(r) * .22;
 			$(t, {
@@ -56627,7 +56701,7 @@ var PT = (e, t) => {
 		}), null;
 	}
 };
-function IT(e) {
+function WT(e) {
 	let t = JSON.stringify(e), n = 2166136261, r = 16777619;
 	for (let e = 0; e < t.length; e++) {
 		let i = t.charCodeAt(e);
@@ -56635,7 +56709,7 @@ function IT(e) {
 	}
 	return `${t.length}.${(n >>> 0).toString(36)}.${(r >>> 0).toString(36)}`;
 }
-var LT = (e) => IT(e.map((e) => [
+var GT = (e) => WT(e.map((e) => [
 	e.id,
 	e.x,
 	e.z,
@@ -56644,11 +56718,11 @@ var LT = (e) => IT(e.map((e) => [
 	e.tavern ? e.tavern.pieces.length : 0,
 	e.fleet ? e.fleet.lit ? 1 : 2 : 0,
 	...e.dream ? [e.dream.pieces.length] : []
-])), RT = {
+])), KT = {
 	ready: !1,
 	prepare(e, t = "vale") {
 		if (!X || $m) return !1;
-		let n = Yn(e).level, r = `${t}|${IT(n)}`;
+		let n = Yn(e).level, r = `${t}|${WT(n)}`;
 		if (r === Xm.current || Xm.has(r) || th?.key === r) return !1;
 		ah();
 		try {
@@ -56680,14 +56754,15 @@ var LT = (e) => IT(e.map((e) => [
 			kept: Xm.size,
 			ahead: th ? th.done ? "ready" : "building" : "",
 			last: eh,
-			city: f_
+			city: f_,
+			warm: TC
 		};
 	},
 	async load(e, t = [], n = "vale") {
-		let r = ++Rm, i = Yn(e).level, a = `${n}|${IT(i)}`, o = LT(t);
+		let r = ++Rm, i = Yn(e).level, a = `${n}|${WT(i)}`, o = GT(t);
 		$m = !0, th && th.key !== a && ah(), Xm.current && !Xm.current.startsWith(n + "|") && Xm.dropWhere((e) => !e.startsWith(n + "|")), Lm = Xm.swap(a, async ({ back: e, keep: s }) => {
 			let c = null;
-			if (!X) await AC(i), eh = "built";
+			if (kC(), !X) await RC(i), eh = "built";
 			else {
 				let t = !e && th && th.key === a ? th : null;
 				t && (th = null);
@@ -56709,12 +56784,14 @@ var LT = (e) => IT(e.map((e) => [
 					}, Ug = [], Yg = /* @__PURE__ */ new Map();
 				}
 			}
-			if (r === Rm && (n !== nC && (nC = n, tC.clear()), jC(), Yw = !!i.environment?.interior, RT.settings({ dof: zm }), Nx(i, n)), r === Rm && e && e.envKey === o) {
+			r === Rm && (n !== nC && (nC = n, tC.clear()), zC(), rT = !!i.environment?.interior, KT.settings({ dof: zm }), Nx(i, n));
+			let l = !0;
+			if (r === Rm && e && e.envKey === o) {
 				$b(Ug, Yg), Ug = e.env, Yg = e.made;
 				for (let e of Ug) X.engine.scene.add(e), e.update?.(0, X.engine.camera);
-				Qm = o;
+				Qm = o, l = !1;
 			} else e && $b(e.env, e.made), r === Rm && await rx(t, n), r === Rm ? Qm = o : ($b(Ug, Yg), Ug = [], Yg = /* @__PURE__ */ new Map(), Qm = "");
-			return c;
+			return r === Rm && l && await AC(), c;
 		});
 		try {
 			await Lm, ex();
@@ -56728,7 +56805,7 @@ var LT = (e) => IT(e.map((e) => [
 			let e = X.engine, t = Math.min(globalThis.devicePixelRatio || 1, e.maxPixelRatio || km), n = Bm === "fast" ? 1.5 : Bm === "balanced" ? 2 : 0;
 			X.resolution && (X.resolution.manual = n > 0), e.renderScale = n > 0 ? Math.min(1, n / t) : 1, Vm = Bm;
 		}
-		e.bright > 0 && (Cx = e.bright), e.figLit > 0 && (Tx = e.figLit), e.carryUp > 0 && (Hw = e.carryUp), e.carryGain > 0 && (Uw = e.carryGain), e.figMax > 0 && (Ex = e.figMax), (e.figures === "models" || e.figures === "sprites") && (Sh = e.figures), [
+		e.bright > 0 && (Cx = e.bright), e.figLit > 0 && (Tx = e.figLit), e.carryUp > 0 && (Xw = e.carryUp), e.carryGain > 0 && (Zw = e.carryGain), e.figMax > 0 && (Ex = e.figMax), (e.figures === "models" || e.figures === "sprites") && (Sh = e.figures), [
 			"chosen",
 			"doors",
 			"all",
@@ -56736,22 +56813,22 @@ var LT = (e) => IT(e.map((e) => [
 		].includes(e.landmarks) && (Wg = e.landmarks);
 		let t = X?.postfx?.settings;
 		t?.dof && Object.assign(t.dof, {
-			enabled: zm !== "off" && !Yw,
+			enabled: zm !== "off" && !rT,
 			focusRange: 1e4,
 			tiltShift: .45,
 			tiltCenter: .5,
 			tiltWidth: .7,
 			tiltFeather: .15
-		}), (e.quality === "high" || e.quality === "low") && (Wm = e.quality), CC();
+		}), (e.quality === "high" || e.quality === "low") && (Wm = e.quality), jC();
 	},
 	frame(e) {
 		if (!X || !X.engine) return;
-		if (wx = e.bright > 0 ? e.bright : 1, OC.x = e.focus[0], OC.y = e.focus[1], OC.z = e.focus[2], OC.ppu = e.ppu, Number.isFinite(e.hour) && Math.abs((X.lighting?.timeOfDay ?? -1) - e.hour) > .004 && X.setTime(e.hour), e.weather && X.weather?.weather !== e.weather && X.setWeather(e.weather), lx && (wS += 1) % 30 == 1 && ES(), ux && px(), mv && Number.isFinite(e.hour) && Math.abs(e.hour - _v) > .02) {
+		if (wC?.drawn && kC(), wx = e.bright > 0 ? e.bright : 1, IC.x = e.focus[0], IC.y = e.focus[1], IC.z = e.focus[2], IC.ppu = e.ppu, Number.isFinite(e.hour) && Math.abs((X.lighting?.timeOfDay ?? -1) - e.hour) > .004 && X.setTime(e.hour), e.weather && X.weather?.weather !== e.weather && X.setWeather(e.weather), lx && (wS += 1) % 30 == 1 && ES(), ux && px(), mv && Number.isFinite(e.hour) && Math.abs(e.hour - _v) > .02) {
 			_v = e.hour;
 			let t = Sv(e.hour);
 			mv.color.copy(t.col).multiplyScalar(.4 + 1.1 * t.k), gv && (gv.color.copy(t.col), gv.opacity = t.k);
 		}
-		X.lighting?.settings && (X.lighting.settings.fogMul = 1 + .6 * (e.fog || 0), X.lighting.settings.pointLightMul = e.ambient?.lamps ?? 1), e.hero && X.player && (jC(), X.player.position.set(e.hero[0], X.tileMap.getHeight(e.hero[0], e.hero[1]), e.hero[1])), Dx = Ax();
+		X.lighting?.settings && (X.lighting.settings.fogMul = 1 + .6 * (e.fog || 0), X.lighting.settings.pointLightMul = e.ambient?.lamps ?? 1), e.hero && X.player && (zC(), X.player.position.set(e.hero[0], X.tileMap.getHeight(e.hero[0], e.hero[1]), e.hero[1])), Dx = Ax();
 		let t = /* @__PURE__ */ new Map(), n = X.engine.camera, r = /* @__PURE__ */ new Map();
 		Wh++, Gh = performance.now(), Hh = 0, n.getWorldDirection(Ch);
 		let i = Math.atan2(-Ch.x, -Ch.z);
@@ -56809,27 +56886,27 @@ var LT = (e) => IT(e.map((e) => [
 			wave: 0,
 			shard: 0
 		};
-		for (let t of e.rings || []) QC(Z("ring", a.ring++), t.x, t.z, 1, t.col, t.a);
+		for (let t of e.rings || []) ow(Z("ring", a.ring++), t.x, t.z, 1, t.col, t.a);
 		if (e.mark) {
 			let t = Z("focus", a.focus++);
-			QC(t, e.mark.x, e.mark.z, 1, [
+			ow(t, e.mark.x, e.mark.z, 1, [
 				255,
 				226,
 				150
-			], .7 + .2 * Math.sin(qw * 4)), t.rotation.z = qw, qw += (e.dt || 0) * .9;
+			], .7 + .2 * Math.sin(tT * 4)), t.rotation.z = tT, tT += (e.dt || 0) * .9;
 		}
 		let o = performance.now() * .001;
 		for (let t of e.cages || []) {
 			if (t.open || !e.shields) continue;
 			let n = .8 + .2 * Math.sin(o * 3.2 + t.x * 1.7);
-			QC(Z("wfill", a.wfill++), t.x, t.z, t.r, YC, .12 * n), QC(Z("wrim", a.wrim++), t.x, t.z, t.r, YC, .8 * n), t.held > 0 && QC(Z("disc", a.disc++), t.x, t.z, t.r * (.15 + .85 * t.held), XC, .42);
+			ow(Z("wfill", a.wfill++), t.x, t.z, t.r, rw, .12 * n), ow(Z("wrim", a.wrim++), t.x, t.z, t.r, rw, .8 * n), t.held > 0 && ow(Z("disc", a.disc++), t.x, t.z, t.r * (.15 + .85 * t.held), iw, .42);
 		}
 		if (e.shields && e.shields.n > 0) {
 			let t = e.shields;
-			QC(Z("band", a.band++), t.x, t.z, .9, YC, .5);
+			ow(Z("band", a.band++), t.x, t.z, .9, rw, .5);
 			for (let e = 0; e < t.of; e++) {
 				let n = o * 1.1 + e / t.of * Math.PI * 2;
-				QC(Z("disc", a.disc++), t.x + Math.cos(n) * .9, t.z + Math.sin(n) * .9, .15, e < t.n ? XC : [
+				ow(Z("disc", a.disc++), t.x + Math.cos(n) * .9, t.z + Math.sin(n) * .9, .15, e < t.n ? iw : [
 					90,
 					70,
 					40
@@ -56838,7 +56915,7 @@ var LT = (e) => IT(e.map((e) => [
 		}
 		for (let t of e.hazards || []) {
 			let e = t.kind === "pitch" ? .8 + .2 * Math.sin(performance.now() * .009 + t.x * 5.3) : 1;
-			QC(Z("disc", a.disc++), t.x, t.z, t.r, t.col, (t.kind === "pitch" ? .9 : .82) * t.a), QC(Z("rim", a.rim++), t.x, t.z, t.r, t.rim, (t.kind === "pitch" ? .22 * e : .42) * t.a), t.kind === "pitch" && QC(Z("wfill", a.wfill++), t.x, t.z, t.r * .85, [
+			ow(Z("disc", a.disc++), t.x, t.z, t.r, t.col, (t.kind === "pitch" ? .9 : .82) * t.a), ow(Z("rim", a.rim++), t.x, t.z, t.r, t.rim, (t.kind === "pitch" ? .22 * e : .42) * t.a), t.kind === "pitch" && ow(Z("wfill", a.wfill++), t.x, t.z, t.r * .85, [
 				255,
 				92,
 				20
@@ -56846,138 +56923,138 @@ var LT = (e) => IT(e.map((e) => [
 		}
 		for (let t of e.warns || []) {
 			let e = t.heavy ? 1 : .62, n = t.hit > 0 ? t.hit : 1, r = 1 - (1 - t.p) * (1 - t.p);
-			t.lane ? ($C(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w * 1.25, nw, .3 * e * n), $C(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w, ew, .16 * e * n), $C(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, t.p, t.w * .7, t.hit > 0 ? tw : ew, (.22 + .28 * t.p) * e * n), QC(Z("wrim", a.wrim++), t.tx, t.tz, t.heavy ? .42 : .3, t.hit > 0 ? tw : ew, (.35 + .4 * t.p) * e * n)) : (QC(Z("wrim", a.wrim++), t.tx, t.tz, t.r * 1.1, nw, .5 * n), QC(Z("wfill", a.wfill++), t.tx, t.tz, t.r * r, t.hit > 0 ? tw : ew, (.26 + .3 * t.p) * n), QC(Z("wrim", a.wrim++), t.tx, t.tz, t.r, t.hit > 0 ? tw : ew, (.7 + .3 * t.p) * n));
+			t.lane ? (sw(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w * 1.25, uw, .3 * e * n), sw(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, 1, t.w, cw, .16 * e * n), sw(Z("lane", a.lane++), t.x, t.z, t.tx, t.tz, t.p, t.w * .7, t.hit > 0 ? lw : cw, (.22 + .28 * t.p) * e * n), ow(Z("wrim", a.wrim++), t.tx, t.tz, t.heavy ? .42 : .3, t.hit > 0 ? lw : cw, (.35 + .4 * t.p) * e * n)) : (ow(Z("wrim", a.wrim++), t.tx, t.tz, t.r * 1.1, uw, .5 * n), ow(Z("wfill", a.wfill++), t.tx, t.tz, t.r * r, t.hit > 0 ? lw : cw, (.26 + .3 * t.p) * n), ow(Z("wrim", a.wrim++), t.tx, t.tz, t.r, t.hit > 0 ? lw : cw, (.7 + .3 * t.p) * n));
 		}
 		let s = 0, c = 0, l = null;
-		bw = 0, uT.length = 0;
+		Ow = 0, vT.length = 0;
 		for (let t of e.tells || []) {
 			if (t.kind === "canticle") {
 				let e = t.r, n = Math.max(.2, e * t.p), r = t.hit > 0 ? t.hit : 1;
 				if (t.broke) {
 					let r = 1 - t.hit, i = Z("shard", a.shard++), o = Z("shard", a.shard++);
-					QC(i, t.x, t.z, n + 1.4 * r + .2, r < .15 ? iw : rw, .95 * t.hit), i.visible && (i.rotation.z = .5 * r), QC(o, t.x, t.z, e * (1 + .22 * r), r < .15 ? iw : rw, .75 * t.hit), o.visible && (o.rotation.z = -.35 * r + .2), QC(Z("disc", a.disc++), t.x, t.z, n, iw, .12 * t.hit * t.hit);
+					ow(i, t.x, t.z, n + 1.4 * r + .2, r < .15 ? fw : dw, .95 * t.hit), i.visible && (i.rotation.z = .5 * r), ow(o, t.x, t.z, e * (1 + .22 * r), r < .15 ? fw : dw, .75 * t.hit), o.visible && (o.rotation.z = -.35 * r + .2), ow(Z("disc", a.disc++), t.x, t.z, n, fw, .12 * t.hit * t.hit);
 					continue;
 				}
 				let i = t.hit > 0 ? 0 : 1, o = t.age * .7;
-				QC(Z("thin", a.thin++), t.x, t.z, e, rw, .45 * r), QC(Z("disc", a.disc++), t.x, t.z, n, rw, .06 * r), QC(Z("thin", a.thin++), t.x, t.z, n + .08, aw, .45 * r), QC(Z("band", a.band++), t.x, t.z, n, i ? rw : iw, (.72 + .25 * t.p) * r);
+				ow(Z("thin", a.thin++), t.x, t.z, e, dw, .45 * r), ow(Z("disc", a.disc++), t.x, t.z, n, dw, .06 * r), ow(Z("thin", a.thin++), t.x, t.z, n + .08, pw, .45 * r), ow(Z("band", a.band++), t.x, t.z, n, i ? dw : fw, (.72 + .25 * t.p) * r);
 				for (let e = 0; e < 3; e++) {
 					let r = (o + e / 3) % 1, s = Z("wave", a.wave++);
-					QC(s, t.x, t.z, Math.max(.25, n * r), rw, .5 * Math.sin(r * Math.PI) * i), s.visible && (s.rotation.z = (e % 2 ? -1 : 1) * t.age * .35);
+					ow(s, t.x, t.z, Math.max(.25, n * r), dw, .5 * Math.sin(r * Math.PI) * i), s.visible && (s.rotation.z = (e % 2 ? -1 : 1) * t.age * .35);
 				}
-				i || QC(Z("band", a.band++), t.x, t.z, e * (1 + .18 * (1 - t.hit)), iw, .85 * t.hit);
+				i || ow(Z("band", a.band++), t.x, t.z, e * (1 + .18 * (1 - t.hit)), fw, .85 * t.hit);
 				continue;
 			}
 			if (t.kind === "cornice") {
 				let e = t.x + t.dx * t.r, n = t.z + t.dz * t.r, r = t.hit > 0, i = r ? t.hit : 1, o = 1 - (1 - t.p) * (1 - t.p), s = -t.dz, c = t.dx;
-				if ($C(Z("lane", a.lane++), t.x, t.z, e, n, 1, t.w * 1.25, nw, .36 * i), $C(Z("lane", a.lane++), t.x, t.z, e, n, 1, t.w, r ? tw : ew, (.16 + .2 * t.p) * i), !r) {
+				if (sw(Z("lane", a.lane++), t.x, t.z, e, n, 1, t.w * 1.25, uw, .36 * i), sw(Z("lane", a.lane++), t.x, t.z, e, n, 1, t.w, r ? lw : cw, (.16 + .2 * t.p) * i), !r) {
 					let r = t.x - (t.out ? t.out[0] : s) * t.w * .55, i = t.z - (t.out ? t.out[1] : c) * t.w * .55, l = t.out ? t.out[0] : s, u = t.out ? t.out[1] : c;
 					for (let e = 0; e < 8; e++) {
 						let n = e / 8, s = (e + 1) / 8;
 						if (n > o) break;
 						let c = (e % 2 ? 1 : -1) * .07, d = -c, f = [r + t.dx * t.r * n + l * c, i + t.dz * t.r * n + u * c], p = [r + t.dx * t.r * Math.min(s, o) + l * d, i + t.dz * t.r * Math.min(s, o) + u * d];
-						$C(Z("lane", a.lane++), f[0], f[1], p[0], p[1], 1, .05 + .05 * t.p, nw, .85);
+						sw(Z("lane", a.lane++), f[0], f[1], p[0], p[1], 1, .05 + .05 * t.p, uw, .85);
 					}
-					$C(Z("lane", a.lane++), t.x, t.z, e, n, o, t.w * .35, ew, .3 + .4 * t.p);
+					sw(Z("lane", a.lane++), t.x, t.z, e, n, o, t.w * .35, cw, .3 + .4 * t.p);
 				}
 				continue;
 			}
-			let e = 1 - (1 - t.p) * (1 - t.p), n = t.hit > 0, r = n ? tw : ew, i = n ? t.hit : 1;
+			let e = 1 - (1 - t.p) * (1 - t.p), n = t.hit > 0, r = n ? lw : cw, i = n ? t.hit : 1;
 			if (t.kind === "rush" || t.kind === "pull" || t.kind === "words") {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r, s = t.kind === "words";
-				if ($C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, nw, .42 * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? tw : s ? dw : ew, (.16 + .14 * t.p) * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? tw : s ? fw : ew, (.3 + .4 * t.p) * i), t.kind === "pull" && !n) for (let e = 0; e < 4; e++) {
+				if (sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, uw, .42 * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? lw : s ? yw : cw, (.16 + .14 * t.p) * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? lw : s ? bw : cw, (.3 + .4 * t.p) * i), t.kind === "pull" && !n) for (let e = 0; e < 4; e++) {
 					let n = 1 - (performance.now() * .0011 + e / 4) % 1;
-					QC(Z("disc", a.disc++), t.x + (r - t.x) * n, t.z + (o - t.z) * n, t.w * .2, tw, .55 * t.p * Math.sin(n * Math.PI));
+					ow(Z("disc", a.disc++), t.x + (r - t.x) * n, t.z + (o - t.z) * n, t.w * .2, lw, .55 * t.p * Math.sin(n * Math.PI));
 				}
 				continue;
 			}
 			if (t.kind === "hush") {
-				QC(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, nw, .5 * i), QC(Z("wfill", a.wfill++), t.x, t.z, t.r * e, n ? tw : pw, (.3 + .35 * t.p) * i), QC(Z("wrim", a.wrim++), t.x, t.z, t.r, n ? tw : ew, (.75 + .25 * t.p) * i);
+				ow(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, uw, .5 * i), ow(Z("wfill", a.wfill++), t.x, t.z, t.r * e, n ? lw : xw, (.3 + .35 * t.p) * i), ow(Z("wrim", a.wrim++), t.x, t.z, t.r, n ? lw : cw, (.75 + .25 * t.p) * i);
 				continue;
 			}
 			if (t.kind === "gaze" && t.sea) {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r;
-				$C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, nw, .38 * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? tw : ow, (.12 + .12 * t.p) * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .45, n ? tw : sw, (.3 + .4 * t.p) * i), uT.push(t);
+				sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, uw, .38 * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? lw : mw, (.12 + .12 * t.p) * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .45, n ? lw : hw, (.3 + .4 * t.p) * i), vT.push(t);
 				continue;
 			}
 			if (t.kind === "gaze" && t.rows) {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r, s = Math.max(3, Math.round(t.r / 1.3));
-				$C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, nw, .42 * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? tw : ew, (.12 + .12 * t.p) * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .6, n ? lw : cw, (.22 + .3 * t.p) * i);
+				sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, uw, .42 * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? lw : cw, (.12 + .12 * t.p) * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .6, n ? _w : gw, (.22 + .3 * t.p) * i);
 				for (let e = 0; e < s; e++) {
-					let c = (e + .5) / s, l = tT(t.p * 1.4 - c * .6);
-					l <= 0 && !n || QC(Z("disc", a.disc++), t.x + (r - t.x) * c, t.z + (o - t.z) * c, t.w * (.2 + .25 * l), n ? lw : cw, (n ? .9 * t.hit : .3 + .4 * l) * i);
+					let c = (e + .5) / s, l = lT(t.p * 1.4 - c * .6);
+					l <= 0 && !n || ow(Z("disc", a.disc++), t.x + (r - t.x) * c, t.z + (o - t.z) * c, t.w * (.2 + .25 * l), n ? _w : gw, (n ? .9 * t.hit : .3 + .4 * l) * i);
 				}
 				continue;
 			}
 			if (t.kind === "flame") {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r;
-				if ($C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, nw, .42 * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? tw : ew, (.14 + .12 * t.p) * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? tw : uw, (.3 + .45 * t.p) * i), !n && t.p > .5) {
+				if (sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, uw, .42 * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? lw : cw, (.14 + .12 * t.p) * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? lw : vw, (.3 + .45 * t.p) * i), !n && t.p > .5) {
 					let e = (t.p - .5) / .5, n = .75 + .25 * Math.sin(performance.now() * .03);
-					Ow(Tw(c++), t.x, t.z, t.x + (r - t.x) * e * .4, t.z + (o - t.z) * e * .4, .05 + .08 * e, uw, .4 + .4 * e * n);
+					Iw(Nw(c++), t.x, t.z, t.x + (r - t.x) * e * .4, t.z + (o - t.z) * e * .4, .05 + .08 * e, vw, .4 + .4 * e * n);
 				}
-				n && (Ow(Tw(c++), t.x, t.z, r, o, .5 * t.hit + .08, uw, .85 * t.hit), Ow(Tw(c++), t.x, t.z, r, o, .16 * t.hit + .04, tw, t.hit));
+				n && (Iw(Nw(c++), t.x, t.z, r, o, .5 * t.hit + .08, vw, .85 * t.hit), Iw(Nw(c++), t.x, t.z, r, o, .16 * t.hit + .04, lw, t.hit));
 				continue;
 			}
 			if (t.kind === "gaze") {
 				let r = t.x + t.dx * t.r, o = t.z + t.dz * t.r;
-				if ($C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, nw, .42 * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? tw : ew, (.14 + .12 * t.p) * i), $C(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? tw : mw, (.3 + .45 * t.p) * i), !n && t.p > .6) {
+				if (sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w * 1.3, uw, .42 * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, 1, t.w, n ? lw : cw, (.14 + .12 * t.p) * i), sw(Z("lane", a.lane++), t.x, t.z, r, o, e, t.w * .55, n ? lw : Sw, (.3 + .45 * t.p) * i), !n && t.p > .6) {
 					let e = (t.p - .6) / .4;
-					Ow(Tw(c++), t.x, t.z, r, o, .02 + .03 * e, mw, .25 + .5 * e * (.75 + .25 * Math.sin(performance.now() * .05)));
+					Iw(Nw(c++), t.x, t.z, r, o, .02 + .03 * e, Sw, .25 + .5 * e * (.75 + .25 * Math.sin(performance.now() * .05)));
 				}
-				n && (Ow(Tw(c++), t.x, t.z, r, o, .34 * t.hit + .06, mw, .75 * t.hit), Ow(Tw(c++), t.x, t.z, r, o, .12 * t.hit + .03, tw, t.hit)), (!l || t.p > l.p) && (l = t), n && (bw = Math.max(bw, t.hit));
+				n && (Iw(Nw(c++), t.x, t.z, r, o, .34 * t.hit + .06, Sw, .75 * t.hit), Iw(Nw(c++), t.x, t.z, r, o, .12 * t.hit + .03, lw, t.hit)), (!l || t.p > l.p) && (l = t), n && (Ow = Math.max(Ow, t.hit));
 				continue;
 			}
 			if (t.kind === "scales") {
-				let e = Lw(s++), r = n ? Mw * Rw(tT((1 - t.hit - .35) / .65)) : Mw * (1 - Rw(t.p));
-				e.visible = !0, e.position.set(t.x, X.tileMap.getHeight(t.x, t.z) + .02 + r, t.z), e.scale.setScalar(t.r * .95), e.rotation.y = t.p * .6, e.material.emissiveIntensity = .12 + .25 * t.p + (n ? 1.6 * t.hit * t.hit : 0), QC(Z("wrim", a.wrim++), t.x, t.z, t.r * .9, n ? tw : jw, (.45 + .4 * t.p) * i);
+				let e = Gw(s++), r = n ? Bw * Kw(lT((1 - t.hit - .35) / .65)) : Bw * (1 - Kw(t.p));
+				e.visible = !0, e.position.set(t.x, X.tileMap.getHeight(t.x, t.z) + .02 + r, t.z), e.scale.setScalar(t.r * .95), e.rotation.y = t.p * .6, e.material.emissiveIntensity = .12 + .25 * t.p + (n ? 1.6 * t.hit * t.hit : 0), ow(Z("wrim", a.wrim++), t.x, t.z, t.r * .9, n ? lw : zw, (.45 + .4 * t.p) * i);
 			}
 			if (t.kind === "vent") {
 				let r = .85 + .15 * Math.sin(performance.now() * .012 + t.x * 3.1);
-				QC(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, nw, .5 * i), QC(Z("wfill", a.wfill++), t.x, t.z, t.r * e, n ? tw : kw, (.28 + .36 * t.p) * r * i), QC(Z("wfill", a.wfill++), t.x, t.z, t.r * .5 * e, n ? tw : Aw, .35 * t.p * r * i), QC(Z("wrim", a.wrim++), t.x, t.z, t.r, n ? tw : kw, (.75 + .25 * t.p) * i);
+				ow(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, uw, .5 * i), ow(Z("wfill", a.wfill++), t.x, t.z, t.r * e, n ? lw : Lw, (.28 + .36 * t.p) * r * i), ow(Z("wfill", a.wfill++), t.x, t.z, t.r * .5 * e, n ? lw : Rw, .35 * t.p * r * i), ow(Z("wrim", a.wrim++), t.x, t.z, t.r, n ? lw : Lw, (.75 + .25 * t.p) * i);
 				continue;
 			}
 			if (t.kind === "sweep") {
 				let o = Math.atan2(-t.dz, t.dx), s = (e, a, s) => {
-					QC(e, t.x, t.z, a, n ? tw : s === .5 ? nw : r, s * i), e.visible && (e.rotation.z = o);
+					ow(e, t.x, t.z, a, n ? lw : s === .5 ? uw : r, s * i), e.visible && (e.rotation.z = o);
 				};
 				s(Z("cone", a.cone++), t.r * 1.03, .5), s(Z("cone", a.cone++), t.r * e, .22 + .32 * t.p), s(Z("crim", a.crim++), t.r, .75 + .25 * t.p);
 				for (let e of [-1, 1]) {
-					let n = o + e * zC / 2;
-					$C(Z("lane", a.lane++), t.x, t.z, t.x + Math.cos(n) * t.r, t.z - Math.sin(n) * t.r, 1, .06, r, (.7 + .3 * t.p) * i);
+					let n = o + e * qC / 2;
+					sw(Z("lane", a.lane++), t.x, t.z, t.x + Math.cos(n) * t.r, t.z - Math.sin(n) * t.r, 1, .06, r, (.7 + .3 * t.p) * i);
 				}
-			} else QC(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, nw, .5 * i), QC(Z("wfill", a.wfill++), t.x, t.z, t.r * e, r, (.24 + .32 * t.p) * i), QC(Z("wrim", a.wrim++), t.x, t.z, t.r, r, (.75 + .25 * t.p) * i);
+			} else ow(Z("wrim", a.wrim++), t.x, t.z, t.r * 1.08, uw, .5 * i), ow(Z("wfill", a.wfill++), t.x, t.z, t.r * e, r, (.24 + .32 * t.p) * i), ow(Z("wrim", a.wrim++), t.x, t.z, t.r, r, (.75 + .25 * t.p) * i);
 		}
-		hT(uT, e.dt || 0);
-		for (let e = s; e < Fw.length; e++) Fw[e].visible && (Fw[e].visible = !1);
-		for (let e = c; e < xw.length; e++) xw[e].visible && (xw[e].visible = !1);
+		CT(vT, e.dt || 0);
+		for (let e = s; e < Uw.length; e++) Uw[e].visible && (Uw[e].visible = !1);
+		for (let e = c; e < kw.length; e++) kw[e].visible && (kw[e].visible = !1);
 		if (l) {
 			let e = l.hit > 0 ? l.hit : .5 + .5 * l.p, t = performance.now() * 6e-4;
-			QC(Z("wfill", a.wfill++), l.x, l.z, 2.7, hw, .14 * e), QC(Z("wrim", a.wrim++), l.x, l.z, 2.9, nw, .55 * e), QC(Z("wrim", a.wrim++), l.x, l.z, 2.75, gw, .95 * e), QC(Z("wrim", a.wrim++), l.x, l.z, 1.9, hw, .75 * e);
+			ow(Z("wfill", a.wfill++), l.x, l.z, 2.7, Cw, .14 * e), ow(Z("wrim", a.wrim++), l.x, l.z, 2.9, uw, .55 * e), ow(Z("wrim", a.wrim++), l.x, l.z, 2.75, ww, .95 * e), ow(Z("wrim", a.wrim++), l.x, l.z, 1.9, Cw, .75 * e);
 			let n = Z("focus", a.focus++);
-			QC(n, l.x, l.z, 3, gw, .85 * e), n.visible && (n.rotation.z = t);
+			ow(n, l.x, l.z, 3, ww, .85 * e), n.visible && (n.rotation.z = t);
 			let r = Z("focus", a.focus++);
-			QC(r, l.x, l.z, 2.2, hw, .75 * e), r.visible && (r.rotation.z = -t * 1.6);
+			ow(r, l.x, l.z, 2.2, Cw, .75 * e), r.visible && (r.rotation.z = -t * 1.6);
 		}
 		Cg(e.puffs), xg(e.tells, e.dt || 0), Bb(e.glassGone || null, e.tells, e.dt || 0), My(e.lamp || null, e.dt || 0, e.ambient?.lamps ?? 1), Iy(e.vessel || null, e.ambient?.lamps ?? 1), hC(e.water), mC(e.gates);
-		for (let e of Object.keys(qC)) for (let t = a[e]; t < qC[e].length; t++) qC[e][t].visible = !1;
-		if (Kw !== Rm) {
-			let e = DC();
-			Kw = Rm, Gw = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
-			let t = DC();
-			Ww = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
-			let n = DC();
-			iT = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null, qm = [...t].filter((t) => !e.has(t)).concat([...DC()].filter((e) => !n.has(e))), EC();
-			for (let e of aT.values()) rT && lT(e);
-			if (aT.clear(), rT) for (let e of _T.values()) for (let t of [
+		for (let e of Object.keys(tw)) for (let t = a[e]; t < tw[e].length; t++) tw[e][t].visible = !1;
+		if (eT !== Rm) {
+			let e = FC();
+			eT = Rm, $w = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
+			let t = FC();
+			Qw = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null;
+			let n = FC();
+			fT = X.world?.acquireSpellLight?.({ minor: !1 }) ?? null, qm = [...t].filter((t) => !e.has(t)).concat([...FC()].filter((e) => !n.has(e))), PC();
+			for (let e of pT.values()) dT && _T(e);
+			if (pT.clear(), dT) for (let e of TT.values()) for (let t of [
 				...e.quads,
 				e.embers,
 				e.splash,
 				e.smoke
-			]) rT.quads.free(t);
-			_T.clear();
+			]) dT.quads.free(t);
+			TT.clear();
 		}
-		if (Gw && e.hero) {
-			let t = Math.max(0, Math.min(1, e.carry ?? 0)), n = e.hero[0] + .35, r = e.hero[1] + .35, i = Sh === "models" ? Hw : 2.4, a = Sh === "models" ? Uw : 1;
-			Gw.set(n, X.tileMap.getHeight(e.hero[0], e.hero[1]) + i, r, {
+		if ($w && e.hero) {
+			let t = Math.max(0, Math.min(1, e.carry ?? 0)), n = e.hero[0] + .35, r = e.hero[1] + .35, i = Sh === "models" ? Xw : 2.4, a = Sh === "models" ? Zw : 1;
+			$w.set(n, X.tileMap.getHeight(e.hero[0], e.hero[1]) + i, r, {
 				color: [
 					1.9,
 					1.15,
@@ -56989,9 +57066,9 @@ var LT = (e) => IT(e.map((e) => [
 				flicker: 0
 			});
 		}
-		if (Ww) {
-			let t = e.blast, n = bw > .01 ? ww() : null;
-			t && t.k > .01 ? Ww.set(t.x, X.tileMap.getHeight(t.x, t.z) + 1.6, t.z, {
+		if (Qw) {
+			let t = e.blast, n = Ow > .01 ? Mw() : null;
+			t && t.k > .01 ? Qw.set(t.x, X.tileMap.getHeight(t.x, t.z) + 1.6, t.z, {
 				color: [
 					2,
 					.95,
@@ -57001,19 +57078,19 @@ var LT = (e) => IT(e.map((e) => [
 				distance: 7,
 				decay: 1.6,
 				flicker: .25
-			}) : n ? Ww.set(n.x, n.y, n.z, {
+			}) : n ? Qw.set(n.x, n.y, n.z, {
 				color: [
 					2,
 					1.05,
 					.4
 				],
-				intensity: 12 * bw / (e.ambient?.lamps ?? 1),
+				intensity: 12 * Ow / (e.ambient?.lamps ?? 1),
 				distance: 9,
 				decay: 1.4,
 				flicker: .1
-			}) : Ww.off();
+			}) : Qw.off();
 		}
-		bT(e.spells || [], e.dt || 0, e.ambient?.lamps, !!(e.rings && e.rings.length), e.hazards);
+		OT(e.spells || [], e.dt || 0, e.ambient?.lamps, !!(e.rings && e.rings.length), e.hazards);
 		for (let t of Gg) t.visible = t.userData.ring === (e.ringOn || null);
 		if (ny.length) {
 			ry += Math.min(.1, e.dt || 0);
@@ -57023,7 +57100,7 @@ var LT = (e) => IT(e.map((e) => [
 			Gb += Math.min(.1, e.dt || 0);
 			for (let e of Wb) e.userData.u && (e.userData.u.value = Gb);
 		}
-		if (Yw) for (let e of X.lighting?._pointLights || []) e.flicker > Zm && (e.flicker = Zm);
+		if (rT) for (let e of X.lighting?._pointLights || []) e.flicker > Zm && (e.flicker = Zm);
 		for (let e of Ug) {
 			let t = e.userData?.lampOut;
 			if (t) for (let e of X.lighting?._pointLights || []) Math.abs(e.light.position.x - t.x) < .3 && Math.abs(e.light.position.z - t.z) < .3 && (e.intensity = 0);
@@ -57036,7 +57113,7 @@ var LT = (e) => IT(e.map((e) => [
 			r.visible = !0, xh(r, t.x, t.z, e.below, Am), r.update(0, n);
 		}
 		for (let e = u; e < gC.length; e++) gC[e]?.visible && (gC[e].visible = !1);
-		Jw = e.ambient || null;
+		nT = e.ambient || null;
 		for (let t = $_.length - 1; t >= 0; t--) {
 			let n = $_[t], r = n.inst;
 			for (; r.parent;) r = r.parent;
@@ -57069,7 +57146,7 @@ var LT = (e) => IT(e.map((e) => [
 	},
 	sprites(e) {
 		if (X) {
-			let t = LT(e), n = Rm;
+			let t = GT(e), n = Rm;
 			Qm = "", rx(e, nC).then(() => {
 				n === Rm && (Qm = t);
 			});
@@ -57086,7 +57163,7 @@ var LT = (e) => IT(e.map((e) => [
 		for (let e of Uh.values()) n.add(e.root);
 		for (let e of gh.values()) for (let t of e) n.add(t);
 		for (let e of gC) e && n.add(e);
-		for (let e of Object.keys(qC)) for (let t of qC[e]) n.add(t);
+		for (let e of Object.keys(tw)) for (let t of tw[e]) n.add(t);
 		let i = (e) => {
 			if (n.has(e) || !e.visible || e.parent && e.parent.shadowProxy === e) return;
 			let t = e.material, a = Array.isArray(t) ? t[0] : t;
@@ -57094,12 +57171,12 @@ var LT = (e) => IT(e.map((e) => [
 			for (let t of e.children) i(t);
 		};
 		i(X.engine.scene);
-		let a = zw, o = new M(), s = new M(), c = new M();
+		let a = qw, o = new M(), s = new M(), c = new M();
 		return a.camera = t, e.map(([e, n, i]) => {
 			o.set(e, n, i), t.isOrthographicCamera ? (t.getWorldDirection(c).multiplyScalar(-1), a.far = 400) : (t.getWorldPosition(s), c.copy(s).sub(o), a.far = c.length(), c.normalize()), a.set(o.clone().addScaledVector(c, .05), c);
 			for (let e of a.intersectObjects(r, !1)) {
 				if (e.object.name === "Sprite3D.mesh") {
-					let t = Vw(e.object.material, e.uv);
+					let t = Yw(e.object.material, e.uv);
 					if (t === null ? e.uv && (e.uv.x < .15 || e.uv.x > .85 || e.uv.y > .92) : t < 128) continue;
 					return e.object.parent?.name || "card";
 				}
@@ -57112,7 +57189,7 @@ var LT = (e) => IT(e.map((e) => [
 		return X?.tileMap ? X.tileMap.getHeight(e, t) : null;
 	},
 	get stats() {
-		let e = (e) => qC[e].filter((e) => e.visible).length;
+		let e = (e) => tw[e].filter((e) => e.visible).length;
 		return {
 			bits: [...gh.entries()].filter(([e]) => e.name === "ember-bit").reduce((e, [, t]) => e + t.filter((e) => e.visible).length, 0),
 			water: sC.mesh && sC.mesh.visible ? sC.mesh.count : 0,
@@ -57125,15 +57202,15 @@ var LT = (e) => IT(e.map((e) => [
 			hazards: e("disc"),
 			warns: e("wrim"),
 			lanes: e("lane"),
-			pans: Fw.filter((e) => e.visible).length,
-			spells: aT.size,
-			dome: rT && rT.domeOf ? 1 : 0,
-			blades: rT ? rT.blades.count - (rT.warmN > 0 ? 2 : 0) : 0,
-			crystals: rT ? rT.crystals.count - +(rT.warmN > 0) : 0,
-			frost: rT ? rT.frost.count - +(rT.warmN > 0) : 0,
-			spellLight: iT && rT ? 1 : 0,
+			pans: Uw.filter((e) => e.visible).length,
+			spells: pT.size,
+			dome: dT && dT.domeOf ? 1 : 0,
+			blades: dT ? dT.blades.count - (dT.warmN > 0 ? 2 : 0) : 0,
+			crystals: dT ? dT.crystals.count - +(dT.warmN > 0) : 0,
+			frost: dT ? dT.frost.count - +(dT.warmN > 0) : 0,
+			spellLight: fT && dT ? 1 : 0,
 			focus: e("focus"),
-			carry: +!!Gw,
+			carry: +!!$w,
 			level: Rm,
 			actors: [...gh.values()].reduce((e, t) => e + t.filter((e) => e.visible).length, 0) + [...Uh.values()].filter((e) => e.root.visible).length,
 			models: [...Uh.values()].filter((e) => e.root.visible).length,
@@ -57158,7 +57235,7 @@ var LT = (e) => IT(e.map((e) => [
 		};
 	}
 };
-function zT(e) {
+function qT(e) {
 	if (Fm) throw Error("createWorld: one world a page");
 	return Fm = e.container, Im = e.uiRoot, Dm = e.assets, Mm = Un("en"), Vt(), Nm = Bn({
 		lang: Mm,
@@ -57167,9 +57244,9 @@ function zT(e) {
 			h: innerHeight,
 			dpr: devicePixelRatio || 1
 		}).px
-	}), Pm = ti(Mm, {}), RT.ready = !0, RT;
+	}), Pm = ti(Mm, {}), KT.ready = !0, KT;
 }
-function BT(e, t) {
+function JT(e, t) {
 	Dm ||= t.assets;
 	let n = new dt({
 		canvas: e,
@@ -57327,17 +57404,17 @@ function BT(e, t) {
 		e.preventDefault(), T || t.onError?.(/* @__PURE__ */ Error("preview: the WebGL context was lost"));
 	}), pe;
 }
-var VT = 96, HT = 112, UT = 3, WT = [
+var YT = 96, XT = 112, ZT = 3, QT = [
 	8,
 	5,
 	14
-], GT = null, KT = 0;
-function qT() {
-	clearTimeout(KT), KT = setTimeout(() => {
-		GT &&= (GT.dispose(), GT.forceContextLoss(), null);
+], $T = null, eE = 0;
+function tE() {
+	clearTimeout(eE), eE = setTimeout(() => {
+		$T &&= ($T.dispose(), $T.forceContextLoss(), null);
 	}, 4e3);
 }
-async function JT(e, t = null, n = {}) {
+async function nE(e, t = null, n = {}) {
 	!Dm && n.assets && (Dm = n.assets);
 	let i = await fh(`${Dm}models/cast.json`);
 	i && !Th && (Th = i);
@@ -57361,7 +57438,7 @@ async function JT(e, t = null, n = {}) {
 		for (let n = e; n && t; n = n.parent) t = n.visible;
 		e.isMesh && t && /Hat/.test(e.name) && m.expandByObject(e);
 	});
-	let h = u.y - d.y, g = m.isEmpty() ? 0 : Math.max(0, Math.min(h * .9, m.max.y - u.y)), _ = h / .6 + g * .9, v = u.y + g + h * .1 - _ / 2, y = (u.x + d.x) / 2, b = ye.degToRad(8), x = new ne(-(_ * VT / HT) / 2, _ * VT / HT / 2, _ / 2, -_ / 2, .1, 100);
+	let h = u.y - d.y, g = m.isEmpty() ? 0 : Math.max(0, Math.min(h * .9, m.max.y - u.y)), _ = h / .6 + g * .9, v = u.y + g + h * .1 - _ / 2, y = (u.x + d.x) / 2, b = ye.degToRad(8), x = new ne(-(_ * YT / XT) / 2, _ * YT / XT / 2, _ / 2, -_ / 2, .1, 100);
 	x.position.set(y, v + 20 * Math.sin(b), 20 * Math.cos(b)), x.lookAt(y, v, 0), x.updateMatrixWorld(!0);
 	let S = new p();
 	S.add(s.root), S.add(new f(12101848, 2760752, 1.25));
@@ -57370,24 +57447,24 @@ async function JT(e, t = null, n = {}) {
 	let w = new r(9413887, .55);
 	w.position.set(2.2, .4, 1.2), S.add(w);
 	let ee = new r(12624127, 1.6);
-	ee.position.set(1.5, 2.2, -2.6), S.add(ee), GT || (GT = new dt({
+	ee.position.set(1.5, 2.2, -2.6), S.add(ee), $T || ($T = new dt({
 		alpha: !0,
 		antialias: !1,
 		preserveDrawingBuffer: !0
-	}), GT.outputColorSpace = o, GT.toneMapping = 4, GT.toneMappingExposure = 1), GT.setPixelRatio(1), GT.setSize(288, 336, !1), GT.setClearColor(0, 0), GT.render(S, x), qT();
+	}), $T.outputColorSpace = o, $T.toneMapping = 4, $T.toneMappingExposure = 1), $T.setPixelRatio(1), $T.setSize(288, 336, !1), $T.setClearColor(0, 0), $T.render(S, x), tE();
 	let T = document.createElement("canvas");
 	T.width = 288, T.height = 336;
 	let te = T.getContext("2d", { willReadFrequently: !0 });
-	te.drawImage(GT.domElement, 0, 0);
-	let re = te.getImageData(0, 0, 288, 336).data, ie = /* @__PURE__ */ new Uint8ClampedArray(43008), E = UT;
-	for (let e = 0; e < HT; e++) for (let t = 0; t < VT; t++) {
+	te.drawImage($T.domElement, 0, 0);
+	let re = te.getImageData(0, 0, 288, 336).data, ie = /* @__PURE__ */ new Uint8ClampedArray(43008), E = ZT;
+	for (let e = 0; e < XT; e++) for (let t = 0; t < YT; t++) {
 		let n = 0, r = 0, i = 0, a = 0;
 		for (let o = 0; o < E; o++) for (let s = 0; s < E; s++) {
 			let c = ((e * E + o) * 288 + t * E + s) * 4;
 			re[c + 3] < 128 || (n++, r += re[c] * re[c], i += re[c + 1] * re[c + 1], a += re[c + 2] * re[c + 2]);
 		}
 		if (n * 2 < 9) continue;
-		let o = (e * VT + t) * 4;
+		let o = (e * YT + t) * 4;
 		ie[o] = Math.sqrt(r / n), ie[o + 1] = Math.sqrt(i / n), ie[o + 2] = Math.sqrt(a / n), ie[o + 3] = 255;
 	}
 	for (let e = 0; e < ie.length; e += 4) {
@@ -57395,13 +57472,13 @@ async function JT(e, t = null, n = {}) {
 		let t = ie[e], n = ie[e + 1], r = ie[e + 2], i = .3 * t + .59 * n + .11 * r, a = (e) => Math.max(0, Math.min(255, 128 + (e - 128) * 1.08));
 		ie[e] = a(t + (i - t) * .14) * .9, ie[e + 1] = a(n + (i - n) * .14) * .91, ie[e + 2] = a(r + (i - r) * .14) * .98;
 	}
-	let ae = new Uint8ClampedArray(ie), D = (e, t) => e >= 0 && t >= 0 && e < VT && t < HT && ie[(t * VT + e) * 4 + 3] > 0;
-	for (let e = 0; e < HT; e++) for (let t = 0; t < VT; t++) {
-		let n = (e * VT + t) * 4;
-		!ie[n + 3] && e < 111 && (D(t + 1, e) || D(t - 1, e) || D(t, e + 1) || D(t, e - 1)) && (ae[n] = WT[0], ae[n + 1] = WT[1], ae[n + 2] = WT[2], ae[n + 3] = 255);
+	let ae = new Uint8ClampedArray(ie), D = (e, t) => e >= 0 && t >= 0 && e < YT && t < XT && ie[(t * YT + e) * 4 + 3] > 0;
+	for (let e = 0; e < XT; e++) for (let t = 0; t < YT; t++) {
+		let n = (e * YT + t) * 4;
+		!ie[n + 3] && e < 111 && (D(t + 1, e) || D(t - 1, e) || D(t, e + 1) || D(t, e - 1)) && (ae[n] = QT[0], ae[n + 1] = QT[1], ae[n + 2] = QT[2], ae[n + 3] = 255);
 	}
 	let oe = document.createElement("canvas");
-	return oe.width = VT, oe.height = HT, oe.getContext("2d").putImageData(new ImageData(ae, VT, HT), 0, 0), oe;
+	return oe.width = YT, oe.height = XT, oe.getContext("2d").putImageData(new ImageData(ae, YT, XT), 0, 0), oe;
 }
 //#endregion
-export { BT as createPreview, zT as createWorld, JT as renderPortrait };
+export { JT as createPreview, qT as createWorld, nE as renderPortrait };
