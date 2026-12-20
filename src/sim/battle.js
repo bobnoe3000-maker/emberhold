@@ -824,7 +824,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   let rng = mulberry32(streamSeed(seed, 0xb477));
   let battle = null, nextId = 1, focusId = 0, pending = [], calmT = 0, leadCtl = null;   // leadCtl: your hero Downed, the stick's or a walk's hold on the last standing (steerLead)
   // (a PROTOTYPE, arpg.js) the Action-RPG rules, state.arpg: heroSwing, the hero's swing still winding up ({ tgt, cost,
-  // interval, range, cut, done }: the stick can cut it, or plant the hero for it); packN, the last pack a wave was called
+  // interval, range, cut, done }: the stick can cut it, or plant the hero for it); packN, the last pack a band was called
   // (its calm and its shared alert). Runtime only, never saved: a replay sends the same commands
   const arpgOn = () => !!state.arpg;
   let heroSwing = null, packN = 0;
