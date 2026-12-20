@@ -232,7 +232,8 @@ function measure(scene, { rows, hits }) {
       // (its blow: the first 'hit' from where it stands, 3–30 frames on: a light blow lands 9, a heavy one 21, after the swing)
       const hit = hits.find((h) => h.f >= f0 + 3 && h.f <= f0 + 30 && Math.hypot(h.ax - tr[j].x, h.ay - tr[j].y) < 0.35); if (!hit) continue;
       let best = -1, bf = null, strike = 0, raise = 0;
-      for (let k = j + 1; k < tr.length && rows[tr[k].i].f <= f0 + 40; k++) { const a = tr[k - 1], b = tr[k]; if (!a.hand || !b.hand || !a.root || !b.root || !b.vis) continue;
+      // (up to 6 frames past the blow: later, a flinch or a fall of the swinger's own is no part of this swing)
+      for (let k = j + 1; k < tr.length && rows[tr[k].i].f <= hit.f + 6; k++) { const a = tr[k - 1], b = tr[k]; if (!a.hand || !b.hand || !a.root || !b.root || !b.vis) continue;
         const v = Math.hypot((b.hand[0] - b.root[0]) - (a.hand[0] - a.root[0]), (b.hand[1] - b.root[1]) - (a.hand[1] - a.root[1]), (b.hand[2] - b.root[2]) - (a.hand[2] - a.root[2])), f = rows[b.i].f;
         if (v > best) { best = v; bf = f - 0.5; }
         if (f > hit.f - 5 && f <= hit.f + 1) strike = Math.max(strike, v); else if (f <= hit.f - 5) raise = Math.max(raise, v); }
