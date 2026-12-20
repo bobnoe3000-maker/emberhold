@@ -518,6 +518,9 @@ function placeFigure(a, key, dt, camAz) {
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
   if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
   f.root.updateMatrixWorld(true);
+  if (mo && mo.hk > 0) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (MOTION || DEV_FIGS) handFigure(f, a);                   // (the weapon hand's tip and grip on the screen: the trails, fx.js)
+  if (DEV_FIGS) { f.dbx = a.x; f.dbz = a.z; f.dmo = mo; }       // (dev: where the sim has it and the motion's pose, for tools/capture/motion.mjs)
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
@@ -609,6 +612,59 @@ function poseMotion(f, mo, model) {
   plumb(f.root);
   if (DEV_FIGS) moMs += performance.now() - t0;
   return true;
+}
+// ── (phase 2) the weapon's tip and grip from the model's own hand, for the trails and glints (fx.js weaponHand) ─────
+// Each hand slot's held mesh (a blade, a staff, a crossbow) measured once in the slot's own space: its tip the far end of
+// its longest side. Every frame each slot's tip and grip go into a ring of the last HAND_N frames, as CSS px from the
+// figure's foot point on the screen (through this frame's camera) and the tip's depth toward the camera (units: in front
+// of the body > 0), so the renderer draws a swing's ribbon where the model's blade actually went, not where the atlas's
+// eight baked facings had it. A figure with no held mesh has no slots (the effects keep the atlas's anchors).
+const HAND_N = 12, HAND_F = 5;                                // (frames kept; floats a slot a frame: tx, ty, gx, gy, z)
+const _hv = new THREE.Vector3(), _hg = new THREE.Vector3(), _hf = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hb = new THREE.Box3(), _hc = new THREE.Vector3(), _hs = new THREE.Vector3();
+function handsOfFig(f) {
+  if (f.hand !== undefined) return f.hand;
+  const slots = [];
+  for (const nm of ['handslot.r', 'handslot.l']) {
+    const bone = findNode(f.root, nm); if (!bone) continue;
+    f.root.updateMatrixWorld(true); _hm.copy(bone.matrixWorld).invert(); _hb.makeEmpty();
+    bone.traverse((o) => { if (!o.isMesh || !o.visible || o === bone) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      for (let i = 0; i < 8; i++) { _hv.set(i & 1 ? g.boundingBox.max.x : g.boundingBox.min.x, i & 2 ? g.boundingBox.max.y : g.boundingBox.min.y, i & 4 ? g.boundingBox.max.z : g.boundingBox.min.z).applyMatrix4(o.matrixWorld).applyMatrix4(_hm); _hb.expandByPoint(_hv); } });
+    if (_hb.isEmpty()) continue;
+    _hb.getCenter(_hc); _hb.getSize(_hs);
+    const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
+    tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
+    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip });
+  }
+  f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
+  return f.hand;
+}
+function handFigure(f, a) {
+  const H = handsOfFig(f); if (!H) return;
+  const cam = game.engine.camera, w = innerWidth / 2, h = innerHeight / 2;
+  _hf.set(a.x, game.tileMap.getHeight(a.x, a.z), a.z).project(cam); const fx0 = _hf.x, fy0 = _hf.y;
+  const i = H.i; H.i = (H.i + 1) % HAND_N; H.n = Math.min(HAND_N, H.n + 1); H.frame = figSeen;
+  H.slots.forEach((sl, k) => {
+    _hv.copy(sl.tip).applyMatrix4(sl.bone.matrixWorld); _hg.setFromMatrixPosition(sl.bone.matrixWorld);
+    const z = (_hv.x - a.x) * -_camDir.x + (_hv.z - a.z) * -_camDir.z;   // (toward the camera: in front of the body)
+    _hv.project(cam); _hg.project(cam);
+    const o = (k * HAND_N + i) * HAND_F, B = H.buf;
+    B[o] = (_hv.x - fx0) * w; B[o + 1] = -(_hv.y - fy0) * h; B[o + 2] = (_hg.x - fx0) * w; B[o + 3] = -(_hg.y - fy0) * h; B[o + 4] = z;
+  });
+}
+// ── (phase 2) a townsperson's head turned to the hero going by (a.mo.hk: how far, hx, hz: the hero from its feet, units):
+// the chest a third of it, the head the rest, about the world's up, at most LOOK_MAX either side of where the body faces
+const LOOK_MAX = 1.2, LOOK_SHARE = [0.3, 0.7], LOOK_ONE = [1], _lq = new THREE.Quaternion(), _lp = new THREE.Quaternion(), _lr = new THREE.Quaternion(), _ly = new THREE.Vector3(0, 1, 0);
+function lookFigure(f, mo) {
+  if (f.lookBones === undefined) f.lookBones = [findNode(f.root, 'chest'), findNode(f.root, 'head')].filter(Boolean);
+  if (!f.lookBones.length || f.creature) return;
+  const want = Math.atan2(mo.hx, mo.hz);                        // (the model faces +z, turned by its yaw)
+  let d = want - f.yaw; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+  const turn = Math.max(-LOOK_MAX, Math.min(LOOK_MAX, d)) * mo.hk, share = f.lookBones.length > 1 ? LOOK_SHARE : LOOK_ONE;
+  f.lookBones.forEach((b, k) => {
+    b.parent.getWorldQuaternion(_lp); _lq.setFromAxisAngle(_ly, turn * share[k]);
+    b.quaternion.premultiply(_lr.copy(_lp).invert().multiply(_lq).multiply(_lp));
+    b.updateMatrixWorld(true);
+  });
 }
 /** the body's lean (a.mo.lx, lz: a tilt toward that way on the floor, radians) as the root's pitch and roll about its feet */
 function leanFigure(f, mo) {
@@ -7474,6 +7530,10 @@ const api = {
   /** stand the converter's art again (a chest opened, a shrine used: hybrid.js), the level kept */
   // (its key once all of it stands: a load overtaking it files the level as having none, not as having all)
   sprites(list) { if (game) { const k = envKeyOf(list), id = levelId; curEnvKey = ''; placeEnv(list, envRegion).then(() => { if (id === levelId) curEnvKey = k; }); } },
+  /** (phase 2, ?motion=arpg) a figure's weapon hands as world.js handFigure keeps them: { slots: [{ name: 'r' | 'l' }], buf,
+   *  n, i, frame } (buf: HAND_N frames a slot of tip x, y, grip x, y in CSS px from its foot point on the screen, and the
+   *  tip's depth toward the camera; i the next to be written), or null */
+  hands(key) { const f = figs.get(key); return f && f.hand && f.hand.n && f.seen === figSeen ? f.hand : null; },
   /** (for checks) a world point on the screen, CSS px, through this camera */
   project(x, y, z) {
     if (!game) return null;
