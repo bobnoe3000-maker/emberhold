@@ -542,7 +542,14 @@ function placeFigure(a, key, dt, camAz) {
 // heroic pass and the rest as figure.js pose does. The clips the prototype adds (a second flinch and fall, a stance, an
 // aim, a third swing) come from assets/motion/<Model>.glb (tools/actor-lab/motion.mjs), loaded with the first figure of
 // that model; until they're in, a layer that wants one is left out.
-const MOTION = typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'arpg';
+// On by ?motion=arpg, off by ?motion=classic, else as the menu's Developer → Prototypes left it on this device (the
+// owner, 2026-12-20: "I want to access this via the dev menu"; src/render3d/settings.js motionArpg, the same rule)
+const MOTION = (() => {
+  if (typeof location === 'undefined') return false;
+  const q = new URLSearchParams(location.search).get('motion');
+  if (q) return q === 'arpg';
+  try { return JSON.parse(localStorage.getItem('emberfall.graphics') || '{}')?.motion === 'arpg'; } catch { return false; }
+})();
 const motionClips = new Map();                                // model → its added clips by name (null while loading)
 let moSamples = 0, moMs = 0, oldN = 0, oldMs = 0;                                  // (dev: the clips sampled and the ms they took, figperf's ?motion=arpg)
 function extrasOf(model) {

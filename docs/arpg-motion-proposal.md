@@ -252,6 +252,11 @@ Add `&motion=arpg` to any URL: `index.html?motion=arpg`, or with a scene, e.g.
 `?dev&scene=stage&show=fx&site=barrows&floor=1&room=big&lv=4&motion=arpg` for a fight on the Stage. Without the flag,
 nothing below runs: the animator's pick is passed on as it was, and world.js poses every figure as before.
 
+**From the menu** (the owner, 2026-12-20: "I want to access this via the dev menu"): ☰ → Developer → Prototypes →
+**Action-RPG motion**, a switch. It's kept on the device (`render3d/settings.js` `motion`), so it holds on a phone's home-screen
+launch with no flag in the URL. Both the renderer and Luminati read it once as the page loads (`motionArpg`, by the same rule in `world.js`), so flipping
+it saves the slot and reloads. A URL's `?motion=arpg` or `?motion=classic` still wins for that page (the captures' before and after).
+
 **The files:**
 
 - `src/render/motion.js` (new, `@ts-check`, pure, no DOM)

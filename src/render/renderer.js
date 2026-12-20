@@ -22,6 +22,7 @@ import { TW, HW, HH, ZH, project, resolveTap } from './iso.js';
 import { buildProps } from './gsprite.js';
 import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
+import { motionArpg } from '../render3d/settings.js';
 import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
@@ -201,7 +202,8 @@ const PHONE_CSS = 390 / (VIEW_TILES * 16); // an iPhone 13 upright: CSS px per n
  */
 // ?motion=arpg: the ARPG motion prototype (docs/arpg-motion-proposal.md), presentation only; CORPSE_S: how long one of
 // the slain lies once the sim has let it go, the last CORPSE_SINK of it sinking; at most CORPSE_MAX at once
-const ARPG = typeof location !== 'undefined' && new URLSearchParams(location.search).get('motion') === 'arpg';
+// (on by the URL or the menu's Developer → Prototypes: render3d/settings.js motionArpg)
+const ARPG = typeof location !== 'undefined' && motionArpg();
 const CORPSE_S = 3.5, CORPSE_MAX = 10;
 export function createRenderer(canvas, sim, input) {
   /** @type {(() => any) | null} */ let ringClock = null;   // the Kingstone's hour (ui/ring.js: the device's clock), for the minimap's old stones

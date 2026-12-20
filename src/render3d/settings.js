@@ -22,16 +22,19 @@
 //   · the camera's zoom (the owner, 2026-11-10: "let me zoom in and out by the current default camera zoom by at least
 //     33%"): a percentage of the default, ZOOM_PCT_MIN..ZOOM_PCT_MAX (render/renderer.js ZOOM_MIN..ZOOM_MAX); set by a
 //     pinch, the wheel or the Graphics row.
+//   · the motion (the owner, 2026-12-20: "I want to access this via the dev menu"): 'classic' (the default) or 'arpg', the
+//     ARPG motion prototype (docs/arpg-motion-proposal.md), set from the menu's Developer → Prototypes; read once, as the
+//     page loads (motionArpg: render/renderer.js and Luminati's world.js), so the menu saves the slot and reloads.
 // A stored `renderer` from before (the choice there was, 2026-10-31 to 11-09) is ignored, and dropped at the next write.
 // Presentation only: nothing here reaches the sim or a save.
 
 const KEY = 'emberfall.graphics';
 /** @typedef {{ dawn: number, day: number, dusk: number, night: number }} Bright percentages, 100 the shipped look */
-/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low' }} Graphics */
+/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low', motion: 'classic' | 'arpg' }} Graphics */
 /** a touch screen for a pointer (a phone or a tablet): its GPU the one to spare */
 const touch = () => { try { return !!globalThis.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } };
 /** @type {Graphics} */
-const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high' };
+const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high', motion: 'classic' };
 /** the zoom's range, percent of the default (render/renderer.js ZOOM_MIN, ZOOM_MAX) */
 export const ZOOM_PCT_MIN = 67, ZOOM_PCT_MAX = 150;
 /** a stored zoom, a whole percent within the range (100 where missing or unreadable) @param {any} z */
@@ -44,7 +47,7 @@ function brightOf(b) {
   for (const k of Object.keys(out)) { const v = b && +b[k]; if (Number.isFinite(v)) out[k] = Math.min(BRIGHT_MAX, Math.max(BRIGHT_MIN, Math.round(v / BRIGHT_STEP) * BRIGHT_STEP)); }
   return out;
 }
-const DOFS = ['soft', 'off'], FEELS = ['full', 'light', 'off'], FPS = ['off', 'on'], RES = ['sharp', 'balanced', 'fast'], QUALITIES = ['high', 'low'];
+const DOFS = ['soft', 'off'], FEELS = ['full', 'light', 'off'], FPS = ['off', 'on'], RES = ['sharp', 'balanced', 'fast'], QUALITIES = ['high', 'low'], MOTIONS = ['classic', 'arpg'];
 /** the hit feel's strength: hit-stop and camera jolt × this @param {string} f */
 export const feelK = (f) => (f === 'off' ? 0 : f === 'light' ? 0.5 : 1);
 
@@ -52,7 +55,13 @@ export const feelK = (f) => (f === 'off' ? 0 : f === 'light' ? 0.5 : 1);
 export function readGraphics() {
   let v;
   try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { v = {}; }
-  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality };
+  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality, motion: MOTIONS.includes(v.motion) ? v.motion : DEFAULTS.motion };
+}
+/** the ARPG motion prototype on for this page: ?motion=arpg on, ?motion=classic off, else the stored setting (Luminati's
+ * world.js reads it by the same rule) @returns {boolean} */
+export function motionArpg() {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('motion') : null;
+  return q ? q === 'arpg' : readGraphics().motion === 'arpg';
 }
 /** store a change (merged over what's stored) @param {Partial<Graphics>} patch @returns {Graphics} */
 export function writeGraphics(patch) {
