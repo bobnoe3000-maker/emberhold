@@ -275,9 +275,11 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     if (!path) { bus.emit('noPath', { tx, ty }); return false; }
     // a walk that could only be made through an exit zone goes through it (the owner, 2026-11-10: "walking towards
     // thornwick and through the gates from the main map, did not take me to the thornwick map": a tap inside the walls
-    // walked the overland's model of the town, the gate's zone passed by); the first zone on the path is the one taken
+    // walked the overland's model of the town, the gate's zone passed by); the first zone on the path is the one taken.
+    // (The path's points are tile centres already: read half a tile on, a path along a zone's west or north edge took that
+    // zone as its own, and the walk went through it: across the Greenwood, past Rookstead's way in, into Rookstead.)
     let zone = goalZone;
-    if (!zone && world.kind !== 'dungeon') for (const [x, y] of path) { const e = oExitAt(world, x + 0.5, y + 0.5); if (e) { zone = e; break; } }
+    if (!zone && world.kind !== 'dungeon') for (const [x, y] of path) { const e = oExitAt(world, x, y); if (e) { zone = e; break; } }
     p.path = path.slice(1); p.goal = { x: tx + 0.5, y: ty + 0.5 }; p.then = then; p.pathStuck = 0; p.goalZone = zone;
     p.dest = opts.label ? { label: opts.label, tx, ty, then, near, room: opts.room ?? -1, fromRoom: battle.battle ? battle.battle.room : -1 } : null;   // fromRoom: a fight you're walking out of doesn't stop you
     if (!p.path.length) arrive();
@@ -285,10 +287,13 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   }
   function stopWalk() { const p = state.player; p.path = null; p.goal = null; p.then = null; p.dest = null; p.goalZone = null; }
   function arrive() { const p = state.player, then = p.then; stopWalk(); if (then) applyCommand(then); }
-  const lineClear = (ax, ay, bx, by) => {                 // can the hero walk straight from a to b?
-    const d = hypot(bx - ax, by - ay), n = Math.ceil(d / 0.25), cz = heightAt(world, Math.floor(ax), Math.floor(ay)), r = PLAYER_RADIUS;
+  // can the hero walk straight from a to b? (outdoors, never into an exit zone but the walk's own, `zone`: the path keeps
+  // out of the rest, and a corner cut across one, stopped there, took it)
+  const lineClear = (ax, ay, bx, by, zone = null) => {
+    const d = hypot(bx - ax, by - ay), n = Math.ceil(d / 0.25), cz = heightAt(world, Math.floor(ax), Math.floor(ay)), r = PLAYER_RADIUS, out = world.kind !== 'dungeon' && world.exits.length > 0;
     for (let i = 1; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, y = ay + ((by - ay) * i) / n;
-      if (!isWalkable(world, x - r, y - r, cz) || !isWalkable(world, x + r, y - r, cz) || !isWalkable(world, x - r, y + r, cz) || !isWalkable(world, x + r, y + r, cz)) return false; }
+      if (!isWalkable(world, x - r, y - r, cz) || !isWalkable(world, x + r, y - r, cz) || !isWalkable(world, x - r, y + r, cz) || !isWalkable(world, x + r, y + r, cz)) return false;
+      if (out) { const e = oExitAt(world, x, y); if (e && e !== zone) return false; } }
     return true;
   };
   // tap / compass walks: string-pull the path, then steer at a point LOOK tiles ahead along it
@@ -296,7 +301,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   function followPath() {
     const p = state.player;
     if (!p.path || p.want || state.party[0].down) return;
-    let k = 0; for (let j = Math.min(p.path.length - 1, 10); j > 0; j--) if (lineClear(p.x, p.y, p.path[j][0], p.path[j][1])) { k = j; break; }
+    let k = 0; for (let j = Math.min(p.path.length - 1, 10); j > 0; j--) if (lineClear(p.x, p.y, p.path[j][0], p.path[j][1], p.goalZone)) { k = j; break; }
     if (k) p.path.splice(0, k);
     while (p.path.length > 1 && hypot(p.path[0][0] - p.x, p.path[0][1] - p.y) < LOOK * 0.5) p.path.shift();   // passed it
     const [lx, ly] = p.path[p.path.length - 1];
@@ -305,7 +310,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     // the carrot: LOOK tiles along the remaining path
     let cx = p.path[0][0], cy = p.path[0][1], need = LOOK; ax = p.x; ay = p.y;
     for (const [wx, wy] of p.path) { const d = hypot(wx - ax, wy - ay); if (d >= need) { cx = ax + ((wx - ax) * need) / d; cy = ay + ((wy - ay) * need) / d; break; } need -= d; ax = wx; ay = wy; cx = wx; cy = wy; }
-    if (!lineClear(p.x, p.y, cx, cy)) { cx = p.path[0][0]; cy = p.path[0][1]; }
+    if (!lineClear(p.x, p.y, cx, cy, p.goalZone)) { cx = p.path[0][0]; cy = p.path[0][1]; }
     const dx = cx - p.x, dy = cy - p.y, d = hypot(dx, dy) || 1;
     const sp = Math.min(PLAYER_SPEED, Math.sqrt(2 * BRAKE * 0.7 * left) + 0.6);    // brake into the goal
     p.want = { x: (dx / d) * sp, y: (dy / d) * sp };
