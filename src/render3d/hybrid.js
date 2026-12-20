@@ -355,6 +355,9 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
     return best;
   }
   renderer.setExternal({
+    // (?motion=arpg, phase 2) a unit's weapon hands as Luminati last posed them (world.js hands): the tip and grip of each
+    // slot over its last frames, CSS px from the foot point, for the trails drawn from the model's hand (fx.js weaponHand)
+    handsOf: (u) => (api && api.hands && u ? api.hands(keyOf(u)) : null),
     // a tap on a service's building, as Luminati draws it (renderer.js serviceAt): each named house's box (its footprint,
     // its walls and roof) through Luminati's camera, the nearest of those under the finger
     serviceAt: (sx, sy) => {

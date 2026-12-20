@@ -116,6 +116,12 @@ sim work:
 
 Then come per-family reactions and the effects drawn from the model's hand (§7).
 
+**After phase 2 (2026-12-20, §5.1, §6.5)**, scored the same way: hit reactions 7 → 8 (each family its own shove, lean and
+flinch; the creatures built in code flinch and fall to the side the blow came from; a stagger held); between blows 6 → 7
+(a ranged foe aimed on 59–66 % of its frames, from none; trails on the blade, 2.2° from it at the median); town life
+5 → 6 (the head first, then the body; a glance now and then). The mean, 6.6 → 6.9 with the presentation alone; the sim's
+phases (§6.4) are scored there.
+
 ## 3. The design, area by area
 
 The principle throughout: **the sim says what happened and when; the presentation decides how it looks.** Every rule below
@@ -244,9 +250,10 @@ Each of these changes who is where and when: sim work, behind a default-off flag
 
 - **Done.** Today the townsfolk look up when the hero comes within 7 tiles and face him. In the prototype that turn is
   continuous and eased, and they track him as he passes.
+- **Built (phase 2, §5.1).** A head turn first, the body after it (within 4.5 tiles); with nobody near, a glance aside
+  now and then.
 - **Plan (presentation).**
-  - Idle variety: weight shifts, a look around, `Cheer` at a festival.
-  - A head turn alone, before the whole body.
+  - Idle variety: weight shifts, `Cheer` at a festival.
   - Walkers that step aside, by the sim's own separation, drawn with a turn.
 
 ## 4. What is presentation and what is sim
@@ -314,7 +321,7 @@ it saves the slot and reloads. A URL's `?motion=arpg` or `?motion=classic` still
   - `extrasOf`: the added clips loaded per model from `assets/motion/`.
 - `tools/actor-lab/motion.mjs` (new) → `assets/motion/`
   - The clips the prototype adds, per KayKit model: bones and animations alone, channels held at rest dropped.
-    1.3 MB in all, never fetched without the flag; `assets/models` is untouched.
+    1.3 MB in all (1.6 MB with phase 2's dodges), never fetched without the flag; `assets/models` is untouched.
   - `motion.json`: every actor's style, clips and spans, and every swing's measured contact and top.
   - `test/motion.test.mjs` checks it's current with the cast.
 - `tools/capture/motion.mjs` (new)
@@ -325,15 +332,67 @@ it saves the slot and reloads. A URL's `?motion=arpg` or `?motion=classic` still
   - A check that `?motion=arpg` runs a real fight with its models posed by the layers, blows landing, the slain thrown and
     lying, and no page errors.
 
+### 5.1 Phase 2 (the look pass) and phase 5's presentation half (built 2026-12-20)
+
+The owner, 2026-12-20: "Do everything not done yet". Everything below is still behind the same flag (`?motion=arpg`),
+presentation only: this pass changes nothing in `src/sim` (smoke hash `89684d101ebaea3f`), and the captures' two pages are
+the same fight (worst difference 0 at every tick, §6).
+
+- **Each family its own reaction** (`tools/actor-lab/motion.mjs` → `motion.json`, each actor's `t`: knock, lean, flinch,
+  fling, multipliers on §3.3–3.4's numbers). Three tables multiply: by weapon style (`TUNE_STYLE`: a two-hander is shoved
+  0.8×, dual blades and casters 1.15×), by creature kind (`TUNE_KIND`) and by KayKit model (`TUNE_MODEL`: the minion
+  1.15×, thrown 1.2×). Some kinds:
+
+  | Kind | Shove | Lean | Flinch | Thrown |
+  |---|---|---|---|---|
+  | golem | 0.12 | 0.2 | 0.25 | 0.15 |
+  | rat | 1.5 | 1.2 | 1 | 1.6 |
+  | goblin | 1.25 | 1.2 | 1 | 1.3 |
+  | wraith | 1.4 | 0.7 | 0.7 | 1.4 |
+  | fire beetle | 0.7 | 0.6 | 1 | 0.8 |
+  | Furnace Nine | 0.05 | 0.1 | 0.15 | 0.1 |
+
+  A golem rocks and is barely moved; a rat is knocked a third of a tile and thrown further than a skeleton.
+- **Creatures built in code flinch and fall to either side.** `tools/actor-lab/creatures.js` `mirrorClip` builds each
+  rig-less creature's `Hit` and `Death` again, mirrored left for right (its paired bones swapped, each rotation reflected
+  across the body's plane), as `Hit2` and `Death2`. The blow's side picks which (the striker left of the body: the mirror),
+  where a KayKit figure takes `Hit_A` and `Hit_B` by turns. The creatures on a KayKit rig (the goblin, the wraith, the
+  golem, the region bosses) keep their own one flinch and fall.
+- **The trails and glints from the model's own hand.** world.js measures each figure's held piece once (its far end along
+  its longest axis, in the hand bone's space), projects its tip and grip every frame onto the screen and keeps the last 12
+  (`hands(key)`, handed on by hybrid.js `handsOf`). `fx.js` `weaponHand` draws the arc, the stab, the cast and the shot
+  from those samples and from the motion's own swing (`a.mo.sk`, `st`, `sT`: which swing and how far through), so the
+  trail follows the blade the model actually swings, at any facing. A figure with no held piece, or without the flag,
+  draws from the atlas's anchors as before. A swing the motion gave up (a dodge) draws none.
+- **The company rolls out of a tell.** When a member of the party (the hero too) is inside a tell that hasn't landed
+  (`sim.battle.tells`, `hazards.js` `inTell`, read only) and its step carries it out within 0.4 s, it plays one of KayKit's
+  four dodges for 0.36 s: facing the tell, the clip by its step against that facing (`dodgeOf`: forward, back, left,
+  right). Once a second at most; a swing whose blow has landed gives way to it. No new sim event was needed: the tells
+  and the step are already state. Only the company's models carry the dodges (`Dodge_*`: 56 KB more for each of four
+  models, 41 KB for the hooded rogue, whose shipped model has `Dodge_Forward`).
+- **Townsfolk turn their heads.** Within 4.5 tiles of the hero, standing, a townsperson's head and chest turn to him first
+  (world.js `lookFigure`: 70 % in the head, 30 % in the chest, at most 69°), and the body follows, eased, at 180°/s (a
+  fighter turns at 720°/s). With nobody near, each glances aside now and then (1.8 s every 7 s, on its own beat by its seed, to
+  either side by turns).
+- **Aim and channel, readable.** A crossbow's, a bow's and a caster's ready (`Aiming`, `Spellcasting`) starts 0.9 s
+  before its shot instead of 0.45, and is its stance between shots: the ranged styles' `stance` is their aim, so a shooter
+  stands aimed rather than in a melee guard.
+- **The sim's rules, drawn** (the second switch's events, §6.4; with the rules off the sim sends none): the hero's swing
+  the stick cut (`combat` `{ t: 'cut' }`) blends out at once (0.1 s) instead of playing on; a stagger
+  (`{ t: 'stagger', secs }`) holds the flinch at its peak for its seconds, with the big lean; a woken band
+  (`{ t: 'alert', pack }`) turns its heads to the company's nearest member together, over 1.1 s.
+
+**Fixed on the way: the classic animator had played no swing since v1.147** (2026-11-23). In `anim.js`, the line that
+starts a swing's clip (`s.atkClip = C[s.atkKey]`) had been swallowed by the comment before it, so every swing showed the
+idle or walk frame, and no weapon trail was ever drawn (`fx.weapon` reads the clip). Fixed in its own commit with a test
+(`test/motion.test.mjs`): the game as it ships now swings again. This also changes phase 1's "before" in §2 and §6: those
+were measured against a game whose figures didn't swing at all. §6.1 gives both.
+
 **What it doesn't do yet** (§7):
 
-- no sim rule of its own (the sim's rules are the second switch, phases 3 and 4, §6.4); it doesn't yet read the hero's cut
-  swing (`combat` `{ t: 'cut' }`, `cutN`), the stagger (`{ t: 'stagger', secs }`) or the band's alert (`{ t: 'alert' }`);
-- no head turn;
-- no dodges;
-- the effects still read the atlas's 8 facings;
-- creatures built in code have no added clips;
-- per-actor tuning is one table for all.
+- an aggro beat for foes other than the skeletons (the creatures built in code have no rear or roar to play);
+- idle variety beyond the glance (a weight shift, `Cheer` at a festival);
+- the creatures on a KayKit rig have one flinch and one fall each.
 
 ## 6. The numbers
 
@@ -518,8 +577,74 @@ party wins every one of six spawn points (the Spit at 2 to the Greenwood's boars
 time (7–11 s) and as low (81–97 %); a lone fighter at its level as often (the Picket at 5: 6 of 6 off, 5 of 6 on; the
 Graves at 17: 0, 1; the boars at 52: 3, 3).
 
-**Not yet:** the presentation doesn't read the cut, the stagger or the alert (the motion prototype's next step, phase 2);
-dodges out of a tell are phase 2's (drawn); the rules haven't been played on a real phone; they're the owner's to turn on.
+**Not yet:** the rules haven't been played on a real phone; they're the owner's to turn on. (The presentation now draws
+the cut, the stagger and the alert with the motion's switch on: §5.1, §6.5.)
+
+### 6.5 The look pass (phase 2) and each family's reactions (phase 5's presentation)
+
+From `node tools/capture/motion.mjs run,fight,dodge,creatures,deaths,idle --video --sheet --dpr 2` (2026-12-20, beside two
+other sessions' browsers on the same box, so its frame times are noisier than §6.2's). **Before is now the classic game
+with its swings back** (§5.1's fix), so the impact rows differ from §6.1's before, which was a game with no swing at all.
+
+| Measure | Scene | Before (classic) | `?motion=arpg` |
+|---|---|---|---|
+| The trail drawn against the blade the model swings: the angle between them on screen, median / 90th percentile (frames drawn) | fight | 4.6° / 22.2° (479) | **2.2° / 17.4°** (606) |
+| | dodge | 3.4° / 21.5° (740) | **2.7° / 17.5°** (1012) |
+| | creatures | 2.9° / 19.5° (563) | **2.0° / 14.7°** (756) |
+| | deaths (close up) | 2.9° / 13.9° (185) | **2.4°** / 15.4° (221) |
+| | idle (crossbows, casters) | 10.4° / 40.7° (383) | **3.8° / 22.3°** (592) |
+| The ranged foes aimed (crossbow, caster) while not swinging: share of their frames | fight | 0 % | **59 %** |
+| | deaths | 0 % | **61 %** |
+| | idle | 0 % | **66 %** |
+| Members stepping out of a tell, frames rolling | dodge | 0 of 61 | **20 of 61** (4 rolls in 10 s, every one `Dodge_Backward`: facing the tell, stepping away) |
+| The most a live foe is shoved off the sim's spot (tiles) | creatures | 0 | **golem 0.03, rat 0.31** |
+| | fight / dodge | 0 | skeleton minion 0.24, skeleton rogue 0.27; the Wickwife 0.22 |
+| Swings within ±25 ms of the sim's blow; the strike's speed over the wind-up's | fight (13 s, 13 swings) | 15 %; 1.72 | **69 %; 1.38** |
+| | dodge (17 swings) | 29 %; 1.58 | **94 %; 2.08** |
+| | creatures | 41 %; 1.73 | **59 %; 1.44** |
+| | idle (17 swings) | 0 %; 1.60 | **82 %; 2.76** |
+| A bone's jump between frames, worst / 99th | fight | 139° / 106° | **65.7° / 43.5°** |
+| The run (§6.1's measures) | run | as §6.1 | as §6.1: reversal 267 ms, 90° 133 ms, the curve 6.4° / 9.7°, slip 2.5 px, jumps 19.4° / 18.1° |
+| The same sim on both pages | fight, deaths, idle, dodge, creatures | | worst difference 0 at every tick |
+
+Notes:
+
+- **The trail's error.** Close up (`deaths`, 2×) the atlas's trail was already near the blade at the median, and its
+  90th percentile came out 1.5° worse from the hand: the few frames of a blade pointing into the screen. What's left is
+  mostly that: its tip and grip project close together and their angle swings on a pixel. From the atlas, the error is
+  the octant the atlas was drawn at against the model's own facing, and the atlas's frame against the model's moment in
+  its swing.
+- **The impact rows.** Short scenes: 13 to 17 swings each. The classic idle's 0 %: its light swings' fastest moment
+  42 ms before the blow at the median, 75 ms after at the 90th, none inside ±25 ms. The light swings' outliers are still
+  the shots (a bolt's `hit` lands a flight after its release, §6.1). The creatures' own clips (a rat's, a golem's) are
+  timed by the bake's impact, not measured on a model. The 13 s fight's strike over its wind-up came out under the
+  classic's (1.38 against 1.72) where §6.1's 40 s fight had 2.09: too few swings to call, and the next fight capture
+  should be the 40 s one again.
+- **The rules' events** (the cut, the stagger, the alert) don't happen in these scenes: the captures run with the sim's
+  rules off. They're checked in `test/motion.test.mjs` (§5.1); a capture with `&rules=arpg` on both pages is the next
+  measure.
+- **The run's two pages** differed by 0.44 tiles from 2.0 s (0 before it): the tool's scripted stick is pushed by the
+  frame, and that tick came a frame later on one page than the other (frames 29 and 30), so one page's tick took one more
+  push. It's the capture's own input, not the presentation: every fight, which has no scripted stick, is 0.
+- **Cost.** figperf with the flag off and on (`--query motion=classic`, `motion=arpg`): the square 428 draws and 722,081
+  triangles both ways, within Thornwick's gate (429 and 725k); the Barrows fight 119 / 271,475 off, 129 / 282,575 on
+  (the body lying). Frames (median / 95th): the square 600 / 633 ms off, 617 / 717 on; the fight 200 / 350 off, 183 / 217
+  on, all with other browsers running. The posing per frame, in the page: the fight 0.65 ms off, 0.97 on; the dodge 1.16
+  and 0.94; the creatures 0.82 and 1.00. The head turn is two bones' quaternions a looking figure; the hand's samples are
+  three projections a figure that holds something, into a ring made once (`Float32Array`), no allocation a frame. The
+  idle scene: 0.61 ms off, 0.77 on.
+- **Download.** `assets/motion/` 1.62 MB (was 1.32): the company's dodges; `motion.json` 74 KB with each actor's tuning.
+
+The stills (before over after):
+
+![A rogue stepping out of the Wickwife's tell, every 0.07 s: before (top) the rogue runs out; after (bottom) it turns to the tell and hops back out of it (Dodge_Backward), and the dagger's trail follows the blade](img/motion/dodge.jpg)
+
+![Wendel at his door as the hero runs past, every 0.2 s: before (top) his whole body snaps round an octant; after (bottom) his head turns to the hero first, the body after it](img/motion/look.jpg)
+
+The aim and the channel are measured (above: two thirds of a ranged foe's frames aimed, against none) but still small in
+a still at the phone's scale: judge them in `arpg2-idle.mp4`. The films, side by side as §6.3's (`arpg2-run.mp4`,
+`arpg2-fight.mp4`, `arpg2-dodge.mp4`, `arpg2-creatures.mp4`, `arpg2-deaths.mp4` and `arpg2-idle.mp4`), are made again with
+the command above. They're 6–13 MB each, kept out of the repo.
 
 ## 7. Roadmap
 
@@ -529,10 +654,10 @@ Each phase ships behind its flag and is measured with `tools/capture/motion.mjs`
 | Phase | What | Kind | Targets |
 |---|---|---|---|
 | **1. Motion core** (the prototype, hardened) | Continuous facing, lean, sampled clips, crossfades, the time-warp, hits, deaths, corpses, stances | Presentation | Facing error through a curve ≤ 10° mean; reversal ≤ 350 ms; no pose jump over 30° between frames at a clip change; foot slip ≤ 3 px a stride; impact within ±25 ms of the sim's blow for 80 % of swings; pose cost ≤ 0.6 ms a frame for 20 figures on a mid phone; no new shader programs |
-| **2. Look pass** | Per-actor tuning (shove, lean, stance per weapon), a head turn in town, `Dodge_*` drawn when the AI steps out of a tell, fx trails from the model's own hand (the effects still read the atlas's 8 octants) | Presentation | The art critic's pass; the browser suite's figure checks |
+| **2. Look pass** (**built**, 2026-12-20: §5.1, §6.5) | Per-actor tuning (shove, lean, stance per weapon), a head turn in town, `Dodge_*` drawn when the AI steps out of a tell, fx trails from the model's own hand (the effects still read the atlas's 8 octants) | Presentation | The art critic's pass (not yet); the browser suite's figure checks (**pass**); the trail on the blade (**2.2° median, 17° at the 90th, from 4.6° and 22°**) |
 | **3. Steering** (**built**, 2026-12-20: the Action-RPG rules, on, not default; §6.4) | A stick push cancels the hero's wind-up (the blow doesn't land), the autobattle's 0.5 s hand-back, the hero's first swing on arrival | Sim (behind a flag) | Hash held off (**held**: `89684d101ebaea3f`); the contract's numbers within 2 % on (**the contract's lines hold**; over six seeds a room three up falls at 196 s against 194); a reversal mid-swing reads in ≤ 100 ms (**cut on the tick the push is taken**) |
 | **4. The pack** (**built**, 2026-12-20: the same switch; §6.4) | Attack tokens, flanking, a ranged band, a shared alert, real staggers | Sim (behind a flag) | `roomlv.mjs` at 3/6/9/12/15 solo and party: every contract line holds (**held**, and `ARPG=1 node smoke-test.mjs` every band to 75); a pack never stands stacked (≤ 1 foe within 0.9 tiles of another in a fight's sample: **0, one sample in 408 at 1**) |
-| **5. Content** | Each foe family's own reactions (a golem doesn't flinch, a rat skitters), death clips for the creatures built in code, more clips through `motion.mjs` | Both | Every actor in `motion.json` has a flinch, a death and a stance |
+| **5. Content** (the presentation half **built**, 2026-12-20: §5.1, §6.5) | Each foe family's own reactions (a golem doesn't flinch, a rat skitters), death clips for the creatures built in code, more clips through `motion.mjs` | Both | Every actor in `motion.json` has a flinch, a death and a stance (**a flinch and a death each, two of each for every KayKit figure and every creature without a rig; a stance for every armed KayKit style; the creatures stand in their own idle, 25 % quicker in a fight**); a golem shoved under a fifth of a skeleton (**0.03 tiles against 0.24**) |
 
 Turning it on for everyone (dropping the flag) waits on phase 1's targets on a real phone, and the owner's word.
 
@@ -544,7 +669,7 @@ Turning it on for everyone (dropping the flag) waits on phase 1's targets on a r
   - figures past the nearest 12 on the old path;
   - skip the crossfade's blend when it's under 5 % (most frames).
 
-  The added clips are 1.3 MB, fetched only with the flag; turned on for everyone, they'd want trimming (the 2.6 s
+  The added clips are 1.6 MB, fetched only with the flag; turned on for everyone, they'd want trimming (the 2.6 s
   `Death_B` is 50 KB of it) or a sampled rate.
 - **Determinism.** The prototype reads the sim and never writes it. Its state is in WeakMaps, its pose is one object per
   unit (`a.mo`), the smoke hash holds, and the browser suite's replay parity holds. The sim phases (3, 4) are where
@@ -554,7 +679,7 @@ Turning it on for everyone (dropping the flag) waits on phase 1's targets on a r
   - The prototype's lean, shove and flinch are small (≤ 19°, ≤ 0.42 tiles), and less on bosses, so a boss's tell pose
     isn't hidden by its own flinch.
   - Watch the stance: a combat idle that moves a lot could hide a wind-up. The stance is the KayKit 2H idle, which is still.
-- **Effects drawn from the atlas.** The weapon trails and glints (`fx.js`) still read the atlas's anchors at 8 facings,
-  while the model now faces any way: up to 22° apart. Phase 2 moves them to the model's own hand.
+- **Effects drawn from the atlas.** Done in phase 2: with the flag, the trails and glints come from the model's own hand
+  (2.2° from the blade, median). A figure with no held piece still draws from the atlas.
 - **Corpses.** Ten bodies lying is ten more skinned figures, with their shadows, for 3.5 s. They're capped, sunk, never
   bosses, and dropped at a scene change.

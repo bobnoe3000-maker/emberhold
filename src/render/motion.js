@@ -103,6 +103,28 @@ export const fadeW = (t, dur) => (dur <= 0 ? 1 : smooth(t / dur));
 // up its raise, START), out of it slower
 export const FADE = { start: 0.1, stop: 0.14, swingIn: 0.55, swingOut: 0.16, idle: 0.2, death: 0.08, own: 0.12 };
 const LEAN_MAX = 0.16, LEAN_K = 0.0026, HIT_LEAN = 0.22, STAGGER_LEAN = 0.34;   // radians; LEAN_K a tile/s² of acceleration
+// (phase 2) the company's dodge out of a tell: DODGE_S long (KayKit's rolls are 0.4 s, played a little quick: the AI's step
+// out is two to five ticks), once in DODGE_GAP s at most, when the unit is in a tell and its step carries it out of it within
+// DODGE_LOOK s (a unit merely running when a tell is laid under it doesn't roll)
+const DODGE_S = 0.36, DODGE_GAP = 1.0, DODGE_LOOK = 0.4;
+// (phase 2) a townsperson's look at the hero passing within LOOK_R tiles: the head first (world.js lookFigure), the body
+// after it at NPC_TURN octants a second (180°/s, eased: the head leads)
+const LOOK_R = 4.5, NPC_TURN = 4, NPC_EASE = 5;
+const GLANCE_S = 1.8, GLANCE_EVERY = 7, GLANCE_A = 1.1, GLANCE_W = 0.8;   // (idle, nobody near: a glance aside)
+// (the Action-RPG rules, sim/arpg.js: a pack woken turns its heads to the company together, ALERT_S long; a cut swing
+// blends out over CUT_FADE s)
+const ALERT_S = 1.1, CUT_FADE = 0.1;
+// (phase 2) a shooter's aim and a caster's channel from READY_FAR s before its next shot (a melee stance's ready from 0.45)
+const READY_NEAR = 0.45, READY_FAR = 0.9;
+const NO_TUNE = Object.freeze({});
+/** a facing (continuous octant, anim.js's screen dir8 space) as a unit vector in the sim's x, y @param {number} d */
+export function fwdOf(d) { const a = (d * Math.PI) / 4, u = Math.cos(a), v = Math.sin(a), x = (u + v) / 2, y = (v - u) / 2, l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; }
+/** which of KayKit's four dodges for a step `moveOct` while facing `faceOct` (a quarter turn clockwise on screen is the
+ *  unit's right) @param {number} moveOct @param {number} faceOct */
+export function dodgeOf(moveOct, faceOct) {
+  const r = wrap8(moveOct - faceOct);
+  return Math.abs(r) <= 1 ? 'Dodge_Forward' : Math.abs(r) >= 3 ? 'Dodge_Backward' : r > 0 ? 'Dodge_Right' : 'Dodge_Left';
+}
 const KNOCK = 0.16, KNOCK_HEAVY = 0.42;   // tiles
 const DEATH_B = 0.75;                     // s Death_B's last 70 % is played over
 const CORPSE_SINK = 1.0;                  // s a body takes to sink into the floor at the end of its linger (renderer.js corpses)
@@ -112,11 +134,17 @@ const CORPSE_SINK = 1.0;                  // s a body takes to sink into the flo
  * @param {{ bus: { on: (ev: string, fn: (e: any) => void) => void }, state: any, world: any, battle?: any }} sim
  * @param {any} table assets/motion/motion.json
  */
-export function createMotion(sim, table) {
+export function createMotion(sim, table, inTell = null) {
   const st = new WeakMap();
   const hits = [];                       // the last blows (the sim's 'hit' events): where, from where, how hard
   let lastNow = 0;
+  // (the Action-RPG rules' events, sim/arpg.js, with them on: a swing the stick cut, a foe staggered, a pack woken; each
+  // kept by the unit's id until its next pose reads it)
+  const cuts = new Map(), stags = new Map(), alerts = new Map();
   sim.bus.on('combat', (e) => {
+    if (e.t === 'cut') { cuts.set(e.id, lastNow); return; }
+    if (e.t === 'stagger') { stags.set(e.id, e.secs || 0); return; }
+    if (e.t === 'alert') { if (alerts.size > 64) alerts.clear(); if (e.pack) for (const id of e.pack) alerts.set(id, lastNow); return; }
     if (e.t !== 'hit') return;
     hits.push({ x: e.x, y: e.y, ax: e.ax, ay: e.ay, crit: !!e.crit, heavy: !!e.heavy, boss: !!e.boss, amount: e.amount || 0, at: lastNow });
     if (hits.length > 48) hits.splice(0, hits.length - 48);
@@ -127,16 +155,20 @@ export function createMotion(sim, table) {
     for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (lastNow - h.at > 500) break; const d = Math.hypot(h.x - u.x, h.y - u.y); if (d < bd) { bd = d; best = h; } }
     return best;
   };
+  /** the company's nearest standing member to u */
+  const nearestOf = (u) => { let best = null, bd = 1e9; for (const m of sim.state.party) { if (m.dead || m.down) continue; const d = Math.hypot(m.x - u.x, m.y - u.y); if (d < bd) { bd = d; best = m; } } return best; };
   const partyHas = (u) => { for (const m of sim.state.party) if (m === u) return true; for (const m of sim.world.allies || []) if (m === u) return true; return false; };
 
   /** a unit's state, made once */
   function stOf(u, o) {
     let s = st.get(u);
     if (!s) {
-      const L = []; for (let i = 0; i < 4; i++) L.push({ c: '', u: 0, w: 0, m: 0 });
+      const L = []; for (let i = 0; i < 5; i++) L.push({ c: '', u: 0, w: 0, m: 0 });
       s = { now: o.now, x: o.x, y: o.y, vx: 0, vy: 0, ax: 0, ay: 0, dir: null, ph: 0, atkN: u.atkN || 0, atk: null, swingN: 0, hitN: u.hitN || 0, hit: null, hitV: 0, kn: null,
-        death: null, lastBlow: null, cutKey: '', cut: 0, cutT: 0, fade: 0, roared: false, roar: null,
-        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0 } };
+        death: null, lastBlow: null, cutKey: '', cut: 0, cutT: 0, fade: 0, roared: false, roar: null, dodge: null, dodgeAt: -1e9, look: 0,
+        // (sk, st, sT, sc: the swing in hand, for the weapon's trail drawn from the model's hand, fx.js; hk, hx, hz: where a
+        // townsperson looks and how much, for world.js lookFigure)
+        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0, sk: '', st: -1, sT: 0, sc: '', hk: 0, hx: 0, hz: 0 } };
       st.set(u, s);
     }
     return s;
@@ -162,7 +194,8 @@ export function createMotion(sim, table) {
     const now = o.now; lastNow = now;
     const s = stOf(u, o), mo = s.mo;
     const dt = Math.max(0, Math.min(0.1, (now - s.now) / 1000)); s.now = now;
-    const party = partyHas(u), foe = !party && u.hp !== undefined && (u.kind !== undefined || u.rival), fight = !!sim.battle && (party || foe);
+    const party = partyHas(u), foe = !party && u.hp !== undefined && (u.kind !== undefined || u.rival), fight = !!sim.battle && (party || foe), civil = !party && !foe;
+    const T = A.t || NO_TUNE, tk = (k) => T[k] ?? 1;                // (its own tuning: motion.json, tools/actor-lab/motion.mjs TUNE_*)
     // velocity (tiles/s, smoothed: the draw is interpolated between 20 Hz ticks) and its change, for the lean
     let hx = 0, hy = 0;
     if (dt > 0) {
@@ -182,8 +215,19 @@ export function createMotion(sim, table) {
     if (o.moving && sp > 0.6 && hx * hx + hy * hy > 1e-8) want = octOf(hx, hy);
     else if (o.moving && sp > 0.6) want = octOf(s.vx, s.vy);
     else if (o.faceX !== undefined && o.facing && (o.faceX || o.faceY)) want = octOf(o.faceX, o.faceY);
+    // (the company stepping out of a tell, phase 2: it faces the tell as it goes, and rolls the way it steps: a dodge)
+    // (a swing whose blow is in gives way to the roll: the AI steps out mid-recovery as often as not)
+    const landed = !s.atk || (now - s.atk.t0) / 1000 > s.atk.T;
+    if (party && A.x && A.x.dodge && inTell && !o.dead && landed && sim.battle && sim.battle.tells && sim.battle.tells.length && o.moving && sp > 1 && now - s.dodgeAt > DODGE_GAP * 1000) {
+      const ex = u.x + s.vx * DODGE_LOOK, ey = u.y + s.vy * DODGE_LOOK;
+      for (const t of sim.battle.tells) if (!t.done && inTell(t, u.x, u.y) && !inTell(t, ex, ey)) { s.dodge = { t0: now, tx: t.x, ty: t.y, clip: '' }; s.dodgeAt = now; s.atk = null; break; }
+    }
+    if (s.dodge && (now - s.dodge.t0) / 1000 > DODGE_S) s.dodge = null;
+    if (s.dodge && (s.dodge.tx !== u.x || s.dodge.ty !== u.y)) want = octOf(s.dodge.tx - u.x, s.dodge.ty - u.y);
     if (s.dir === null) s.dir = want ?? a.dir;
-    else if (want !== null && !o.dead) s.dir = turnToward(s.dir, want, dt);
+    else if (want !== null && !o.dead) s.dir = civil ? turnToward(s.dir, want, dt, NPC_TURN, NPC_EASE) : turnToward(s.dir, want, dt);
+    // (the roll by the step against the way it's turning to face, the tell: not its facing this frame, still mid-turn)
+    if (s.dodge && !s.dodge.clip) s.dodge.clip = dodgeOf(hx * hx + hy * hy > 1e-8 ? octOf(hx, hy) : octOf(s.vx, s.vy), want ?? s.dir);
     // events: a swing begun, a blow taken, a death
     if ((u.atkN || 0) !== s.atkN) {
       s.atkN = u.atkN || 0;
@@ -192,21 +236,33 @@ export function createMotion(sim, table) {
       if (!k) { const opts = [A.k.attack, A.k.attack2, A.x && A.x.third ? whole(A.x.third) : null].filter(Boolean); k = opts[s.swingN++ % opts.length]; }
       if (k) { const sw = heavy || cast ? SWING.heavy : SWING.light; s.atk = { t0: now, k, T: sw.T, tm: { ...timingOf(A, k), hold: sw.hold, rec: sw.rec } }; }
     }
+    if (cuts.size && cuts.has(u.id)) { cuts.delete(u.id); if (s.atk) { s.atk = null; s.cutFade = true; } }
     if ((u.hitN || 0) !== s.hitN) {
       s.hitN = u.hitN || 0;
       const h = blowOn(u); let dx = 0, dy = 0;
       if (h) { dx = u.x - h.ax; dy = u.y - h.ay; }
-      const l = Math.hypot(dx, dy); if (l > 1e-3) { dx /= l; dy /= l; } else { const f = (s.dir * Math.PI) / 4; dx = -Math.cos(f - Math.PI / 4); dy = -Math.sin(f - Math.PI / 4); }
+      const F = fwdOf(s.dir), l = Math.hypot(dx, dy); if (l > 1e-3) { dx /= l; dy /= l; } else { dx = -F.x; dy = -F.y; }   // (no striker found: from in front)
       const big = !!(h && (h.heavy || h.crit || h.boss)), size = u.boss ? 0.25 : u.elite ? 0.6 : 1;
-      s.hit = { t0: now, dx, dy, big, v: (s.hitV ^= 1) };
-      s.kn = { t0: now, dx, dy, dist: (big ? KNOCK_HEAVY : KNOCK) * size };
+      // (a creature's second flinch is its first mirrored: chosen by the side the blow pushes it to, not by turns)
+      const side = F.x * dy - F.y * dx > 0 ? 1 : 0;
+      s.hit = { t0: now, dx, dy, big, v: A.x && A.x.mirror ? side : (s.hitV ^= 1) };
+      s.kn = { t0: now, dx, dy, dist: (big ? KNOCK_HEAVY : KNOCK) * size * tk('knock') };
       s.lastBlow = { dx, dy, big, over: h && u.maxHp ? h.amount / u.maxHp : 0 };
     }
+    if (stags.size && stags.has(u.id)) {
+      const secs = stags.get(u.id); stags.delete(u.id);
+      if (!o.dead && secs > 0) {
+        if (!s.hit || now - s.hit.t0 > 200) { const F = fwdOf(s.dir); s.hit = { t0: now, dx: -F.x, dy: -F.y, big: true, v: s.hitV ^= 1 }; }
+        s.hit.big = true; s.hit.hold = Math.max(0.55, secs);
+      }
+    }
     if (o.dead && !s.death) {
-      const b = s.lastBlow, size = u.boss ? 0.15 : u.elite ? 0.6 : 1, f = (s.dir * Math.PI) / 4;
-      const dx = b ? b.dx : -Math.cos(f - Math.PI / 4), dy = b ? b.dy : -Math.sin(f - Math.PI / 4);
+      const b = s.lastBlow, size = (u.boss ? 0.15 : u.elite ? 0.6 : 1) * tk('fling'), F = fwdOf(s.dir);
+      const dx = b ? b.dx : -F.x, dy = b ? b.dy : -F.y;
       const k = b ? (b.big ? 1 : 0.45) + Math.min(0.8, b.over || 0) : 0.3;
-      s.death = { t0: now, dx, dy, dist: foe ? 0.55 * k * size : 0, lift: foe && b && b.big ? 0.35 * size : 0, B: !!(A.x && A.x.deathB) && ((u.id ?? 0) + (s.hitV || 0)) % 2 === 1, spin: (((u.id ?? 3) * 7) % 5 - 2) * 0.12 };
+      // (Death_B by turns; a creature's mirrored fall by the side the killing blow throws it to)
+      const B = !!(A.x && A.x.deathB) && (A.x.mirror ? F.x * dy - F.y * dx > 0 : ((u.id ?? 0) + (s.hitV || 0)) % 2 === 1);
+      s.death = { t0: now, dx, dy, dist: foe ? 0.55 * k * size : 0, lift: foe && b && b.big ? 0.35 * size : 0, B, spin: (((u.id ?? 3) * 7) % 5 - 2) * 0.12 };
       s.atk = null; s.hit = null;
     }
     if (!o.dead && s.death) s.death = null;                       // (got up: a member revived)
@@ -222,7 +278,8 @@ export function createMotion(sim, table) {
       // (Death_B: a stagger, then the fall from 55 % to 65 % of its 2.63 s, then lying. Its first 30 % left out and the
       // rest played over DEATH_B s, so the body is down 0.25–0.35 s after the blow, as Death_A's is (0.28–0.52 s); at a
       // flat 1.7× it was still staggering, upright, half a second after it died. Death_A at the bake's own pace)
-      if (D.B) put(A.x.deathB, 0.3 + 0.7 * clamp01(deadT / DEATH_B), 1, 0);
+      if (D.B && A.x.mirror) put(A.x.deathB, A.k.death[1] + (A.k.death[2] - A.k.death[1]) * (a.ck === 'death' ? a.cu : 1), 1, 0);   // (a creature's own fall, mirrored: at its own pace)
+      else if (D.B) put(A.x.deathB, 0.3 + 0.7 * clamp01(deadT / DEATH_B), 1, 0);
       else put(A.k.death[0], span(A.k.death, a.ck === 'death' ? a.cu : 1), 1, 0);
       const F = flingAt(t, D.dist, D.lift); ox = D.dx * F.g; oz = D.dy * F.g; oy = F.y;
       if (o.sink > 0) oy -= o.sink;                                 // (a corpse at the end of its linger: renderer.js)
@@ -237,7 +294,9 @@ export function createMotion(sim, table) {
       const broke = swing && moving && ts > swing.T + swing.tm.hold && u === sim.state.party[0];
       if (swing && (ts >= len || broke)) s.atk = null;
       const walkK = A.k.walk, idleK = A.k.idle;
-      if (s.atk) {
+      if (s.dodge && A.x.dodge) {                                   // (phase 2: out of a tell, rolling the way it steps)
+        put(s.dodge.clip, clamp01((now - s.dodge.t0) / 1000 / DODGE_S), 1, 0); key = `dodge:${s.dodge.t0}`; fade = 0.06;
+      } else if (s.atk) {
         const uu = swingU(ts, swing.T, swing.tm);
         if (moving && walkK) { put(walkK[0], span(walkK, ((s.ph % 1) + 1) % 1), 1, 0); put(swing.k[0], uu, 1, 1); key = `swing+walk:${s.atkN}`; }
         else { put(swing.k[0], uu, 1, 0); key = `swing:${s.atkN}`; }
@@ -246,7 +305,7 @@ export function createMotion(sim, table) {
         put(walkK[0], span(walkK, ((s.ph % 1) + 1) % 1), 1, 0); key = 'walk'; fade = s.lastKey && s.lastKey.startsWith('swing') ? FADE.swingOut : FADE.start;
       } else {
         // between blows: a combat stance; ready (an aim, a channel) as its next blow comes due
-        const ready = fight && A.x && A.x.ready && u.cd !== undefined && u.cd < 0.45 && !u.down;
+        const ready = fight && A.x && A.x.ready && u.cd !== undefined && u.cd < (A.s === 'ranged1h' || A.s === 'ranged2h' || A.s === 'caster' ? READY_FAR : READY_NEAR) && !u.down;
         const c = ready ? A.x.ready : fight && A.x && A.x.stance ? A.x.stance : null;
         const t = now / 1000 + (o.seed || 0) * 3;
         if (c) { const d = (table.clips[A.m] && table.clips[A.m][c]?.d) || 1; put(c, (t / d) % 1, 1, 0); key = `idle:${c}`; }
@@ -258,12 +317,14 @@ export function createMotion(sim, table) {
       if (s.roar) { const t = (now - s.roar.t0) / 1000; if (t > 0.8 || s.atk) s.roar = null; else put(A.x.taunt, clamp01(t / 0.9), Math.min(1, t / 0.1, (0.8 - t) / 0.15), moving ? 1 : 0); }
       // a blow taken: the flinch over everything (the upper body while it runs or swings), a stagger for a heavy one
       if (s.hit) {
-        const H = s.hit, t = (now - H.t0) / 1000, dur = H.big ? 0.55 : 0.34;
+        const H = s.hit, t = (now - H.t0) / 1000, dur = H.hold || (H.big ? 0.55 : 0.34);
         if (t > dur) s.hit = null;
         else {
           const hk = H.v && A.x && A.x.hitB ? whole(A.x.hitB) : A.k.hit;
-          if (hk) put(hk[0], span(hk, t / dur), Math.min(1, t / 0.06, (dur - t) / 0.14) * (s.atk ? 0.45 : 1), moving || s.atk ? 1 : 0);   // (in over 60 ms: at 40, a bone jumped 87° in a frame)
-          const lean = (H.big ? STAGGER_LEAN : HIT_LEAN) * Math.min(1, t / 0.05) * (1 - smooth((t - 0.05) / (dur - 0.05)));
+          // (a stagger, the rules': the flinch up to its peak, held there, then out over its last quarter second)
+          const hu = H.hold ? (t < dur - 0.25 ? 0.45 * Math.min(1, t / 0.15) : 0.45 + 0.55 * clamp01((t - dur + 0.25) / 0.25)) : t / dur;
+          if (hk) put(hk[0], span(hk, hu), Math.min(1, t / 0.06, (dur - t) / 0.14) * (s.atk ? 0.45 : 1) * Math.min(1, tk('flinch')), moving || s.atk ? 1 : 0);   // (in over 60 ms: at 40, a bone jumped 87° in a frame)
+          const lean = (H.big ? STAGGER_LEAN : HIT_LEAN) * tk('lean') * Math.min(1, t / 0.05) * (1 - smooth((t - 0.05) / (dur - 0.05)));
           lx += H.dx * lean; lz += H.dy * lean;
         }
       }
@@ -273,10 +334,34 @@ export function createMotion(sim, table) {
       lx += ax * cap; lz += ay * cap;
     }
     if (n === 0) return null;
+    if (s.cutFade) { s.cutFade = false; fade = Math.min(fade, CUT_FADE); }
     if (key !== s.cutKey) { s.cutKey = key; s.cut++; s.cutT = now; s.fade = s.cut === 1 ? 0 : fade; }
     s.lastKey = key;
     mo.d = ((s.dir % 8) + 8) % 8; mo.n = n; mo.lx = lx; mo.lz = lz; mo.ox = ox / 2; mo.oz = oz / 2; mo.oy = oy / 2;   // (Luminati's units: half a tile)
     mo.cut = s.cut; mo.ft = (now - s.cutT) / 1000; mo.fade = s.fade;
+    // the swing in hand, for its trail and glint drawn from the model's own hand (fx.js weaponHand)
+    const sw = !o.dead && s.atk;
+    if (sw) { mo.sk = sw.k === A.k.heavy ? 'heavy' : A.k.cast && sw.k === A.k.cast ? 'cast' : sw.k === A.k.attack2 ? 'attack2' : sw.k === A.k.attack ? 'attack' : 'third';
+      mo.st = (now - sw.t0) / 1000; mo.sT = sw.T; mo.sc = sw.k[0]; } else { mo.sk = ''; mo.st = -1; }
+    // a townsperson's look at the hero going by (the head turned by world.js, the body after it, slower)
+    const P = sim.state.player, near = civil && !o.moving && !o.dead && P && Math.hypot(P.x - o.x, P.y - o.y) < LOOK_R;
+    s.look += ((near ? 1 : 0) - s.look) * (1 - Math.exp(-dt * 6));
+    mo.hk = s.look > 0.01 ? s.look : 0; if (mo.hk) { mo.hx = (P.x - o.x) / 2; mo.hz = (P.y - o.y) / 2; }
+    // (a pack woken, the rules': every one of it turns its head to the nearest of the company, together)
+    else if (alerts.size && alerts.has(u.id) && !o.dead) {
+      const t = (now - alerts.get(u.id)) / 1000, M = nearestOf(u);
+      if (t > ALERT_S || !M) alerts.delete(u.id);
+      else { mo.hk = Math.sin(Math.PI * clamp01(t / ALERT_S) ** 0.7); mo.hx = (M.x - o.x) / 2; mo.hz = (M.y - o.y) / 2; }
+    }
+    // (nobody near: a glance aside now and then, GLANCE_S long every GLANCE_EVERY s, each on its own beat by its seed, to
+    // either side by turns: the head alone, the body staying put)
+    else if (civil && !o.moving && !o.dead) {
+      const q = now / 1000 + ((o.seed || 0) % 1) * GLANCE_EVERY, n = Math.floor(q / GLANCE_EVERY), ph = q - n * GLANCE_EVERY;
+      if (ph < GLANCE_S) {
+        const F = fwdOf(s.dir), r = n & 1 ? GLANCE_A : -GLANCE_A, c = Math.cos(r), sn = Math.sin(r);
+        mo.hk = GLANCE_W * Math.sin((Math.PI * ph) / GLANCE_S); mo.hx = F.x * c - F.y * sn; mo.hz = F.x * sn + F.y * c;
+      }
+    }
     return mo;
   }
   return { step };

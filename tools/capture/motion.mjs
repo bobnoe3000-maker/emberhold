@@ -28,7 +28,7 @@ import { chromium } from 'playwright';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
-const SCENES = (args[0] && !args[0].startsWith('--') ? args[0] : 'all') === 'all' ? ['run', 'fight', 'deaths', 'idle'] : args[0].split(',');
+const SCENES = (args[0] && !args[0].startsWith('--') ? args[0] : 'all') === 'all' ? ['run', 'fight', 'deaths', 'idle', 'dodge', 'creatures'] : args[0].split(',');
 const MODES = opt('--modes', 'before,after').split(','), FPS = +opt('--fps', 30), DPR = +opt('--dpr', 2), VIDEO = has('--video'), SHEET = has('--sheet'), QUERY = opt('--query', '');
 const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/motion'))), FFMPEG = process.env.FFMPEG || '/usr/bin/ffmpeg';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
@@ -54,6 +54,10 @@ const S = {
   fight: { q: `scene=stage&show=fx&site=barrows&floor=0&room=big&lv=4&${ASHBOUND}&quiet=0`, secs: 13, warm: 3 },
   deaths: { q: `scene=stage&show=fx&site=barrows&floor=0&room=big&lv=4&${ASHBOUND}&quiet=0`, secs: 10, warm: 5, crop: [W / 2, H / 2] },
   idle: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=6&foes=rogue,mage,rogue,mage,minion', secs: 9, warm: 3 },
+  // (phase 2 and 5) the company stepping out of the Wickwife's tells (the Lampdream's dread, the Stage's foes=: tells
+  // from 5 s in); the code-built creatures and the golem taking blows and falling, close up
+  dodge: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=12&foes=wickwife&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
+  creatures: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=6&foes=golem,rat,spider&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
 };
 // the run's stick, in the sim's axes (+x, +y: screen right-down and left-down): [from s, to s, x, y] (a curve: a turning stick)
 const R2 = Math.SQRT1_2;
@@ -86,7 +90,7 @@ for (const scene of SCENES) {
     if (!MODES.includes(mode)) { const j = JSON.parse(await readFile(join(OUT, `${scene}-${mode}.json`), 'utf8')); delete j.trace; delete j.url; res[mode] = { errors: [], ...j }; continue; }
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-    const url = `${base}/index.html?dev&manual&notitle&${sc.q}${mode === 'after' ? '&motion=arpg' : ''}${QUERY ? '&' + QUERY : ''}`;
+    const url = `${base}/index.html?dev&manual&notitle&${sc.q}${mode === 'after' ? '&motion=arpg' : '&motion=classic'}${QUERY ? '&' + QUERY : ''}`;
     await page.goto(url);
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 180000 });   // (__lumFigs: once Luminati's module is in, frames driven)
     // settled: the level built, the figures' models in (their keys posed), the stage's fight set up. On frames of no time
@@ -133,9 +137,16 @@ for (const scene of SCENES) {
           if (hf) { const q = hf.bones.map(([b]) => [b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w]), dd = [];
             if (T.prevQ) for (let i = 0; i < q.length; i++) { const a = q[i], b = T.prevQ[i]; const d = 2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]))) * 180 / Math.PI; dd.push(d); dmax = Math.max(dmax, d); if (T.prevD) pop = Math.max(pop, Math.abs(d - T.prevD[i])); }
             T.prevQ = q; T.prevD = dd.length ? dd : null; }
-          const units = [];
+          const units = [], BL = globalThis.__fxBlades, tells = (sim.battle && sim.battle.tells) || [];
           for (const u of [...sim.state.party, ...(sim.world.enemies || [])]) { if (u.x === undefined) continue; const f = F.get(K(u)); const h = bone(f, 'handslot.r') || bone(f, 'handslotr');
-            units.push({ id: u.id ?? 'h', x: u.x, y: u.y, atkN: u.atkN || 0, k: u.atkKind || '', hp: u.hp, hand: h, root: f ? [f.root.position.x, f.root.position.y, f.root.position.z] : null, vis: !!(f && f.root.visible) }); }
+            // (phase 2) the trail's blade as drawn this frame against the model's own blade this frame (its hand's latest
+            // sample, world.js handFigure): the angle between them on the screen, °
+            let blade = null; const b = BL && BL.get(u), Hh = f && f.hand;
+            if (b && Hh && Hh.n) { const o = ((Hh.i - 1 + Hh.N) % Hh.N) * 5, B = Hh.buf, ax = B[o] - B[o + 2], ay = B[o + 1] - B[o + 3], dx = b[0] - b[2], dy = b[1] - b[3];
+              if (Math.hypot(ax, ay) > 1 && Math.hypot(dx, dy) > 0.3) { let d = Math.atan2(ay, ax) - Math.atan2(dy, dx); d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); blade = Math.abs(d) * 180 / Math.PI; } }
+            const inT = tells.some((t) => !t.done && Math.hypot(u.x - t.x, u.y - t.y) < t.r);
+            units.push({ id: u.id ?? 'h', kind: u.kind || u.cls || '', x: u.x, y: u.y, atkN: u.atkN || 0, k: u.atkKind || '', hp: u.hp, hand: h, root: f ? [f.root.position.x, f.root.position.y, f.root.position.z] : null, vis: !!(f && f.root.visible),
+              off: f && f.dbx !== undefined ? Math.hypot(f.root.position.x - f.dbx, f.root.position.z - f.dbz) : 0, clips: f && f.dmo ? f.dmo.L.slice(0, f.dmo.n).map((l) => l.c).join('|') : '', blade, moving: !!u.moving, inT, cd: u.cd }); }
           const [sx0, sy0] = globalThis.__renderer.screenAt(p.x, p.y), [sx1, sy1] = globalThis.__renderer.screenAt(p.x + 1, p.y);
           T.rows.push({ f: T.f, t: sim.state.t, moving: !!p.moving, vx: p.vx || 0, vy: p.vy || 0, yaw: hf ? hf.root.rotation.y : null, foot: hf ? [bone(hf, 'foot.l') || bone(hf, 'footl'), bone(hf, 'foot.r') || bone(hf, 'footr')] : null,
             root: hf ? [hf.root.position.x, hf.root.position.y, hf.root.position.z] : null, pop, dmax, pxTile: Math.hypot(sx1 - sx0, sy1 - sy0), units });
@@ -242,6 +253,19 @@ function measure(scene, { rows, hits }) {
     const sm = (a) => (a.length ? { n: a.length, medianMs: Math.round(pct(a, 0.5)), p10: Math.round(pct(a, 0.1)), p90: Math.round(pct(a, 0.9)), meanAbs: Math.round(a.reduce((s, x) => s + Math.abs(x), 0) / a.length) } : null);
     // (and the strike against the wind-up: the hand's fastest in the 5 frames up to the blow over its fastest before them;
     // above 1, the blow is the swing's snap)
+    // (phase 2) the trail's blade against the model's: every frame a trail was drawn for a figure with a held piece
+    const bl = []; for (const r of rows) for (const u of r.units) if (u.blade != null) bl.push(u.blade);
+    out.trail = bl.length ? { frames: bl.length, medianDeg: r1(pct(bl, 0.5)), p90Deg: r1(pct(bl, 0.9)), meanDeg: r1(bl.reduce((a, b) => a + b, 0) / bl.length) } : null;
+    // (phase 2) the shooters and casters standing between shots in a fight: the share of those frames aimed or channelling
+    const sh = [], RANGED = new Set(['rogue', 'mage', 'crossbow', 'hexer', 'acolyte', 'archer', 'cantor', 'furnacepriest', 'engineer']);
+    for (const r of rows) for (const u of r.units) if (typeof u.id === 'number' && RANGED.has(u.kind) && u.hp > 0 && !u.moving && u.vis) sh.push(/Aiming|Spellcasting/.test(u.clips) ? 1 : 0);
+    out.aim = sh.length ? { frames: sh.length, aimedShare: +(sh.reduce((a, b) => a + b, 0) / sh.length).toFixed(2) } : null;
+    // (phase 2) the company in a tell, stepping out: the frames moving in one, and those rolling (a Dodge_ clip)
+    let st = 0, dg = 0; for (const r of rows) for (const u of r.units) if (typeof u.id !== 'number' && u.inT && u.moving) { st++; if (/Dodge_/.test(u.clips)) dg++; }
+    out.dodge = st ? { steppingFrames: st, rollingFrames: dg } : null;
+    // (phase 5) each kind's shove off its sim spot as it takes blows: the most, in units (the shuffle's 0.0125 aside)
+    const sv = {}; for (const r of rows) for (const u of r.units) if (typeof u.id === 'number' && u.hp > 0 && u.off > 0.02) sv[u.kind] = Math.max(sv[u.kind] || 0, +u.off.toFixed(3));
+    out.shove = Object.keys(sv).length ? sv : null;
     out.impact = { light: sm(offs.light), heavy: sm(offs.heavy), strikeOverWindup: ratio.length ? +pct(ratio, 0.5).toFixed(2) : null, within25: (() => { const a = [...offs.light, ...offs.heavy]; return a.length ? +(a.filter((x) => Math.abs(x) <= 25).length / a.length).toFixed(2) : null; })() };
   }
   return out;

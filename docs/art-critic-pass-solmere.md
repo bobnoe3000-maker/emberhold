@@ -382,7 +382,14 @@ round. **The gate: ≤ 429 draws, ≤ 725,000 triangles a frame** (solmere-plan 
   templates now each keep their casters, and the edges' 741 pieces). The resident memory's growth a cycle (56 → 88 MB) is
   the box's SwiftShader (it keeps what it frees, ee7340d); the GPU column's highs a cycle climb the same before and after
   (323, 360, 394 MB before; 327, 364, 398 after: +37 and +34 MB a cycle both, a trend this round neither made nor
-  changed).
+  changed). *(2026-12-20: that trend found and fixed, world.js `dropActorPools`, `dropFigure`. Each visit's crowd brought
+  one or two more heroes' atlases to the GPU, 23 MB each (7392 × 816: the far band, and a stand-in drawn as its atlas
+  while its model builds), and kept them for good. Every figure let go also left its skeleton's bone texture behind.
+  Now a level's change lets the actors' sprite pools go, and a figure let go frees its materials and bone textures.
+  `memwalk.mjs --city --cycles 8`, the GPU column at each cycle's end: 352, 422, 429, 453, 480 … before (the atlases
+  hero_cleric, _rogue, _barbarian, _mage, one or two a cycle), 306, 353, 353, 361, 364, 372, 380, 390 after. The rest
+  follows the crowd as it fills in, 9 to 22 stand-ins and their looks' templates, which the figures' two-minute sweep
+  bounds.)*
 - **Pathing** is unchanged but for fewer *short* tiles (walled tiles under something lower than a man: 1,655 → 1,588,
   the edges' plinths now carrying pieces).
 

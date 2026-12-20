@@ -306,6 +306,8 @@ export function createFX() {
     const slots = Object.keys(meta.anchors).filter((s) => s === 'r' || st.thin);   // the rogue's offhand knife draws too
     const pt = (sl, f) => { const a = anchor(meta, sl, pk.dir, c, f); return a && { tx: x0 + a[0], ty: y0 + a[1], gx: x0 + a[2], gy: y0 + a[3], z: a[4] }; };
     const put = (z, gain = 1) => { depth(footKey + (z >= 0 ? 0.35 : -0.35), footY | 0, baseH); flush(col, gain); };
+    // (the blade drawn this frame, from the foot point: the motion capture's angle against the model's, tools/capture/motion.mjs)
+    const hp = pt('r', Math.max(0, Math.min(c.len - 1, fp))), blade = hp ? [hp.tx - (footX | 0), hp.ty - (footY | 0), hp.gx - (footX | 0), hp.gy - (footY | 0)] : null;
     for (const sl of slots) {
       if (kind === 'arc') {
         const L = heavy ? 3.4 : 2.4, a0 = imp - (heavy ? 3 : 2), a1 = imp + (heavy ? 1.2 : 0.7), fade = heavy ? 1.4 : 1;
@@ -345,6 +347,52 @@ export function createFX() {
         disc(p.tx, p.ty, 3.5, 1.1 * k); star(p.tx, p.ty, 6 * k + 2, 1.1 * k); put(p.z);
       }
     }
+    return blade;
+  }
+
+  // ── (?motion=arpg, phase 2) the same effects from the model's own hand (world.js handFigure: the tip and grip of each
+  // hand's held piece over its last frames, CSS px from the foot point; kc CSS px a native px) and the motion's swing
+  // (motion.js a.mo: sk its key, st s into it, sT s to the sim's blow), not the atlas's eight baked facings: so a ribbon
+  // follows the blade the player sees, at any facing, and lands on the blow as the time-warped swing does. The style's
+  // kinds as weapon()'s; a third swing that stabs draws a stab
+  function weaponHand(atlas, mo, H, footX, footY, baseH, footKey, kc) {
+    const st = FX_STYLES[atlas.name]; if (!st || mo.st < 0 || !H) return null;
+    let kind = st[mo.sk] || st.attack; if (mo.sk === 'third' && /Stab/.test(mo.sc)) kind = 'stab';
+    if (!kind) return null;
+    const heavy = mo.sk === 'heavy', col = (heavy && st.heavyCol) || st.col, x0 = footX | 0, y0 = footY | 0, r = mo.st - mo.sT, N = H.N || 12, B = H.buf;
+    const put = (z, gain = 1) => { depth(footKey + (z >= 0 ? 0.35 : -0.35), y0, baseH); flush(col, gain); };
+    // a slot's sample j frames back: tip and grip in native px, and the tip's depth
+    const smp = (k, j) => { const o = (k * N + ((((H.i - 1 - j) % N) + N) % N)) * 5; return { tx: x0 + B[o] / kc, ty: y0 + B[o + 1] / kc, gx: x0 + B[o + 2] / kc, gy: y0 + B[o + 3] / kc, z: B[o + 4] }; };
+    const head = smp(0, 0), blade = [head.tx - x0, head.ty - y0, head.gx - x0, head.gy - y0];
+    H.slots.forEach((sl, k) => {
+      if (sl.name !== 'r' && !st.thin) return;
+      if (kind === 'arc') {
+        const a0 = heavy ? -0.14 : -0.09, a1 = heavy ? 0.1 : 0.07, fade = heavy ? 0.16 : 0.11;
+        if (r < a0 || r > a1 + fade) return;
+        const g = r > a1 ? 1 - (r - a1) / fade : 1, back = Math.min(H.n - 1, heavy ? 7 : 5, Math.max(1, Math.round((r - a0) * 60))), inner = (heavy ? 0.52 : 0.4) * (st.wide || 1) * (st.thin ? 0.8 : 1), pts = [];
+        let zs = 0;
+        for (let j = back; j >= 0; j--) { const p = smp(k, j), age = j / Math.max(1, back);
+          pts.push({ ox: p.tx, oy: p.ty, ix: p.tx + (p.gx - p.tx) * inner, iy: p.ty + (p.gy - p.ty) * inner, a: g * Math.pow(Math.max(0, 1 - age), 1.2) * (heavy ? 1.05 : 0.85) }); zs += p.z; }
+        if (pts.length > 1) { ribbon(pts); put(zs / pts.length); }
+        if (heavy && r >= 0 && r < 0.17) { const p = smp(k, 0), q = 1 - r / 0.17; star(p.tx, p.ty, 7 + 4 * q, 1.3 * q); disc(p.tx, p.ty, 4.5, 0.9 * q); put(p.z, 1.1); }
+      } else if (kind === 'stab') {
+        if (r < -0.06 || r > 0.15) return;
+        const p = smp(k, 0), q = smp(k, Math.min(H.n - 1, 2)), w = r < 0 ? 1 + r / 0.06 : 1 - r / 0.15;
+        seg(q.tx, q.ty, p.tx, p.ty, 0, 0.7 * w); star(p.tx, p.ty, 4 + 2.5 * w, 1.15 * w); put(p.z);
+      } else if (kind === 'cast') {
+        const p = smp(k, 0);
+        if (r < 0) {                                                           // gathering: brighter as the release nears
+          const w = Math.max(0, 1 + r / Math.max(0.1, mo.sT)), now = mo.st;
+          disc(p.tx, p.ty, 2.2 + 1.6 * w + (heavy ? 1 : 0), 0.45 + 0.55 * w);
+          for (let q = 0; q < (heavy ? 4 : 3); q++) { const ang = now * 7 + q * 2.1, rr = 5 - 2.5 * w + (heavy ? 1.5 : 0); mark(p.tx + Math.cos(ang) * rr, p.ty + Math.sin(ang) * rr * 0.7, 0.8 * (0.4 + 0.6 * Math.abs(Math.sin(now * 13 + q)))); }
+          put(p.z);
+        } else if (r < 0.2) { const w = 1 - r / 0.2; disc(p.tx, p.ty, (heavy ? 8 : 6) * (0.6 + 0.4 * w), 1.1 * w, 1.2); star(p.tx, p.ty, (heavy ? 12 : 8) * (0.7 + 0.3 * w), 1.2 * w); put(p.z, 1); }
+      } else if (kind === 'shot') {
+        if (r < 0 || r > 0.14) return;
+        const p = smp(k, 0), w = 1 - r / 0.14; disc(p.tx, p.ty, 3.5, 1.1 * w); star(p.tx, p.ty, 6 * w + 2, 1.1 * w); put(p.z);
+      }
+    });
+    return blade;
   }
 
   // ── impacts: a spray of sparks off the struck figure, away from the striker ────
@@ -492,5 +540,5 @@ export function createFX() {
     }
   }
 
-  return { target, weapon, impact, beam, rise, trail, burst, shock, soul, particles, wisps, primitives: { depth, mark, flush, disc, seg, star, ribbon } };
+  return { target, weapon, weaponHand, impact, beam, rise, trail, burst, shock, soul, particles, wisps, primitives: { depth, mark, flush, disc, seg, star, ribbon } };
 }

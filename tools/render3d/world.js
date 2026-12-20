@@ -161,6 +161,23 @@ function farSheetOf(A, k) {
   if (!s) { s = { ...sheetOf(A, k) }; A.sheets.set(key, s); farSheets.add(s); }
   return s;
 }
+/** the actors' sprites let go at a level's change (load): every pool of an atlas's sheets, near and far, its sprites
+ *  disposed and its sheets forgotten (made again as the next level wants them). A sprite draws a copy of its atlas's
+ *  texture, and the atlas is on the GPU while any copy is: a hero's atlas is 23 MB (7392 × 816), and Solmere's crowd
+ *  (the far band, and a stand-in drawn as its atlas while its model builds) brought another one or two to the GPU on
+ *  every visit and kept them for good (memwalk.mjs --city: hero_cleric, _rogue, _barbarian, _mage … a round trip each).
+ *  The atlas itself (its picture and texture, `atlases`) stays: a copy made again uploads it again. */
+function dropActorPools() {
+  for (const A of atlases.values()) {
+    if (!A) continue;
+    for (const sh of A.sheets.values()) {
+      const p = pools.get(sh); if (!p) continue;
+      for (const sp of p) { game.engine.scene.remove(sp); sp.dispose(); }
+      pools.delete(sh); farSheets.delete(sh);
+    }
+    A.sheets.clear();
+  }
+}
 function spriteFor(sheet, n) {
   let p = pools.get(sheet); if (!p) pools.set(sheet, (p = []));
   while (p.length <= n) { const s = new Sprite3D(sheet, { ...SPRITE_OPTS }); s.visible = false; game.engine.scene.add(s); p.push(s); }
@@ -249,13 +266,14 @@ function soulHalo() {
 }
 function figureFor(key, name, T) {
   let f = figs.get(key);
-  if (f && f.name !== name) { game.engine.scene.remove(f.root); figs.delete(key); f = null; }
+  if (f && f.name !== name) { dropFigure(f); figs.delete(key); f = null; }
   if (f) return f;
   const root = cloneSkinned(T.root), mats = [], meshes = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     meshes.push(o);
     o.castShadow = !o.userData.face || HEAD_SHADOW; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
+    o.onBeforeShadow = freshDepth;   // (its depth program at its first shadow draw: freshDepth)
     o.material = o.material.clone();
     // matte, as the atlases are (they're baked unlit): KayKit's sheen took the hero's carry light, a light at the shoulder,
     // as a white blaze on the helmet
@@ -284,6 +302,15 @@ function figureFor(key, name, T) {
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
   game.engine.scene.add(root); figs.set(key, f);
   return f;
+}
+/** a figure let go: out of the scene, with what its copy made for itself, its materials (figureFor clones them) and its
+ *  skeletons' bone textures (cloneSkinned makes a skeleton a copy: each a float texture on the GPU, never freed when a
+ *  figure was only taken out of the scene: memwalk.mjs --city, a dozen a round trip to Solmere) */
+function dropFigure(f) {
+  game.engine.scene.remove(f.root);
+  f.mixer.stopAllAction(); f.mixer.uncacheRoot(f.root);
+  for (const q of f.mats) q.m.dispose();
+  f.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); });
 }
 // ── Furnace Nine's stack smoke (docs/art-critic-pass-reach-fx.md; the owner: "has smoke as solid geometry that doesn't
 // drift") ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -518,6 +545,9 @@ function placeFigure(a, key, dt, camAz) {
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
   if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
   f.root.updateMatrixWorld(true);
+  if (mo && mo.hk > 0) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (MOTION || DEV_FIGS) handFigure(f, a);                   // (the weapon hand's tip and grip on the screen: the trails, fx.js)
+  if (DEV_FIGS) { f.dbx = a.x; f.dbz = a.z; f.dmo = mo; }       // (dev: where the sim has it and the motion's pose, for tools/capture/motion.mjs)
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
@@ -610,6 +640,59 @@ function poseMotion(f, mo, model) {
   if (DEV_FIGS) moMs += performance.now() - t0;
   return true;
 }
+// ── (phase 2) the weapon's tip and grip from the model's own hand, for the trails and glints (fx.js weaponHand) ─────
+// Each hand slot's held mesh (a blade, a staff, a crossbow) measured once in the slot's own space: its tip the far end of
+// its longest side. Every frame each slot's tip and grip go into a ring of the last HAND_N frames, as CSS px from the
+// figure's foot point on the screen (through this frame's camera) and the tip's depth toward the camera (units: in front
+// of the body > 0), so the renderer draws a swing's ribbon where the model's blade actually went, not where the atlas's
+// eight baked facings had it. A figure with no held mesh has no slots (the effects keep the atlas's anchors).
+const HAND_N = 12, HAND_F = 5;                                // (frames kept; floats a slot a frame: tx, ty, gx, gy, z)
+const _hv = new THREE.Vector3(), _hg = new THREE.Vector3(), _hf = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hb = new THREE.Box3(), _hc = new THREE.Vector3(), _hs = new THREE.Vector3();
+function handsOfFig(f) {
+  if (f.hand !== undefined) return f.hand;
+  const slots = [];
+  for (const nm of ['handslot.r', 'handslot.l']) {
+    const bone = findNode(f.root, nm); if (!bone) continue;
+    f.root.updateMatrixWorld(true); _hm.copy(bone.matrixWorld).invert(); _hb.makeEmpty();
+    bone.traverse((o) => { if (!o.isMesh || !o.visible || o === bone) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      for (let i = 0; i < 8; i++) { _hv.set(i & 1 ? g.boundingBox.max.x : g.boundingBox.min.x, i & 2 ? g.boundingBox.max.y : g.boundingBox.min.y, i & 4 ? g.boundingBox.max.z : g.boundingBox.min.z).applyMatrix4(o.matrixWorld).applyMatrix4(_hm); _hb.expandByPoint(_hv); } });
+    if (_hb.isEmpty()) continue;
+    _hb.getCenter(_hc); _hb.getSize(_hs);
+    const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
+    tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
+    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip });
+  }
+  f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
+  return f.hand;
+}
+function handFigure(f, a) {
+  const H = handsOfFig(f); if (!H) return;
+  const cam = game.engine.camera, w = innerWidth / 2, h = innerHeight / 2;
+  _hf.set(a.x, game.tileMap.getHeight(a.x, a.z), a.z).project(cam); const fx0 = _hf.x, fy0 = _hf.y;
+  const i = H.i; H.i = (H.i + 1) % HAND_N; H.n = Math.min(HAND_N, H.n + 1); H.frame = figSeen;
+  H.slots.forEach((sl, k) => {
+    _hv.copy(sl.tip).applyMatrix4(sl.bone.matrixWorld); _hg.setFromMatrixPosition(sl.bone.matrixWorld);
+    const z = (_hv.x - a.x) * -_camDir.x + (_hv.z - a.z) * -_camDir.z;   // (toward the camera: in front of the body)
+    _hv.project(cam); _hg.project(cam);
+    const o = (k * HAND_N + i) * HAND_F, B = H.buf;
+    B[o] = (_hv.x - fx0) * w; B[o + 1] = -(_hv.y - fy0) * h; B[o + 2] = (_hg.x - fx0) * w; B[o + 3] = -(_hg.y - fy0) * h; B[o + 4] = z;
+  });
+}
+// ── (phase 2) a townsperson's head turned to the hero going by (a.mo.hk: how far, hx, hz: the hero from its feet, units):
+// the chest a third of it, the head the rest, about the world's up, at most LOOK_MAX either side of where the body faces
+const LOOK_MAX = 1.2, LOOK_SHARE = [0.3, 0.7], LOOK_ONE = [1], _lq = new THREE.Quaternion(), _lp = new THREE.Quaternion(), _lr = new THREE.Quaternion(), _ly = new THREE.Vector3(0, 1, 0);
+function lookFigure(f, mo) {
+  if (f.lookBones === undefined) f.lookBones = [findNode(f.root, 'chest'), findNode(f.root, 'head')].filter(Boolean);
+  if (!f.lookBones.length || f.creature) return;
+  const want = Math.atan2(mo.hx, mo.hz);                        // (the model faces +z, turned by its yaw)
+  let d = want - f.yaw; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+  const turn = Math.max(-LOOK_MAX, Math.min(LOOK_MAX, d)) * mo.hk, share = f.lookBones.length > 1 ? LOOK_SHARE : LOOK_ONE;
+  f.lookBones.forEach((b, k) => {
+    b.parent.getWorldQuaternion(_lp); _lq.setFromAxisAngle(_ly, turn * share[k]);
+    b.quaternion.premultiply(_lr.copy(_lp).invert().multiply(_lq).multiply(_lp));
+    b.updateMatrixWorld(true);
+  });
+}
 /** the body's lean (a.mo.lx, lz: a tilt toward that way on the floor, radians) as the root's pitch and roll about its feet */
 function leanFigure(f, mo) {
   if (!mo) { f.root.rotation.x = 0; f.root.rotation.z = 0; return; }
@@ -625,7 +708,7 @@ function sweepFigures() {
   for (const [k, f] of figs) {
     if (f.seen === figSeen) continue;
     if (f.root.visible) f.root.visible = false;
-    if (figSeen - f.seen > 3600 || figNow - (f.seenAt ?? figNow) > 60000) { game.engine.scene.remove(f.root); figs.delete(k); }
+    if (figSeen - f.seen > 3600 || figNow - (f.seenAt ?? figNow) > 60000) { dropFigure(f); figs.delete(k); }
   }
   // a member's look nobody wears any more (a restyle, a piece taken off: GDD v1.65) let go after two minutes, with the
   // geometry its build merged for itself (the models' own are shared, and stay) and the pictures it painted for itself
@@ -6242,6 +6325,88 @@ function setLight(L) {
   if (L.key) light.mat.uniforms.uKey.value.set(L.key.base, L.key.step, L.key.origin, 1);
 }
 
+// ── the shadow pass's programs, compiled at the load (the load-times check, test/browser/run.mjs 15c4) ────────────────
+// three.js (r186, WebGLShadowMap) draws every plain caster into the sun's map with one shared depth material, copying
+// each caster's face side and map onto it without marking it changed; it picks a new program for it only when something
+// else forces one (a skinned caster after a plain one, an instanced one, a clone of its own), and then the variant of
+// whichever caster came first. So which depth programs got compiled, and when, followed the order the shadow pass met
+// the casters in: what stood in the sun's frustum, which people were in the scene. The browser check's count on the
+// fourth trip read 82 or 83 as it happened (Thornwick's watermill, a mapped front-faced kit piece, the first plain caster
+// after a figure on one trip, not on another), and in play that was a compile mid-walk. And Luminati's swap compiles
+// its level's programs and primes its depth programs (Game._compileScene, ShadowCasters.primeShadowPrograms) before
+// our art is stood in it (placeEnv: the kit's pieces, the cards), so a kit piece's own programs compiled when it first
+// came into view. Now, once our art stands (warmOurs): every program of the scene compiled, then one shadow-only proxy a
+// depth variant of the scene's casters (keyed as three derives the program), each marking its depth material changed as
+// it's drawn, so each variant's program is compiled by that frame, behind the overlay; and a figure's meshes do the
+// same at their first shadow draw (figureFor: their programs with the figure, not when the order turns them up).
+const SHADOW_SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+let depthPrimer = null, warmStat = null;   // (warmStat, loadStats: the last warm-up's ms and depth variants)
+/** (WebGLShadowMap getDepthMaterial) what of a caster's material its depth program is keyed by: the mesh's custom depth
+ *  material (by its program, not itself), else its own clone of three's (alpha-tested and the like) or the shared one;
+ *  each given the material's face side, map, alpha map and test, displacement and clipping */
+function depthVariant(m, dm) {
+  const own = !!((m.displacementMap && m.displacementScale !== 0) || ((m.alphaMap || m.map) && m.alphaTest > 0) || m.alphaToCoverage || m.clipShadows);
+  const kind = dm ? `${dm.type}/${dm.customProgramCacheKey()}/${dm.depthPacking ?? ''}/${dm.defines ? JSON.stringify(dm.defines) : ''}` : own ? 'own' : 'shared';
+  const side = m.shadowSide ?? SHADOW_SIDE[m.side];
+  return `${kind}:${side}:${m.map ? 'm' + m.map.channel : ''}:${m.alphaMap ? 'a' + m.alphaMap.channel : ''}:${m.alphaTest > 0 || m.alphaToCoverage ? 't' : ''}:${m.displacementMap ? 'd' : ''}:${m.clipShadows && m.clippingPlanes ? m.clippingPlanes.length + (m.clipIntersection ? 'i' : 'u') : ''}`;
+}
+/** (a caster's onBeforeShadow, once a material: three picks the program of this caster's own variant) */
+function freshDepth(renderer, object, camera, shadowCamera, geometry, depthMaterial) {
+  depthMaterial.needsUpdate = true;
+  const u = object.userData; u.depthMarks = (u.depthMarks || 0) + 1;
+  if (u.depthMarks >= (Array.isArray(object.material) ? object.material.length : 1)) { delete object.onBeforeShadow; delete u.depthMarks; }
+}
+/** one shadow-only proxy a depth variant of the plain, instanced, point and line casters under root (skinned ones: a
+ *  figure's own, freshDepth); `drawn` once a frame's sun pass has drawn every one */
+function primeDepth(root, lights) {
+  const best = new Map();
+  root.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine) || !o.castShadow || !o.geometry || o.isSkinnedMesh || o.isBatchedMesh) return;
+    const g = o.geometry, dm = o.customDepthMaterial, mats = [].concat(o.material);
+    if (!mats.some((m) => m && m.visible)) return;
+    let key = o.isInstancedMesh ? `I${o.instanceColor ? 'c' : ''}${o.morphTexture ? 'm' : ''}` : o.isPoints ? 'P' : o.isLine ? `L${o.isLineSegments ? 's' : o.isLineLoop ? 'l' : ''}` : 'M';
+    key += `|${Object.keys(g.attributes).sort().join(',')}|${Object.keys(g.morphAttributes).sort().join(',')}`;
+    for (const m of mats) key += m && m.visible ? '|' + depthVariant(m, dm) : '|-';
+    const n = g.index ? g.index.count : (g.attributes.position?.count ?? 0), had = best.get(key);
+    if (!had || n < had.n) best.set(key, { o, n });
+  });
+  const group = new THREE.Group(), proxies = [], shadowOnly = (fr) => lights.some((L) => L.shadow?.getFrustum?.() === fr);
+  group.name = 'ember:depthPrimer'; group.position.set(0, -1000, 0);   // (far under the world: the sun's map clips it)
+  let drawn = 0;
+  const seen = function () { if (!this.userData.primed) { this.userData.primed = true; drawn++; } };
+  for (const { o } of best.values()) {
+    const p = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, o.material, 1) : o.isPoints ? new THREE.Points(o.geometry, o.material) : o.isLineSegments ? new THREE.LineSegments(o.geometry, o.material) : o.isLineLoop ? new THREE.LineLoop(o.geometry, o.material) : o.isLine ? new THREE.Line(o.geometry, o.material) : new THREE.Mesh(o.geometry, o.material);
+    if (o.isInstancedMesh && o.instanceColor) p.setColorAt(0, new THREE.Color(1, 1, 1));
+    if (o.isInstancedMesh && o.morphTexture) p.morphTexture = o.morphTexture;
+    if (o.customDepthMaterial) p.customDepthMaterial = o.customDepthMaterial;
+    p.castShadow = true; p.receiveShadow = false; p.frustumCulled = true; p.intersectsFrustum = shadowOnly;   // (the sun's pass alone, whatever its frustum)
+    p.onBeforeShadow = freshDepth; p.onAfterShadow = seen;
+    group.add(p); proxies.push(p);
+  }
+  return { object: group, count: proxies.length, get drawn() { return drawn >= proxies.length; },
+    dispose() { group.removeFromParent(); for (const p of proxies) if (p.isInstancedMesh) { p.morphTexture = null; p.dispose(); } proxies.length = 0; } };   // (an instanced proxy's own buffers; the morph texture is the caster's)
+}
+function dropDepthPrimer() { if (depthPrimer) { depthPrimer.dispose(); depthPrimer = null; } }
+/** our art's programs, once it stands in a level: every one of the scene's (those compiled before only looked up), and
+ *  the depth programs, drawn by one frame behind the overlay (the primer stays till a frame of the sun's pass has drawn
+ *  it: none while the shadows are off) */
+async function warmOurs() {
+  if (!game?.engine) return;
+  const t0 = performance.now();
+  try {
+    await game._compileScene();
+    const tc = performance.now();
+    dropDepthPrimer();
+    const sun = game.lighting?.sun; if (!sun) return;
+    depthPrimer = primeDepth(game.engine.scene, [sun]);
+    game.engine.scene.add(depthPrimer.object);
+    const n = depthPrimer.count;
+    await game._frames(1);
+    if (depthPrimer?.drawn) dropDepthPrimer();
+    warmStat = { ms: Math.round(performance.now() - t0), compile: Math.round(tc - t0), variants: n };
+  } catch (err) { console.warn('[luminati] warming our art:', err); }
+}
+
 // ── the menu's Quality (above: quality) ───────────────────────────────────────────────────────────────────────────
 // applied at once and at every level built (settings()); a change of shadow type or light count recompiles the lit
 // programs once, three.js seeing the change
@@ -7026,10 +7191,11 @@ const api = {
   },
   /** (for checks) Luminati's game */
   get game() { return game; },
-  /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU */
+  /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
+   * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
     const R = game?.engine?.renderer;
-    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats };
+    return { swap: game?.loadStats?.lastSwap ?? null, programs: R?.info?.programs?.length ?? 0, geometries: R?.info?.memory?.geometries ?? 0, textures: R?.info?.memory?.textures ?? 0, kept: shelf.size, ahead: prep ? (prep.done ? 'ready' : 'building') : '', last: lastWay, city: cityStats, warm: warmStat };
   },
   /** build a level (the sim's world, converted), then stand our art in it; resolves when it's drawn (false: another
    * load was asked for meanwhile, and this level isn't the one shown) */
@@ -7048,6 +7214,8 @@ const api = {
     // level under another's key). A load overtaken while it waited never runs.
     building = shelf.swap(key, async ({ back, keep }) => {
       let left = null;
+      dropDepthPrimer();   // (never set aside with the level left)
+      if (game) dropActorPools();   // (the level left's people drawn as their atlases: dropActorPools)
       if (!game) { await boot(lv); lastWay = 'built'; }
       else {
         const ahead = !back && prep && prep.key === key ? prep : null; if (ahead) prep = null;
@@ -7071,11 +7239,13 @@ const api = {
         api.settings({ dof });
         skyFor(lv, region);
       }
+      let warm = true;
       if (id === levelId && back && back.envKey === envKey) {   // its art as it was: stood back in
         dropEnv(envSprites, KIT_MADE);
         envSprites = back.env; KIT_MADE = back.made;
         for (const o of envSprites) { game.engine.scene.add(o); o.update?.(0, game.engine.camera); }
         curEnvKey = envKey;
+        warm = false;   // (its programs, our art's and the depth variants, compiled when it was first built: warmOurs then)
       } else {
         if (back) dropEnv(back.env, back.made);
         if (id === levelId) await placeEnv(sprites, region);
@@ -7083,6 +7253,7 @@ const api = {
         if (id === levelId) curEnvKey = envKey;
         else { dropEnv(envSprites, KIT_MADE); envSprites = []; KIT_MADE = new Map(); curEnvKey = ''; }
       }
+      if (id === levelId && warm) await warmOurs();
       return left;
     });
     try { await building; sweepSheets(); } finally { loading = shelf.busy; }
@@ -7139,6 +7310,7 @@ const api = {
    */
   frame(f) {
     if (!game || !game.engine) return;
+    if (depthPrimer?.drawn) dropDepthPrimer();   // (warmOurs: its depth programs compiled)
     brightHour = f.bright > 0 ? f.bright : 1;
     cam.x = f.focus[0]; cam.y = f.focus[1]; cam.z = f.focus[2]; cam.ppu = f.ppu;
     if (Number.isFinite(f.hour) && Math.abs((game.lighting?.timeOfDay ?? -1) - f.hour) > 0.004) game.setTime(f.hour);
@@ -7474,6 +7646,10 @@ const api = {
   /** stand the converter's art again (a chest opened, a shrine used: hybrid.js), the level kept */
   // (its key once all of it stands: a load overtaking it files the level as having none, not as having all)
   sprites(list) { if (game) { const k = envKeyOf(list), id = levelId; curEnvKey = ''; placeEnv(list, envRegion).then(() => { if (id === levelId) curEnvKey = k; }); } },
+  /** (phase 2, ?motion=arpg) a figure's weapon hands as world.js handFigure keeps them: { slots: [{ name: 'r' | 'l' }], buf,
+   *  n, i, frame } (buf: HAND_N frames a slot of tip x, y, grip x, y in CSS px from its foot point on the screen, and the
+   *  tip's depth toward the camera; i the next to be written), or null */
+  hands(key) { const f = figs.get(key); return f && f.hand && f.hand.n && f.seen === figSeen ? f.hand : null; },
   /** (for checks) a world point on the screen, CSS px, through this camera */
   project(x, y, z) {
     if (!game) return null;

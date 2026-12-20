@@ -2243,7 +2243,26 @@ async function onKayKit(made, rig, load) {
 export async function buildCreature(spec, load) {
   const { root, clips } = KINDS[spec.kind](spec);
   if (spec.rig && load) return onKayKit({ root, clips, kind: spec.kind }, spec.rig, load);
+  // (a second flinch and fall, the creature's own mirrored: the ARPG motion prototype's, ?motion=arpg, which picks one or
+  // the other by the side the blow came from; nothing else plays them, so the atlases are as they were)
+  const by = new Map(); root.traverse((o) => { if (o.isBone) by.set(o.name, o); });
+  for (const n of ['Hit', 'Death']) { const c = clips.find((q) => q.name === n); if (c && !clips.some((q) => q.name === n + '2')) clips.push(mirrorClip(c, n + '2', by)); }
   return { root, mixer: new THREE.AnimationMixer(root), clips, frame: null, creature: spec.kind };
+}
+/** a clip mirrored left for right (a creature built in code: its bones' rests unturned, x across it, a side's bones named
+ *  with 1 and the other's with -1: armU1 / armU-1, leg10 / leg-10): each track on its mirror bone, a turn reflected in
+ *  the x = 0 plane ((x, y, z, w) → (x, −y, −z, w)) and an offset's x negated; a bone with no mirror (the spine, a tail)
+ *  reflected on itself @param {THREE.AnimationClip} c @param {string} name @param {Map<string, THREE.Object3D>} by */
+export function mirrorClip(c, name, by) {
+  const other = (b) => { const m = b.includes('-1') ? b.replace('-1', '1') : b.replace(/^([^\d-]+)1/, '$1-1'); return m !== b && by.has(m) ? m : b; };
+  const tracks = c.tracks.map((t) => {
+    const [b, prop] = t.name.split('.'), m = other(b), v = Float32Array.from(t.values);
+    if (prop === 'quaternion') for (let i = 0; i < v.length; i += 4) { v[i + 1] = -v[i + 1]; v[i + 2] = -v[i + 2]; }
+    else if (prop === 'position') { const b0 = by.get(b)?.position, b1 = by.get(m)?.position;
+      if (b0 && b1) for (let i = 0; i < v.length; i += 3) { v[i] = b1.x - (v[i] - b0.x); v[i + 1] = b1.y + (v[i + 1] - b0.y); v[i + 2] = b1.z + (v[i + 2] - b0.z); } }
+    return new t.constructor(`${m}.${prop}`, Float32Array.from(t.times), v);
+  });
+  return new THREE.AnimationClip(name, c.duration, tracks);
 }
 /** a pose sampled from KayKit's clips put back on the creature's joints (onKayKit): every moved bone to its place, the
  *  hips' keyed sway scaled to its height @param {THREE.Object3D} root */

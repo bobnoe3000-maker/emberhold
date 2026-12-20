@@ -22,6 +22,7 @@ import { TW, HW, HH, ZH, project, resolveTap } from './iso.js';
 import { buildProps } from './gsprite.js';
 import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
+import { inTell } from '../sim/hazards.js';
 import { motionArpg } from '../render3d/settings.js';
 import { leapAt } from './leap.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
@@ -205,6 +206,8 @@ const PHONE_CSS = 390 / (VIEW_TILES * 16); // an iPhone 13 upright: CSS px per n
 // (on by the URL or the menu's Developer → Prototypes: render3d/settings.js motionArpg)
 const ARPG = typeof location !== 'undefined' && motionArpg();
 const CORPSE_S = 3.5, CORPSE_MAX = 10;
+// (dev, localhost: each swing's blade as the effects drew it this frame, from the foot point: tools/capture/motion.mjs)
+const DEV_BLADES = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export function createRenderer(canvas, sim, input) {
   /** @type {(() => any) | null} */ let ringClock = null;   // the Kingstone's hour (ui/ring.js: the device's clock), for the minimap's old stones
 
@@ -287,7 +290,7 @@ export function createRenderer(canvas, sim, input) {
   // continuous facing, crossfades, time-warped swings, flinches, falls; world.js poseMotion), the slain kept a while; off,
   // the animator alone, as before
   let motion = null;
-  if (ARPG) fetch('./assets/motion/motion.json').then((r) => r.json()).then((t) => { motion = createMotion(sim, t); }).catch((e) => console.warn('[motion]', e));
+  if (ARPG) fetch('./assets/motion/motion.json').then((r) => r.json()).then((t) => { motion = createMotion(sim, t, inTell); }).catch((e) => console.warn('[motion]', e));
   const pickAnim = !ARPG ? pickAnim0 : (u, atl, o) => { const a = pickAnim0(u, atl, o); if (motion) a.mo = motion.step(u, atl, o, a); return a; };
   const corpses = new Map();                           // (?motion=arpg) a slain foe the sim has let go: its last draw, kept CORPSE_S
 
@@ -1130,7 +1133,16 @@ export function createRenderer(canvas, sim, input) {
     // the effects alone, on black (the EMISSIVE plane), for the painter to lay over its world as light: weapon effects
     // over the figures, then the hit sparks
     fx.target({ EMI: sEMI, W: nvw, H: nvh, KEY: fxKey });
-    for (const dr of draws) if (dr.atl && dr.a.atk) fx.weapon(dr.atl, dr.a, dr.fx, dr.fy, dr.h, dr.k);
+    // (?motion=arpg, phase 2: a swing's trail and glint from the model's own hand and the motion's swing, fx.js weaponHand;
+    // without the flag, or a figure with no held piece, from the atlas's anchors as before)
+    const kc = S / (vw / window.innerWidth), blades = DEV_BLADES ? (globalThis.__fxBlades ||= new Map()) : null; if (blades) blades.clear();
+    for (const dr of draws) {
+      if (!dr.atl) continue;
+      const mo = dr.a && dr.a.mo, H = ARPG && mo && mo.st >= 0 && ext && ext.handsOf ? ext.handsOf(dr.u) : null;
+      // (a swing the motion gave up, a dodge's: no trail from the atlas's swing that still runs under it)
+      const b = H ? fx.weaponHand(dr.atl, mo, H, dr.fx, dr.fy, dr.h, dr.k, kc) : dr.a.atk && !(ARPG && mo && mo.st < 0) ? fx.weapon(dr.atl, dr.a, dr.fx, dr.fy, dr.h, dr.k) : null;
+      if (blades && b && dr.u) blades.set(dr.u, b);
+    }
     const fxProj = (x, y) => { const z = heightAt(sim.world, Math.floor(x), Math.floor(y)), q = project(x, y, z); return { sx: ox + q.sx, sy: oy + q.sy, h: z * ZH, key: x + y }; };
     for (const b of sim.world.projectiles || []) if (b.kind) boltFx(b, lerp(b, 'x'), lerp(b, 'y'), b.kind, fxProj);
     boltsLand(clock());
