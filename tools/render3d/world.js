@@ -161,6 +161,23 @@ function farSheetOf(A, k) {
   if (!s) { s = { ...sheetOf(A, k) }; A.sheets.set(key, s); farSheets.add(s); }
   return s;
 }
+/** the actors' sprites let go at a level's change (load): every pool of an atlas's sheets, near and far, its sprites
+ *  disposed and its sheets forgotten (made again as the next level wants them). A sprite draws a copy of its atlas's
+ *  texture, and the atlas is on the GPU while any copy is: a hero's atlas is 23 MB (7392 × 816), and Solmere's crowd
+ *  (the far band, and a stand-in drawn as its atlas while its model builds) brought another one or two to the GPU on
+ *  every visit and kept them for good (memwalk.mjs --city: hero_cleric, _rogue, _barbarian, _mage … a round trip each).
+ *  The atlas itself (its picture and texture, `atlases`) stays: a copy made again uploads it again. */
+function dropActorPools() {
+  for (const A of atlases.values()) {
+    if (!A) continue;
+    for (const sh of A.sheets.values()) {
+      const p = pools.get(sh); if (!p) continue;
+      for (const sp of p) { game.engine.scene.remove(sp); sp.dispose(); }
+      pools.delete(sh); farSheets.delete(sh);
+    }
+    A.sheets.clear();
+  }
+}
 function spriteFor(sheet, n) {
   let p = pools.get(sheet); if (!p) pools.set(sheet, (p = []));
   while (p.length <= n) { const s = new Sprite3D(sheet, { ...SPRITE_OPTS }); s.visible = false; game.engine.scene.add(s); p.push(s); }
@@ -249,7 +266,7 @@ function soulHalo() {
 }
 function figureFor(key, name, T) {
   let f = figs.get(key);
-  if (f && f.name !== name) { game.engine.scene.remove(f.root); figs.delete(key); f = null; }
+  if (f && f.name !== name) { dropFigure(f); figs.delete(key); f = null; }
   if (f) return f;
   const root = cloneSkinned(T.root), mats = [], meshes = [];
   root.traverse((o) => {
@@ -285,6 +302,15 @@ function figureFor(key, name, T) {
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
   game.engine.scene.add(root); figs.set(key, f);
   return f;
+}
+/** a figure let go: out of the scene, with what its copy made for itself, its materials (figureFor clones them) and its
+ *  skeletons' bone textures (cloneSkinned makes a skeleton a copy: each a float texture on the GPU, never freed when a
+ *  figure was only taken out of the scene: memwalk.mjs --city, a dozen a round trip to Solmere) */
+function dropFigure(f) {
+  game.engine.scene.remove(f.root);
+  f.mixer.stopAllAction(); f.mixer.uncacheRoot(f.root);
+  for (const q of f.mats) q.m.dispose();
+  f.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); });
 }
 // ── Furnace Nine's stack smoke (docs/art-critic-pass-reach-fx.md; the owner: "has smoke as solid geometry that doesn't
 // drift") ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -626,7 +652,7 @@ function sweepFigures() {
   for (const [k, f] of figs) {
     if (f.seen === figSeen) continue;
     if (f.root.visible) f.root.visible = false;
-    if (figSeen - f.seen > 3600 || figNow - (f.seenAt ?? figNow) > 60000) { game.engine.scene.remove(f.root); figs.delete(k); }
+    if (figSeen - f.seen > 3600 || figNow - (f.seenAt ?? figNow) > 60000) { dropFigure(f); figs.delete(k); }
   }
   // a member's look nobody wears any more (a restyle, a piece taken off: GDD v1.65) let go after two minutes, with the
   // geometry its build merged for itself (the models' own are shared, and stay) and the pictures it painted for itself
@@ -7133,6 +7159,7 @@ const api = {
     building = shelf.swap(key, async ({ back, keep }) => {
       let left = null;
       dropDepthPrimer();   // (never set aside with the level left)
+      if (game) dropActorPools();   // (the level left's people drawn as their atlases: dropActorPools)
       if (!game) { await boot(lv); lastWay = 'built'; }
       else {
         const ahead = !back && prep && prep.key === key ? prep : null; if (ahead) prep = null;
