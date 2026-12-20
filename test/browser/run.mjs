@@ -1180,6 +1180,40 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       JSON.stringify(cast) + (errs.length ? ' · ' + errs.join(' | ') : ''));
   }
 }
+// 15c3b. The ARPG motion prototype (?motion=arpg, src/render/motion.js, docs/arpg-motion-proposal.md): a real fight on the
+// Stage (the Old Barrows, the right party at 4 against the Ashbound's pack) with the models posed by motion.js's layers (its clips from
+// assets/motion in), swings landing and the slain thrown and left lying, no page errors
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(`${base}/index.html?dev&manual&notitle&scene=stage&show=fx&site=barrows&floor=0&room=big&lv=4&foes=minion,rogue,mage,warrior&quiet=0&world=on&motion=arpg`, { waitUntil: 'commit' });
+    await p.waitForFunction(() => typeof globalThis.__frame === 'function', null, { timeout: 120000 * SLOW });
+    await p.evaluate(async (ms) => { const end = performance.now() + ms; while (performance.now() < end && !(globalThis.__stage && globalThis.__stage.ready)) { for (let i = 0; i < 4; i++) globalThis.__frame(16); await new Promise((r) => setTimeout(r, 30)); } }, 120000 * SLOW);   // (the Stage readies on the frames the manual clock is given)
+    const mo = await p.evaluate(async (ms) => {
+      const sim = globalThis.__sim, end = performance.now() + ms; let i = 0, slain = 0, posed = 0, lying = 0, swings = 0, s0 = null;
+      const seen = new Set();
+      sim.bus.on('combat', (e) => { if (e.t === 'hit') swings++; });
+      while (performance.now() < end && !(slain >= 2 && posed >= 3 && lying > 0)) {
+        globalThis.__lumDraw = i++ % 3 === 0; globalThis.__frame(1000 / 30);
+        const L = globalThis.__lumFigs; if (!L) { await new Promise((r) => setTimeout(r, 0)); continue; }
+        if (s0 === null) s0 = L.stats().samples;
+        for (const e of sim.world.enemies || []) if (e.hp <= 0 && !seen.has(e)) { seen.add(e); slain++; }
+        posed = 0; for (const f of L.figs.values()) if (f.mb && f.mb.has && f.root.visible) posed++;
+        // a body the sim has let go, still drawn (the slain kept lying a while)
+        const live = new Set((sim.world.enemies || []).map((e) => globalThis.__figKeyOf(e)));
+        lying = 0; for (const e of seen) { const f = L.figs.get(globalThis.__figKeyOf(e)); if (f && f.root.visible && !live.has(globalThis.__figKeyOf(e))) lying++; }
+        if (i % 6 === 0) await new Promise((r) => setTimeout(r, 0));
+      }
+      globalThis.__lumDraw = true;
+      return { on: !!globalThis.__lumFigs?.motion, slain, posed, lying, hits: swings, samples: (globalThis.__lumFigs?.stats().samples || 0) - (s0 || 0), t: +sim.state.t.toFixed(1), figErr: globalThis.__world3d?.world?.stats.figErr || '' };
+    }, 240000 * SLOW);
+    await ctx.close(); await b.close();
+    check('motion: ?motion=arpg poses a real fight\'s models by its layers (Barrows, the right party at 4): blows land, the slain are thrown and left lying a while, no page errors',
+      mo.on && mo.posed >= 3 && mo.samples > 0 && mo.hits > 0 && mo.slain >= 2 && mo.lying > 0 && !mo.figErr && errs.length === 0, JSON.stringify(mo) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+  }
+}
 // 15c4. Load times (the owner, 2026-11-11: "Load times from town to the main map takes up to 5-6 seconds"): Thornwick's
 // overland built ahead while you stand in the square (world.js prepare) and taken by the trip out; the trip back finds
 // Thornwick set aside and re-attaches it, as does the next trip out the overland, building nothing; and no shader
