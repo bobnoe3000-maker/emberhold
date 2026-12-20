@@ -98,9 +98,10 @@ export function flingAt(t, dist, lift) {
 /** a crossfade's weight s into it @param {number} t @param {number} dur */
 export const fadeW = (t, dur) => (dur <= 0 ? 1 : smooth(t / dur));
 
-// the crossfades' lengths (s): into a swing fast (0.06 s whipped the hand from a stance to the swing's start faster than the
-// strike itself, 272 against 200: 0.12 s, and the swing begins half way up, START), out of it slower
-export const FADE = { start: 0.1, stop: 0.14, swingIn: 0.12, swingOut: 0.16, idle: 0.2, death: 0.08, own: 0.12 };
+// the crossfades' lengths (s): into a swing over half its wind-up (swingIn × the time to the blow: at 0.06 s, then 0.12, the
+// hand whipped out of the stance faster than the strike itself, 272 and 280 against 200 and 246; the swing begins half way
+// up its raise, START), out of it slower
+export const FADE = { start: 0.1, stop: 0.14, swingIn: 0.55, swingOut: 0.16, idle: 0.2, death: 0.08, own: 0.12 };
 const LEAN_MAX = 0.16, LEAN_K = 0.0026, HIT_LEAN = 0.22, STAGGER_LEAN = 0.34;   // radians; LEAN_K a tile/s² of acceleration
 const KNOCK = 0.16, KNOCK_HEAVY = 0.42;   // tiles
 const DEATH_B = 0.75;                     // s Death_B's last 70 % is played over
@@ -240,7 +241,7 @@ export function createMotion(sim, table) {
         const uu = swingU(ts, swing.T, swing.tm);
         if (moving && walkK) { put(walkK[0], span(walkK, ((s.ph % 1) + 1) % 1), 1, 0); put(swing.k[0], uu, 1, 1); key = `swing+walk:${s.atkN}`; }
         else { put(swing.k[0], uu, 1, 0); key = `swing:${s.atkN}`; }
-        fade = FADE.swingIn;
+        fade = swing.T * FADE.swingIn;                              // (the crossfade out of the stance is the wind-up's first half)
       } else if (moving && walkK) {
         put(walkK[0], span(walkK, ((s.ph % 1) + 1) % 1), 1, 0); key = 'walk'; fade = s.lastKey && s.lastKey.startsWith('swing') ? FADE.swingOut : FADE.start;
       } else {
