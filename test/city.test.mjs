@@ -291,8 +291,8 @@ test('the Homeward Scroll works in the city: home to the town of the land you ca
   }
 });
 
-test('the save: v61, a save made in the city comes back in the city where the hero stood; a v60 save loads as it is; a newer one is refused', () => {
-  assert.equal(SAVE_VERSION, 61);
+test('the save: v61 (or later), a save made in the city comes back in the city where the hero stood; a v60 save loads as it is; a newer one is refused', () => {
+  assert.ok(SAVE_VERSION >= 61);   // (v62: the Action-RPG rules' flag, arpg.test.mjs)
   const sim = inCity(9, 'tidemark'); sim.state.counters.gold = 300; put(sim, 270.5, 145.5); sim.tick();
   const snap = JSON.parse(JSON.stringify(sim.snapshot()));
   assert.equal(snap.scene, 'city'); assert.equal(snap.region, 'tidemark'); assert.ok(snap.reached.includes('solmere'));
@@ -304,9 +304,9 @@ test('the save: v61, a save made in the city comes back in the city where the he
   assert.equal(JSON.stringify(back.snapshot().party), JSON.stringify(snap.party));
   // a v60 save (no city in it) loads as it is: no migration
   const old = JSON.parse(JSON.stringify(createSim(9, undefined, { scene: 'town', region: 'vale' }).snapshot()));
-  const m60 = migrate({ version: 60, savedAt: 2, data: old }); assert.equal(m60.version, 61); assert.deepEqual(m60.data, old);
+  const m60 = migrate({ version: 60, savedAt: 2, data: old }); assert.equal(m60.version, SAVE_VERSION); assert.deepEqual(m60.data, old);
   const r = createSim(9); r.restore(m60.data); assert.equal(r.state.scene, 'town'); assert.equal(r.world.name, 'Thornwick');
-  // a build reads only its own version or older: v62 here is refused, as a build at 60 refuses this v61
+  // a build reads only its own version or older: the next one is refused, as a build at 60 refuses a v61
   assert.equal(migrate({ version: SAVE_VERSION + 1, savedAt: 3, data: snap }), null);
 });
 

@@ -1247,6 +1247,34 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await b.close();
   }
 }
+// 15c3d. The sim's Action-RPG rules beside it (a PROTOTYPE, sim/arpg.js, docs/arpg-motion-proposal.md §7 phases 3 and 4):
+// Developer → Prototypes → Action-RPG rules (sim), on: the slot saved, the page reloaded, the setting kept on this device
+// and handed to the sim as its 'arpg' command (state.arpg, saved in the slot); off again the same way
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    const flip = async () => {
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const was = await p.locator('#title [data-k="rules"]').getAttribute('aria-checked');
+      await Promise.all([p.waitForEvent('load', { timeout: 60000 * SLOW }), p.locator('#title [data-k="rules"]').click()]);
+      await booted(p);
+      await p.waitForFunction(() => !!globalThis.__sim, null, { timeout: 60000 * SLOW });
+      await p.waitForFunction(() => globalThis.__sim.state.tick > 2, null, { timeout: 60000 * SLOW });   // (the command is taken on the first tick)
+      return { was, url: p.url(), stored: await p.evaluate(() => JSON.parse(localStorage.getItem('emberfall.graphics') || '{}').rules), sim: await p.evaluate(() => globalThis.__sim.state.arpg), kept: await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '') };
+    };
+    await p.goto(`${base}/index.html?slot=3&notitle&dev`); await booted(p);
+    await p.evaluate(() => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Ruler' }); for (let i = 0; i < 3; i++) s.tick(); } });
+    const on = await flip(), off = await flip();
+    check('rules: the menu\'s Developer → Prototypes turns the sim\'s Action-RPG rules on (saved, reloaded, kept on this device, the sim told by its command) and off again, no page errors',
+      on.was === 'false' && on.stored === 'arpg' && on.sim === true && !/rules=/.test(on.url) && on.kept === 'Ruler'
+        && off.was === 'true' && off.stored === 'classic' && off.sim === false && errs.length === 0,
+      JSON.stringify({ on, off }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    await b.close();
+  }
+}
 // 15c4. Load times (the owner, 2026-11-11: "Load times from town to the main map takes up to 5-6 seconds"): Thornwick's
 // overland built ahead while you stand in the square (world.js prepare) and taken by the trip out; the trip back finds
 // Thornwick set aside and re-attaches it, as does the next trip out the overland, building nothing; and no shader
