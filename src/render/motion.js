@@ -111,6 +111,9 @@ const DODGE_S = 0.36, DODGE_GAP = 1.0, DODGE_LOOK = 0.4;
 // after it at NPC_TURN octants a second (180°/s, eased: the head leads)
 const LOOK_R = 4.5, NPC_TURN = 4, NPC_EASE = 5;
 const GLANCE_S = 1.8, GLANCE_EVERY = 7, GLANCE_A = 1.1, GLANCE_W = 0.8;   // (idle, nobody near: a glance aside)
+// (the Action-RPG rules, sim/arpg.js: a pack woken turns its heads to the company together, ALERT_S long; a cut swing
+// blends out over CUT_FADE s)
+const ALERT_S = 1.1, CUT_FADE = 0.1;
 // (phase 2) a shooter's aim and a caster's channel from READY_FAR s before its next shot (a melee stance's ready from 0.45)
 const READY_NEAR = 0.45, READY_FAR = 0.9;
 const NO_TUNE = Object.freeze({});
@@ -135,7 +138,13 @@ export function createMotion(sim, table, inTell = null) {
   const st = new WeakMap();
   const hits = [];                       // the last blows (the sim's 'hit' events): where, from where, how hard
   let lastNow = 0;
+  // (the Action-RPG rules' events, sim/arpg.js, with them on: a swing the stick cut, a foe staggered, a pack woken; each
+  // kept by the unit's id until its next pose reads it)
+  const cuts = new Map(), stags = new Map(), alerts = new Map();
   sim.bus.on('combat', (e) => {
+    if (e.t === 'cut') { cuts.set(e.id, lastNow); return; }
+    if (e.t === 'stagger') { stags.set(e.id, e.secs || 0); return; }
+    if (e.t === 'alert') { if (alerts.size > 64) alerts.clear(); if (e.pack) for (const id of e.pack) alerts.set(id, lastNow); return; }
     if (e.t !== 'hit') return;
     hits.push({ x: e.x, y: e.y, ax: e.ax, ay: e.ay, crit: !!e.crit, heavy: !!e.heavy, boss: !!e.boss, amount: e.amount || 0, at: lastNow });
     if (hits.length > 48) hits.splice(0, hits.length - 48);
@@ -146,6 +155,8 @@ export function createMotion(sim, table, inTell = null) {
     for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (lastNow - h.at > 500) break; const d = Math.hypot(h.x - u.x, h.y - u.y); if (d < bd) { bd = d; best = h; } }
     return best;
   };
+  /** the company's nearest standing member to u */
+  const nearestOf = (u) => { let best = null, bd = 1e9; for (const m of sim.state.party) { if (m.dead || m.down) continue; const d = Math.hypot(m.x - u.x, m.y - u.y); if (d < bd) { bd = d; best = m; } } return best; };
   const partyHas = (u) => { for (const m of sim.state.party) if (m === u) return true; for (const m of sim.world.allies || []) if (m === u) return true; return false; };
 
   /** a unit's state, made once */
@@ -225,6 +236,7 @@ export function createMotion(sim, table, inTell = null) {
       if (!k) { const opts = [A.k.attack, A.k.attack2, A.x && A.x.third ? whole(A.x.third) : null].filter(Boolean); k = opts[s.swingN++ % opts.length]; }
       if (k) { const sw = heavy || cast ? SWING.heavy : SWING.light; s.atk = { t0: now, k, T: sw.T, tm: { ...timingOf(A, k), hold: sw.hold, rec: sw.rec } }; }
     }
+    if (cuts.size && cuts.has(u.id)) { cuts.delete(u.id); if (s.atk) { s.atk = null; s.cutFade = true; } }
     if ((u.hitN || 0) !== s.hitN) {
       s.hitN = u.hitN || 0;
       const h = blowOn(u); let dx = 0, dy = 0;
@@ -236,6 +248,13 @@ export function createMotion(sim, table, inTell = null) {
       s.hit = { t0: now, dx, dy, big, v: A.x && A.x.mirror ? side : (s.hitV ^= 1) };
       s.kn = { t0: now, dx, dy, dist: (big ? KNOCK_HEAVY : KNOCK) * size * tk('knock') };
       s.lastBlow = { dx, dy, big, over: h && u.maxHp ? h.amount / u.maxHp : 0 };
+    }
+    if (stags.size && stags.has(u.id)) {
+      const secs = stags.get(u.id); stags.delete(u.id);
+      if (!o.dead && secs > 0) {
+        if (!s.hit || now - s.hit.t0 > 200) { const F = fwdOf(s.dir); s.hit = { t0: now, dx: -F.x, dy: -F.y, big: true, v: s.hitV ^= 1 }; }
+        s.hit.big = true; s.hit.hold = Math.max(0.55, secs);
+      }
     }
     if (o.dead && !s.death) {
       const b = s.lastBlow, size = (u.boss ? 0.15 : u.elite ? 0.6 : 1) * tk('fling'), F = fwdOf(s.dir);
@@ -298,11 +317,13 @@ export function createMotion(sim, table, inTell = null) {
       if (s.roar) { const t = (now - s.roar.t0) / 1000; if (t > 0.8 || s.atk) s.roar = null; else put(A.x.taunt, clamp01(t / 0.9), Math.min(1, t / 0.1, (0.8 - t) / 0.15), moving ? 1 : 0); }
       // a blow taken: the flinch over everything (the upper body while it runs or swings), a stagger for a heavy one
       if (s.hit) {
-        const H = s.hit, t = (now - H.t0) / 1000, dur = H.big ? 0.55 : 0.34;
+        const H = s.hit, t = (now - H.t0) / 1000, dur = H.hold || (H.big ? 0.55 : 0.34);
         if (t > dur) s.hit = null;
         else {
           const hk = H.v && A.x && A.x.hitB ? whole(A.x.hitB) : A.k.hit;
-          if (hk) put(hk[0], span(hk, t / dur), Math.min(1, t / 0.06, (dur - t) / 0.14) * (s.atk ? 0.45 : 1) * Math.min(1, tk('flinch')), moving || s.atk ? 1 : 0);   // (in over 60 ms: at 40, a bone jumped 87° in a frame)
+          // (a stagger, the rules': the flinch up to its peak, held there, then out over its last quarter second)
+          const hu = H.hold ? (t < dur - 0.25 ? 0.45 * Math.min(1, t / 0.15) : 0.45 + 0.55 * clamp01((t - dur + 0.25) / 0.25)) : t / dur;
+          if (hk) put(hk[0], span(hk, hu), Math.min(1, t / 0.06, (dur - t) / 0.14) * (s.atk ? 0.45 : 1) * Math.min(1, tk('flinch')), moving || s.atk ? 1 : 0);   // (in over 60 ms: at 40, a bone jumped 87° in a frame)
           const lean = (H.big ? STAGGER_LEAN : HIT_LEAN) * tk('lean') * Math.min(1, t / 0.05) * (1 - smooth((t - 0.05) / (dur - 0.05)));
           lx += H.dx * lean; lz += H.dy * lean;
         }
@@ -313,6 +334,7 @@ export function createMotion(sim, table, inTell = null) {
       lx += ax * cap; lz += ay * cap;
     }
     if (n === 0) return null;
+    if (s.cutFade) { s.cutFade = false; fade = Math.min(fade, CUT_FADE); }
     if (key !== s.cutKey) { s.cutKey = key; s.cut++; s.cutT = now; s.fade = s.cut === 1 ? 0 : fade; }
     s.lastKey = key;
     mo.d = ((s.dir % 8) + 8) % 8; mo.n = n; mo.lx = lx; mo.lz = lz; mo.ox = ox / 2; mo.oz = oz / 2; mo.oy = oy / 2;   // (Luminati's units: half a tile)
@@ -325,6 +347,12 @@ export function createMotion(sim, table, inTell = null) {
     const P = sim.state.player, near = civil && !o.moving && !o.dead && P && Math.hypot(P.x - o.x, P.y - o.y) < LOOK_R;
     s.look += ((near ? 1 : 0) - s.look) * (1 - Math.exp(-dt * 6));
     mo.hk = s.look > 0.01 ? s.look : 0; if (mo.hk) { mo.hx = (P.x - o.x) / 2; mo.hz = (P.y - o.y) / 2; }
+    // (a pack woken, the rules': every one of it turns its head to the nearest of the company, together)
+    else if (alerts.size && alerts.has(u.id) && !o.dead) {
+      const t = (now - alerts.get(u.id)) / 1000, M = nearestOf(u);
+      if (t > ALERT_S || !M) alerts.delete(u.id);
+      else { mo.hk = Math.sin(Math.PI * clamp01(t / ALERT_S) ** 0.7); mo.hx = (M.x - o.x) / 2; mo.hz = (M.y - o.y) / 2; }
+    }
     // (nobody near: a glance aside now and then, GLANCE_S long every GLANCE_EVERY s, each on its own beat by its seed, to
     // either side by turns: the head alone, the body staying put)
     else if (civil && !o.moving && !o.dead) {

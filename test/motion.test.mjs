@@ -146,3 +146,24 @@ test('the animator plays a swing: a new atkN starts its clip, light, heavy and b
     assert.ok(b.frame >= clips[key].start && b.frame < clips[key].start + clips[key].len);
   }
 });
+
+test('the Action-RPG rules\' events, drawn: a cut swing blends out at once; a stagger holds the flinch; a woken pack looks at the company', () => {
+  const { sim, M, atlas, emit } = rig();
+  const h = { id: 'you', cls: 'fighter', hp: 50, x: 5, y: 5, atkN: 0, hitN: 0 }; sim.state.party = [h];
+  const knight = { name: 'hero_knight', meta: atlas.meta };
+  let now = 1000; const fr = (u, at, a = { dir: 2, frame: 0, ck: 'idle', cu: 0 }) => { now += 1000 / 60; return M.step(u, at, { now, x: u.x, y: u.y, moving: false, facing: true, faceX: 1, faceY: 0 }, a); };
+  fr(h, knight); h.atkN++; h.atkKind = 'heavy'; let mo = null; for (let i = 0; i < 5; i++) mo = fr(h, knight);
+  assert.ok(/Attack/.test(mo.L[0].c), `swinging: ${mo.L[0].c}`); const c0 = mo.cut;
+  emit({ t: 'cut', id: 'you', x: 5, y: 5 }); mo = fr(h, knight);
+  assert.ok(!/Attack/.test(mo.L[0].c) && mo.cut === c0 + 1 && mo.fade <= 0.1, `cut: ${mo.L[0].c}, fade ${mo.fade}`);
+  // a stagger of 1.2 s: the flinch still on (held) a second in, where a plain heavy flinch is over at 0.55 s
+  const e = { id: 4, kind: 'minion', hp: 10, maxHp: 10, x: 7, y: 5, atkN: 0, hitN: 0 }; sim.world.enemies.push(e);
+  fr(e, atlas); emit({ t: 'hit', x: 7, y: 5, ax: 5, ay: 5, amount: 3, heavy: true }); e.hitN++; emit({ t: 'stagger', id: 4, x: 7, y: 5, secs: 1.2 });
+  let held = 0; for (let i = 0; i < 66; i++) { mo = fr(e, atlas); if (i > 50 && mo.L.slice(0, mo.n).some((l) => /Hit/.test(l.c) && l.w > 0.5)) held++; }
+  assert.ok(held > 10, `held ${held} frames past 0.85 s`);
+  // a woken pack: its head turned to the hero, then let go
+  emit({ t: 'alert', id: 4, x: 7, y: 5, pack: [4] }); let most = 0;
+  for (let i = 0; i < 40; i++) { mo = fr(e, atlas); if (mo.hk > most) { most = mo.hk; assert.ok(mo.hx < 0); } }
+  assert.ok(most > 0.9, `looks ${most.toFixed(2)}`);
+  for (let i = 0; i < 60; i++) mo = fr(e, atlas); assert.equal(mo.hk, 0);
+});
