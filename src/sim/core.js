@@ -146,6 +146,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     trials: {},                       // class trials the company has done: { [cls]: 1 } for the 6s, { [cls + '12']: 1 } for the 12s, { [cls + '24']: 1 } the 24s (quests.js; skills.js unlocks)
     reached: new Set(['thornwick']),  // the towns you've stood in (coach.js): where the Guild's coach will take you
     deep: { best: 0 },                // (v59, T5) the Undervaults: the deepest floor reached (1 its first; docs/ember-throne-plan.md §6)
+    arpg: false,                      // (v62, a PROTOTYPE) the Action-RPG rules (arpg.js): the 'arpg' command, from the device's setting
   };
   clock = state;
   if (curScene === 'overland') placeRoad(world, state);   // (the first build ran before the state existed)
@@ -315,7 +316,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
   function integrate() {
     const p = state.player, w = p.want;
     let sp = hypot(p.vx || 0, p.vy || 0), hd = sp > 0.05 ? atan2(p.vy, p.vx) : null;
-    const ts = w ? hypot(w.x, w.y) * battle.slowAt(p.x, p.y) : 0, th = ts > 0.05 ? atan2(w.y, w.x) : hd;   // (half speed in the mud or the water: hazards.js)
+    const ts = w && !battle.planted(w.x, w.y) ? hypot(w.x, w.y) * battle.slowAt(p.x, p.y) : 0, th = ts > 0.05 ? atan2(w.y, w.x) : hd;   // (half speed in the mud or the water: hazards.js)
     let target = ts;
     if (th !== null) {
       if (hd === null || sp < 1) hd = th;                                   // from a standstill: set off facing the way you want
@@ -670,6 +671,14 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     if (quests.command(cmd)) return;                       // track / questAbandon
     if (talk.command(cmd)) return;                         // talk / dialogueEffect / endTalk
     if (cmd.type === 'focus') { battle.focus(cmd.id); return; }
+    // (a PROTOTYPE, docs/arpg-motion-proposal.md §7 phases 3 and 4) the Action-RPG rules on or off (arpg.js): the page sends
+    // it as it loads, from the device's setting (the menu's Developer → Prototypes); never mid-fight
+    if (cmd.type === 'arpg') {
+      if (typeof cmd.on !== 'boolean') return;
+      if (battle.battle) { bus.emit('refused', { reason: 'Not in a fight' }); return; }
+      if (!!state.arpg !== cmd.on) { state.arpg = cmd.on; bus.emit('arpgRules', { on: cmd.on }); }
+      return;
+    }
     if (cmd.type === 'move') {
       if (state.party[0].down) { const len = hypot(cmd.x, cmd.y); if (len >= 0.12 && Number.isFinite(len)) battle.steerMove(cmd.x / Math.max(1, len), cmd.y / Math.max(1, len)); return; }   // your hero Downed: the stick moves the first standing (battle.js steerLead)
       const len = hypot(cmd.x, cmd.y);
@@ -995,6 +1004,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
       bench: state.bench.map(persistMember),
       created: state.created, temple: { ...state.temple },
       ...(state.dev ? { dev: true } : {}),   // (v34) a dev game: the menu's Developer tools were used (dev.js); absent otherwise, so no other save changes
+      ...(state.arpg ? { arpg: true } : {}),   // (v62) the Action-RPG rules on (arpg.js, a PROTOTYPE); absent: off, so no other save changes
       tavern: { ...state.tavern }, wageDay: state.wageDay, innDay: state.innDay,   // asked around (and when), the last dawn paid, the last inn night
       bag: state.bag.map((it) => ({ ...it })),
       ...(state.held && state.held.length ? { held: state.held.map((it) => ({ ...it })) } : {}),   // (v53: absent when none, so no other save changes)
@@ -1067,6 +1077,7 @@ export function createSim(seed, theme, { scene = 'dungeon', region = 'vale', sit
     for (const m of state.bench) if (m.down) m.down = false;   // (benched is never Downed: heroes.js bench)
     state.created = data.created ?? true;                   // saves from before creation already had their hero
     state.dev = data.dev === true;                          // (v34) a dev game (dev.js)
+    state.arpg = data.arpg === true;                        // (v62) the Action-RPG rules (arpg.js): absent, off
     state.temple = { freeDay: data.temple?.freeDay ?? -1 };
     for (const m of [...state.party, ...state.bench]) {
       if (!m.gear) m.gear = starterKit(m);                  // saves from before gear: the class kit

@@ -165,6 +165,7 @@ function roomVisit({ seed = 20260807, classes = ['fighter'], lv = 1, rl = lv, ge
   let best = null, bd = 1e9;
   for (const [k, c] of L.cells) { if (c.kind !== 'floor' || c.room !== r.id) continue; const [x, y] = k.split(',').map(Number); const d = Math.hypot(x - r.cx, y - r.cy); if (d < bd && isWalkable(sim.world, x + 0.5, y + 0.5)) { bd = d; best = [x, y]; } }
   p.x = p.px = best[0] + 0.5; p.y = p.py = best[1] + 0.5;
+  if (process.env.ARPG) sim.commands.push({ type: 'arpg', on: true });   // ARPG=1: the contract with the Action-RPG rules on (a PROTOTYPE, sim/arpg.js; the replay below stays as it is)
   let waves = 0, defeated = false, fallenEarly = 0, firstWave = 0, xp = 0;
   sim.bus.on('wave', (d) => { if (d.cleared) waves++; else if (d.wave === 1) firstWave = sim.world.enemies.length; });
   sim.bus.on('defeat', () => (defeated = true)); sim.bus.on('fallen', () => { if (waves < 5) fallenEarly++; });

@@ -13,6 +13,13 @@ and with no tappable skills and no dodge button. So the feel of a fight has to c
 autobattle *reads*, and how quickly the hero answers the stick. The dodge clips (`Dodge_*`) can still be used, but only
 as a reaction the AI or the sim makes (a unit stepping out of a tell), never as a button.
 
+**Phases 3 and 4 built (2026-12-20), the sim's side, behind a second switch that is off by default**: the *Action-RPG
+rules* (`src/sim/arpg.js`), on from ☰ → Developer → Prototypes → **Action-RPG rules (sim)** (or `?rules=arpg`), handed to the
+sim as its `arpg` command as the slot loads, saved in the slot (v62) and replayed. Off, the sim is as it was (smoke hash
+`89684d101ebaea3f`). On, the stick cuts the hero's wind-up and the pack takes turns, flanks, keeps its range, wakes together
+and staggers, with the balance contract holding (§6.4). The two switches are separate: the motion is presentation, the
+rules are the sim's.
+
 The aim is the genre's conventions, not anyone's assets: movement that answers at once, blows with weight, foes that
 react to being hit and fight as a pack. Nothing here copies a specific game's moves, names or look.
 
@@ -135,8 +142,12 @@ goes through the balance harness and the replay hash (§4).
   - a death 0.08 s.
 - **Steering (steer-only, decided).** In the prototype, the hero breaks off a swing's recovery the moment the stick moves
   him on, once the blow is in; the blow itself still lands, as the sim says. The sim already accelerates the hero at
-  60 tiles/s², brakes at 85 and turns his heading at 14 rad/s. The plan's sim step (§7, phase 3) is a stick that can
-  cancel the wind-up itself.
+  60 tiles/s², brakes at 85 and turns his heading at 14 rad/s.
+  - **Built (phase 3, the Action-RPG rules on):** the stick pushed more than 60° off the swing's target cuts the wind-up
+    on the tick it's taken (the blow doesn't land; 35 % of the interval left to wait; a strike's MP back; `combat`
+    `{ t: 'cut' }` and the hero's `cutN` for the presentation to break off the clip). Held toward the target, the stick
+    plants the hero until the blow lands. Steered into reach of a foe ahead (within 45°), a melee hero swings as he
+    arrives, without letting go. The autobattle takes him back 0.3 s after the stick is let go (it was 0.5).
 
 ### 3.2 Attacks: anticipation, snap, hold, recovery
 
@@ -194,8 +205,12 @@ for a heavy one. The clip is **time-warped onto that moment**:
 - **Spawns.** The skeletons' rise from the floor is kept as it is, now blended. The living still walk in out of the dark.
 - **Plan.** Every foe gets an aggro beat (a turn and a rear), and a pack shares its alert: the first to see the party calls
   the rest (a sim rule, §7).
+  - **Built (phase 4, the rules on), at the spawn points:** a band stands calm at its posts until one of it sees the
+    company (10 tiles), is struck, or a second passes; then the whole band wakes on one tick, each with a 0.25 s beat
+    (`combat` `{ t: 'alert', pack }`: the presentation's turn and rear). A room's wave rises already come for you: calm
+    there, the company walked out to it and split up (measured, §6.4).
 
-### 3.7 The pack (plan: sim)
+### 3.7 The pack (built: sim, the Action-RPG rules on; §6.4)
 
 The sim already gives foes six melee stations round their target, an outer ring as a queue, a body's personal space, and
 formation reach (the back line counts as further). What the genre adds:
@@ -210,6 +225,20 @@ formation reach (the back line counts as further). What the genre adds:
   a dodge.
 
 Each of these changes who is where and when: sim work, behind a default-off flag, measured against the contract.
+
+**As built** (`src/sim/arpg.js` the numbers, `src/sim/battle.js` packMelee, packRanged, foeStruck, calmPack):
+
+- **Tokens:** N = 2, held from the swing to 0.8 s after its blow; a foe without one waits at its station. Bosses neither
+  take nor need one.
+- **Flanking:** a foe that has waited 0.5 s on a token prices the stations in front of its target (where it faces) up to
+  2.5 tiles dearer, so it goes round to the side or back.
+- **Ranged band:** after each shot a ranged foe has 0.6 s to step back from any member within 3.5 tiles (round a wall
+  behind it); it still shoots whenever its shot is ready, from where it stands, and sidesteps a fellow shooter's lane.
+  (Stepping back without end had the company's blades chasing shooters round the room, away from their healer.)
+- **Staggers:** a member's heavy blow or crit holds a foe's feet and its next action 0.35 s / 0.25 s (an elite half; 30 %
+  less a level the foe stands above the striker, a tenth left at three up; never a boss), then not again for 2 s. Its blow
+  already winding still lands: a stagger isn't a hold.
+- **Dodges out of tells** are phase 2's (drawn), on the rule that already walks the party out of a tell.
 
 ### 3.8 Town life
 
@@ -226,19 +255,20 @@ Each of these changes who is where and when: sim work, behind a default-off flag
 |---|---|---|
 | Facing, lean, bank | Continuous facing, turn rate, lean (**prototype**) | — |
 | Clip playback | Sampled clips, crossfades, masks, the run's stride sync (**prototype**) | — |
-| Swings | Time-warp onto the sim's blow, the variety cycle, the upper body over the legs (**prototype**) | Wind-ups per weapon or skill (`WINDUP` is one number for every light blow); a swing the stick can cancel |
-| Hit reactions | Direction, lean, the returning shove, the flinch, the stagger's look (**prototype**) | A real stagger (a heavy blow pushes the foe's next swing back), a knockback that moves the unit |
+| Swings | Time-warp onto the sim's blow, the variety cycle, the upper body over the legs (**prototype**) | Wind-ups per weapon or skill (`WINDUP` is one number for every light blow); a swing the stick can cancel (**built**, the rules on) |
+| Hit reactions | Direction, lean, the returning shove, the flinch, the stagger's look (**prototype**) | A real stagger (a heavy blow pushes the foe's next swing back: **built**, the rules on), a knockback that moves the unit |
 | Deaths | Variety, the fling, corpses lingering and sinking (**prototype**) | — (the corpse is drawn after the sim lets it go) |
 | Between blows | Stance, aim, channel, shuffle (**prototype**) | — |
-| Aggro | A skeleton's taunt (**prototype**) | A shared alert, foes waking in a pack |
-| Pack | — | Attack tokens, flanking, a ranged band, dodges out of tells |
-| Steering | Breaking off a landed swing's recovery (**prototype**) | Cancelling a wind-up with the stick |
+| Aggro | A skeleton's taunt (**prototype**) | A shared alert, foes waking in a pack (**built** at the spawn points, the rules on) |
+| Pack | — | Attack tokens, flanking, a ranged band (**built**, the rules on), dodges out of tells |
+| Steering | Breaking off a landed swing's recovery (**prototype**) | Cancelling a wind-up with the stick, a swing on arrival, the hand-back at 0.3 s (**built**, the rules on) |
 
 What the sim side costs, and how it's measured:
 
 - **The replay hash.** Each sim rule changes `smoke-test.mjs`'s recorded session. It goes in behind a mode flag that is off
   by default, the hash held, until the owner turns it on. Then the hash moves once, with a save-version note if any state is
-  durable (none of these are: tokens, stagger and alerts are per fight).
+  durable (none of these are: tokens, stagger and alerts are per fight). As built, the flag itself is durable: the slot's
+  `arpg` (save v62), set by the `arpg` command, so a session played with it replays with it (§6.4).
 - **The balance contract (AGENTS.md rule 6).** Attack tokens and staggers both lower what a wave deals per second, so the
   contract's "a room three up defeats the right party" and "no healer is worn down at 6" are the ones to watch.
   `tools/balance/roomlv.mjs` at 3/6/9/12/15, solo and party, before and after, with `--src` at the commit before. Tokens
@@ -297,7 +327,8 @@ it saves the slot and reloads. A URL's `?motion=arpg` or `?motion=classic` still
 
 **What it doesn't do yet** (§7):
 
-- no sim rule;
+- no sim rule of its own (the sim's rules are the second switch, phases 3 and 4, §6.4); it doesn't yet read the hero's cut
+  swing (`combat` `{ t: 'cut' }`, `cutN`), the stagger (`{ t: 'stagger', secs }`) or the band's alert (`{ t: 'alert' }`);
 - no head turn;
 - no dodges;
 - the effects still read the atlas's 8 facings;
@@ -401,6 +432,95 @@ The rest are made again with `node tools/capture/motion.mjs all --video --sheet`
 they're 6–13 MB each, too big for the repo. The numbers above are its `summary.json` and `--remeasure`, with the 40 s
 fight from `fight --dpr 1 --secs 40`.
 
+### 6.4 The sim's phases: steering and the pack (the Action-RPG rules, `src/sim/arpg.js`)
+
+**Built (2026-12-20), behind the second switch, off by default.** ☰ → Developer → Prototypes → **Action-RPG rules (sim)**
+(`render3d/settings.js` `rules`, or `?rules=arpg`): the page reads the device's setting as it loads and hands it to the
+sim as a command, `{ type: 'arpg', on }` (core.js: a boolean, refused mid-fight). The sim keeps it in `state.arpg`, saved
+in the slot only when on (save v62; a v61 save loads with it off), and the command is in the session's log, so a session
+played with it replays to the same hash (`test/arpg.test.mjs`). The sim never reads the URL or the device. Off, nothing in
+`arpg.js` is read: the smoke replay's hash is `89684d101ebaea3f`, as it was.
+
+What's in it, each rule's numbers in `ARPG` (`arpg.js`), applied in `battle.js`:
+
+| Rule | As built |
+|---|---|
+| A wind-up cut | The stick more than 60° off the swing's target (or the target 0.75 tiles past reach) cuts the hero's swing on the tick it's taken: no blow, 35 % of the interval left on the cooldown, a strike's MP back. Guards, heals and leaps (`begin`) aren't swings: they land |
+| Planted | The stick within 60° of the target holds the hero's feet until the blow lands (core.js integrate asks `battle.planted`) |
+| A swing on arrival | Steered into reach of a foe within 45° of the stick, a melee hero swings at once, the stick still held |
+| The hand-back | The autobattle walks the hero on 0.3 s after the stick is let go (0.5 with the rules off) |
+| Attack tokens | Two melee foes at most swing at one member at once, a token held from the swing to 0.8 s after its blow; the rest wait at their stations. Bosses take none |
+| Flanking | A foe that has waited 0.5 s prices the stations in front of its target up to 2.5 tiles dearer: it goes round |
+| A ranged band | After each shot 0.6 s to step back from a member within 3.5 tiles; it shoots whenever its shot is ready, wherever it stands; a sidestep off a fellow shooter's lane (within 1.6 tiles) |
+| A shared alert | A spawn point's band (or a stand's wave) stands calm at its posts until one sees the company (10 tiles), is struck, or 1 s passes; the band wakes on one tick, each with a 0.25 s beat. Not a room's wave (below) |
+| Staggers | A member's heavy blow 0.35 s, a crit 0.25 s: the foe's feet and its next action held (an elite half, 30 % less a level above the striker, never a boss), then none for 2 s |
+| Pressure | `foeAtk` 1: no compensation needed, measured (below) |
+
+**The targets.**
+
+- **A reversal mid-swing reads in ≤ 100 ms: met.** `node tools/balance/steer.mjs` (a lone hero, twelve of its own swings
+  each met with the stick pushed straight away):
+
+  | | Rules off | Rules on |
+  |---|---|---|
+  | The swing over, from the push (fighter L10 / rogue L8) | its blow lands 100 / 300 ms later (median; worst 300 / 300): 24 of 24 land | **cut on the tick the push is taken (0 ms): 24 of 24**, so it shows on the next frame drawn (≤ 50 ms of input, one tick, plus the draw's tick behind) |
+  | The heading within 10° of the stick | 50 ms | 50 ms (the sim's turn was already quick from a standstill; the blow was the lag) |
+  | The hand-back (let go, nothing in reach) | 500 ms | **250 ms** |
+  | Steered at a foe, the stick held | no swing while steered (0 blows in 21 tries) | **a swing within one tick of coming into reach** (median 50 / 0 ms), 26 blows in 24 tries |
+
+- **A pack never stands stacked (≤ 1 foe within 0.9 tiles of another in a fight's sample): met, with the rules off too.**
+  `PACK=1 node tools/balance/roomlv.mjs … [--arpg]`, sampled every 0.5 s of the fight: the most pairs of foes within 0.9
+  tiles of each other in one sample was 0 in every run off and on (the right party at 3, 6, 9, 12, 15 for 300 s; a lone hero
+  at 6 and 15; the right party three up), but one sample at 6 with the rules on (one pair, 1 of 408 samples). The
+  screen-space personal space (`separate`) already parts a pack: stacking wasn't the problem the target feared.
+- **What the rules change in a fight** (same runs, off → on):
+  - ranged foes inside 3.5 tiles of the nearest member: 18–35 % of their samples in the right party's fights → 9–14 %;
+  - melee foes waiting on a token: 0 → 2.2 % (a lone hero at 6), 9.0 % (a lone hero at 15), 0–1.3 % (the right party);
+    with waves of five at most, one in three of them ranged, and swings at most every 1.3 s, two at once was already the
+    most (the most melee foes mid-swing at one member: 2, off and on), so the tokens bind mostly on a lone hero;
+  - staggers: 32 (at 3) to 80 (at 12) in a 300 s fight; one alert a band at the spawn points.
+- **Room waves aren't calm.** Calm, a room's wave stood while the company walked out to it, and the company split, the
+  fighter to one foe and the rogue and cleric to another: the right party at 24 Downed at 223 s in a room it holds with
+  the rules off (seed 777). A room's wave rises already come for you, as before.
+
+**The balance contract (AGENTS.md rule 6) holds with the rules on.** `ARPG=1 node smoke-test.mjs` (the contract's own
+lines, every band from 1 to 75, with the rules on): every line true, `SMOKE_OK`. Over six seeds at every third level from 1 to 36
+(the contract's room, the same harness, scratch):
+
+| | Rules off | Rules on |
+|---|---|---|
+| The right party at its level, 300 s: Downed / short of 10 waves or Fallen in the first five | 21 of 78 / 2 | 14 of 78 / 3 |
+| A room three up: the right party's fall, mean | 194 s (76 of 78 fall) | 196 s (78 of 78) |
+| A lone hero at its level: down at, mean (1 / 3 / 6) | 92 / 92 / 35 s | 99 / 99 / 34 s |
+
+`tools/balance/roomlv.mjs` at 3/6/9/12/15, solo and party (the hero and the tavern's hires 1 and 3, seeds 20260807, 777,
+4242; waves, and how it ended):
+
+| Level | Party, off | Party, on | Three up, off | Three up, on | Solo, off | Solo, on |
+|---|---|---|---|---|---|---|
+| 3 | 24 / 23 / 23 held | 24 / 24 / 24 held | down 239 / 278 / 263 s | down 289 / 218 / 241 s | down 87 / 83 / 89 s (4 waves) | down 110 / 89 / 92 s (4–5) |
+| 6 | 18 / 17 / 17 held | 17 / 16 / 17 held | down 166 / 152 / 195 s | down 197 / 146 s, held 300 s (12) | down 37 / 39 / 36 s (1) | down 37 / 36 / 37 s (1) |
+| 9 | 15 / 15 / 14 held | 15 / 15 / 14 held | down 199 / 190 / 148 s | down 265 / 122 / 154 s | down 17 / 16 / 16 s (0) | down 18 / 18 / 17 s (0) |
+| 12 | 14 held, 13 down 280 s, 14 held | 15 / 15 / 15 held | down 159 / 184 / 168 s | down 180 / 163 / 259 s | down 15 / 15 / 13 s (0) | down 16 / 15 / 15 s (0) |
+| 15 | 14 / 14 / 14 held | 14 down 290 s, 14 / 15 held | down 120 / 123 / 240 s | down 220 / 151 s, held 300 s (11) | down 14 / 14 / 12 s (0) | down 16 / 14 / 15 s (0) |
+
+The tuning that got there: tokens and staggers took 14 % off what the right party took a second (L6 9.9 → 8.1, L24 58.4 →
+51.0), and a flat `foeAtk` 1.15 put it back but broke the right party at 21–33 (its fights a step longer, the waves the
+same). The staggers grew with a fight's length (more heavy blows and crits on tougher foes), so three up came easier than
+the same level: a stagger now fades with the foe's level over the striker's (30 % a level) and waits 2 s, not 1, between;
+the band's unending step back had the blades chasing shooters away from the healer, so it's 0.6 s after a shot; the room
+waves' calm went (above). With those, no compensation: `foeAtk` 1.
+
+**Elsewhere.** `boss.mjs` (seeds 20260807, 777, 4242): Wickham Keep's hall at 6, the Redhand Captain down in 58 / 57 / 61 s
+off, 64 / 58 / 59 s on; the Praetory's at 72, the Glass Legate down in 2 of 3 both ways (149, 139 s and a wipe at 61 s off;
+144, 138 s and a wipe at 41 s on: a boss takes no token and no stagger, his escort does). `camps.mjs --n 6`: the right
+party wins every one of six spawn points (the Spit at 2 to the Greenwood's boars at 52) six of six both ways, in the same
+time (7–11 s) and as low (81–97 %); a lone fighter at its level as often (the Picket at 5: 6 of 6 off, 5 of 6 on; the
+Graves at 17: 0, 1; the boars at 52: 3, 3).
+
+**Not yet:** the presentation doesn't read the cut, the stagger or the alert (the motion prototype's next step, phase 2);
+dodges out of a tell are phase 2's (drawn); the rules haven't been played on a real phone; they're the owner's to turn on.
+
 ## 7. Roadmap
 
 Each phase ships behind its flag and is measured with `tools/capture/motion.mjs` (the numbers in §6 are its output) and
@@ -410,8 +530,8 @@ Each phase ships behind its flag and is measured with `tools/capture/motion.mjs`
 |---|---|---|---|
 | **1. Motion core** (the prototype, hardened) | Continuous facing, lean, sampled clips, crossfades, the time-warp, hits, deaths, corpses, stances | Presentation | Facing error through a curve ≤ 10° mean; reversal ≤ 350 ms; no pose jump over 30° between frames at a clip change; foot slip ≤ 3 px a stride; impact within ±25 ms of the sim's blow for 80 % of swings; pose cost ≤ 0.6 ms a frame for 20 figures on a mid phone; no new shader programs |
 | **2. Look pass** | Per-actor tuning (shove, lean, stance per weapon), a head turn in town, `Dodge_*` drawn when the AI steps out of a tell, fx trails from the model's own hand (the effects still read the atlas's 8 octants) | Presentation | The art critic's pass; the browser suite's figure checks |
-| **3. Steering** | A stick push cancels the hero's wind-up (the blow doesn't land), the autobattle's 0.5 s hand-back, the hero's first swing on arrival | Sim (behind a flag) | Hash held off; the contract's numbers within 2 % on; a reversal mid-swing reads in ≤ 100 ms |
-| **4. The pack** | Attack tokens, flanking, a ranged band, a shared alert, real staggers | Sim (behind a flag) | `roomlv.mjs` at 3/6/9/12/15 solo and party: every contract line holds; a pack never stands stacked (≤ 1 foe within 0.9 tiles of another in a fight's sample) |
+| **3. Steering** (**built**, 2026-12-20: the Action-RPG rules, on, not default; §6.4) | A stick push cancels the hero's wind-up (the blow doesn't land), the autobattle's 0.5 s hand-back, the hero's first swing on arrival | Sim (behind a flag) | Hash held off (**held**: `89684d101ebaea3f`); the contract's numbers within 2 % on (**the contract's lines hold**; over six seeds a room three up falls at 196 s against 194); a reversal mid-swing reads in ≤ 100 ms (**cut on the tick the push is taken**) |
+| **4. The pack** (**built**, 2026-12-20: the same switch; §6.4) | Attack tokens, flanking, a ranged band, a shared alert, real staggers | Sim (behind a flag) | `roomlv.mjs` at 3/6/9/12/15 solo and party: every contract line holds (**held**, and `ARPG=1 node smoke-test.mjs` every band to 75); a pack never stands stacked (≤ 1 foe within 0.9 tiles of another in a fight's sample: **0, one sample in 408 at 1**) |
 | **5. Content** | Each foe family's own reactions (a golem doesn't flinch, a rat skitters), death clips for the creatures built in code, more clips through `motion.mjs` | Both | Every actor in `motion.json` has a flinch, a death and a stance |
 
 Turning it on for everyone (dropping the flag) waits on phase 1's targets on a real phone, and the owner's word.
