@@ -42,7 +42,7 @@ import { screenDirToWorld } from './render/iso.js';
 import { createAudio } from './audio/engine.js';
 import { createListener } from './audio/listen.js';
 import { holdWeather } from './render/weatherfx.js';
-import { readGraphics, writeGraphics, feelK } from './render3d/settings.js';
+import { readGraphics, writeGraphics, feelK, motionArpg } from './render3d/settings.js';
 import { createFpsMeter } from './ui/fps.js';
 import { createFrameTest } from './ui/frametest.js';
 import { createAccount, loadOnline } from './net/account.js';
@@ -271,6 +271,16 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
       location.href = `${location.pathname}?scene=overland&region=dream&notitle`;
     },
     back: () => { try { sessionStorage.removeItem(DREAMER); } catch { /* */ } location.href = `${location.pathname}?slot=${dreamer ? dreamer.slot : SLOT}`; } },
+  // (the owner, 2026-12-20: "I want to access this via the dev menu") the ARPG motion prototype (docs/arpg-motion-proposal.md),
+  // kept on this device (render3d/settings.js motion); it's read as the page loads, so a change saves the slot and reloads,
+  // the URL's own ?motion= dropped so the setting holds
+  motion: { on: motionArpg(), set: async (/** @type {boolean} */ on) => {
+    if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
+    writeGraphics({ motion: on ? 'arpg' : 'classic' });
+    const q = new URLSearchParams(location.search);
+    if (!q.has('motion')) { location.reload(); return; }
+    q.delete('motion'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
+  } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));
 else document.getElementById('bootSplash')?.remove();

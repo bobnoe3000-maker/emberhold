@@ -107,11 +107,12 @@ const CSS = `
  *   graphics?: { read: () => any, set: (patch: any) => Promise<any>, status?: () => any, frameTest?: () => Promise<boolean> } | null, tune?: (() => void) | null,
  *   blackbox?: { note: () => string, text: () => string } | null,
  *   dream?: { here: boolean, company: boolean, go: () => void, back: () => void } | null,
+ *   motion?: { on: boolean, set: (on: boolean) => Promise<void> } | null,
  *   devApply?: ((cmds: any[]) => void) | null, openSteps?: (() => void) | null, account?: any, openBowl?: (() => void) | null, openRaid?: (() => void) | null }} o  openRaid: Party Up (ui/partyup.js);  openBowl: the Bowl's board (ui/bowl.js), from level 6;  account: net/account.js  onPlay: the title closes into play; openSteps: the first steps again (ui/firststeps.js);
  *   graphics: the Graphics panel (src/render3d/settings.js); tune: the
  *   Brightness tray (ui/brightness.js), opened over play with the menu closed
  */
-export function createTitle({ sim, slot, audio = null, blackbox = null, dream = null, setPaused, openSlots, openParty, openCreate, openChronicle, onOpen = () => {}, onPlay = () => {}, graphics = null, tune = null, devApply = null, openSteps = null, account = null, openBowl = null, openRaid = null }) {
+export function createTitle({ sim, slot, audio = null, blackbox = null, dream = null, motion = null, setPaused, openSlots, openParty, openCreate, openChronicle, onOpen = () => {}, onPlay = () => {}, graphics = null, tune = null, devApply = null, openSteps = null, account = null, openBowl = null, openRaid = null }) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   const wrap = document.createElement('div'); wrap.id = 'titleWrap'; document.body.appendChild(wrap);
   swallow(wrap);
@@ -206,11 +207,13 @@ export function createTitle({ sim, slot, audio = null, blackbox = null, dream = 
         ${graphics && graphics.frameTest && html`<button class="go" key="ft" onClick=${() => { close(); setTimeout(() => graphics.frameTest(), 600); }}><span>Frame test<small>about a minute, hands off: each part of the picture timed on this device</small></span><i aria-hidden="true">›</i></button>`}
       </div>
       ${graphics && html`<div class="devnote" id="figStatus">${figStatus()}</div>`}
-      ${dream && html`<div class="grp">Prototypes</div>
+      ${(dream || motion) && html`<div class="grp">Prototypes</div>
       <div class="snd">
-        ${dream.here
+        ${motion && html`<div class="set" key="motion"><span>Action-RPG motion<small>${motion.on ? 'on: figures turn and lean, wind up, flinch, and fall where they’re struck' : 'off: the figures move as they always have'} · the game saves and reloads</small></span><button class=${'tog' + (motion.on ? ' on' : '')} role="switch"
+          aria-checked=${motion.on ? 'true' : 'false'} aria-label="Action-RPG motion" data-k="motion" onClick=${() => motion.set(!motion.on)}><i></i></button></div>`}
+        ${dream && (dream.here
           ? html`<button class="go" key="dream" onClick=${() => dream.back()}><span>Back to your game<small>slot ${slot}, as you left it</small></span><i aria-hidden="true">›</i></button>`
-          : html`<button class="go" key="dream" onClick=${() => { draw(); dream.go(); }}><span>The Lampdream<small>${dream.company ? 'a prototype: Stillhome and its dreads. Your company goes in; nothing there is kept' : 'a prototype: Stillhome and its dreads, with a fresh hero; nothing there is kept'}</small></span><i aria-hidden="true">›</i></button>`}
+          : html`<button class="go" key="dream" onClick=${() => { draw(); dream.go(); }}><span>The Lampdream<small>${dream.company ? 'a prototype: Stillhome and its dreads. Your company goes in; nothing there is kept' : 'a prototype: Stillhome and its dreads, with a fresh hero; nothing there is kept'}</small></span><i aria-hidden="true">›</i></button>`)}
       </div>`}
       <div class="grp">Cheats · mark this slot a dev game${S.dev ? ' (it is one)' : ''}</div>
       <div class="devnote">A level comes as one fought for does: 3 stat points, a skill point at every even level, the HP it brings. A dev game never counts as verified progress once saves go online.</div>

@@ -30243,7 +30243,16 @@ function Eg(e, t, n, r) {
 	}
 	return l.root.visible = !0, l.seen = Wh, l.seenAt = Gh, !0;
 }
-var Dg = typeof location < "u" && new URLSearchParams(location.search).get("motion") === "arpg", Og = /* @__PURE__ */ new Map(), kg = 0, Ag = 0, jg = 0, Mg = 0;
+var Dg = (() => {
+	if (typeof location > "u") return !1;
+	let e = new URLSearchParams(location.search).get("motion");
+	if (e) return e === "arpg";
+	try {
+		return JSON.parse(localStorage.getItem("emberfall.graphics") || "{}")?.motion === "arpg";
+	} catch {
+		return !1;
+	}
+})(), Og = /* @__PURE__ */ new Map(), kg = 0, Ag = 0, jg = 0, Mg = 0;
 function Ng(e) {
 	if (!e) return null;
 	let t = Og.get(e);

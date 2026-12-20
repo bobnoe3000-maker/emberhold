@@ -1214,6 +1214,39 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       mo.on && mo.posed >= 3 && mo.samples > 0 && mo.hits > 0 && mo.slain >= 2 && mo.lying > 0 && !mo.figErr && errs.length === 0, JSON.stringify(mo) + (errs.length ? ' · ' + errs.join(' | ') : ''));
   }
 }
+// 15c3c. The same from the menu (the owner, 2026-12-20: "I want to access this via the dev menu"): Developer → Prototypes →
+// Action-RPG motion, on: the slot saved, the page reloaded with it on (the renderer's rule and Luminati's alike, kept on this
+// device with no ?motion= in the URL), its row saying so; off again the same way
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    const flip = async () => {
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const was = await p.locator('#title [data-k="motion"]').getAttribute('aria-checked');
+      await Promise.all([p.waitForEvent('load', { timeout: 60000 * SLOW }), p.locator('#title [data-k="motion"]').click()]);
+      await booted(p);
+      await p.waitForFunction(() => !!globalThis.__lumFigs, null, { timeout: 120000 * SLOW });
+      return { was, url: p.url(), stored: await p.evaluate(() => JSON.parse(localStorage.getItem('emberfall.graphics') || '{}').motion), world: await p.evaluate(() => globalThis.__lumFigs.motion) };
+    };
+    await p.goto(`${base}/index.html?slot=2&notitle&dev&world=on`); await booted(p);
+    await p.evaluate(() => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Mover' }); for (let i = 0; i < 3; i++) s.tick(); } });
+    const on = await flip();
+    await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+    await p.locator('#title button', { hasText: 'Developer' }).click();
+    const row = await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent();
+    const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
+    await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
+    const off = await flip();
+    check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
+      on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
+        && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
+      JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    await b.close();
+  }
+}
 // 15c4. Load times (the owner, 2026-11-11: "Load times from town to the main map takes up to 5-6 seconds"): Thornwick's
 // overland built ahead while you stand in the square (world.js prepare) and taken by the trip out; the trip back finds
 // Thornwick set aside and re-attaches it, as does the next trip out the overland, building nothing; and no shader
