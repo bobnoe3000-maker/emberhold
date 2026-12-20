@@ -54,6 +54,7 @@ import { RING, ringByCamp, hpStepOf } from './ring.js';
 import { campsOf, campNear, campUp, campState, campLevel, toughOf, gearOf, bandOf, postOf, clearCamp, CAMP_ROOM } from './camps.js';
 import { makeCompany, makeRival } from './rivals.js';
 import { BOUT, modeOf, foeHpOf } from './modes.js';
+import { ARPG, swingHeld, flankCost, staggerOf, dotN } from './arpg.js';
 
 // class combat traits (stats are in party.js / the GDD tables; abilities in skills.js). v1.47 (the owner: "Ranged
 // combat is too close, double the current target range"): every shooter's reach is twice what it was, here, under SHOT
@@ -822,6 +823,11 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
   const mode = () => modeOf(battle, raidRun());   // (this fight's rules: modes.js)
   let rng = mulberry32(streamSeed(seed, 0xb477));
   let battle = null, nextId = 1, focusId = 0, pending = [], calmT = 0, leadCtl = null;   // leadCtl: your hero Downed, the stick's or a walk's hold on the last standing (steerLead)
+  // (a PROTOTYPE, arpg.js) the Action-RPG rules, state.arpg: heroSwing, the hero's swing still winding up ({ tgt, cost,
+  // interval, range, cut, done }: the stick can cut it, or plant the hero for it); packN, the last pack a wave was called
+  // (its calm and its shared alert). Runtime only, never saved: a replay sends the same commands
+  const arpgOn = () => !!state.arpg;
+  let heroSwing = null, packN = 0;
     // calmT: seconds with no foe standing (pickCages)   // pending: blows and releases waiting on their wind-up
 
   // a room tile keeps its room id even where a corridor was carved through it; on the overland, a spawn point's arena
@@ -984,24 +990,28 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const c = b.camp, F = FAMILIES[c.family], next = b.wave + 1, eliteWave = next % STAND_ELITE === 0;
     const n = waveSize(b.level) + STAND_MORE - (eliteWave ? 1 : 0), tough = (1 + STAND_STEP * (next - 1)) * premiumOf(b.level), ranged = Math.floor(n / 3);
     b.tide = STAND_STEP * (next - 1);
+    const pack = [];
     for (let i = 0; i < n + (eliteWave ? 1 : 0); i++) {
       const elite = eliteWave && i === n, k = elite ? F.elite : i < ranged ? F.ranged[i % F.ranged.length] : F.melee[(i + next) % F.melee.length];
       const y = c.y + c.stand.from[1] + (i - (n - 1) / 2) * 1.6 + (rng() - 0.5), x = c.x + c.stand.from[0] + (i < ranged ? 1.5 : 0) + rng();
       const [ox, oy] = isWalkable(w, x, y) ? [x, y] : openNear(w, x, y);
-      foe(w, k, b.level, ox, oy, tough, elite, F);
+      pack.push(foe(w, k, b.level, ox, oy, tough, elite, F));
     }
+    calmPack(pack);
     b.wave = next;
     bus.emit('wave', { wave: b.wave, level: b.level, tide: b.tide, camp: c.id, of: c.stand.waves });
   }
   function spawnCamp(w, b) {
-    const c = b.camp, F = FAMILIES[c.family], band = bandOf(seed, c, campState(state, c.id).n);
+    const c = b.camp, F = FAMILIES[c.family], band = bandOf(seed, c, campState(state, c.id).n), pack = [];
     band.kinds.forEach((k, i) => {
       const elite = band.elite && i === band.kinds.length - 1, [x, y] = postOf(c, i), [ox, oy] = isWalkable(w, x, y) ? [x, y] : openNear(w, x, y);
       const B = c.boss && k === c.boss ? BOSSES[k] : null;     // (a PROTOTYPE: the Lampdream's Last Word, a boss at its camp: its mechanic and its escort the band's)
       const u = foe(w, elite ? F.elite : k, b.level, ox, oy, premiumOf(b.level), elite, F, B);
       if (c.tough) toughen(u, toughOf(c, b.level, b.gearK));             // (the Lampdream's: its fights a test at the dreamer's level)
       u.spawn = 0;                                             // (already out, at their posts or the hole: no rising)
+      if (!B && !c.tough) pack.push(u);                          // (the Lampdream's, a PROTOTYPE of its own, meet you awake)
     });
+    calmPack(pack);
     if (c.boss && BOSSES[c.boss]) { b.boss = c.boss; b.bossUp = true; bus.emit('bossWave', { id: c.boss, name: BOSSES[c.boss].name }); }
     b.wave += 1;
     bus.emit('wave', { wave: b.wave, level: b.level, tide: 0, camp: c.id });
@@ -1051,7 +1061,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const scale = 1 + 0.14 * (lvl - 1), atkScale = 1 + 0.12 * (lvl - 1), E = ENEMIES[B ? B.like : k], M = mode();   // (M.foeHp, foeAtk: a raid's tougher foes, modes.js)
     const T = tuneOf(k, B), hp = Math.round(E.hp * scale * tough * (elite ? 2.5 : 1) * (B ? B.hp : 1) * (T ? T.hp : 1) * foeHpOf(M, lvl));
     const u = { id: nextId++, kind: k, undead: B ? !!B.undead : F.undead(k), elite: elite || !!B, lvl, x, y, hp, maxHp: hp,
-      atk: E.atk * atkScale * tough * (elite ? 1.3 : 1) * (B ? B.atk : 1) * (T ? T.atk : 1) * M.foeAtk, def: E.def * scale * (B ? B.def : 1),
+      atk: E.atk * atkScale * tough * (elite ? 1.3 : 1) * (B ? B.atk : 1) * (T ? T.atk : 1) * M.foeAtk * (B || !state.arpg ? 1 : ARPG.foeAtk), def: E.def * scale * (B ? B.def : 1),
       crit: E.crit, dodge: E.dodge, interval: E.interval, range: B && B.range ? B.range : E.range, speed: B && B.speed ? B.speed : E.speed, bolt: E.bolt, shield: !B && !!E.shield, tally: !B && !!E.tally,
       xp: E.xp * (elite ? 3 : 1) * (B ? B.xp : 1), gold: E.gold * (elite ? 4 : 1) * (B ? B.gold : 1), cd: 0.6 + rng() * 0.8, act: 0, flash: 0, dead: 0, dir: 2, moving: false, spawn: 0.5 };
     { const dr = B ? B.dread : ENEMIES[k] && ENEMIES[k].dread; if (dr) u.dread = dr; }   // (a PROTOTYPE: the Lampdream's dreads, dreadTurn)
@@ -1062,6 +1072,91 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (B && B.mech === 'verse') { u.anchor = true; u.v = { phase: 1, rankT: RANKS_S - RANKS_FIRST, rankTold: false, flameT: 0, flareUntil: 0, verseT: 0, verseN: 0, guardsEarly: false, aimN: 0, ranks: 0, fed: 0 }; }   // (T3: the Vessel's phases, battle.js `verse`)
     w.enemies.push(u);
     return u;
+  }
+  // ── the Action-RPG rules' pack (a PROTOTYPE, arpg.js; state.arpg) ──────────────────────────────────────────────────
+  /** a spawn point's band (or a stand's wave) called together: it stands calm at its posts, as a pack, till one of it
+   *  sees the company or is struck. (Not a room's wave: it rises already come for you. Calm there, the company walked
+   *  out to it and split, each to a foe of its own, the fighter one way and the rogue and the cleric another: the right
+   *  party at 24 Downed in a room it holds with the rules off, roomlv 24 24, seed 777.) @param {any[]} list */
+  function calmPack(list) {
+    if (!arpgOn() || !list.length) return;
+    const id = ++packN; for (const u of list) { u.calm = ARPG.calmMax; u.pack = id; }
+  }
+  /** one of a calm pack is roused: the whole pack wakes, each with its aggro beat @param {any} e @param {any} w */
+  function wakePack(e, w) {
+    const woke = (w.enemies || []).filter((o) => o === e || (o.pack === e.pack && o.calm > 0));   // (the one roused, its own calm run out or not)
+    for (const o of woke) { o.calm = 0; o.beat = ARPG.beat; }
+    bus.emit('combat', { t: 'alert', id: e.id, x: e.x, y: e.y, pack: woke.map((o) => o.id) });
+  }
+  /** a calm foe's turn: it stands, its cooldown running, and looks for the company @returns {boolean} true: its turn is spent */
+  function calmTurn(e, w, dt, targets) {
+    e.calm -= dt; e.moving = false; e.cd = Math.max(0, e.cd - dt);
+    if (e.calm <= 0 || targets.some((q) => hypot(q.x - e.x, q.y - e.y) < ARPG.sight)) wakePack(e, w);
+    return true;
+  }
+  /** a member's blow landed on a foe that stands (r its result): a calm pack wakes; a heavy blow or a crit staggers it */
+  function foeStruck(e, by, heavy, r, w) {
+    if (!isMember(by)) return;
+    if (e.calm > 0) wakePack(e, w);
+    const s = r.dot ? 0 : staggerOf(e, heavy, !!r.crit, by.level);
+    if (!s || e.stagNext > state.t) return;
+    e.stag = Math.max(e.stag || 0, s); e.stagNext = state.t + s + ARPG.stagGap;
+    bus.emit('combat', { t: 'stagger', id: e.id, x: e.x, y: e.y, secs: s });
+  }
+  /** melee foes holding a token on member q now (arpg.js: at most ARPG.tokens swing at one at once) */
+  const tokensOn = (q, w) => { let n = 0; for (const o of w.enemies) if (o.tokOn === q && o.tokUntil > state.t && o.hp > 0 && !o.dead) n++; return n; };
+  // a melee foe with the rules on: it swings only with a token on its target (the rest wait at their stations, and one
+  // that has waited goes round to the target's side or back); otherwise as melee() does
+  function packMelee(e, t, dt, w, walk) {
+    const body = t.body || 0, d = hypot(t.x - e.x, t.y - e.y) - body, free = (e.tokOn === t && e.tokUntil > state.t) || tokensOn(t, w) < ARPG.tokens;
+    e.waitT = free ? 0 : (e.waitT || 0) + dt;
+    const st = station(e, t, e.range + body, w, e.waitT >= ARPG.flankAfter), inReach = d <= e.range + 0.25;
+    if (inReach && e.cd <= 0 && free) { e.moving = false; e.tokOn = t; e.tokUntil = state.t + (e.elite ? WINDUP_HEAVY : WINDUP) + ARPG.tokenHold; attack(e, t, false, w, e); return; }
+    if (e.act > 0.12) { e.moving = false; return; }
+    const goal = st || t;
+    if (hypot(goal.x - e.x, goal.y - e.y) > 0.4 && !(inReach && !st)) walk(goal.x, goal.y);
+    else e.moving = false;
+  }
+  // a ranged foe with the rules on: it shoots whenever its shot is ready and its target in reach, wherever it stands;
+  // after a shot it has ARPG.hop s to step back from any member inside ARPG.bandIn (round a wall that's behind it), and
+  // it steps off a fellow shooter's lane; else it closes to its reach, as before. (A step back without end had the
+  // company's blades chasing shooters round the room, away from their healer: the right party Fallen early at 27–30.)
+  function packRanged(e, t, targets, dt, w, walk) {
+    const R = e.swarm ? e.range / 2 : e.range, d = hypot(t.x - e.x, t.y - e.y);
+    if (e.act > 0.12) { e.moving = false; return; }
+    if (d <= R && e.cd <= 0) { e.moving = false; e.hop = ARPG.hop; attack(e, t, false, w, e); return; }
+    let px = 0, py = 0, near = Infinity;
+    for (const q of targets) { const ex = e.x - q.x, ey = e.y - q.y, de = hypot(ex, ey) || 0.01; near = Math.min(near, de); if (de < ARPG.bandIn) { const k = (ARPG.bandIn - de) / ARPG.bandIn; px += (ex / de) * k; py += (ey / de) * k; } }
+    const open = (gx, gy) => isWalkable(w, gx, gy) && roomAt(w, gx, gy) === battle.room;
+    if (near < ARPG.bandIn && e.hop > 0) {
+      e.hop -= dt;
+      const L = hypot(px, py) || 1, ux = px / L, uy = py / L;
+      for (const a of FLEE_TURNS) {                                      // away, or round the wall that's behind it
+        const c = cos(a), sn = sin(a), gx = e.x + (ux * c - uy * sn) * 2.5, gy = e.y + (ux * sn + uy * c) * 2.5;
+        if (open(gx, gy)) { const x0 = e.x, y0 = e.y; walk(gx, gy); if (e.x !== x0 || e.y !== y0) return; }
+      }
+    }
+    const mate = d <= R ? w.enemies.find((o) => o !== e && o.bolt && !o.boss && o.aim === t && o.hp > 0 && !o.dead && hypot(o.x - e.x, o.y - e.y) < ARPG.laneR) : null;
+    if (mate) {                                                          // a step aside, off the other's lane, away from it
+      const l = d || 1, side = (mate.x - e.x) * (-(t.y - e.y) / l) + (mate.y - e.y) * ((t.x - e.x) / l), k = side > 0 || (side === 0 && e.id < mate.id) ? -1 : 1;
+      const gx = e.x - k * ((t.y - e.y) / l) * 1.2, gy = e.y + k * ((t.x - e.x) / l) * 1.2; if (open(gx, gy)) { walk(gx, gy); return; }
+    }
+    if (d > R) walk(t.x, t.y); else e.moving = false;
+  }
+  // ── the Action-RPG rules' steering (a PROTOTYPE, arpg.js) ──────────────────────────────────────────────────────────
+  /** the hero's swing cut by the stick: the blow won't land, ARPG.cutCd of its cooldown left, a strike's MP back */
+  function cutSwing(m, S) {
+    S.cut = true; if (heroSwing === S) heroSwing = null;
+    m.act = 0; m.cd = Math.min(m.cd, S.interval * ARPG.cutCd); m.cutN = (m.cutN || 0) + 1;
+    if (S.cost) m.mp = Math.min(statsFor(m).maxMp, m.mp + S.cost);
+    bus.emit('combat', { t: 'cut', id: m.id, x: state.player.x, y: state.player.y });
+  }
+  /** steered (the stick's push sx, sy) into reach of a foe ahead, a melee hero swings as he arrives */
+  function arrive(m, foes, w, F, sx, sy) {
+    if (m.cd > 0 || m.act > 0.12 || heroSwing || F.bolt) return;
+    const p = state.player; let best = null, bd = Infinity;
+    for (const o of foes) { const dx = o.x - p.x, dy = o.y - p.y, d = hypot(dx, dy) - (o.body || 0); if (d > F.range + 0.25 || d >= bd || dotN(sx, sy, dx, dy) < ARPG.aheadDot) continue; bd = d; best = o; }
+    if (best) { m.fx = best.x - p.x; m.fy = best.y - p.y; attack(m, best, true, w, F, m.hushed > 0 ? null : pickStrike(m, best)); }
   }
 
   // Brother Teague's lantern-cage (BOSSES cage): a foe that doesn't fight, carried at his side; it takes blows as any foe
@@ -1090,6 +1185,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const gw = x1 - x0 + 1, gh = y1 - y0 + 1, walk = new Uint8Array(gw * gh);
     for (const [x, y] of cells) if (isWalkable(w, x + 0.5, y + 0.5)) walk[(y - y0) * gw + (x - x0)] = 1;
     pending = [];
+    heroSwing = null;
     for (const m of state.party) { m.downs = 0; m.stood = 0; m.buff = null; m.ward = 0; m.clerkUntil = 0; m.tallyUntil = 0; m.rooted = 0; m.knocked = 0; }   // a new room visit (v1.167: no mark carried in; G5: no roots; H2: nobody still down on the cornice)
     const hall = w.level.descentRoom && w.level.descentRoom.id === room, bid = hall ? bossAt(w.site, w.depth || 0) : sideBoss(w, room);   // (a side room's own: Teague's cell)
     battle = { room, t0: state.t, lastBlow: null, level: (w.roomLevels && w.roomLevels.get(room)) || 1 + (w.depth || 0), wave: 0, lull: 1.2, cells, grid: { x0, y0, gw, gh, walk }, fields: new Map(),
@@ -1190,7 +1286,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (w && battle && battle.choir && battle.choir.some((c) => c.woke) && (w.enemies || []).some((o) => o.boss && BOSSES[o.boss] && BOSSES[o.boss].mech === 'choir' && o.hp > 0 && !o.dead)) {
       for (const c of battle.choir) if (c.woke && !w.props.has(c.key)) w.props.set(c.key, 'fused_pilgrim');
     }
-    battle = null; focusId = 0; pending = []; leadCtl = null;
+    battle = null; focusId = 0; pending = []; leadCtl = null; heroSwing = null;
     if (w) { w.enemies = []; w.projectiles = []; if (w.allies) w.allies = []; }   // (a stand's allies stay at their barricade: they don't follow the company out)
     if (w && w.posted) { for (const m of w.posted.members) { m.moving = false; m.act = 0; m.down = false; m.hp = statsFor(m).maxHp; for (const h of HOLDS) m[h] = 0; } w.allies = w.posted.members; }   // (H2: the Redhand stay on the Bell Ledge, holding the Stair behind: roomAllies)
     downedOut(why === 'left');
@@ -1273,7 +1369,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (!b.over) boutOver(how || 'lost', how ? 'called' : 'left');
     const w = getWorld(), res = { id: b.id, ...b.over };
     for (const { m, hp, mp } of b.kept) { m.hp = hp; m.mp = mp; m.down = false; m.downs = 0; m.buff = null; m.ward = 0; m.poison = null; m.drain = null; m.hex = null; m.slow = 0; m.rooted = 0; m.ccImm = 0; delete m.ccK; for (const k of HOLDS) m[k] = 0; }
-    battle = null; focusId = 0; pending = []; leadCtl = null;
+    battle = null; focusId = 0; pending = []; leadCtl = null; heroSwing = null;
     if (w) { w.enemies = []; w.projectiles = []; }
     bus.emit('battle', { on: false, why: 'bout' });
     bus.emit('boutEnd', res);
@@ -1571,7 +1667,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     if (!R.over) ringOver(how || 'left', how ? 'called' : 'left');
     const w = getWorld(), res = { ...R.over };
     for (const m of state.party) { m.down = false; m.downT = 0; m.downs = 0; m.buff = null; m.ward = 0; m.poison = null; m.drain = null; m.hex = null; m.slow = 0; m.rooted = 0; m.ccImm = 0; for (const k of HOLDS) m[k] = 0; const s = statsFor(m); m.hp = Math.max(1, Math.min(m.hp, s.maxHp)); }
-    battle = null; focusId = 0; pending = []; leadCtl = null;
+    battle = null; focusId = 0; pending = []; leadCtl = null; heroSwing = null;
     if (w) { w.enemies = []; w.projectiles = []; w.allies = []; }
     bus.emit('battle', { on: false, why: 'ring' });
     bus.emit('ringEnd', res);
@@ -1682,6 +1778,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       bus.emit('combat', { t: 'rise', x: tgt.x, y: tgt.y, name: tgt.name });
     }
     if (tgt.hp <= 0 && tgt.boss && !tgt.fled && (BOSSES[tgt.boss].mech === 'flee' || BOSSES[tgt.boss].mech === 'canticle')) tgt.hp = 1;   // (Vane is never brought down: he runs, bossMech, the next tick; nor Lucan: he sits down, v1.154)
+    if (tgt.hp > 0 && !isParty && battle && arpgOn()) foeStruck(tgt, by, heavy, r, w);   // (a PROTOTYPE, arpg.js: the pack wakes; a stagger)
     if (tgt.hp > 0) return;
     if (isParty) {
       if (battle) battle.lastBlow = { kind: by.kind || '', elite: !!by.elite, boss: by.boss || '', on: tgt.name || '' };   // (the defeat recap: who brought them down)
@@ -2293,6 +2390,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const toMember = isPartyAtt ? !!tgt.rival || !!att.rival : true, theirs = foesOf(att, w);
     att.act = heavy ? 0.55 : 0.35; att.cd = fight.interval * (isPartyAtt ? company(att).pace : 1); att.atkN = (att.atkN || 0) + 1;   // atkN: the renderer starts the attack clip (a Drillmaster's pace)
     att.atkKind = heavy ? 'heavy' : att.atkN % 2 ? 'a' : 'b';
+    // (a PROTOTYPE, arpg.js) the hero's own swing, with the rules on: the stick can cut it till its blow lands
+    const hs = isPartyAtt && arpgOn() && att === hero() && !att.rival ? (heroSwing = { tgt, cost: c ? c.cost : 0, interval: fight.interval, range: fight.range, cut: false, done: false }) : null;
     const aStats = isPartyAtt ? { ...combatStats(att), lvl: att.level, src: att } : att;   // Bless counts on the swing
     const hit = () => {
       if (!(toMember ? alive(tgt) : tgt.hp > 0 && !tgt.dead)) return;
@@ -2333,7 +2432,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     // a foe's wind-up is counted (windN) so a hold can cut it: the blow it was winding never lands (CC)
     const wn = isPartyAtt ? 0 : (att.windN = (att.windN || 0) + 1);
     if (!isPartyAtt) { att.wind = heavy ? WINDUP_HEAVY : WINDUP; att.windHeavy = heavy; }
-    const standing = () => (isPartyAtt ? !att.down && !(battle && battle.bout && held(att)) : att.hp > 0 && !att.dead && att.windN === wn);   // (a bout: a held member's blow is cut, as a foe's)
+    const standing = () => (isPartyAtt ? !att.down && !(hs && hs.cut) && !(battle && battle.bout && held(att)) : att.hp > 0 && !att.dead && att.windN === wn);   // (a bout: a held member's blow is cut, as a foe's)
     // a foe's warning (the telegraph grammar, docs/combat-fx.md): what's coming and when, for the renderers to mark on the
     // ground (a heavy blow's ring filling under its target, a shot's lane filling to it); an event, no state: the sim's
     // timing is as it was. wind: s to the blow or the release; fly: s the shot takes to land (as the projectile's dur)
@@ -2342,6 +2441,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         wind: heavy ? WINDUP_HEAVY : WINDUP, fly: bolt ? hypot(tgt.x - att.x, tgt.y - att.y) / BOLT_SPEED : 0 });
     }
     pending.push({ t: heavy ? WINDUP_HEAVY : WINDUP, fn: () => {
+      if (hs) { hs.done = true; if (heroSwing === hs) heroSwing = null; }
       if (!standing()) return;                               // cut down mid-swing
       const land = !isPartyAtt && bolt === 'pitch' ? () => { const x = tgt.x, y = tgt.y; hit(); pitchAt(x, y); } : hit;   // (v1.154: the engineers' pitch burns where it lands)
       if (bolt) { const d = hypot(tgt.x - att.x, tgt.y - att.y); w.projectiles.push({ x: att.x, y: att.y, px: att.x, py: att.y, sx: att.x, sy: att.y, tgt, t: 0, dur: d / BOLT_SPEED, kind: ab && att.cls === 'mage' ? 'fire' : bolt, skill: ab ? ab.id : null, hit: land }); }   // (skill: the renderer draws an ability's own bolt)
@@ -2508,7 +2608,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
 
   // Claim (or keep) a melee station around tgt for u this tick; returns its world point.
   let claims = new Map();
-  function station(u, tgt, range, w) {
+  function station(u, tgt, range, w, flank = false) {   // (flank: arpg.js, one that has waited on a token goes round to the side or back)
     const r = range - 0.25, taken = claims.get(tgt) || claims.set(tgt, new Set()).get(tgt);
     let best = -1, bd = 1e9;
     // the outer ring is a queue for when all six inner stations are HELD (claimed by attackers); an inner
@@ -2522,7 +2622,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const x = tgt.x + ux * r * ring, y = tgt.y + uy * r * ring;
       if (!isWalkable(w, x, y) || roomAt(w, x, y) !== battle.room) continue;
       if (crowded(x, y, u, tgt)) continue;                                   // someone else already stands there (on screen)
-      const cost = hypot(x - u.x, y - u.y) + (k % STATIONS.length < 2 ? 0 : 0.8) + (ring > 1 ? 6 : 0) - (u.slotTgt === tgt && u.slotK === k ? 1.5 : 0);
+      const cost = hypot(x - u.x, y - u.y) + (k % STATIONS.length < 2 ? 0 : 0.8) + (ring > 1 ? 6 : 0) - (u.slotTgt === tgt && u.slotK === k ? 1.5 : 0) + (flank ? flankCost(ux, uy, tgt.fx || 0, tgt.fy || 0) : 0);
       if (cost < bd) { bd = cost; best = k; }
     }
     if (best < 0) return null;
@@ -2668,12 +2768,12 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
 
     const d = hypot(tgt.x - m.x, tgt.y - m.y);
     m.fx = tgt.x - m.x; m.fy = tgt.y - m.y;
-    if (i === 0 && state.player.moving) return;                        // the hero is yours while you steer
+    if (i === 0 && state.player.moving) { const W = state.player.want; if (W && arpgOn()) arrive(m, foes, w, F, W.x, W.y); return; }   // the hero is yours while you steer (arpg.js: a swing as he arrives)
     const quiet = m.hushed > 0;                                        // (a PROTOTYPE: the Hush's ring: no skill, a plain blow)
     if (!quiet && m.act <= 0.12 && tryInterrupt(m, foes, w, F)) return;          // (Kidney Shot: whenever a wind-up's there to cut)
     if (!quiet && m.cd <= 0 && m.act <= 0.12 && tryUtility(m, i, foes, w, F)) return;
     if (i === 0) {                                          // …and autobattles when you let go
-      if ((p.steer ?? 1e9) < AUTO_DELAY || !moveHero) { if (d <= F.range + 0.25 && m.cd <= 0) attack(m, tgt, true, w, F, quiet ? null : pickStrike(m, tgt)); return; }
+      if ((p.steer ?? 1e9) < (arpgOn() ? ARPG.handBack : AUTO_DELAY) || !moveHero) { if (d <= F.range + 0.25 && m.cd <= 0) attack(m, tgt, true, w, F, quiet ? null : pickStrike(m, tgt)); return; }
       // autobattle: take a station, leashed to the room (a ranged hero holds its stand-off instead)
       // a probe steps first (the hero's collision decides the real move); it carries the stride
       // ramp (spd, stepAt) across ticks — a fresh probe restarted it every tick, pinning the
@@ -3486,6 +3586,8 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     const w = getWorld(), p = state.player, H = hero();
     p.steer = (p.steer ?? 1e9) + dt;
     ensureRuntime(w, dt);
+    // (a PROTOTYPE, arpg.js) the stick pushed away from the hero's swing (or its target left far out of reach) cuts it
+    if (heroSwing && !heroSwing.done && p.want) { const S = heroSwing, t = S.tgt; if (!swingHeld(p.want.x, p.want.y, t.x - p.x, t.y - p.y, hypot(t.x - p.x, t.y - p.y) - (t.body || 0) - S.range - 0.25)) cutSwing(H, S); }
     // last tick's positions, so the renderer can interpolate every unit between 20 Hz steps
     for (const m of battle && battle.ring ? battle.ring.all : battle && battle.side ? battle.side : state.party) { m.px = m.x; m.py = m.y; }   // (the Ring: its companies' too; a stand: its allies)
     for (const e of w.enemies || []) { e.px = e.x; e.py = e.y; }
@@ -3625,6 +3727,10 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
         if (e.forging > 0) { e.moving = false; continue; }                  // (Oruth at his anvil: v1.126)
         if (e.singing > 0) { e.moving = false; continue; }                  // (Lucan singing: v1.154)
         if (battle.ring && e.id === battle.ring.boss) { kingTurn(e, w, dt); continue; }   // (the Kingstone: its own walk and its tells)
+        const pk = arpgOn() && !e.boss;                                       // (a PROTOTYPE, arpg.js: the pack's rules)
+        if (pk && e.calm > 0 && calmTurn(e, w, dt, targets)) continue;     // calm till one of its pack sees the company
+        if (pk && e.beat > 0) { e.beat -= dt; e.moving = false; e.cd = Math.max(0, e.cd - dt); const q = nearest(e, targets); if (q) { e.fx = q.x - e.x; e.fy = q.y - e.y; } continue; }   // its aggro beat
+        if (pk && e.stag > 0) { e.stag -= dt; e.moving = false; continue; }  // staggered: feet and next action held
         const slow = memberSlow(e); if (e.slow > 0) e.slow -= dt;           // Frost Nova; Caltrops, Blizzard
         const walk = (gx, gy) => (e.rooted > 0 ? (e.moving = false) : chase(e, gx, gy, e.speed * slow, dt, w));   // (a root stops its feet, not its blows)
         e.cd = Math.max(0, e.cd - dt * slow);
@@ -3650,7 +3756,9 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
           if (hypot(qx - e.x, qy - e.y) > 0.8) { walk(qx, qy); if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
           else { e.moving = false; if (d <= e.range && e.cd <= 0) attack(e, t, false, w, e); }
         }
+        else if (e.bolt && pk) packRanged(e, t, targets, dt, w, walk);
         else if (e.bolt) { if (d > (e.swarm ? e.range / 2 : e.range)) walk(t.x, t.y); else { e.moving = false; if (e.cd <= 0) attack(e, t, false, w, e); } }
+        else if (pk) packMelee(e, t, dt, w, walk);
         else melee(e, t, e, dt, w, false, walk);
       }
       separate([...(alive(H) ? [{ ...H, x: p.x, y: p.y, isHero: true }] : []), ...state.party.slice(1).filter(alive), ...(battle && battle.ring ? battle.ring.all.filter((m) => m.ally && alive(m)) : battle && battle.allies ? battle.allies.filter(alive) : []), ...w.enemies.filter((e) => !e.dead && e.spawn <= 0 && !e.inert && !e.down && !e.hung)], w, SEP_X, SEP_Y, 1, true);   // (a Downed hero shoves nobody: it had held a boss and the last companion apart for good; Teague's cage is carried, not shoved)
@@ -3677,6 +3785,13 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
     steerMove(x, y) { if (!steered()) return false; leadCtl = { vx: x, vy: y, at: stepN }; return true; },
     /** a walk for the one you steer (a tap, the compass): tile centres from core.js's path; false when nobody to steer */
     steerPath(path) { if (!steered()) return false; leadCtl = { path: path.map(([x, y]) => [x, y]), at: stepN }; return true; },
+    /** (a PROTOTYPE, arpg.js) is the hero planted for his swing, the stick (wx, wy) held toward its target? core.js integrate
+     *  holds his feet till the blow lands; false whenever the rules are off */
+    planted(wx, wy) {
+      const S = heroSwing, p = state.player; if (!S || S.done || S.cut || !arpgOn()) return false;
+      const t = S.tgt; if (!(t.hp > 0) || t.dead || t.down) return false;
+      return swingHeld(wx, wy, t.x - p.x, t.y - p.y, hypot(t.x - p.x, t.y - p.y) - (t.body || 0) - S.range - 0.25);
+    },
     /** the foe the party is set on (0: none), for presentation to mark */
     get focusId() { return focusId; },
     /** the ground hazard's pull on the party at (x, y): HAZARD.slow in one, else 1 (core.js: the hero you steer) */
@@ -3684,7 +3799,7 @@ export function createBattle({ state, bus, getWorld, seed, isWalkable, onDefeat,
       const b = battle && battle.bout, H = hero(), k = b && H ? (b.call > 0 || b.over || held(H) || H.rooted > 0 ? 0 : memberSlow(H)) : battle && H && (H.rooted > 0 || H.knocked > 0) ? 0 : 1;   // (a bout: held, rooted or slowed as a rival is; G5: the Green Warden's roots hold the hero's feet; H2: down on the cornice)
       return battle && hazardAt(battle, x, y) ? HAZARD.slow * k : k;
     },
-    reset() { if (battle && battle.bout) endBout(); if (battle && battle.ring) endRing('left'); const was = !!battle; if (battle && battle.tower) towerOut(); battle = null; focusId = 0; pending = []; leadCtl = null; calmT = 0; if (was) downedOut(true); else standOrphans(); placeCompanions(); },   // travel mid-fight = walking out (no fight: nobody left Downed, standOrphans)
+    reset() { if (battle && battle.bout) endBout(); if (battle && battle.ring) endRing('left'); const was = !!battle; if (battle && battle.tower) towerOut(); battle = null; focusId = 0; pending = []; leadCtl = null; heroSwing = null; calmT = 0; if (was) downedOut(true); else standOrphans(); placeCompanions(); },   // travel mid-fight = walking out (no fight: nobody left Downed, standOrphans)
     placeCompanions,
     standOrphans,
     towerClimb,
