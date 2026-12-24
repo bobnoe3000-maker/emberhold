@@ -63,6 +63,8 @@ import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
+import { massifs } from './look/massif.js';   // (the AAA look's `land`, a PROTOTYPE: mountains of rock, where convert.js hands them over)
+import { WIND, windCard } from './look/wind.js';   // (and its gust, through the trees, the tufts, the turf and the grain; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
 const FOV = 1;                                                // (degrees: near enough orthographic, see above)
@@ -4669,6 +4671,7 @@ async function placeEnv(list, region) {
     }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
+    if (p.massif) { const g = massifs(p.massif, game.tileMap); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the AAA look's `land`: look/massif.js)
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
@@ -4701,6 +4704,7 @@ async function placeEnv(list, region) {
       animations: { idle_down: { frames: [{ col: 0, row: 0 }], fps: 1, loop: false } }, name: `ember-env:${p.id}`, dispose() { tex.dispose(); } };
     const s = new Sprite3D(sheet, { ...SPRITE_OPTS, castShadow: false, blobShadow: false });
     s.name = `ember:${set}:${p.id}`; s.userData.sheet = sheet;
+    if (WIND && /^wheat_/.test(p.id)) windCard(s);   // (the AAA look's `land`)
     standAt(s, p.x, p.z, m.h - m.ay, NATIVE_PER_UNIT);
     game.engine.scene.add(s); envSprites.push(s);
     s.update(0, game.engine.camera);

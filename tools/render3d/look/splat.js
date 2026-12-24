@@ -16,6 +16,7 @@
 // Quality low drops the relief's tap (its roll and its tint) and votes with four tiles in place of nine: no pass is added
 // at any quality.
 import * as THREE from 'three';
+import { windSheen } from './wind.js';
 import { topLook, packTiles, packRing, warpPixels, reliefPixels, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
 
 /** a texture array's side, and the most tops a level's ground holds (the city's ten the most seen; the shader's own size) */
@@ -45,7 +46,7 @@ export function layersOf(tm) {
 }
 
 /** one top's pixels into the arrays: its contrast, brightness and tint as groundmath.js TOPS has them, its height in alpha */
-function paint(textures, name, look, alb, nrm, at) {
+export function paint(textures, name, look, alb, nrm, at) {
   const p = textures.pixels(name), w = p.color.width, h = p.color.height, C = p.color.data, N = p.normal?.data, H = p.height, mean = [0, 0, 0];
   for (let k = 0; k < w * h; k++) for (let c = 0; c < 3; c++) mean[c] += C[k * 4 + c] / (w * h);
   const lumOf = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b, ml = Math.max(1, lumOf(mean[0], mean[1], mean[2])), T = look.tint, tl = T ? Math.max(1, lumOf(T[0], T[1], T[2])) : 1, ns = (p.normalScale || 0.6) * look.ns;
@@ -239,6 +240,7 @@ export function splatMaterial(tm, st) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vSplW;\nvarying highp vec2 vSplT;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vSplT = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PARS}`).replace('#include <map_fragment>', MAP).replace('#include <normal_fragment_maps>', NORMAL).replace('#include <lights_fragment_end>', FILL);
+    windSheen(s, WARP_N, WARP_U);   // (the `land` part's gust over the turf: wind.js; off, the shader as it is)
   };
   m.customProgramCacheKey = () => 'ember-splat';
   m.addEventListener('dispose', () => { A.dispose(); N.dispose(); id.dispose(); ring.dispose(); });

@@ -32,6 +32,7 @@ import { CITY_PH } from './cityheights.js';
 import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
 import { lookPart } from './settings.js';   // (the AAA look, a PROTOTYPE)
 import { softBiome, settle, softLegend, shutPools } from './softland.js';
+import { takeMassifs, HILLS, HID } from './massifland.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -735,12 +736,16 @@ function outdoor(w, region) {
     }
   }
   const town = W * D <= 96 * 96;
+  // (the AAA look's land, a PROTOTYPE: the mountains' terraces taken down and handed over as rock: massifland.js, look/massif.js)
+  const rock = lookPart('land') && w.kind === 'overland' ? takeMassifs(tiles, heights, B.mountain, (i, j, a, b) => blockedAt(x0 + 2 * i + a, y0 + 2 * j + b)) : [];
+  if (rock.length) sprites.push({ massif: rock });
   if (softW && w.kind === 'overland') shutPools(tiles, heights);
   if (softG) settle(tiles, heights);
   const level = frame({ name: w.name || 'Emberfall', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
     // (H2: the Heights' way down the Sol to Solmere is on the land's south edge, the camera's side: Luminati's outer pines
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
+  if (rock.length) level.legend[HID] = { ...LEGEND[HILLS[B.mountain].foot], hid: true };
   if (softW) softLegend(level);
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
 }
