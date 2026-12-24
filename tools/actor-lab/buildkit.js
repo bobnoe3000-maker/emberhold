@@ -3055,7 +3055,10 @@ function backRange(g, r, x, z, w, d, n, roof, m, o = {}) {
   return top;
 }
 
-Object.assign(TYPES, {
+// (Solmere's builders in a table of their own: its house, curtain, tower, gatehouse and punt share a name with the other
+// regions' and, written into TYPES, stood in for them: the Reach's beacons a sandstone cube, the Fens' punts Solmere's,
+// 2026-12-02 to 12-24)
+const SOL_TYPES = {
   // ── the standing city: a lot's pieces, back (−z) low to front (+z) tall (the bands, above) ──
   // a court: a one-storey range of shops on the street (the front third), a pergola, a shed or a cart in the middle, a walled
   // garden behind. v1 shops under a hip of tile; v2 a cookshop, its flat roof a terrace of pots and a parasol; v3 an open
@@ -3610,8 +3613,10 @@ Object.assign(TYPES, {
     for (const f of ['z', 'x']) sWin(g, f, f === 'z' ? tz + 0.25 : tx + 0.25, f === 'z' ? tx : tz, n3 + 0.12, 0.1, 0.24, 'arch', { lit: true });
     for (const x of [x2 + 0.2, x2 + 0.6]) solChimney(g, x, z0 - dd / 2 + 0.2, n3 - 0.02, 0.36, M.soot);
     for (const sx of [x1 + 0.25, x2 - 0.25]) { obox(0.14, 0.6, 0.008, M.cloth, sx, sTop(1) + 0.1, z0 + dd / 2 + 0.01, g); obox(0.06, 0.06, 0.004, M.iron, sx, sTop(1) + 0.4, z0 + dd / 2 + 0.015, g); } },
-});
-export const BUILD_TYPES = Object.keys(TYPES);
+};
+export const BUILD_TYPES = [...new Set([...Object.keys(TYPES), ...Object.keys(SOL_TYPES)])];
+/** the builder a style's piece is made by: Solmere's own where it has one, else every region's @param {string} key the style's */
+const builderOf = (key, type) => { const f = (key === 'solmere' ? SOL_TYPES[type] : null) || TYPES[type] || SOL_TYPES[type]; if (!f) throw new Error(`buildkit: no builder '${type}'`); return f; };
 
 /** the walls' and the ways' pieces fitted to their footprints by their parts' loose bounds, as they were before the city's
  *  art pass (docs/art-critic-pass-solmere.md): what they draw is where pathing.mjs measured it; the rest by the exact */
@@ -3620,7 +3625,7 @@ export function makeBuilding(type, style, seed = 1, faceX = false, size = null) 
   const { S, g } = kit(style, seed);
   if (size) S.size = size;                         // (a piece built to its own footprint, kit units: Solmere's places, solWD)
   SOL_ALL = S.key === 'solmere' && !!size;         // (a place's boxes closed all round: it may be turned or mirrored)
-  try { TYPES[type](S, g, rng(seed), seed); } finally { SOL_ALL = false; }
+  try { builderOf(S.key, type).call(TYPES, S, g, rng(seed), seed); } finally { SOL_ALL = false; }
   // (Solmere's pieces drawn within their footprint, the porticoes, steps and eaves too: the converter lays each on the
   // tiles the sim walls, and what stood past them was walked through, tools/capture/pathing.mjs)
   if (S.key === 'solmere') { const bb = new THREE.Box3().setFromObject(g, !SOL_LOOSE.has(type)), [W, D] = S.size || [1, 1], kx = Math.min(1, W / (bb.max.x - bb.min.x)), kz = Math.min(1, D / (bb.max.z - bb.min.z));
