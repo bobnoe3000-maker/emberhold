@@ -167,8 +167,9 @@ void main() {
     float open = min(1.0, prog); vec4 n = texture2D(uN, q * 0.8), b = texture2D(uN, q * 1.9 + 0.37); vec2 e2 = vec2(0.012, -0.012);
     float e = r + (texture2D(uN, vec2(a / TAU * 3.0 + sd, 0.3)).r - 0.5) * 0.75 + (n.r - 0.5) * 0.3, far = smoothstep(open, open * 0.55, e), nr = smoothstep(0.55 * open, 0.12, e);
     float ln = max(smoothstep(0.62, 0.86, n.a) * far, smoothstep(0.62, 0.86, b.a) * nr), lip = max(smoothstep(0.7, 0.92, texture2D(uN, q * 0.8 + e2).a) * far, 0.7 * smoothstep(0.7, 0.92, texture2D(uN, q * 1.9 + 0.37 + e2 * 1.6).a) * nr) * (1.0 - ln);
+    float gap = smoothstep(0.3, 0.62, texture2D(uN, q * 0.55 + 0.71).r + 0.55 * nr); ln *= gap; lip *= gap * 0.6;   // (broken off here and there: a whole net of them read as a wire fence laid down)
     float slab = (n.b - 0.42) * far * 0.75;                    // (each piece tipped its own way: a little darker, a little lighter)
-    float d = clamp(ln * 0.86 + nr * 0.34 + max(0.0, slab) , 0.0, 0.9) * fade * amp, glow = exp(-t / 0.26) * (ln * 0.9 + nr * 0.25);
+    float d = clamp(ln * 0.7 + nr * 0.34 + max(0.0, slab) , 0.0, 0.9) * fade * amp, glow = exp(-t / 0.26) * (ln * 0.9 + nr * 0.25);
     o = vec4(vec3(0.62, 0.57, 0.5) * uAmb * (lip * 0.26 * (0.3 + n.r) + max(0.0, -slab) * 0.3) * fade * amp + ramp(vC, 0.35) * glow * uE, max(d, lip * 0.3 * fade * amp));
   } else if (kind < 3.5) {                                     // a gouge: one stroke cut in the floor, its lip lit
     float n = texture2D(uN, vec2(p.x * 0.35 + sd, p.y * 0.1)).g, m = texture2D(uN, vec2(p.x * 0.9 - sd, 0.3)).r, y = p.y + 0.8 * p.x * p.x - 0.35 + (n - 0.5) * 0.4, w = 0.4 * (1.0 - p.x * p.x) * smoothstep(0.2, 0.62, m + 0.25 * (1.0 - abs(p.x)));

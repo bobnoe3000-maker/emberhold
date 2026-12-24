@@ -54,7 +54,7 @@ export const FXS = {
       fire({ x, y: y + 0.35, z, n: count(4, k), r: 0.3, speed: 1.5, up: 2.8, s0: 0.24, s1: 0.75, life: 1.7, heat: 0.9, stagger: 0.14, dens: 0.72 });
       dust({ x, z, n: count(9, k), r: 0.35, speed: 3.6, drag: 3.4, up: 0.35, s0: 0.14, s1: 0.5, dens: 0.34, life: 0.7 });
       sparks({ x, y: y + 0.7, z, n: count(20, k), speed: 4.6, up: 4.2, col: COL.fire, life: 0.62, s: 0.03 });
-      mark({ kind: MARK.scorch, x, z, r: 1.05, rot: s * 6, col: COL.fire, life: 9, fade: 4, seed: s * 9 });
+      mark({ kind: MARK.scorch, x, z, r: 1.05, rot: s * 6, col: COL.fire, life: 4.5, fade: 2.5, seed: s * 9 });
     }
     if (L < 0.3) ring({ x, z, r: 1.7, u: L / 0.3, col: COL.fire, amp: 0.95, seed: 0.2 });
     const g = smooth(L / 0.1) * (1 - smooth((L - 0.45) / 0.6));
@@ -73,7 +73,7 @@ export const FXS = {
       for (let i = 0, n = count(9, k); i < n; i++) card({ kind: KIND.fire, x: x + (rnd(s, i) - 0.5) * 0.3, y: y + 0.2 + 0.1 * i, z: z + (rnd(s, i + 9) - 0.5) * 0.3, vx: (rnd(s, i + 18) - 0.5) * 0.7, vy: 2.4 + 7.4 * (i / n), vz: (rnd(s, i + 27) - 0.5) * 0.7, drag: 2.1, g: -0.3, life: 0.75 + 0.5 * (i / n), s0: 0.46 - 0.2 * (i / n), s1: 0.98 - 0.3 * (i / n), heat: 1.12, dens: 0.6, col: COL.fire, bias: 1.1, seed: rnd(s, i + 40) * 9 });
       fire({ x, y: y + 0.3, z, n: count(5, k), r: r * 0.35, speed: 2.4, up: 0.9, s0: 0.2, s1: 0.52, life: 0.9, dens: 0.5 });
       sparks({ x, y: y + 0.5, z, n: count(18, k), speed: 2.8, up: 6.4, g: 11, col: COL.fire, life: 0.8, s: 0.03 }); dust({ x, z, n: count(8, k), r: r * 0.4, speed: 3, s0: 0.14, s1: 0.46, dens: 0.34 });
-      mark({ kind: MARK.scorch, x, z, r: r * 1.02, rot: s * 6, col: COL.fire, life: 9, fade: 4, seed: s * 9 });
+      mark({ kind: MARK.scorch, x, z, r: r * 1.02, rot: s * 6, col: COL.fire, life: 4.5, fade: 2.5, seed: s * 9 });
     }
     if (p > 0) {
       const g = smooth(p / 0.06) * (1 - smooth((p - 0.22) / 0.42));
@@ -238,7 +238,7 @@ export const FXS = {
     if (at(rec, 'up', L, 0)) dust({ x: S.fx, z: S.fz, n: count(6), r: 0.15, speed: 1.8, s0: 0.14, s1: 0.45, dens: 0.42 });
     if (P == null) { mark({ hold: true, kind: MARK.pool, x, z, r: 1.5 - 0.6 * g, col: COL.steel, amp: 0.25 + 0.6 * g, prog: 1, age: L, life: 1 }); return lit(S, 0.4 * g, [1.6, 1.3, 0.8]); }
     if (!rec.down) { rec.down = true; const y = H(x, z), s = seedNext(), k = loud(S);
-      mark({ kind: MARK.crack, x, z, r: 1.45, rot: s * 6, col: COL.steel, life: 9, fade: 4, seed: s * 9 }); runRing({ x, z, r: 2.1, life: 0.42, col: COL.dust, amp: -1.1 });
+      mark({ kind: MARK.crack, x, z, r: 1.45, rot: s * 6, col: COL.steel, life: 4.5, fade: 2.5, seed: s * 9 }); runRing({ x, z, r: 2.1, life: 0.42, col: COL.dust, amp: -1.1 });
       cut({ x, y: y + 0.85, z, len: 1.5, w: 0.24, life: 0.2, col: COL.steel, heat: 1.25, tilt: 0.1 }); dust({ x, z, n: count(12, k), r: 0.4, speed: 4, drag: 3, s0: 0.2, s1: 0.62, dens: 0.5, life: 0.95 });
       shards({ x, y: y + 0.1, z, n: count(14, k), speed: 3, up: 4.4, s: 0.09, col: COL.stone }); sparks({ x, y: y + 0.3, z, n: count(12, k), speed: 5, up: 3, col: COL.steel }); }
     return lit(S, 2.4 * Math.exp(-P / 0.18), [1.9, 1.5, 0.8]);
@@ -249,14 +249,14 @@ export const FXS = {
     const x = S.x, z = S.z, y = H(x, z), r = reach(S);
     if (!rec.rocks) { rec.rocks = []; rec.spec = []; for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + (rec.seed % 9) * 0.07, d = 0.5 + 0.9 * (((i * 37 + rec.seed) % 7) / 6), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, h = K.rocks.spawn({ x: px, y: H(px, pz) - 0.02, z: pz, height: 0.55 + 0.45 * (((i * 53 + rec.seed) % 5) / 4), radius: 0.3, yaw: a, tiltX: Math.cos(a) * 0.2, tiltZ: Math.sin(a) * 0.2, seed: rec.seed + i * 11, aspect: 0.7 }); if (h >= 0) { rec.rocks.push(h); rec.spec.push({ h, start: 0.05 + 0.02 * (i % 4) }); } } }
     for (const sp of rec.spec) K.rocks.set(sp.h, { rise: riseAt((L - sp.start) / 0.14) * (1 - smooth((L - 1.0) / 0.35)), crack: smooth((L - 0.65) / 0.3) });
-    if (at(rec, 'boom', L, 0)) { const s = seedNext(), k = loud(S); mark({ kind: MARK.crack, x, z, r: r * 0.95, rot: s * 6, col: COL.steel, life: 10, fade: 4, seed: s * 9 }); runRing({ x, z, r: r * 1.25, life: 0.45, col: COL.dust, amp: -1.1 }); dust({ x, z, n: count(14, k), r: 0.5, speed: r * 2, drag: 2.6, s0: 0.22, s1: 0.7, dens: 0.5, life: 1.1 }); shards({ x, y: y + 0.1, z, n: count(18, k), speed: 3.2, up: 4.6, s: 0.1, col: COL.stone }); }
+    if (at(rec, 'boom', L, 0)) { const s = seedNext(), k = loud(S); mark({ kind: MARK.crack, x, z, r: r * 0.95, rot: s * 6, col: COL.steel, life: 5, fade: 2.5, seed: s * 9 }); runRing({ x, z, r: r * 1.25, life: 0.45, col: COL.dust, amp: -1.1 }); dust({ x, z, n: count(14, k), r: 0.5, speed: r * 2, drag: 2.6, s0: 0.22, s1: 0.7, dens: 0.5, life: 1.1 }); shards({ x, y: y + 0.1, z, n: count(18, k), speed: 3.2, up: 4.6, s: 0.1, col: COL.stone }); }
     return { x, z, k: 1.7 * Math.exp(-L / 0.22), color: [1.7, 1.3, 0.8] };
   },
   /** two blades' sweeps going round him while it lasts, dust drawn off the floor after them */
   whirling_blades(S, rec, L) {
     if (L == null) return null;
     const on = smooth(L / 0.25) * (1 - smooth((L - 4.6) / 0.4)), y = H(S.x, S.z) + 0.72; if (on < 0.02) return null;
-    for (let i = 0; i < 2; i++) crescent({ x: S.x, z: S.z, y: y + 0.1 * Math.sin(L * 7 + i * 3), up: 0.12, a: L * 9.5 + i * Math.PI, half: 1.2, r0: 0.75, r1: 1.55, age: 0.12, trail: 1, col: COL.steel, gain: 1.6 * on * calm() });
+    for (let i = 0; i < 2; i++) crescent({ x: S.x, z: S.z, y: y + 0.1 * Math.sin(L * 7 + i * 3), up: 0.12, a: L * 9.5 + i * Math.PI, half: 1.5, r0: 0.7, r1: 1.75, age: 0.06, trail: 1, col: COL.steel, gain: 3.4 * on * calm() });
     if (L - (rec.d ?? -1) > (isLow() ? 0.2 : 0.11)) { rec.d = L; const a = L * 9.5; dust({ x: S.x + Math.cos(a) * 1.05, z: S.z + Math.sin(a) * 1.05, dx: -Math.sin(a), dz: Math.cos(a), n: 1, speed: 1.6, s0: 0.1, s1: 0.34, dens: 0.32, life: 0.55 }); }
     return { x: S.x, z: S.z, k: 0.6 * on, color: [1.6, 1.4, 1.0] };
   },

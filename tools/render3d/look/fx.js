@@ -266,7 +266,7 @@ const EVENT = {
     if (e.heavy) {
       const bx = e.x + dx * 0.25, bz = e.z + dz * 0.25;
       dust({ x: e.x, z: e.z, n: count(6, k), speed: 2.1, r: 0.2, s0: 0.12, s1: 0.46, dens: 0.4 });
-      if (e.quake) { mark({ kind: MARK.crack, x: e.x, z: e.z, r: 0.95 * big, rot: rnd(s, 5) * 6, col: e.col, life: 7, fade: 3, seed: s * 9 }); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(7, k), speed: 2.4, up: 3.4, col: COL.stone, s: 0.07 }); }
+      if (e.quake) { mark({ kind: MARK.crack, x: e.x, z: e.z, r: 0.95 * big, rot: rnd(s, 5) * 6, col: e.col, life: 4.5, fade: 2.5, seed: s * 9 }); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(7, k), speed: 2.4, up: 3.4, col: COL.stone, s: 0.07 }); }
       else if (!e.far) mark({ kind: MARK.gouge, x: bx, z: bz, r: 0.46, r2: 0.2, rot: Math.atan2(dz, dx) + Math.PI / 2 + tilt * 0.3, col: e.col, life: 6, fade: 3, seed: s * 9 });
       flare(e.x, e.z, 0.75 * k, e.col);
     } else if (e.crit) flare(e.x, e.z, 0.4 * k, e.col);
@@ -291,7 +291,7 @@ const EVENT = {
     const r = Math.max(0.8, Math.min(3, e.r || 1.4)), y0 = H(e.x, e.z), s = seedNext();
     if (e.fire) { mark({ kind: MARK.scorch, x: e.x, z: e.z, r: r * 1.05, col: COL.fire, life: 8, fade: 4, seed: s * 9 }); fire({ x: e.x, y: y0 + 0.35, z: e.z, n: count(7), r: r * 0.45, speed: 1.8, up: 2.6, s0: 0.24, s1: 0.66 }); sparks({ x: e.x, y: y0 + 0.4, z: e.z, n: count(14), speed: 3.6, up: 4.5, col: COL.fire, life: 0.6 }); flare(e.x, e.z, 1.9, COL.fire); return; }
     if (e.wood) { shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(14), speed: 1.8, up: 4.6, s: 0.1, col: COL.wood }); dust({ x: e.x, z: e.z, n: count(7), r: r * 0.3, speed: r * 1.4, s0: 0.16, s1: 0.5, dens: 0.45 }); mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.9, col: COL.hex, life: 5, fade: 3, seed: s * 9 }); return; }
-    mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.95, rot: s * 20, col: e.col || COL.steel, life: 9, fade: 4, seed: s * 9 });
+    mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.95, rot: s * 20, col: e.col || COL.steel, life: 4.5, fade: 2.5, seed: s * 9 });
     rings.push({ x: e.x, z: e.z, r: r * 1.25, from: T, life: 0.42, col: COL.dust, amp: -1.1, seed: s });
     dust({ x: e.x, z: e.z, n: count(11), r: r * 0.35, speed: r * 2.2, drag: 3, s0: 0.2, s1: 0.62, dens: 0.5, life: 0.95 }); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(12), speed: 2.8, up: 4, col: COL.stone, s: 0.085 }); flare(e.x, e.z, 0.7, COL.steel);
   },
