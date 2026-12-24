@@ -1,0 +1,129 @@
+// light-table.js — the AAA look's light, its numbers and its sums (part `light`, look/light.js; a PROTOTYPE,
+// docs/aaa-look-proposal.md). Pure: no three.js, no DOM, so node can test it (test/look-light.test.mjs).
+//
+//   · the key's arc: one light from screen left at every hour, the sun's by day and the moon's by night (arcAt);
+//   · the look a place and an hour wants: the key, the fill, the shade's tint, the exposure (rowAt);
+//   · the shadow box fitted to the ground in view (fitBox).
+
+/** the camera's azimuth, degrees round Y as the light's are: (x, z) = (sin, cos); world.js yawDeg */
+export const CAM_AZ = 45;
+/** the key by the hour on Luminati's clock: [hour, azimuth, elevation], degrees, toward the light. All of it 55 to 120
+ *  degrees left of the camera: left-hand walls lit, right-hand walls in shade, the ground raked to the right. At dusk it
+ *  stands lowest and furthest round, so the roofs stay in the blue and the gold only rakes them. It never
+ *  crosses the camera, and swings from the moon back to the sun before dawn, when the light is weakest (keyframe 5.25) */
+export const ARC = [[0, -58, 44], [4.3, -58, 42], [5.25, -34, 30], [6.3, -14, 22], [8, -20, 36], [12.2, -30, 48], [15, -38, 41], [17.2, -60, 25], [18.45, -72, 18], [19.4, -66, 28], [20.4, -58, 42], [22, -58, 44]];
+/** the key underground: 80 degrees left of the camera and high, so a tall wall at screen left shades little floor */
+export const DEEP_KEY = [-35, 55];
+
+const smooth = (u) => u * u * (3 - 2 * u), lerp = (a, b, u) => a + (b - a) * u;
+/** the key's [azimuth, elevation] at an hour, degrees @param {number} h */
+export function arcAt(h) {
+  h = ((h % 24) + 24) % 24;
+  let i = ARC.length - 1; while (i > 0 && ARC[i][0] > h) i--;
+  const a = ARC[i], b = ARC[(i + 1) % ARC.length], span = (b[0] - a[0] + 24) % 24 || 24, u = smooth(((h - a[0] + 24) % 24) / span);
+  return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+}
+
+// the sim's parts of the day on Luminati's clock (src/render3d/hybrid.js PART_HOURS) and their middles: a row's four
+// columns are the look at each middle, eased to the next (bright.js brightAt: the same clock, so the fits hold between)
+const PART_HOURS = [5, 7.5, 17, 19.6, 29];
+/** the hour as a part of the day, 0 at dawn's middle, 1 at day's, 2 dusk's, 3 night's, 4 dawn's again @param {number} h */
+export function partAt(h) {
+  h = ((h % 24) + 24) % 24; if (h < 5) h += 24;
+  let p = 0; while (p < 3 && h >= PART_HOURS[p + 1]) p++;
+  const x = p + (h - PART_HOURS[p]) / (PART_HOURS[p + 1] - PART_HOURS[p]);
+  return (x + 3.5) % 4;
+}
+/** the hour at the middle of each part (dawn, day, dusk, night) */
+export const PART_MID = [6.25, 12.25, 18.3, 24.3];
+
+/**
+ * A look: `e` the exposure before the tone curve (× the hour's own and × what the shipped grade multiplied the finished
+ * picture by, so the owner's brightness and the player's dial still turn it); `key`, `fill` the sun's or moon's and the
+ * sky's strength against the hour's; `warm`, `cool` how far the key's colour goes to KEY and the sky's to SKY; `shade`
+ * the shadows' tint, a multiply (its luminance taken out, so it colours and doesn't darken); `ct` the contrast about a
+ * dark grey; `sat` the saturation ×; `fig` the figures' self-light ×; `lamps` the lamps ×.
+ * Each [dawn, day, dusk, night].
+ */
+const BASE = {
+  e: [1, 1, 1, 1],
+  key: [1, 1.2, 1.1, 1.8],
+  fill: [0.8, 0.95, 0.62, 0.85],
+  warm: [0.3, 0.35, 0.6, 0], cool: [0.45, 0.6, 0.8, 0.2],
+  shade: [[0.7, 0.96, 1.5], [0.8, 0.98, 1.38], [0.56, 0.98, 1.68], [0.7, 0.96, 1.52]],
+  ct: [1.16, 1.03, 1.32, 1.1], sat: [1, 1, 1, 0.95], fig: [0.7, 1.7, 0.6, 0.6],
+  lamps: [1.5, 1, 2, 1.4],
+};
+/** what the key's and the sky's colours lean to, a part */
+export const KEY = ['#ffc79a', '#ffe0b8', '#ffa860', '#9db4e8'], SKY = ['#7f8cc0', '#86a2de', '#465cb4', '#4a62ac'];
+/** the places that differ from BASE: a land's towns and its open ground apart, as the shipped looks are */
+const VALE = { shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.62, 0.98, 1.55], [0.7, 0.97, 1.5]] };
+const FENS = { shade: [[0.82, 1, 1.24], [0.84, 1, 1.22], [0.72, 1, 1.22], [0.78, 1, 1.25]], cool: [0.4, 0.5, 0.45, 0.2], sat: [1, 1, 1, 0.9] };
+const REACH = { shade: [[0.84, 0.98, 1.25], [0.88, 0.99, 1.2], [0.8, 0.99, 1.2], [0.78, 0.98, 1.3]], cool: [0.4, 0.5, 0.35, 0.2] };
+const TIDEMARK = { shade: [[0.78, 0.98, 1.36], [0.84, 0.99, 1.28], [0.76, 0.99, 1.26], [0.78, 0.99, 1.26]], cool: [0.4, 0.6, 0.4, 0.15], key: [1, 1.05, 1.1, 1.8], fill: [0.8, 1, 0.62, 0.85], sat: [0.96, 0.82, 0.88, 0.84] };
+const GREENWOOD = { shade: [[0.82, 1, 1.25], [0.86, 1, 1.16], [0.74, 1, 1.25], [0.78, 1, 1.28]], cool: [0.4, 0.45, 0.45, 0.2], sat: [1, 0.92, 1, 1] };
+// (snow takes the shade's colour whole, and its sky is violet already at dusk: a grey blue, not a stage's)
+const HEIGHTS = { shade: [[0.88, 0.99, 1.13], [0.92, 1, 1.12], [0.84, 1, 1.15], [0.84, 0.99, 1.2]], cool: [0.1, 0.15, 0.3, 0.15], sat: [0.9, 0.95, 0.72, 0.95] };
+export const PLACES = /** @type {Record<string, any>} */ ({
+  'vale:town': {}, 'vale:land': { ...VALE },
+  'fens:town': { ...FENS }, 'fens:land': { ...FENS },
+  'reach:town': { ...REACH }, 'reach:land': { ...REACH },
+  'tidemark:town': { ...TIDEMARK }, 'tidemark:land': { ...TIDEMARK },
+  'greenwood:town': { ...GREENWOOD }, 'greenwood:land': { ...GREENWOOD },
+  'heights:town': { ...HEIGHTS }, 'heights:land': { ...HEIGHTS },
+  // (Solmere's pale stone takes any tint whole: its shade a smoke grey-blue, the owner's dust and amber kept in the key)
+  solmere: { shade: [[0.9, 0.98, 1.15], [0.9, 0.99, 1.12], [0.82, 0.98, 1.24], [0.8, 0.98, 1.28]], cool: [0.2, 0.2, 0.3, 0.2] },
+  dream: { shade: [[1.06, 0.95, 1.2], [1.06, 0.95, 1.2], [1.06, 0.95, 1.2], [1, 0.95, 1.3]], cool: [0, 0, 0, 0], warm: [0, 0, 0, 0], ct: [1, 1, 1, 1] },
+  arena: { ...REACH }, pass: { ...HEIGHTS }, wood: { ...GREENWOOD },
+});
+/** underground (no hour's sun): the key takes its colour from the room's own fill, cooled, and part of the fill's place */
+export const DEEP = { e: 1.25, key: 3.0, fill: 0.36, cool: 0.55, shade: [0.86, 0.98, 1.34], ct: 1.08, sat: 0.95, fig: 0.6, lift: [0.016, 0.018, 0.034] };
+
+/** the exposure before the tone curve each place and hour needs for the mean the owner set or signed off (the world band,
+ *  y 60 to 710 of 844), fitted by captures against the shipped frames at each part's middle */
+export const FIT = /** @type {Record<string, number[]>} */ ({
+  'vale:town': [1.14, 1.19, 1.05, 1.12],
+  'vale:land': [1.26, 1.12, 1.21, 1.06],
+  'fens:town': [1.13, 1.04, 1.04, 1.13],
+  'fens:land': [1.15, 0.911, 1.14, 1],
+  'reach:town': [1.16, 1.18, 1.03, 1.15],
+  'reach:land': [1.27, 1, 1.21, 1.17],
+  'tidemark:town': [1.11, 1.09, 0.95, 1.07],
+  'tidemark:land': [1.3, 0.971, 1.22, 1.07],
+  'greenwood:town': [1.07, 1.04, 0.915, 1.04],
+  'greenwood:land': [1.15, 1.07, 1.23, 0.95],
+  'heights:town': [1.09, 1.22, 0.995, 1.08],
+  'heights:land': [1.25, 1.22, 1.37, 1.17],
+  solmere: [1.41, 1, 0.897, 1.23],
+  pass: [1, 1.1, 1, 1],
+});
+
+/** @param {any} v @param {number} i @param {number} u @param {boolean} log */
+const at = (v, i, u, log) => { const a = v[i], b = v[(i + 1) % 4]; return Array.isArray(a) ? a.map((q, k) => lerp(q, b[k], u)) : log ? Math.exp(lerp(Math.log(a), Math.log(b), u)) : lerp(a, b, u); };
+/** the look of a place at an hour (its numbers between the parts' middles) @param {string} place @param {number} hour
+ *  @param {Record<string, any>} [tune] look-dev's own rows over it */
+export function rowAt(place, hour, tune) {
+  const P = PLACES[place] || {}, x = partAt(hour), i = Math.floor(x) % 4, u = x - Math.floor(x), out = /** @type {any} */ ({ i, u });
+  for (const k in BASE) out[k] = at((tune && tune[k]) || (k === 'e' && FIT[place]) || P[k] || BASE[k], i, u, k === 'e');
+  return out;
+}
+/** a tint with its luminance taken out: it colours the shade, it doesn't darken it @param {number[]} c */
+export function tintOf(c) { const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return [c[0] / l, c[1] / l, c[2] / l]; }
+
+/**
+ * The shadow map's box round the ground in view, in the light's own axes: the points' extent in (r, u), its size stepped
+ * up to a quantum so it doesn't breathe as the hour or the camera moves, its middle snapped to the map's texels so the
+ * shadows' edges don't crawl. @param {number[][]} pts points as [r, u, d] (d: toward the light) @param {number} mw
+ * @param {number} mh the map, texels @param {number} [q] the quantum, units
+ * @returns {{ r: number, u: number, hw: number, hh: number, near: number, far: number }} the middle, the half sizes, the
+ *   depths of the points nearest to and furthest from the light
+ */
+export function fitBox(pts, mw, mh, q = 2) {
+  let r0 = Infinity, r1 = -Infinity, u0 = Infinity, u1 = -Infinity, d0 = Infinity, d1 = -Infinity;
+  for (const [r, u, d] of pts) { if (r < r0) r0 = r; if (r > r1) r1 = r; if (u < u0) u0 = u; if (u > u1) u1 = u; if (d < d0) d0 = d; if (d > d1) d1 = d; }
+  const hw = (Math.ceil((r1 - r0 + 1) / q) * q) / 2, hh = (Math.ceil((u1 - u0 + 1) / q) * q) / 2, tr = (2 * hw) / mw, tu = (2 * hh) / mh;
+  return { r: Math.round((r0 + r1) / 2 / tr) * tr, u: Math.round((u0 + u1) / 2 / tu) * tu, hw, hh, near: d1, far: d0 };
+}
+/** the grade's contrast curve x^a / (b x^a + c): 0, `mid` and 1 stay where they are, steeper through the darks for a > 1.
+ *  @param {number} a @param {number} [mid] @returns {number[]} a, b, c */
+export function curveOf(a, mid = 0.24) { const p = Math.pow(mid, a), c = p === 1 ? 1 : (p / mid - p) / (1 - p); return [a, 1 - c, c]; }

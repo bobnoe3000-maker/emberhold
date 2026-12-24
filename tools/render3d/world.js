@@ -57,6 +57,7 @@ import { setFaceStyle, forgetFace } from './faces.js';
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
 import { createShelf } from './shelf.js';
+import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
 const FOV = 1;                                                // (degrees: near enough orthographic, see above)
@@ -6412,7 +6413,8 @@ async function warmOurs() {
 // programs once, three.js seeing the change
 function applyQuality() {
   const R = game?.engine?.renderer; if (!R) return;
-  const t = quality === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+  if (LIGHT) lightQuality(quality);
+  const t = quality === 'low' && !LIGHT ? THREE.BasicShadowMap : THREE.PCFShadowMap;   // (the look's light: one bilinear tap on low, look/light.js)
   if (R.shadowMap.type !== t) {
     R.shadowMap.type = t; R.shadowMap.needsUpdate = true;
     game.engine.scene.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) m.needsUpdate = true; });
@@ -6496,7 +6498,7 @@ async function boot(level) {
     }
     return Promise.resolve(undefined);
   };
-  game.engine.events.on('lateUpdate', () => { if (game) placeCamera(); });
+  game.engine.events.on('lateUpdate', () => { if (game) { placeCamera(); if (LIGHT) lightFit(game, cam.y); } });
   // underground, the ambient is the game's (convert.js ambientOf), laid over the palette's after it updates
   game.engine.events.on('update', gradeByHour);
   game.engine.events.on('update', () => {
@@ -6504,6 +6506,7 @@ async function boot(level) {
     L.hemi.color.setRGB(a.sky[0], a.sky[1], a.sky[2]); L.hemi.groundColor.setRGB(a.ground[0], a.ground[1], a.ground[2]); L.hemi.intensity = a.i;
     if (L.sun) L.sun.intensity *= a.sun;
   });
+  if (LIGHT) game.engine.events.on('update', () => lightFrame(game, frameAmbient));   // (after both: the key, the fill and the tone over the hour's)
   if (game.lighting) game.lighting._shadowExtent = Math.max(game.lighting._shadowExtent || 22, 34);   // (the view is wider than Luminati's: shadows reach the screen's top)
   api.settings({});   // (what the menu set before the game was up: the shadows' edges, the resolution; a level swap applies them again)
 }
@@ -7191,6 +7194,7 @@ const api = {
   },
   /** (for checks) Luminati's game */
   get game() { return game; },
+  get light() { return LIGHT ? lightStats(game) : null; },
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
    * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
@@ -7238,6 +7242,7 @@ const api = {
         inside = !!lv.environment?.interior;
         api.settings({ dof });
         skyFor(lv, region);
+        if (LIGHT) lightPlace(lv.environment || {}, region);
       }
       let warm = true;
       if (id === levelId && back && back.envKey === envKey) {   // its art as it was: stood back in
@@ -7279,6 +7284,7 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
     if (o.carryGain > 0) CARRY_GAIN = o.carryGain;
@@ -7292,7 +7298,7 @@ const api = {
     // (a focus range wider than any view: before, 16 units in focus softened the far roofs and near hedges wherever they
     // stood on screen); 'off': everything sharp (none underground: the rooms below the one in view held their fires as
     // blurred orbs over the HUD)
-    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15 });
+    if (S?.dof) Object.assign(S.dof, { ...(LIGHT ? { bokehSprites: false } : {}), enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15 });
     if (o.quality === 'high' || o.quality === 'low') quality = o.quality;
     applyQuality();
   },
@@ -7327,7 +7333,7 @@ const api = {
     if (game.lighting?.settings) { game.lighting.settings.fogMul = 1 + 0.6 * (f.fog || 0); game.lighting.settings.pointLightMul = f.ambient?.lamps ?? 1; }   // (the sim's fog: the air a little thicker, Emberlit's overlay drifting its banks over it; underground, the lamps the game's)
     if (f.hero && game.player) { hidePlayer(); game.player.position.set(f.hero[0], game.tileMap.getHeight(f.hero[0], f.hero[1]), f.hero[1]); }
     // the people: as models (placeFigure), or each atlas's pool filled in the order drawn; the rest hidden
-    figGlow = figureGlow();
+    figGlow = LIGHT ? lightGlow(figureGlow()) : figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
     figSeen++; figNow = performance.now(); figCulled = 0;
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
