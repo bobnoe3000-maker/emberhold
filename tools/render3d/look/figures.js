@@ -20,7 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { look } from './flags.js';
 import { lightExposure, LIGHT } from './light.js';
 import { topLook } from './groundmath.js';
-import { swatchOf, kitOf, lumOf, bendOf, ridge, crease, KIND, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from './figbake.js';
+import { swatchOf, kitOf, lumOf, bendOf, fineOf, ridge, crease, KIND, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from './figbake.js';
 
 export const FIGS = look('figures');
 /** the waist taken in and the weapons a size up, their own switch (the owner's to say yes to): ?taper=0 without */
@@ -53,7 +53,7 @@ export function figDress(c, name, v, lk) {
     if (!o.isMesh || !o.geometry?.attributes.position) return;
     const src = o.geometry, P = src.attributes.position, n = P.count, on = shown(o, c.root), face = !!o.userData.face, m = Array.isArray(o.material) ? o.material[0] : o.material;
     if (!src.attributes.normal) src.computeVertexNormals();
-    const pa = flat(P, 3), nf = flat(src.attributes.normal, 3), na = face ? whole(nf, pa, src.index ? src.index.array : null) : nf, bend = bendOf(pa, na, src.index ? src.index.array : null), out = new Uint8Array(n * 4), L = new Float32Array(n), X = new Float32Array(n);
+    const pa = flat(P, 3), nf = flat(src.attributes.normal, 3), na = face ? whole(nf, pa, src.index ? src.index.array : null) : nf, bend = bendOf(pa, na, src.index ? src.index.array : null), fine = fineOf(pa, src.index ? src.index.array : null), out = new Uint8Array(n * 4), L = new Float32Array(n), X = new Float32Array(n);
     const map = m.map && m.map.image, px = map ? pixelsOf(map) : null, uv = src.attributes.uv, vc = m.vertexColors && src.attributes.color, own = o.userData.foreign ? kitOf(o.name) || kit : kitOf(o.name) || kit, K = m.color ? lumOf(255 * srgb(m.color.r), 255 * srgb(m.color.g), 255 * srgb(m.color.b)) : 1;
     const flatMetal = !map && (m.metalness || 0) > 0.3, part = o.userData.part, soft = face && part !== 'hair' && part !== 'brow' ? KIND.skin : c.creature ? (HIDE.test(typeof v.creature === 'string' ? v.creature : JSON.stringify(v.creature || '')) ? KIND.leather : KIND.cloth) : KIND.cloth;
     for (let i = 0; i < n; i++) {
@@ -64,7 +64,7 @@ export function figDress(c, name, v, lk) {
         if (!face) { const s = swatchOf(own, u, w, px[q], px[q + 1], px[q + 2], !!o.isSkinnedMesh); metal = s.metal; kind = s.kind; }
       } else if (vc) L[i] = (0.2126 * vc.getX(i) + 0.7152 * vc.getY(i) + 0.0722 * vc.getZ(i)) * K; else L[i] = K;
       if (!(px && uv)) { const r = vc ? vc.getX(i) : m.color?.r ?? 1, q = vc ? vc.getY(i) : m.color?.g ?? 1, b = vc ? vc.getZ(i) : m.color?.b ?? 1; X[i] = dyeOf(Math.sqrt(r), Math.sqrt(q), Math.sqrt(b)); }
-      out[i * 4] = metal ? 255 : 0; out[i * 4 + 1] = Math.round(255 * ridge(bend[i])); out[i * 4 + 2] = Math.round(255 * crease(bend[i]) * (face ? 0.4 : 1)); out[i * 4 + 3] = kind;
+      out[i * 4] = metal ? 255 : 0; out[i * 4 + 1] = Math.round(255 * ridge(bend[i]) * (metal ? fine[i] : 1)); out[i * 4 + 2] = Math.round(255 * crease(bend[i]) * (face ? 0.4 : 1)); out[i * 4 + 3] = kind;
     }
     const g = new THREE.BufferGeometry(); for (const k in src.attributes) g.setAttribute(k, src.attributes[k]);   // (its own aFig, the rest the model's: nothing uploaded twice)
     g.morphAttributes = src.morphAttributes; g.setIndex(src.index); if (src.groups.length) g.groups = src.groups; g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere;
@@ -281,21 +281,21 @@ const LAST = /* glsl */ `{
 	if ( figM > 0.5 ) {
 		// steel, painted as a smith's: a dark body, the key across its upper left in a broad light and a small hot core, the
 		// floor's glow up its far side, its worn edges bright. Read off the normal as it's seen, so it slides as he turns; a
-		// flat blade or a shield is taken as a little domed, or it would be one grey card. Its values are steps of his own (T)
-		vec3 n = normalize( N * ( ff * 2.0 - 1.0 ) + vec3( vFigA.zw * 0.8, 0.0 ) ), kd = normalize( mix( vec3( -0.5, 0.62, 0.6 ), figL, 0.35 ) );
-		float S = mix( uFigT.z, uFigT.w, sunny ), t = dot( n, kd ) + 0.09 * sin( dot( vFigA.zw, vec2( 21.0, 13.0 ) ) + 2.0 * sin( vFigA.w * 9.0 ) ), on = mix( 0.5, 1.0, sunny ), lit = smoothstep( 0.5, 0.92, t ), core = smoothstep( 0.9, 0.98, t ), back = smoothstep( 0.28, -0.2, t ) * smoothstep( -0.85, -0.35, t ), wear = vFig.g * smoothstep( -0.35, 0.5, t );
+		// flat blade or a shield is taken as a little domed, or it would be one grey card; black iron stays black, its edges alone catch. Its values are steps of his own (T)
+		vec3 n = normalize( N * ( ff * 2.0 - 1.0 ) + vec3( clamp( vFigA.zw, -0.6, 0.6 ) * 0.8, 0.0 ) ), kd = normalize( mix( vec3( -0.5, 0.62, 0.6 ), figL, 0.35 ) );
+		float S = mix( uFigT.z, uFigT.w, sunny ), t = dot( n, kd ) + 0.13 * sin( dot( vFigA.zw, vec2( 21.0, 13.0 ) ) + 2.0 * sin( vFigA.w * 9.0 ) ), on = mix( 0.5, 1.0, sunny ), lit = smoothstep( 0.5, 0.92, t ), core = smoothstep( 0.9, 0.98, t ), back = smoothstep( 0.28, -0.2, t ) * smoothstep( -0.85, -0.35, t ), wear = vFig.g * smoothstep( -0.35, 0.5, t );
 		vec3 kc = figC / max( 1e-4, dot( figC, vec3( 0.2126, 0.7152, 0.0722 ) ) ); kc = mix( vec3( 1.0 ), kc, 0.6 );
 		#if NUM_HEMI_LIGHTS > 0
 		vec3 gc = hemisphereLights[ 0 ].groundColor / max( 1e-4, dot( hemisphereLights[ 0 ].groundColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), sc = hemisphereLights[ 0 ].skyColor / max( 1e-4, dot( hemisphereLights[ 0 ].skyColor, vec3( 0.2126, 0.7152, 0.0722 ) ) );
 		#else
 		vec3 gc = vec3( 1.1, 1.0, 0.9 ), sc = vec3( 0.95, 1.0, 1.1 );
 		#endif
-		float bl = dot( figSteel, vec3( 0.2126, 0.7152, 0.0722 ) ); vec3 hue = figSteel / max( bl, 0.02 ), mc = hue * ( 0.35 + 1.1 * bl );
-		vec3 met = mc * ( mix( vec3( 1.0 ), sc, 0.18 ) * 0.36 + kc * lit * 1.05 * on + mix( vec3( 1.0 ), gc, 0.6 ) * back * 0.36 ) + mix( vec3( 1.0 ), hue, 0.5 ) * kc * ( core * 1.5 * on * uFigV.w / S + wear * ( 0.4 + 0.9 * lit * on ) );
+		float bl = dot( figSteel, vec3( 0.2126, 0.7152, 0.0722 ) ); vec3 hue = figSteel / max( bl, 0.02 ), mc = hue * min( 0.86, 1.18 * sqrt( bl ) );
+		vec3 met = mc * ( mix( vec3( 1.0 ), sc, uFigV.z ) * 0.27 + kc * lit * 1.3 * on + mix( vec3( 1.0 ), gc, 0.6 ) * back * 0.36 ) + mix( vec3( 1.0 ), hue, 0.5 ) * kc * ( 0.25 + 0.75 * smoothstep( 0.02, 0.22, bl ) ) * ( core * 1.5 * on * uFigV.w / S + wear * ( 0.4 + 0.9 * lit * on ) );
 		#ifndef FIG_LOW
-		float lk = max( dot( n, normalize( uFigLamp.xyz + vec3( 0.0, 0.0, 0.8 ) ) ), 0.0 ); met += ( 0.3 + mc ) * uFigLampC / S * smoothstep( 0.9, 0.99, lk ) * 0.6;
+		float lk = max( dot( n, normalize( uFigLamp.xyz + vec3( 0.0, 0.0, 0.8 ) ) ), 0.0 ); met += mc * mc * uFigLampC / S * smoothstep( 0.88, 0.99, lk ) * 0.8;
 		#endif
-		met *= S * figOcc * uFigTint; float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
+		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.7 - 4.5 * uFigV.z, 0.0, 1.0 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
 		outgoingLight = met + uFigRim * 0.6 * edge * smoothstep( -0.05, 0.65, side ) * ( 0.4 + 0.6 * sunny ) + figFill * uFigAdd;
 	}
 	// a blow landing, a wind-up: over whatever it stands at, so a pale thing's flash is still one
@@ -410,7 +410,8 @@ export function figLight(f, a, o) {
     const v = fv * Math.min(1, flat / 1.2); if (v > best) { best = v; at = l; }
   }
   const PI = Math.PI, occ = 0.8, own = (s) => (F.T.alb * occ / PI) * (now.amb + now.key * now.face * s + lf), grd = (s) => (F.ground * 0.9 / PI) * (now.sky + now.key * now.up * s + lg);
-  const step = R.step * tune.step * dress(F.T) * bulkStep(F.bulk), least = leastOf(a.role, now.deep), alb = F.T.alb * occ * 0.8;
+  const foe = R === ROLES.foe || R === ROLES.elite || R === ROLES.boss, gone = a.mo && a.mo.fell >= 0 ? Math.min(1, a.mo.fell / 0.6) : 0;   // (the slain sink into the floor's own value: a plated wight lay there the brightest thing in the room)
+  const step = R.step * tune.step * dress(F.T) * bulkStep(F.bulk) * (1 - 0.32 * gone), least = leastOf(a.role, now.deep), alb = F.T.alb * occ * 0.8;
   const shade = lightFor({ ground: grd(0.12), own: own(0), alb, amb: (now.amb + lf) / PI, e, step, least }), sunny = lightFor({ ground: grd(1), own: own(0.85), alb, amb: (now.amb + now.key * now.up + lf) / PI, e, step, least });
   { const ord = F.bulk > 0.4 ? 0.5 : 2; if (F.ord !== ord) { F.ord = ord; for (const m of f.meshes) m.renderOrder = ord; } }   // (a great thing counts as the world: who fights behind it shows through it)
   F.roleN = a.role; F.dbg = { k: o.k, w: F.T.w, d: F.T.d, g: grd(1), g0: grd(0.12), o1: own(0.85), o0: own(0), e };
@@ -419,11 +420,11 @@ export function figLight(f, a, o) {
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
   const gd = seen(grd(0.7), e), want = Math.max(gd * stepOver(gd), 0.3);
   const late = Math.min(1, Math.max(0, (e - 1.2) / 1.4));       // (whites held lower where the hour is exposed up, dusk's and night's: their grade draws the lights further apart)
-  U.uFigV.value.set((0.52 - 0.11 * late) * tune.cap / e, R.sat * (1 - 0.3 * F.bulk), 0, (1.08 - 0.34 * late) * tune.cap / e);
-  { const S = (v) => unseen(Math.min(0.73, seen(v, e) * 1.2) * tune.metal, e); U.uFigT.value.set(shade.want, sunny.want, S(shade.want), S(sunny.want)); }   // (steel's own: its dark body is held down however bright the ground, its lights carry it)
+  U.uFigV.value.set((0.49 - 0.09 * late) * tune.cap / e, R.sat * (1 - 0.3 * F.bulk), 0.38 - 0.24 * late, (1.08 - 0.34 * late) * tune.cap * (1 - 0.5 * gone) / e);
+  { const S = (v) => unseen(Math.min(0.77, seen(v, e) * 1.22) * tune.metal * (foe ? 0.92 : 1), e); U.uFigT.value.set(shade.want, sunny.want, S(shade.want), S(sunny.want)); }   // (steel's own: its dark body is held down however bright the ground, its lights carry it)
   const hit = Math.min(1, o.fl * 2.8) * unseen(Math.min(0.92, want * step * 1.35 + 0.22), e); U.uFigFl.value.set(hit, hit * 0.93, hit * 0.82, o.wn * 0.9 / Math.max(0.7, e));
   // the edge light: the key's hue, a step over the figure's own value, a foe's leant to its ring's red
-  const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim, foe = R === ROLES.foe || R === ROLES.elite || R === ROLES.boss, q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
+  const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim * (1 - gone), q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
   U.uFigRim.value.set(rim * (KEYC.r + ((R === ROLES.elite ? 1.9 : 1.7) - KEYC.r) * q), rim * (KEYC.g + ((R === ROLES.elite ? 0.85 : 0.72) - KEYC.g) * q), rim * (KEYC.b + ((R === ROLES.elite ? 0.3 : 0.6) - KEYC.b) * q));
   const warm = R === ROLES.hero ? 0.55 + 0.45 * late : 0.2 + 0.2 * late; U.uFigTint.value.set(TINT.x + (IVORY.r - TINT.x) * warm, TINT.y + (IVORY.g - TINT.y) * warm, TINT.z + (IVORY.b - TINT.z) * warm);
   if (!low) {

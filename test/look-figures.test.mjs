@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { swatchOf, kitOf, KIND, bendOf, ridge, crease, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from '../tools/render3d/look/figbake.js';
+import { swatchOf, kitOf, KIND, bendOf, fineOf, ridge, crease, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from '../tools/render3d/look/figbake.js';
 
 const at = (c, r) => [(c + 0.5) / 8, (r + 0.5) / 4];
 
@@ -28,6 +28,8 @@ test('a ridge and a crease: a cube is all ridge, a room seen from inside all cre
   for (const b of inn) assert.ok(crease(b) > 0.5 && ridge(b) === 0);
   const P = [], N = [], I = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { P.push(i, 0, j); N.push(0, 1, 0); } for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const a = j * 3 + i; I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); }
   for (const b of bendOf(P, N, I)) assert.ok(Math.abs(b) < 1e-6);
+  const [C, , J] = cube(1); for (const f of fineOf(C, J)) assert.ok(f < 0.02, 'a box has only corners: no wear over its faces');
+  for (const f of fineOf(C.map((v) => v * 0.04), J)) assert.equal(f, 1, 'a rivet keeps its own');
 });
 
 test('the waist: taken in between hip and chest, more for the light-footed, hardly for a townsman, not for a heavy build', () => {

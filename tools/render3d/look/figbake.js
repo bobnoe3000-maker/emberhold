@@ -59,6 +59,16 @@ export function bendOf(P, N, ix) {
   for (let t = 0; t + 2 < T; t += 3) { const a = id[ix ? ix[t] : t], b = id[ix ? ix[t + 1] : t + 1], c = id[ix ? ix[t + 2] : t + 2]; edge(a, b); edge(b, a); edge(b, c); edge(c, b); edge(c, a); edge(a, c); }
   const out = new Float32Array(n); for (let i = 0; i < n; i++) { const w = id[i]; out[i] = cnt[w] ? sum[w] / cnt[w] : 0; } return out;
 }
+/** how much of a ridge's wear a vertex keeps, 0..1, by how far its edges run: a box has only its corners, and wear held on
+ * each would be laid over the whole of its faces (a hammer's head went white, a blade was a card)
+ * @param {ArrayLike<number>} P @param {ArrayLike<number> | null} ix @returns {Float32Array} a vertex */
+export function fineOf(P, ix) {
+  const n = P.length / 3, sum = new Float32Array(n), cnt = new Uint16Array(n), T = ix ? ix.length : n;
+  const edge = (a, b) => { const l = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]); sum[a] += l; sum[b] += l; cnt[a]++; cnt[b]++; };
+  for (let t = 0; t + 2 < T; t += 3) { const a = ix ? ix[t] : t, b = ix ? ix[t + 1] : t + 1, c = ix ? ix[t + 2] : t + 2; edge(a, b); edge(b, c); edge(c, a); }
+  for (let i = 0; i < n; i++) sum[i] = cnt[i] ? clamp01(0.15 * cnt[i] / Math.max(1e-6, sum[i])) ** 2 : 1;
+  return sum;
+}
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 /** a ridge's wear and a crease's shade, 0..1 each, from the bend @param {number} b */
 export const ridge = (b) => clamp01((b - 0.22) * 2.6);
