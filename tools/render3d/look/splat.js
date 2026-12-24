@@ -63,7 +63,7 @@ function paint(textures, name, look, alb, nrm, at) {
 const arrayTex = (px, n, srgb) => {
   const t = new THREE.DataArrayTexture(px, PX, PX, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 };
 
 const PARS = /* glsl */ `
@@ -91,9 +91,10 @@ vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec2 n ) {
   vec2 p = ( M * ( w - c ) + c ) * 16.0, gx = M * dx * 16.0, gy = M * dy * 16.0;
   vec2 fw = clamp( sqrt( gx * gx + gy * gy ) * 0.8, 1e-4, 1.0 ), s = floor( p + 0.5 );
   vec3 uv = vec3( ( s + clamp( ( p - s ) / fw, -0.5, 0.5 ) ) / ${PX}.0, float( l ) );
-  gx /= ${PX}.0; gy /= ${PX}.0;
-  n = ( textureGrad( uSplN, uv, gx, gy ).xy * 2.0 - 1.0 ) * M;
-  return textureGrad( uSplA, uv, gx, gy );
+  // (its own mip, from the unbroken gradients: one plain fetch, where a gradient fetch costs a phone two or four)
+  float lod = max( 0.0, 0.5 * log2( max( dot( gx, gx ), dot( gy, gy ) ) ) - 0.4 );
+  n = ( textureLod( uSplN, uv, lod ).xy * 2.0 - 1.0 ) * M;
+  return textureLod( uSplA, uv, lod );
 }
 `;
 const MAP = /* glsl */ `
@@ -101,9 +102,10 @@ const MAP = /* glsl */ `
   {
     vec2 w = vSplW.xz, px = floor( w * 16.0 ), pw = ( px + 0.5 ) / 16.0, dx = dFdx( w ), dy = dFdy( w );
     vec4 own = floor( texelFetch( uSplId, ivec2( vSplT ), 0 ) * 255.0 + 0.5 );
-    vec2 o = textureLod( uSplW, pw / ${WARP_U}.0, 0.0 ).rg - 0.5;
-    int A = int( own.r ), B = -1; float wa = 1.0, wb = 0.0;
-    if ( mod( own.b, 2.0 ) > 0.5 ) {
+    int A = int( own.r ), B = -1; bool mixed = mod( own.b, 2.0 ) > 0.5;
+    vec2 o = mixed || uSplM[A].x > 0.5 ? textureLod( uSplW, pw / ${WARP_U}.0, 0.0 ).rg - 0.5 : vec2( 0.0 );
+    float wa = 1.0, wb = 0.0;
+    if ( mixed ) {
       // the nine tiles' votes, by layer; a tile of another ground (a step up or down) has none, nor a stone one with a stone
       vec2 g = pw + o * ${WARP_AMP}, c = floor( g ), f = g - c - 0.5;
       vec3 wx = vec3( 0.5 * ( 0.5 - f.x ) * ( 0.5 - f.x ), 0.75 - f.x * f.x, 0.5 * ( 0.5 + f.x ) * ( 0.5 + f.x ) );
@@ -137,11 +139,14 @@ const MAP = /* glsl */ `
       float col1 = px.x - px.y, row = floor( ( px.x + px.y ) / 14.0 );
       float bl = texelFetch( uSplW, ivec2( mod( vec2( col1, row * 5.0 + 3.0 ), ${WARP_N}.0 ) ), 0 ).a; bl = max( 0.0, bl - 0.45 ) * uSplL[U].z;
       float m = 2.0 * wu - 1.0 + ( cu.a - 0.5 ) * 0.16 - ( cd.a - 0.5 ) * ( uSplM[D].z > 0.5 ? 0.6 : 0.22 ) + bl * 0.36;
+      // snow thins out at its edge in flecks, and the ground under it lies in its bank's soft shade
+      float sn = uSplM[U].y;
+      if ( sn > 0.0 ) m += ( texelFetch( uSplW, ivec2( mod( px, ${WARP_N}.0 ) ), 0 ).a - 0.5 ) * 0.42 * sn;
       if ( m > 0.0 ) { col = cu; n = nu; if ( uSplL[U].z > 0.1 && m < 0.12 ) col.rgb *= bl > 0.1 ? 1.22 : 0.86; }
-      else { col = cd; n = nd; col.rgb *= 1.0 - uSplL[U].y * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ); A = D; }
+      else { col = cd; n = nd; col.rgb *= 1.0 - uSplL[U].y * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ) - 0.16 * sn * smoothstep( -0.75, -0.1, m ); A = D; }
     }
-    // the roll of the ground (low: none), its hollows a touch darker
-    if ( uSplLow < 0.5 ) {
+    // the roll of the ground (low: none, nor on stone), its hollows a touch darker
+    if ( uSplLow < 0.5 && uSplL[A].w > 0.2 ) {
       vec4 r = textureLod( uSplR, w / ${RELIEF_U}.0, 0.0 );
       splS -= ( r.rg - 0.5 ) * uSplL[A].w * 0.46;
       col.rgb *= 1.0 + ( r.b - 0.5 ) * 0.16 * uSplL[A].w;

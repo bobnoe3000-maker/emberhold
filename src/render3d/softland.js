@@ -10,8 +10,8 @@
 
 /** the open ground's own kinds, any of which may give way to another: grass, moss, litter, snow, scree, ash, char, sand */
 const LOOSE = new Set([...'gGfdqnhAHKQMLyaersΔΛΨ', 'ᚠ', 'ᚢ']);
-/** what bends into a bank or a bed: those, a road's dirt, a bank's mud, the beds, the ice */
-const SOFT = new Set([...LOOSE, '.', 'J', '~', 'o', 'I', 'ჶ']);
+/** what bends into a bank or a bed: those, a road's dirt, a bank's mud (the Reach's, Solmere's flats), the beds, the ice, the crater's glass (at its shore: a split's sides, a level down, stay cut, look/shore.js) */
+const SOFT = new Set([...LOOSE, '.', 'J', 't', '~', 'o', 'I', 'ჭ']);
 
 /** smooth value noise in 0..1 @param {number} i @param {number} j @param {number} s a stream @param {number} cell tiles a step */
 export function patches(i, j, s, cell) {

@@ -18,7 +18,7 @@ const LEVEL = /^(ice_top|glass_sheet)$/;
 export function bentOf(tm) {
   const W = tm.width, D = tm.depth, flat = new Float32Array(W * D).fill(NaN); let water = false;
   tm.forEachTile((i, j, t) => {
-    if (!t.type.soft || t.stairs || t.level > 2) return;
+    if (!t.type.soft || t.stairs || t.level > 2 || (t.level === 0 && LEVEL.test(t.type.top))) return;
     flat[j * W + i] = !t.water && !LEVEL.test(t.type.top) && (t.level === 1 || t.type.top === 'wet_sand') ? BANK_H : t.h; water ||= t.water;
   });
   const b = bend(W, D, (i, j) => flat[j * W + i]); if (!b) return null;

@@ -1081,6 +1081,7 @@ function city(w) {
   const sp = w.spawn || w.arrivals?.default || { x: 206.5, y: 222.5 };   // (the arrival: the scene's middle is the Dry Basin, no ground to stand on)
   const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'down' },
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false, batching: CITY_BATCHING } });
+  if (lookPart('water')) softLegend(level);   // (the AAA look: the harbour's mud flats slope into the water; the quay stands)
   return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D }, lots: lotStats, nooks };
 }
 

@@ -79,12 +79,13 @@ const TOPS = {
   dream_lawn: { ...GRASS, turn: false }, ash_scrub: { ...GRASS, over: 4.6, rim: 0.2, blade: 0.6, flat: 0.8 },
   wood_moss: { over: 5, rim: 0.26, blade: 0.35 }, wood_litter: { over: 4.4, rim: 0.24, flat: 0.8 }, wood_ground: { over: 4.2, rim: 0.2 },
   // (snow: one light value, its blotches and its blue wind lines quieted: the relief and the drifts make its form)
-  snow_top: { over: 8, rim: 0.13, roll: 1, flat: 0.4, lift: 1.04, ns: 0.55, snow: 1, tint: [236, 240, 248, 0.3] }, snow_path: { over: 7.6, rim: 0.1, roll: 0.5, turn: false, flat: 0.34, ns: 0.5, snow: 0.35, lift: 1.14, tint: [206, 216, 236, 0.45] },
+  snow_top: { over: 8, rim: 0.06, roll: 2, flat: 0.4, lift: 1.04, ns: 0.55, snow: 1, tint: [236, 240, 248, 0.3] }, snow_path: { over: 7.6, rim: 0.06, roll: 1, turn: false, flat: 0.34, ns: 0.5, snow: 0.35, lift: 1.14, tint: [206, 216, 236, 0.45] },
   pass_snow: { over: 8, rim: 0.2, roll: 0.9, snow: 0.8, flat: 0.8 }, pass_scour: { over: 7, rim: 0.12, roll: 0.5, snow: 0.3 },
   ice_top: { over: 0.4, rim: 0, roll: 0, flat: 0.85 }, glass_sheet: { over: 0.3, rim: 0, roll: 0.1 },
   // (scree in snow: its yellow and black pebbles were the loudest thing in the Heights)
   scree: { over: 3, rim: 0.12, roll: 0.3, flat: 0.45, ns: 0.6, lift: 1.25, tint: [120, 124, 134, 0.6] },
-  sand: { over: 2.4, rim: 0.1, roll: 0.8 }, wet_sand: { over: 2.2, rim: 0.06, roll: 0.7 }, strand_sand: { over: 2.6, rim: 0.08, roll: 0.8 }, dune_sand: { over: 2.8, rim: 0.12, roll: 1 }, red_sand: { over: 2.4, roll: 0.8 },
+  // (the shore's sands keep the wind's and the tide's ripples running one way: turned, they swirled)
+  sand: { over: 2.4, rim: 0.1, roll: 0.8 }, wet_sand: { over: 2.2, rim: 0.06, roll: 0.7, turn: false }, strand_sand: { over: 2.6, rim: 0.08, roll: 0.8, turn: false }, dune_sand: { over: 2.8, rim: 0.12, roll: 1, turn: false }, red_sand: { over: 2.4, roll: 0.8 },
   dirt: { over: 2, rim: 0.1 }, dirt_path: { over: 2.1, rim: 0.1, roll: 0.35 }, riverbed: { over: 0.6, rim: 0, roll: 0.4, flat: 0.85 },
   ash_drift: { over: 4, rim: 0.16, roll: 0.9, flat: 0.85 }, scorched: { over: 3.2, rim: 0.12, flat: 0.8 }, cinder_earth: { over: 2, rim: 0.1, flat: 0.72, ns: 0.8 }, basalt: { over: 1.6, rim: 0.05, flat: 0.8 },
   rust_rock: { over: 2.6, rim: 0.1, flat: 0.8 }, rust_mud: { over: 2.3, rim: 0.1 }, barrow_earth: { over: 3, rim: 0.12 }, keep_mud: { over: 3, rim: 0.12 }, fen_mud: { over: 3, rim: 0.12 }, root_earth: { over: 3, rim: 0.14 },
@@ -132,7 +133,10 @@ export function packTiles(W, D, at, looks) {
 
 // ── the bent ground: banks that slope into their water ──────────────────────────────────────────────────────────────
 /** a bank's height read as this (Luminati's units): its own 0.5 put the waterline (0.4) inside the walked bank tile */
-export const BANK_H = 0.72;
+export const BANK_H = 0.84;
+/** the lowest a land tile's inside lies: a hair over the water's 0.4, so no one stands wading where the sim has dry land
+ *  (tools/capture/pathing.mjs `sunk`); the waterline may wander over its rim alone */
+export const DRY = 0.425;
 /** lattice steps a tile (Luminati's TileMap SUB) */
 export const LAT = 4;
 /** the quadratic B-spline's three weights at f in -0.5..0.5 of the middle one @param {number} f */
@@ -171,6 +175,7 @@ export function bend(W, D, soft) {
       if (w < 1e-4) { h[p] = S[j * W + i]; continue; }
       const y = sum / w, k = hi - lo > 1e-3 ? (y - lo) / (hi - lo) : 0;
       h[p] = y + 4 * k * (1 - k) * (tileNoise(x / 0.7, z / 0.7, 97, 997) - 0.5) * 0.1 * Math.min(1, hi - lo);   // (a few lumps on the slope)
+      if (r % LAT && c % LAT && S[j * W + i] > 0.4 && h[p] < DRY) h[p] = DRY;
       // (at the level's edge the ground beyond stands on the tiles' own heights: the bend dies out over the last unit)
       const e = Math.min(x, z, W - x, D - z);
       if (e < 1) {
