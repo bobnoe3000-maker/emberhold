@@ -5,7 +5,7 @@
 //   · no light, no shadow, no pass: its light is baked a corner at a time, its colour one read of one texture (the floor's own
 //     stones and grounds, each a layer, the relief of each lit once as it's made). It's drawn after everything solid, so
 //     it shades only what the rooms leave of the screen, which is the black it replaces.
-//   · Quality high: a slow bank of mist in its depths, and its water's slow drift. Low: neither, and fewer small pieces.
+//   · Quality high: a slow bank of mist in its depths (its water and what a forge runs with drift on both). Low: no mist, and fewer small pieces.
 import * as THREE from 'three';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
 import { deepMesh, KINDS } from './deepgeo.js';

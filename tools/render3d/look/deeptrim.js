@@ -1,7 +1,7 @@
 // deeptrim.js — the rooms' own architecture in the AAA look's `deep` (a PROTOTYPE, docs/aaa-look-proposal.md): a plinth and
 // piers along a ruin's plain back walls and its pillars in its own stone (src/render3d/deepland.js wallTrim, pillarOf),
 // where the pillars were one black basalt crag in every kit. One draw a stone, lit and shadowed as the walls are.
-// A pillar the hero stands behind lets him through: a dither round him, in the pillars' own material alone.
+// A pillar the hero stands behind lets him through: it goes in a dither down to its foot, in the pillars' own material alone.
 import * as THREE from 'three';
 import { keep, deepIdle } from './deep.js';
 
@@ -17,11 +17,12 @@ function through(m) {
   c.onBeforeCompile = (sh) => {
     sh.uniforms.uHeroAt = hero;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (modelMatrix * vec4(position, 1.0)).xyz;');
-    // (the camera's own axes: across the screen, up it, toward it)
+    // (by where it stands, not how high the spot on it is: `u` across the screen from him, `s` toward the camera. A column
+    // before him goes whole, but for its foot, to know it by: faded by a round, it left its capital in the air over him)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform vec3 uHeroAt;').replace('void main() {', `void main() {
-      { vec3 q = vAt - uHeroAt; float a = dot(q, vec3(0.6124, 0.5, 0.6124)), u = (q.x - q.z) * 0.7071, v = q.y * 0.866 - (q.x + q.z) * 0.3536 - 0.6;
-        float k = 1.0 - smoothstep(0.7, 1.1, length(vec2(u / 0.95, v / 1.7))); k *= smoothstep(0.34, 0.5, q.y);   // (down to its base, which stays: a foot to know it by)
-        if (a > 0.25 && k > 0.0) { ivec2 p = ivec2(gl_FragCoord.xy) & 3; int b = (p.x ^ p.y) | (p.y << 2); float t = (float(((b & 1) << 3) | ((p.x & 1 ^ p.y & 1) << 1) | ((b >> 1 & 1) << 2) | (p.y >> 1 & 1)) + 0.5) / 16.0; if (t < k * 1.6) discard; } }`);
+      { vec3 q = vAt - uHeroAt; float u = abs(q.x - q.z) * 0.7071, s = (q.x + q.z) * 0.7071;
+        float k = (1.0 - smoothstep(0.6, 1.05, u)) * smoothstep(-0.1, 0.3, s) * (1.0 - smoothstep(2.3, 3.1, s)) * smoothstep(0.34, 0.5, q.y);
+        if (k > 0.0) { ivec2 p = ivec2(gl_FragCoord.xy) & 3; int b = (p.x ^ p.y) | (p.y << 2); float t = (float(((b & 1) << 3) | ((p.x & 1 ^ p.y & 1) << 1) | ((b >> 1 & 1) << 2) | (p.y >> 1 & 1)) + 0.5) / 16.0; if (t < k * 1.6) discard; } }`);
   };
   stood.set(m, c); return c;
 }
@@ -67,6 +68,7 @@ function make(game, pieces) {
   const g = new THREE.Group(); g.name = 'ember:deeptrim';
   const w = b.build('ember:deeptrim:walls').group, c = bp.build('ember:deeptrim:pillars').group;
   c.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(through) : through(o.material); });
+  if (pieces.some((p) => p.k === 'lip')) w.traverse((o) => { o.castShadow = false; });   // (a lip stands a hand proud: its shadow cost the Throne nine thousand triangles and showed nowhere)
   g.add(w, c); g.updateMatrixWorld(true);
   g.userData.free = () => { g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
   return g;
