@@ -36,7 +36,7 @@ function install() {
   s = at(s, 'vec3 geometryNormal = normal;', `vec3 geometryNormal = normal;
 float emberDown = 0.0;
 #ifdef USE_SHADOWMAP
-emberDown = uKeyFloor.w * ( 1.0 - smoothstep( uKeyFloor.y, uKeyFloor.x, dot( viewMatrix[ 1 ].xyz, geometryPosition - viewMatrix[ 3 ].xyz ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, abs( dot( viewMatrix[ 1 ].xyz, geometryNormal ) ) ) );
+emberDown = uKeyFloor.w * ( 1.0 - smoothstep( uKeyFloor.y, uKeyFloor.x, dot( viewMatrix[ 1 ].xyz, geometryPosition - viewMatrix[ 3 ].xyz ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, abs( dot( viewMatrix[ 1 ].xyz, nonPerturbedNormal ) ) ) );
 #endif`);   // (the world alone: the bag's and the cards' figures are lit by a renderer with no shadows)
   const d = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'), e = s.indexOf('RE_Direct(', d);
   if (d < 0 || e < 0) throw new Error('look/light: three moved its directional lights');
@@ -122,14 +122,15 @@ export function lightFrame(game, amb) {
   const L = game?.lighting, G = game?.postfx?.settings?.grade, U = game?.postfx?._gradeMat?.uniforms, R = game?.engine?.renderer; if (!L || !G || !U?.uShade) return;
   const sun = L.sun, hemi = L.hemi, sh = sun.shadow, D = tune.deep ? { ...DEEP, ...tune.deep } : DEEP;
   sh.radius = low ? 0 : 1.15;
-  if (AO) { const c = L.camera; aoNow.on = !low && tune.ao !== 0; aoNow.k = tune.ao || 1.15; aoNow.tall = 2 * Math.tan(c.fov * RAD / 2) * (c.far - 600); }   // (world.js placeCamera: far is 600 past the middle of the screen)
+  if (AO) { const c = L.camera; aoNow.on = !low && tune.ao !== 0; aoNow.k = tune.ao || 1.15; aoNow.floor = deep || place === 'pass' ? lightFit.y : -1e4; aoNow.tall = 2 * Math.tan(c.fov * RAD / 2) * (c.far - 600); }   // (world.js placeCamera: far is 600 past the middle of the screen)
   let Lk;
   if (deep) {
     Lk = D; row = null;
     if (!amb || !amb.sun) {                                   // (a kit with a sun of its own keeps it: a bailey, a rim)
       const k = lum(hemi.color) * hemi.intensity;
       _col.copy(hemi.color).multiplyScalar(1 / Math.max(1e-3, lum(hemi.color))).lerp(_sky.set('#9db2dc').multiplyScalar(1.6), D.cool);
-      sun.color.copy(_col); sun.intensity = k * D.key; hemi.intensity *= D.fill; sh.intensity = 0.92;
+      sun.color.copy(_col); sun.intensity = Math.pow(k, 0.3) * D.key;   // (hardly by the room's fill: a dark kit isn't lost, a bright one not washed)
+      hemi.intensity *= D.fill; sh.intensity = 0.92;
       globalUniforms.uSunDirection.value.copy(L._lightDir); globalUniforms.uSunColor.value.copy(_col).multiplyScalar(sun.intensity / 3.5);
     }
     FLOOR.value[0] = lightFit.y + 0.5; FLOOR.value[1] = lightFit.y - 0.25; FLOOR.value[2] = 0.3; FLOOR.value[3] = 1;

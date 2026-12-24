@@ -10,8 +10,8 @@ import { look } from './flags.js';
 
 /** contact shade on: with the light part, unless ?ao=0 */
 export const AO = look('light') && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ao') === '0');
-/** set by light.js: whether this frame has it (Quality), its strength, the units the screen's height spans */
-export const aoNow = { on: true, k: 1.15, tall: 38 };
+/** set by light.js: whether this frame has it (Quality), its strength, the units the screen's height spans, and the height it stops under: a drop's mist is drawn over it and has no depth */
+export const aoNow = { on: true, k: 1.15, tall: 38, floor: -1e4 };
 
 const GLSL = `uniform sampler2D tAO; uniform float uAO;
     vec3 emberAO(vec3 c) {
@@ -38,8 +38,8 @@ export function aoPass(pf) {
   if (!on) { if (rt) { rt.dispose(); rt = null; } return; }
   if (!rt) { rt = new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); rt.texture.name = 'look.ao'; }
   if (!mat) mat = new THREE.ShaderMaterial({ name: 'EmberAO', depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, vertexShader: pf._copyMat.vertexShader,
-    uniforms: { tDepth: { value: null }, uNF: { value: new THREE.Vector2() }, uFog: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2() } },
-    fragmentShader: `uniform highp sampler2D tDepth; uniform vec2 uNF, uPx, uFog; varying vec2 vUv;
+    uniforms: { tDepth: { value: null }, uNF: { value: new THREE.Vector2() }, uFog: { value: new THREE.Vector2() }, uY: { value: new THREE.Vector4() }, uPx: { value: new THREE.Vector2() } },
+    fragmentShader: `uniform highp sampler2D tDepth; uniform vec2 uNF, uPx, uFog; uniform vec4 uY; varying vec2 vUv;
       float zAt(vec2 u) { float d = texture2D(tDepth, u).r; return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)) - uNF.x; }
       float ring(vec2 c, float z, float a, float R) {
         float o = 0.0;
@@ -51,10 +51,13 @@ export function aoPass(pf) {
         float z = zAt(vUv), a = 0.7854 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
         float o = 0.55 * ring(vUv, z, a, 0.22) + 0.9 * ring(vUv, z, a + 0.39, 0.85);
         float f = max(0.0, z + uNF.x - uFog.x) * uFog.y; o *= exp(-5.0 * f * f);   // (gone with the ground into the fog: over it, it drew hills nobody saw)
+        float y = uY.x + (z + uNF.x) * (uY.y + (vUv.y * 2.0 - 1.0) * uY.z); o *= smoothstep(uY.w - 0.9, uY.w - 0.2, y);
         gl_FragColor = vec4(clamp(o, 0.0, 1.0), 0.0, 0.0, 1.0);
       }` });
   const w = Math.max(1, pf._w >> 1), h = Math.max(1, pf._h >> 1); if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
   const cam = pf.camera; mat.uniforms.tDepth.value = pf._depthTexture; mat.uniforms.uNF.value.set(cam.near, cam.far); mat.uniforms.uFog.value.set(globalUniforms.uFogStart.value[0], pf.scene.fog?.density || 0); mat.uniforms.uPx.value.set(1 / (aoNow.tall * cam.aspect), 1 / aoNow.tall);
+  // (a point's height: the camera's, and its depth along the view and up the screen)
+  const e = cam.matrixWorld.elements; mat.uniforms.uY.value.set(e[13], -e[9], e[5] * Math.tan((cam.fov * Math.PI) / 360), aoNow.floor);
   pf._blit(mat, rt);
   for (const m of [pf._compositeMat, pf._copyMat]) m.uniforms.tAO.value = rt.texture;
 }

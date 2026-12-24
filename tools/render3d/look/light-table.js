@@ -77,10 +77,10 @@ export const PLACES = /** @type {Record<string, any>} */ ({
   // (the Lampdream: its own bruise in the shade and at black, its even light kept: world.js DREAM_GRADE)
   dream: { key: [1, 1, 1, 1], fill: [1, 1, 1, 1], shade: [[1.12, 0.93, 1.3], [1.12, 0.93, 1.3], [1.14, 0.92, 1.35], [1.14, 0.9, 1.5]], cool: [0, 0, 0, 0], warm: [0, 0, 0, 0], ct: [1, 1, 1, 1], lamps: [1, 1, 1, 1],
     lift: [[0.034, 0.008, 0.045], [0.03, 0.006, 0.04], [0.036, 0.008, 0.048], [0.042, 0.01, 0.06]] },
-  arena: { ...REACH }, pass: { ...HEIGHTS }, wood: { ...GREENWOOD },
+  arena: { ...REACH }, pass: { ...HEIGHTS, key: [1, 0.85, 0.85, 1], shade: [[0.86, 0.98, 1.2], [0.86, 0.98, 1.2], [0.86, 0.98, 1.2], [0.86, 0.98, 1.2]], sat: [1, 1.1, 1.1, 1] }, wood: { ...GREENWOOD },
 });
 /** underground (no hour's sun): the key takes its colour from the room's own fill, cooled, and part of the fill's place */
-export const DEEP = { e: 1.25, key: 3.0, fill: 0.36, cool: 0.55, shade: [0.86, 0.98, 1.34], ct: 1.08, sat: 0.95, fig: 0.6, lift: [0.016, 0.018, 0.034] };
+export const DEEP = { e: 1.2, key: 1.85, fill: 0.36, cool: 0.45, shade: [0.86, 0.98, 1.34], ct: 1.1, sat: 0.88, fig: 0.6, lift: [0.016, 0.018, 0.034] };
 
 /** the exposure before the tone curve each place and hour needs for the mean the owner set or signed off (the world band,
  *  y 60 to 710 of 844), fitted by captures against the shipped frames at each part's middle */
@@ -98,7 +98,8 @@ export const FIT = /** @type {Record<string, number[]>} */ ({
   'heights:town': [1.09, 1.22, 0.995, 1.08],
   'heights:land': [1.25, 1.22, 1.37, 1.17],
   solmere: [1.41, 1, 0.897, 1.23],
-  pass: [1, 1.1, 1, 1],
+  pass: [1.2, 1.2, 1.2, 1.2],
+  wood: [1.45, 1.45, 1.45, 1.45],
   dream: [1.27, 1.27, 1.17, 1.65],
 });
 
