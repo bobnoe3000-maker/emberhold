@@ -61,6 +61,8 @@ import { look as lookOn } from './look/flags.js';
 import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
+import { DEEP, buildDeep, deepQuality, deepTune, deepStats } from './look/deep.js';   // (the AAA look's `deep`, a PROTOTYPE: what lies round a dungeon's rooms)
+import { buildTrim, trimHero } from './look/deeptrim.js';
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
@@ -2155,7 +2157,7 @@ function buildTavern(pieces, ice = false) {
  transparent: true, depthWrite: false, side: THREE.DoubleSide }); })();
       const o = on(q, 0, 0, 2.2), y0 = LOW, y1 = 0.9, h2 = len / 2 + 2;
       const C = q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]];
-      b.quad(rampFog, C, [[0, 1], [1, 1], [1, 0], [0, 0]]);
+      if (!DEEP) b.quad(rampFog, C, [[0, 1], [1, 1], [1, 0], [0, 0]]);   // (the AAA look's `deep`: a town under it, and its own haze)
     } else if (p.k === 'fartower') {
       // a tower of the town's wall standing up out of the mist, far off: a round shaft from far below, a crenellated
       // crown, a conical slate roof, a lit slit or two
@@ -4656,6 +4658,8 @@ async function placeEnv(list, region) {
   const at = (id) => { for (let i = 0; i < sets.length; i++) { const m = all[i]?.sprites?.[id]; if (m) return [sets[i], m]; } return null; };
   for (const p of list) {
     if (p.canvas) { standOurs(p); continue; }
+    if (DEEP && p.deeptrim) { const g = buildTrim(game, p.deeptrim.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (DEEP && p.deep) { const g = buildDeep(game, p.deep); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.tavern) {
       // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
@@ -6431,6 +6435,7 @@ async function warmOurs() {
 function applyQuality() {
   const R = game?.engine?.renderer; if (!R) return;
   if (LIGHT) lightQuality(quality);
+  if (DEEP) deepQuality(quality);
   const t = quality === 'low' && !LIGHT ? THREE.BasicShadowMap : THREE.PCFShadowMap;   // (the look's light: one bilinear tap on low, look/light.js)
   if (R.shadowMap.type !== t) {
     R.shadowMap.type = t; R.shadowMap.needsUpdate = true;
@@ -7228,6 +7233,7 @@ const api = {
   /** (for checks) Luminati's game */
   get game() { return game; },
   get light() { return LIGHT ? lightStats(game) : null; },
+  get deep() { return DEEP ? deepStats() : null; },
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
    * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
@@ -7317,6 +7323,7 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (DEEP && o.deep) deepTune(o.deep);
     if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
@@ -7375,6 +7382,7 @@ const api = {
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
+    if (DEEP) trimHero(inside ? f.hero || null : null, cam.y);
     if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles, dry: !/rain|storm/.test(f.weather || '') });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
