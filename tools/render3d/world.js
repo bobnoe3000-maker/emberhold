@@ -6505,7 +6505,11 @@ async function boot(level) {
     L.hemi.color.setRGB(a.sky[0], a.sky[1], a.sky[2]); L.hemi.groundColor.setRGB(a.ground[0], a.ground[1], a.ground[2]); L.hemi.intensity = a.i;
     if (L.sun) L.sun.intensity *= a.sun;
   });
-  if (game.lighting) game.lighting._shadowExtent = Math.max(game.lighting._shadowExtent || 22, 34);   // (the view is wider than Luminati's: shadows reach the screen's top)
+  // (the sun's shadow box, wide enough for the phone's whole view: Luminati's 26 stopped short of the screen's top and foot.
+  // By the setter, which sizes the shadow's camera: till 2026-12-24 the field alone was set, so the box stayed at 26,
+  // pushed off up the screen as if it were 34, its shadows gone from a wedge at the foot by day, and its texels
+  // snapped to a grid that wasn't theirs)
+  if (game.lighting) game.lighting.shadowExtent = 34;
   api.settings({});   // (what the menu set before the game was up: the shadows' edges, the resolution; a level swap applies them again)
 }
 function hidePlayer() {

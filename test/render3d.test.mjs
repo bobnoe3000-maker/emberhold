@@ -452,3 +452,10 @@ test('a number over a fighter is short past 10,000 (the final critic: endgame hi
   const { shortNum } = await import('../src/render/renderer.js');
   assert.deepEqual([7, 9999, 10000, 34405, 121841, 3852157, -45000].map(shortNum), ['7', '9999', '10k', '34.4k', '121k', '3.85M', '-45k']);
 });
+
+test('Luminati\'s settings are set by its setters where it has them: the sun\'s shadow box sized, not only named (the AAA evaluation, 2026-12-24)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), dir = new URL('../tools/render3d/', import.meta.url);
+  const files = ['world.js', ...readdirSync(new URL('look/', dir)).filter((f) => f.endsWith('.js')).map((f) => 'look/' + f)];
+  for (const f of files) assert.ok(!/\._shadowExtent\s*=[^=]/.test(readFileSync(new URL(f, dir), 'utf8')), `${f} sets the field behind LightingSystem's shadowExtent: its camera and its texel snap would disagree`);
+  assert.match(readFileSync(new URL('world.js', dir), 'utf8'), /lighting\.shadowExtent = 34;/);
+});
