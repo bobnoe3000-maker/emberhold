@@ -7,6 +7,7 @@ import { createSim } from '../src/sim/core.js';
 import { convertWorld } from '../src/render3d/convert.js';
 import { takeMassifs, HILLS, HID } from '../src/render3d/massifland.js';
 import { buildMassif, rockPixels, ROCKS, LEAST } from '../tools/render3d/look/massifmath.js';
+import { grown } from '../tools/render3d/look/trees.js';
 import { gustAt } from '../tools/render3d/look/gust.js';
 
 const land = (region) => createSim(20260807, undefined, { scene: 'overland', region }).world;
@@ -72,4 +73,14 @@ test('land: the rock\'s face repeats, and is never black', () => {
 test('land: a gust crosses, with calm between', () => {
   const d = 1 / Math.hypot(1, 0.35), s = []; for (let t = 0; t < 60; t += 0.1) s.push(gustAt(40, 60, t, d, 0.35 * d));
   assert.ok(Math.max(...s) > 0.9); assert.ok(s.filter((g) => g < 0.05).length / s.length > 0.3);
+});
+
+test('land: each broadleaf its own crown, as tall as it was and about as light', () => {
+  const K = { leaves: 'leaves', crown: 0.44, flat: 0.8, tint: [1, 1, 1] }, seen = new Set(); let l = 0;
+  for (let k = 0; k < 400; k++) {
+    const g = grown(K, 3.5 + (k % 20) * 5, 2.5 + Math.floor(k / 20) * 5); assert.deepEqual(g, grown(K, 3.5 + (k % 20) * 5, 2.5 + Math.floor(k / 20) * 5));
+    assert.ok(Math.abs((g.crown * g.flat) / (K.crown * K.flat) - 1) < 0.02); assert.ok(g.crown > 0.39 && g.crown < 0.52); assert.equal(g.leaves, 'leaves');
+    seen.add(g.crown.toFixed(3)); l += (0.3 * g.tint[0] + 0.59 * g.tint[1] + 0.11 * g.tint[2]) / 400;
+  }
+  assert.ok(seen.size > 40); assert.ok(Math.abs(l - 1) < 0.05, String(l)); assert.deepEqual(K.tint, [1, 1, 1]);
 });
