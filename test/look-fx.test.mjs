@@ -1,0 +1,77 @@
+// The AAA look's effects (part `fx`, a PROTOTYPE: docs/aaa-look-proposal.md): their sums, and that the look's two halves
+// (src/render/fxlook.js, tools/render3d/look/fxskills.js) agree on what each draws.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { madeOf, rakes, loudness, createCover, between, rnd, COVER } from '../tools/render3d/look/fxmath.js';
+import { noisePixels } from '../tools/render3d/look/fxnoise.js';
+import { FX_SKILLS, FX_LIFE, swingOf, linear, crowded, rankOf, landOf, FLOATS_MAX } from '../src/render/fxlook.js';
+import { SKILLS } from '../src/sim/skills.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('the skills handed over are the ones drawn, and are skills', () => {
+  const body = read('tools/render3d/look/fxskills.js').split('export const FXS = {')[1].split('\n};')[0];
+  const drawn = new Set([...body.matchAll(/^ {2}(\w+)(?:\(|:)/gm)].map((m) => m[1]).filter((n) => n !== 'firebolt_fly' && !n.startsWith('aura_')));
+  assert.deepEqual([...drawn].sort(), [...FX_SKILLS].sort());
+  const all = new Set(Object.values(SKILLS).flat().map((s) => s.id));
+  for (const id of FX_SKILLS) assert.ok(all.has(id), id);
+  for (const id of Object.keys(FX_LIFE)) assert.ok(FX_SKILLS.has(id), id);
+});
+
+test('what a foe is made of', () => {
+  assert.equal(madeOf('warrior'), 'bone'); assert.equal(madeOf('golem'), 'stone'); assert.equal(madeOf('glass_prior'), 'glass'); assert.equal(madeOf('wraith'), 'spirit');
+  assert.equal(madeOf('cutthroat'), 'flesh'); assert.equal(madeOf(''), 'flesh');
+  assert.ok(rakes('rat') && rakes('gob') && !rakes('warrior') && !rakes(''));
+});
+
+test('a warning is never made quieter, the company gives way to it', () => {
+  assert.equal(loudness('tell', true), 1); assert.equal(loudness('boss', true), 1);
+  assert.ok(loudness('hero', true) > loudness('ally', true)); assert.ok(loudness('ally', true) < loudness('ally', false));
+});
+
+test('live cards never pass their share of the screen, and give it back as they go out', () => {
+  const c = createCover(8), cap = 10 * COVER.low;
+  assert.ok(c.room(0, 1, cap, 1)); assert.ok(c.room(0, 0.9, cap, 1)); assert.ok(!c.room(0.5, 0.5, cap, 1)); assert.ok(c.room(1.01, 0.5, cap, 1));
+  assert.ok(c.sum(1.02) <= cap);
+});
+
+test('a blade between two samples is turned, not cut across', () => {
+  const P = [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1], o = [];
+  between(P, 0, 1, 0.5, o); assert.ok(Math.abs(Math.hypot(o[3], o[4], o[5]) - 1) < 1e-6, 'as long halfway'); assert.ok(Math.abs(o[3] - o[5]) < 1e-6);
+  between(P, 0, 1, 0, o); assert.deepEqual(o.slice(3).map((v) => +v.toFixed(6)), [1, 0, 0]);
+  between([0, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0, 0], 0, 1, 0.5, o); assert.deepEqual(o.map((v) => +v.toFixed(6)), [0.5, 0, 0, 1.5, 0, 0]);
+});
+
+test('the noise is the same every time, uses its whole range and tiles', () => {
+  const a = noisePixels(64), b = noisePixels(64); assert.deepEqual(a, b);
+  for (let c = 0; c < 4; c++) { let lo = 255, hi = 0, seam = 0, step = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = a[(y * 64 + x) * 4 + c]; lo = Math.min(lo, v); hi = Math.max(hi, v); step += Math.abs(v - a[(y * 64 + ((x + 1) % 64)) * 4 + c]) / 4096; if (x === 63) seam += Math.abs(v - a[y * 64 * 4 + c]) / 64; } assert.equal(lo, 0); assert.equal(hi, 255); assert.ok(seam < step * 2.5, `channel ${c}: ${seam} at the seam, ${step} elsewhere`); }
+  const r = rnd(0.3, 4); assert.equal(r, rnd(0.3, 4)); assert.ok(r >= 0 && r < 1);
+});
+
+test('a swing is read from the motion or the clip', () => {
+  const mo = swingOf('hero_barbarian', { mo: { st: 0.3, sT: 0.32, sk: 'heavy', sc: '' } }, 1); assert.equal(mo.k, 'arc'); assert.ok(mo.heavy && Math.abs(mo.r + 0.02) < 1e-9);
+  assert.equal(swingOf('hero_barbarian', { mo: { st: -1 } }, 1), null); assert.equal(swingOf('nobody', { mo: { st: 0 } }, 1), null); assert.equal(swingOf('hero_barbarian', { atk: null }, 1), null);
+  const at = swingOf('hero_rogue', { atk: { key: 'attack', t: 0.25, clip: { fps: 20, len: 10, impact: 5 } } }, 1); assert.ok(at.thin && Math.abs(at.r) < 1e-9);
+  const c = linear([255, 128, 0]); assert.equal(c[0], 1); assert.ok(c[1] > 0.2 && c[1] < 0.23);
+});
+
+test('at most four words stand together, and what matters most stays', () => {
+  const at = (kind, t0, crit, rank) => ({ x: 0, y: 0, t0, kind, crit, rank }), F = [at('hurt', 0), at('dealt', 1), at(null, 2, false, 1), at('dealt', 3, true), at('dealt', 4)];
+  assert.equal(FLOATS_MAX, 4); assert.equal(crowded(F, 0, 0), 2); F.splice(2, 1); assert.equal(crowded(F, 0, 0), -1); F.push(at('heal', 5)); assert.equal(crowded(F, 0, 0), 1);
+  assert.equal(crowded(F, 40, 0), -1); assert.ok(rankOf(at('hurt', 0)) > rankOf(at('dealt', 0, true)));
+});
+
+test('what a boss’s tell leaves on the floor', () => {
+  assert.equal(landOf({ kind: 'slam', r: 3 }).k, 'slam'); assert.equal(landOf({ kind: 'vent', r: 2 }).fire, true); assert.equal(landOf({ kind: 'roots' }).wood, true);
+  const f = landOf({ kind: 'flame', r: 8, dir: 1.2, lane: 2 }); assert.equal(f.k, 'lane'); assert.equal(f.dir, 1.2); assert.equal(f.w, 2);
+  for (const kind of ['canticle', 'hush', 'pull', 'words', 'cornice']) assert.equal(landOf({ kind }), null, kind);
+});
+
+test('with the look off nothing of it is asked for', () => {
+  // (each hook in the shared files sits behind the part's own flag, read once as the page loads)
+  const W = read('tools/render3d/world.js'), R = read('src/render/renderer.js'), Hy = read('src/render3d/hybrid.js');
+  for (const fn of ['fxWarm(', 'fxHand(', 'fxFrost(', 'fxBegin(', 'fxEnd(', 'fxClear(', 'fxTune(', 'FXS[']) for (const line of W.split('\n').filter((l) => l.includes(fn) && !l.startsWith('import'))) assert.ok(/\bFX\b/.test(line), line.slice(0, 120));
+  for (const line of R.split('\n').filter((l) => /\bfxTell\(|\bnameFloat\(|\bfloatText\(|\bcrowded\(/.test(l) && !/^import|=> \{$|const fxEv|function floatText/.test(l))) assert.ok(/FXP|fxTell\('/.test(line), line.slice(0, 120));
+  assert.ok(Hy.includes("FXP = lookPart('fx')"));
+});

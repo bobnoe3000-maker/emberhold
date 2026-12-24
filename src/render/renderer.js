@@ -24,6 +24,7 @@ import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
 import { inTell } from '../sim/hazards.js';
 import { motionArpg, lookPart } from '../render3d/settings.js';
+import { FX_SKILLS, FX_LIFE, FX_AURAS, linear, swingOf, crowded, landOf, NAME_GAP } from './fxlook.js';   // (the AAA look's effects, a PROTOTYPE)
 import { createDirector, WORLD_STOPS } from './director.js';
 import { leapAt } from './leap.js';
 import { landed, markAt } from './landing.js';
@@ -210,6 +211,9 @@ const ARPG = typeof location !== 'undefined' && motionArpg();
 // (the AAA look's `life`, a PROTOTYPE, docs/aaa-look-proposal.md: the camera's own motion, render/director.js, and a blow that
 // holds the two in it, not the world, render/motion.js; off, the camera and its jolt are as they shipped)
 const LIFE = typeof location !== 'undefined' && lookPart('life');
+// (the AAA look's `fx`, a PROTOTYPE: blows, bolts, blades and the skills in fxlook.js handed to the painter as things, not
+// stroked into the light plane; off, all of it as it shipped)
+const FXP = typeof location !== 'undefined' && lookPart('fx');
 const CORPSE_S = 3.5, BOSS_CORPSE_S = 7, CORPSE_MAX = 10;
 // (dev, localhost: each swing's blade as the effects drew it this frame, from the foot point: tools/capture/motion.mjs)
 const DEV_BLADES = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -300,7 +304,7 @@ export function createRenderer(canvas, sim, input) {
   const corpses = new Map();                           // (?motion=arpg) a slain foe the sim has let go: its last draw, kept CORPSE_S
 
   const fx = createFX();                               // weapon trails / glints / cast shimmer + hit sparks (fx.js)
-  const sfx = createSkillFX(fx.primitives);            // each class skill's own effect, and what it leaves on people (skillfx.js)
+  const sfx = createSkillFX(fx.primitives, FXP ? { skip: FX_AURAS } : {});            // each class skill's own effect, and what it leaves on people (skillfx.js)
   const skelAtlases = [], enemyAtlases = new Map();   // actor name → atlas, or a promise while it loads
   const actorAtlas = (name) => {                       // any actor's atlas by name, loaded on first ask (null until it's in)
     const a = enemyAtlases.get(name);
@@ -553,6 +557,8 @@ export function createRenderer(canvas, sim, input) {
   // Oruth at his anvil ('bossForge' for its t): each blow on the beat skillfx.js draws (FORGE_BEAT) lights the room a
   // moment (a blast, the fire landing's light) and throws the painter's sparks, at his anvil wherever he stands now
   const forges = [];
+  // (look `fx`) the frame's blows and landings for the painter's own effects (hybrid.js, look/fx.js), and the bolts in flight
+  const fxEv = [], fxBolts = [], fxName = new Map(); const fxTell = (/** @type {string} */ k, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ o = {}) => { fxEv.push({ k, x, y, ...o }); if (fxEv.length > 48) fxEv.shift(); };
   function forgeBeat(now) {
     for (let i = forges.length - 1; i >= 0; i--) {
       const f = forges[i], s = (now - f.t0) / 1000; if (s >= f.T) { forges.splice(i, 1); continue; }
@@ -588,7 +594,7 @@ export function createRenderer(canvas, sim, input) {
   const LUM_SPELLS = new Set(LUM_LOOKS), LUM_ALSO = new Set(['firebolt', 'shield_wall']), lumHolds = new Set(LUM_HOLDS);
   const SPELL_LIFE = { frost_nova: 2.7, turn_undead: 1.2, mend: 1.0, bless: 1.4, cleave: 0.8, firebolt: 1.2, shield_wall: 0.9,
     vault: 1.8, cutting_wave: 0.9, kidney_shot: 0.8, fan_of_knives: 0.7, shadowstep: 1.3, caltrops: 6, flare: 1.4, gather: 0.9,
-    sanctuary: 4, consecrate: 8, revive: 1.7, judgement: 1.7, old_marks: 0.8, spirit_totem: 8, thunder_drum: 0.9 }, spells = [];
+    sanctuary: 4, consecrate: 8, revive: 1.7, judgement: 1.7, old_marks: 0.8, spirit_totem: 8, thunder_drum: 0.9, ...(FXP ? FX_LIFE : {}) }, spells = [];
   const boltIds = new WeakMap(); let boltN = 0;
   let spellN = 0;
   function spellEvent(e, now) {
@@ -671,7 +677,7 @@ export function createRenderer(canvas, sim, input) {
       // a Vault's mark follows the foe he's leaping at (it moves in the crouch and the flight), then stays where he struck
       if (S.e.id === 'vault') { const T = S.hitAt ? null : foeById(S.e.tid), at = S.hitAt || (T ? { x: T.px === undefined ? T.x : T.px + (T.x - T.px) * alphaNow, y: T.py === undefined ? T.y : T.py + (T.y - T.py) * alphaNow } : null); if (at) S.e = { ...S.e, tx: at.x, ty: at.y }; }
       { const at = markAt(S, L, sim.world.enemies || [], alphaNow); if (at) S.e = { ...S.e, tx: at.x, ty: at.y }; }   // (a Flare's and a Judgement's goes with its foe till it strikes: landing.js)
-      out.push({ key: S.key, id: S.e.id, seed: S.seed, age, land: L, air: S.e.air || 0, hit: S.hit == null ? null : (now - S.hit) / 1000, x: by && by.x !== undefined ? by.x : S.e.x, y: by && by.y !== undefined ? by.y : S.e.y, fx: S.e.x, fy: S.e.y, tx: S.e.tx, ty: S.e.ty, r: S.e.r, k: S.e.marks || 0, reached: S.e.reached || [] });   // (fx, fy: where it was cast from: a leap's, a dash's start)
+      out.push({ key: S.key, id: S.e.id, seed: S.seed, age, land: L, air: S.e.air || 0, hit: S.hit == null ? null : (now - S.hit) / 1000, x: by && by.x !== undefined ? by.x : S.e.x, y: by && by.y !== undefined ? by.y : S.e.y, fx: S.e.x, fy: S.e.y, tx: S.e.tx, ty: S.e.ty, r: S.e.r, k: S.e.marks || 0, reached: S.e.reached || [], ...(FXP ? { own: S.e.by === sim.state.party[0]?.id } : {}) });   // (fx, fy: where it was cast from: a leap's, a dash's start)
     }
     // what holds, from the state: Shield Wall's dome over each walled member, Arcane Ward's ring under each warded one
     sim.state.party.forEach((m, i) => {
@@ -711,6 +717,10 @@ export function createRenderer(canvas, sim, input) {
   function boltFx(b, bx, by, kind, proj) {
     let t = trails.get(b); if (!t) trails.set(b, t = []);
     t.push(bx, by); if (t.length > 14) t.splice(0, 2);
+    if (FXP) {                                                  // (look `fx`: its head and its tail the painter's)
+      let id = boltIds.get(b); if (!id) boltIds.set(b, (id = ++boltN)); const X = b.tgt ? b.tgt.x - b.sx : 1, Y = b.tgt ? b.tgt.y - b.sy : 0, l = Math.hypot(X, Y) || 1;
+      fxBolts.push({ id, kind, skill: b.skill || '', x: bx, y: by, dx: X / l, dy: Y / l }); nextBolts.add(b); return;
+    }
     const P = proj(bx, by), pts = [];
     for (let k = 0; k < t.length; k += 2) { const q = proj(t[k], t[k + 1]); pts.push({ sx: q.sx, sy: q.sy - 18 }); }
     fx.trail(pts, BOLT_RGB[kind] || BOLT_RGB.bolt, P.key, P.sy, P.h, kind === 'arrow' || kind === 'tally');   // (a tally-weight's flight a thin streak, an iron thing, not a bolt of light)
@@ -721,6 +731,7 @@ export function createRenderer(canvas, sim, input) {
     for (const b of liveBolts) if (!nextBolts.has(b)) {
       const t = trails.get(b); if (!t || !t.length) continue;
       const small = b.kind === 'arrow' || b.kind === 'bolt' || b.kind === 'tally';
+      if (FXP) { if (b.skill !== 'firebolt') fxTell('burst', t[t.length - 2], t[t.length - 1], { kind: b.kind, fire: b.kind === 'fire' || b.kind === 'firespit', dull: small, col: linear(BOLT_RGB[b.kind] || BOLT_RGB.bolt) }); continue; }
       fx.burst(t[t.length - 2], t[t.length - 1], BOLT_RGB[b.kind] || BOLT_RGB.bolt, { now, size: small ? 0.55 : 1, ember: b.kind === 'fire', thud: b.kind === 'arrow' });   // (an arrow's a thud of dust, a quarrel's the steel ring: the final pass)
       if (b.kind === 'fire' && b.skill !== 'firebolt') blast(t[t.length - 2], t[t.length - 1], now, 0.3, 0.9);   // (a Firebolt's own: its 'skill' event)
     }
@@ -1147,7 +1158,7 @@ export function createRenderer(canvas, sim, input) {
       let sp;
       if (b.kind === 'arrow' || b.kind === 'bolt') { const vx = b.tgt.x - b.sx, vy = b.tgt.y - b.sy, a = Math.atan2((vx + vy) * HH, (vx - vy) * HW); sp = arrowSprite(((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16, b.kind === 'bolt'); }   // (a quarrel too, short: the final pass)
       else sp = boltSprite(b.kind);
-      draws.push({ d: bx + by + 0.2, sp, fx: ox + bp.sx, fy: oy + bp.sy - 18, h: bz * ZH + 18, k: bx + by + 1.5, lift: 18, glow: b.kind !== 'arrow' && b.kind !== 'bolt' && b.kind !== 'tally' });   // (lift, glow: hybrid.js stands it in Luminati's world, lit by its own light)
+      draws.push({ d: bx + by + 0.2, sp, fx: ox + bp.sx, fy: oy + bp.sy - 18, h: bz * ZH + 18, k: bx + by + 1.5, lift: 18, glow: b.kind !== 'arrow' && b.kind !== 'bolt' && b.kind !== 'tally', ...(FXP && b.kind !== 'arrow' && b.kind !== 'bolt' && b.kind !== 'tally' && b.kind !== 'pitch' ? { own: true } : {}) });   // (lift, glow: hybrid.js stands it in Luminati's world, lit by its own light)
     }
     if (globalThis.__trace) globalThis.__trace.push({ t: now, ox, oy, rx: lastCam.rx, ry: lastCam.ry, ix, iy, mv: p.moving,   // dev: motion trace (per rendered frame)
       party: draws.filter((d) => d.team === 1 && d.a).map((d) => [d.fx, d.fy, d.a.frame, d.a.dir]),
@@ -1181,7 +1192,8 @@ export function createRenderer(canvas, sim, input) {
       if (!dr.atl) continue;
       const mo = dr.a && dr.a.mo, H = ARPG && mo && mo.st >= 0 && ext && ext.handsOf ? ext.handsOf(dr.u) : null;
       // (a swing the motion gave up, a dodge's: no trail from the atlas's swing that still runs under it)
-      const b = H ? fx.weaponHand(dr.atl, mo, H, dr.fx, dr.fy, dr.h, dr.k, kc) : dr.a.atk && !(ARPG && mo && mo.st < 0) ? fx.weapon(dr.atl, dr.a, dr.fx, dr.fy, dr.h, dr.k) : null;
+      if (FXP) dr.sw = swingOf(dr.atl.name, dr.a, dr.foe ? 0.85 : dr.u === sim.state.party[0] || dr.u === sim.state.player ? 1.1 : 0.8);   // (its blade's ribbon the painter's)
+      const b = FXP ? null : H ? fx.weaponHand(dr.atl, mo, H, dr.fx, dr.fy, dr.h, dr.k, kc) : dr.a.atk && !(ARPG && mo && mo.st < 0) ? fx.weapon(dr.atl, dr.a, dr.fx, dr.fy, dr.h, dr.k) : null;
       if (blades && b && dr.u) blades.set(dr.u, b);
     }
     const fxProj = (x, y) => { const z = heightAt(sim.world, Math.floor(x), Math.floor(y)), q = project(x, y, z); return { sx: ox + q.sx, sy: oy + q.sy, h: z * ZH, key: x + y }; };
@@ -1189,6 +1201,7 @@ export function createRenderer(canvas, sim, input) {
     boltsLand(clock());
     for (const e of sim.world.enemies || []) if (e.dead && !gone.has(e) && e.kind !== 'lantern') {   // a foe goes out
       gone.add(e); const fs = styleOfSrc(e.kind, true, ENEMY_ACTOR);
+      if (FXP) { fxTell('death', e.x, e.y, { kind: e.kind, big: !!(e.boss || e.elite), col: linear((fs && fs.spark) || [220, 220, 235]) }); continue; }
       fx.soul(e.x, e.y, (fs && fs.spark) || [220, 220, 235], { now: clock(), big: !!(e.boss || e.elite) });
     }
     fx.particles(now, fxProj);
@@ -1200,8 +1213,8 @@ export function createRenderer(canvas, sim, input) {
     }
     // the painter's frame: the figures, the camera, the effects' light (EMI, native px) and the fight's ground
     if (forges.length) forgeBeat(clock());
-    if (ext) ext.frame(draws, { ox, oy, rx: lastCam.rx, ry: lastCam.ry, S, k: vw / window.innerWidth, vw, vh, nvw, nvh, pz, now, t: skyHoldT ?? sim.state.t, emi: sEMI, key: fxKey, battle: hb, rings, blast: blastNow(clock()), warns: warnsNow(clock()), spells: spellsNow(clock()), puffs });   // (t: the held look's, the title's dusk; blast: a fire landing's light; puffs: the painter's bursts, once)
-    puffs.length = 0;
+    if (ext) ext.frame(draws, { ox, oy, rx: lastCam.rx, ry: lastCam.ry, S, k: vw / window.innerWidth, vw, vh, nvw, nvh, pz, now, t: skyHoldT ?? sim.state.t, emi: sEMI, key: fxKey, battle: hb, rings, blast: blastNow(clock()), warns: warnsNow(clock()), spells: spellsNow(clock()), puffs, ...(FXP ? { fxEv, fxBolts } : {}) });   // (t: the held look's, the title's dusk; blast: a fire landing's light; puffs: the painter's bursts, once)
+    puffs.length = 0; if (FXP) { fxEv.length = 0; fxBolts.length = 0; }
     if (globalThis.__rstats) globalThis.__rstats.cpu.push(performance.now() - t0);
     const outdoor = sim.world.kind !== 'dungeon';
     skyAt(skyHoldT ?? sim.state.t, skyNow); lastNow = now;
@@ -1565,6 +1578,7 @@ export function createRenderer(canvas, sim, input) {
     const t0 = clock(), busy = floats.filter((f) => t0 - f.t0 < 450 && Math.hypot(f.x - x, f.y - y) < 1.5).length;
     floats.push({ x, y, text, color, size, rise, t0, jx: ((busy % 3) - 1) * 11 + (busy ? 0 : 0), jy: Math.floor(busy / 3) * 9 + (busy % 2) * 4, key, kind, w0: t0, last: t0, sum: 0, crit: false, base: 0, pop: 0 });
     if (floats.length > 40) floats.shift();
+    if (FXP) for (let i; (i = crowded(floats, x, y)) >= 0;) floats.splice(i, 1);   // (look `fx`: at most four together, over a boss or anyone: fxlook.js)
   };
   // who a blow or a heal landed on: the event carries where they stood, at once (the bus is synchronous), so the one there
   // (the party first for what the party took or was given, the foes first for what was dealt); null if nobody is
@@ -1579,10 +1593,16 @@ export function createRenderer(canvas, sim, input) {
   // another (overlayfit.js foldInto); what the party took (red), what it dealt and heals each their own
   const hitFloat = (kind, x, y, amount, crit) => {
     const now = clock(), key = unitAt(x, y, kind !== 'dealt'), i = foldInto(floats, key, kind, x, y, now);
-    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind); const f = floats[floats.length - 1]; f.sum = amount; f.crit = crit; return; }
+    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind); const f = floats[floats.length - 1]; f.sum = amount; f.crit = crit; if (FXP) f.jx = kind === 'dealt' ? 0 : kind === 'heal' ? -13 : 13; return; }   // (look `fx`: a lane a kind, so a heal never sits on a crit)
     const f = floats[i]; f.base += f.rise * Math.min(1, (now - f.t0) / 900);
     f.t0 = f.last = f.pop = now; f.x = x; f.y = y; f.sum += amount; f.crit = f.crit || crit;
     f.text = hitText(kind, f.sum, f.crit, shortNum); const L = hitLook(kind, f.crit); f.color = L[0]; f.size = L[1];
+  };
+  // (look `fx`) a skill's name: under the feet of the one who used it, the player's gold, the company's small and dim, and
+  // no name again within NAME_GAP s
+  const nameFloat = (x, y, name) => {
+    const t0 = clock(), p = sim.state.player, own = Math.hypot(x - p.x, y - p.y) < 0.01; if (t0 - (fxName.get(name) ?? -1e9) < NAME_GAP * 1000) return; fxName.set(name, t0);
+    addFloat(x, y, name, own ? '#f0c070' : '#a89c86', own ? 12 : 11, 0, null, null); const f = floats[floats.length - 1]; if (f && f.text === name) { f.foot = true; f.dim = own ? 1 : 0.85; f.jx = 0; f.rank = own ? 1.5 : 1; }
   };
   // a chest's gold rises off it, gilt; gear follows as its own beam and card (sheet.js)
   sim.bus.on('chestOpened', (c) => addFloat(c.x, c.y, '+' + c.gold + ' gold', '#ffd070', 11, 32));
@@ -1591,10 +1611,16 @@ export function createRenderer(canvas, sim, input) {
       const st = styleOfSrc(c.src, c.party, ENEMY_ACTOR), a = project(c.ax ?? c.x, c.ay ?? c.y, 0), b = project(c.x, c.y, 0);
       let dx = b.sx - a.sx, dy = b.sy - a.sy; const l = Math.hypot(dx, dy); if (l > 1e-3) { dx /= l; dy /= l; } else { dx = 0; dy = -1; }
       const sc = (st && ((c.heavy && st.heavySpark) || st.spark)) || [255, 232, 200];
+      if (FXP) {                                                 // (look `fx`: the blow the painter's, by what was struck)
+        const s = unitAt(c.x, c.y, c.party), by = unitAt(c.ax, c.ay, !c.party);
+        fxTell('hit', c.x, c.y, { ax: c.ax ?? c.x, ay: c.ay ?? c.y, heavy: !!c.heavy, crit: !!c.crit, party: !!c.party, src: String(c.src || ''), kind: c.party ? '' : (s && s.kind) || '', big: s && s.boss ? 1.3 : 1, quake: !!(st && st.quake), far: Math.hypot((c.ax ?? c.x) - c.x, (c.ay ?? c.y) - c.y) > 5.5, own: !c.party && !!by && (by === sim.state.party[0] || by === sim.state.player), col: linear(sc) });
+        if (st && st.quake && c.heavy) jolt('stamp', c.x, c.y);
+      } else {
       fx.impact(c.x, c.y, dx, dy, sc, { heavy: c.heavy, crit: c.crit, now: clock(), shards: !!(st && st.shards) });
       if (c.heavy || c.crit) fx.shock(c.x, c.y, sc, { now: clock(), big: !!(c.heavy && c.crit) || !!(st && st.quake && c.heavy) });   // (v1.47) the blow thumps the ground
       if (st && st.quake && c.heavy) jolt('stamp', c.x, c.y);                // (v1.59) a golem's heavy blow shakes the room
       if (st && st.burn) blast(c.x, c.y, clock(), 0.22, 1.3);                // (v1.59) a fire beetle's spit bursts into light where it lands
+      }
     }
     if (c.t === 'hit') {
       hitFloat(c.party ? 'hurt' : 'dealt', c.x, c.y, c.amount, !!c.crit);
@@ -1604,13 +1630,15 @@ export function createRenderer(canvas, sim, input) {
     else if (c.t === 'miss') addFloat(c.x, c.y, 'miss', '#9a93a8', 10);
     else if (c.t === 'xp') addFloat(c.x, c.y, '+' + shortNum(c.amount) + ' xp', '#c8a0ff', 10, 30);
     else if (c.t === 'cinders') addFloat(c.x, c.y, '+' + c.amount + ' ✦', '#ff9440', 11, 36);   // an elite's or a boss's cinders, for the smith
+    else if (c.t === 'ability' && FXP) nameFloat(c.x, c.y, c.name);
     else if (c.t === 'ability') addFloat(c.x, c.y, c.name, '#ffb060', 11, 16);
     else if (c.t === 'down') { addFloat(c.x, c.y, c.name + ' falls', '#ff6a5a', 12, 26); jolt('down', c.x, c.y); }
     else if (c.t === 'rise') addFloat(c.x, c.y, c.name + ' rises', '#8fd08f', 12, 26);
     else if (c.t === 'fallen') addFloat(c.x, c.y, c.name + ' is slain', '#b8c4d8', 12, 30);
     else if (c.t === 'heal') hitFloat('heal', c.x, c.y, c.amount, false);
     else if (c.t === 'ward') addFloat(c.x, c.y, 'ward ' + shortNum(c.amount), '#8fc8ff', 11, 20);
-    else if (c.t === 'warded') addFloat(c.x, c.y, 'warded', '#8fc8ff', 10);
+    else if (c.t === 'warded') { addFloat(c.x, c.y, 'warded', '#8fc8ff', 10); if (FXP) fxTell('warded', c.x, c.y); }
+    else if (c.t === 'wardBreak' && FXP) fxTell('wardbreak', c.x, c.y);
     else if (c.t === 'wardBreak') moment('ward_break', { by: c.id, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true });   // a ward spent: it shatters (skillfx.js)
     else if (c.t === 'hex') addFloat(c.x, c.y, 'hexed', '#b8e070', 11, 20);
     else if (c.t === 'tally') moment('tally_mark', { by: null, tid: c.id, x: c.x, y: c.y }, { foeBy: false, ally: true, life: c.secs || undefined });   // (v1.167: a tallyman's weight marks who it struck)
@@ -1622,7 +1650,7 @@ export function createRenderer(canvas, sim, input) {
   const LOOT_RGB = { common: [220, 208, 185], fine: [120, 235, 110], rare: [90, 160, 255], heirloom: [255, 165, 50] };
   sim.bus.on('skill', (e) => {                                  // a skill's moment (battle.js skillEv)
     if (goEvent(e, clock()) && e.id !== 'shadowstep') return;   // (a hop's start: the figure's alone; a dash's is its look's too)
-    if (LUM_SPELLS.has(e.id)) spellEvent(e, clock());   // (these skills in Luminati's own looks: tools/render3d/world.js)
+    if (LUM_SPELLS.has(e.id) || (FXP && FX_SKILLS.has(e.id))) spellEvent(e, clock());   // (these skills in Luminati's own looks: tools/render3d/world.js)
     else { sfx.event(e, clock()); if (LUM_ALSO.has(e.id)) spellEvent(e, clock()); }   // (and these with its pieces beside our light)
     if (e.id === 'firebolt' && e.at === 'land') {                // an explosion: its light on the room, and a harder jolt than a heavy blow's
       blast(e.tx, e.ty, clock(), 0.55, 2.4);
@@ -1661,6 +1689,7 @@ export function createRenderer(canvas, sim, input) {
     else { moment('boss_arm', e, { x: o ? o.x : e.x, y: o ? o.y : e.y }); puffs.push({ kind: 'arm', x: e.x, y: e.y }); blast(e.x, e.y, clock(), 0.45, 1.6); }
   });
   sim.bus.on('tellLand', (e) => {
+    if (FXP) { const g = landOf(e); if (g) fxTell(g.k, e.x, e.y, g); }   // (look `fx`: what a boss's tell does to the floor, on top of its own marks: fxlook.js)
     if (e.kind === 'scales') { moment('boss_pan', e, { r: e.r }); jolt('stamp', e.x, e.y); }
     else if (e.kind === 'vent') { moment('boss_vent', e); puffs.push({ kind: 'vent', x: e.x, y: e.y }); }
     else if (GIANT_LANDS.has(e.kind)) jolt('giant', e.x, e.y);   // (the region bosses' landings: kingstone-critic-pass §4)
@@ -1673,6 +1702,8 @@ export function createRenderer(canvas, sim, input) {
   sim.bus.on('bossSpared', ({ id }) => { banner = { text: `${bossName(id)} sits down`, sub: 'on his own steps: beaten, not killed', until: clock() + 3200 }; });
   sim.bus.on('bossFled', ({ id }) => { banner = { text: `${bossName(id)} runs`, sub: 'out by the back stair, and gone', until: clock() + 2600 }; });
   sim.bus.on('bossVents', ({ id }) => { banner = { text: `${bossName(id)} opens the vents`, sub: bossLine.vents[1], until: clock() + 1800, small: true }; });
+  if (FXP) sim.bus.on('bossMud', (e) => { for (const q of e.reached || []) fxTell('splash', q.x, q.y, { r: 1.6 }); });
+  if (FXP) sim.bus.on('bossKindle', (e) => fxTell('slam', e.x, e.y, { r: 1.6, fire: true }));
   sim.bus.on('bossMud', (e) => { moment('boss_mud', e); jolt('stamp', e.x, e.y); });
   // (Hollin Ford Barn, v1.167) the Reeve's Clerk's mark (battle.js 'bossMark'): told on its member for its wind, held on
   // them for its t, struck off early when it runs out or he falls; a tallyman's weight's own small mark ('combat' tally)
@@ -1994,12 +2025,23 @@ export function createRenderer(canvas, sim, input) {
       const f = floats[i], a = (t - f.t0) / 900; if (a >= 1) { floats.splice(i, 1); continue; }
       const [sx0, sy0] = scr(f.x, f.y, 56 + (f.jy || 0) + f.base + f.rise * a), sx = sx0 + (f.jx || 0) * S, sy = sy0;
       const swell = f.pop ? 1 + 0.28 * Math.max(0, 1 - (t - f.pop) / 150) : 1;   // (a folded number swells as it takes another blow)
+      if (FXP) { floatText(f, a, sx, sy, swell, k, scr); continue; }
       octx.font = `800 ${Math.round(f.size * swell * k)}px ui-monospace, Menlo, monospace`; octx.textAlign = 'center';
       octx.globalAlpha = a < 0.7 ? 1 : 1 - (a - 0.7) / 0.3;
       octx.fillStyle = 'rgba(0,0,0,0.75)'; octx.fillText(f.text, sx + k, sy + k);
       octx.fillStyle = f.color; octx.fillText(f.text, sx, sy);
       octx.globalAlpha = 1;
     }
+  }
+  // (look `fx`) the words over a fight in one hand, the names' and the labels' own (Georgia), a thin dark edge for a drop
+  // shadow; a number settles as it's born and goes; a skill's name stands under the feet and is gone in two thirds the time
+  function floatText(f, a, sx, sy, swell, k, scr) {
+    if (f.foot) { if (a > 0.67) return; [, sy] = scr(f.x, f.y, -13); a = a / 0.67; }
+    const born = Math.min(1, a / 0.07), z = Math.round(f.size * (f.foot ? 1 : swell * (1.35 - 0.35 * born)) * k);
+    octx.font = `${f.foot ? 600 : 700} ${z}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center'; octx.lineJoin = 'round';
+    octx.globalAlpha = (a < 0.6 ? 1 : 1 - (a - 0.6) / 0.4) * (f.dim ?? (f.kind === 'dealt' && !f.crit ? 0.88 : 1));
+    octx.strokeStyle = 'rgba(12,8,14,0.8)'; octx.lineWidth = Math.max(2, 2.6 * k); octx.strokeText(f.text, sx, sy); octx.fillStyle = f.color; octx.fillText(f.text, sx, sy);
+    octx.globalAlpha = 1;
   }
   // the sim's own max HP (class, level, attributes, gear, Weakened). A separate class table here
   // had no cleric: the first HP bar drawn in a fight threw, and the frame loop stopped (a freeze).

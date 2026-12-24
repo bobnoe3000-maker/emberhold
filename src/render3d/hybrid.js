@@ -33,7 +33,7 @@ import { DAY_S } from '../sim/heroes.js';
 import { PART_S } from '../sim/npcs.js';
 import { CAGE_KINDS } from '../sim/lamps.js';
 import { weatherNow } from '../render/weatherfx.js';
-import { readGraphics } from './settings.js';
+import { readGraphics, lookPart } from './settings.js';
 import { brightAt, brightFor } from './bright.js';
 import { buildProps } from '../render/gsprite.js';
 import { propAt, gateUp } from '../sim/world.js';
@@ -326,6 +326,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
   const fleetLit = (w) => !(sim.state.flags?.lucan_gone || (w.npcs || []).some((n) => n.id === 'lucan') || (w.enemies || []).some((e) => e.boss === 'lucan' && e.spared));
   // (the boatmen stood in the Tidemark's waiting boats: convert.js BOATS, decor, never the sim's; the world they were made for)
   let decor = /** @type {{ name: string, x: number, z: number, air: number, row: number }[]} */ ([]), decorFor = null;
+  const FXP = lookPart('fx'), KIND_BIG = /** @type {any} */ ({ golem: 1.25, kingstone: 2 });   // (the AAA look's effects, a PROTOTYPE: what each carries, the blows and the bolts handed on)
   const state = { level: null, sprites: 0, loads: 0, failed: '', timing: { convert: 0, sprites: 0, load: 0 } };
   sim.bus.on('gateOpened', (e) => { gateDropAt.set(e.id, last || performance.now()); });
   // (G4) the Tally's count: each bead he moves slides one on the great frame (world.js stepAbacus)
@@ -353,6 +354,14 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && q.x + q.z > bk) { best = q; bk = q.x + q.z; }
     }
     return best;
+  }
+  /** (look `fx`) what a figure carries, for the look's own drawing of it on the body, and its swing @param {any} d @param {number} x @param {number} z @param {any[]} holds */
+  function fxOf(d, x, z, holds) {
+    const u = d.u, o = /** @type {any} */ ({ sw: d.sw || null, st0: d.foe ? 'foe' : '' }); if (!u || u.dead || u.down || !(u.hp > 0)) return o;
+    const frozen = u.frozen > 0 ? u.frozen : 0, slow = u.slow > 0 ? u.slow : 0, poison = u.poison && u.poison.t > 0 ? u.poison.t : 0, ward = u.ward > 0 ? 1 : 0;
+    if (frozen || slow || poison || ward) holds.push({ key: keyOf(u), x, z, frozen, slow, poison, ward, air: (d.air || 0) / 2, big: u.boss ? 1.3 : KIND_BIG[u.kind] || 1 });
+    if (frozen || slow || poison) o.st = { ice: frozen ? Math.min(1, frozen / 0.25) : slow ? 0.32 * Math.min(1, slow / 0.6) : 0, sick: poison ? 0.7 * Math.min(1, poison / 0.6) : 0 };
+    return o;
   }
   renderer.setExternal({
     // (?motion=arpg, phase 2) a unit's weapon hands as Luminati last posed them (world.js hands): the tip and grip of each
@@ -446,11 +455,12 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
       const a = (cx - c.rx) / HW, b = (cy - c.ry + SIM_FLOOR * ZH) / HH;
       const mx = (a + b) / 2, my = (b - a) / 2;
       const ppu = (NATIVE_PER_UNIT * c.S) / c.k;              // CSS px a unit
-      const actors = [], rings = [], beasts = [], bits = [];
+      const actors = [], rings = [], beasts = [], bits = [], holds = [];
       let mark = null;
       pots.length = 0; for (const b of sim.world.projectiles || []) if (b.kind === 'pitch') pots.push(b);
       const potsNow = [];
       for (const d of draws) {
+        if (FXP && d.own) continue;                              // (a bolt of light: the look's own, below)
         if (d.lift !== undefined && d.sp && !d.atl) {             // a held or flying piece (Teague's cage, a bolt): its ground point, lifted
           const u = (d.fx - c.ox) / HW, v = (d.fy - c.oy + d.h) / HH, x = (u + v) / 2, y = (v - u) / 2;
           const pot = pots.length ? potAt(pots, x, y) : null;
@@ -475,7 +485,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         const X = (x - origin.x) / 2, Z = (y - origin.y) / 2;
         const lk = d.u ? lookOf(d.u) : null;                   // (GDD v1.65: a member's own face and build)
         if (d.u && d.u.boarder && !boarded.has(d.u)) { boarded.add(d.u); surfs.push({ kind: 'surf', x: X, z: Z }); }   // (v1.157: the Grace's boarders up out of the surf)
-        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}), ...(d.lod === 1 ? { far: 1 } : d.lod === 2 ? { shadow: 0 } : {}), ...(d.a.mo ? { mo: d.a.mo } : {}) });   // (mo: ?motion=arpg's pose, render/motion.js)   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
+        actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}), ...(d.lod === 1 ? { far: 1 } : d.lod === 2 ? { shadow: 0 } : {}), ...(d.a.mo ? { mo: d.a.mo } : {}), ...(FXP ? fxOf(d, X, Z, holds) : {}) });   // (mo: ?motion=arpg's pose, render/motion.js)   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
         // a named person met in a dungeon (Wren in the Toadking's Mound…): a gold ring at their feet, fight or no fight
         const who = actors[actors.length - 1].key;              // (a ring waits for the one it's under: world.js, his model or his sheet still being fetched)
         if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9, who });
@@ -509,7 +519,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         hero: [(p.x - origin.x) / 2, (p.y - origin.y) / 2], actors, rings, hazards, beasts, mark, ambient, bits, water: waterOf(c.battle, origin), gates: gatesOf(sim.world, origin, now),
         // Frost Nova and Turn Undead in Luminati's looks (renderer.js spellsNow): their reach at Emberlit's size, as the warnings
         spells: (c.spells || []).map((S) => ({ key: S.key, id: S.id, seed: S.seed, age: S.age, land: S.land, x: (S.x - origin.x) / 2, z: (S.y - origin.y) / 2,
-          tx: (S.tx - origin.x) / 2, tz: (S.ty - origin.y) / 2, r: (S.r * Math.SQRT2) / 2, k: S.k || 0, reached: S.reached.map((o) => ({ x: (o.x - origin.x) / 2, z: (o.y - origin.y) / 2 })),
+          tx: (S.tx - origin.x) / 2, tz: (S.ty - origin.y) / 2, r: (S.r * Math.SQRT2) / 2, k: S.k || 0, ...(FXP ? { own: !!S.own } : {}), reached: S.reached.map((o) => ({ x: (o.x - origin.x) / 2, z: (o.y - origin.y) / 2 })),
           fx: ((S.fx ?? S.x) - origin.x) / 2, fz: ((S.fy ?? S.y) - origin.y) / 2, air: S.air || 0, hit: S.hit ?? null })).concat(potsNow),   // (fx, fz: where a leap or a dash began; the pitch pots in flight, above)
         // a foe's warning (renderer.js warnsNow): a heavy blow's ring at Emberlit's size (its circles drawn ×√2), a shot's lane
         warns: (c.warns || []).map((w) => ({ x: (w.x - origin.x) / 2, z: (w.y - origin.y) / 2, tx: (w.tx - origin.x) / 2, tz: (w.ty - origin.y) / 2,
@@ -527,6 +537,7 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         // (the Reach's bosses, renderer.js puffs: a burst of Luminati's particles each, once: Oruth's hammer's sparks, a
         // wight re-armed, a spoiled piece's smoke, a vent's slag)
         puffs: (c.puffs && c.puffs.length) || surfs.length ? (c.puffs || []).map((q) => ({ kind: q.kind, x: (q.x - origin.x) / 2, z: (q.y - origin.y) / 2, ...(q.span ? spanOf(q.span, origin) : {}) })).concat(surfs.splice(0)) : null,   // (H2: a cornice's stretch, its lip to break away and the powder off its edge)
+        ...(FXP ? { holds, fxev: (c.fxEv || []).map((e) => ({ ...e, x: (e.x - origin.x) / 2, z: (e.y - origin.y) / 2, ...(e.r !== undefined ? { r: e.r / 2, w: (e.w || 0) / 2 } : {}), ...(e.ax !== undefined ? { ax: (e.ax - origin.x) / 2, az: (e.ay - origin.y) / 2 } : {}) })), bolts: (c.fxBolts || []).map((b) => ({ id: b.id, kind: b.kind, skill: b.skill, x: (b.x - origin.x) / 2, z: (b.y - origin.y) / 2, dx: b.dx, dz: b.dy })) } : {}),
         blast: c.blast ? { x: (c.blast.x - origin.x) / 2, z: (c.blast.y - origin.y) / 2, k: c.blast.k } : null,   // (a fire landing's light: renderer.js blasts)
         bright: sim.world.kind === 'dungeon' || arena ? 1 : brightAt(reachBright(sim.world.region || 'vale', sim.state.scene, brightFor(sim.world.region || 'vale', sim.state.scene, dial)), c.t ?? sim.state.t),   // (bright.js: the shipped look × the player's dial)
         draw: globalThis.__lumDraw !== false,                   // (dev, tools/capture/rig.mjs: frames stepped and not drawn while a shot settles)

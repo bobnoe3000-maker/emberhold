@@ -141,8 +141,9 @@ const rnd = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 437
 
 /**
  * @param {{ depth: Function, mark: Function, flush: Function, disc: Function, seg: Function, star: Function }} P fx.js primitives
+ * @param {{ skip?: string[] }} [o] skip: what's carried that another drew (the AAA look's fx: fxlook.js FX_AURAS)
  */
-export function createSkillFX(P) {
+export function createSkillFX(P, { skip = [] } = {}) {
   const { depth, mark, disc, seg, star } = P;
   // (the light's strength: at fx.js's own gain the first pass read as dotted outlines beside the weapons' arcs)
   // (the boss pass: a boss's moment and what holds through his fight are drawn in a melee, the party over them; at the
@@ -1051,6 +1052,7 @@ export function createSkillFX(P) {
   }
 
   // ── the auras: what a skill leaves on someone while it lasts (the sim's state, read every frame) ───────────────
+  const not = (/** @type {string} */ k) => !skip.includes(k);
   function auras(now, units) {
     const t = now / 1000;
     for (const v of units) {
@@ -1069,19 +1071,19 @@ export function createSkillFX(P) {
         if (b.breath > 0) { const f = Math.min(1, b.breath / 0.8); over(q, 0.5);   // leaves going up them
           for (let i = 0; i < 3; i++) { const v2 = ((t / 1.4) + i / 3) % 1, a = v2 * 8 + i * 2; disc(q.sx + Math.cos(a) * 9, q.sy - 4 - v2 * 46 + Math.sin(a) * 3, 1.3, 0.85 * f * (1 - v2), 1); }
           flush(C.breath); }
-        if (u.ward > 0) { over(q, 0.7);   // the dome, a light running round it
+        if (u.ward > 0 && not('ward')) { over(q, 0.7);   // the dome, a light running round it
           const s = (t * 0.9) % 1; oval(q.sx, q.sy - 22, 13, 21, 0.22, 1); oval(q.sx, q.sy - 22, 13, 21, 0.6, 1.1, -Math.PI / 2 + s * TAU, -Math.PI / 2 + s * TAU + 0.9); oval(q.sx, q.sy - 4, 12, 4, 0.3, 1);   // (held quiet: on two or three of the party at once, brighter read as a wall of ovals)
           for (let i = 0; i < 3; i++) { const tw = Math.max(0, Math.sin(t * 5 + i * 2.2)); if (tw > 0.6) star(q.sx + Math.cos(i * 2.1) * 8, q.sy - 22 + Math.sin(i * 2.1) * 13, 3, (tw - 0.6) * 2); }
           flush(C.ward); }
       } else {
         if (u.dead || u.hp <= 0) continue;
         // (the proposed statuses, docs/skill-trees-proposal.md §2: drawn from the state once the sim keeps them)
-        if (u.frozen > 0) { const f = Math.min(1, u.frozen / 0.3); over(q, 0.95); oval(q.sx, q.sy - 22, 12, 24, 0.9 * f, 1.3); for (let i = 0; i < 4; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 6 + i * 2); star(q.sx - 8 + i * 5, q.sy - 40 + (i % 2) * 22, 3, tw * f); } flush(C.frostHot, 1.2); under(q); pool(q, 0.55, 0.45 * f); ring(q, 0.55, 0.8 * f, 1.3); flush(C.frost, 1.2); }
+        if (u.frozen > 0 && not('frozen')) { const f = Math.min(1, u.frozen / 0.3); over(q, 0.95); oval(q.sx, q.sy - 22, 12, 24, 0.9 * f, 1.3); for (let i = 0; i < 4; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 6 + i * 2); star(q.sx - 8 + i * 5, q.sy - 40 + (i % 2) * 22, 3, tw * f); } flush(C.frostHot, 1.2); under(q); pool(q, 0.55, 0.45 * f); ring(q, 0.55, 0.8 * f, 1.3); flush(C.frost, 1.2); }
         if (u.rooted > 0) { const f = Math.min(1, u.rooted / 0.3); under(q); ring(q, 0.45, 0.8 * f, 1.3); flush(C.root, 1.2); over(q, 0.4); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.4, [x, y] = on(q, 0.4, a); seg(x, y, x + Math.sin(t * 2 + i) * 3, y - 14, 1.0 * f, 0.3 * f, 0.5); } flush(C.root, 1.2); }
-        if (u.slow > 0) { const f = Math.min(1, u.slow / 0.6); under(q); ring(q, 0.45, 0.6 * f, 1.1); pool(q, 0.4, 0.25 * f); flush(C.frost);   // rime at the feet, snow falling on them
+        if (u.slow > 0 && not('slow')) { const f = Math.min(1, u.slow / 0.6); under(q); ring(q, 0.45, 0.6 * f, 1.1); pool(q, 0.4, 0.25 * f); flush(C.frost);   // rime at the feet, snow falling on them
           over(q, 0.5); for (let i = 0; i < 5; i++) { const v2 = ((t * 0.7) + i / 5) % 1, x = q.sx - 9 + i * 4.5 + Math.sin(t * 2 + i) * 2.5, y = q.sy - 48 + v2 * 40;   // snowflakes falling on them, big enough to read (the owner, 2026-11-08: "bigger falling snow flakes")
             star(x, y, 2.6, 0.9 * f * (1 - v2 * 0.7)); disc(x, y, 1.2, 0.9 * f * (1 - v2 * 0.7), 1); } flush(C.frostHot, 1.2); }
-        if (u.poison && u.poison.t > 0) { const f = Math.min(1, u.poison.t / 0.6); over(q, 0.5);   // bubbles going up off them, a sick glow under
+        if (u.poison && u.poison.t > 0 && not('poison')) { const f = Math.min(1, u.poison.t / 0.6); over(q, 0.5);   // bubbles going up off them, a sick glow under
           for (let i = 0; i < 3; i++) { const v2 = ((t * 1.1) + i / 3) % 1; disc(q.sx - 5 + i * 5, q.sy - 30 - v2 * 18, 1.2 + v2, 0.8 * f * (1 - v2), 1); }
           flush(C.venom); under(q); pool(q, 0.35, 0.35 * f); flush(C.venom); }
         if (u.drain && u.drain.n > 0 && u.drain.t > 0) { over(q, 0.6);   // the stacks: a mote apiece circling them

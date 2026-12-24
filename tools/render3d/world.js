@@ -62,6 +62,9 @@ import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
+import { FX, fxWarm, fxBegin, fxHand, fxFrost, fxEnd, fxClear, fxTune, fxStats } from './look/fx.js';   // (the AAA look's `fx`, a PROTOTYPE: ?look=fx)
+import { FXS } from './look/fxskills.js';
+import { planeOf } from './look/fxplane.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -558,22 +561,24 @@ function placeFigure(a, key, dt, camAz) {
   f.root.updateMatrixWorld(true);
   if (mo && mo.hk > 0 && !held) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
   if (ALIVE) lifeAfter(f, a, mo, dt, k);                        // (look `life`: its cape, what hangs from its hands, a skeleton coming apart)
+  if (FX) fxHand(f, a, handsOfFig(f));
   if (MOTION || DEV_FIGS) handFigure(f, a);                   // (the weapon hand's tip and grip on the screen: the trails, fx.js)
   if (DEV_FIGS) { f.dbx = a.x; f.dbz = a.z; f.dmo = mo; }       // (dev: where the sim has it and the motion's pose, for tools/capture/motion.mjs)
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
   const glow = GLOW_CAP[a.name] !== undefined ? Math.min(figGlow, GLOW_CAP[a.name]) : figGlow;   // (a kind's own ceiling on the night's self-light: GLOW_CAP)
-  const lit = `${glow}|${fl}|${wn}|${op.toFixed(2)}`;
-  if (f.lit !== lit) {
+  const lit = `${glow}|${fl}|${wn}|${op.toFixed(2)}`, relit = f.lit !== lit;
+  if (relit) {
     f.lit = lit;
     for (const q of f.mats) {
-      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = glow * FILL + q.add + fl * 2.6 + wn * 0.9; }
+      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = glow * FILL + q.add + fl * HIT_LIT + wn * 0.9; }
       const tr = op < 0.999; if (q.m.transparent !== tr) { q.m.transparent = tr; q.m.needsUpdate = true; } q.m.opacity = op;
     }
   }
   if (f.shines) { const br = 0.75 + 0.25 * Math.sin(performance.now() * 0.0026 + f.root.id);   // (an heirloom's light pulses: gear.js)
-    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = glow * FILL + q.add * br + fl * 2.6 + wn * 0.9; }
+    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = glow * FILL + q.add * br + fl * HIT_LIT + wn * 0.9; }
+  if (FX) fxFrost(f, a.st, relit || !!f.shines);
   f.root.visible = true; f.seen = figSeen; f.seenAt = figNow;
   return true;
 }
@@ -661,6 +666,7 @@ function poseMotion(f, mo, model) {
 // figure's foot point on the screen (through this frame's camera) and the tip's depth toward the camera (units: in front
 // of the body > 0), so the renderer draws a swing's ribbon where the model's blade actually went, not where the atlas's
 // eight baked facings had it. A figure with no held mesh has no slots (the effects keep the atlas's anchors).
+const HIT_LIT = FX ? 0.95 : 2.6;                              // (a hit's white over the figure; under the look's `fx` the cut and the sparks say it, and three struck at once stay three figures)
 const HAND_N = 12, HAND_F = 5;                                // (frames kept; floats a slot a frame: tx, ty, gx, gy, z)
 const _hv = new THREE.Vector3(), _hg = new THREE.Vector3(), _hf = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hb = new THREE.Box3(), _hc = new THREE.Vector3(), _hs = new THREE.Vector3();
 function handsOfFig(f) {
@@ -6324,6 +6330,7 @@ function setLight(L) {
   if (!light.scene) {
     light.scene = new THREE.Scene(); light.cam = new THREE.Camera();
     light.mat = new THREE.ShaderMaterial({ vertexShader: LIGHT_VS, fragmentShader: LIGHT_FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+      ...planeOf(LIGHT_FS),   // (look `fx`: over the picture with its hue kept, not added to it: look/fxplane.js)
       uniforms: { tEmi: { value: null }, uTexel: { value: new THREE.Vector2() }, uRect: { value: new THREE.Vector4() }, uView: { value: new THREE.Vector2() },
         tDepth: { value: null }, uBuf: { value: new THREE.Vector2(1, 1) }, uInvVP: { value: new THREE.Matrix4() }, uKey: { value: new THREE.Vector4() }, uFloor: { value: 1.2 } } });   // (the floor of our levels is 1: convert.js GROUND_Y)
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], 3)); geo.setIndex([0, 2, 1, 1, 2, 3]);
@@ -6411,6 +6418,7 @@ function dropDepthPrimer() { if (depthPrimer) { depthPrimer.dispose(); depthPrim
 async function warmOurs() {
   if (!game?.engine) return;
   const t0 = performance.now();
+  if (FX) fxWarm(game);
   try {
     await game._compileScene();
     const tc = performance.now();
@@ -6572,7 +6580,7 @@ const CAGE_GOLD = [255, 200, 96], CAGE_HOT = [255, 240, 190];   // (the Tithe-Re
 const TWO_SIDED = new Set(['wave', 'shard']);   // (built here, their winding not three's: drawn from either side)
 function groundMesh(kind, n) {
   const p = groundPools[kind];
-  while (p.length <= n) { const m = new THREE.Mesh(GEO[kind], groundMat()); if (TWO_SIDED.has(kind)) m.material.side = THREE.DoubleSide; m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; game.engine.scene.add(m); p.push(m); }
+  while (p.length <= n) { const m = new THREE.Mesh(GEO[kind], groundMat()); if (TWO_SIDED.has(kind)) m.material.side = THREE.DoubleSide; m.rotation.x = -Math.PI / 2; m.renderOrder = FX && (kind === 'wrim' || kind === 'crim') ? 7 : 2; m.visible = false; game.engine.scene.add(m); p.push(m); }
   return p[n];
 }
 function placeGround(m, x, z, r, col, a) {
@@ -6822,6 +6830,7 @@ function placeSpells(spells, dt, lamps, fight, hazards) {
     let rec = spellLive.get(S.key);
     if (!rec) { rec = { crystals: [], quads: [], gf: -1, landed: false, seed: (S.seed >>> 0) % 8192 }; spellLive.set(S.key, rec); }
     const L = S.land;                                         // s since it landed (null: still being cast)
+    if (FX && FXS[S.id]) { const lt = FXS[S.id](S, rec, L, K); if (lt && (!light || lt.k > light.k)) light = lt; continue; }   // (the AAA look's own: look/fxskills.js)
     if (S.id === 'frost_nova') {
       // (laid as it's cast, under the foe it's thrown at; he walks through the wind-up and it bursts where he's got to, so
       // it's laid again there, a third of a tile off or more: a patch is painted over six frames)
@@ -7317,6 +7326,7 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (FX && o.fx) fxTune(o.fx);
     if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
@@ -7372,6 +7382,7 @@ const api = {
     figGlow = LIGHT ? lightGlow(figureGlow()) : figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
     figSeen++; figNow = performance.now(); figCulled = 0; absent.clear();
+    if (FX) fxBegin(game, { dt: f.dt, quality, ppu: f.ppu, warns: f.warns || [], tells: f.tells || [], hero: f.hero });
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
@@ -7624,7 +7635,7 @@ const api = {
       for (const rec of spellLive.values()) if (SK) freeSpell(rec);
       spellLive.clear();
       if (SK) for (const rec of pitchLive.values()) for (const q0 of [...rec.quads, rec.embers, rec.splash, rec.smoke]) SK.quads.free(q0);
-      pitchLive.clear();
+      pitchLive.clear(); if (FX) fxClear(SK && SK.crystals);
     }
     if (carryLight && f.hero) {
       const k = Math.max(0, Math.min(1, f.carry ?? 0)), hx = f.hero[0] + 0.35, hz = f.hero[1] + 0.35;
@@ -7646,6 +7657,7 @@ const api = {
       else blastLight.off();
     }
     placeSpells(f.spells || [], f.dt || 0, f.ambient?.lamps, !!(f.rings && f.rings.length), f.hazards);
+    if (FX) { const l = fxEnd({ ev: f.fxev, bolts: f.bolts, holds: f.holds }, SK && SK.crystals); if (l && spellLight && !spellLit) spellLight.set(l.x, game.tileMap.getHeight(l.x, l.z) + 1.2, l.z, { color: l.color, intensity: 2.6 * l.k / (f.ambient?.lamps ?? 1), distance: 5, decay: 1.5, flicker: 0 }); }   // (a blow's own flash, where no spell holds the light)
     // (Low keeps the blast's own light dark, showWisps: a Firebolt lit nothing on the phone. The spells' light, lit on Low
     // and a fire landing's to borrow while no spell holds it: the same lights a pixel as before)
     if (quality === 'low' && spellLight && !spellLit && f.blast && f.blast.k > 0.01) blastOn(spellLight, f.blast, f.ambient?.lamps);
@@ -7744,7 +7756,7 @@ const api = {
   ground(x, z) { return game?.tileMap ? game.tileMap.getHeight(x, z) : null; },
   get stats() {
     const shown = (k) => groundPools[k].filter((m) => m.visible).length;
-    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
+    return { ...(FX ? { fx: fxStats() } : {}), bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
       programs: game?.engine?.renderer?.info?.programs?.length ?? null, waiting: waitingFor() };
   },
 };
