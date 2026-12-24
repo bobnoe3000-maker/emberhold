@@ -108,7 +108,7 @@ export function stepCape(C, m, dt, o) {
       prev[p] = pos[p]; prev[p + 1] = pos[p + 1]; prev[p + 2] = pos[p + 2];
       const f = r / (ROWS - 1), g = o.breeze * (0.5 + 2.5 * o.gust(pos[p], pos[p + 2])), air = Math.min(1, (Math.abs(vx) + Math.abs(vz)) / STEP / 5);
       // the flutter: a wave running down it, out and in, harder in moving air and in a gust
-      const wave = Math.sin(T * 9.5 - r * 1.25 + c * 0.85 + o.seed * 6.3) * f * (2.6 * g + 17 * air), side = Math.sin(T * 6.6 - r * 0.8 + o.seed * 11) * f * f * (0.8 * g + 9 * air);   // (and from side to side, slower)
+      const wave = Math.sin(T * 9.5 - r * 1.25 + c * 0.85 + o.seed * 6.3) * f * (4.4 * g + 17 * air), side = Math.sin(T * 6.6 - r * 0.8 + o.seed * 11) * f * f * (1.8 * g + 9 * air);   // (and from side to side, slower)
       pos[p] += vx + (o.wx * g * 3.2 * f + bx * wave + (m[0] / k) * side) * S2;
       pos[p + 1] += vy + (-G + by * wave + (m[1] / k) * side) * S2;
       pos[p + 2] += vz + (o.wz * g * 3.2 * f + bz * wave + (m[2] / k) * side) * S2;

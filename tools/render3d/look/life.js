@@ -41,7 +41,7 @@ if (LIFE) registerPresets({
 export function lifeFrame(o) {
   T = o.quality === 'low' ? TIER.low : TIER.high; frameN++; t += o.dt; hero = o.hero; tiles = o.tileMap; parts = o.particles;
   const w = globalUniforms.uWind.value, l = Math.hypot(w.x, w.y); wx = l > 1e-4 ? w.x / l : 1; wz = l > 1e-4 ? w.y / l : 0;
-  breeze = o.inside ? 0.12 : 0.9 * globalUniforms.uWindStrength.value;   // (underground a draught, no more)
+  breeze = o.inside ? 0.5 : 0.9 * globalUniforms.uWindStrength.value;   // (underground a draught: a hem stirs a pixel or two)
   // (last frame's figures ranked: the bound this frame's are held to; one frame old, a figure moves a few px in one)
   dists.sort((a, b) => a - b); capeDists.sort((a, b) => a - b);
   poseNear = dists.length > T.whole ? dists[T.whole] : Infinity; capeNear = capeDists.length > T.capes ? capeDists[T.capes] : Infinity;
