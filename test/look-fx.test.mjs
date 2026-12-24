@@ -82,3 +82,8 @@ test('the light plane is drawn where it is lit', async () => {
   const w = 12, h = 9, a = new Uint32Array(w * h); assert.equal(litBox(a, w, h), null);
   a[3 * w + 4] = 0xff000010; a[6 * w + 9] = 0x00100000; a[5 * w + 2] = 0x01; a[0] = 0xff000000; assert.deepEqual([...litBox(a, w, h)], [2, 3, 9, 6]);
 });
+
+test('a blade carried round the body follows the turn', () => {
+  const at = (a) => [Math.cos(a), 0, Math.sin(a), 2 * Math.cos(a), 0, 2 * Math.sin(a)], P = [0, 0.9, 1.8, 2.7].flatMap(at), o = [];
+  between(P, 1, 2, 0.5, o, 0, 3); const r = Math.hypot(o[0], o[2]), chord = Math.cos(0.45); assert.ok(r > chord + 0.6 * (1 - chord), `the grip at ${r.toFixed(3)} of 1, a chord's middle ${chord.toFixed(3)}`);
+});

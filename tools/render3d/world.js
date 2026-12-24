@@ -681,7 +681,8 @@ function handsOfFig(f) {
     _hb.getCenter(_hc); _hb.getSize(_hs);
     const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
     tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
-    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip });
+    const end = tip.clone(); end[ax] = _hb.max[ax] + _hb.min[ax] - tip[ax];   // (its other end: a staff's head may be the nearer: look/fx.js)
+    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip, end });
   }
   f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
   return f.hand;

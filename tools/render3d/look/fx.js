@@ -170,7 +170,7 @@ function buildRibbons() {
     const sub = t.kind ? 1 : low ? 2 : 3; let n = 0, first = true;
     for (let j = t.n - 1; j > 0 && n < kit.SEG; j--) for (let s = 0; s < sub && n < kit.SEG; s++) {
       const u = s / sub, at = t.at[j] + (t.at[j - 1] - t.at[j]) * u, age = (T - at) / t.life; if (age > 1.02) { j = 0; break; }
-      between(t.p, j, j - 1, u, _o); kit.section(first, _o[0], _o[1], _o[2], _o[3], _o[4], _o[5], Math.min(1, age), t.kind, t.seed, t.col, t.gain); first = false; n++;
+      between(t.p, j, j - 1, u, _o, Math.min(t.n - 1, j + 1), Math.max(0, j - 2)); kit.section(first, _o[0], _o[1], _o[2], _o[3], _o[4], _o[5], Math.min(1, age), t.kind, t.seed, t.col, t.gain); first = false; n++;
     }
   }
   kit.ribbonEnd();
@@ -187,14 +187,17 @@ export function fxHand(f, a, hand) {
   if (hand.slots.length > 1 && low) { /* one blade is enough */ }
   hand.slots.forEach((sl, k) => {
     if (sl.name !== 'r' && (!sw.thin || low)) return;
-    tipOf(sl); const t = trail(a.key + ':' + sl.name, sw.heavy ? 0.24 : 0.15, sw.col, sw.gain * (sw.heavy ? 1.35 : 0.95), 0), inn = Math.min(0.92, sw.heavy ? 0.85 : 0.68);   // (how much of the blade, tip to grip, the ribbon takes in)
+    tipOf(sl); const t = trail(a.key + ':' + sl.name, sw.heavy ? 0.19 : 0.14, sw.col, sw.gain * (sw.heavy ? 1.35 : 0.95), 0), inn = Math.min(0.92, sw.heavy ? 0.85 : 0.68);   // (how much of the blade, tip to grip, the ribbon takes in)
     sample(t, _v.x + (_w.x - _v.x) * inn, _v.y + (_w.y - _v.y) * inn, _v.z + (_w.z - _v.z) * inn, _v.x + (_v.x - _w.x) * 0.05, _v.y + (_v.y - _w.y) * 0.05, _v.z + (_v.z - _w.z) * 0.05); void k;
   });
 }
 function tipOf(sl) { _v.copy(sl.tip).applyMatrix4(sl.bone.matrixWorld); _w.setFromMatrixPosition(sl.bone.matrixWorld); }
+/** the head of what a caster holds: whichever of its ends is up (a staff is held by its middle, its foot the longer end) */
+const _e = new THREE.Vector3();
+function headOf(sl) { tipOf(sl); if (sl.end) { _e.copy(sl.end).applyMatrix4(sl.bone.matrixWorld); if (_e.y > _v.y + 0.1) _v.copy(_e); } }
 /** a caster's gathering at the head of the staff, and its release: drawn in, never hanging there */
 function gather(sw, hand, a) {
-  const sl = hand.slots[0]; tipOf(sl); const x = _v.x, y = _v.y, z = _v.z;
+  const sl = hand.slots[0]; headOf(sl); const x = _v.x, y = _v.y, z = _v.z;
   if (sw.r < 0) {
     const u = Math.max(0, 1 + sw.r / Math.max(0.12, sw.wind)); card({ hold: true, kind: KIND.glow, x, y, z, s: 0.14 + 0.24 * u * (sw.heavy ? 1.3 : 1), heat: (0.3 + 0.5 * u) * sw.gain, dens: 0.05, col: sw.col, bias: 1.2 });
     const key = 'g' + a.key, last = bolts.get(key) || 0; if (T - last > (low ? 0.09 : 0.055)) { bolts.set(key, T); const s = seedNext(), an = rnd(s, 1) * 6.28, r = 0.3 + 0.25 * rnd(s, 2), li = 0.16;
@@ -209,7 +212,7 @@ function thrust(sw, hand) {
 /** the head of the staff of whoever stands at (x, z), world units, or null @returns {number[] | null} */
 export function staffAt(x, z) {
   let best = null, bd = 0.6; for (const q of figs.values()) { const d = Math.hypot(q.a.x - x, q.a.z - z); if (q.n === frame && q.hand && d < bd) { bd = d; best = q; } }
-  if (!best) return null; tipOf(best.hand.slots[0]); return [_v.x, _v.y, _v.z];
+  if (!best) return null; headOf(best.hand.slots[0]); return [_v.x, _v.y, _v.z];
 }
 /** whoever stands nearest (x, z), within r: its place this frame @returns {any} */
 export function bodyAt(x, z, r = 0.5) { let best = null, bd = r; for (const [key, q] of figs) { const d = Math.hypot(q.a.x - x, q.a.z - z); if (q.n === frame && d < bd) { bd = d; best = { key, x: q.a.x, z: q.a.z }; } } return best; }

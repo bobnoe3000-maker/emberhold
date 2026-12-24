@@ -42,14 +42,18 @@ export function createCover(n = 96) {
 
 /**
  * a blade between two samples of it: its grip carried straight, the blade itself turned about it, so three samples of a
- * sweep on a slow phone still draw an arc and not a chord
+ * sweep on a slow phone still draw an arc and not a chord,
+ * and the grip itself on the curve through the samples either side (h before i, k after j), as a whole turn on the heel
+ * carries it round the body, 50° a frame
  * @param {ArrayLike<number>} P samples, 6 floats each: the grip's side x y z, the tip's x y z @param {number} i @param {number} j @param {number} u 0..1 @param {Float32Array | number[]} o
+ * @param {number} [h] @param {number} [n]
  */
-export function between(P, i, j, u, o) {
+export function between(P, i, j, u, o, h = i, n = j) {
   const a = i * 6, b = j * 6; let ax = P[a + 3] - P[a], ay = P[a + 4] - P[a + 1], az = P[a + 5] - P[a + 2], bx = P[b + 3] - P[b], by = P[b + 4] - P[b + 1], bz = P[b + 5] - P[b + 2];
   const la = Math.hypot(ax, ay, az) || 1e-6, lb = Math.hypot(bx, by, bz) || 1e-6; ax /= la; ay /= la; az /= la; bx /= lb; by /= lb; bz /= lb;
   const c = Math.max(-1, Math.min(1, ax * bx + ay * by + az * bz)), th = Math.acos(c), s = Math.sin(th), p = s > 1e-3 ? Math.sin((1 - u) * th) / s : 1 - u, q = s > 1e-3 ? Math.sin(u * th) / s : u, l = la + (lb - la) * u;
-  for (let k = 0; k < 3; k++) o[k] = P[a + k] + (P[b + k] - P[a + k]) * u;
+  const e = h * 6, f = n * 6, u2 = u * u, u3 = u2 * u;
+  for (let k = 0; k < 3; k++) { const p0 = P[e + k], p1 = P[a + k], p2 = P[b + k], p3 = P[f + k]; o[k] = h === i && n === j ? p1 + (p2 - p1) * u : 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (3 * p1 - p0 - 3 * p2 + p3) * u3); }
   o[3] = o[0] + (ax * p + bx * q) * l; o[4] = o[1] + (ay * p + by * q) * l; o[5] = o[2] + (az * p + bz * q) * l;
 }
 
