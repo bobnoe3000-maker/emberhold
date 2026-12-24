@@ -14,6 +14,7 @@
 //   · roles (figbake.js ROLES): the hero, his party, townsfolk, foes, elites, bosses.
 // Quality low: no reflections in the steel but its key, no light from the nearest fire, no far side's shade.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { look } from './flags.js';
 import { lightExposure, LIGHT } from './light.js';
 import { topLook } from './groundmath.js';
@@ -112,6 +113,26 @@ export function figArms(root, v) {
   root.traverse((o) => { if (!/^handslot\.?[lr]$/.test(o.name)) return; for (const h of o.children) if (h.isMesh || h.isGroup || h.isObject3D) h.scale.multiplyScalar(/Shield|shield/.test(h.name) ? 1.08 : 1.16); });
 }
 
+/** a hung thing's plain pieces (a basket's eleven, a bunch of keys': figure.js compact leaves them, they swing) one mesh of it,
+ *  its colours a vertex each: a draw where there were ten, and ten more in the shadow map @param {any} root */
+export function figHung(root) {
+  root.updateMatrixWorld(true); const hung = []; root.traverse((o) => { if (o.userData.hang) hung.push(o); });
+  for (const h of hung) {
+    const list = []; h.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !shown(o, root) || !o.material.isMeshStandardMaterial || o.material.map || o.material.transparent || /Eyes|^Elite_|Cage_Soul/.test(o.name)) return; for (let q = o; q !== h; q = q.parent) if (q.userData.hang || q.userData.glow) return; if (!o.userData.glow) list.push(o); });
+    if (list.length < 2) continue;
+    const inv = new THREE.Matrix4().copy(h.matrixWorld).invert(), geos = list.map((o) => {
+      const g = o.geometry.clone(), n = g.attributes.position.count, C = o.material.color, vc = o.material.vertexColors && g.attributes.color, c = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { c[i * 3] = C.r * (vc ? vc.getX(i) : 1); c[i * 3 + 1] = C.g * (vc ? vc.getY(i) : 1); c[i * 3 + 2] = C.b * (vc ? vc.getZ(i) : 1); }
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'aFig'].includes(k)) g.deleteAttribute(k);
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3)); if (!g.index) g.setIndex(Array.from({ length: n }, (_, i) => i));
+      return g.applyMatrix4(_m.multiplyMatrices(inv, o.matrixWorld));
+    });
+    const g = mergeGeometries(geos); if (!g) continue;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: list.some((o) => o.material.side === THREE.DoubleSide) ? THREE.DoubleSide : THREE.FrontSide })); m.name = `${h.name || 'hung'}:one`;
+    for (const o of list) o.parent.remove(o);
+    h.add(m); (root.userData.ownGeos ||= []).push(g);
+  }
+}
 /**
  * a compacted template's one body: every plain part on its bones, points alone, for the shadow map and the see-through
  * @param {any} root at rest @returns {{ mesh: THREE.SkinnedMesh | null, w: number, d: number }} and its half width and depth
@@ -159,7 +180,8 @@ function paintOf(o, out) {
 // drawn after the world and before the figures, where the world stands nearer than a point a little before the body (so the
 // grass at his feet doesn't count): the wall gives way round him, half its samples his own (alpha to coverage: no pattern, no
 // sorting), his colours under a plain light with his side's hue at his edges. One draw: the body squashed into a slab at that
-// point, its depths turned about, so the test that asks for what lies behind the wall also keeps the nearest of him.
+// point, its depths turned about, so the test that asks for what lies behind the wall also keeps the nearest of him. (A foe's only while the fight is on: a camp
+// behind trees keeps its surprise.)
 const seeMat = () => new THREE.ShaderMaterial({ name: 'FigThrough', uniforms: { uAt: { value: new THREE.Vector4(0, 0, 0, 0.77) }, uTint: { value: new THREE.Vector4(1, 0.9, 0.7, 0.55) }, uLit: { value: new THREE.Vector2(1, 0) } },
   depthFunc: THREE.GreaterDepth, depthWrite: true, transparent: false, toneMapped: false, alphaToCoverage: true,
   vertexShader: /* glsl */ `#include <common>
@@ -216,7 +238,7 @@ const BASE = /* glsl */ `#include <emissivemap_fragment>
 	vec3 figT = mix( vec3( 1.0 + 0.28 * vFig.g ), mix( vec3( 0.7, 0.71, 0.7 ), vec3( 0.46, 0.4, 0.34 ), vFig.b ), figBone );
 	figT = mix( figT, mix( vec3( 0.5, 0.53, 0.58 ), vec3( 1.2, 1.16, 1.08 ), vFig.g ), figM );
 	diffuseColor.rgb *= figT * figOcc;
-	vec3 figFill = totalEmissiveRadiance * figT;
+	vec3 figFill = totalEmissiveRadiance * figT * mix( vec3( 1.0 ), vec3( 1.1, 0.97, 0.86 ), figSkin );   // (skin keeps its warmth under a blue sky)
 	totalEmissiveRadiance = vec3( 0.0 );`;
 const LAST = /* glsl */ `{
 	vec3 N = normal, V = normalize( vViewPosition ), up = viewMatrix[ 1 ].xyz; float ff = gl_FrontFacing ? 1.0 : 0.0, sunny = vFigA.y;
@@ -239,7 +261,7 @@ const LAST = /* glsl */ `{
 		#ifndef FIG_LOW
 		vec3 env = mix( gnd * 0.9, sky, smoothstep( -0.12, 0.3, ry ) ) * ( 0.42 + 0.58 * smoothstep( 0.0, 0.2, abs( ry - 0.03 ) ) ) + ( sky * 0.9 + figC * 0.25 ) * smoothstep( 0.72, 0.94, ry );
 		#else
-		vec3 env = mix( gnd * 0.9, sky, smoothstep( -0.12, 0.3, ry ) ) * 0.9;
+		vec3 env = mix( gnd * 0.9, sky, smoothstep( -0.12, 0.3, ry ) ) * 0.72;
 		#endif
 		float core = pow( rk, 26.0 ) * 2.4 + pow( rk, 5.0 ) * 0.5;
 		vec3 met = mc * env * RECIPROCAL_PI * 1.5 + ( 0.1 + mc ) * figC * core * RECIPROCAL_PI;
@@ -314,7 +336,8 @@ export function figQuality(q, figs) { const was = low; low = q === 'low'; if (wa
 /** @param {any} f world.js's figure @param {any} T its template (its `fig`: alb, w, d) */
 export function figMake(f, T) {
   const b = (n) => f.root.getObjectByName(n) || f.root.getObjectByName(n.replace(/\./g, '')) || null, one = f.root.getObjectByName('Fig_One') || null;
-  f.fig = { U: f.figU || uniformsOf(), T: T.fig, one, role: ROLES.foe, was: '', ground: -1, gs: 0, lamp: new THREE.Vector4(0, 0, 1, 0), lampC: new THREE.Vector3(), feet: [b('foot.l'), b('foot.r')], hips: b('hips'), head: b('head') };
+  f.fig = { U: f.figU || uniformsOf(), T: T.fig, one, role: ROLES.foe, was: '', ground: -1, gs: 0, lamp: new THREE.Vector4(0, 0, 1, 0), lampC: new THREE.Vector3(), feet: [b('foot.l'), b('foot.r')], hips: b('hips'), head: b('head'), man: false, w: T.fig.w, d: T.fig.d };
+  if (f.fig.hips && f.fig.head && f.fig.feet[0] && f.fig.feet[1]) { f.fig.man = true; f.fig.w = Math.min(0.42, T.fig.w); f.fig.d = Math.min(0.42, T.fig.d); }   // (a man's own girth, not what he holds out)
   if (one) { one.material = one.material.clone(); one.frustumCulled = true; one.intersectsFrustum = oneSeen; one.renderOrder = 1; }
   for (const o of f.meshes) o.renderOrder = 2;                 // (after the tint through a wall, which is after the world)
 }
@@ -363,7 +386,7 @@ const reach = (l, x, y, z) => { _v.copy(l.position); const dx = _v.x - x, dy = _
  *   model unit; fl, wn: a hit's flash, a wind-up's glow; op: how much of it is there; top: a kind's own ceiling
  */
 export function figLight(f, a, o) {
-  const F = f.fig, U = F.U, P = f.root.position, R = (F.role = ROLES[a.role] || ROLES.town), e = now.e, y = tiles.getHeight(a.x, a.z), tall = 1.8 * Math.max(0.6, o.k / 0.95);
+  const F = f.fig, U = F.U, P = f.root.position, R = (F.role = ROLES[a.role] || ROLES.town), e = now.e, y = tiles.getHeight(a.x, a.z), tall = 1.8 * Math.max(0.6, o.k / MAN_K);
   // the ground it stands on, eased as it walks from one to the next
   const g = groundAlb(a.x, a.z), dt = now.dt; F.ground = F.ground < 0 || dt <= 0 ? g : F.ground + (g - F.ground) * (1 - Math.exp(-dt * 4));
   // the fires round it: what they lay on the floor and on it, and the one that lights its edge
@@ -376,7 +399,7 @@ export function figLight(f, a, o) {
   }
   const PI = Math.PI, occ = 0.8, own = (s) => (F.T.alb * occ / PI) * (now.amb + now.key * now.face * s + lf), grd = (s) => (F.ground * 0.9 / PI) * (now.sky + now.key * now.up * s + lg);
   const step = R.step * tune.step * dress(F.T), shade = lightFor({ ground: grd(0.12), own: own(0), alb: F.T.alb * occ * 0.8, amb: (now.amb + lf) / PI, e, step }), sunny = lightFor({ ground: grd(1), own: own(0.85), alb: F.T.alb * occ * 0.8, amb: (now.amb + now.key * now.up + lf) / PI, e, step });
-  F.roleN = a.role; F.dbg = { g: grd(1), g0: grd(0.12), o1: own(0.85), o0: own(0), e };
+  F.roleN = a.role; F.dbg = { k: o.k, w: F.T.w, d: F.T.d, g: grd(1), g0: grd(0.12), o1: own(0.85), o0: own(0), e };
   const cap = o.top ? o.top * 1.5 : 1.8, hot = (o.fl * 2.6 + o.wn * 0.9) / Math.max(0.7, e);
   U.uFigF.value.set(Math.min(cap, shade.fill), Math.min(cap, sunny.fill), shade.gain, sunny.gain);
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
@@ -397,8 +420,8 @@ export function figLight(f, a, o) {
   // through a wall: a little before its middle, along the camera's own line
   const one = F.one;
   if (one) {
-    const see = R.see && a.see !== false && o.op > 0.6 && !(a.mo && a.mo.fell >= 0); one.userData.see = !!see; one.userData.cast = f.sh;
-    const s = one.material.uniforms; s.uAt.value.set(P.x, y + (a.air || 0) + tall * 0.5, P.z, 0.35 + 0.42 * Math.max(1, F.T.w * o.k / 0.5));
+    const see = R.see && (R === ROLES.hero || a.see) && o.op > 0.6 && !(a.mo && a.mo.fell >= 0); one.userData.see = !!see; one.userData.cast = f.sh;
+    const s = one.material.uniforms; s.uAt.value.set(P.x, y + (a.air || 0) + tall * 0.5, P.z, 0.35 + 0.42 * Math.max(1, F.w * o.k / 0.5));
     if (see) { const c = R === ROLES.hero ? SEE.hero : R === ROLES.elite ? SEE.elite : SEE.foe, v = 0.34 * tune.see; s.uTint.value.set(c[0] * v / e, c[1] * v / e, c[2] * v / e, 0.6); s.uLit.value.x = unseen(Math.max(0.42, want), e) / Math.max(0.12, F.T.alb) * tune.see; }
   }
   stand(f, a, o, y);
@@ -408,15 +431,15 @@ export function figLight(f, a, o) {
 // premultiplied: what it adds (a ring's light) over the floor times what it lets through. A shadow adds nothing
 const MOST = 96, D = { p: new Float32Array(MOST * 4), s: new Float32Array(MOST * 4), f: new Float32Array(MOST * 4), b: new Float32Array(MOST * 4), k: new Float32Array(MOST * 4), r: new Float32Array(MOST * 4) };
 let nDecal = 0, decal = null, decalIn = null;
-const slots = new Map();
+const slots = new Map(), rings = new Float32Array(MOST), MAN_K = 1.08;   // (MAN_K: units a model unit, a man of the usual height)
 /** one figure's */
 function stand(f, a, o, y) {
   if (nDecal >= MOST) return;
   const F = f.fig, i = nDecal, air = Math.max(0, f.root.position.y - y + (f.figMin || 0)), t = tiles.tileAt(a.x, a.z); if (t && t.water && !(tiles.getHeight(a.x, a.z) > (t.waterSurface ?? -1e9))) return;
   nDecal++; slots.set(a.key, i);
-  const w = Math.max(0.3, F.T.w * o.k), d = Math.max(0.3, F.T.d * o.k), P = f.root.position, X = a.x, Z = a.z;
-  let ax, az, bx, bz, r = 0.42 * o.k / 0.95, fl = 0, fr = 0, lx = 0, lz = 0, rx = 0, rz = 0;
-  if (F.hips && F.head && F.feet[0] && F.feet[1]) {
+  const w = Math.max(0.3, F.w * o.k), d = Math.max(0.3, F.d * o.k), P = f.root.position, X = a.x, Z = a.z;
+  let ax, az, bx, bz, r = 0.42 * o.k / MAN_K, fl = 0, fr = 0, lx = 0, lz = 0, rx = 0, rz = 0;
+  if (F.man) {
     const h = F.hips.matrixWorld.elements, q = F.head.matrixWorld.elements, l = F.feet[0].matrixWorld.elements, v = F.feet[1].matrixWorld.elements, up = (e) => Math.max(0, 1 - Math.max(0, e[13] - y - 0.14 * o.k) / (0.32 * o.k));
     ax = h[12] - X; az = h[14] - Z; bx = q[12] - X; bz = q[14] - Z; lx = l[12] - X; lz = l[14] - Z; rx = v[12] - X; rz = v[14] - Z; fl = up(l); fr = up(v);
     // (up on its feet, the body's shade is where its feet are, not under a head leant forward)
@@ -427,7 +450,7 @@ function stand(f, a, o, y) {
   }
   const R = F.role === ROLES.boss ? 1.12 : 1, hi = Math.max(0, 1 - air / 2.2), al = o.op * tune.blob * hi; r *= R * (1 + 0.35 * air);
   put(i, X, y, Z, Math.max(0.95, r * 2.1 + Math.max(Math.hypot(ax, az), Math.hypot(bx, bz))));
-  D.f.set([lx, lz, rx, rz], i * 4); D.b.set([ax, az, bx, bz], i * 4); D.k.set([r, 0.5 * al, 0.62 * al * fl * (air > 0.25 ? 0 : 1), 0.62 * al * fr * (air > 0.25 ? 0 : 1)], i * 4); D.r.set([0, 0, 0, 0], i * 4); D.s[i * 4 + 3] = Math.max(1, 0.62 * Math.max(w, 0.5) / 0.32) > 1.25 ? Math.min(3, Math.max(1, w / 0.5)) : 1;
+  D.f.set([lx, lz, rx, rz], i * 4); D.b.set([ax, az, bx, bz], i * 4); D.k.set([r, 0.5 * al, 0.62 * al * fl * (air > 0.25 ? 0 : 1), 0.62 * al * fr * (air > 0.25 ? 0 : 1)], i * 4); D.r.set([0, 0, 0, 0], i * 4); D.s[i * 4 + 3] = Math.max(0.85, Math.min(3.2, F.man ? o.k / MAN_K : Math.max(1, Math.min(w, d) / 0.42))); rings[i] = F.role.ring;
 }
 /** its place, and the floor's slope there @param {number} i */
 function put(i, x, y, z, size) {
@@ -437,9 +460,9 @@ function put(i, x, y, z, size) {
 /** a side's ring, on the figure's own quad (or one of its own, under a figure still a sprite) @param {{ x: number, z: number, col: number[], a: number, who?: any, two?: boolean }} r */
 export function figRing(r) {
   let i = r.who === undefined ? undefined : slots.get(r.who);
-  if (i === undefined) { if (nDecal >= MOST) return; i = nDecal++; put(i, r.x, tiles.getHeight(r.x, r.z), r.z, 0.95); D.f.fill(0, i * 4, i * 4 + 4); D.b.fill(0, i * 4, i * 4 + 4); D.k.set([1, 0, 0, 0], i * 4); D.s[i * 4 + 3] = 1; }
+  if (i === undefined) { if (nDecal >= MOST) return; i = nDecal++; put(i, r.x, tiles.getHeight(r.x, r.z), r.z, 0.95); D.f.fill(0, i * 4, i * 4 + 4); D.b.fill(0, i * 4, i * 4 + 4); D.k.set([1, 0, 0, 0], i * 4); D.s[i * 4 + 3] = 1; rings[i] = 0.8; }
   _c.setRGB(r.col[0] / 255, r.col[1] / 255, r.col[2] / 255, THREE.SRGBColorSpace);
-  const v = (1.25 * r.a * tune.ring) / now.e; D.r.set([_c.r * v, _c.g * v, _c.b * v, Math.min(1, r.a * 1.3) * (r.two ? -1 : 1)], i * 4); D.p[i * 4 + 3] = Math.max(D.p[i * 4 + 3], 0.72 * D.s[i * 4 + 3]);
+  const v = (1.25 * r.a * rings[i] * tune.ring) / now.e; D.r.set([_c.r * v, _c.g * v, _c.b * v, Math.min(1, r.a * 1.3) * (0.4 + 0.6 * rings[i]) * (r.two ? -1 : 1)], i * 4); D.p[i * 4 + 3] = Math.max(D.p[i * 4 + 3], 0.72 * D.s[i * 4 + 3]);
 }
 /** everything at everybody's feet handed to the GPU, once they all stand */
 export function figFlush() {

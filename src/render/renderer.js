@@ -1330,7 +1330,7 @@ export function createRenderer(canvas, sim, input) {
     return sx;
   };
   // (the AAA look's: parchment for gold, and lower as the lamps come up, so a name is read and doesn't outshine a window)
-  const plateK = () => (sim.world.kind === 'dungeon' ? 0.86 : 1 - 0.17 * Math.max(0, Math.min(1, sky.lamp))), PLATE = (/** @type {number} */ a) => { const q = plateK(); return `rgba(${Math.round(232 * q)},${Math.round(212 * q)},${Math.round(170 * q)},${a})`; };
+  const plateK = () => (sim.world.kind === 'dungeon' ? 0.86 : 1 - 0.11 * Math.max(0, Math.min(1, sky.lamp))), PLATE = (/** @type {number} */ a) => { const q = plateK(); return `rgba(${Math.round(232 * q)},${Math.round(212 * q)},${Math.round(170 * q)},${a})`; };
   function drawLabels(ox, oy, ix, iy) {
     const k = vw / window.innerWidth, z = heightAt(sim.world, 0, 0);
     doorRects.length = 0; plaqueRects.length = 0; labFit.reset();

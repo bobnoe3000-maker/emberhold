@@ -62,7 +62,7 @@ import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
-import { FIGS, figDress, figArms, figBody, figPaint, figUniforms, figMake, figDrop, figFrame, figLight, figRing, figFlush, figQuality, figStudio, figTune, figSkip, figStats } from './look/figures.js';   // (the AAA look's people, a PROTOTYPE: ?look=figures; off, none of it runs)
+import { FIGS, figDress, figArms, figHung, figBody, figPaint, figUniforms, figMake, figDrop, figFrame, figLight, figRing, figFlush, figQuality, figStudio, figTune, figSkip, figStats } from './look/figures.js';   // (the AAA look's people, a PROTOTYPE: ?look=figures; off, none of it runs)
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -248,7 +248,7 @@ function templateOf(name, def, look = null, lk = '') {
     for (const [b, p, q, s] of rest) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
     if (fig) figArms(c.root, def.v);
     const cut = compact(c.root, mergeGeometries, KEEP_APART);              // (once a figure: its copies share the merged parts)
-    if (fig) { const B = figBody(c.root); fig.w = B.w; fig.d = B.d; }   // (its one body, for the shadow map and through walls)
+    if (fig) { figHung(c.root); const B = figBody(c.root); fig.w = B.w; fig.d = B.d; }   // (its one body, for the shadow map and through walls)
     templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut, ...(fig ? { fig } : null) });
   }).catch((e) => { console.warn('[luminati] figure', tk, e); figErr ||= `${tk}: ${e?.message || e}`; templates.set(tk, false); });
   return null;
