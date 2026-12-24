@@ -1,0 +1,184 @@
+// splat.js — the ground drawn as one surface instead of a floor of tiles (the AAA look's `ground` part, a PROTOTYPE,
+// docs/aaa-look-proposal.md; hooked into Luminati's TileMap.js by ground.tags.mjs, on terrain.js's say).
+//
+// Luminati gives each tile's top its own flat square of one texture: two materials met in a staircase of diamonds, and
+// only grass had an edge of its own (its fringe decals). Here every top of a level is one material: its textures in two
+// small arrays (colour with height, slope), a map of which tile holds which (groundmath.js packTiles), and a fragment
+// shader that takes the vote of the nine tiles round a point pushed aside by noise. It decides a texel at a time on the
+// world's own 16-to-a-unit grid, so the edge is drawn in the same pixels as the textures. A tile with nothing else within
+// two of it asks once and is done, which is most of the ground.
+//   · texels held steady (texel anti-aliasing): a flat middle and a soft edge about half a pixel wide, so cobbles and
+//     grass stop crawling as the camera moves, and still read as pixels;
+//   · the grass's fringe is in the edge itself: blades of a texel, two or three long, a dark foot, a lit tip;
+//   · relief is light alone: a slow roll bent into the normal, no vertex moved, so feet and walls stay true;
+//   · snow banks up against what stands in it, where the tile map's own shade (its vertex colour) gathers.
+// Quality low drops the relief's tap (its roll and its tint) and nothing else: no pass is added at any quality.
+import * as THREE from 'three';
+import { topLook, packTiles, warpPixels, reliefPixels, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER } from './groundmath.js';
+
+/** a texture array's side, and the most tops a level's ground holds (the city's ten the most seen; the shader's own size) */
+const PX = 64, MAX = 32;
+/** the menu's Quality for the ground's and the water's shaders: 1 on low (terrain.js lookQuality) */
+export const lookLow = { value: 0 };
+
+let shared = null;
+const sharedTex = () => {
+  if (shared) return shared;
+  const make = (px, n) => { const t = new THREE.DataTexture(px, n, n, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+  return (shared = { warp: make(warpPixels(), WARP_N), relief: make(reliefPixels(), RELIEF_N) });
+};
+
+/** whether the splat can draw a top: a square of 64 texels or a part of it (48: soft ground alone, its one seam in 64 lost in the turned cells) */
+export function takes(textures, name) {
+  if (!name || !textures.has(name)) return false;
+  const [w, h] = textures.meta(name).px; if (w !== h || w > PX) return false;
+  return PX % w === 0 || topLook(name).kind === 'soft';
+}
+
+/** a level's tops, in the order they're met: the splat's layers @returns {Map<string, number>} */
+export function layersOf(tm) {
+  const m = new Map();
+  tm.forEachTile((i, j, t) => { const n = t.type.top; if (!t.stairs && n && !m.has(n) && m.size < MAX && takes(tm.textures, n)) m.set(n, m.size); });
+  return m;
+}
+
+/** one top's pixels into the arrays: its contrast, brightness and tint as groundmath.js TOPS has them, its height in alpha */
+function paint(textures, name, look, alb, nrm, at) {
+  const p = textures.pixels(name), w = p.color.width, h = p.color.height, C = p.color.data, N = p.normal?.data, H = p.height, mean = [0, 0, 0];
+  for (let k = 0; k < w * h; k++) for (let c = 0; c < 3; c++) mean[c] += C[k * 4 + c] / (w * h);
+  const lumOf = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b, ml = Math.max(1, lumOf(mean[0], mean[1], mean[2])), T = look.tint, tl = T ? Math.max(1, lumOf(T[0], T[1], T[2])) : 1, ns = (p.normalScale || 0.6) * look.ns;
+  let lo = 1, hi = 0; if (H) for (let k = 0; k < w * h; k++) { lo = Math.min(lo, H[k]); hi = Math.max(hi, H[k]); }
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const s = ((y % h) * w + (x % w)), o = (at + y * PX + x) * 4, c = [0, 0, 0];
+    for (let k = 0; k < 3; k++) c[k] = (mean[k] + (C[s * 4 + k] - mean[k]) * look.flat) * look.lift;
+    if (T) { const l = lumOf(c[0], c[1], c[2]) / ml, target = Math.max(ml, look.snow > 0.9 ? tl : ml) / tl; for (let k = 0; k < 3; k++) c[k] += (T[k] * target * l - c[k]) * T[3]; }
+    for (let k = 0; k < 3; k++) alb[o + k] = Math.max(0, Math.min(255, Math.round(c[k])));
+    alb[o + 3] = H ? Math.round(255 * (H[s] - lo) / Math.max(1e-3, hi - lo)) : 128;
+    let sx = 0, sz = 0;
+    if (N) { const nz = Math.max(0.2, N[s * 4 + 2] / 127.5 - 1); sx = (N[s * 4] / 127.5 - 1) * ns / nz; sz = -(N[s * 4 + 1] / 127.5 - 1) * ns / nz; }   // (the array lies as the canvas does, its rows down the world's z: no flip)
+    nrm[o] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, sx))); nrm[o + 1] = Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, sz))); nrm[o + 2] = 0; nrm[o + 3] = 255;
+  }
+}
+
+const arrayTex = (px, n, srgb) => {
+  const t = new THREE.DataArrayTexture(px, PX, PX, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+};
+
+const PARS = /* glsl */ `
+uniform highp sampler2DArray uSplA;
+uniform highp sampler2DArray uSplN;
+uniform highp sampler2D uSplId;
+uniform highp sampler2D uSplW;
+uniform highp sampler2D uSplR;
+uniform vec4 uSplL[${MAX}];
+uniform vec4 uSplM[${MAX}];
+uniform float uSplLow;
+varying highp vec3 vSplW;
+varying highp vec2 vSplT;
+// a layer at a point: soft ground turned and mirrored by unit cells with crooked borders (as Luminati's lmVariedUv), its
+// texels' edges held about half a pixel wide; n: its slope, in the world's x and z
+vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec2 n ) {
+  mat2 M = mat2( 1.0 ); vec2 c = vec2( 0.0 );
+  if ( uSplM[l].x > 0.5 ) {
+    vec2 cell = floor( pw + o * 1.1 );
+    float h = texelFetch( uSplW, ivec2( mod( cell * vec2( 7.0, 13.0 ), ${WARP_N}.0 ) ), 0 ).a;
+    float r = floor( h * 3.99 ), f = fract( h * 31.0 ) < 0.5 ? 1.0 : -1.0;
+    vec2 e = r < 0.5 ? vec2( 1.0, 0.0 ) : r < 1.5 ? vec2( 0.0, 1.0 ) : r < 2.5 ? vec2( -1.0, 0.0 ) : vec2( 0.0, -1.0 );
+    M = mat2( e * f, vec2( -e.y, e.x ) ); c = cell + 0.5;
+  }
+  vec2 p = ( M * ( w - c ) + c ) * 16.0, gx = M * dx * 16.0, gy = M * dy * 16.0;
+  vec2 fw = clamp( sqrt( gx * gx + gy * gy ) * 0.8, 1e-4, 1.0 ), s = floor( p + 0.5 );
+  vec3 uv = vec3( ( s + clamp( ( p - s ) / fw, -0.5, 0.5 ) ) / ${PX}.0, float( l ) );
+  gx /= ${PX}.0; gy /= ${PX}.0;
+  n = ( textureGrad( uSplN, uv, gx, gy ).xy * 2.0 - 1.0 ) * M;
+  return textureGrad( uSplA, uv, gx, gy );
+}
+`;
+const MAP = /* glsl */ `
+  vec2 splS = vec2( 0.0 );
+  {
+    vec2 w = vSplW.xz, px = floor( w * 16.0 ), pw = ( px + 0.5 ) / 16.0, dx = dFdx( w ), dy = dFdy( w );
+    vec4 own = floor( texelFetch( uSplId, ivec2( vSplT ), 0 ) * 255.0 + 0.5 );
+    vec2 o = textureLod( uSplW, pw / ${WARP_U}.0, 0.0 ).rg - 0.5;
+    int A = int( own.r ), B = -1; float wa = 1.0, wb = 0.0;
+    if ( mod( own.b, 2.0 ) > 0.5 ) {
+      // the nine tiles' votes, by layer; a tile of another ground (a step up or down) has none, nor a stone one with a stone
+      vec2 g = pw + o * ${WARP_AMP}, c = floor( g ), f = g - c - 0.5;
+      vec3 wx = vec3( 0.5 * ( 0.5 - f.x ) * ( 0.5 - f.x ), 0.75 - f.x * f.x, 0.5 * ( 0.5 + f.x ) * ( 0.5 + f.x ) );
+      vec3 wz = vec3( 0.5 * ( 0.5 - f.y ) * ( 0.5 - f.y ), 0.75 - f.y * f.y, 0.5 * ( 0.5 + f.y ) * ( 0.5 + f.y ) );
+      ivec2 hi = textureSize( uSplId, 0 ) - 1; vec4 id = vec4( -1.0 ), vote = vec4( 0.0 );
+      for ( int k = 0; k < 9; k ++ ) {
+        ivec2 d = ivec2( k % 3, k / 3 );
+        vec4 t = floor( texelFetch( uSplId, clamp( ivec2( c ) + d - 1, ivec2( 0 ), hi ), 0 ) * 255.0 + 0.5 );
+        if ( t.g != own.g || t.r == ${NO_LAYER}.0 || t.b > 3.5 || ( t.r != own.r && own.b > 1.5 && t.b > 1.5 ) ) continue;
+        float v = wx[d.x] * wz[d.y];
+        if ( t.r == id.x ) vote.x += v; else if ( t.r == id.y ) vote.y += v; else if ( t.r == id.z ) vote.z += v; else if ( t.r == id.w ) vote.w += v;
+        else if ( id.x < 0.0 ) { id.x = t.r; vote.x = v; } else if ( id.y < 0.0 ) { id.y = t.r; vote.y = v; } else if ( id.z < 0.0 ) { id.z = t.r; vote.z = v; } else if ( id.w < 0.0 ) { id.w = t.r; vote.w = v; }
+      }
+      if ( id.y >= 0.0 ) {
+        // the two heaviest, A the heavier
+        if ( vote.z > vote.x ) { id.xz = id.zx; vote.xz = vote.zx; }
+        if ( vote.w > vote.y ) { id.yw = id.wy; vote.yw = vote.wy; }
+        if ( vote.y > vote.x ) { id.xy = id.yx; vote.xy = vote.yx; }
+        if ( vote.z > vote.y ) { id.y = id.z; vote.y = vote.z; }
+        float s = max( vote.x + vote.y, 1e-4 ); A = int( id.x ); B = int( id.y ); wa = vote.x / s; wb = vote.y / s;
+        if ( wa - wb > 0.62 ) B = -1;
+      } else if ( id.x >= 0.0 ) A = int( id.x );
+    }
+    vec2 n; vec4 col;
+    if ( B < 0 ) col = splTex( A, w, pw, o, dx, dy, n );
+    else {
+      // U lies over D: grass over earth, snow over grass (groundmath.js over)
+      bool up = uSplL[A].x >= uSplL[B].x; int U = up ? A : B, D = up ? B : A; float wu = up ? wa : wb;
+      vec2 nu, nd; vec4 cu = splTex( U, w, pw, o, dx, dy, nu ), cd = splTex( D, w, pw, o, dx, dy, nd );
+      // blades: a texel wide, upright on the screen (its up is the world's -x-z)
+      float col1 = px.x - px.y, row = floor( ( px.x + px.y ) / 14.0 );
+      float bl = texelFetch( uSplW, ivec2( mod( vec2( col1, row * 5.0 + 3.0 ), ${WARP_N}.0 ) ), 0 ).a; bl = max( 0.0, bl - 0.45 ) * uSplL[U].z;
+      float m = 2.0 * wu - 1.0 + ( cu.a - 0.5 ) * 0.16 - ( cd.a - 0.5 ) * ( uSplM[D].z > 0.5 ? 0.6 : 0.22 ) + bl * 0.36;
+      if ( m > 0.0 ) { col = cu; n = nu; if ( uSplL[U].z > 0.1 && m < 0.12 ) col.rgb *= bl > 0.1 ? 1.22 : 0.86; }
+      else { col = cd; n = nd; col.rgb *= 1.0 - uSplL[U].y * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ); A = D; }
+    }
+    // the roll of the ground (low: none), its hollows a touch darker
+    if ( uSplLow < 0.5 ) {
+      vec4 r = textureLod( uSplR, w / ${RELIEF_U}.0, 0.0 );
+      splS -= ( r.rg - 0.5 ) * uSplL[A].w * 0.46;
+      col.rgb *= 1.0 + ( r.b - 0.5 ) * 0.16 * uSplL[A].w;
+    }
+    #ifdef USE_COLOR
+      // snow banked up where the shade gathers: against walls, rocks, a step's foot
+      float dr = uSplM[A].y * smoothstep( 0.97, 0.72, vColor.g ); col.rgb = mix( col.rgb, vec3( 0.74, 0.79, 0.88 ), dr * 0.6 ); n *= 1.0 - dr * 0.8;
+    #endif
+    splS += n;
+    diffuseColor.rgb *= col.rgb;
+  }
+`;
+const NORMAL = /* glsl */ `
+  normal = normalize( normal + ( viewMatrix * vec4( splS.x, 0.0, splS.y, 0.0 ) ).xyz );
+`;
+
+/**
+ * The one material of a level's ground: its arrays, its tile map (their own, freed with it), the shared noises.
+ * @param {any} tm Luminati's TileMap @param {{ layers: Map<string, number>, ground: (t: any) => number }} st terrain.js's of it
+ */
+export function splatMaterial(tm, st) {
+  const names = [...st.layers.keys()], looks = names.map(topLook), n = Math.max(1, names.length), alb = new Uint8Array(PX * PX * n * 4), nrm = new Uint8Array(PX * PX * n * 4);
+  names.forEach((name, k) => paint(tm.textures, name, looks[k], alb, nrm, k * PX * PX));
+  const ids = packTiles(tm.width, tm.depth, (i, j) => { const t = tm.tileAt(i, j), l = t && !t.stairs ? st.layers.get(t.type.top) : undefined; return l === undefined ? null : { layer: l, ground: st.ground(t) }; }, looks);
+  const A = arrayTex(alb, n, true), N = arrayTex(nrm, n, false), id = new THREE.DataTexture(ids, tm.width, tm.depth, THREE.RGBAFormat, THREE.UnsignedByteType);
+  id.magFilter = id.minFilter = THREE.NearestFilter; id.generateMipmaps = false; id.needsUpdate = true;
+  const L = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.over + k * 1e-3, q.rim, q.blade, q.roll) : new THREE.Vector4(); });
+  const M = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.turn ? 1 : 0, q.snow, q.kind === 'stone' ? 1 : 0, 0) : new THREE.Vector4(); });
+  const { warp, relief } = sharedTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.name = 'TileMap:~splat';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uSplA: { value: A }, uSplN: { value: N }, uSplId: { value: id }, uSplW: { value: warp }, uSplR: { value: relief }, uSplL: { value: L }, uSplM: { value: M }, uSplLow: lookLow });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vSplW;\nvarying highp vec2 vSplT;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vSplT = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PARS}`).replace('#include <map_fragment>', MAP).replace('#include <normal_fragment_maps>', NORMAL);
+  };
+  m.customProgramCacheKey = () => 'ember-splat';
+  m.addEventListener('dispose', () => { A.dispose(); N.dispose(); id.dispose(); });
+  return m;
+}

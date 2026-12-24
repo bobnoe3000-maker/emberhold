@@ -30,6 +30,8 @@ import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
 import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
+import { lookPart } from './settings.js';   // (the AAA look, a PROTOTYPE)
+import { softBiome, settle, softLegend } from './softland.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -419,7 +421,10 @@ function outdoor(w, region) {
   const C = crop(bx0, by0, bx1, by1, w.W / 2, w.H / 2), { x0, y0, W, D } = C;
   const X = (x) => r2((x - x0) / 2), Z = (y) => r2((y - y0) / 2);
   const tm = (x, y) => { const gx = x + w.PAD, gy = y + w.PAD; return gx >= 0 && gy >= 0 && gx < w.GW && gy < w.GH ? w.tmat[gy * w.GW + gx] : 0; };
-  const B0 = BIOMES[BIOME_OF[region] || 'grassland'], B = w.kind !== 'overland' && B0.town ? { ...B0, ...B0.town } : B0;   // (a biome's town: the Greenwood's Rookstead)
+  // (the AAA look's ground, a PROTOTYPE: the turf in patches, its lone islands settled, below, and the banks' ground marked soft: softland.js)
+  const softG = lookPart('ground') && region !== 'dream', softW = lookPart('water');
+  const B0 = BIOMES[BIOME_OF[region] || 'grassland'], B1 = w.kind !== 'overland' && B0.town ? { ...B0, ...B0.town } : B0;   // (a biome's town: the Greenwood's Rookstead)
+  const B = softG ? softBiome(B1, BIOME_OF[region] || 'grassland', w.kind !== 'overland') : B1;
   const tiles = grid(W, D, 'g'), heights = grid(W, D, '2');
   // (a biome's `litter`: the bare ground off the roads on the land, the Greenwood's drifts of leaves; the cells a road's
   // dirt or track runs over stay its road)
@@ -730,10 +735,12 @@ function outdoor(w, region) {
     }
   }
   const town = W * D <= 96 * 96;
+  if (softG) settle(tiles, heights);
   const level = frame({ name: w.name || 'Emberfall', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
     // (H2: the Heights' way down the Sol to Solmere is on the land's south edge, the camera's side: Luminati's outer pines
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
+  if (softW) softLegend(level);
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
 }
 
@@ -2847,6 +2854,7 @@ function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
     if (!sandy(tiles[j][i]) || wet(i, j)) continue;
     if (wet(i, j - 1)) push(`n|${j}`, i); if (wet(i - 1, j)) push(`w|${i}`, j); if (wet(i, j + 1)) push(`s|${j + 1}`, i); if (wet(i + 1, j)) push(`e|${i + 1}`, j);
   }
+  if (lookPart('water')) lines.clear();   // (the AAA look's shores: the sand itself slopes under the water, no shelf or surf laid on its edge)
   for (const [key, ts] of lines) {
     ts.sort((a, b) => a - b);
     const [side, c0] = key.split('|'), c = +c0, along = side === 'n' || side === 's', out = side === 'n' || side === 'w' ? -1 : 1, P = (t) => (along ? [t, c] : [c, t]);

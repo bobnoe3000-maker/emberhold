@@ -56,6 +56,8 @@ import { setFaceStyle, forgetFace } from './faces.js';
 // (GDD v1.79: every face is the painted head, faces.js paintedFace; ?faces=mesh the 3D parts, as before, for a comparison)
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
+import { lookQuality, lookWater } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
+import { look } from './look/flags.js';
 import { createShelf } from './shelf.js';
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -4847,6 +4849,7 @@ function skyFor(lv, region) {
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();
   if (region === 'vale' && !env.interior && !env.harbour && !env.wet && !env.coast) valeAir();   // (the final pass)
+  if (!env.interior && !env.harbour && !env.wet && !env.coast) lookWater(game.world, region);   // (the AAA look's water)
   if (env.harbour) harbourAir();
   if (env.wet) wetAir(env.wet);
   if (env.coast) coastAir();   // (after the wet's: a sea cave's floor is both, and the sea round it is the coast's)
@@ -7292,8 +7295,9 @@ const api = {
     // (a focus range wider than any view: before, 16 units in focus softened the far roofs and near hedges wherever they
     // stood on screen); 'off': everything sharp (none underground: the rooms below the one in view held their fires as
     // blurred orbs over the HUD)
-    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15 });
+    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15, ...(look('water') ? { bokehSprites: false } : null) });   // (the AAA look's water: no highlight thrown as a luminous ball in the soft bands)
     if (o.quality === 'high' || o.quality === 'low') quality = o.quality;
+    lookQuality(quality);
     applyQuality();
   },
   /**

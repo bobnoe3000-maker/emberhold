@@ -62,6 +62,7 @@ export default defineConfig({
   base: './',
   publicDir: false,
   plugins: [emberfall()],
+  worker: { format: 'es', plugins: () => [emberfall()] },   // (Luminati's shore bakes in a worker, a bundle of its own: tagged too)
   logLevel: 'warn',
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
