@@ -57,6 +57,7 @@ import { setFaceStyle, forgetFace } from './faces.js';
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
 import { createShelf } from './shelf.js';
+import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
 const FOV = 1;                                                // (degrees: near enough orthographic, see above)
@@ -75,7 +76,7 @@ let game = null, building = null, levelId = 0, dof = 'soft', res = 'sharp', resS
 // shader: 4 in all saved 2.7 ms of 16's, 8 only 0.8); the grade's sharpen, grain and colour fringe off (unseen at play's
 // size). High: all of it as it was.
 let quality = 'high', lampsSet = 0, gradeKeep = null, wispSlots = [];
-const LOW_LAMPS = 3;
+const LOW_LAMPS = LIGHT ? 5 : 3;                              // (the look's light: two more, for the bokeh's two draws it leaves out)
 const lampsFor = () => (quality === 'low' ? LOW_LAMPS : MAX_POINT_LIGHTS);
 // The levels set aside on leaving (Luminati's swapLevel `keep`), by their content (levelKey): going back re-attaches
 // one, its programs compiled and its buffers on the GPU, instead of building it again (the owner, 2026-11-11: "Load
@@ -515,8 +516,8 @@ function placeFigure(a, key, dt, camAz) {
     if (frustumOn && f.drawn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
   f.drawn = true;
   // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
-  // set only when it changes
-  { const sh = a.shadow !== 0; if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
+  // set only when it changes (and, in the look's light, nobody's while they fade in or out: the shadow stood there before them)
+  { const sh = a.shadow !== 0 && !(LIGHT && a.fade > 0.2); if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
   // played on between the baked frames: the frame Emberlit chose is the floor, the next its ceiling (a walk, stepped by
   // distance, waits there; a figure far off its frame is put back on it)
   if (f.key !== ck) { f.key = ck; f.fpos = fr; }
@@ -6413,7 +6414,8 @@ async function warmOurs() {
 // programs once, three.js seeing the change
 function applyQuality() {
   const R = game?.engine?.renderer; if (!R) return;
-  const t = quality === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+  if (LIGHT) lightQuality(quality);
+  const t = quality === 'low' && !LIGHT ? THREE.BasicShadowMap : THREE.PCFShadowMap;   // (the look's light: one bilinear tap on low, look/light.js)
   if (R.shadowMap.type !== t) {
     R.shadowMap.type = t; R.shadowMap.needsUpdate = true;
     game.engine.scene.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) m.needsUpdate = true; });
@@ -6499,7 +6501,7 @@ async function boot(level) {
     }
     return Promise.resolve(undefined);
   };
-  game.engine.events.on('lateUpdate', () => { if (game) placeCamera(); });
+  game.engine.events.on('lateUpdate', () => { if (game) { placeCamera(); if (LIGHT) lightFit(game, cam.y); } });
   // underground, the ambient is the game's (convert.js ambientOf), laid over the palette's after it updates
   game.engine.events.on('update', gradeByHour);
   game.engine.events.on('update', () => {
@@ -6512,6 +6514,7 @@ async function boot(level) {
   // pushed off up the screen as if it were 34, its shadows gone from a wedge at the foot by day, and its texels
   // snapped to a grid that wasn't theirs)
   if (game.lighting) game.lighting.shadowExtent = 34;
+  if (LIGHT) game.engine.events.on('update', () => lightFrame(game, frameAmbient));   // (after both: the key, the fill and the tone over the hour's)
   api.settings({});   // (what the menu set before the game was up: the shadows' edges, the resolution; a level swap applies them again)
 }
 function hidePlayer() {
@@ -7208,6 +7211,7 @@ const api = {
   },
   /** (for checks) Luminati's game */
   get game() { return game; },
+  get light() { return LIGHT ? lightStats(game) : null; },
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
    * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
@@ -7255,6 +7259,7 @@ const api = {
         inside = !!lv.environment?.interior;
         api.settings({ dof });
         skyFor(lv, region);
+        if (LIGHT) lightPlace(lv.environment || {}, region);
       }
       let warm = true;
       if (id === levelId && back && back.envKey === envKey) {   // its art as it was: stood back in
@@ -7296,6 +7301,7 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
     if (o.carryGain > 0) CARRY_GAIN = o.carryGain;
@@ -7346,7 +7352,7 @@ const api = {
     if (game.lighting?.settings) { game.lighting.settings.fogMul = 1 + 0.6 * (f.fog || 0); game.lighting.settings.pointLightMul = f.ambient?.lamps ?? 1; }   // (the sim's fog: the air a little thicker, Emberlit's overlay drifting its banks over it; underground, the lamps the game's)
     if (f.hero && game.player) { hidePlayer(); game.player.position.set(f.hero[0], game.tileMap.getHeight(f.hero[0], f.hero[1]), f.hero[1]); }
     // the people: as models (placeFigure), or each atlas's pool filled in the order drawn; the rest hidden
-    figGlow = figureGlow();
+    figGlow = LIGHT ? lightGlow(figureGlow()) : figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
     figSeen++; figNow = performance.now(); figCulled = 0; absent.clear();
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
