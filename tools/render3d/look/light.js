@@ -163,7 +163,7 @@ export function lightFrame(game, amb) {
     _col.copy(SKIES[i]).lerp(SKIES[j], u); lean(hemi.color, _col, K.cool);
     sun.intensity *= K.key; hemi.intensity *= K.fill; globalUniforms.uSunColor.value.copy(sun.color).multiplyScalar(sun.intensity / 3.5);
     FLOOR.value[3] = 0;
-    const t = (globalUniforms.uTime?.value || 0) * 0.02; SUNNY.value[0] = t + (tune.cx || 0); SUNNY.value[1] = -0.6 * t + (tune.cz || 0); SUNNY.value[2] = K.sun;
+    const t = (globalUniforms.uTime?.value || 0) * 0.012; SUNNY.value[0] = 5.8 + t; SUNNY.value[1] = 9.5 - 0.6 * t; SUNNY.value[2] = K.sun;   // (where a town's square stands in the light as the game opens)
     U.uVigCap.value = K.vig;
     if (K.lamps !== 1) { const P = L._pointLights; if (Array.isArray(P)) for (let n = 0; n < P.length; n++) P[n].light.intensity *= K.lamps; else for (const p of P) p.light.intensity *= K.lamps; }   // (written afresh every update)
   }

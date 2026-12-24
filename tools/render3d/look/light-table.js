@@ -67,7 +67,7 @@ export const KEY = ['#ffc79a', '#ffe4b0', '#ffa860', '#9db4e8'], SKY = ['#7f8cc0
 const VALE = { key: [1, 1.9, 1.15, 1.8], cool: [0.45, 0.6, 0.8, 0.2], shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.62, 0.98, 1.55], [0.78, 0.99, 1.26]], sat: [1, 1, 1, 0.8] };
 const FENS = { shade: [[0.82, 1, 1.24], [0.84, 1, 1.22], [0.72, 1, 1.22], [0.78, 1, 1.25]], cool: [0.4, 0.5, 0.45, 0.2], key: [1, 1.5, 0.95, 1.8], warm: [0.3, 0.6, 0.6, 0], sat: [1, 0.92, 1, 0.9] };
 const REACH = { shade: [[0.84, 0.98, 1.25], [0.88, 0.99, 1.2], [0.8, 0.99, 1.2], [0.78, 0.98, 1.3]], cool: [0.4, 0.5, 0.5, 0.2], key: [1, 1.3, 1, 1.8], fill: [0.8, 0.85, 0.62, 0.85], warm: [0.3, 0.35, 0.6, 0], bounce: [0.1, 0.3, 0, 0], sat: [1, 0.86, 0.92, 0.85] };
-const TIDEMARK = { shade: [[0.78, 0.98, 1.36], [0.84, 0.99, 1.28], [0.76, 0.99, 1.26], [0.78, 0.99, 1.26]], cool: [0.4, 0.6, 0.4, 0.15], key: [1, 1.5, 1, 1.8], fill: [0.8, 0.8, 0.62, 0.85], warm: [0.3, 0.6, 0.6, 0], sat: [0.86, 0.84, 0.88, 0.84] };
+const TIDEMARK = { shade: [[0.78, 0.98, 1.36], [0.84, 0.99, 1.28], [0.76, 0.99, 1.26], [0.78, 0.99, 1.26]], cool: [0.4, 0.6, 0.4, 0.15], key: [1, 1.4, 1, 1.8], fill: [0.8, 0.85, 0.62, 0.85], warm: [0.3, 0.3, 0.6, 0], sat: [0.86, 0.78, 0.88, 0.84] };
 const GREENWOOD = { shade: [[0.82, 1, 1.25], [0.86, 1, 1.16], [0.74, 1, 1.25], [0.78, 1, 1.28]], cool: [0.4, 0.45, 0.45, 0.2], key: [1, 1.45, 0.95, 1.8], warm: [0.3, 0.4, 0.6, 0], bounce: [0.1, 0.45, 0, 0], sat: [1, 0.8, 0.95, 1] };
 // (snow takes the shade's colour whole, and its sky is violet already at dusk: a grey blue, not a stage's)
 const HEIGHTS = { shade: [[0.88, 0.99, 1.13], [0.92, 1, 1.12], [0.8, 0.99, 1.2], [0.84, 0.99, 1.2]], cool: [0.1, 0.15, 0.45, 0.15], key: [1, 2, 0.85, 1.8], sat: [0.9, 0.95, 0.68, 0.95],
@@ -104,19 +104,19 @@ export function deepAt(k, t) {
 /** the exposure before the tone curve each place and hour needs for the mean the owner set or signed off (the world band,
  *  y 60 to 710 of 844), fitted by captures against the shipped frames at each part's middle */
 export const FIT = /** @type {Record<string, number[]>} */ ({
-  'vale:town': [1.17, 1.01, 1.14, 1.12],
+  'vale:town': [1.17, 0.96, 1.09, 1.17],
   'vale:land': [1.26, 0.895, 1.21, 1.06],
-  'fens:town': [1.13, 1.04, 1.08, 1.13],
-  'fens:land': [1.15, 0.958, 1.21, 1],
-  'reach:town': [1.16, 1.18, 1.12, 1.15],
+  'fens:town': [1.13, 0.932, 1.08, 1.13],
+  'fens:land': [1.15, 0.875, 1.21, 1],
+  'reach:town': [1.16, 1.13, 1.12, 1.15],
   'reach:land': [1.22, 1.04, 1.21, 1.15],
   'tidemark:town': [1.11, 0.972, 0.96, 1.07],
-  'tidemark:land': [1.3, 0.858, 1.22, 1.07],
-  'greenwood:town': [1.07, 1.04, 0.974, 1.08],
-  'greenwood:land': [1.13, 1.11, 1.25, 0.918],
-  'heights:town': [1.09, 1.11, 0.882, 1.04],
-  'heights:land': [1.25, 1.11, 1.2, 1.15],
-  solmere: [1.41, 0.943, 0.94, 1.23],
+  'tidemark:land': [1.3, 0.81, 1.22, 1.07],
+  'greenwood:town': [1.07, 0.948, 0.974, 1.08],
+  'greenwood:land': [1.13, 0.983, 1.25, 0.918],
+  'heights:town': [1.09, 0.924, 0.882, 1.04],
+  'heights:land': [1.25, 1.03, 1.2, 1.15],
+  solmere: [1.41, 1.3, 0.94, 1.23],
   pass: [1.2, 1.2, 1.2, 1.2],
   wood: [1.45, 1.45, 1.45, 1.45],
   dream: [1.27, 1.27, 1.17, 1.65],
