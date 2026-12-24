@@ -30,6 +30,7 @@ import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
 import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
+import { deepOf, ledgeCloud, wallTrim, pillarOf, quietTops, poolLips } from './deepland.js';   // (the AAA look's `deep`, a PROTOTYPE)
 import { lookPart } from './settings.js';   // (the AAA look, a PROTOTYPE)
 import { softBiome, settle, softLegend, shutPools } from './softland.js';
 import { takeMassifs, HILLS, HID } from './massifland.js';
@@ -4078,6 +4079,7 @@ function dungeon(w, o = {}) {
   // (H2: the cut steps' post, its lamp's glass lit and no light of its own: the floor's lights kept to the pass's count)
   for (const l of stairLights) if (l.post) { if (ptrim) ptrim.push({ k: 'post', x: X(l.x), z: Z(l.y), seed: hash('cutpost', l.x, l.y) % 997, lamp: true }); } else add(l.glow ? { type: 'light', x: X(l.x), z: Z(l.y), dy: l.dy, color: l.glow.color, intensity: l.glow.intensity * (look.fill && look.inside ? 0.45 : 1), distance: l.glow.distance * (look.fill && look.inside ? 0.7 : 1), flicker: 0.08, nightOnly: false }
     : { type: 'wallTorch', x: X(l.x), z: Z(l.y), rotation: 0, dy: l.dy ?? 1.4, opts: { embers: true } });
+  const dtrim = lookPart('deep') ? /** @type {any[]} */ ([]) : null;   // (the AAA look's `deep`: the rooms' own plinths, piers and pillars, deepland.js)
   const magma = /** @type {[number, number][]} */ ([]);   // (the Magma Vault's magma tiles, of ours: built as one flow below)
   // (the Cold Seam's: its pieces' batch, its rails' tiles, of ours, and the kit a tile's in: its room's, else the floor's)
   const mine = [], rails = new Set(), kitAt = (k) => { const c = cells.get(k); return (c && c.room >= 0 && L.rooms[c.room]?.kit) || kit || w.kit; };
@@ -4131,6 +4133,7 @@ function dungeon(w, o = {}) {
     if (pl?.whole && pl.wall === 'Ø' && kind === 'brazier') { add({ type: 'fire', x, z, opts: { kind: 'brazier', size: 1.0, smoke: false, light: true, intensity: 4, distance: 6, seed: h % 997 } }); continue; }   // (the hall's fire baskets out on its floor, seen whole: the inn's by a wall)
     if (pl?.whole && pl.wall === 'Ø' && TAVERN_3D[kind]) { const c = w.level.cells.get(k); TAVERN_3D[kind](x, z, h, kind, { add, drop, wall: wallOf(open, W, D, x, z), trim, open, room: c && c.room >= 0 ? w.level.rooms[c.room] : null }); continue; }
     if (inside && TAVERN_3D[kind]) { const c = w.level.cells.get(k); TAVERN_3D[kind](x, z, h, kind, { add, drop, wall: wallOf(open, W, D, x, z), trim, open, room: c && c.room >= 0 ? w.level.rooms[c.room] : null }); continue; }
+    if (dtrim && (kind === 'pillar' || kind === 'brokenpillar' || kind === 'stalagmite')) { dtrim.push(pillarOf(kind, x, z, h, LEGEND[roomLook(w.level.cells.get(k)).wall]?.side || 'stone_brick')); continue; }   // (the AAA look's `deep`: a pillar in its room's stone)
     if (DRESS_3D[kind]) add(DRESS_3D[kind](x, z, h, kind));
     else sprites.push({ prop: kind, tx, ty, x, z, ...(FLAT.has(kind) ? { flat: true } : {}) });
     for (const ob of DRESS_3D_MORE[kind] ? DRESS_3D_MORE[kind](x, z) : []) add(ob);
@@ -4161,6 +4164,17 @@ function dungeon(w, o = {}) {
     water: look.water ? { flow: [0.03, 0.05], reflect: 0.45, neutral: 0.7 } : wet && wet.deep ? { flow: [0.01, 0.02], reflect: 0.12, neutral: 0.5 } : coast ? COAST_WATER : null, waterLevel: look.water || coast ? DOCK_WL : wet && wet.deep ? WET_WL : 0.4 });   // (a harbour's water nearly still, the fog's colour in it: world.js harbourAir)
   if (coast && lookPart('water')) softLegend(level, true);   // (the AAA look: a strand slopes into its sea)
   if (look.vents) vents(W, D, heights, open, add, look.vents);   // (the vault's and the deep forges' ember beds)
+  // (the AAA look's `deep`, a PROTOTYPE: a ruin's walls with a plinth and piers; what the rooms are cut out of, where
+  // nothing stood: deepland.js)
+  if (dtrim) {
+    if (!inside && !look.whole && !look.barrow && !look.forest && !mine.length) dtrim.push(...wallTrim({ W, D, tiles, heights, legend: LEGEND, open, hash,
+      clear: [...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 0.6 })), ...stairLights.filter((l) => !l.post).map((l) => ({ x: X(l.x), z: Z(l.y), r: 0.8 })), ...[...(w.props || [])].filter(([, k]) => !FLAT.has(k) && k !== 'block' && k !== 'rail').map(([k]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: 0.75 }; })] }));
+    if (look.rune) dtrim.push(...poolLips(tiles, W, D, hash, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 0.6 }))));
+    if (dtrim.length) sprites.push({ deeptrim: { pieces: dtrim } });
+    const beds = look.pass || look.rim ? ledgeCloud(sprites, level.environment) : [];
+    const deep = deepOf({ W, D, tiles, heights, legend: LEGEND, objects, kit: look.rim ? 'glassrim' : gen?.kit || kit || w.theme, site: w.site, depth: w.depth || 0, seed: hash('deep', w.site, w.depth || 0), back: level.environment.backdrop, walk: [...cells.keys()].map((k) => { const [tx, ty] = k.split(',').map(Number); return [Math.floor(X(tx + 0.5)), Math.floor(Z(ty + 0.5))]; }), beds }); if (deep) sprites.push({ deep });
+    quietTops(level);
+  }
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
   const uk = w.site === 'undervaults' ? UNDER_DIM(w.depth) * (UNDER_K[w.theme] || 1) : 1, lift = SITE_LIFT[w.site] || [1, 1, 1], ki = (i) => uk * lift[i];   // (T5: darker the deeper)
   const amb = ki(0) !== 1 || ki(1) !== 1 || ki(2) !== 1 ? { ...amb0, sky: amb0.sky.map((v, i) => r2(v * ki(i))), ground: amb0.ground.map((v, i) => r2(v * ki(i))), lamps: r2(amb0.lamps * (lift[3] ?? 1)) } : amb0;
