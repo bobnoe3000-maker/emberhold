@@ -127,7 +127,7 @@ export function buildDeep(game, D) {
 /** a big floor's faces parted by where they stand on the screen's own axes, so what's far off isn't drawn: the frame is a
  *  dozen units wide and fifty deep */
 function split(G) {
-  const parts = new Map(), S = Math.SQRT1_2, big = G.tris > 12000;
+  const parts = new Map(), S = Math.SQRT1_2, big = G.tris > 20000;   // (most floors: one draw)
   for (let t = 0; t < G.idx.length; t += 3) {
     const v = G.idx[t] * 3, x = G.pos[v], z = G.pos[v + 2], k = big ? `${Math.floor(((x - z) * S) / 30)},${Math.floor(((x + z) * S) / 60)}` : '';
     let p = parts.get(k); if (!p) parts.set(k, (p = { idx: [], box: new THREE.Box3() })); p.idx.push(G.idx[t], G.idx[t + 1], G.idx[t + 2]);

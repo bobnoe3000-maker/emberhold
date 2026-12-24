@@ -8,7 +8,7 @@ const hero = { value: new THREE.Vector3(0, -99, 0) };
 /** where the hero stands, each frame (world.js frame) @param {number[] | null} h @param {number} y the floor's height there */
 export function trimHero(h, y) { if (h) hero.value.set(h[0], y, h[1]); else hero.value.y = -99; }
 
-const stood = new Map();
+const stood = new WeakMap();   // (by the level's own materials, gone with them; their one program is kept)
 /** a stone's material that lets the hero through @param {THREE.Material} m */
 function through(m) {
   let c = stood.get(m); if (c) return c;
