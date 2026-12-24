@@ -692,7 +692,7 @@ sim's ticks are the same, every unit's place and health the same at each (the fi
 
 | What | Where | Measured |
 |---|---|---|
-| **Capes as cloth.** KayKit's cape is a rigid board on the chest; a 5 × 6 grid of points is simulated and the sheet bent over it: wind, the air of a run, the legs and back it lies on, never over the shoulder, at most 4 % longer than sewn | `tools/render3d/look/cloth.js`, `life.js` | hem off the board, CSS px: standing 1.2 (gusts to 15), running 4–12, a reversal 19–23; 0.02 ms a cape a frame |
+| **Capes as cloth.** KayKit's cape is a rigid board on the chest; a 5 × 6 grid of points is simulated and the sheet bent over it: wind, the air of a run, the legs and back it lies on, never over the shoulder, at most 4 % longer than sewn | `tools/render3d/look/cloth.js`, `life.js` | the hem's travel standing, CSS px: 1.4 underground, 2.3 in calm air, 6.1 as gusts cross; off the board running 4–12, a reversal 19–23; 0.02 ms a cape a frame |
 | **Breath and weight.** Every standing figure breathes, shifts its weight, stands its own way; under 40 % health it droops | `life.js` | the head's travel standing: 0.5 → 2.7 CSS px |
 | **A blow holds two, not the world.** The striker and the struck stop 50–110 ms (the struck shivers), then catch up; the world's own hold is kept for a Vault landing, one of us falling and a boss's fall | `motion.js` `{ life }`, `renderer.js` `WORLD_STOPS` | the stick never stalls for a companion's crit |
 | **Falls the way of the blow.** Death_A goes over backward, Death_B on its face (measured on the clips): the one the blow's way, the body turned the rest | `motion.js` | |
