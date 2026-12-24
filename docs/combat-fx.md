@@ -625,6 +625,6 @@ held ground dims. Live smoke and fire never cover more than 35 % of the screen (
 let go. At most four words stand within 2.5 tiles, a hit on the company kept before a heal, a heal before a plain number; a skill's
 name stands small under the feet of whoever used it, the player's in gold, and isn't said again for three seconds.
 
-**Quality low** has half the cards and marks, six ribbons for ten and coarser, and one octave less of the noise. No pass is
+**Quality low** has half the cards and marks, and six ribbons for ten, coarser. No pass is
 added on either. The menu's Frame test has a row for it: *A fight's effects at their peak*.
 

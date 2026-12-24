@@ -10,7 +10,7 @@
 //
 // Loudness (fxmath.js): a foe's warning is never dimmed and draws over all of this (its rims after the cards: warnOver);
 // the company's own effects throw fewer cards while one is up, and none past a share of the screen (a fifth on Quality
-// low). Low: half the cards and marks, one ribbon in two and coarser, the noise's second octave left out.
+// low). Low: half the cards and marks, six ribbons for ten and coarser; the same programs.
 import * as THREE from 'three';
 import { look } from './flags.js';
 import { LIGHT, lightExposure } from './light.js';

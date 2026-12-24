@@ -65,11 +65,7 @@ void main() {
     float r = dot(p, p); if (r > 1.0) discard;
     vec2 q = p * (0.10 + 0.09 * vS.w) + vec2(sd * 0.37, sd * 0.71);
     float n = texture2D(uN, q + vec2(0.0, -u * 0.13)).r;
-    #ifdef FX_FINE
     float m = texture2D(uN, q * 1.9 + vec2(0.31, -u * 0.27)).g;
-    #else
-    float m = texture2D(uN, q * 1.9 + vec2(0.31, -u * 0.27)).r;
-    #endif
     float f = n * 0.6 + m * 0.4, body = 1.0 - r + (f - 0.5) * 1.5;
     float cut = kind < 0.5 ? mix(0.1, 1.2, smoothstep(0.25, 1.0, u)) : mix(0.2, 1.25, smoothstep(0.1, 1.0, u));
     float a = smoothstep(cut, cut + 0.34, body) * smoothstep(1.0, 0.72, r) * smoothstep(0.0, 0.3, vS.y);
@@ -235,9 +231,9 @@ void main() {
   gl_FragColor = o;
 }`;
 
-const material = (vertexShader, fragmentShader, name, fine) => {
+const material = (vertexShader, fragmentShader, name) => {
   const m = new THREE.ShaderMaterial({ name, vertexShader, fragmentShader, uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, ...(fine ? { defines: { FX_FINE: 1 } } : {}) });
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   return m;
 };
 
@@ -279,15 +275,15 @@ export function createFxGpu({ low }) {
     const t = new THREE.DataTexture(noisePixels(128), 128, 128, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; U.uN.value = t;
   }
   const quad = new THREE.BufferGeometry(); quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); quad.setIndex([0, 1, 2, 0, 2, 3]);
-  const markMat = material(MARK_VS, MARK_FS, 'ember:fx-marks', !low); markMat.polygonOffset = true; markMat.polygonOffsetFactor = -2; markMat.polygonOffsetUnits = -2;
-  const cards = batch(['aPos', 'aVel', 'aForm', 'aPhys', 'aLook', 'aCol'], low ? 144 : 288, low ? 28 : 44, material(CARD_VS, CARD_FS, 'ember:fx-cards', !low), 6, quad);
+  const markMat = material(MARK_VS, MARK_FS, 'ember:fx-marks'); markMat.polygonOffset = true; markMat.polygonOffsetFactor = -2; markMat.polygonOffsetUnits = -2;
+  const cards = batch(['aPos', 'aVel', 'aForm', 'aPhys', 'aLook', 'aCol'], low ? 144 : 288, low ? 28 : 44, material(CARD_VS, CARD_FS, 'ember:fx-cards'), 6, quad);
   const marks = batch(['aPos', 'aForm', 'aLook', 'aLife'], low ? 14 : 28, low ? 16 : 24, markMat, 1, quad);
   // the ribbons: R of them, S cross-sections each, two points a section
   const R = low ? 6 : 10, SEG = low ? 14 : 26, V = R * SEG * 2, pos = new Float32Array(V * 3), aR = new Float32Array(V * 4), aC = new Float32Array(V * 4), idx = [];
   const rg = new THREE.BufferGeometry(), dyn = (a, k) => { const b = new THREE.BufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); return b; };
   rg.setAttribute('position', dyn(pos, 3)); rg.setAttribute('aR', dyn(aR, 4)); rg.setAttribute('aC', dyn(aC, 4));
   const ix = new Uint16Array(R * (SEG - 1) * 6); rg.setIndex(new THREE.BufferAttribute(ix, 1).setUsage(THREE.DynamicDrawUsage)); void idx;
-  const ribbon = new THREE.Mesh(rg, material(RIB_VS, RIB_FS, 'ember:fx-ribbons', false)); ribbon.frustumCulled = false; ribbon.renderOrder = 5; ribbon.name = 'ember:fx-ribbons'; ribbon.visible = false; ribbon.castShadow = false;
+  const ribbon = new THREE.Mesh(rg, material(RIB_VS, RIB_FS, 'ember:fx-ribbons')); ribbon.frustumCulled = false; ribbon.renderOrder = 5; ribbon.name = 'ember:fx-ribbons'; ribbon.visible = false; ribbon.castShadow = false;
   let vn = 0, inx = 0;
   const kit = {
     low, cards, marks, ribbon, SEG,
