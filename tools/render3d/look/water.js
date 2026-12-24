@@ -4,29 +4,43 @@
 //   · no stars: Luminati's sun glints are crosses a few pixels wide at three times the sun, which the bloom and the soft
 //     band turned into floating luminous dots, the look the owner banned. The sun now lies along the ripples' crests, in
 //     patches the wind makes, held under the bloom's threshold;
-//   · depth: a gradient from the bank to the deep in seven drawn steps, dithered between, the bed showing through at the
-//     edge, for the four flat bands;
-//   · contact: the far bank mirrored in a darker band under it, broken by the ripples; a thin broken foam at the line.
-// Quality low takes one tap of the bank in place of three. It adds no pass and drops the stars' six hashes a pixel.
+//   · depth: the bed plain to see at the edge and gone a tile and a half out, the water light over it and darkening on
+//     out for four units (Luminati measured two), in seven drawn steps, dithered between, for the four flat bands; broad
+//     slow patches where the wind lies on it, a net of light on the shallow bed;
+//   · contact: the far bank mirrored in a darker band under it, broken by the ripples; a thin broken foam at the line;
+//   · lamps: each point light laid on it as a broken streak toward the camera, where the eye's line meets its reflection.
+// Quality low takes one tap of the bank in place of three and leaves out the net of light. It adds no pass and drops the
+// stars' six hashes a pixel.
 
+/** how far from the shore the bake measures, units (Water.js maxDistance: its own is 2) */
+export const REACH = 4;
 const FROM = '    // depth bands: shallow teal rim', TO = '    alpha = max(alpha, max(foam, min(1.0, glint)));';
 const BODY = /* glsl */ `
-    // the body: seven steps from the shallows to the deep, slow darker patches in it
-    float patchN = lmNoise(pc * 0.42 + vec2(t * 0.03, -t * 0.021)) * 0.75 + lmNoise(pc * 1.3 - t * 0.05) * 0.25;
-    float body = 1.0 - exp(-1.05 * depth / uDeepAt);
-    body = clamp(body + (patchN - 0.5) * 0.34 * body, 0.0, 1.0);
+    // (a low red sun turned every water one maroon sheet: its light taken nearly white till full night, and its body
+    // cooler the redder the light, which the haze and the grade over it still redden)
+    float warm = smoothstep(1.05, 1.9, irrUp.r / max(irrUp.b, 1e-3));
+    irrUp = lmNeutral(irrUp, 0.65 * (1.0 - smoothstep(0.55, 1.0, night)));
+    // the body: seven steps from the shallows to the deep, broad slow patches over it
+    float patchN = lmNoise(pc * 0.21 + vec2(t * 0.025, -t * 0.017)) * 0.6 + lmNoise(pc * 0.62 + vec2(-t * 0.03, t * 0.04) + 7.0) * 0.4;
+    float body = min(1.0 - exp(-0.72 * dist), depth * 2.6);
+    body = clamp(body + (patchN - 0.5) * 0.5 * body, 0.0, 1.0);
     body = clamp(floor(body * 7.0 + (lmBayer4(px) - 0.5) * 0.42 + 0.5) / 7.0, 0.0, 1.0);
     vec3 albedo = body < 0.34 ? mix(uC0, uC1, body / 0.34) : body < 0.67 ? mix(uC1, uC2, (body - 0.34) / 0.33) : mix(uC2, uC3, (body - 0.67) / 0.33);
+    albedo *= mix(1.4, 0.7, body) * mix(vec3(1.0), vec3(0.62, 1.06, 1.34), warm);
 
     // ripples: dashes along the flow, thick where the wind lies on the water and few between
     float rp = lmFlowRipple(pc, flow, t);
-    float gust = smoothstep(0.4, 0.66, lmNoise(pc * 0.31 + vec2(t * 0.05, -t * 0.035) + 31.0));
-    float hi = step(mix(0.82, 0.68, gust), rp);
+    float gust = smoothstep(0.36, 0.66, lmNoise(pc * 0.31 + vec2(t * 0.05, -t * 0.035) + 31.0));
+    float hi = step(mix(0.74, 0.62, gust), rp);
     float hi2 = step(mix(0.95, 0.81, gust), rp);
-    float lo = 1.0 - step(0.2, rp);
-    albedo = mix(albedo, uC0, hi * (1.0 - hi2) * 0.42 * (0.4 + 0.6 * body));
-    albedo = mix(albedo, uCrest, hi2 * 0.7);
-    albedo *= 1.0 - lo * 0.12;
+    float lo = 1.0 - step(mix(0.24, 0.36, gust), rp);
+    albedo *= 1.0 + 0.2 * hi * (1.0 - hi2) - 0.15 * lo;
+    albedo = mix(albedo, uCrest, hi2 * 0.66);
+    // the net of light on a shallow bed
+    if (uWatLow < 0.5) {
+      float net = 1.0 - abs(2.0 * lmNoise(pc * 1.9 + vec2(rp * 0.5, t * 0.12)) - 1.0);
+      albedo += uC0 * step(0.86, net) * shadow * 0.34 * smoothstep(0.05, 0.2, dist) * (1.0 - smoothstep(0.35, 1.1, dist));
+    }
     col = albedo * irrUp;
 
     // the bank behind (up the screen: the world's -x-z), mirrored: dark, broken by the ripples
@@ -56,8 +70,25 @@ const BODY = /* glsl */ `
     float glint = hi2 * smoothstep(0.02, 0.5, spec + 0.1) * uGlint * gust * shadow * step(0.02, L.y) * (1.0 - foam);
     col += glint * min(uSunColor, vec3(1.1)) * mix(0.2, 0.08, night);
 
-    float edgeA = uShallowOpacity > 0.9 ? uShallowOpacity : uShallowOpacity * 0.5;
-    alpha = mix(edgeA, uOpacity, smoothstep(0.0, 0.34, depth));
+    // the lamps' streaks: the lamp mirrored in the water, drawn out toward the eye and broken by the ripples
+    float streak = 0.0;
+    #if NUM_POINT_LIGHTS > 0
+    {
+      vec3 vp = (viewMatrix * vec4(vWorldPos, 1.0)).xyz, nv = normalize((viewMatrix * vec4(normalize(vec3(V.x * (rp - 0.5) * 0.9, 1.0, V.z * (rp - 0.5) * 0.9)), 0.0)).xyz), rv = reflect(normalize(vp), nv), sum = vec3(0.0);
+      IncidentLight il;
+      for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
+        getPointLightInfo(pointLights[i], vp, il);
+        sum += il.color * pow(max(dot(rv, il.direction), 0.0), 48.0);
+      }
+      sum *= (0.45 + 0.55 * step(0.4, rp)) * (1.0 - foam) * 0.16;
+      sum = min(sum, vec3(0.95)); streak = max(sum.r, max(sum.g, sum.b)); col += sum;
+    }
+    #endif
+
+    // (the bed shows through the shallows for a tile and a half; a harbour's water, opaque on purpose, stays so)
+    float edgeA = uShallowOpacity > 0.9 ? uShallowOpacity : uShallowOpacity * 0.42;
+    alpha = mix(edgeA, uOpacity, smoothstep(0.04, 1.0, dist) * smoothstep(0.0, 0.3, depth));
+    alpha = max(alpha, max(bank * 0.8, streak));
     alpha = max(alpha, foam);`;
 
 /** Luminati's water shader with our body (Water.js: tagged in ground.tags.mjs) @param {string} frag @param {any} uniforms @param {{ value: number }} low */
@@ -68,15 +99,17 @@ export function waterFragment(frag, uniforms, low) {
   return frag.slice(0, a).replace('uniform float uNeutral;', 'uniform float uNeutral;\nuniform float uWatLow;') + BODY.trimStart() + frag.slice(b + TO.length);
 }
 
-/** a region's water where Luminati's own vivid blue still ran (world.js has the Vale's, the Reach's and the harbours'):
- *  the Fens' peat, the Greenwood's bottle green under the oaks, the Tidemark's cold slate. Shallow to deep, crest, foam */
+/** a region's water where Luminati's own vivid blue still ran (world.js has the Reach's and the harbours'):
+ *  the Vale's slate (Luminati's own went brown at dusk over the warm bed), the Fens' peat, the Greenwood's bottle green under the oaks, the Tidemark's cold slate. Shallow to deep, crest, foam */
 const WATERS = {
-  fens: ['#64746a', '#4a605c', '#354d50', '#233940', '#8c9c8e', '#b4bcaa'],
+  vale: ['#547f8c', '#426e80', '#305a6e', '#214759', '#7e9ca6', '#b4c0bc'],
+  fens: ['#5c7a76', '#436464', '#2f5057', '#1f3b46', '#8aa09a', '#b4bcaa'],
   greenwood: ['#5a867e', '#3f6e6e', '#2b5861', '#1d434f', '#84a89e', '#becebe'],
   tidemark: ['#62909a', '#457a88', '#306578', '#225064', '#90b2b8', '#ccdad8'],
 };
 /** @param {any} u the water's uniforms @param {string} region */
 export function waterAir(u, region) {
+  if (u?.uNeutral) u.uNeutral.value = 0.78;   // (it keeps more of its own hue: under a red dusk every water was one maroon sheet)
   const c = WATERS[region]; if (!u || !c) return;
   ['uC0', 'uC1', 'uC2', 'uC3', 'uCrest', 'uFoam'].forEach((k, i) => u[k]?.value.set(c[i])); if (u.uSaturation) u.uSaturation.value = 0.92;
 }

@@ -57,7 +57,8 @@ import { setFaceStyle, forgetFace } from './faces.js';
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
 import { lookQuality, lookWater } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
-import { look } from './look/flags.js';
+import { look as lookOn } from './look/flags.js';
+import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -4442,6 +4443,7 @@ function buildShallows(sh) {
     for (let q = 0; q < 4; q++) { pos.set([x + CORN[q][0], y, z + CORN[q][1]], k * 12 + q * 3); edge[k * 4 + q] = (f >> (q + 1)) & 1 ? 0 : 1; wall[k * 4 + q] = (f >> (q + 5)) & 1; sky[k * 4 + q] = f & 1; refl[k * 4 + q] = c[k * 4 + 3]; }
     idx.set([k * 4, k * 4 + 3, k * 4 + 1, k * 4 + 1, k * 4 + 3, k * 4 + 2], k * 6);
   }
+  if (lookOn('water')) softSheet(pos, edge, wall);   // (the AAA look: its edge a curve)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 12).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setAttribute('aEdge', new THREE.BufferAttribute(edge, 1)); geo.setAttribute('aWall', new THREE.BufferAttribute(wall, 1)); geo.setAttribute('aSky', new THREE.BufferAttribute(sky, 1)); geo.setAttribute('aRefl', new THREE.BufferAttribute(refl, 1));
@@ -7295,7 +7297,7 @@ const api = {
     // (a focus range wider than any view: before, 16 units in focus softened the far roofs and near hedges wherever they
     // stood on screen); 'off': everything sharp (none underground: the rooms below the one in view held their fires as
     // blurred orbs over the HUD)
-    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15, ...(look('water') ? { bokehSprites: false } : null) });   // (the AAA look's water: no highlight thrown as a luminous ball in the soft bands)
+    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15, ...(lookOn('water') ? { bokehSprites: false } : null) });   // (the AAA look's water: no highlight thrown as a luminous ball in the soft bands)
     if (o.quality === 'high' || o.quality === 'low') quality = o.quality;
     lookQuality(quality);
     applyQuality();

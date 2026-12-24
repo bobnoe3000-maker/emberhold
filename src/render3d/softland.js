@@ -12,6 +12,8 @@
 const LOOSE = new Set([...'gGfdqnhAHKQMLyaersΔΛΨ', 'ᚠ', 'ᚢ']);
 /** what bends into a bank or a bed: those, a road's dirt, a bank's mud (the Reach's, Solmere's flats), the beds, the ice, the crater's glass (at its shore: a split's sides, a level down, stay cut, look/shore.js) */
 const SOFT = new Set([...LOOSE, '.', 'J', 't', '~', 'o', 'I', 'ჭ']);
+/** and on a dungeon's strand (convert.js coastGround): its sands, its shingle and the shallows off it */
+const STRAND = new Set([...'ΔΛΠΓ']);
 
 /** smooth value noise in 0..1 @param {number} i @param {number} j @param {number} s a stream @param {number} cell tiles a step */
 export function patches(i, j, s, cell) {
@@ -63,8 +65,23 @@ export function settle(tiles, heights) {
   }
   return n;
 }
-/** a level's legend with its natural ground marked soft @param {any} level */
-export function softLegend(level) {
-  level.legend = Object.fromEntries(Object.entries(level.legend).map(([ch, d]) => [ch, SOFT.has(ch) ? { .../** @type {any} */ (d), soft: true } : d]));
+/** a pool the land's far edge (north or west, the camera's far side) cuts through, closed two tiles short of it: past the
+ *  edge the ground stands at its own height, and the pool ended on a pale wedge of sky (the Tidemark's salt marsh)
+ *  @param {string[][]} tiles @param {string[][]} heights @returns {number} how many tiles changed */
+export function shutPools(tiles, heights) {
+  const D = tiles.length, W = D ? tiles[0].length : 0, wet = (/** @type {number} */ i, /** @type {number} */ j) => heights[j]?.[i] === '0' && /[~o]/.test(tiles[j][i]), seen = new Uint8Array(W * D); let n = 0;
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (!wet(i, j) || seen[j * W + i]) continue;
+    const q = [[i, j]]; seen[j * W + i] = 1; let cut = false;
+    for (let k = 0; k < q.length; k++) { const [x, y] = q[k]; cut ||= !x || !y; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (wet(x + a, y + b) && !seen[(y + b) * W + x + a]) { seen[(y + b) * W + x + a] = 1; q.push([x + a, y + b]); } }
+    if (!cut || q.length > 40) continue;   // (a river or the sea runs on)
+    for (const [x, y] of q) if (x < 2 || y < 2) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = x + a, Y = y + b; if ((X < 2 || Y < 2) && X >= 0 && Y >= 0 && X < W && Y < D && (wet(X, Y) || heights[Y][X] === '1')) { tiles[Y][X] = 'g'; heights[Y][X] = '2'; n++; } }
+  }
+  return n;
+}
+/** a level's legend with its natural ground marked soft @param {any} level @param {boolean} [strand] a dungeon's strand alone */
+export function softLegend(level, strand = false) {
+  const SET = strand ? STRAND : SOFT;
+  level.legend = Object.fromEntries(Object.entries(level.legend).map(([ch, d]) => [ch, SET.has(ch) ? { .../** @type {any} */ (d), soft: true } : d]));
   return level;
 }

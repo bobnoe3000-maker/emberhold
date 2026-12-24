@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { topLook, mixes, packTiles, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, LAT } from '../tools/render3d/look/groundmath.js';
-import { settle, softBiome, softLegend } from '../src/render3d/softland.js';
+import { topLook, mixes, packTiles, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT } from '../tools/render3d/look/groundmath.js';
+import { bentOf, bentSides, softSheet, heightAt } from '../tools/render3d/look/shore.js';
+import { settle, softBiome, softLegend, shutPools } from '../src/render3d/softland.js';
 import { waterFragment } from '../tools/render3d/look/water.js';
 import { createSim } from '../src/sim/core.js';
 import { convertWorld, BIOMES } from '../src/render3d/convert.js';
@@ -27,13 +28,56 @@ test('which tops mix: soft ground with anything but planks, stone never with oth
   assert.ok(T('snow_top').over > T('grass').over && T('grass').over > T('dirt').over, 'snow over grass over earth');
 });
 
-test('the tile map: a tile asks for the vote only where something it mixes with lies within two tiles on its own ground', () => {
+test('the tile map: a tile asks for the vote only where something it mixes with lies next to it on its own ground', () => {
   const looks = ['grass', 'dirt', 'wood_deck'].map(topLook), at = (rows, hs) => packTiles(rows[0].length, rows.length, (i, j) => (rows[j][i] === ' ' ? null : { layer: +rows[j][i], ground: hs ? +hs[j][i] : 2 }), looks);
   const px = at(['00000001', '00000001'], null), f = (p, i) => p[i * 4 + 2];
-  assert.equal(f(px, 0), 0); assert.equal(f(px, 4), 0); assert.equal(f(px, 5) & 1, 1); assert.equal(f(px, 7) & 1, 1);
+  assert.equal(f(px, 0), 0); assert.equal(f(px, 5), 0); assert.equal(f(px, 6) & 1, 1); assert.equal(f(px, 7) & 1, 1);
   const step = at(['0011'], ['2233']); for (let i = 0; i < 4; i++) assert.equal(f(step, i) & 1, 0, 'nothing mixes over a step');
   const deck = at(['0022'], null); assert.equal(f(deck, 1), 0); assert.equal(f(deck, 2), 4);
   const gap = at(['0 01'], null); assert.equal(gap[4], NO_LAYER);
+});
+
+test('two tiles off, another ground weighs less in the vote than the shader draws, so one ring is enough', () => {
+  const far = spline(0.5)[2] >= 0 && Math.max(...[-0.5, 0.5 - 1 + WARP_AMP / 2].map((f) => 0.5 * (0.5 + f) * (0.5 + f)));
+  assert.ok(far < 0.19, `${far}`);   // (splat.js: B dropped where wa - wb > 0.62)
+});
+
+test('a bank gives way to the nearest bare earth: the turf, and the bed above its waterline', () => {
+  const looks = ['grass', 'riverbed', 'sand', 'dirt_path'].map(topLook), row = '3002011', px = packTiles(7, 1, (i) => ({ layer: +row[i], ground: 2, bent: i > 0 }), looks), a = (i) => px[i * 4 + 3], f = (i) => px[i * 4 + 2];
+  assert.equal(a(0), NO_LAYER, 'level ground asks for none'); assert.equal(f(0) & BENT, 0);
+  assert.ok(f(2) & BENT); assert.equal(a(2), 2); assert.equal(a(5), 2); assert.equal(a(1), 3);
+});
+
+/** a tile map as Luminati's, enough for the banks: rows of heights in half units, `soft` where the row says so */
+const tileMap = (rows, at) => {
+  const D = rows.length, W = rows[0].length, tiles = rows.map((r, j) => [...r].map((c, i) => ({ i, j, level: +c, h: +c / 2, water: c === '0', waterSurface: c === '0' ? 0.4 : null, type: at(c) })));
+  const proto = { _builder() { return this.made; }, tileAt(i, j) { return tiles[j]?.[i] || null; }, forEachTile(f) { tiles.forEach((r, j) => r.forEach((t, i) => f(i, j, t))); },
+    _emitFace(t, F, a0, a1, lo, hi) { const m = this._builder('side'); this.faces.push([m.count, F, t]); for (const a of [a0, a1]) for (const y of [lo, hi]) { m.pos.push(F.dx ? t.i + (F.dx > 0) : t.i + a, y, F.dx ? t.j + a : t.j + (F.dz > 0)); m.count++; } } };
+  return Object.assign(Object.create(proto), { width: W, depth: D, waterLevel: 0.4, baseY: -1, made: { pos: [], count: 0 }, faces: [] });
+};
+test('where bent ground meets a cut edge its face meets it: no gap over any quarter, nothing standing over the ground', () => {
+  // (a split, '3' stands for it here: not soft, sunk; an ice stream at half a unit running into it)
+  const tm = tileMap(['222222', '222222', '111333', '111333', '222222', '222222'], (c) => (c === '3' ? { top: 'glass_sheet' } : { top: c === '1' ? 'dirt' : 'snow_top', soft: true }));
+  tm.forEachTile((i, j, t) => { if (t.level === 3) { t.level = 0; t.h = 0; } });
+  const b = bentOf(tm); assert.ok(b); let n = 0;
+  tm.forEachTile((i, j, t) => { for (const F of [{ dx: 1, dz: 0 }, { dx: -1, dz: 0 }, { dx: 0, dz: 1 }, { dx: 0, dz: -1 }]) { const c = tm.made.count; if (!t.type.soft || !bentSides(b, tm, t, F)) continue; for (let v = c; v < tm.made.count; v += 2) {
+    const x = tm.made.pos[v * 3 + 3], y = tm.made.pos[v * 3 + 4], z = tm.made.pos[v * 3 + 5], g = heightAt(b, tm, t, x, z); n++; assert.ok(Math.abs(y - g) < 0.01, `(${x}, ${z}): the face to ${y}, the ground at ${g}`); } } });
+  assert.ok(n > 8); assert.ok(!Object.hasOwn(tm, '_builder'), 'the builder is Luminati\'s again');
+  // and at the hole's edge the ground is as level as its tiles
+  for (const x of [3, 3.25, 4.5, 6]) assert.ok(Math.abs(heightAt(b, tm, tm.tileAt(Math.min(5, Math.floor(x)), 1), x, 2) - 1) < 0.01);
+});
+
+test('the indoor sheet: its stepped edge smoothed, in and out both kept', () => {
+  const cells = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 8 - j; i++) cells.push([i / 2, j / 2]);   // (a staircase of half-unit cells)
+  const pos = [], edge = []; for (const [x, z] of cells) for (const [a, b] of [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]]) { pos.push(x + a, 1, z + b); edge.push(x + a + z + b >= 4 ? 0 : 1); }
+  const e = Float32Array.from(edge), w = new Float32Array(e.length); softSheet(Float32Array.from(pos), e, w);
+  assert.ok(e.every((v) => v >= 0 && v <= 1)); assert.equal(Math.max(...e), 1); assert.ok(e.some((v) => v > 0.2 && v < 0.8)); assert.ok(e.every((v, k) => edge[k] || v < 0.4)); assert.ok(w.every((v) => v === 0));
+});
+
+test('a pool the far edge cuts is closed two tiles short of it; a river runs on', () => {
+  const T = () => Array.from({ length: 30 }, () => [...'g'.repeat(20)]), H = () => Array.from({ length: 30 }, () => [...'2'.repeat(20)]), t = T(), h = H();
+  for (let j = 0; j < 5; j++) for (let i = 4; i < 8; i++) { t[j][i] = 'o'; h[j][i] = '0'; } for (let j = 0; j < 30; j++) for (let i = 14; i < 16; i++) { t[j][i] = '~'; h[j][i] = '0'; }
+  assert.ok(shutPools(t, h) > 0); assert.equal(h[0][5], '2'); assert.equal(h[1][5], '2'); assert.equal(h[2][5], '0'); assert.equal(h[0][14], '0');
 });
 
 test('the banks: a slope from the ground to the bed, whole between tiles; walls and flat ground untouched', () => {

@@ -10,7 +10,8 @@ export default [
   // the ground's height where the banks bend
   [T, '    return t.stairs ? this._stairRamp(t, x - i, z - j) : t.h;\n', '    return t.stairs ? this._stairRamp(t, x - i, z - j) : this._emberH ? this._emberH(t, x, z) : t.h;\n'],
   [T, '    if (!t.stairs) return t.h;\n    const k = Math.min(STAIR_STEPS', '    if (!t.stairs) return this._emberH ? this._emberH(t, t.i + lx, t.j + lz) : t.h;\n    const k = Math.min(STAIR_STEPS'],
-  // the water: its shader, its tiles, its shore's bake
+  // the water: its shader, its tiles, its shore's bake (and how far it measures)
+  [W, '      maxDistance = 2,\n', '      maxDistance = globalThis.__emberShore?.reach ?? 2,\n'],
   [W, '      fragmentShader: WATER_FRAG,\n', '      fragmentShader: globalThis.__emberWater ? globalThis.__emberWater(WATER_FRAG, this.uniforms) : WATER_FRAG,\n'],
   [W, '    this.maxFlow = mf;\n  }\n', '    this.maxFlow = mf;\n    globalThis.__emberShore?.spread(this);\n  }\n'],
   [W, '      width: tm.width, depth: tm.depth, R: this.resolution,\n', '      width: tm.width, depth: tm.depth, R: this.resolution, ...globalThis.__emberShore?.input(tm, copy),\n'],

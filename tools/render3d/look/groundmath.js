@@ -68,28 +68,31 @@ export function reliefPixels() {
 // deck) keeps the tile's straight edge against everything. over: who lies over whom (snow over grass over earth).
 // rim: the dark at the foot of its edge; blade: its edge in blades (grass), texels; roll: the relief; ns: its texture's
 // relief kept; flat: how much of its own contrast it keeps (1 all); lift: brightness; tint: toward a colour
-/** @typedef {{ kind: 'soft'|'stone'|'built', over: number, rim: number, blade: number, roll: number, turn: boolean, ns: number, flat: number, lift: number, snow: number, tint?: [number, number, number, number] }} TopLook */
-const SOFT = { kind: 'soft', over: 2, rim: 0.12, blade: 0, roll: 0.5, turn: true, ns: 1, flat: 1, lift: 1, snow: 0 };
-const STONE = { kind: 'stone', over: 1, rim: 0, blade: 0, roll: 0.15, turn: false, ns: 0.8, flat: 0.85, lift: 1, snow: 0 };
-const GRASS = { ...SOFT, over: 6, rim: 0.36, blade: 1, roll: 0.55, flat: 0.86 };
+// shore: on a bank, 'turf' gives way to bare earth as the slope steepens, a 'bed' to it above the waterline (its pebbles
+// stood out of the water as blue confetti), and 'bank' is what it gives way to
+/** @typedef {{ kind: 'soft'|'stone'|'built', over: number, rim: number, blade: number, roll: number, turn: boolean, ns: number, flat: number, lift: number, snow: number, shore: ''|'turf'|'bed'|'bank', tint?: [number, number, number, number] }} TopLook */
+const SOFT = { kind: 'soft', over: 2, rim: 0.12, blade: 0, roll: 0.5, turn: true, ns: 1, flat: 1, lift: 1, snow: 0, shore: '' };
+const STONE = { kind: 'stone', over: 1, rim: 0, blade: 0, roll: 0.15, turn: false, ns: 0.8, flat: 0.85, lift: 1, snow: 0, shore: '' };
+const GRASS = { ...SOFT, over: 6, rim: 0.36, blade: 1, roll: 0.55, flat: 0.86, shore: 'turf' };
 /** @type {Record<string, Partial<TopLook>>} */
 const TOPS = {
   // (the bright grass a step toward the dark: in fields, not single tiles, the two read as mown and unmown)
   grass: { ...GRASS, over: 6.1, tint: [70, 104, 50, 0.4] }, grass_dark: { ...GRASS, over: 6.3 }, grass_flowers: { ...GRASS, over: 6, tint: [70, 104, 50, 0.4] }, dry_grass: { ...GRASS, over: 5.9 }, drowned_turf: { ...GRASS, over: 5.8 },
   dream_lawn: { ...GRASS, turn: false }, ash_scrub: { ...GRASS, over: 4.6, rim: 0.2, blade: 0.6, flat: 0.8 },
-  wood_moss: { over: 5, rim: 0.26, blade: 0.35 }, wood_litter: { over: 4.4, rim: 0.24, flat: 0.8 }, wood_ground: { over: 4.2, rim: 0.2 },
+  wood_moss: { shore: 'turf', over: 5, rim: 0.26, blade: 0.35 }, wood_litter: { shore: 'turf', over: 4.4, rim: 0.24, flat: 0.8 }, wood_ground: { shore: 'turf', over: 4.2, rim: 0.2 },
   // (snow: one light value, its blotches and its blue wind lines quieted: the relief and the drifts make its form)
-  snow_top: { over: 8, rim: 0.06, roll: 2, flat: 0.4, lift: 1.04, ns: 0.55, snow: 1, tint: [236, 240, 248, 0.3] }, snow_path: { over: 7.6, rim: 0.06, roll: 1, turn: false, flat: 0.34, ns: 0.5, snow: 0.35, lift: 1.14, tint: [206, 216, 236, 0.45] },
+  snow_top: { over: 8, rim: 0.06, roll: 2, flat: 0.26, lift: 0.91, ns: 0.55, snow: 1, tint: [236, 240, 248, 0.3] }, snow_path: { over: 7.6, rim: 0.06, roll: 1, turn: false, flat: 0.34, ns: 0.5, snow: 0.35, lift: 1.14, tint: [206, 216, 236, 0.45] },
   pass_snow: { over: 8, rim: 0.2, roll: 0.9, snow: 0.8, flat: 0.8 }, pass_scour: { over: 7, rim: 0.12, roll: 0.5, snow: 0.3 },
-  ice_top: { over: 0.4, rim: 0, roll: 0, flat: 0.85 }, glass_sheet: { over: 0.3, rim: 0, roll: 0.1 },
+  ice_top: { over: 0.4, rim: 0, roll: 0.3, flat: 0.5, ns: 0.7, lift: 1.12, tint: [104, 138, 160, 0.62] }, glass_sheet: { over: 0.3, rim: 0, roll: 0.1 },
   // (scree in snow: its yellow and black pebbles were the loudest thing in the Heights)
   scree: { over: 3, rim: 0.12, roll: 0.3, flat: 0.45, ns: 0.6, lift: 1.25, tint: [120, 124, 134, 0.6] },
   // (the shore's sands keep the wind's and the tide's ripples running one way: turned, they swirled)
-  sand: { over: 2.4, rim: 0.1, roll: 0.8 }, wet_sand: { over: 2.2, rim: 0.06, roll: 0.7, turn: false }, strand_sand: { over: 2.6, rim: 0.08, roll: 0.8, turn: false }, dune_sand: { over: 2.8, rim: 0.12, roll: 1, turn: false }, red_sand: { over: 2.4, roll: 0.8 },
-  dirt: { over: 2, rim: 0.1 }, dirt_path: { over: 2.1, rim: 0.1, roll: 0.35 }, riverbed: { over: 0.6, rim: 0, roll: 0.4, flat: 0.85 },
+  sand: { shore: 'bank', over: 2.4, rim: 0.1, roll: 0.8 }, wet_sand: { shore: 'bank', over: 2.2, rim: 0.06, roll: 0.7, turn: false }, strand_sand: { shore: 'bank', over: 2.6, rim: 0.08, roll: 0.8, turn: false }, dune_sand: { shore: 'bank', over: 2.8, rim: 0.12, roll: 1, turn: false }, red_sand: { shore: 'bank', over: 2.4, roll: 0.8 },
+  dirt: { shore: 'bank', over: 2, rim: 0.1 }, dirt_path: { shore: 'bank', over: 2.1, rim: 0.1, roll: 0.35 }, riverbed: { shore: 'bed', over: 0.6, rim: 0, roll: 0.4, flat: 0.4, ns: 0.6, lift: 1.35, tint: [122, 116, 94, 0.7] },   // (its blue and white pebbles lay in the shallows like broken glass)
+ 
   ash_drift: { over: 4, rim: 0.16, roll: 0.9, flat: 0.85 }, scorched: { over: 3.2, rim: 0.12, flat: 0.8 }, cinder_earth: { over: 2, rim: 0.1, flat: 0.72, ns: 0.8 }, basalt: { over: 1.6, rim: 0.05, flat: 0.8 },
-  rust_rock: { over: 2.6, rim: 0.1, flat: 0.8 }, rust_mud: { over: 2.3, rim: 0.1 }, barrow_earth: { over: 3, rim: 0.12 }, keep_mud: { over: 3, rim: 0.12 }, fen_mud: { over: 3, rim: 0.12 }, root_earth: { over: 3, rim: 0.14 },
-  moss_stone: { over: 1.8, rim: 0.1, flat: 0.85 }, sol_dust: { over: 1.5, rim: 0.05 }, crag: { over: 1.4, rim: 0.05 }, magma_floor: { over: 0.8, rim: 0 }, pool_bed: { over: 0.7, rim: 0 }, sea_shingle: { over: 2, rim: 0.1 }, sea_rock_top: { over: 1.6, rim: 0.05 },
+  rust_rock: { over: 2.6, rim: 0.1, flat: 0.8 }, rust_mud: { shore: 'bank', over: 2.3, rim: 0.1 }, barrow_earth: { over: 3, rim: 0.12 }, keep_mud: { shore: 'bank', over: 3, rim: 0.12 }, fen_mud: { shore: 'bank', over: 3, rim: 0.12 }, root_earth: { shore: 'bank', over: 3, rim: 0.14 },
+  moss_stone: { over: 1.8, rim: 0.1, flat: 0.85 }, sol_dust: { over: 1.5, rim: 0.05 }, crag: { over: 1.4, rim: 0.05 }, magma_floor: { over: 0.8, rim: 0 }, pool_bed: { shore: 'bed', over: 0.7, rim: 0 }, sea_shingle: { shore: 'bank', over: 2, rim: 0.1 }, sea_rock_top: { over: 1.6, rim: 0.05 },
   // (Thornwick's cobbles, 0.90 of their own mean at dusk against the hero's 0.62: people sank into them, as the foes did
   // on the ramparts before those got a quieter copy, world.js rampart_cobble)
   cobblestone: { flat: 0.52, lift: 1.08, ns: 0.5 }, frost_cobble: { flat: 0.6, ns: 0.6 }, cinder_cobble: { flat: 0.75, ns: 0.7 }, farmland: { over: 1.2, rim: 0.05, flat: 0.9, ns: 1 },
@@ -104,29 +107,40 @@ export function topLook(name) {
 export const mixes = (a, b) => a === b || (a.kind !== 'built' && b.kind !== 'built' && !(a.kind === 'stone' && b.kind === 'stone'));
 
 // ── the tile map the shader reads ───────────────────────────────────────────────────────────────────────────────────
-/** a tile that never mixes: void, a stair, a top the splat doesn't draw */
+/** a tile that never mixes: void, a stair, a top the splat doesn't draw; and, in alpha, no bank to give way to */
 export const NO_LAYER = 255;
+/** the flags in the tile map's blue: something next to it differs (else the shader asks once and is done); stone; built; bent (a bank's or a bed's slope, shore.js) */
+export const MIXED = 1, STONE_BIT = 2, BUILT_BIT = 4, BENT = 8;
 /**
  * The tile-id texture, RGBA8, a texel a tile: r the layer, g the ground it lies in (only tiles of one ground mix: its
- * height, or the banks' and beds' one bent ground, shore.js), b flags: 1 something within two tiles differs (else the
- * shader asks once and is done), 2 stone, 4 built.
+ * height, or the banks' and beds' one bent ground, shore.js), b flags, a the layer of bare earth a bank shows (the
+ * nearest within three tiles, else the level's first).
+ * MIXED reads a tile's own ring alone: the warp pushes a point half a unit at most, where a tile two away weighs 0.11 of
+ * the vote, under what the shader draws (splat.js: 0.19).
  * @param {number} W @param {number} D
- * @param {(i: number, j: number) => { layer: number, ground: number } | null} at
+ * @param {(i: number, j: number) => { layer: number, ground: number, bent?: boolean } | null} at
  * @param {TopLook[]} looks by layer
  */
 export function packTiles(W, D, at, looks) {
-  const px = new Uint8Array(W * D * 4), cell = [];
+  const px = new Uint8Array(W * D * 4), cell = [], first = looks.findIndex((l) => l.shore === 'bank');
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const c = at(i, j), o = (j * W + i) * 4; cell.push(c);
-    px[o] = c ? c.layer : NO_LAYER; px[o + 1] = c ? c.ground : NO_LAYER; px[o + 3] = 255;
+    px[o] = c ? c.layer : NO_LAYER; px[o + 1] = c ? c.ground : NO_LAYER; px[o + 3] = NO_LAYER;
   }
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
-    const c = cell[j * W + i]; if (!c) continue;
-    const me = looks[c.layer]; let f = me.kind === 'stone' ? 2 : me.kind === 'built' ? 4 : 0;
-    if (me.kind !== 'built') out: for (let y = Math.max(0, j - 2); y <= Math.min(D - 1, j + 2); y++) for (let x = Math.max(0, i - 2); x <= Math.min(W - 1, i + 2); x++) {
-      const n = cell[y * W + x]; if (n && n.layer !== c.layer && n.ground === c.ground && mixes(me, looks[n.layer])) { f |= 1; break out; }
+    const c = cell[j * W + i], o = (j * W + i) * 4; if (!c) continue;
+    const me = looks[c.layer]; let f = me.kind === 'stone' ? STONE_BIT : me.kind === 'built' ? BUILT_BIT : 0;
+    if (me.kind !== 'built') out: for (let y = Math.max(0, j - 1); y <= Math.min(D - 1, j + 1); y++) for (let x = Math.max(0, i - 1); x <= Math.min(W - 1, i + 1); x++) {
+      const n = cell[y * W + x]; if (n && n.layer !== c.layer && n.ground === c.ground && mixes(me, looks[n.layer])) { f |= MIXED; break out; }
     }
-    px[(j * W + i) * 4 + 2] = f;
+    if (c.bent) {
+      f |= BENT; let near = 99, to = first;
+      for (let y = Math.max(0, j - 3); y <= Math.min(D - 1, j + 3); y++) for (let x = Math.max(0, i - 3); x <= Math.min(W - 1, i + 3); x++) {
+        const n = cell[y * W + x], d = Math.abs(x - i) + Math.abs(y - j); if (n && d < near && n.ground === c.ground && looks[n.layer].shore === 'bank') { near = d; to = n.layer; }
+      }
+      if (to >= 0) px[o + 3] = to;
+    }
+    px[o + 2] = f;
   }
   return px;
 }
@@ -134,9 +148,9 @@ export function packTiles(W, D, at, looks) {
 // ── the bent ground: banks that slope into their water ──────────────────────────────────────────────────────────────
 /** a bank's height read as this (Luminati's units): its own 0.5 put the waterline (0.4) inside the walked bank tile */
 export const BANK_H = 0.84;
-/** the lowest a land tile's inside lies: a hair over the water's 0.4, so no one stands wading where the sim has dry land
+/** the lowest a land tile's inside lies over the waterline: a hair, so no one stands wading where the sim has dry land
  *  (tools/capture/pathing.mjs `sunk`); the waterline may wander over its rim alone */
-export const DRY = 0.425;
+export const DRY = 0.025;
 /** lattice steps a tile (Luminati's TileMap SUB) */
 export const LAT = 4;
 /** the quadratic B-spline's three weights at f in -0.5..0.5 of the middle one @param {number} f */
@@ -147,9 +161,12 @@ export const spline = (f) => [0.5 * (0.5 - f) * (0.5 - f), 0.75 - f * f, 0.5 * (
  * height stands). A tile that isn't soft (a wall, a deck, a quay, a cobbled street) has no vote and stays as it is.
  * @param {number} W @param {number} D
  * @param {(i: number, j: number) => number} soft a soft tile's height, NaN for any other
+ * @param {(i: number, j: number) => boolean} [cut] a hole's tile (a split's, the ground cut sheer down into it): the ground
+ *   comes level again over the last unit before it, so the hole's wall and its cap still meet the ground
+ * @param {number} [level] the water's
  * @returns {{ h: Float32Array, on: Uint8Array } | null} on: a flag a tile; null when no tile bends
  */
-export function bend(W, D, soft) {
+export function bend(W, D, soft, cut, level = 0.4) {
   const S = new Float32Array(W * D), on = new Uint8Array(W * D); let any = false;
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) S[j * W + i] = soft(i, j);
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
@@ -175,9 +192,10 @@ export function bend(W, D, soft) {
       if (w < 1e-4) { h[p] = S[j * W + i]; continue; }
       const y = sum / w, k = hi - lo > 1e-3 ? (y - lo) / (hi - lo) : 0;
       h[p] = y + 4 * k * (1 - k) * (tileNoise(x / 0.7, z / 0.7, 97, 997) - 0.5) * 0.1 * Math.min(1, hi - lo);   // (a few lumps on the slope)
-      if (r % LAT && c % LAT && S[j * W + i] > 0.4 && h[p] < DRY) h[p] = DRY;
+      if (r % LAT && c % LAT && S[j * W + i] > level && h[p] < level + DRY) h[p] = level + DRY;
       // (at the level's edge the ground beyond stands on the tiles' own heights: the bend dies out over the last unit)
-      const e = Math.min(x, z, W - x, D - z);
+      let e = Math.min(x, z, W - x, D - z);
+      if (cut) for (let q = Math.floor(z) - 1; q <= Math.floor(z) + 1; q++) for (let t = Math.floor(x) - 1; t <= Math.floor(x) + 1; t++) if (t >= 0 && q >= 0 && t < W && q < D && cut(t, q)) e = Math.min(e, Math.hypot(Math.max(t - x, 0, x - t - 1), Math.max(q - z, 0, z - q - 1)));
       if (e < 1) {
         let own = -1e9; for (const q of [x - 0.01, x + 0.01]) for (const t of [z - 0.01, z + 0.01]) { const v = q >= 0 && t >= 0 && q < W && t < D ? S[Math.floor(t) * W + Math.floor(q)] : NaN; if (v > own) own = v; }
         if (own > -1e8) h[p] = own + (h[p] - own) * e * e * (3 - 2 * e);
