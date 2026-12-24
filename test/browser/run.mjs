@@ -2068,9 +2068,9 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     // the ground (tools/render3d/ground.js, the owner, 2026-10-31): the ground cover at a quarter of its size, and no
     // floating luminous dots (no camera dust, no firefly, dust or sparkle area); it was checked on the prototype's Thornwick
     const ground = await p.evaluate(() => { const w = window.__game.world, g = globalThis.__emberGround;
-      return { size: g?.size, scaled: g?.scaled, fields: w.groundDetail?.fields?.length ?? 0, dust: !!w.emitters?.dust, areas: (w.areaEmitters || []).map((e) => e.preset) }; });
-    check('render3d: Thornwick\'s ground cover is at a quarter of its size and it has no floating luminous dots (no camera dust, no firefly, dust or sparkle area)',
-      ground.size === 0.25 && ground.scaled > 1000 && ground.fields > 0 && !ground.dust && !ground.areas.some((a) => ['dust', 'fireflies', 'sparkle'].includes(a)), JSON.stringify(ground));
+      return { size: g?.size, scaled: g?.scaled, fields: w.groundDetail?.fields?.length ?? 0, dust: !!w.emitters?.dust, areas: (w.areaEmitters || []).map((e) => e.preset), discs: window.__game.postfx.settings.dof.bokehSprites !== false }; });
+    check('render3d: Thornwick\'s ground cover is at a quarter of its size and it has no floating luminous dots (no camera dust, no firefly, dust or sparkle area, no glint scattered as a disc in the soft bands)',
+      !ground.discs && ground.size === 0.25 && ground.scaled > 1000 && ground.fields > 0 && !ground.dust && !ground.areas.some((a) => ['dust', 'fireflies', 'sparkle'].includes(a)), JSON.stringify(ground));
     // the owner's choice of the Vale's kit pieces (docs/vale-landmarks-proposal.md §8): in Thornwick, its palisade, towers
     // and gatehouse stay cards (from inside, the model shows its shaded face) and the rest of the kit stands in 3D
     const kitTown = await p.evaluate(async () => { const G = window.__game; let kit = 0, wall = 0;

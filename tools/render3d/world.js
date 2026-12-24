@@ -7308,8 +7308,10 @@ const api = {
     // of the height, the blur building from nothing at the band's edge to tiltShift at the screen's), its blur by depth off
     // (a focus range wider than any view: before, 16 units in focus softened the far roofs and near hedges wherever they
     // stood on screen); 'off': everything sharp (none underground: the rooms below the one in view held their fires as
-    // blurred orbs over the HUD)
-    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15 });
+    // blurred orbs over the HUD). No bokeh discs (bokehSprites): Luminati scatters each small highlight in the soft bands as
+    // a glowing ball the size of a head, every glint of the Fens' water and every far window; the owner's rule is no
+    // floating luminous dots, and they were two draws of some 131,000 points
+    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15, bokehSprites: false });
     if (o.quality === 'high' || o.quality === 'low') quality = o.quality;
     applyQuality();
   },
