@@ -5,7 +5,7 @@
 // S: the spell (world units; S.r its reach, S.reached where those it took stood, S.own the player's); rec: its pieces, kept
 // between frames; L: s since it landed (null: still cast), as the sim says. Returns its light { x, z, k, color }, or null.
 // A skill not here is drawn as it shipped.
-import { KIND, MARK, COL, H, card, mark, sparks, shards, dust, fire, cut, ring, runRing, tail, crescent, cord, staffAt, alight, count, isLow, isWarned, seedNext, rnd } from './fx.js';
+import { KIND, MARK, COL, H, card, mark, sparks, shards, roots, dust, fire, cut, ring, runRing, tail, crescent, cord, staffAt, alight, count, isLow, isWarned, seedNext, rnd } from './fx.js';
 import { loudness } from './fxmath.js';
 
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), clamp01 = (u) => (u < 0 ? 0 : u > 1 ? 1 : u);
@@ -374,7 +374,7 @@ export const FXS = {
         const s = seedNext(), y = H(o.x, o.z); mark({ kind: MARK.crack, x: o.x, z: o.z, r: 0.62, rot: s * 6, col: COL.hex, life: 3, fade: 2, seed: s * 9 }); dust({ x: o.x, z: o.z, n: count(3), r: 0.2, speed: 1.2, s0: 0.12, s1: 0.4, dens: 0.42 });
         shards({ x: o.x, y: y + 0.1, z: o.z, n: count(4), speed: 1.6, up: 2.8, s: 0.06, col: COL.wood });
         // (rooted: they rise and stay, leaning in on him; written once, moved by their shader, gone with the hold)
-        for (let i = 0, n = isLow() ? 4 : 6; i < n; i++) { const a = (i / n) * 6.283 + s * 6, d = 0.26 + 0.06 * rnd(s, i), h = 0.36 + 0.24 * rnd(s, i + 9), lean = Math.cos(a) * 0.707 - Math.sin(a) * 0.707; card({ kind: KIND.shard, x: o.x + Math.cos(a) * d, y: y + 0.02, z: o.z + Math.sin(a) * d, vy: h * 8.5, drag: 9, life: 2.5, delay: 0.02 * i + 0.03 * q, s0: h * 0.36, s1: h * 0.38, as: 2.7, rot: lean * 0.55, col: i % 3 === 1 ? [0.3, 0.36, 0.14] : [0.42, 0.29, 0.17], heat: 0.06, bias: 0.5, seed: 0, gy: -99 }); }
+        roots(o.x, o.z, 0.28, isLow() ? 4 : 6, 1, 2.5, 0.03 * q);
       });
       ringOnce(S.tx, S.tz, reach(S), COL.hex, 0.4);
     }

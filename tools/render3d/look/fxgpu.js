@@ -78,7 +78,7 @@ void main() {
       o.a = a * max(em * 0.86, d);
     } else {
       float d = dens * smoothstep(0.0, 0.07, u);
-      o = vec4((vC * mix(0.34, 1.0, l) * uAmb + vC * heat * uE) * a * d, a * d);
+      o = vec4((vC * mix(0.44, 1.22, l) * uAmb + vC * heat * uE) * a * d, a * d);
     }
   } else if (kind < 2.5) {                                     // a spark
     float e = (1.0 - abs(p.y)) * 1.6, w = clamp(e, 0.0, 1.0) * smoothstep(1.0, 0.1, abs(p.x) / max(0.15, min(1.0, 0.45 + 0.55 * (p.y + 1.0) * 0.5)));
@@ -150,7 +150,7 @@ const float TAU = 6.2831853;
 vec2 rays(float a, float r, float n, float sd, float len, float w) {
   float bend = texture2D(uN, vec2(r * 0.45 + sd * 0.3, 0.5 + sd)).r - 0.5, jag = texture2D(uN, vec2(r * 1.1, a / TAU * 2.0 + sd)).g - 0.5;
   float q = a / TAU * n + sd * 5.0 + bend * 1.1, id = mod(floor(q), n), h = fract(sin(id * 12.99 + sd * 7.23) * 437.58), k = fract(h * 61.7);
-  float x = (fract(q) - 0.5 - (h - 0.5) * 0.55) + jag * 0.5 * smoothstep(0.0, 0.3, r), d = abs(x) / n * TAU * r, l = len * (0.45 + 0.55 * k), W = w * max(0.0, 1.0 - r / l) + 0.004, f = fwidth(r) * 1.1;
+  float x = (fract(q) - 0.5 - (h - 0.5) * 0.55) + jag * 0.5 * smoothstep(0.0, 0.3, r), d = abs(x) / n * TAU * r, l = len * (0.6 + 0.4 * k), W = w * sqrt(max(0.0, 1.0 - r / l)) + 0.005, f = fwidth(r) * 1.1;
   float on = step(r, l) * smoothstep(0.02, 0.09, r); return vec2(smoothstep(W + f, W * 0.3, d), smoothstep(W * 2.6 + f, W, d) * step(0.0, x)) * on;
 }
 float band(float r, float at, float w) { float f = fwidth(r) * 1.2; return smoothstep(w + f, w * 0.35, abs(r - at)); }
@@ -174,10 +174,10 @@ void main() {
     float hot = exp(-t / 0.3);
     o = vec4(ice * uAmb * 0.95 * al + ramp(vC, 0.45) * (rim * 0.65 + vein * 0.4) * (0.16 + 0.9 * hot) * fade * amp * uE, al);
   } else if (kind < 2.5) {                                     // the floor broken: dark lines from the blow, each with a lit lip
-    float open = min(1.0, prog); vec4 n = texture2D(uN, q * 0.8); vec2 L = max(rays(a, r, 5.0, sd, open, 0.05), rays(a, r, 9.0, sd + 3.1, 0.6 * open, 0.03) * smoothstep(0.12, 0.24, r)); float e = r + (n.r - 0.5) * 0.6;
+    float open = min(1.0, prog); vec4 n = texture2D(uN, q * 0.8); vec2 L = max(rays(a, r, 7.0, sd, open, 0.034), rays(a, r, 11.0, sd + 3.1, 0.62 * open, 0.02) * smoothstep(0.12, 0.24, r)); float e = r + (n.r - 0.5) * 0.6;
     float nr = smoothstep(0.42 * open, 0.05, e), far = smoothstep(open, open * 0.4, e), net = smoothstep(0.66, 0.9, texture2D(uN, q * 1.7 + 0.37).a) * smoothstep(0.55 * open, 0.2, e);
     float ln = max(L.x, net), lip = L.y * (1.0 - ln), slab = (n.b - 0.42) * far * 0.6;   // (each piece tipped its own way: a little darker, a little lighter)
-    float d = clamp(ln * 0.62 + nr * 0.3 + max(0.0, slab), 0.0, 0.74) * fade * amp, glow = exp(-t / 0.34) * (ln * 1.5 + nr * 0.4 + L.y * 0.3);
+    float d = clamp(ln * 0.62 + nr * 0.3 + max(0.0, slab), 0.0, 0.74) * fade * amp, glow = exp(-t / 0.34) * (ln * 1.25 * smoothstep(open * 1.05, 0.1, r) + nr * 0.3 + L.y * 0.25);
     o = vec4(vec3(0.62, 0.57, 0.5) * uAmb * (lip * 0.34 * (0.3 + n.r) + max(0.0, -slab) * 0.3) * fade * amp + ramp(vC, 0.45) * glow * uE, max(d, lip * 0.3 * fade * amp));
   } else if (kind < 3.5) {                                     // a gouge: one stroke cut in the floor, its lip lit
     float n = texture2D(uN, vec2(p.x * 0.35 + sd, p.y * 0.1)).g, m = texture2D(uN, vec2(p.x * 0.9 - sd, 0.3)).r, y = p.y + 0.8 * p.x * p.x - 0.35 + (n - 0.5) * 0.4, w = 0.4 * (1.0 - p.x * p.x) * smoothstep(0.2, 0.62, m + 0.25 * (1.0 - abs(p.x)));

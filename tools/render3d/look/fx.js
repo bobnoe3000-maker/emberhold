@@ -106,6 +106,12 @@ export function shards(o) {
     card({ kind: KIND.shard, x: o.x + Math.cos(a) * 0.14, y: o.y + (rnd(s, i + 260) - 0.5) * 0.35, z: o.z + Math.sin(a) * 0.14, vx: Math.cos(a) * sp, vy: (o.up ?? 2.6) * (0.5 + 0.8 * rnd(s, i + 160)), vz: Math.sin(a) * sp, g: 15, drag: 0.7, life: (o.life ?? 0.75) * (0.7 + 0.6 * rnd(s, i + 180)), s0: z, s1: z * 0.8, as: 1.3 + rnd(s, i + 200), rot: rnd(s, i + 220) * 6.3, spin: (rnd(s, i + 240) - 0.5) * 16, heat: o.heat ?? 0, col: o.col, bias: 1, seed: i });
   }
 }
+/** thorned roots up out of the floor round (x, z), d from it, leaning in on what's there; k their size, for `life` s
+ * @param {number} x @param {number} z @param {number} d @param {number} n @param {number} k @param {number} life @param {number} [delay] */
+export function roots(x, z, d, n, k, life, delay = 0) {
+  const s = seedNext(), y = H(x, z);
+  for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + s * 6, D = d * (0.95 + 0.25 * rnd(s, i)), h = (0.36 + 0.24 * rnd(s, i + 9)) * k, lean = Math.cos(a) * 0.707 - Math.sin(a) * 0.707; card({ kind: KIND.shard, x: x + Math.cos(a) * D, y: y + 0.02, z: z + Math.sin(a) * D, vy: h * 8.5, drag: 9, life, delay: delay + 0.02 * i, s0: h * 0.36, s1: h * 0.38, as: 2.7, rot: lean * 0.55, col: i % 3 === 1 ? [0.3, 0.36, 0.14] : [0.42, 0.29, 0.17], heat: 0.06, bias: 0.5, seed: 0, gy: -99 }); }
+}
 /** dust: kicked out along (dx, dz), or all round @param {any} o */
 export function dust(o) {
   const s = o.seed ?? seedNext(), l = Math.hypot(o.dx || 0, o.dz || 0);
@@ -314,10 +320,10 @@ const EVENT = {
   slam(e) {
     const r = Math.max(0.8, Math.min(3, e.r || 1.4)), y0 = H(e.x, e.z), s = seedNext();
     if (e.fire) { mark({ kind: MARK.scorch, x: e.x, z: e.z, r: r * 1.05, col: COL.fire, life: 8, fade: 4, seed: s * 9 }); fire({ x: e.x, y: y0 + 0.35, z: e.z, n: count(7), r: r * 0.45, speed: 1.8, up: 2.6, s0: 0.24, s1: 0.66 }); sparks({ x: e.x, y: y0 + 0.4, z: e.z, n: count(14), speed: 3.6, up: 4.5, col: COL.fire, life: 0.6 }); flare(e.x, e.z, 1.9, COL.fire); return; }
-    if (e.wood) { shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(14), speed: 1.8, up: 4.6, s: 0.1, col: COL.wood }); dust({ x: e.x, z: e.z, n: count(7), r: r * 0.3, speed: r * 1.4, s0: 0.16, s1: 0.5, dens: 0.45 }); mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.9, col: COL.hex, life: 5, fade: 3, seed: s * 9 }); return; }
+    if (e.wood) { roots(e.x, e.z, r * 0.62, low ? 7 : 11, 1.7, 2.4); roots(e.x, e.z, 0.3, low ? 3 : 5, 1.3, 2.4); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(14), speed: 2.4, up: 4.6, s: 0.09, col: COL.wood }); dust({ x: e.x, z: e.z, n: count(10), r: r * 0.4, speed: r * 1.6, s0: 0.2, s1: 0.65, dens: 0.5 }); mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.9, col: COL.hex, life: 5, fade: 3, seed: s * 9 }); return; }
     mark({ kind: MARK.crack, x: e.x, z: e.z, r: r * 0.95, rot: s * 20, col: e.col || COL.steel, life: 4.5, fade: 2.5, seed: s * 9 });
     rings.push({ x: e.x, z: e.z, r: r * 1.25, from: T, life: 0.42, col: COL.dust, amp: -1.1, seed: s });
-    dust({ x: e.x, z: e.z, n: count(11), r: r * 0.35, speed: r * 2.2, drag: 3, s0: 0.2, s1: 0.62, dens: 0.5, life: 0.95 }); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(12), speed: 2.8, up: 4, col: COL.stone, s: 0.085 }); flare(e.x, e.z, 0.7, COL.steel);
+    dust({ x: e.x, z: e.z, n: count(15), r: r * 0.35, speed: r * 2.6, drag: 2.8, s0: 0.24, s1: 0.9, dens: 0.55, life: 1.1 }); dust({ x: e.x, z: e.z, n: count(5), r: 0.3, speed: 0.8, up: 2.6, s0: 0.2, s1: 0.7, dens: 0.45, life: 1.1 }); shards({ x: e.x, y: y0 + 0.1, z: e.z, n: count(18), speed: 3.4, up: 5, col: COL.stone, s: 0.1, life: 0.95 }); flare(e.x, e.z, 1.5, COL.steel);
   },
   /** fire run down a lane (the Ember Pit's vessel): it goes up along it one after another, and leaves it black */
   lane(e) {
