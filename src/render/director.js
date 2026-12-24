@@ -7,7 +7,7 @@
 //
 //   · lead: the frame runs ahead of a walking hero, up to LEAD_X / LEAD_Y, on a critically damped spring: a reversal glides
 //     across in half a second, it never whips with the thumb;
-//   · framing: in a fight the frame leans toward the foes, re-picked every PICK s so one falling doesn't twitch it;
+//   · framing: in a fight the frame leans toward the middle of the hero and his foes (so none of them is pushed out of it), re-picked every PICK s so one falling doesn't twitch it;
 //   · trauma: blows add up to a shake that dies away, in fractions of a pixel (the shipped jolt was rounded to whole native
 //     px: a crit's showed for 9 of its 110 ms), and a heavy one shoves the frame along itself on a spring;
 //   · beats: a boss coming on and a boss falling, a short push toward him, one at a time, dropped the moment the stick moves.
@@ -24,12 +24,12 @@ export const SHOCK = /** @type {Record<string, { t: number, kick: number }>} */ 
 export const WORLD_STOPS = new Set(['slam', 'down', 'bossDown']);
 
 const LEAD_S = 0.32, LEAD_X = 34, LEAD_Y = 24, OUT_W = 4.6, BACK_W = 3;   // (s of walking ahead; the most, px; the spring out and back, rad/s)
-const FIGHT_K = 0.3, FIGHT_X = 34, FIGHT_Y = 26, PICK = 0.4;
+const FIGHT_K = 0.55, FIGHT_LEAD = 0.3, FIGHT_X = 34, FIGHT_Y = 26, PICK = 0.4;
 const SUM_X = 50, SUM_Y = 38;                                 // (lead and framing together: the hero stays in the middle 40–54 % of the height, clear of the cards)
 const DECAY = 1.9, AMP = 7.5, POW = 1.5;                      // (trauma's fall a second; the shake's most, px; its curve)
 const KICK_W = 38, KICK_Z = 0.3, KICK_GAIN = KICK_W / 0.68;   // (the shove's spring: back past and settled in a fifth of a second)
 /** the push-ins (a boss's entrance, his fall): in, held and out (s), the scale, how far toward him and at most (px) */
-export const BEATS = { enter: { in: 0.3, hold: 0.5, out: 0.6, z: 0.07, k: 0.5, cap: 80 }, fall: { in: 0.14, hold: 0.32, out: 0.7, z: 0.055, k: 0.4, cap: 60 } };
+export const BEATS = { enter: { in: 0.3, hold: 0.5, out: 0.6, z: 0.07, k: 0.5, cap: 70 }, fall: { in: 0.14, hold: 0.32, out: 0.7, z: 0.055, k: 0.4, cap: 60 } };
 /** the push-in, on with the rest of the part: false leaves the lead, the framing and the shake alone */
 export const PUSH_IN = true;
 
@@ -59,18 +59,19 @@ export function createDirector(o = {}) {
     reset() { lx = ly = vx = vy = sx = sy = trauma = kx = ky = kvx = kvy = fx = fy = 0; pickAt = -1; seen = false; beat = null; },
     /**
      * this frame's offset (px the frame moves toward: subtract it from the camera's) and push-in
-     * @param {number} dt real s @param {{ x: number, y: number, free: number, foes?: { x: number, y: number }[] | null, ticks?: number }} f
+     * @param {number} dt real s @param {{ x: number, y: number, free: number, foes?: { x: number, y: number }[] | null, fight?: boolean, ticks?: number }} f
      *   x, y: the hero on the ground's screen plane, px (no camera); free: 0 where the camera holds a fixed frame (a square);
-     *   foes: the living ones near him, px from him; ticks: the world's own time this frame, s (0 while it's held)
+     *   foes: the living ones near him, px from him; fight: a fight is on; ticks: the world's own time this frame, s (0 while it's held)
      */
     step(dt, f) {
       dt = Math.max(0, Math.min(0.1, dt)); t += dt;
       const wt = f.ticks ?? dt, dx = f.x - hx, dy = f.y - hy; hx = f.x; hy = f.y;
       // (his speed on screen, smoothed: the draw runs in 20 Hz ticks; a jump, a door or a scene, is no speed)
       if (!seen || Math.hypot(dx, dy) > 60) { seen = true; } else if (wt > 0.0005) { const e = 1 - Math.exp(-wt * 9); sx += (dx / wt - sx) * e; sy += (dy / wt - sy) * e; }
-      if (f.foes && f.foes.length) { if (pickAt < 0 || t - pickAt >= PICK) { pickAt = t; let a = 0, b = 0; for (const q of f.foes) { a += q.x; b += q.y; } fx = clamp((a / f.foes.length) * FIGHT_K, FIGHT_X); fy = clamp((b / f.foes.length) * FIGHT_K, FIGHT_Y); } }
+      if (f.foes && f.foes.length) { if (pickAt < 0 || t - pickAt >= PICK) { pickAt = t; let x0 = 0, x1 = 0, y0 = 0, y1 = 0; for (const q of f.foes) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); } fx = clamp(((x0 + x1) / 2) * FIGHT_K, FIGHT_X); fy = clamp(((y0 + y1) / 2) * FIGHT_K, FIGHT_Y); } }
       else { fx = fy = 0; pickAt = -1; }
-      const wx = clamp(clamp(sx * LEAD_S, LEAD_X) + fx, SUM_X) * f.free, wy = clamp(clamp(sy * LEAD_S, LEAD_Y) + fy, SUM_Y) * f.free;
+      const lk = f.fight ? FIGHT_LEAD : 1;                      // (in a fight the hero steps about by himself: the frame doesn't chase each step)
+      const wx = clamp(clamp(sx * LEAD_S, LEAD_X) * lk + fx, SUM_X) * f.free, wy = clamp(clamp(sy * LEAD_S, LEAD_Y) * lk + fy, SUM_Y) * f.free;
       const w = Math.hypot(wx, wy) >= Math.hypot(lx, ly) ? OUT_W : BACK_W;
       [lx, vx] = settle(lx, vx, wx, w, dt); [ly, vy] = settle(ly, vy, wy, w, dt);
       // the shake and the shove

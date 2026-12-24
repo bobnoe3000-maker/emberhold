@@ -767,18 +767,24 @@ export function createRenderer(canvas, sim, input) {
   // real time gone and the world's (a hit-stop holds the one, not the other); its offset is the camera's (camera below), its
   // push-in this frame's scale: S itself, so Luminati, the overlay and every tap until the next frame read the one camera
   const director = LIFE ? createDirector({ calm: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }) : null;
-  let dirAt = 0, dirNow = 0, dirOut = { ox: 0, oy: 0, z: 0 }, entering = '', dirWorld = null; const nearFoes = [];
+  let dirAt = 0, dirNow = 0, dirOut = { ox: 0, oy: 0, z: 0 }, entering = '', dirWorld = null; const nearFoes = [], foeSpots = [], dirIn = { x: 0, y: 0, free: 1, foes: nearFoes, fight: false, ticks: 0 };   // (foeSpots: the pool nearFoes is filled from: no allocation a frame)
+  const FRAME_X = 210, FRAME_Y = 280;                          // (native px: a phone's frame and a little over)
   function direct(ix, iy, pz, now, real) {
     if (!director) return;
     if (dirWorld !== sim.world) { dirWorld = sim.world; director.reset(); entering = ''; }
     const C = project(ix, iy, pz), dt = dirAt ? (real - dirAt) / 1000 : 0, ticks = Math.max(0, (now - dirNow) / 1000); dirAt = real; dirNow = now;
     nearFoes.length = 0;
     const foes = sim.battle && !sim.world.arena ? sim.world.enemies || [] : [];
-    for (const e of foes) if (e.hp > 0 && !e.hung && !(e.spawn > 0) && Math.hypot(e.x - ix, e.y - iy) < 10) { const q = project(e.x, e.y, pz); nearFoes.push({ x: q.sx - C.sx, y: q.sy - C.sy }); }
+    for (const e of foes) {                                      // (by where they'd stand on the screen, not by tiles: ten tiles up it is half as far as ten across)
+      if (!(e.hp > 0) || e.hung || e.spawn > 0) continue;
+      const q = project(e.x, e.y, pz), dx = q.sx - C.sx, dy = q.sy - C.sy; if (Math.abs(dx) > FRAME_X || Math.abs(dy) > FRAME_Y) continue;
+      const o = foeSpots[nearFoes.length] || (foeSpots[nearFoes.length] = { x: 0, y: 0 }); o.x = dx; o.y = dy; nearFoes.push(o);
+    }
     if (entering) { const e = (sim.world.enemies || []).find((o) => o.boss && o.hp > 0); if (e) { entering = ''; const q = project(e.x, e.y, pz); if (Math.hypot(e.x - ix, e.y - iy) < 16) director.beat('enter', q.sx - C.sx, q.sy - C.sy); } }
     if (director.beating && input.joystick()) director.cancel();
     const t = camT * camT * (3 - 2 * camT), l = leadT * leadT * (3 - 2 * leadT);
-    dirOut = director.step(dt, { x: C.sx, y: C.sy, free: (sim.world.hub ? 1 - t : 1) * (sim.world.lead ? 1 - l : 1), foes: nearFoes, ticks });
+    dirIn.x = C.sx; dirIn.y = C.sy; dirIn.free = (sim.world.hub ? 1 - t : 1) * (sim.world.lead ? 1 - l : 1); dirIn.foes = nearFoes; dirIn.fight = !!sim.battle; dirIn.ticks = ticks;
+    dirOut = director.step(dt, dirIn);
     S = baseS * zoom * (1 + dirOut.z);
   }
   if (director) {

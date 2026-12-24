@@ -65,7 +65,7 @@ const S = {
   walk: { q: 'scene=town&tod=dusk', secs: 9, hero: true, stick: 'walk' },
   land: { q: 'scene=overland&region=vale&tod=dusk', secs: 9, hero: true, stick: 'walk' },
   square: { q: 'scene=town&tod=dusk', secs: 10, warm: 1 },
-  boss: { q: 'scene=stage&show=fx&site=wickham_keep&floor=1&room=big&lv=8&boss=redhand_captain&quiet=0', secs: 12, warm: 0, fell: 6 },
+  boss: { q: 'scene=stage&show=fx&site=barrows&floor=1&room=big&lv=5&boss=quartermaster&quiet=0', secs: 11, warm: 0, fell: 6.5 },
 };
 // the run's stick, in the sim's axes (+x, +y: screen right-down and left-down): [from s, to s, x, y] (a curve: a turning stick)
 const R2 = Math.SQRT1_2;
@@ -141,6 +141,7 @@ for (const scene of SCENES) {
           if (STICK) { let v = null; for (const [a, b, x, y] of STICK) if (t >= a && t < b) { if (x === 'curve') { const q = (t - a) / (b - a), an = -Math.PI * 0.75 + q * Math.PI * 1.5; v = [Math.cos(an), Math.sin(an)]; } else if (x || y) v = [x, y]; }
             if (v) sim.commands.push({ type: 'move', x: v[0], y: v[1] }); }
           globalThis.__frame(1000 / 60); T.f++;
+          { const L = globalThis.__lumFigs.stats().life; if (L) { T.life = T.life || { ms: 0, capes: 0, held: 0, scattered: 0 }; T.life.ms += L.ms; T.life.capes += L.capes; T.life.held += L.held; T.life.scattered = Math.max(T.life.scattered, L.scattered); } }   // (look=life: its own work a frame)
           // the figures: the hero's facing, feet, hand and bones; every fighter's hand and the sim's counters
           const p = sim.state.player, H0 = sim.state.party[0], hf = F.get(K(H0));
           const bone = (f, n) => { const b = f && f.bones.find(([q]) => q.name === n); if (!b) return null; const e = b[0].matrixWorld.elements; return [e[12], e[13], e[14]]; };
@@ -182,10 +183,11 @@ for (const scene of SCENES) {
       if (shot) await writeFile(join(dir, `${String(fi).padStart(4, '0')}.jpg`), Buffer.from(shot.split(',')[1], 'base64'));
       if (fi % 60 === 0) console.log(`  ${scene} ${mode} ${fi}/${frames} ${new Date().toISOString().slice(11, 19)}`);
     }
-    const T = await page.evaluate(() => ({ rows: globalThis.__mt.rows, hits: globalThis.__mt.hits }));
+    const T = await page.evaluate(() => ({ rows: globalThis.__mt.rows, hits: globalThis.__mt.hits, life: globalThis.__mt.life || null }));
     await writeFile(join(OUT, `${scene}-${mode}.trace.json`), JSON.stringify(T));
     const st1 = await page.evaluate(() => globalThis.__lumFigs.stats());
     res[mode] = { ...measure(scene, T), samplesPerFrame: +((st1.samples - stats0.samples) / T.rows.length).toFixed(2), poseMsPerFrame: +((st1.ms - stats0.ms + (st1.oldMs || 0) - (stats0.oldMs || 0)) / T.rows.length).toFixed(3),
+      ...(T.life ? { life: { msPerFrame: +(T.life.ms / T.rows.length).toFixed(3), capes: +(T.life.capes / T.rows.length).toFixed(1), held: +(T.life.held / T.rows.length).toFixed(1), scattered: T.life.scattered } } : {}),
       posedPerFrame: +((st1.samples - stats0.samples ? 0 : 0) + ((st1.oldN || 0) - (stats0.oldN || 0)) / T.rows.length).toFixed(2), errors: errs.slice(0, 5) };
     await writeFile(join(OUT, `${scene}-${mode}.json`), JSON.stringify({ url, ...res[mode], trace: T.rows.map((r) => ({ f: r.f, t: r.t, yaw: r.yaw, pop: +r.pop.toFixed(2), vx: r.vx, vy: r.vy })) }));
     await page.close();

@@ -54,7 +54,7 @@ export function bindCape(pos, nor) {
   }
   let s = 0; for (let i = 0; i < n; i++) { frame(rest, cell[i], a[i], b[i], F); s += nor[i * 3] * F[9] + nor[i * 3 + 1] * F[10] + nor[i * 3 + 2] * F[11]; }
   // it hangs in a fold, out on one side and in on the other, deeper toward the hem: the board has none, and a flat sheet shades as one slab from behind
-  for (let r = 1; r < ROWS; r++) for (let c = 0; c < COLS; c++) rest[(r * COLS + c) * 3 + 2] += PLEAT * Math.sqrt(r / (ROWS - 1)) * Math.sin((c / (COLS - 1)) * Math.PI * 2);
+  for (let r = 1; r < ROWS; r++) for (let c = 0; c < COLS; c++) rest[(r * COLS + c) * 3 + 2] += PLEAT * Math.sqrt(r / (ROWS - 1)) * (Math.sin((c / (COLS - 1)) * Math.PI * 2) - 0.6);
   const len = new Float32Array(NL); for (let i = 0; i < NL; i++) { const p = LINKS[i * 3] * 3, q = LINKS[i * 3 + 1] * 3; len[i] = Math.hypot(rest[p] - rest[q], rest[p + 1] - rest[q + 1], rest[p + 2] - rest[q + 2]); }
   const drop = new Float32Array(N); for (let i = COLS; i < N; i++) { const p = i * 3, q = (i % COLS) * 3; drop[i] = Math.hypot(rest[p] - rest[q], rest[p + 1] - rest[q + 1], rest[p + 2] - rest[q + 2]); }
   return { n, rest, cell, a, b, off, len, drop, side: s < 0 ? -1 : 1 };
@@ -108,10 +108,10 @@ export function stepCape(C, m, dt, o) {
       prev[p] = pos[p]; prev[p + 1] = pos[p + 1]; prev[p + 2] = pos[p + 2];
       const f = r / (ROWS - 1), g = o.breeze * (0.5 + 2.5 * o.gust(pos[p], pos[p + 2])), air = Math.min(1, (Math.abs(vx) + Math.abs(vz)) / STEP / 5);
       // the flutter: a wave running down it, out and in, harder in moving air and in a gust
-      const wave = Math.sin(T * 9.5 - r * 1.25 + c * 0.85 + o.seed * 6.3) * f * (2.6 * g + 13 * air);
-      pos[p] += vx + (o.wx * g * 3.2 * f + bx * wave) * S2;
-      pos[p + 1] += vy + (-G + by * wave) * S2;
-      pos[p + 2] += vz + (o.wz * g * 3.2 * f + bz * wave) * S2;
+      const wave = Math.sin(T * 9.5 - r * 1.25 + c * 0.85 + o.seed * 6.3) * f * (2.6 * g + 17 * air), side = Math.sin(T * 6.6 - r * 0.8 + o.seed * 11) * f * f * (0.8 * g + 9 * air);   // (and from side to side, slower)
+      pos[p] += vx + (o.wx * g * 3.2 * f + bx * wave + (m[0] / k) * side) * S2;
+      pos[p + 1] += vy + (-G + by * wave + (m[1] / k) * side) * S2;
+      pos[p + 2] += vz + (o.wz * g * 3.2 * f + bz * wave + (m[2] / k) * side) * S2;
       const h = HOLD[r]; pos[p] += (pin[p] - pos[p]) * h; pos[p + 1] += (pin[p + 1] - pos[p + 1]) * h; pos[p + 2] += (pin[p + 2] - pos[p + 2]) * h;
     }
     for (let it = 0; it < iters; it++) {
@@ -134,7 +134,7 @@ export function stepCape(C, m, dt, o) {
       for (let i = COLS; i < N; i++) {
         const p = i * 3, r = (i / COLS) | 0, c3 = (i % COLS) * 3;
         // never through to the front: at most a little inside where the board hung
-        const inn = (pos[p] - pin[p]) * bx + (pos[p + 1] - pin[p + 1]) * by + (pos[p + 2] - pin[p + 2]) * bz, lim = -k * (0.03 + 0.035 * r);
+        const inn = (pos[p] - pin[p]) * bx + (pos[p + 1] - pin[p + 1]) * by + (pos[p + 2] - pin[p + 2]) * bz, lim = -k * (0.03 + 0.022 * r);
         if (inn < lim) { pos[p] += bx * (lim - inn); pos[p + 1] += by * (lim - inn); pos[p + 2] += bz * (lim - inn); }
         // never longer than it was sewn
         const dx = pos[p] - pos[c3], dy = pos[p + 1] - pos[c3 + 1], dz = pos[p + 2] - pos[c3 + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz), mxl = bind.drop[i] * k * 1.04;

@@ -683,3 +683,22 @@ Turning it on for everyone (dropping the flag) waits on phase 1's targets on a r
   (2.2° from the blade, median). A figure with no held piece still draws from the atlas.
 - **Corpses.** Ten bodies lying is ten more skinned figures, with their shadows, for 3.5 s. They're capped, sunk, never
   bosses, and dropped at a scene change.
+
+## 9. Over it: the AAA look's `life` part (`?look=life`, a PROTOTYPE, 2026-12-24)
+
+The AAA look (docs/aaa-look-proposal.md) builds its motion on this prototype: `?look=aaa` or `?look=life` turns
+`?motion=arpg` on with it, unless the page says `?motion=classic`. Off, nothing of it runs. All of it is presentation: the
+sim's ticks are the same, every unit's place and health the same at each (the films' `sameSim`: worst 0).
+
+| What | Where | Measured |
+|---|---|---|
+| **Capes as cloth.** KayKit's cape is a rigid board on the chest; a 5 × 6 grid of points is simulated and the sheet bent over it: wind, the air of a run, the legs and back it lies on, never over the shoulder, at most 4 % longer than sewn | `tools/render3d/look/cloth.js`, `life.js` | hem off the board, CSS px: standing 1.2 (gusts to 15), running 4–12, a reversal 19–23; 0.02 ms a cape a frame |
+| **Breath and weight.** Every standing figure breathes, shifts its weight, stands its own way; under 40 % health it droops | `life.js` | the head's travel standing: 0.5 → 2.7 CSS px |
+| **A blow holds two, not the world.** The striker and the struck stop 50–110 ms (the struck shivers), then catch up; the world's own hold is kept for a Vault landing, one of us falling and a boss's fall | `motion.js` `{ life }`, `renderer.js` `WORLD_STOPS` | the stick never stalls for a companion's crit |
+| **Falls the way of the blow.** Death_A goes over backward, Death_B on its face (measured on the clips): the one the blow's way, the body turned the rest | `motion.js` | |
+| **Bones.** A skeleton under a heavy blow, a crit or a big overkill comes apart into the six parts its weights allow, tumbles, lies, sinks; bosses never | `scatter.js` | still in under 2 s; at most 6 at once (3 on Quality low) |
+| **The camera.** It leads a walk (34 px at most), leans toward the middle of a fight, shakes in fractions of a pixel, pushes in 7 % for a boss's entrance and 5.5 % for his fall; the stick drops a push-in | `src/render/director.js` | a crit's jolt: 9 ms → over 100 ms on screen; overlay against world 0.26 px at most; the hero held to 41–58 % of the width, 46–49 % of the height on a walk |
+| **One gust.** Capes, hung lanterns and the kit's banners take the same fronts | `gust.js`, `banners.js` | +1 draw, +320 triangles in the square |
+
+Quality low: half the capes (four), two constraint passes, three skeletons in pieces, the figures past the nearest eight
+posed every other frame; no pass and no texture on either. Tests: `test/look-life.test.mjs`.

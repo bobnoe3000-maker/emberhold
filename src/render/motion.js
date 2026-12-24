@@ -184,7 +184,7 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
         death: null, lastBlow: null, cutKey: '', cut: 0, cutT: 0, fade: 0, roared: false, roar: null, dodge: null, dodgeAt: -1e9, look: 0, hold: 0, wait: 0, lag: 0, fall: null,
         // (sk, st, sT, sc: the swing in hand, for the weapon's trail drawn from the model's hand, fx.js; hk, hx, hz: where a
         // townsperson looks and how much, for world.js lookFigure)
-        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0, sk: '', st: -1, sT: 0, sc: '', hk: 0, hx: 0, hz: 0, still: 0, fight: false, hurt: 0, bt: -1, bx: 0, by: 0, bk: 1, bid: 0, sink: 0 } };   // (still, fight, hurt; bt …: a skeleton in pieces, s since, the blow: life)
+        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0, sk: '', st: -1, sT: 0, sc: '', hk: 0, hx: 0, hz: 0, still: 0, fight: false, hurt: 0, bt: -1, bx: 0, by: 0, bk: 1, bid: 0, sink: 0, fell: -1 } };   // (still, fight, hurt; bt …: a skeleton in pieces, s since, the blow: life)
       st.set(u, s);
     }
     return s;
@@ -368,7 +368,7 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
       if (s.hold > 0 && s.wait <= 0 && s.hit && !o.dead) { const q = Math.sin(now * 0.19) * 0.045 * Math.min(1, s.hold / 0.05); ox -= s.hit.dy * q; oz += s.hit.dx * q; }   // (the struck shivers in its hold, across the blow)
       const D = s.death, up = !o.dead && !s.atk && !o.moving && !s.dodge && !s.hit;
       mo.still = up && key.startsWith('idle') ? 1 : 0; mo.fight = fight; mo.hurt = !o.dead && u.maxHp > 0 && u.hp > 0 ? clamp01((0.4 - u.hp / u.maxHp) / 0.15) : 0;
-      mo.bt = o.dead && D && D.bones ? Math.max(0, (loc - D.t0) / 1000) : -1; mo.sink = (o.sink || 0) / 2;
+      mo.bt = o.dead && D && D.bones ? Math.max(0, (loc - D.t0) / 1000) : -1; mo.sink = (o.sink || 0) / 2; mo.fell = o.dead && D ? Math.max(0, (loc - D.t0) / 1000) : -1;
       if (mo.bt >= 0) { mo.bx = D.dx; mo.by = D.dy; mo.bk = Math.min(1.5, 0.8 + 0.5 * (s.lastBlow ? s.lastBlow.over : 0)); mo.bid = u.id ?? 1; }
     }
     if (s.cutFade) { s.cutFade = false; fade = Math.min(fade, CUT_FADE); }

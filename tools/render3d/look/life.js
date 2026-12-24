@@ -31,7 +31,7 @@ const stats = { capes: 0, held: 0, scattered: 0, ms: 0 };
 if (LIFE) registerPresets({
   // a body coming down: a low breath of the floor's dust, lit by the room, gone in half a second
   lookFallDust: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.6], twinkle: 0, blink: 0, nightVisibility: 0,
-    count: 5, life: [0.45, 0.8], size: [0.22, 0.36], sizeEnd: 2.4, spawnSize: [0.5, 0.05, 0.5], burstSpeed: [0.3, 0.9], burstUp: [0.05, 0.3], gravity: -0.2, drag: 2.2, windInfluence: 0.3, spin: [0.1, 0.4], color: '#8d8478', alpha: 0.4 },
+    count: 5, life: [0.45, 0.8], size: [0.22, 0.36], sizeEnd: 2.4, spawnSize: [0.5, 0.05, 0.5], burstSpeed: [0.3, 0.9], burstUp: [0.05, 0.3], gravity: -0.2, drag: 2.2, windInfluence: 0.3, spin: [0.1, 0.4], color: '#6c7c84', alpha: 0.3 },
 });
 
 /**
@@ -53,7 +53,7 @@ const binds = new WeakMap(), _m = new THREE.Matrix4(), _inv = new THREE.Matrix4(
 const boneOf = (root, n) => root.getObjectByName(n) || root.getObjectByName(n.replace(/\./g, ''));
 /** @param {any} f world.js's figure: its root, its meshes, its creature @param {number | string} key whose it is */
 export function lifeMake(f, key) {
-  const L = (f.life = { seed: hash(typeof key === 'number' ? key : [...String(key)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), 3), rx: 0, rz: 0, bones: null, still: 0, beat: 0, cape: null, legs: null, hung: null, scat: null, held: false, last: 0, x: 0, z: 0, vx: 0, vz: 0, phase: 0 });
+  const L = (f.life = { seed: hash(typeof key === 'number' ? key : [...String(key)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7), 3), rx: 0, rz: 0, bones: null, still: 0, beat: 0, cape: null, legs: null, hung: null, scat: null, held: false, down: false, last: 0, x: 0, z: 0, vx: 0, vz: 0, phase: 0 });
   if (!f.creature || f.root.getObjectByName('chest')) {
     const b = {}; for (const [k, n] of [['spine', 'spine'], ['chest', 'chest'], ['head', 'head'], ['ul', 'upperarm.l'], ['ur', 'upperarm.r'], ['ll', 'lowerarm.l'], ['lr', 'lowerarm.r'], ['hips', 'hips']]) b[k] = boneOf(f.root, n);
     if (b.spine && b.chest && b.head) L.bones = b;
@@ -67,7 +67,7 @@ export function lifeMake(f, key) {
     g.setAttribute('normal', new THREE.BufferAttribute(flat(src.attributes.normal), 3).setUsage(THREE.DynamicDrawUsage));
     cape.geometry = g; cape.frustumCulled = false;
     L.cape = { mesh: cape, cloth: makeCape(B), rest: flat(src.attributes.position), restN: flat(src.attributes.normal), lag: 0, lagV: 0, stiff: true, caps: new Float32Array(6 * 7) };
-    L.legs = [['upperleg.l', 'lowerleg.l', 0.155], ['lowerleg.l', 'foot.l', 0.14], ['upperleg.r', 'lowerleg.r', 0.155], ['lowerleg.r', 'foot.r', 0.14], ['hips', 'chest', 0.33]].map(([a, b, r]) => [boneOf(f.root, a), boneOf(f.root, b), r]).filter((q) => q[0] && q[1]);
+    L.legs = [['upperleg.l', 'lowerleg.l', 0.21], ['lowerleg.l', 'foot.l', 0.15], ['upperleg.r', 'lowerleg.r', 0.21], ['lowerleg.r', 'foot.r', 0.15], ['hips', 'chest', 0.36]].map(([a, b, r]) => [boneOf(f.root, a), boneOf(f.root, b), r]).filter((q) => q[0] && q[1]);
   }
   const hung = []; f.root.traverse((o) => { if (o.userData.hang) hung.push({ o, x: 0, y: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, a: 0, b: 0, seen: false }); });
   if (hung.length) L.hung = hung;
@@ -135,6 +135,8 @@ export function lifeAfter(f, a, mo, dt, scale) {
   if (L.last === frameN - 1 && dt > 0) { const e = 1 - Math.exp(-dt * 10); L.vx += ((a.x - L.x) / dt - L.vx) * e; L.vz += ((a.z - L.z) / dt - L.vz) * e; } else { L.vx = L.vz = 0; if (L.cape) L.cape.cloth.live = false; if (L.hung) for (const h of L.hung) h.seen = false; }
   L.x = a.x; L.z = a.z; L.last = frameN;
   if (mo && mo.bt >= 0 && !f.creature) scatterFig(f, L, mo, dt, scale); else if (L.scat) L.scat = null;
+  // (a body comes down: the floor's dust, once, under its back; one that comes apart has its own)
+  if (mo && mo.fell >= 0) { if (!L.down && mo.fell > 0.36 && mo.fell < 0.7 && !L.scat && L.bones && parts) { _v.setFromMatrixPosition(L.bones.chest.matrixWorld); _v.y = (tiles ? tiles.getHeight(_v.x, _v.z) : _v.y) + 0.08; parts.burst('lookFallDust', _v, 5); } if (mo.fell > 0.36) L.down = true; } else L.down = false;
   if (L.hung && !L.scat) for (const h of L.hung) swing(h, dt);
   if (L.cape) capeFig(f, L, dt);
   stats.ms += performance.now() - t0;
