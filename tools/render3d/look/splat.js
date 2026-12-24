@@ -11,6 +11,7 @@
 //     grass stop crawling as the camera moves, and still read as pixels;
 //   · the grass's fringe is in the edge itself: blades of a texel, two or three long, a dark foot, a lit tip;
 //   · relief is light alone: a slow roll bent into the normal, no vertex moved, so feet and walls stay true;
+//   · trodden stone takes a shine off the lamps, so a dungeon's or a square's floor has them in it;
 //   · snow banks up against what stands in it, where the tile map's own shade (its vertex colour) gathers.
 // Quality low drops the relief's tap (its roll and its tint) and votes with four tiles in place of nine: no pass is added
 // at any quality.
@@ -100,7 +101,7 @@ vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec2 n ) {
 }
 `;
 const MAP = /* glsl */ `
-  vec2 splS = vec2( 0.0 ); float splF = 0.0;
+  vec2 splS = vec2( 0.0 ); float splF = 0.0, splG = 0.0;
   {
     vec4 own = floor( texelFetch( uSplId, ivec2( vSplT ), 0 ) * 255.0 + 0.5 );
     int A = int( own.r ), B = -1, fl = int( own.b ), bk = int( own.a );
@@ -169,11 +170,15 @@ const MAP = /* glsl */ `
       else { col = cd; n = nd; col.rgb *= 1.0 - ( lip ? 0.34 : uSplL[U].y ) * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ) - 0.16 * sn * smoothstep( -0.75, -0.1, m ); A = D; }
     }
     // the roll of the ground (low: none; stone: its colour alone, in broad patches), its hollows a touch darker
+    float worn = 0.4, stone = uSplM[A].z;
     if ( uSplLow < 0.5 ) {
       vec4 r = textureLod( uSplR, w / ${RELIEF_U}.0, 0.0 ); float roll = uSplL[A].w;
       if ( roll > 0.2 ) splS -= ( r.rg - 0.5 ) * roll * 0.46;
-      col.rgb *= 1.0 + ( r.b - 0.5 ) * max( 0.16 * roll, 0.18 * uSplM[A].z );
+      col.rgb *= 1.0 + ( r.b - 0.5 ) * ( stone > 0.5 ? vec3( 0.34, 0.28, 0.2 ) : vec3( 0.16 * roll ) );
+      worn = smoothstep( 0.34, 0.7, r.b );
     }
+    // trodden stone takes a shine off the lamps (below), its faces, not its joints, more where it's worn
+    splG = stone * ( 0.3 + 0.7 * worn ) * smoothstep( 0.25, 0.5, col.a );
     // wet at the waterline: a drawn band of dark sand, no darker than wet, and the bed under the water
     if ( bent && uSplL[A].x > 0.5 ) { float wt = y + ( fleck - 0.5 ) * 0.05 - uSplWl; col.rgb *= wt < -0.09 ? vec3( 0.96 ) : wt < 0.05 ? vec3( 0.7, 0.72, 0.74 ) : wt < 0.12 ? vec3( 0.84, 0.85, 0.86 ) : vec3( 1.0 ); splF = smoothstep( 1.0, 0.8, y ); }
     #ifdef USE_COLOR
@@ -187,9 +192,20 @@ const MAP = /* glsl */ `
 const NORMAL = /* glsl */ `
   normal = normalize( normal + ( viewMatrix * vec4( splS.x, 0.0, splS.y, 0.0 ) ).xyz );
 `;
-// a bank's light off the water beside it: its slope turned from a low sun was a black band (the owner: nothing darker)
+// the lamps' shine on trodden stone; and a bank's light off the water beside it: its slope turned from a low sun was a black band (the owner: nothing darker)
 const FILL = /* glsl */ `#include <lights_fragment_end>
   reflectedLight.indirectDiffuse *= 1.0 + 0.6 * splF;
+  #if NUM_POINT_LIGHTS > 0
+  if ( splG > 0.02 ) {
+    vec3 eye = normalize( vViewPosition ), sum = vec3( 0.0 ); IncidentLight il;
+    for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+      getPointLightInfo( pointLights[i], - vViewPosition, il );
+      float h = max( dot( normal, normalize( il.direction + eye ) ), 0.0 ); h *= h; h *= h; h *= h; h *= h;   // (to the 16th)
+      sum += il.color * h;
+    }
+    reflectedLight.directDiffuse += min( sum * RECIPROCAL_PI * splG * 0.9, vec3( 0.5 ) );
+  }
+  #endif
 `;
 
 /**

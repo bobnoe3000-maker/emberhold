@@ -26,7 +26,7 @@ const BODY = /* glsl */ `
     body = clamp(body + (patchN - 0.5) * 0.5 * body, 0.0, 1.0);
     body = clamp(floor(body * 7.0 + (lmBayer4(px) - 0.5) * 0.42 + 0.5) / 7.0, 0.0, 1.0);
     vec3 albedo = body < 0.34 ? mix(uC0, uC1, body / 0.34) : body < 0.67 ? mix(uC1, uC2, (body - 0.34) / 0.33) : mix(uC2, uC3, (body - 0.67) / 0.33);
-    albedo *= mix(1.4, 0.7, body) * mix(vec3(1.0), vec3(0.62, 1.06, 1.34), warm);
+    albedo *= mix(1.4, 0.7, body) * mix(vec3(1.0), vec3(0.5, 1.04, 1.5), warm);
 
     // ripples: dashes along the flow, thick where the wind lies on the water and few between
     float rp = lmFlowRipple(pc, flow, t);
@@ -103,7 +103,7 @@ export function waterFragment(frag, uniforms, low) {
  *  the Vale's slate (Luminati's own went brown at dusk over the warm bed), the Fens' peat, the Greenwood's bottle green under the oaks, the Tidemark's cold slate. Shallow to deep, crest, foam */
 const WATERS = {
   vale: ['#547f8c', '#426e80', '#305a6e', '#214759', '#7e9ca6', '#b4c0bc'],
-  fens: ['#5c7a76', '#436464', '#2f5057', '#1f3b46', '#8aa09a', '#b4bcaa'],
+  fens: ['#587c86', '#406472', '#2c4f61', '#1d3a4b', '#86a0a4', '#b4bcaa'],
   greenwood: ['#5a867e', '#3f6e6e', '#2b5861', '#1d434f', '#84a89e', '#becebe'],
   tidemark: ['#62909a', '#457a88', '#306578', '#225064', '#90b2b8', '#ccdad8'],
 };

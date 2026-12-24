@@ -13,7 +13,7 @@
 // each. A shot with `hud` is a Playwright screenshot after all, with the top bar and cards.
 //
 //   node tools/capture/rig.mjs [preset|shots.json] [--out dir] [--dpr 1|2]
-//                              [--base http://localhost:8080] [--sheet] [--settle 40]
+//                              [--base http://localhost:8080] [--sheet] [--settle 40] [--time N (each shot's frame time, ms, the median of N)]
 //
 // presets: solmere (the city: the arrival at each hour, the Basin, each service's door, the Muster Yard, a gate, the Long Quay out through the breach), vale-rooms (every space of the Vale's authored dungeon floors, at: "part:<id>"), vale (the Hollow Vale for art critic pass 19: Thornwick and the Vale at each hour, a fighting room on six
 // dungeon floors), vale-hours, vale-dungeons, smoke (one of each). A shots file is a JSON array of
@@ -38,7 +38,7 @@ const WHAT = args[0] && !args[0].startsWith('--') ? args[0] : 'smoke';
 // &renderer=luminati, so a --base checkout from before draws on Luminati too, for a before and an after)
 const RENDERERS = ['luminati'];
 const QUERY = opt('--query', '');   // (more of the page's flags, e.g. landmarks=3d)
-const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/rig'))), DPR = +opt('--dpr', 1), SETTLE = +opt('--settle', 40);
+const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/rig'))), DPR = +opt('--dpr', 1), SETTLE = +opt('--settle', 40), TIME = +opt('--time', 0);
 const HOURS = ['dawn', 'day', 'dusk', 'night'];
 const FLOORS = [['barrows', 0], ['barrows', 1], ['wickham_keep', 0], ['wickham_keep', 1], ['sunken_chapel', 0], ['sunken_chapel', 1]];   // (the Vale's six floors, two a dungeon: plans.js)
 // every space of the Vale's authored floors (plans.js), by its part id: the dressing pass's before and after
@@ -124,6 +124,12 @@ const PAGE = {
     globalThis.__lumDraw = true;
     return [x, y];
   },
+  /** --time N: the median of N drawn frames, ms, each waited for (a pixel read back): software GL, so for a before and an after on one machine alone */
+  time(n) {
+    const cv = [...document.querySelectorAll('canvas')].find((c) => c.getContext('webgl2')), gl = cv && cv.getContext('webgl2'), px = new Uint8Array(4), ms = [];
+    for (let i = 0; i < n; i++) { const t = performance.now(); globalThis.__frame(33); gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(performance.now() - t); }
+    return ms.sort((a, b) => a - b)[n >> 1];
+  },
   /** the frame drawn and taken in one task: every canvas on the page, in the page's order, onto one */
   take(crop) {
     globalThis.__frame(33);
@@ -167,7 +173,8 @@ async function run(renderer) {
     if (s.hud) await p.screenshot({ path: file, timeout: 300000 });
     else await writeFile(file, Buffer.from((await p.evaluate(PAGE.take, s.crop || null)).split(',')[1], 'base64'));
     const st = flag('--stats') ? await p.evaluate(() => globalThis.__world3d?.world?.stats ?? null) : null;
-    log(renderer, `${s.name}${ok ? '' : ' (not built in 2 min)'}${st ? ' ' + JSON.stringify(st) : ''}`);
+    const ms = TIME ? await p.evaluate(PAGE.time, TIME) : 0;
+    log(renderer, `${s.name}${ms ? ` ${ms.toFixed(0)} ms a frame` : ''}${ok ? '' : ' (not built in 2 min)'}${st ? ' ' + JSON.stringify(st) : ''}`);
   }
   if (errs.length) log(renderer, 'page errors: ' + errs.slice(0, 3).join(' | '));
   await b.close();
