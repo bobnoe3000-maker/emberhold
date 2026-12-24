@@ -49,7 +49,7 @@ export const FXS = {
     const x = S.tx, z = S.tz, y = H(x, z), k = loud(S);
     if (at(rec, 'boom', L, 0)) {
       const s = seedNext(); alight(x, z, 1.1);
-      card({ kind: KIND.glow, x, y: y + 0.75, z, life: 0.1, s0: 0.75, s1: 1.25, heat: 1.7, dens: 0.3, col: COL.fire, bias: 1.5 });
+      card({ kind: KIND.glow, x, y: y + 0.75, z, life: 0.12, s0: 1.15, s1: 1.8, heat: 2.1, dens: 0.2, col: COL.fire, bias: 1.5 });
       fire({ x, y: y + 0.7, z, n: count(8, k), r: 0.28, speed: 3.2, up: 1.7, s0: 0.42, s1: 0.95, life: 1.15, heat: 1.2, seed: s });
       fire({ x, y: y + 0.35, z, n: count(4, k), r: 0.3, speed: 1.5, up: 2.8, s0: 0.24, s1: 0.75, life: 1.7, heat: 0.9, stagger: 0.14, dens: 0.72 });
       dust({ x, z, n: count(9, k), r: 0.35, speed: 3.6, drag: 3.4, up: 0.35, s0: 0.14, s1: 0.5, dens: 0.34, life: 0.7 });
@@ -70,14 +70,14 @@ export const FXS = {
     if (p < 0 && L - (rec.d || 0) > 0.05) { rec.d = L; const s = seedNext(), a = rnd(s, 1) * 6.28, d = r * 0.9, li = 0.3; card({ kind: KIND.spark, x: x + Math.cos(a) * d, y: y + 0.06, z: z + Math.sin(a) * d, vx: -Math.cos(a) * d / li, vy: 0.5, vz: -Math.sin(a) * d / li, g: 0, drag: 0, life: li, s0: 0.026, s1: 0.012, as: 0.05, heat: 0.8, col: COL.fire, bias: 0.3 }); }
     if (at(rec, 'boom', L, D)) {
       const s = seedNext(); alight(x, z, 1.2);
-      for (let i = 0, n = count(9, k); i < n; i++) card({ kind: KIND.fire, x: x + (rnd(s, i) - 0.5) * 0.3, y: y + 0.2 + 0.1 * i, z: z + (rnd(s, i + 9) - 0.5) * 0.3, vx: (rnd(s, i + 18) - 0.5) * 0.7, vy: 2.2 + 4.6 * (i / n), vz: (rnd(s, i + 27) - 0.5) * 0.7, drag: 2.1, g: -0.3, life: 0.75 + 0.5 * (i / n), s0: 0.46 - 0.2 * (i / n), s1: 0.92 - 0.36 * (i / n), heat: 1.12, dens: 0.6, col: COL.fire, bias: 1.1, seed: rnd(s, i + 40) * 9 });
+      for (let i = 0, n = count(9, k); i < n; i++) card({ kind: KIND.fire, x: x + (rnd(s, i) - 0.5) * 0.3, y: y + 0.2 + 0.1 * i, z: z + (rnd(s, i + 9) - 0.5) * 0.3, vx: (rnd(s, i + 18) - 0.5) * 0.7, vy: 2.4 + 7.4 * (i / n), vz: (rnd(s, i + 27) - 0.5) * 0.7, drag: 2.1, g: -0.3, life: 0.75 + 0.5 * (i / n), s0: 0.46 - 0.2 * (i / n), s1: 0.98 - 0.3 * (i / n), heat: 1.12, dens: 0.6, col: COL.fire, bias: 1.1, seed: rnd(s, i + 40) * 9 });
       fire({ x, y: y + 0.3, z, n: count(5, k), r: r * 0.35, speed: 2.4, up: 0.9, s0: 0.2, s1: 0.52, life: 0.9, dens: 0.5 });
       sparks({ x, y: y + 0.5, z, n: count(18, k), speed: 2.8, up: 6.4, g: 11, col: COL.fire, life: 0.8, s: 0.03 }); dust({ x, z, n: count(8, k), r: r * 0.4, speed: 3, s0: 0.14, s1: 0.46, dens: 0.34 });
       mark({ kind: MARK.scorch, x, z, r: r * 1.02, rot: s * 6, col: COL.fire, life: 9, fade: 4, seed: s * 9 });
     }
     if (p > 0) {
       const g = smooth(p / 0.06) * (1 - smooth((p - 0.22) / 0.42));
-      if (g > 0.02) { card({ hold: true, kind: KIND.flame, x, y: y + 1.35 * (0.6 + 0.4 * g), z, s: 0.8 * (0.45 + 0.55 * g), as: 2.0, heat: 1.15 * g + 0.15, dens: 0.82 * g, col: COL.fire, bias: 0.75, seed: 2.2 });
+      if (g > 0.02) { card({ hold: true, kind: KIND.flame, x, y: y + 1.75 * (0.6 + 0.4 * g), z, s: 0.92 * (0.45 + 0.55 * g), as: 2.3, heat: 1.15 * g + 0.15, dens: 0.82 * g, col: COL.fire, bias: 0.75, seed: 2.2 });
         burnt(x, z, r * 0.62, g, 3.1); }
       if (p < 0.3) ring({ x, z, r: r * 1.35, u: p / 0.3, col: COL.fire, amp: 1, seed: 0.6 });
     }

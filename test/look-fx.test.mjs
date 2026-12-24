@@ -75,3 +75,10 @@ test('with the look off nothing of it is asked for', () => {
   for (const line of R.split('\n').filter((l) => /\bfxTell\(|\bnameFloat\(|\bfloatText\(|\bcrowded\(/.test(l) && !/^import|=> \{$|const fxEv|function floatText/.test(l))) assert.ok(/FXP|fxTell\('/.test(line), line.slice(0, 120));
   assert.ok(Hy.includes("FXP = lookPart('fx')"));
 });
+
+test('the light plane is drawn where it is lit', async () => {
+  const src = read('tools/render3d/look/fxplane.js'), body = src.slice(src.indexOf('const box'), src.indexOf('const PAD')).replace('export ', '');
+  const litBox = new Function(`${body}; return litBox;`)();   // (the module itself wants three.js, which only the bundle has)
+  const w = 12, h = 9, a = new Uint32Array(w * h); assert.equal(litBox(a, w, h), null);
+  a[3 * w + 4] = 0xff000010; a[6 * w + 9] = 0x00100000; a[5 * w + 2] = 0x01; a[0] = 0xff000000; assert.deepEqual([...litBox(a, w, h)], [2, 3, 9, 6]);
+});

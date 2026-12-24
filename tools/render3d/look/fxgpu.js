@@ -76,7 +76,7 @@ void main() {
     vec3 N = normalize(vec3(p + (vec2(n, m) - 0.5) * 1.5, 0.7));
     float l = clamp(0.42 + 0.58 * dot(N, KEY), 0.0, 1.0);
     if (kind < 0.5) {
-      float h = clamp(heat * (0.8 - u * 1.75) + (f - 0.5) * 2.3 + (0.4 - r) * 0.55, 0.0, 1.0), em = smoothstep(0.0, 0.34, h), d = dens * smoothstep(0.08, 0.4, u);
+      float h = clamp(heat * (0.86 - u * 1.85) + (f - 0.5) * 1.75 + (0.4 - r) * 0.6, 0.0, 1.0), em = smoothstep(0.0, 0.34, h), d = dens * smoothstep(0.08, 0.4, u);
       vec3 smoke = mix(vec3(0.07, 0.06, 0.058), vec3(0.34, 0.29, 0.26), l) * uAmb + ramp(vC, 0.12) * 0.10 * max(0.0, 1.0 - u * 1.7) * uE;
       o.rgb = (ramp(vC, h) * mix(0.3, 2.3, h * h) * em * uE + smoke * d * (1.0 - em)) * a;
       o.a = a * max(em * 0.86, d);

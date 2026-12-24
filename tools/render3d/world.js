@@ -64,7 +64,7 @@ import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, light
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
 import { FX, fxWarm, fxBegin, fxHand, fxFrost, fxEnd, fxClear, fxTune, fxStats } from './look/fx.js';   // (the AAA look's `fx`, a PROTOTYPE: ?look=fx)
 import { FXS } from './look/fxskills.js';
-import { planeOf } from './look/fxplane.js';
+import { planeOf, litBox, cutTo } from './look/fxplane.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -6325,7 +6325,7 @@ function lightPass() {
 function setLight(L) {
   if (!L || !L.emi) { light.on = false; return; }
   const words = new Uint32Array(L.emi.buffer, L.emi.byteOffset, L.emi.byteLength >> 2);
-  let any = false; for (let i = 0; i < words.length; i++) if (words[i] & 0x00ffffff) { any = true; break; }
+  let any = false; const lit = FX ? litBox(words, L.w, L.h) : null; if (FX) any = !!lit; else for (let i = 0; i < words.length; i++) if (words[i] & 0x00ffffff) { any = true; break; }
   light.on = any; if (!any) return;
   if (!light.scene) {
     light.scene = new THREE.Scene(); light.cam = new THREE.Camera();
@@ -6346,6 +6346,7 @@ function setLight(L) {
   light.tex.needsUpdate = true;
   light.mat.uniforms.uRect.value.set(L.x, L.y, L.w * L.px, L.h * L.px);
   light.mat.uniforms.uView.value.set(innerWidth, innerHeight);
+  if (lit) cutTo(light.scene.children[0], lit, L.w, L.h);
   light.keyed = !!L.key;
   if (L.key) light.mat.uniforms.uKey.value.set(L.key.base, L.key.step, L.key.origin, 1);
 }
