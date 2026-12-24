@@ -192,6 +192,17 @@ export function fxHand(f, a, hand) {
   });
 }
 function tipOf(sl) { _v.copy(sl.tip).applyMatrix4(sl.bone.matrixWorld); _w.setFromMatrixPosition(sl.bone.matrixWorld); }
+/** a held thing's two ends in its slot's space, from its longest mesh's own box: tip the one farther from the grip
+ * @param {any} bone @param {THREE.Matrix4} inv the slot's place in the world, undone @param {THREE.Vector3} tip @param {THREE.Vector3} end */
+export function fxEnds(bone, inv, tip, end) {
+  let best = 0; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+  bone.traverse((/** @type {any} */ o) => {
+    if (!o.isMesh || !o.visible || o === bone || !o.geometry.boundingBox) return;
+    const B = o.geometry.boundingBox; B.getCenter(c); B.getSize(s); const ax = s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z';
+    a.copy(c); b.copy(c); a[ax] = B.max[ax]; b[ax] = B.min[ax]; a.applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+    const l = a.distanceTo(b); if (l <= best) return; best = l; if (a.lengthSq() >= b.lengthSq()) { tip.copy(a); end.copy(b); } else { tip.copy(b); end.copy(a); }
+  });
+}
 /** the head of what a caster holds: whichever of its ends is up (a staff is held by its middle, its foot the longer end) */
 const _e = new THREE.Vector3();
 function headOf(sl) { tipOf(sl); if (sl.end) { _e.copy(sl.end).applyMatrix4(sl.bone.matrixWorld); if (_e.y > _v.y + 0.1) _v.copy(_e); } }

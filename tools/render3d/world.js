@@ -62,7 +62,7 @@ import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
-import { FX, fxWarm, fxBegin, fxHand, fxFrost, fxEnd, fxClear, fxTune, fxStats } from './look/fx.js';   // (the AAA look's `fx`, a PROTOTYPE: ?look=fx)
+import { FX, fxWarm, fxBegin, fxHand, fxEnds, fxFrost, fxEnd, fxClear, fxTune, fxStats } from './look/fx.js';   // (the AAA look's `fx`, a PROTOTYPE: ?look=fx)
 import { FXS } from './look/fxskills.js';
 import { planeOf, litBox, cutTo } from './look/fxplane.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
@@ -681,7 +681,7 @@ function handsOfFig(f) {
     _hb.getCenter(_hc); _hb.getSize(_hs);
     const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
     tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
-    const end = tip.clone(); end[ax] = _hb.max[ax] + _hb.min[ax] - tip[ax];   // (its other end: a staff's head may be the nearer: look/fx.js)
+    const end = tip.clone(); if (FX) fxEnds(bone, _hm, tip, end);   // (the longest piece by its own length, not the box round it: a mage's staff lies aslant in the hand, and its box's end was a head's breadth off: look/fx.js)
     slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip, end });
   }
   f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
