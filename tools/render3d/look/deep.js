@@ -8,7 +8,8 @@
 //   · Quality high: a slow bank of mist in its depths, and its water's slow drift. Low: neither, and fewer small pieces.
 import * as THREE from 'three';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
-import { deepMesh, noise, KINDS, WATER_TEX, LAVA_TEX } from './deepgeo.js';
+import { deepMesh, KINDS } from './deepgeo.js';
+import { paint } from './deeptex.js';
 import { look } from './flags.js';
 
 export const DEEP = look('deep');
@@ -35,16 +36,16 @@ function mistTex() {
 function material() {
   return (mat ||= new THREE.ShaderMaterial({ name: 'EmberDeep', fog: false, lights: false, glslVersion: THREE.GLSL3,
     uniforms: { tLay: { value: null }, tMist: { value: mistTex() }, uUnits: { value: 1 / 12 }, uBack: { value: new THREE.Color() }, uHue: { value: new THREE.Color() }, uMist: { value: new THREE.Color() }, uMistK: { value: low ? 0 : 1 }, uGlow: { value: 1 }, uGain: { value: 1 }, uTime: globalUniforms.uTime },
-    vertexShader: `in vec4 aCol; in vec4 aFx; out vec3 vUvL; out vec4 vCol; out vec2 vFog; out vec3 vW;
+    vertexShader: `in vec4 aCol; in vec4 aFx; out vec3 vUvL; out vec4 vCol; out vec3 vFog; out vec3 vW;
       uniform float uUnits, uTime;
       void main() {
         vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
-        vUvL = vec3(uv * uUnits + (aFx.z > 0.5 ? vec2(0.004, 0.0025) * uTime : vec2(0.0)), floor(aFx.x * 255.0 + 0.5));
-        vCol = vec4(aCol.rgb * aCol.rgb, aCol.a); vFog = vec2(aFx.y, aCol.a);
+        vUvL = vec3(uv * uUnits + aFx.z * vec2(0.004, 0.0025) * uTime, floor(aFx.x * 255.0 + 0.5));
+        vCol = vec4(aCol.rgb * aCol.rgb, aCol.a); vFog = vec3(aFx.y, aCol.a, aFx.w);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
     fragmentShader: `precision highp sampler2DArray;
-      in vec3 vUvL; in vec4 vCol; in vec2 vFog; in vec3 vW; out vec4 o;
+      in vec3 vUvL; in vec4 vCol; in vec3 vFog; in vec3 vW; out vec4 o;
       uniform sampler2DArray tLay; uniform sampler2D tMist; uniform vec3 uBack, uHue, uMist; uniform float uMistK, uGlow, uGain, uTime;
       void main() {
         vec4 t = texture(tLay, vUvL); vec3 alb = t.rgb * t.rgb;
@@ -54,7 +55,7 @@ function material() {
           float n = texture(tMist, q * 0.043 + uTime * vec2(0.0035, 0.0012)).r * 0.6 + texture(tMist, q * 0.019 - uTime * vec2(0.0016, 0.0021)).r * 0.4;
           c = mix(c, uMist, uMistK * smoothstep(0.36, 0.72, n) * (1.0 - smoothstep(-4.2, 0.2, vW.y)) * 0.75);
         }
-        c += alb * (1.0 - t.a) * uGlow;
+        c += alb * (1.0 - t.a) * uGlow * vFog.z * 3.0;
         o = vec4(mix(c, uBack, vFog.y), 1.0);
       }` }));
 }
@@ -63,15 +64,14 @@ const RELIEF = 0.55, CALM = 0.42;
 /** a floor's textures as one: each tiled to the same square, its relief lit from the key's side as it's laid in, its
  *  colours drawn in toward their own middle (CALM: the same stone as the room's, quieter), what glows in it kept in alpha @param {any} lib Luminati's texture library @param {string[]} names */
 function layers(lib, names) {
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a), px = names.map((n) => (n === WATER_TEX || n === LAVA_TEX ? [64, 64] : lib.meta(n).px)), N = Math.min(192, px.flat().reduce((a, b) => (a * b) / gcd(a, b), 16)), data = new Uint8Array(N * N * 4 * names.length);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), px = names.map((n) => (paint(n, 192) ? null : lib.meta(n).px)), own = px.some((p) => !p), N = own ? 192 : Math.min(192, px.flat().reduce((a, b) => (a * b) / gcd(a, b), 16)), data = new Uint8Array(N * N * 4 * names.length);
   names.forEach((name, k) => {
     const out = data.subarray(k * N * N * 4, (k + 1) * N * N * 4);
-    if (name === WATER_TEX) { waterPx(out, N); return; }
-    if (name === LAVA_TEX) { lavaPx(out, N); return; }
-    const p = lib.pixels(name), [w, h] = px[k], src = p.color.toCanvas().getContext('2d').getImageData(0, 0, w, h).data, em = p.emissive ? p.emissive.toCanvas().getContext('2d').getImageData(0, 0, w, h).data : null, hf = p.height, mean = [0, 0, 0]; let nm = 0;
+    if (!px[k]) { out.set(/** @type {Uint8Array} */ (paint(name, N))); return; }
+    const p = lib.pixels(name), [w, h] = px[k], src = p.color.toCanvas().getContext('2d').getImageData(0, 0, w, h).data, em = p.emissive ? p.emissive.toCanvas().getContext('2d').getImageData(0, 0, w, h).data : null, hf = p.height, mean = [0, 0, 0], rx = Math.max(1, Math.round(N / w)), ry = Math.max(1, Math.round(N / h)); let nm = 0;   // (a stone whose square doesn't go into N whole times is drawn a little over or under size, never cut: no seam)
     for (let i = 0; i < src.length; i += 4) if (src[i + 3] > 128) { nm++; for (let q = 0; q < 3; q++) mean[q] += src[i + q]; } for (let q = 0; q < 3; q++) mean[q] /= Math.max(1, nm);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const sx = x % w, sy = y % h, s = (sy * w + sx) * 4, d = (y * N + x) * 4;
+      const sx = Math.floor((x * rx * w) / N) % w, sy = Math.floor((y * ry * h) / N) % h, s = (sy * w + sx) * 4, d = (y * N + x) * 4;
       let e = 1; if (hf) { const g = hf[sy * w + sx] - hf[((sy + h - 1) % h) * w + ((sx + w - 1) % w)]; e = Math.max(0.45, Math.min(1.7, 1 + RELIEF * g)); }
       const a = src[s + 3] / 255, lit = em ? (em[s] + em[s + 1] + em[s + 2]) / 765 : 0, k = CALM * (1 - lit);
       for (let q = 0; q < 3; q++) out[d + q] = Math.min(255, Math.round((mix(src[s + q], mean[q], k) * a + mean[q] * 0.4 * (1 - a)) * Math.sqrt(e)));
@@ -82,31 +82,21 @@ function layers(lib, names) {
   return { tex: t, units: 16 / N };
 }
 const mix = (a, b, u) => a + (b - a) * u;
-/** black water: long soft lights along the screen's level on nearly nothing */
-function waterPx(out, N) {
-  const T = Math.PI * 2;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N, v = y / N, a = u - v, b = u + v;   // (a: across the screen, b: down it)
-    const n = Math.sin(T * (6 * b + 0.35 * Math.sin(T * 2 * a) + 0.2 * Math.sin(T * (5 * a + 2 * b)))) * 0.5 + Math.sin(T * (13 * b + 0.5 * Math.sin(T * (3 * a + 1 * b)))) * 0.3 + Math.sin(T * (23 * b + 0.6 * Math.sin(T * 7 * a))) * 0.2;
-    const l = 74 + 150 * Math.max(0, n - 0.35) ** 1.2 + 26 * n, d = (y * N + x) * 4; out[d] = l * 0.86; out[d + 1] = l * 0.98; out[d + 2] = l * 1.06; out[d + 3] = 255;
-  }
+/** a floor's Deep kept through a placing-again (hybrid.js places every piece again when a chest is opened): its geometry and
+ *  its texture, on the card as they were. What nobody asks for again goes a moment later (deepIdle, once a frame) */
+const built = new WeakMap(), idle = /** @type {Map<any, number>} */ (new Map()), stat = { tris: 0, ms: 0, kind: '', dropped: 0, meshes: 0, layers: 0, built: 0 };
+/** @param {any} key @param {() => any} make a group, its `userData.free` what lets it go for good */
+export function keep(key, make) {
+  let g = built.get(key); if (g && g.userData.low === low && idle.has(g)) { idle.delete(g); return g; }
+  g = make(); g.userData.low = low; g.userData.dispose = () => idle.set(g, 90); built.set(key, g); return g;
 }
-/** what runs under a forge: a crust in plates, dull red where it's thin, bright only along the seams between them */
-function lavaPx(out, N) {
-  const T = (x, y, s, c) => { const u = x / N, v = y / N, a = noise(x, y, s, c), b = noise(x - N, y, s, c), d = noise(x, y - N, s, c), e = noise(x - N, y - N, s, c); return mix(mix(a, b, u), mix(d, e, u), v); };   // (blended over its own edges: it tiles)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const s = N / 64, w = 9 * s * (T(x, y, 3, 14 * s) - 0.5), r = Math.abs(T(x + w, y - w, 5, 11 * s) - 0.5) * 2, k = Math.max(0, 1 - r * 3.4), q = T(x, y, 9, 5 * s), hot = Math.min(1, 0.16 + 0.35 * Math.max(0, q - 0.4) + k * k), d = (y * N + x) * 4;
-    out[d] = 60 + 190 * hot; out[d + 1] = 26 + 120 * hot * hot; out[d + 2] = 18 + 34 * hot ** 4; out[d + 3] = Math.round(255 * (1 - hot * 0.9));
-  }
-}
-
-/** built once a floor, whatever sprites are placed again over it (a chest opened): by the entry convert.js made */
-const built = new WeakMap(), stat = { tris: 0, ms: 0, kind: '', dropped: 0, meshes: 0 };
+export function deepIdle() { if (idle.size) for (const [g, n] of idle) if (n > 0) idle.set(g, n - 1); else { idle.delete(g); g.userData.gone = true; g.userData.free(); } }
 /** @param {any} game @param {import('./deepgeo.js').DeepIn} D @returns {THREE.Group} */
-export function buildDeep(game, D) {
-  const t0 = performance.now(), K = KINDS[D.kind], g = new THREE.Group(); g.name = 'ember:deep';
+export const buildDeep = (game, D) => keep(D, () => make(game, D));
+function make(game, D) {
+  const t0 = performance.now(), K = KINDS[D.kind], g = new THREE.Group(); g.name = 'ember:deep'; g.userData.free = () => {};
   // (scenery: if it ever fails, the floor goes without it, not without its chests and lamps after it)
-  let G = built.get(D); if (!G || G.low !== low) { try { G = { low, ...deepMesh(D, { low }) }; } catch (err) { console.warn('[luminati] the Deep:', err); return g; } built.set(D, G); }
+  let G; try { G = deepMesh(D, { low }); } catch (err) { console.warn('[luminati] the Deep:', err); return g; }
   const L = layers(game.world.factory.textures, G.tex), m = material(), back = new THREE.Color(D.back), geo = [];
   const attrs = { position: new THREE.BufferAttribute(G.pos, 3), uv: new THREE.BufferAttribute(G.uv, 2), aCol: new THREE.BufferAttribute(G.col, 4, true), aFx: new THREE.BufferAttribute(G.fx, 4, true) };
   for (const part of split(G)) {
@@ -120,8 +110,8 @@ export function buildDeep(game, D) {
     };
     g.add(o); shown.add(o); if (tune.mask) o.material = maskMat;
   }
-  g.userData.dispose = () => { for (const o of g.children) shown.delete(o); for (const q of geo) q.dispose(); L.tex.dispose(); if (m.uniforms.tLay.value === L.tex) m.uniforms.tLay.value = null; };
-  Object.assign(stat, { tris: G.tris, ms: Math.round(performance.now() - t0), kind: D.kind, dropped: G.dropped, meshes: geo.length, layers: G.tex.length });
+  g.userData.free = () => { for (const o of g.children) shown.delete(o); for (const q of geo) q.dispose(); L.tex.dispose(); if (m.uniforms.tLay.value === L.tex) m.uniforms.tLay.value = null; };
+  Object.assign(stat, { tris: G.tris, ms: Math.round(performance.now() - t0), kind: D.kind, dropped: G.dropped, meshes: geo.length, layers: G.tex.length, built: stat.built + 1 });
   return g;
 }
 /** a big floor's faces parted by where they stand on the screen's own axes, so what's far off isn't drawn: the frame is a

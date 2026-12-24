@@ -3241,14 +3241,14 @@ function buildPass(pieces) {
       // a ledge's face down into the cloud: the rock's face, chunks jutting from it, a snow lip along its top, the cloud's
       // veil hanging over its foot a little out from it
       const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, LOW = -11;
-      bs.box(p.brown ? 'pass_brown' : 'pass_rock', sz(q, len, -LOW, 1.2), { at: on(q, 0, LOW / 2, -p.out * 0.6) });
-      for (let t = 0.4, k = 0; t < len; t += 1.1 + R(k) * 1.2, k++) {
+      if (!p.bare) bs.box(p.brown ? 'pass_brown' : 'pass_rock', sz(q, len, -LOW, 1.2), { at: on(q, 0, LOW / 2, -p.out * 0.6) });
+      if (!p.bare) for (let t = 0.4, k = 0; t < len; t += 1.1 + R(k) * 1.2, k++) {   // (bare: the AAA look's `deep` has the crag, src/render3d/deepland.js ledgeCloud)
         const s = 0.7 + R(k + 3) * 1.1, y = -0.8 - R(k + 5) * 6.5;
         rock(...on(q, t - len / 2, y, p.out * (0.15 + R(k + 7) * 0.25)).map((v, i) => (i === 1 ? y : v)), [s, s * (0.9 + R(k + 9) * 0.8), s * 0.8], (p.seed || 0) + k, { brown: p.brown, yaw: R(k + 11) * 6, flat: 0.15, sink: 0.5, bb: bs });
       }
       b.tinted([1.06, 1.06, 1.08], () => b.box('pass_cap', sz(q, len + 0.1, 0.1, 0.22), { at: on(q, 0, FL + 0.03, p.out * 0.06) }));   // (the snow's lip along the edge: the references' inked line, lit)
       const o = on(q, 0, 0, p.out * 2.0), y0 = -7.5, y1 = 0.35, h2 = len / 2 + 1.5;
-      bs.quad(passVeil, q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+      if (!p.bare) bs.quad(passVeil, q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
     } else if (p.k === 'cloud') {
       // the cloud below: a floor of it far down, billowed (a soft noise, tiled), and over the drop a veil by each tile's
       // distance from a ledge (convert.js passDress rows), clear at the edges, thick six out, past the level all cloud

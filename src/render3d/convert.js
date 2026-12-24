@@ -30,7 +30,7 @@ import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
 import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
-import { deepOf, wallTrim, pillarOf, quietTops, poolLips } from './deepland.js';   // (the AAA look's `deep`, a PROTOTYPE)
+import { deepOf, ledgeCloud, wallTrim, pillarOf, quietTops, poolLips } from './deepland.js';   // (the AAA look's `deep`, a PROTOTYPE)
 import { lookPart } from './settings.js';   // (the AAA look, a PROTOTYPE)
 import { softBiome, settle, softLegend, shutPools } from './softland.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
@@ -4166,7 +4166,8 @@ function dungeon(w, o = {}) {
       clear: [...(stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 0.6 })), ...stairLights.filter((l) => !l.post).map((l) => ({ x: X(l.x), z: Z(l.y), r: 0.8 })), ...[...(w.props || [])].filter(([, k]) => !FLAT.has(k) && k !== 'block' && k !== 'rail').map(([k]) => { const [tx, ty] = k.split(',').map(Number); return { x: X(tx + 0.5), z: Z(ty + 0.5), r: 0.75 }; })] }));
     if (look.rune) dtrim.push(...poolLips(tiles, W, D, hash, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 0.6 }))));
     if (dtrim.length) sprites.push({ deeptrim: { pieces: dtrim } });
-    const deep = look.rim ? null : deepOf({ W, D, tiles, heights, legend: LEGEND, objects, kit: gen?.kit || kit || w.theme, site: w.site, depth: w.depth || 0, seed: hash('deep', w.site, w.depth || 0), back: level.environment.backdrop }); if (deep) sprites.push({ deep });
+    const beds = look.pass || look.rim ? ledgeCloud(sprites, level.environment) : [];
+    const deep = deepOf({ W, D, tiles, heights, legend: LEGEND, objects, kit: look.rim ? 'glassrim' : gen?.kit || kit || w.theme, site: w.site, depth: w.depth || 0, seed: hash('deep', w.site, w.depth || 0), back: level.environment.backdrop, walk: [...cells.keys()].map((k) => { const [tx, ty] = k.split(',').map(Number); return [Math.floor(X(tx + 0.5)), Math.floor(Z(ty + 0.5))]; }), beds }); if (deep) sprites.push({ deep });
     quietTops(level);
   }
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
