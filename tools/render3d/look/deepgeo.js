@@ -189,7 +189,9 @@ export function deepMesh(D, o = {}) {
     for (const [k0, f0, k1, f1] of [[-1, 0, 0, 0.9], [0, 0.9, 1, 0]]) { const q = [P(a, r0, k0, f0), P(a, r0, k1, f1), P(b, r1, k1, f1), P(b, r1, k0, f0)]; if (!put(q, side, [ao[0], ao[0], ao[1], ao[1]], t)) put(q.reverse(), side, [ao[1], ao[1], ao[0], ao[0]], t); }
   };
 
-  const C = { D, K, thatch: K.roof?.includes('roof_thatch') ? layer('roof_thatch') : -1, low, M, W, H, GX, GZ, seed, isLv, isSpan, solid: (i, j) => isLv(i, j) && !isSpan(i, j), at, free, lvY, layer, put, box, lump, stick, wall: (...a) => wall(C, ...a), stone: (c) => D.stones[c >= 0 ? D.own[(((c / GX) | 0) - M) * W + (c % GX) - M] : 0] || D.stones[0] };
+  /** the ground no higher than this: cut down under what lies low in it (a river frozen there) */
+  const bed = (x, z) => { for (const r of D.beds || []) if (x > r[0] - 0.7 && x < r[2] + 0.7 && z > r[1] - 0.7 && z < r[3] + 0.7) return r[4] - 0.5; return 99; };
+  const C = { D, K, bed, thatch: K.roof?.includes('roof_thatch') ? layer('roof_thatch') : -1, low, M, W, H, GX, GZ, seed, isLv, isSpan, solid: (i, j) => isLv(i, j) && !isSpan(i, j), at, free, lvY, layer, put, box, lump, stick, wall: (...a) => wall(C, ...a), stone: (c) => D.stones[c >= 0 ? D.own[(((c / GX) | 0) - M) * W + (c % GX) - M] : 0] || D.stones[0] };
   ({ rock, ruin, roofs, chasm: rock, piers, ship })[K.mass](C);
   skirts(C); if (K.relic) relics(C); setPieces(C);
   return { pos: new Float32Array(pos), uv: new Float32Array(uv), col: new Uint8Array(col), fx: new Uint8Array(fx), idx: new Uint32Array(idx), tex, tris: idx.length / 3, dropped };
@@ -207,7 +209,7 @@ function sheet(C, h, texOf, { ao = 0.5, skip = null } = {}) {
     let ox = 0, oz = 0; if (edge) for (const [k, di, dj] of [[0, -1, -1], [1, 1, -1], [2, -1, 1], [3, 1, 1]]) if (!on[k]) { ox += di * 0.4; oz += dj * 0.4; }
     let y = h(X[v] + clamp(ox, -0.4, 0.4), Z[v] + clamp(oz, -0.4, 0.4));
     if (edge) { let lo = 99; for (const [k, di, dj] of [[0, -1, -1], [1, 0, -1], [2, -1, 0], [3, 0, 0]]) if (on[k]) lo = Math.min(lo, C.lvY[(b + dj + M) * GX + a + di + M]); y = Math.min(y, lo - 0.06); }
-    for (const r of C.D.beds || []) if (X[v] > r[0] - 0.7 && X[v] < r[2] + 0.7 && Z[v] > r[1] - 0.7 && Z[v] < r[3] + 0.7) y = Math.min(y, r[4] - 0.5);   // (cut down under a river frozen in it)
+    y = Math.min(y, C.bed(X[v], Z[v]));
     if (under && !on.some(Boolean)) y = Math.min(y, -1.4);
     Y[v] = Math.min(y, free(X[v], Z[v]) - 0.3);
   }
@@ -405,7 +407,7 @@ function ship(C) {
 /** what the rooms' fronts stand on, under the level's own faces: a footing of courses and buttresses in the rooms' stone,
  *  or the rock they're cut in, down to the ground before them */
 function skirts(C) {
-  const { K, W, H, solid: isLv, layer, box, lump, stone, M, GX, seed, low } = C, y0 = K.water ?? K.floor ?? -3.4;
+  const { D, K, W, H, solid: isLv, layer, put, box, lump, stone, M, GX, seed, low } = C, y0 = K.water ?? K.floor ?? -3.4;
   for (const ax of [0, 1]) for (let c = 0; c < (ax ? W : H); c++) {
     // (a run of tiles with nothing before them: ax 0 their south faces, 1 their east)
     const is = (t) => (ax ? isLv(c, t) && !isLv(c + 1, t) : isLv(t, c) && !isLv(t, c + 1)), n = ax ? H : W;
@@ -424,8 +426,10 @@ function skirts(C) {
       } else {
         // rock left at the foot of it, in heaps with bare face between them, no two of a size; roots hanging out of the cut
         const rl = K.rk ? layer(CRAG_TEX) : s1, bark = K.fringe ? layer('bark') : 0, P = (u, v) => (ax ? [c + 1 + v, u] : [u, c + 1 + v]);
+        // (over a river's bed the ledge stands sheer: its own face, a little broken)
+        for (let q = t; D.beds?.length && q <= e; q++) { const b = C.bed(...P(q + 0.5, 0.5)); if (b > 9) continue; const Y = [0.15, b * 0.33, b * 0.67, b], v = (i, k) => 0.02 + (k ? 0.3 * k * (0.4 + 0.6 * rnd(i, k * 7 + c, seed + 44)) * 0.6 : 0), pt = (i, k) => { const [x, z] = P(i, v(i, k)); return [x, Y[k], z]; }; for (let k = 0; k < 3; k++) { const f = [pt(q, k + 1), pt(q + 1, k + 1), pt(q + 1, k), pt(q, k)], g = 0.8 + 0.35 * rnd(q, k + c, seed + 45); put(ax ? f.reverse() : f, rl, ax ? [1, 1, 0.8, 0.8] : [0.8, 0.8, 1, 1], [g, g, g]); } }
         for (let u = t + rnd(t, c, seed + 31) * 1.6, k = 0; u < e + 1; k++) {
-          const heap = noise(u, c * 1.7 + ax * 40, seed + 34, 3.1), h = rnd(k, c + t, seed + 34); if (heap < 0.42) { u += 0.8 + h; continue; }
+          const heap = noise(u, c * 1.7 + ax * 40, seed + 34, 3.1), h = rnd(k, c + t, seed + 34); if (heap < 0.42 || C.bed(...P(u, 0.8)) < 9) { u += 0.8 + h; continue; }
           const r = (0.3 + 0.75 * h * h) * (0.7 + heap), y = -0.8 - rnd(k, c, seed + 35) * 1.6, [x, z] = P(u, r * (0.35 + 0.4 * rnd(k, c, seed + 38))), kk = 0.8 + 0.3 * rnd(k, c, seed + 39);
           lump(x, y, z, r, r * (0.9 + 0.7 * rnd(k, t, seed + 40)), rl, K.rk ? rl : t1, rnd(k, c, 36) * 6, [kk, kk, kk]);
           if (K.mass === 'chasm') for (let q = 1; q < 4; q++) { if (rnd(k * 5 + q, c, seed + 41) < 0.4) continue; const rr = r * (0.6 + 1.1 * rnd(q, k, seed + 42)), [px, pz] = P(u + (rnd(q, k, seed + 43) - 0.5) * 1.8, 0.5 * q + 0.7 * rnd(k, q, c + t)); lump(px, y - 1.5 * q, pz, rr, rr * 1.6, rl, rl, rnd(k + q, c, 37) * 6, [kk, kk, kk]); }
@@ -484,7 +488,7 @@ function setPieces(C) {
   const { K, GX, GZ, M, isLv, at, free, layer, lump, box, stick, seed, low, stone } = C, set = Object.entries(K.set || {}), k0 = low ? 0.6 : 1, y0 = K.water ?? K.floor ?? -3;
   for (let j = 1; j < GZ - 1; j++) for (let i = 1; i < GX - 1; i++) {
     const a = i - M, b = j - M; if (isLv(a, b)) continue;
-    let r = rnd(i, j, seed + 50); const [d, bk, c] = at(a + 0.5, b + 0.5); if (d > M - 4) continue;
+    if (C.bed(a + 0.5, b + 0.5) < 9) continue; let r = rnd(i, j, seed + 50); const [d, bk, c] = at(a + 0.5, b + 0.5); if (d > M - 4) continue;
     const kind = set.find(([, p]) => (r -= p * k0) < 0)?.[0]; if (!kind) continue;
     const x = a + 0.2 + 0.6 * rnd(i, j, 51), z = b + 0.2 + 0.6 * rnd(i, j, 52), h = rnd(i, j, 53), hw = c >= 0 ? C.lvY[c] : 1, ground = bk > 0.1 ? hw - 0.5 + (K.rise || 0) * sm(0.6, 6, d) : K.water ?? -0.8 - (K.drop || 2.2) * sm(0.2, 3.2, d), cap = free(x, z) - 0.6, st = stone(c), own = K.side === 'own';
     const s1 = layer(own ? st.side : K.side), t1 = layer(own ? st.top : K.top);
