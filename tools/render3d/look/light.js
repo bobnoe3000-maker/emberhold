@@ -34,7 +34,10 @@ function install() {
   const C = /** @type {any} */ (THREE.ShaderChunk), at = (s, a, b) => { if (!s.includes(a)) throw new Error('look/light: three moved ' + a.trim()); return s.replace(a, b); };
   let s = C.lights_fragment_begin;
   s = at(s, 'vec3 geometryNormal = normal;', `vec3 geometryNormal = normal;
-float emberDown = uKeyFloor.w * ( 1.0 - smoothstep( uKeyFloor.y, uKeyFloor.x, dot( viewMatrix[ 1 ].xyz, geometryPosition - viewMatrix[ 3 ].xyz ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, abs( dot( viewMatrix[ 1 ].xyz, geometryNormal ) ) ) );`);
+float emberDown = 0.0;
+#ifdef USE_SHADOWMAP
+emberDown = uKeyFloor.w * ( 1.0 - smoothstep( uKeyFloor.y, uKeyFloor.x, dot( viewMatrix[ 1 ].xyz, geometryPosition - viewMatrix[ 3 ].xyz ) ) ) * ( 1.0 - smoothstep( 0.5, 0.8, abs( dot( viewMatrix[ 1 ].xyz, geometryNormal ) ) ) );
+#endif`);   // (the world alone: the bag's and the cards' figures are lit by a renderer with no shadows)
   const d = s.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'), e = s.indexOf('RE_Direct(', d);
   if (d < 0 || e < 0) throw new Error('look/light: three moved its directional lights');
   s = s.slice(0, e) + 'directLight.color *= 1.0 - emberDown;\n\t\t' + s.slice(e);
@@ -119,7 +122,7 @@ export function lightFrame(game, amb) {
   const L = game?.lighting, G = game?.postfx?.settings?.grade, U = game?.postfx?._gradeMat?.uniforms, R = game?.engine?.renderer; if (!L || !G || !U?.uShade) return;
   const sun = L.sun, hemi = L.hemi, sh = sun.shadow, D = tune.deep ? { ...DEEP, ...tune.deep } : DEEP;
   sh.radius = low ? 0 : 1.15;
-  if (AO) { const c = L.camera; aoNow.on = !low && tune.ao !== 0; aoNow.k = tune.ao || 0.9; aoNow.tall = 2 * Math.tan(c.fov * RAD / 2) * (c.far - 600); }   // (world.js placeCamera: far is 600 past the middle of the screen)
+  if (AO) { const c = L.camera; aoNow.on = !low && tune.ao !== 0; aoNow.k = tune.ao || 1.15; aoNow.tall = 2 * Math.tan(c.fov * RAD / 2) * (c.far - 600); }   // (world.js placeCamera: far is 600 past the middle of the screen)
   let Lk;
   if (deep) {
     Lk = D; row = null;
@@ -129,7 +132,7 @@ export function lightFrame(game, amb) {
       sun.color.copy(_col); sun.intensity = k * D.key; hemi.intensity *= D.fill; sh.intensity = 0.92;
       globalUniforms.uSunDirection.value.copy(L._lightDir); globalUniforms.uSunColor.value.copy(_col).multiplyScalar(sun.intensity / 3.5);
     }
-    FLOOR.value[0] = lightFit.y + 0.15; FLOOR.value[1] = lightFit.y - 0.9; FLOOR.value[2] = 0.35; FLOOR.value[3] = 1;
+    FLOOR.value[0] = lightFit.y + 0.5; FLOOR.value[1] = lightFit.y - 0.25; FLOOR.value[2] = 0.3; FLOOR.value[3] = 1;
     lastE = R.toneMappingExposure *= D.e * G.exposure;
   } else {
     Lk = row = rowAt(place, L.timeOfDay ?? 12, tune);
@@ -142,7 +145,7 @@ export function lightFrame(game, amb) {
     lastE = R.toneMappingExposure *= row.e * G.exposure;
   }
   const t = tintOf(Lk.shade); U.uShade.value.set(t[0], t[1], t[2]);
-  const li = Lk.lift || [0.004, 0.005, 0.010]; U.uLift.value.set(li[0], li[1], li[2]);
+  const li = Lk.lift; U.uLift.value.set(li[0], li[1], li[2]);
   const c = curveOf(Lk.ct); U.uCurve.value.set(c[0], c[1], c[2]);
   U.uSatK.value = Lk.sat;
 }

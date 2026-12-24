@@ -11,7 +11,7 @@ import { look } from './flags.js';
 /** contact shade on: with the light part, unless ?ao=0 */
 export const AO = look('light') && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ao') === '0');
 /** set by light.js: whether this frame has it (Quality), its strength, the units the screen's height spans */
-export const aoNow = { on: true, k: 0.9, tall: 38 };
+export const aoNow = { on: true, k: 1.15, tall: 38 };
 
 const GLSL = `uniform sampler2D tAO; uniform float uAO;
     vec3 emberAO(vec3 c) {
@@ -45,7 +45,7 @@ export function aoPass(pf) {
         float o = 0.0;
         for (int i = 0; i < 4; i++) { float b = a + 0.7854 * float(i); vec2 s = vec2(cos(b), sin(b)) * R * uPx;
           float p = z - zAt(c + s), q = z - zAt(c - s), g = max(abs(p), abs(q));
-          o += clamp((p + q) * 0.5 / R - 0.08, 0.0, 1.0) * (1.0 - smoothstep(1.8 * R + 0.5, 3.4 * R + 1.0, g)); }
+          o += clamp((p + q) * 0.5 / R - 0.14, 0.0, 1.0) * (1.0 - smoothstep(1.8 * R + 0.5, 3.4 * R + 1.0, g)); }
         return o * 0.25; }
       void main() {
         float z = zAt(vUv), a = 0.7854 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));

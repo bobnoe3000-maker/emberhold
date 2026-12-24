@@ -42,22 +42,23 @@ export const PART_MID = [6.25, 12.25, 18.3, 24.3];
  * picture by, so the owner's brightness and the player's dial still turn it); `key`, `fill` the sun's or moon's and the
  * sky's strength against the hour's; `warm`, `cool` how far the key's colour goes to KEY and the sky's to SKY; `shade`
  * the shadows' tint, a multiply (its luminance taken out, so it colours and doesn't darken); `ct` the contrast about a
- * dark grey; `sat` the saturation ×; `fig` the figures' self-light ×; `lamps` the lamps ×.
+ * dark grey; `sat` the saturation ×; `fig` the figures' self-light ×; `lamps` the lamps ×; `lift` what black is lifted to.
  * Each [dawn, day, dusk, night].
  */
 const BASE = {
   e: [1, 1, 1, 1],
   key: [1, 1.2, 1.1, 1.8],
   fill: [0.8, 0.95, 0.62, 0.85],
-  warm: [0.3, 0.35, 0.6, 0], cool: [0.45, 0.6, 0.8, 0.2],
-  shade: [[0.7, 0.96, 1.5], [0.8, 0.98, 1.38], [0.56, 0.98, 1.68], [0.7, 0.96, 1.52]],
-  ct: [1.16, 1.03, 1.32, 1.1], sat: [1, 1, 1, 0.95], fig: [0.7, 1.7, 0.6, 0.6],
+  warm: [0.3, 0.35, 0.6, 0], cool: [0.45, 0.6, 0.9, 0.2],
+  shade: [[0.7, 0.96, 1.5], [0.8, 0.98, 1.38], [0.5, 0.97, 1.8], [0.7, 0.96, 1.52]],
+  ct: [1.16, 1.03, 1.32, 1.1], sat: [1, 1, 1, 0.85], fig: [0.7, 1.7, 0.6, 0.6],
   lamps: [1.5, 1, 2, 1.4],
+  lift: [[0.004, 0.005, 0.01], [0.004, 0.005, 0.01], [0.004, 0.005, 0.012], [0.004, 0.006, 0.014]],
 };
 /** what the key's and the sky's colours lean to, a part */
 export const KEY = ['#ffc79a', '#ffe0b8', '#ffa860', '#9db4e8'], SKY = ['#7f8cc0', '#86a2de', '#465cb4', '#4a62ac'];
 /** the places that differ from BASE: a land's towns and its open ground apart, as the shipped looks are */
-const VALE = { shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.62, 0.98, 1.55], [0.7, 0.97, 1.5]] };
+const VALE = { cool: [0.45, 0.6, 0.8, 0.2], shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.62, 0.98, 1.55], [0.78, 0.99, 1.26]], sat: [1, 1, 1, 0.8] };
 const FENS = { shade: [[0.82, 1, 1.24], [0.84, 1, 1.22], [0.72, 1, 1.22], [0.78, 1, 1.25]], cool: [0.4, 0.5, 0.45, 0.2], sat: [1, 1, 1, 0.9] };
 const REACH = { shade: [[0.84, 0.98, 1.25], [0.88, 0.99, 1.2], [0.8, 0.99, 1.2], [0.78, 0.98, 1.3]], cool: [0.4, 0.5, 0.35, 0.2] };
 const TIDEMARK = { shade: [[0.78, 0.98, 1.36], [0.84, 0.99, 1.28], [0.76, 0.99, 1.26], [0.78, 0.99, 1.26]], cool: [0.4, 0.6, 0.4, 0.15], key: [1, 1.05, 1.1, 1.8], fill: [0.8, 1, 0.62, 0.85], sat: [0.96, 0.82, 0.88, 0.84] };
@@ -73,7 +74,9 @@ export const PLACES = /** @type {Record<string, any>} */ ({
   'heights:town': { ...HEIGHTS }, 'heights:land': { ...HEIGHTS },
   // (Solmere's pale stone takes any tint whole: its shade a smoke grey-blue, the owner's dust and amber kept in the key)
   solmere: { shade: [[0.9, 0.98, 1.15], [0.9, 0.99, 1.12], [0.82, 0.98, 1.24], [0.8, 0.98, 1.28]], cool: [0.2, 0.2, 0.3, 0.2] },
-  dream: { shade: [[1.06, 0.95, 1.2], [1.06, 0.95, 1.2], [1.06, 0.95, 1.2], [1, 0.95, 1.3]], cool: [0, 0, 0, 0], warm: [0, 0, 0, 0], ct: [1, 1, 1, 1] },
+  // (the Lampdream: its own bruise in the shade and at black, its even light kept: world.js DREAM_GRADE)
+  dream: { key: [1, 1, 1, 1], fill: [1, 1, 1, 1], shade: [[1.12, 0.93, 1.3], [1.12, 0.93, 1.3], [1.14, 0.92, 1.35], [1.14, 0.9, 1.5]], cool: [0, 0, 0, 0], warm: [0, 0, 0, 0], ct: [1, 1, 1, 1], lamps: [1, 1, 1, 1],
+    lift: [[0.034, 0.008, 0.045], [0.03, 0.006, 0.04], [0.036, 0.008, 0.048], [0.042, 0.01, 0.06]] },
   arena: { ...REACH }, pass: { ...HEIGHTS }, wood: { ...GREENWOOD },
 });
 /** underground (no hour's sun): the key takes its colour from the room's own fill, cooled, and part of the fill's place */
@@ -82,20 +85,21 @@ export const DEEP = { e: 1.25, key: 3.0, fill: 0.36, cool: 0.55, shade: [0.86, 0
 /** the exposure before the tone curve each place and hour needs for the mean the owner set or signed off (the world band,
  *  y 60 to 710 of 844), fitted by captures against the shipped frames at each part's middle */
 export const FIT = /** @type {Record<string, number[]>} */ ({
-  'vale:town': [1.14, 1.19, 1.05, 1.12],
+  'vale:town': [1.14, 1.19, 1.04, 1.12],
   'vale:land': [1.26, 1.12, 1.21, 1.06],
   'fens:town': [1.13, 1.04, 1.04, 1.13],
   'fens:land': [1.15, 0.911, 1.14, 1],
   'reach:town': [1.16, 1.18, 1.03, 1.15],
   'reach:land': [1.27, 1, 1.21, 1.17],
   'tidemark:town': [1.11, 1.09, 0.95, 1.07],
-  'tidemark:land': [1.3, 0.971, 1.22, 1.07],
+  'tidemark:land': [1.3, 0.9, 1.22, 1.07],
   'greenwood:town': [1.07, 1.04, 0.915, 1.04],
   'greenwood:land': [1.15, 1.07, 1.23, 0.95],
   'heights:town': [1.09, 1.22, 0.995, 1.08],
   'heights:land': [1.25, 1.22, 1.37, 1.17],
   solmere: [1.41, 1, 0.897, 1.23],
   pass: [1, 1.1, 1, 1],
+  dream: [1.27, 1.27, 1.17, 1.65],
 });
 
 /** @param {any} v @param {number} i @param {number} u @param {boolean} log */

@@ -82,6 +82,11 @@ export function lookAaa() {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null;
   return q ? q !== 'classic' : readGraphics().look === 'aaa';
 }
+/** one part of the AAA look on for this page (look/flags.js PARTS, by its rule) @param {string} part @returns {boolean} */
+export const lookPart = (part) => {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null;
+  return q ? q === 'aaa' || (q !== 'classic' && q.split(',').includes(part)) : readGraphics().look === 'aaa';
+};
 /** store a change (merged over what's stored) @param {Partial<Graphics>} patch @returns {Graphics} */
 export function writeGraphics(patch) {
   const cur = readGraphics(), next = { ...cur, ...patch, bright: brightOf({ ...cur.bright, ...(patch.bright || {}) }), zoom: zoomOf(patch.zoom ?? cur.zoom) };

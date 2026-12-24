@@ -76,7 +76,7 @@ let game = null, building = null, levelId = 0, dof = 'soft', res = 'sharp', resS
 // shader: 4 in all saved 2.7 ms of 16's, 8 only 0.8); the grade's sharpen, grain and colour fringe off (unseen at play's
 // size). High: all of it as it was.
 let quality = 'high', lampsSet = 0, gradeKeep = null, wispSlots = [];
-const LOW_LAMPS = 3;
+const LOW_LAMPS = LIGHT ? 5 : 3;                              // (the look's light: two more, for the bokeh's two draws it leaves out)
 const lampsFor = () => (quality === 'low' ? LOW_LAMPS : MAX_POINT_LIGHTS);
 // The levels set aside on leaving (Luminati's swapLevel `keep`), by their content (levelKey): going back re-attaches
 // one, its programs compiled and its buffers on the GPU, instead of building it again (the owner, 2026-11-11: "Load
