@@ -60,7 +60,7 @@ import { lookQuality, lookWater } from './look/terrain.js';   // (the AAA look's
 import { look as lookOn } from './look/flags.js';
 import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
-import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
+import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
@@ -4849,7 +4849,7 @@ function skyFor(lv, region) {
   skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : env.dream ? DREAM_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   const Bl = game.postfx?.settings?.bloom, Df = game.postfx?.settings?.dof;
-  if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : {}); }
+  if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : LIGHT_BLOOM); }
   if (Df) { tiltOwn ??= Df.tiltShift; Df.tiltShift = env.dream ? DREAM_TILT : tiltOwn; }
   // (round 6: the grade's saturation is Luminati's weather's, set again from its tuning every frame (Weather.update): the
   // dream's never stuck, and the drained land was only ever our lawn's own colour. The dream's through the tuning; every

@@ -102,7 +102,7 @@ export function waterFragment(frag, uniforms, low) {
 /** a region's water where Luminati's own vivid blue still ran (world.js has the Reach's and the harbours'):
  *  the Vale's slate (Luminati's own went brown at dusk over the warm bed), the Fens' peat, the Greenwood's bottle green under the oaks, the Tidemark's cold slate. Shallow to deep, crest, foam */
 const WATERS = {
-  vale: ['#547f8c', '#426e80', '#305a6e', '#214759', '#7e9ca6', '#b4c0bc'],
+  vale: ['#66827c', '#52706e', '#3e5b5c', '#2d4748', '#8a9f9c', '#b8c0b4'],   // (greener and greyer than it reads: the light part's shade tint is a blue multiply, and took a slate to cobalt)
   fens: ['#587c86', '#406472', '#2c4f61', '#1d3a4b', '#86a0a4', '#b4bcaa'],
   greenwood: ['#5a867e', '#3f6e6e', '#2b5861', '#1d434f', '#84a89e', '#becebe'],
   tidemark: ['#62909a', '#457a88', '#306578', '#225064', '#90b2b8', '#ccdad8'],

@@ -15,9 +15,11 @@ import { LightingSystem } from '../../src/engine/lighting/LightingSystem.js';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
 import { look } from './flags.js';
 import { AO, aoNow } from './light-ao.js';
-import { arcAt, rowAt, tintOf, fitBox, curveOf, deepAt, emberOf, DEEP_KEY, KEY, SKY } from './light-table.js';
+import { arcAt, rowAt, tintOf, fitBox, curveOf, deepAt, emberOf, DEEP_KEY, KEY, SKY, BLOOM } from './light-table.js';
 
 export const LIGHT = look('light');
+/** the bloom a level gets with the part on (world.js skyFor; the Lampdream keeps its own) */
+export const LIGHT_BLOOM = LIGHT ? BLOOM : {};
 /** the outdoor key's own switch (the owner's reference frame is dusk in Thornwick: ?look=light&key=ours|luminati) */
 const KEY_ON = LIGHT && !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('key') === 'luminati');
 const MAP_W = 3072, MAP_H = 1024, RAD = Math.PI / 180;
