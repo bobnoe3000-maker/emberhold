@@ -25,6 +25,7 @@ import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
 import { inTell } from '../sim/hazards.js';
 import { motionArpg } from '../render3d/settings.js';
 import { leapAt } from './leap.js';
+import { landed, markAt } from './landing.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
 import { createFX, styleOfSrc, raisedLook, BOLT_RGB } from './fx.js';
 import { createSkillFX, LUM_LOOKS, LUM_HOLDS, FORGE_BEAT, FORGE_AT } from './skillfx.js';
@@ -603,7 +604,7 @@ export function createRenderer(canvas, sim, input) {
       return;
     }
     const S = [...spells].reverse().find((q) => q.e.id === e.id && q.e.by === e.by && q.land == null);
-    if (S) { S.land = now; S.e = { ...e, tx: S.e.tx, ty: S.e.ty, wind: S.e.wind }; } else spells.push({ e, key: `${e.id}:${++spellN}`, seed: (spellN * 7919) % 8192, t0: now, land: now });
+    if (S) { S.land = now; S.e = landed(S.e, e); } else spells.push({ e, key: `${e.id}:${++spellN}`, seed: (spellN * 7919) % 8192, t0: now, land: now });
   }
   // a Vault in flight (render/leap.js): for the member who leapt, where he's drawn (null: where the sim has him: the
   // crouch, and once he's landed), how high, the way he faces and his pose. In the air until the sim's strike says he's
@@ -665,6 +666,7 @@ export function createRenderer(canvas, sim, input) {
       const by = S.e.cls ? memberById(S.e.by) : null;
       // a Vault's mark follows the foe he's leaping at (it moves in the crouch and the flight), then stays where he struck
       if (S.e.id === 'vault') { const T = S.hitAt ? null : foeById(S.e.tid), at = S.hitAt || (T ? { x: T.px === undefined ? T.x : T.px + (T.x - T.px) * alphaNow, y: T.py === undefined ? T.y : T.py + (T.y - T.py) * alphaNow } : null); if (at) S.e = { ...S.e, tx: at.x, ty: at.y }; }
+      { const at = markAt(S, L, sim.world.enemies || [], alphaNow); if (at) S.e = { ...S.e, tx: at.x, ty: at.y }; }   // (a Flare's and a Judgement's goes with its foe till it strikes: landing.js)
       out.push({ key: S.key, id: S.e.id, seed: S.seed, age, land: L, air: S.e.air || 0, hit: S.hit == null ? null : (now - S.hit) / 1000, x: by && by.x !== undefined ? by.x : S.e.x, y: by && by.y !== undefined ? by.y : S.e.y, fx: S.e.x, fy: S.e.y, tx: S.e.tx, ty: S.e.ty, r: S.e.r, k: S.e.marks || 0, reached: S.e.reached || [] });   // (fx, fy: where it was cast from: a leap's, a dash's start)
     }
     // what holds, from the state: Shield Wall's dome over each walled member, Arcane Ward's ring under each warded one

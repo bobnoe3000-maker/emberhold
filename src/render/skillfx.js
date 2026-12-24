@@ -104,6 +104,9 @@ const MORE = { warn: 0.6, ward_break: 0.7, level_up: 1.8, boss_issue: 1.3, boss_
   // (T6, the Ember Pit: a rank told at its doorway (its wind); a rank walking into the fire; the vessel's flare (its 10 s); the
   // Kindler walking in last; Lucan's verse begun, broken; the flame out; the vessel broken; one of the faithful freed)
   boss_ranks_told: 1.5, boss_fed: 1.4, boss_flare: 10, boss_kindler_in: 2.2, boss_verse_start: 1.2, boss_verse_broken: 1.0, boss_verse_done: 2.6, boss_vessel_broken: 2.4, rite_freed: 1.8 };
+/** a blast stays where it went off: it's not carried off by the foe it struck (Luminati's flames stand there too:
+ *  landing.js), as a mark or a wound is */
+const BURNS_THERE = new Set(['firebolt']);
 /** the most glances drawn at once (a line of tower shields turns a blow every few frames: the oldest goes) */
 const GLANCE_MAX = 6;
 export const FIGHT_MOMENTS = Object.freeze(Object.keys(MORE));
@@ -1229,7 +1232,7 @@ export function createSkillFX(P) {
         const L = live[i]; if (L.t0 < 0) L.t0 = now;   // (a moment from outside the renderer: fightMoment, its clock from its first frame)
         const e = L.e, t = (now - L.t0) / 1000, life = e.life || LIFE[e.id] || MORE[e.id] || PROPOSED[e.id] || 1;
         if (t >= life) { live.splice(i, 1); continue; } if (t < 0) continue;
-        const Cq = find(at, !!e.foeBy, e.by, e.x, e.y, proj), Tq = find(at, !e.ally, e.tid, e.tx, e.ty, proj);
+        const Cq = find(at, !!e.foeBy, e.by, e.x, e.y, proj), Tq = find(at, !e.ally, BURNS_THERE.has(e.id) && e.at === 'land' ? null : e.tid, e.tx, e.ty, proj);
         const R = (e.reached || []).map((o) => find(at, e.id !== 'bless' && e.id !== 'ancestors_breath', o.id, o.x, o.y, proj));
         gainK = e.id.startsWith('boss_') ? BOSS : 1;
         MOMENT[e.id]({ t, k: 1 - t / life, Cq, Tq, R, e, at: e.at, foes, seed: L.seed, mem: L, P: proj });

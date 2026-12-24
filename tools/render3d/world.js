@@ -6796,7 +6796,10 @@ function placeSpells(spells, dt, lamps, fight, hazards) {
     if (!rec) { rec = { crystals: [], quads: [], gf: -1, landed: false, seed: (S.seed >>> 0) % 8192 }; spellLive.set(S.key, rec); }
     const L = S.land;                                         // s since it landed (null: still being cast)
     if (S.id === 'frost_nova') {
-      if (rec.gf < 0) rec.gf = K.frost.add({ x: S.tx, z: S.tz, radius: Math.max(0.6, Math.min(7, S.r)), seed: rec.seed + 1 });
+      // (laid as it's cast, under the foe it's thrown at; he walks through the wind-up and it bursts where he's got to, so
+      // it's laid again there, a third of a tile off or more: a patch is painted over six frames)
+      if (L != null && !rec.landed && rec.gf >= 0 && Math.hypot(S.tx - rec.gx, S.tz - rec.gz) > 0.17) { K.frost.free(rec.gf); rec.gf = -1; }
+      if (rec.gf < 0) { rec.gf = K.frost.add({ x: S.tx, z: S.tz, radius: Math.max(0.6, Math.min(7, S.r)), seed: rec.seed + 1 }); rec.gx = S.tx; rec.gz = S.tz; }
       if (L != null && !rec.landed) {                         // the eruption: a ring round the edge, one under each foe taken
         rec.landed = true; rec.spikes = [];
         const N = 7;
