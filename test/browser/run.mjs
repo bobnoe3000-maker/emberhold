@@ -49,6 +49,8 @@ function patient(b) {
   // M3 loop, Luminati's can't-start message and the render3d section, ask for it with &world=on)
   b.newContext = async (o) => { const c = await ctx(o); c.setDefaultTimeout(PATIENT); c.setDefaultNavigationTimeout(PATIENT);
     await c.addInitScript(() => { try { if (!sessionStorage.getItem('emberfall.world')) sessionStorage.setItem('emberfall.world', 'off'); if (!sessionStorage.getItem('emberfall.firstopen')) sessionStorage.setItem('emberfall.firstopen', 'off'); } catch { /* no storage */ } });   // (firstopen: the windows' first-open cards off for the flows; their own check turns them on)
+    // (LOOK=aaa: the whole suite with that look on, as the Developer menu stores it: flags.js; docs/aaa-look-proposal.md)
+    if (process.env.LOOK) await c.addInitScript((look) => { try { const k = 'emberfall.graphics'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k) || '{}'), look })); } catch { /* no storage */ } }, process.env.LOOK);
     return c; };   // (newPage makes its context through this)
   return b;
 }
@@ -1240,7 +1242,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
     await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
     const off = await flip();
-    check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
+    // (with LOOK=aaa the motion is on whatever the row says, but for ?motion=classic: settings.js motionArpg)
+    if (process.env.LOOK) console.log('SKIP motion: the menu\'s toggle, the AAA look on'); else check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
       on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
         && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
       JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
