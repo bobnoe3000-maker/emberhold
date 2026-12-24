@@ -16,7 +16,7 @@ import { GUST_GLSL } from './gust.js';
 
 export const WIND = look('land');
 /** how far a crown's tip goes, units (one is about 14 phone pixels along the wind): stirring at rest, leaning and shaking in a gust */
-export const SWAY = { rest: 0.04, lean: 0.3, shake: 0.06, leaf: 0.01, flutter: 0.036 };
+export const SWAY = { rest: 0.04, lean: 0.34, shake: 0.06, leaf: 0.01, flutter: 0.036 };
 const f = (x) => x.toFixed(4);
 
 /** a string's one piece swapped, or the build that moved it told @param {string} s @param {string | RegExp} a @param {string} b */
@@ -89,21 +89,21 @@ export function windCard(sprite) {
 }
 
 // ── the turf's sheen, in the splat's own shader (splat.js asks for it: windSheen gives its strings back as they were with the part off) ──
-/** the most a gust lights the turf */
-export const SHEEN = 0.07;
+/** the most a gust lights the turf (linear: about 7 % as seen) */
+export const SHEEN = 0.15;
 const SHEEN_V = `  vGust = uWindStrength > 0.0 ? emberGust( vSplW.xz, uTime, uWind ) * min( uWindStrength, 1.4 ) : 0.0;\n`;
 const SHEEN_MAP = /* glsl */ `
     // a gust over the turf: its blades' pale side, each texel's at its own moment (low: one even sheen)
     if ( vGust > 0.01 && uSplL[A].z > 0.1 ) {
       if ( uSplLow > 0.5 ) col.rgb *= 1.0 + ${f(SHEEN)} * vGust;
       else { float up = texelFetch( uSplW, ivec2( mod( vec2( px.x - px.y, floor( ( px.x + px.y ) / 3.0 ) ), ${'${WARP_N}'}.0 ) ), 0 ).a;
-        col.rgb *= 1.0 + 0.2 * smoothstep( 0.0, 0.3, vGust * 0.62 - up ); }
+        col.rgb *= 1.0 + 0.34 * smoothstep( 0.0, 0.3, vGust * 0.62 - up ); }
     }
     // and over snow, its loose top blown along the ground in long low wisps (low: none)
     else if ( vGust > 0.01 && uSplM[A].y > 0.5 && uSplLow < 0.5 ) {
       vec2 d = normalize( uWind + vec2( 1e-4, 0.0 ) ); float along = dot( vSplW.xz, d ), over = vSplW.z * d.x - vSplW.x * d.y;
       float wisp = textureLod( uSplW, vec2( along * 0.5 - uTime * 3.4, over * 3.2 + 0.7 * sin( along * 0.5 ) ) / ${'${WARP_U}'}, 0.0 ).b;
-      col.rgb = mix( col.rgb, vec3( 0.8, 0.86, 0.95 ), 0.34 * vGust * smoothstep( 0.52, 0.74, wisp ) );
+      col.rgb = mix( col.rgb, vec3( 0.8, 0.86, 0.95 ), 0.22 * vGust * smoothstep( 0.5, 0.8, wisp ) );
     }
 `;
 /**

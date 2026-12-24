@@ -15,7 +15,7 @@ const LEAF = [[1.12, 0.98, 0.8], [1.0, 0.95, 0.95], [0.86, 0.93, 1.16], [1.1, 0.
  */
 export function grown(K, x, z) {
   const i = Math.round(x * 8), j = Math.round(z * 8), w = hash2(i, j, 501), c = LEAF[Math.floor(hash2(i, j, 502) * LEAF.length)], l = 0.93 + 0.14 * hash2(i, j, 503);
-  const wide = 0.84 + 0.3 * w;   // (its height the other way: a narrow crown stands tall, a wide one lies low)
-  return { ...K, crown: K.crown * wide, flat: K.flat * (1.42 - 0.8 * (wide - 0.84) / 0.3 * 0.75), tint: K.tint.map((t, k) => t * c[k] * l) };
+  const wide = 0.84 + 0.3 * w;   // (no taller than it was, or its lowest leaves hang in the way of who walks under: a narrow crown stands, a wide one lies low)
+  return { ...K, crown: K.crown * wide, flat: K.flat * (1.02 - 0.5 * (wide - 0.84)) / wide, tint: K.tint.map((t, k) => t * c[k] * l) };
 }
 if (look('land')) Object.assign(globalThis, { __emberTree: grown });

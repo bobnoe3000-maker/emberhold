@@ -42,7 +42,7 @@ test('land: the rock never lies over ground the sim walks, stands waist high, an
       // a triangle's corners and middle: each on a walled cell (its corners a hair inside)
       for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3]]) {
         const x = a * g.pos[k] + b * g.pos[k + 3] + c * g.pos[k + 6] - m.x0, y = a * g.pos[k + 1] + b * g.pos[k + 4] + c * g.pos[k + 7], z = a * g.pos[k + 2] + b * g.pos[k + 5] + c * g.pos[k + 8] - m.z0;
-        if (y > 0.65) assert.equal(m.on[Math.floor(z * 2) * m.w + Math.floor(x * 2)], '1', `${kind}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
+        if (y > 0.3) assert.equal(m.on[Math.floor(z * 2) * m.w + Math.floor(x * 2)], '1', `${kind}: ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)}`);
         top = Math.max(top, y);
       }
       const n = Math.hypot(g.nor[k], g.nor[k + 1], g.nor[k + 2]); assert.ok(Math.abs(n - 1) < 1e-6);
@@ -58,9 +58,9 @@ test('land: the rock on every hill of the Heights, the Reach and the Tidemark; o
     const w = land(region), a = on(w, { region }), b = off(w, { region }), c = plain(w, { region });
     const ms = a.sprites.flatMap((/** @type {any} */ s) => s.massif || []); assert.equal(ms.length, n);
     assert.ok(!b.sprites.some((/** @type {any} */ s) => s.massif) && !c.sprites.some((/** @type {any} */ s) => s.massif)); assert.ok(!JSON.stringify(c.level).includes(HID));
-    // nothing knee high over a cell the sim walks
+    // nothing shin high over a cell the sim walks
     const walked = (x, z) => { const gx = a.origin.x + Math.floor(x * 2) + w.PAD, gy = a.origin.y + Math.floor(z * 2) + w.PAD; return w.blocked[gy * w.GW + gx] !== 1; };
-    let over = 0; for (const m of ms) { const g = buildMassif(m); for (let k = 0; k < g.pos.length; k += 3) if (g.pos[k + 1] > 0.65 && walked(g.pos[k], g.pos[k + 2])) over++; }
+    let over = 0; for (const m of ms) { const g = buildMassif(m); for (let k = 0; k < g.pos.length; k += 3) if (g.pos[k + 1] > 0.3 && walked(g.pos[k], g.pos[k + 2])) over++; }
     assert.equal(over, 0, region);
   }
 });

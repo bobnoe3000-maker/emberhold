@@ -71,25 +71,24 @@ function material(kind, textures) {
   MATS.set(kind, m); return m;
 }
 
-/** a level's massifs, a mesh each (a big one in quarters, so the camera and the shadow pass leave out what's off screen)
+/** the square of the land one mesh's hills stand in, units: about two in view, so a hill costs no draw of its own */
+const SPAN = 40;
+/** a level's massifs, those of a square of the land one mesh (what's off screen left out, by the camera and the shadow pass)
  *  @param {import('../../src/render3d/massifland.js').Massif[]} list @param {any} tm Luminati's TileMap */
 export function massifs(list, tm) {
-  const g = new THREE.Group(); g.name = 'ember:massifs';
-  for (const m of list) {
-    const b = buildMassif(m), mat = material(m.kind, tm.textures), n = b.pos.length / 9, parts = new Map(), SPAN = 16;
-    for (let t = 0; t < n; t++) { const k = m.w > 2 * SPAN || m.d > 2 * SPAN ? `${Math.floor((b.pos[t * 9] - m.x0) / SPAN)},${Math.floor((b.pos[t * 9 + 2] - m.z0) / SPAN)}` : ''; if (!parts.has(k)) parts.set(k, []); parts.get(k).push(t); }
-    for (const T of parts.values()) {
-      const P = new Float32Array(T.length * 9), N = new Int8Array(T.length * 12), U = new Float32Array(T.length * 6), C = new Uint8Array(T.length * 12), K = new Uint8Array(T.length * 3);
-      T.forEach((t, i) => { for (let v = 0; v < 3; v++) {
-        const s = t * 3 + v, o = i * 3 + v;
-        for (let c = 0; c < 3; c++) { P[o * 3 + c] = b.pos[s * 3 + c] + (c === 1 ? 1 : 0); N[o * 4 + c] = Math.round(127 * b.nor[s * 3 + c]); C[o * 4 + c] = Math.round(Math.min(1, b.shade[s] * (c === 2 ? 0.97 : 0.95)) * 255); }
-        U[o * 2] = b.uv[s * 2]; U[o * 2 + 1] = b.uv[s * 2 + 1]; C[o * 4 + 3] = 255; K[o] = Math.round(Math.max(0, Math.min(1, b.cover[s])) * 255);
-      } });
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-      geo.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); geo.setAttribute('cover', new THREE.BufferAttribute(K, 1, true));
-      const q = new THREE.Mesh(geo, mat); q.name = `ember:massif:${m.kind}`; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; g.add(q);
+  const g = new THREE.Group(), by = new Map(); g.name = 'ember:massifs';
+  for (const m of list) { const k = `${m.kind},${Math.floor((m.x0 + m.w / 4) / SPAN)},${Math.floor((m.z0 + m.d / 4) / SPAN)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(m); }
+  for (const ms of by.values()) {
+    const B = ms.map(buildMassif), n = B.reduce((s, b) => s + b.shade.length, 0);
+    const P = new Float32Array(n * 3), N = new Int8Array(n * 4), U = new Float32Array(n * 2), C = new Uint8Array(n * 4), K = new Uint8Array(n); let o = 0;
+    for (const b of B) for (let s = 0; s < b.shade.length; s++, o++) {
+      for (let c = 0; c < 3; c++) { P[o * 3 + c] = b.pos[s * 3 + c] + (c === 1 ? 1 : 0); N[o * 4 + c] = Math.round(127 * b.nor[s * 3 + c]); C[o * 4 + c] = Math.round(Math.min(1, b.shade[s] * (c === 2 ? 0.97 : 0.95)) * 255); }
+      U[o * 2] = b.uv[s * 2]; U[o * 2 + 1] = b.uv[s * 2 + 1]; C[o * 4 + 3] = 255; K[o] = Math.round(Math.max(0, Math.min(1, b.cover[s])) * 255);
     }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    geo.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); geo.setAttribute('cover', new THREE.BufferAttribute(K, 1, true));
+    const q = new THREE.Mesh(geo, material(ms[0].kind, tm.textures)); q.name = `ember:massif:${ms[0].kind}`; q.castShadow = q.receiveShadow = true; q.matrixAutoUpdate = false; g.add(q);
   }
   g.userData.dispose = () => { for (const q of g.children) /** @type {any} */ (q).geometry.dispose(); };
   return g;

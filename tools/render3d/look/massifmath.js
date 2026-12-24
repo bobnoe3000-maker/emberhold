@@ -16,11 +16,12 @@ import { hash2, tileNoise } from './groundmath.js';
 
 /** cell: a cell's size, block: a block's, units; dip: how steep the tops, and [x, z] the way they fall; lean: how far a side
  *  leans in a unit of height; crack: how deep between two blocks; break: how uneven the blocks' heights; horn: how much
- *  the high ones rise to a point; cover: how much lies on a top; ledge: and on a ledge */
+ *  the high ones rise to a point; cover: how much lies on a top; ledge: and on a ledge; shed:
+ *  how much of it a steep top lets go */
 export const ROCKS = {
-  snow: { cell: 1.35, block: 3.3, dip: 0.36, way: [-0.55, 0.85], lean: 0.14, crack: 0.5, break: 0.42, horn: 0.6, cover: 1, ledge: 0.55 },
-  slag: { cell: 1.45, block: 3.0, dip: 0.44, way: [0.35, 0.95], lean: 0.12, crack: 0.6, break: 0.5, horn: 0.5, cover: 0.76, ledge: 0.2 },
-  moor: { cell: 1.4, block: 3.4, dip: 0.26, way: [-0.3, 0.95], lean: 0.13, crack: 0.45, break: 0.42, horn: 0.2, cover: 0.95, ledge: 0.5 },
+  snow: { cell: 1.35, block: 3.3, dip: 0.36, way: [-0.55, 0.85], lean: 0.14, crack: 0.5, break: 0.42, horn: 0.6, cover: 1, ledge: 0.55, shed: 0.9 },
+  slag: { cell: 1.45, block: 3.0, dip: 0.44, way: [0.35, 0.95], lean: 0.12, crack: 0.6, break: 0.5, horn: 0.5, cover: 0.76, ledge: 0.2, shed: 2.4 },
+  moor: { cell: 1.4, block: 3.4, dip: 0.26, way: [-0.3, 0.95], lean: 0.13, crack: 0.45, break: 0.42, horn: 0.2, cover: 0.95, ledge: 0.5, shed: 1.6 },
 };
 
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -83,13 +84,16 @@ export function buildMassif(m) {
   const tri = (a, b, c, side) => {
     const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz); if (l < 1e-5) return;
     nx /= l; ny /= l; nz /= l; const hl = Math.hypot(nx, nz) || 1;
-    for (const p of [a, b, c]) { pos.push(p.x + m.x0, p.y, p.z + m.z0); nor.push(nx, ny, nz); shade.push(p.s * (1 + (side ? 0.13 : 0.07) * (nz - nx))); cover.push(side ? p.c : p.c * clamp(1.1 - (1 - ny) * 2.4, 0.5, 1.05)); if (side) uv.push((p.x * nz - p.z * nx) / hl + side, -p.y); else uv.push(p.x + m.x0, p.z + m.z0); }
+    for (const p of [a, b, c]) { pos.push(p.x + m.x0, p.y, p.z + m.z0); nor.push(nx, ny, nz); shade.push(p.s * (1 + (side ? 0.13 : 0.07) * (nz - nx))); cover.push(side ? p.c : p.c * clamp(1.1 - (1 - ny) * R.shed, 0.5, 1.05)); if (side) uv.push((p.x * nz - p.z * nx) / hl + side, -p.y); else uv.push(p.x + m.x0, p.z + m.z0); }
+  };
+  const clear = (x, z) => {   // (how far a point is from a walked cell, units; 9: none beside it)
+    let r = 9; const i = Math.floor(x * 2), j = Math.floor(z * 2);
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!on(i + a, j + b)) { const ex = Math.max((i + a) / 2 - x, x - (i + a + 1) / 2, 0), ez = Math.max((j + b) / 2 - z, z - (j + b + 1) / 2, 0); r = Math.min(r, Math.hypot(ex, ez)); }
+    return r;
   };
   const pull = (x, z, qx, qz) => {   // (a corner over a walked cell brought back toward its own seed until it's clear)
     for (let k = 0; k < 12; k++) {
-      let r = 9; const i = Math.floor(x * 2), j = Math.floor(z * 2);
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (!on(i + a, j + b)) { const ex = Math.max((i + a) / 2 - x, x - (i + a + 1) / 2, 0), ez = Math.max((j + b) / 2 - z, z - (j + b + 1) / 2, 0); r = Math.min(r, Math.hypot(ex, ez)); }
-      if (r >= 0.04) return [x, z, r];
+      const r = clear(x, z); if (r >= 0.05) return [x, z, r];
       x = lerp(x, qx, 0.14); z = lerp(z, qz, 0.14);
     }
     return [x, z, 0.04];
@@ -108,6 +112,12 @@ export function buildMassif(m) {
       P = next; if (P.length < 3) break;
     }
     if (P.length < 3) continue;
+    // (an edge that cuts over the corner of a walked cell bent round it: a corner more, pulled in as the others are)
+    P = P.flatMap((a, k) => {
+      const b = P[(k + 1) % P.length]; if (!a.n || a.n.b) return [a];
+      let t0 = 0, n = 0; for (let i = 1; i < 12; i++) { const x = lerp(a.x, b.x, i / 12), z = lerp(a.z, b.z, i / 12); if (clear(x, z) < 0.05) { t0 += i / 12; n++; } }
+      return n ? [a, { x: lerp(a.x, b.x, t0 / n), z: lerp(a.z, b.z, t0 / n), n: a.n }] : [a];
+    });
     // its corners: who meets there, what they share. A corner inside a block is on its top; one on a block's edge has a foot
     // in the crack, a ledge and a lip, the same three for every cell of the block that meets there
     const V = P.map((p) => {
@@ -147,10 +157,12 @@ function scree(m, on, far, tri, H2) {
   const W = m.w, D = m.d;
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const f = far[j * W + i]; if (!on(i, j) || f > 0.6) continue;
-    if (H2(i, j, 41) > 0.7) continue;
-    const x = (i + 0.5) / 2 + (H2(i, j, 42) - 0.5) * 0.12, z = (j + 0.5) / 2 + (H2(i, j, 43) - 0.5) * 0.12, s = 0.2 + 0.2 * H2(i, j, 44) * H2(i, j, 45) + (f > 0.55 ? 0.05 : 0), a0 = H2(i, j, 46) * 6.28, h = s * (0.9 + 1.0 * H2(i, j, 47)), n = 5, lo = [], hi = [];
-    for (let k = 0; k < n; k++) { const a = a0 + (k / n) * 6.283; let r = s * (0.8 + 0.35 * H2(i * 7 + k, j, 48)); for (let q = 0; q < 6 && !on(Math.floor((x + Math.cos(a) * r) * 2), Math.floor((z + Math.sin(a) * r) * 2)); q++) r *= 0.75;   // (never out over a walked cell)
-      lo.push({ x: x + Math.cos(a) * r, y: -0.05, z: z + Math.sin(a) * r, s: 0.55, c: 0 }); hi.push({ x: x + Math.cos(a) * r * 0.62, y: h * (0.7 + 0.5 * H2(i, j * 7 + k, 49)), z: z + Math.sin(a) * r * 0.62, s: 0.95, c: 0.35 }); }
+    if (H2(i, j, 41) > 0.86) continue;
+    const x = (i + 0.5) / 2 + (H2(i, j, 42) - 0.5) * 0.24, z = (j + 0.5) / 2 + (H2(i, j, 43) - 0.5) * 0.24, s = 0.2 + 0.2 * H2(i, j, 44) * H2(i, j, 45) + (f > 0.55 ? 0.05 : 0), a0 = H2(i, j, 46) * 6.28, h = Math.max(0.33, s * (0.9 + 1.1 * H2(i, j, 47))), n = 5, lo = [], hi = [];
+    // (its corners, and the edges between them, never out over a walked cell)
+    const rs = Array.from({ length: n }, (_, k) => s * (0.9 + 0.55 * H2(i * 7 + k, j, 48))), at = (k, r) => { const a = a0 + (k / n) * 6.283; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; };
+    for (let q = 0; q < 8; q++) { let ok = true; for (let k = 0; k < n; k++) { const e = (k + 1) % n, A = at(k, rs[k] + 0.03), E = at(e, rs[e] + 0.03); for (let t = 0; t < 4; t++) if (!on(Math.floor(2 * lerp(A[0], E[0], t / 4)), Math.floor(2 * lerp(A[1], E[1], t / 4)))) { rs[k] *= 0.84; rs[e] *= 0.84; ok = false; break; } } if (ok) break; }
+    for (let k = 0; k < n; k++) { const [lx, lz] = at(k, rs[k]), [tx, tz] = at(k, rs[k] * 0.62); lo.push({ x: lx, y: -0.05, z: lz, s: 0.55, c: 0 }); hi.push({ x: tx, y: h * (0.7 + 0.5 * H2(i, j * 7 + k, 49)), z: tz, s: 0.95, c: 0.35 }); }
     const c = { x, y: h * 1.08, z, s: 1, c: 0.55 };
     for (let k = 0; k < n; k++) { const b = (k + 1) % n; tri(c, hi[b], hi[k], 0); tri(hi[k], hi[b], lo[b], 0.7); tri(hi[k], lo[b], lo[k], 0.7); }
   }
