@@ -7,8 +7,11 @@
 // Read once, as the module loads: a part patches materials and levels as they're built, so a change reloads the page.
 // With a part off its code must not run at all: the shipped look stays byte for byte what it was.
 
-/** the parts, each a module of this folder */
-export const PARTS = ['light', 'ground', 'water', 'figures', 'world', 'fx', 'life'];
+// the parts, each a module (or a few) of this folder:
+//   light: tone, the key (outdoors and underground), its shadow · ground: the splat, steady texels, relief · water ·
+//   figures: their shader, contact shadow, build · deep: what lies round a dungeon's rooms · land: massifs, the gust on trees
+//   and cloth · fx: the fights' effects · life: capes, breath, the camera (and ?motion=arpg with it)
+export const PARTS = ['light', 'ground', 'water', 'figures', 'deep', 'land', 'fx', 'life'];
 
 const wanted = (() => {
   if (typeof location === 'undefined') return new Set();
