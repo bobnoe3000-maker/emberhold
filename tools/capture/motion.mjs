@@ -21,7 +21,7 @@
 // --after a=b: what the second page is, in place of motion=arpg (look=life: the AAA look's motion, docs/aaa-look-proposal.md),
 // --label its name on the film; the first page is always the game as it ships (look=classic, motion=classic). Four scenes at
 // the phone's whole frame, for those films: walk (Thornwick, down the road and back, turning), land (the Vale's overland: the
-// camera's lead), square (10 s stood in the square at dusk), boss (a boss comes on, and falls).
+// camera's lead), gust (5 s stood among the Greenwood's trees: the wind crossing), square (10 s stood in the square at dusk), boss (a boss comes on, and falls).
 // Needs ?dev (localhost): it serves the repo itself unless --base is given.
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -65,6 +65,7 @@ const S = {
   creatures: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=6&foes=golem,rat,spider&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
   walk: { q: 'scene=town&tod=dusk', secs: 9, hero: true, stick: 'walk' },
   land: { q: 'scene=overland&region=vale&tod=dusk', secs: 9, hero: true, stick: 'walk' },
+  gust: { q: 'scene=overland&region=greenwood&tod=day', secs: 5, warm: 1, at: [125, 105] },
   square: { q: 'scene=town&tod=dusk', secs: 10, warm: 1 },
   boss: { q: 'scene=stage&show=fx&site=barrows&floor=1&room=big&lv=5&boss=quartermaster&quiet=0', secs: 11, warm: 0, fell: 6.5 },
 };
@@ -124,6 +125,7 @@ for (const scene of SCENES) {
     if (scene === 'run') await page.evaluate(async () => { const sim = globalThis.__sim, { isWalkable } = await import('/src/sim/world.js'), f = { x: 53, y: 58 }, P = sim.state.player;
       let best = null; for (let r = 0; r < 8 && !best; r++) for (let a = 0; a < 16 && !best; a++) { const x = f.x + 0.5 + r * Math.cos(a * Math.PI / 8), y = f.y + 0.5 + r * Math.sin(a * Math.PI / 8); if (isWalkable(sim.world, x, y)) best = { x, y }; }
       if (best) { P.x = P.px = best.x; P.y = P.py = best.y; } for (let k = 0; k < 90; k++) globalThis.__frame(1000 / 60); });
+    if (sc.at) await page.evaluate(([x, y]) => { const P = globalThis.__sim.state.player; P.x = P.px = x; P.y = P.py = y; for (let k = 0; k < 90; k++) globalThis.__frame(1000 / 60); }, sc.at);
     if (sc.warm) await page.evaluate((n) => { for (let k = 0; k < n; k++) globalThis.__frame(1000 / 60); }, Math.round(sc.warm * 60));
     // the trace's hooks: the sim's blows, the hero's bones before
     await page.evaluate(() => {
