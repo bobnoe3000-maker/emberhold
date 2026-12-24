@@ -6437,6 +6437,8 @@ function lampsTo(n) {
   if (w) { w._sharedPool = np; w._wireLights(); }
   old.dispose();
 }
+/** a fire landing's light (renderer.js blasts) on one of the effect lights */
+const blastOn = (l, b, lamps) => l.set(b.x, game.tileMap.getHeight(b.x, b.z) + 1.6, b.z, { color: [2.0, 0.95, 0.32], intensity: 9 * b.k / (lamps ?? 1), distance: 7, decay: 1.6, flicker: 0.25 });
 // of the effect lights, Low shows the hero's wisp and the spells' light (wispSlots: theirs, found as they're taken); the
 // blast's flash and the spare go dark (each still taken and set: unseen)
 function showWisps() {
@@ -6684,7 +6686,7 @@ const LIFE = { body: [0.32, 0.85, 0.1], core: [0.75, 1.65, 0.25] }, WARD = [0.45
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), clamp01 = (u) => (u < 0 ? 0 : u > 1 ? 1 : u);
 /** a crystal's eruption (IceSpellFx riseAt): up to 1.15 at 55 % of its rise, settling to 1 */
 const riseAt = (u) => (u <= 0 ? 0 : u < 0.55 ? 1.15 * (1 - (1 - u / 0.55) ** 3) : u < 1 ? 1.15 - 0.15 * smooth((u - 0.55) / 0.45) : 1);
-let SK = null, spellLight = null;
+let SK = null, spellLight = null, spellLit = false;   // (spellLit: a spell holds its light this frame)
 const spellLive = new Map(), qp = {}, camDir = new THREE.Vector3();
 function spellKit() {
   if (SK || !game?.engine) return SK;
@@ -6789,6 +6791,7 @@ function placePitch(list, K, H, vx, vz) {
 }
 /** the frame's spells: start, animate, end @param {any[]} spells @param {number} dt @param {number} [lamps] @param {boolean} [fight] @param {any[]} [hazards] */
 function placeSpells(spells, dt, lamps, fight, hazards) {
+  spellLit = false;
   if (!SK && !fight && !spells.length) return;                // (made as the first fight starts: warmed before anyone casts)
   const K = spellKit(); if (!K) return;
   if (K.warmN > 0 && --K.warmN === 0) { K.crystals.unwarm(); K.frost.unwarm(); K.dome.unwarm(); K.blades.unwarm(); K.rocks.unwarm(); K.bells.unwarm(); K.quads.free(K.warmQuad); }
@@ -6917,8 +6920,9 @@ function placeSpells(spells, dt, lamps, fight, hazards) {
   }
   for (const [key, rec] of spellLive) if (!seen.has(key)) { freeSpell(rec); spellLive.delete(key); }
   { const lt = placePitch(hazards, K, H, vx, vz); if (lt && (!light || lt.k > light.k)) light = lt; }
+  spellLit = !!(light && light.k > 0.02);
   if (spellLight) {
-    if (light && light.k > 0.02) spellLight.set(light.x, H(light.x, light.z) + 1.4, light.z, { color: light.color, intensity: 2.6 * light.k / (lamps ?? 1), distance: 6.5, decay: 1.5, flicker: 0.08 });
+    if (spellLit) spellLight.set(light.x, H(light.x, light.z) + 1.4, light.z, { color: light.color, intensity: 2.6 * light.k / (lamps ?? 1), distance: 6.5, decay: 1.5, flicker: 0.08 });
     else spellLight.off();
   }
   if (K.domeOf && !spellLive.has(K.domeOf.key)) { K.dome.hide(); K.domeOf = null; }
@@ -7611,11 +7615,14 @@ const api = {
     if (blastLight) {
       const b = f.blast;
       const eye = gazeFlare > 0.01 ? pilgrimEye() : null;
-      if (b && b.k > 0.01) blastLight.set(b.x, game.tileMap.getHeight(b.x, b.z) + 1.6, b.z, { color: [2.0, 0.95, 0.32], intensity: 9 * b.k / (f.ambient?.lamps ?? 1), distance: 7, decay: 1.6, flicker: 0.25 });
+      if (b && b.k > 0.01) blastOn(blastLight, b, f.ambient?.lamps);
       else if (eye) blastLight.set(eye.x, eye.y, eye.z, { color: [2.0, 1.05, 0.4], intensity: 12 * gazeFlare / (f.ambient?.lamps ?? 1), distance: 9, decay: 1.4, flicker: 0.1 });   // (the gaze's flare: the eye lights the ground round him as it burns, v1.147)
       else blastLight.off();
     }
     placeSpells(f.spells || [], f.dt || 0, f.ambient?.lamps, !!(f.rings && f.rings.length), f.hazards);
+    // (Low keeps the blast's own light dark, showWisps: a Firebolt lit nothing on the phone. The spells' light, lit on Low
+    // and a fire landing's to borrow while no spell holds it: the same lights a pixel as before)
+    if (quality === 'low' && spellLight && !spellLit && f.blast && f.blast.k > 0.01) blastOn(spellLight, f.blast, f.ambient?.lamps);
     for (const g of ringPieces) g.visible = g.userData.ring === (f.ringOn || null);
     if (magmaMats.length) { magmaT += Math.min(0.1, f.dt || 0); for (const m of magmaMats) if (m.userData.u) m.userData.u.value = magmaT; }
     if (wetMats.length) { wetT += Math.min(0.1, f.dt || 0); for (const m of wetMats) if (m.userData.u) m.userData.u.value = wetT; }

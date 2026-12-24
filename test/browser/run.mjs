@@ -2284,6 +2284,17 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     check('render3d: on Luminati Frost Nova is its ice (crystals standing up, frost on the ground), Turn Undead, Mend and Bless its holy light, Cleave its spectral swords, Shield Wall its ward dome (and Arcane Ward its ring), with spell lights; a heavy blow\'s ring and a shot\'s lane on its ground; all of it gone after',
       looks.most.spells >= 5 && looks.most.dome === 1 && looks.most.blades >= 3 && looks.most.crystals >= 7 && looks.most.frost === 1 && looks.most.spellLight === 1 && looks.most.warns >= 1 && looks.most.lanes >= 1
         && Object.values(looks.after).every((n) => n === 0) && errs.length === 0, JSON.stringify(looks) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    // Quality Low, the phone's own (the AAA evaluation, 2026-12-24): a Firebolt lit nothing in the room there; and the sun's
+    // shadow box the size it's set, by its setter (the field alone was set: a wedge of the view's foot had no shadows)
+    const low = await p.evaluate(() => {
+      const s = globalThis.__sim, P = s.state.player, W = globalThis.__world3d.world, G = W.game, cam = G.lighting.sun.shadow.camera;
+      const lit = () => G.vfxLights._slots.filter((q) => q.handle.light.visible && q.handle.light.intensity > 0.5).length, most = () => { let n = 0; for (let i = 0; i < 6; i++) { globalThis.__frame(16.7); n = Math.max(n, lit()); } return n; };
+      W.settings({ quality: 'low' }); const before = most();
+      s.bus.emit('skill', { id: 'firebolt', at: 'land', cls: 'mage', by: P.id, x: P.x, y: P.y, tid: null, ally: false, tx: P.x + 2, ty: P.y, r: 0, reached: [], crit: false });
+      const blast = most(), shown = G.vfxLights._slots.filter((q) => q.handle.light.visible).length; W.settings({ quality: 'high' });
+      return { before, blast, shown, box: [cam.right, G.lighting.shadowExtent] };
+    });
+    check('render3d: on Quality Low a Firebolt lights the room by the spells\' light, no more effect lights shown than Low\'s two; the sun\'s shadow box as wide as it\'s set', low.blast > low.before && low.shown === 2 && low.box[0] === 34 && low.box[1] === 34, JSON.stringify(low));
     // the vermin (GDD v1.58, docs/creatures-proposal.md): the party in the Cutting until a grave rat is up, then frames until
     // it stands as its model, built in code (tools/actor-lab/creatures.js), not a KayKit man
     const rat = await p.evaluate(async () => {
