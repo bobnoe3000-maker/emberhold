@@ -18,7 +18,7 @@ const FROM = '    // depth bands: shallow teal rim', TO = '    alpha = max(alpha
 const BODY = /* glsl */ `
     // (a low red sun turned every water one maroon sheet: its light taken nearly white till full night, and its body
     // cooler the redder the light, which the haze and the grade over it still redden)
-    float warm = smoothstep(1.05, 1.9, irrUp.r / max(irrUp.b, 1e-3));
+    float warm = smoothstep(1.15, 2.2, uSunColor.r / max(uSunColor.b, 1e-3)) * (1.0 - smoothstep(0.55, 1.0, night));
     irrUp = lmNeutral(irrUp, 0.65 * (1.0 - smoothstep(0.55, 1.0, night)));
     // the body: seven steps from the shallows to the deep, broad slow patches over it
     float patchN = lmNoise(pc * 0.21 + vec2(t * 0.025, -t * 0.017)) * 0.6 + lmNoise(pc * 0.62 + vec2(-t * 0.03, t * 0.04) + 7.0) * 0.4;
@@ -26,7 +26,7 @@ const BODY = /* glsl */ `
     body = clamp(body + (patchN - 0.5) * 0.5 * body, 0.0, 1.0);
     body = clamp(floor(body * 7.0 + (lmBayer4(px) - 0.5) * 0.42 + 0.5) / 7.0, 0.0, 1.0);
     vec3 albedo = body < 0.34 ? mix(uC0, uC1, body / 0.34) : body < 0.67 ? mix(uC1, uC2, (body - 0.34) / 0.33) : mix(uC2, uC3, (body - 0.67) / 0.33);
-    albedo *= mix(1.4, 0.7, body) * mix(vec3(1.0), vec3(0.5, 1.04, 1.5), warm);
+    albedo *= mix(1.4, mix(0.7, 0.95, night), body) * mix(vec3(1.0), vec3(0.5, 1.04, 1.5), warm);
 
     // ripples: dashes along the flow, thick where the wind lies on the water and few between
     float rp = lmFlowRipple(pc, flow, t);
