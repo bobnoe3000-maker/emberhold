@@ -30,6 +30,8 @@ import { lineRuns } from '../sim/dresslines.js';
 import { CITY, BREACH, STATIONS, blocks as cityBlocks } from '../sim/solmere.js';
 import { CITY_PH } from './cityheights.js';
 import { DREAM_FIGURES, DREAM_GREEN } from '../sim/dream.js';
+import { lookPart } from './settings.js';   // (the AAA look, a PROTOTYPE)
+import { softBiome, settle, softLegend, shutPools } from './softland.js';
 const BREACH_X = [BREACH.x0, BREACH.x1];
 
 /** the most of ours a level takes each way: 128 of Luminati's */
@@ -419,7 +421,10 @@ function outdoor(w, region) {
   const C = crop(bx0, by0, bx1, by1, w.W / 2, w.H / 2), { x0, y0, W, D } = C;
   const X = (x) => r2((x - x0) / 2), Z = (y) => r2((y - y0) / 2);
   const tm = (x, y) => { const gx = x + w.PAD, gy = y + w.PAD; return gx >= 0 && gy >= 0 && gx < w.GW && gy < w.GH ? w.tmat[gy * w.GW + gx] : 0; };
-  const B0 = BIOMES[BIOME_OF[region] || 'grassland'], B = w.kind !== 'overland' && B0.town ? { ...B0, ...B0.town } : B0;   // (a biome's town: the Greenwood's Rookstead)
+  // (the AAA look's ground, a PROTOTYPE: the turf in patches, its lone islands settled, below, and the banks' ground marked soft: softland.js)
+  const softG = lookPart('ground') && region !== 'dream', softW = lookPart('water');
+  const B0 = BIOMES[BIOME_OF[region] || 'grassland'], B1 = w.kind !== 'overland' && B0.town ? { ...B0, ...B0.town } : B0;   // (a biome's town: the Greenwood's Rookstead)
+  const B = softG ? softBiome(B1, BIOME_OF[region] || 'grassland', w.kind !== 'overland') : B1;
   const tiles = grid(W, D, 'g'), heights = grid(W, D, '2');
   // (a biome's `litter`: the bare ground off the roads on the land, the Greenwood's drifts of leaves; the cells a road's
   // dirt or track runs over stay its road)
@@ -730,10 +735,13 @@ function outdoor(w, region) {
     }
   }
   const town = W * D <= 96 * 96;
+  if (softW && w.kind === 'overland') shutPools(tiles, heights);
+  if (softG) settle(tiles, heights);
   const level = frame({ name: w.name || 'Emberfall', W, D, tiles, heights, objects, spawn: { x: W / 2, z: D / 2, facing: 'down' },
     // (H2: the Heights' way down the Sol to Solmere is on the land's south edge, the camera's side: Luminati's outer pines
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
+  if (softW) softLegend(level);
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
 }
 
@@ -1074,6 +1082,7 @@ function city(w) {
   const sp = w.spawn || w.arrivals?.default || { x: 206.5, y: 222.5 };   // (the arrival: the scene's middle is the Dry Basin, no ground to stand on)
   const level = frame({ name: w.name || 'Solmere', W, D, tiles, heights, objects, spawn: { x: X(sp.x), z: Z(sp.y), facing: 'down' },
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: false, interior: false, batching: CITY_BATCHING } });
+  if (lookPart('water')) softLegend(level);   // (the AAA look: the harbour's mud flats slope into the water; the quay stands)
   return { level, sprites: [{ city: { pieces } }], figures: [], places, origin: { x: x0, y: y0 }, stats: { ...count, pieces: pieces.length, size: W * 1000 + D }, lots: lotStats, nooks };
 }
 
@@ -2600,6 +2609,7 @@ function coastDress(W, D, tiles, heights, open, looks, roomOf, add, trim, arches
     if (!shore(i, j)) continue;
     if (wet(i, j - 1)) push(`n|${j}`, i); if (wet(i - 1, j)) push(`w|${i}`, j); if (wet(i, j + 1)) push(`s|${j + 1}`, i); if (wet(i + 1, j)) push(`e|${i + 1}`, j);
   }
+  if (lookPart('water')) lines.clear();   // (the AAA look: a strand slopes into its sea, and the foam along any shore is the water's own)
   for (const [key, ts] of lines) {
     ts.sort((a, b) => a - b);
     const [side, c0] = key.split('|'), c = +c0, along = side === 'n' || side === 's', out = side === 'n' || side === 'w' ? -1 : 1, P = (t) => (along ? [t, c] : [c, t]);
@@ -2847,6 +2857,7 @@ function shoreLand(w, { W, D, tiles, heights, X, Z, add, sprites, inside }) {
     if (!sandy(tiles[j][i]) || wet(i, j)) continue;
     if (wet(i, j - 1)) push(`n|${j}`, i); if (wet(i - 1, j)) push(`w|${i}`, j); if (wet(i, j + 1)) push(`s|${j + 1}`, i); if (wet(i + 1, j)) push(`e|${i + 1}`, j);
   }
+  if (lookPart('water')) lines.clear();   // (the AAA look's shores: the sand itself slopes under the water, no shelf or surf laid on its edge)
   for (const [key, ts] of lines) {
     ts.sort((a, b) => a - b);
     const [side, c0] = key.split('|'), c = +c0, along = side === 'n' || side === 's', out = side === 'n' || side === 'w' ? -1 : 1, P = (t) => (along ? [t, c] : [c, t]);
@@ -4143,6 +4154,7 @@ function dungeon(w, o = {}) {
       : { timeOfDay: look.hour, border: 'none', outerScenery: false, godRays: false, interior: !look.open, backdrop: look.backdrop || '#040306', ...(look.water ? { harbour: true } : {}), ...(look.pass || look.rim ? { pass: true } : {}), ...(wet ? { wet: wetLook.wet } : {}), ...(coast ? { coast: true } : {}) },   // (open: the pass, under the sky)
     // (a channel's water still, its own colours: world.js wetAir)
     water: look.water ? { flow: [0.03, 0.05], reflect: 0.45, neutral: 0.7 } : wet && wet.deep ? { flow: [0.01, 0.02], reflect: 0.12, neutral: 0.5 } : coast ? COAST_WATER : null, waterLevel: look.water || coast ? DOCK_WL : wet && wet.deep ? WET_WL : 0.4 });   // (a harbour's water nearly still, the fog's colour in it: world.js harbourAir)
+  if (coast && lookPart('water')) softLegend(level, true);   // (the AAA look: a strand slopes into its sea)
   if (look.vents) vents(W, D, heights, open, add, look.vents);   // (the vault's and the deep forges' ember beds)
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));
   const uk = w.site === 'undervaults' ? UNDER_DIM(w.depth) * (UNDER_K[w.theme] || 1) : 1, lift = SITE_LIFT[w.site] || [1, 1, 1], ki = (i) => uk * lift[i];   // (T5: darker the deeper)
