@@ -41,7 +41,9 @@ function pieces(cur) {
     grade: { label: 'Sharpen, grain, colour fringe off', on: (w, st) => { const g = w.game.postfx.settings.grade; st.g = { sharpen: g.sharpen, grain: g.grain, chromaticAberration: g.chromaticAberration }; Object.assign(g, { sharpen: 0, grain: 0, chromaticAberration: 0 }); },
       off: (w, st) => { if (st.g) Object.assign(w.game.postfx.settings.grade, st.g); } },
     post: { label: 'All post passes off', on: (w) => { w.game.postfx.settings.enabled = false; }, off: (w) => { w.game.postfx.settings.enabled = true; } },
-    msaa: { label: 'Antialiasing off', on: (w, st) => { const pf = w.game.postfx; st.n = pf.samples; pf.samples = 0; pf._w = 0; }, off: (w, st) => { const pf = w.game.postfx; pf.samples = st.n ?? pf.samples; pf._w = 0; } },
+    // (PostFX reads its `samples` once, as it makes the target the scene is drawn into: the target's own is set, and the
+    // target let go so its buffers are made again. Till 2026-12-24 this set PostFX's alone and the row timed nothing)
+    msaa: { label: 'Antialiasing off', on: (w, st) => { const rt = w.game.postfx._sceneRT; st.n = rt.samples; rt.samples = 0; rt.dispose(); }, off: (w, st) => { const rt = w.game.postfx._sceneRT; if (st.n === undefined) return; rt.samples = st.n; rt.dispose(); } },
     shadow1k: shadowAt(1024),
     noshadow: { label: 'Shadows off', on: (w) => { w.game.engine.renderer.shadowMap.enabled = false; recompile(w.game); }, off: (w) => { w.game.engine.renderer.shadowMap.enabled = true; recompile(w.game); } },
     lights8: lamps('Lamp lights 8 (of 16)', 8),
