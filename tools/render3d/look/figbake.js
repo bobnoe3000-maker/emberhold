@@ -98,7 +98,7 @@ const smooth = (a, b, x) => { const u = clamp01((x - a) / (b - a)); return u * u
 export const seen = (l, e) => Math.pow(Math.max(0, l * e), 1 / 2.2);
 export const unseen = (d, e) => Math.pow(Math.max(0, d), 2.2) / Math.max(1e-3, e);
 /** the step a figure should stand over its ground: near twice a dark floor, a little over a bright one @param {number} d the ground, as seen */
-export const stepOver = (d) => 1.8 - 0.57 * smooth(0.12, 0.5, d);
+export const stepOver = (d) => 1.8 - 0.5 * smooth(0.12, 0.5, d);
 
 /**
  * the fill a figure is given so it stands its step over the ground, and what it's held to if the light alone puts it over
@@ -108,7 +108,7 @@ export const stepOver = (d) => 1.8 - 0.57 * smooth(0.12, 0.5, d);
  * @returns {{ fill: number, gain: number }} fill: times its own albedo; gain: ×
  */
 export function lightFor(o) {
-  const g = seen(o.ground, o.e), want = Math.max(o.least ?? 0.27, Math.min(0.72, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
+  const g = seen(o.ground, o.e), want = Math.max(o.least ?? 0.27, Math.min(0.76, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
   if (o.own > hi) return { fill: 0, gain: Math.max(0.5, hi / o.own) };
   // (a dark robe stays a dark robe: as much again as the sky gives it, no more, or enough to be seen by)
   const top = Math.max(1.3 * o.amb, unseen(0.62, o.e) / 0.14);

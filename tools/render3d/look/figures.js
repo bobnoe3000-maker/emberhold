@@ -404,7 +404,8 @@ export function figLight(f, a, o) {
   U.uFigF.value.set(Math.min(cap, shade.fill), Math.min(cap, sunny.fill), shade.gain, sunny.gain);
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
   const gd = seen(grd(0.7), e), want = Math.max(gd * stepOver(gd), 0.3);
-  U.uFigV.value.set((0.41 * tune.cap) / e, R.sat, unseen(Math.min(0.6, want * step), e) * 0.5, hot);
+  U.uFigV.value.set(((0.41 - 0.07 * Math.min(1, Math.max(0, (e - 1.2) / 1.4))) * tune.cap) / e,   // (lower where the hour is exposed up, dusk's and night's: their grade draws the lights further apart)
+     R.sat, unseen(Math.min(0.6, want * step), e) * 0.5, hot);
   // the edge light: the key's hue, a step over the figure's own value, a foe's leant to its ring's red
   const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim, foe = R === ROLES.foe || R === ROLES.elite || R === ROLES.boss, q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
   U.uFigRim.value.set(rim * (KEYC.r + ((R === ROLES.elite ? 1.9 : 1.7) - KEYC.r) * q), rim * (KEYC.g + ((R === ROLES.elite ? 0.85 : 0.72) - KEYC.g) * q), rim * (KEYC.b + ((R === ROLES.elite ? 0.3 : 0.6) - KEYC.b) * q));
