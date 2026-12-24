@@ -1574,11 +1574,13 @@ export function createRenderer(canvas, sim, input) {
   const floats = [];
   // numbers fan out: each new float near a recent one steps sideways/up so a melee doesn't stack them into mush
   // (key, kind: who a hit's number is over and which, for hitFloat; text that never folds has neither)
-  const addFloat = (x, y, text, color, size = 12, rise = 22, key = null, kind = null) => {
+  // (more: what the caller knows of it before it takes its place, look `fx`; the float given back, whether or not it was kept)
+  const addFloat = (x, y, text, color, size = 12, rise = 22, key = null, kind = null, more = /** @type {any} */ (null)) => {
     const t0 = clock(), busy = floats.filter((f) => t0 - f.t0 < 450 && Math.hypot(f.x - x, f.y - y) < 1.5).length;
-    floats.push({ x, y, text, color, size, rise, t0, jx: ((busy % 3) - 1) * 11 + (busy ? 0 : 0), jy: Math.floor(busy / 3) * 9 + (busy % 2) * 4, key, kind, w0: t0, last: t0, sum: 0, crit: false, base: 0, pop: 0 });
-    if (floats.length > 40) floats.shift();
+    const f = { x, y, text, color, size, rise, t0, jx: ((busy % 3) - 1) * 11 + (busy ? 0 : 0), jy: Math.floor(busy / 3) * 9 + (busy % 2) * 4, key, kind, w0: t0, last: t0, sum: 0, crit: false, base: 0, pop: 0, ...more };
+    floats.push(f); if (floats.length > 40) floats.shift();
     if (FXP) for (let i; (i = crowded(floats, x, y)) >= 0;) floats.splice(i, 1);   // (look `fx`: at most four together, over a boss or anyone: fxlook.js)
+    return f;
   };
   // who a blow or a heal landed on: the event carries where they stood, at once (the bus is synchronous), so the one there
   // (the party first for what the party took or was given, the foes first for what was dealt); null if nobody is
@@ -1593,7 +1595,7 @@ export function createRenderer(canvas, sim, input) {
   // another (overlayfit.js foldInto); what the party took (red), what it dealt and heals each their own
   const hitFloat = (kind, x, y, amount, crit) => {
     const now = clock(), key = unitAt(x, y, kind !== 'dealt'), i = foldInto(floats, key, kind, x, y, now);
-    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind); const f = floats[floats.length - 1]; f.sum = amount; f.crit = crit; if (FXP) f.jx = kind === 'dealt' ? 0 : kind === 'heal' ? -13 : 13; return; }   // (look `fx`: a lane a kind, so a heal never sits on a crit)
+    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind, { sum: amount, crit, ...(FXP ? { jx: kind === 'dealt' ? 0 : kind === 'heal' ? -13 : 13 } : {}) }); return; }   // (look `fx`: a lane a kind, so a heal never sits on a crit)
     const f = floats[i]; f.base += f.rise * Math.min(1, (now - f.t0) / 900);
     f.t0 = f.last = f.pop = now; f.x = x; f.y = y; f.sum += amount; f.crit = f.crit || crit;
     f.text = hitText(kind, f.sum, f.crit, shortNum); const L = hitLook(kind, f.crit); f.color = L[0]; f.size = L[1];
@@ -1602,7 +1604,7 @@ export function createRenderer(canvas, sim, input) {
   // no name again within NAME_GAP s
   const nameFloat = (x, y, name) => {
     const t0 = clock(), p = sim.state.player, own = Math.hypot(x - p.x, y - p.y) < 0.01; if (t0 - (fxName.get(name) ?? -1e9) < NAME_GAP * 1000) return; fxName.set(name, t0);
-    addFloat(x, y, name, own ? '#f0c070' : '#a89c86', own ? 12 : 11, 0, null, null); const f = floats[floats.length - 1]; if (f && f.text === name) { f.foot = true; f.dim = own ? 1 : 0.85; f.jx = 0; f.rank = own ? 1.5 : 1; }
+    addFloat(x, y, name, own ? '#f0c070' : '#a89c86', own ? 12 : 11, 0, null, null, { foot: true, dim: own ? 1 : 0.85, jx: 0, rank: own ? 1.5 : 1 });
   };
   // a chest's gold rises off it, gilt; gear follows as its own beam and card (sheet.js)
   sim.bus.on('chestOpened', (c) => addFloat(c.x, c.y, '+' + c.gold + ' gold', '#ffd070', 11, 32));

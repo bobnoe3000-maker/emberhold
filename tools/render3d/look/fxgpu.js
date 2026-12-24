@@ -225,7 +225,7 @@ void main() {
     float n = texture2D(uN, vec2(u * 0.42 + vR.w, v * 0.55 + vR.w * 1.7)).r, edge = smoothstep(0.25, 0.97, v) * smoothstep(0.0, 0.5, v), lip = smoothstep(0.88, 0.95, v) * smoothstep(1.0, 0.975, v);
     float body = (1.0 - u) * (1.0 - u) * (0.1 + 0.9 * edge) * smoothstep(1.0, 0.985, v), a = body * smoothstep(u * 1.3 - 0.2, u * 1.3 + 0.25, n + edge * 0.3);
     float h = clamp(lip * (1.0 - u * 1.5) + edge * 0.45 * (1.0 - u), 0.0, 1.0);
-    o = vec4(ramp(vC.rgb, h) * (0.4 + 2.0 * h) * a * vC.a * uE, a * 0.26 * min(1.0, vC.a));
+    o = vec4(ramp(vC.rgb, h * 0.72) * (0.4 + 1.35 * h) * a * vC.a * uE, a * 0.26 * min(1.0, vC.a));
   } else {
     float x = abs(v - 0.5) * 2.0, n = texture2D(uN, vec2(u * 0.6 + vR.w, v * 0.35 + vR.w)).r, w = (1.0 - u * 0.85) * smoothstep(-0.02, 0.1, u), a = smoothstep(w, w * 0.1, x) * (1.0 - u) * smoothstep(u * 1.1 - 0.3, u * 1.1 + 0.1, n + 0.25);
     float h = clamp((1.0 - x) * (1.0 - u * 1.6), 0.0, 1.0);

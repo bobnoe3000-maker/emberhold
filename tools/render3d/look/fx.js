@@ -28,7 +28,7 @@ export const COL = {
 
 let kit = /** @type {any} */ (null), game = /** @type {any} */ (null), T = 0, warned = false, screenU = 100, low = false, nth = 0, frame = 0;
 const cover = createCover(), figs = new Map(), trails = new Map(), carried = new Map(), burning = new Map(), bolts = new Map();
-const tune = { gain: 1, amb: 1 };
+const tune = { gain: 1, amb: 1, load: 0 }; let hero = /** @type {number[] | null} */ (null);
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
 let flash = { k: 0, x: 0, z: 0, col: COL.fire };
 /** the ground's height @param {number} x @param {number} z */
@@ -38,8 +38,9 @@ export const isLow = () => low;
 export const isWarned = () => warned;
 export const seedNext = () => (nth = (nth + 1) % 997) / 997 + 0.013;
 
-/** the batches in the scene, and their programs compiled with the level's own (world.js warmOurs) @param {any} g */
-export function fxWarm(g) { if (!FX) return; game = g; ready(); kit.warm(true); }
+/** the batches in the scene, at the quality they'll be drawn in, and their programs compiled with the level's own (world.js
+ *  warmOurs), not in the first fight @param {any} g @param {string} quality */
+export function fxWarm(g, quality) { if (!FX) return; game = g; low = quality === 'low'; if (ready()) kit.warm(true); }
 function ready() {
   const scene = game?.engine?.scene; if (!scene) return false;
   if (kit && kit.low !== low) { kit.dispose(); kit = null; }
@@ -69,7 +70,7 @@ export function fxBegin(g, f) {
   // a warning up near the hero: a heavy blow, a lane, a boss's tell (Lucan's song is no blow)
   const near = (o) => !f.hero || Math.hypot((o.tx ?? o.x) - f.hero[0], (o.tz ?? o.z) - f.hero[1]) < 6;
   warned = (f.warns || []).some((w) => w.heavy && !(w.hit > 0) && near(w)) || (f.tells || []).some((t) => t.kind !== 'canticle' && !(t.hit > 0) && near(t));
-  frame++; flash.k *= Math.exp(-(f.dt || 0) / 0.09);
+  frame++; hero = f.hero; flash.k *= Math.exp(-(f.dt || 0) / 0.09);
 }
 
 // ── the pieces every effect is made from ──────────────────────────────────────────────────────────────────────────────
@@ -332,7 +333,7 @@ function carry(list, crystals) {
     c.seen = T; c.x = h.x; c.z = h.z; const y0 = H(h.x, h.z) + (h.air || 0), big = h.big || 1;
     if (h.ward > 0) {
       if (!c.ward) c.wardAt = T; c.ward = h.ward; const t = T - c.wardAt, grow = Math.min(1, t / 0.16), pop = Math.exp(-Math.max(0, t - 0.12) / 0.16) * (t > 0.1 ? 1 : t / 0.1), hit = Math.min(1, (T - c.hitAt) / 0.34);
-      card({ hold: true, kind: KIND.shell, x: h.x, y: y0 + 0.98 * big, z: h.z, s: (0.8 + 0.06 * (1 - grow)) * big, as: 1.36, heat: (0.8 / Math.sqrt(Math.max(1, wards * 0.7)) + 1.25 * pop) * (warned ? 0.8 : 1) * (0.35 + 0.65 * grow), dens: hit, seed: c.hitA, col: COL.arcane, bias: 1.4, gy: y0 });
+      card({ hold: true, kind: KIND.shell, x: h.x, y: y0 + 0.98 * big, z: h.z, s: (0.8 + 0.06 * (1 - grow)) * big, as: 1.36, heat: (0.8 / Math.sqrt(Math.max(1, wards * 0.7)) + 1.0 * pop) * (warned ? 0.8 : 1) * (0.35 + 0.65 * grow), dens: hit, seed: c.hitA, col: COL.arcane, bias: 1.4, gy: y0 });
       mark({ hold: true, kind: MARK.pool, x: h.x, z: h.z, r: 0.66 * big, col: COL.arcane, amp: 0.34 + 0.8 * pop, prog: 1, age: t, life: 1 });
     } else c.ward = 0;
     if (h.frozen > 0) {
@@ -357,6 +358,16 @@ function carry(list, crystals) {
 }
 function thaw(c, crystals) { for (const q of c.ice) crystals.free(q); c.ice = null; const y = H(c.x, c.z) + 0.55; shards({ x: c.x, y, z: c.z, n: count(10), speed: 2, up: 2.2, s: 0.085, col: COL.ice, heat: 0.35, life: 0.7 }); dust({ x: c.x, y, z: c.z, n: 2, speed: 0.7, s0: 0.15, s1: 0.45, col: COL.ice, dens: 0.34 }); }
 
+/** the Frame test's row (render3d/frametest.js 'fight'; settings({ fx: { load: 1 } })): what a fight's peak asks of the
+ *  screen, held round the hero while it's timed: fire over a fifth of it, three wards, holy ground, rime and four blades */
+function rehearse(x, z) {
+  const y = H(x, z), R = Math.sqrt(screenU * COVER.low / (Math.PI * 8 * 0.7));
+  for (let i = 0; i < 8; i++) { const a = i * 0.785; card({ hold: true, kind: i % 3 ? KIND.fire : KIND.dust, x: x + Math.cos(a) * 1.6, y: y + 1, z: z + Math.sin(a) * 1.6, s: R / 0.9, age: (T * 0.7 + i * 0.13) % 0.8, life: 1, heat: i % 3 ? 1 : 0, dens: 0.6, col: i % 3 ? COL.fire : COL.dust, seed: i * 1.3 }); }
+  for (let i = 0; i < 3; i++) card({ hold: true, kind: KIND.shell, x: x + i - 1, y: y + 1, z: z - i + 1, s: 0.8, as: 1.36, heat: 0.8, dens: 1, col: COL.arcane, bias: 1.4 });
+  mark({ hold: true, kind: MARK.glyph, x, z, r: 2, col: COL.holy, amp: 0.6, age: T % 60, life: 1 }); mark({ hold: true, kind: MARK.frost, x: x + 1.5, z, r: 2, col: COL.ice, amp: 1, age: 1, life: 1, seed: 1 });
+  for (let i = 0; i < 4; i++) crescent({ x, z, y: y + 0.6 + 0.2 * i, a: T * 6 + i * 1.57, half: 1.2, r0: 0.9, r1: 1.8, col: COL.steel, gain: 1.2 });
+}
+
 /** the frame's end. Returns a light for the floor and the people when no spell holds one: { x, z, k, color } or null
  * @param {{ ev?: any[], bolts?: any[], holds?: any[] }} f @param {any} crystals Luminati's ice, the spells' own batch (or null before the first fight) */
 export function fxEnd(f, crystals) {
@@ -365,6 +376,7 @@ export function fxEnd(f, crystals) {
   if ((f.bolts && f.bolts.length) || bolts.size) flyBolts(f.bolts || []);
   if ((f.holds && f.holds.length) || carried.size || burning.size) carry(f.holds || [], crystals);
   for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i], u = (T - r.from) / r.life; if (u >= 1 || u < 0) { rings.splice(i, 1); continue; } ring({ ...r, u }); }
+  if (tune.load && hero) rehearse(hero[0], hero[1]);
   buildRibbons(); kit.flush();
   if (figs.size > 160 || !(frame % 600)) for (const [k, q] of figs) if (q.n !== frame) figs.delete(k);
   return flash.k > 0.03 ? { x: flash.x, z: flash.z, k: flash.k, color: [flash.col[0] * 1.9, flash.col[1] * 1.9, flash.col[2] * 1.9] } : null;

@@ -6419,7 +6419,7 @@ function dropDepthPrimer() { if (depthPrimer) { depthPrimer.dispose(); depthPrim
 async function warmOurs() {
   if (!game?.engine) return;
   const t0 = performance.now();
-  if (FX) fxWarm(game);
+  if (FX) fxWarm(game, quality);
   try {
     await game._compileScene();
     const tc = performance.now();

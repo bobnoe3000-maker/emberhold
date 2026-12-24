@@ -21,7 +21,8 @@
 // --after a=b: what the second page is, in place of motion=arpg (look=life: the AAA look's motion, docs/aaa-look-proposal.md),
 // --label its name on the film; the first page is always the game as it ships (look=classic, motion=classic). Four scenes at
 // the phone's whole frame, for those films: walk (Thornwick, down the road and back, turning), land (the Vale's overland: the
-// camera's lead), square (10 s stood in the square at dusk), boss (a boss comes on, and falls).
+// camera's lead), square (10 s stood in the square at dusk), boss (a boss comes on, and falls). And spells: a mage, a cleric and a fighter
+// with their loudest skills in play, close up (look=fx).
 // Needs ?dev (localhost): it serves the repo itself unless --base is given.
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -63,6 +64,8 @@ const S = {
   // from 5 s in); the code-built creatures and the golem taking blows and falling, close up
   dodge: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=12&foes=wickwife&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
   creatures: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=6&foes=golem,rat,spider&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
+  // (the AAA look's effects) a mage, a cleric and a fighter at 24 with their loudest in play, close up
+  spells: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=24&skill=firebolt,frost_nova,flare,arcane_ward,consecrate,judgement,cleave', secs: 12, warm: 1.5, crop: [W / 2, H / 2] },
   walk: { q: 'scene=town&tod=dusk', secs: 9, hero: true, stick: 'walk' },
   land: { q: 'scene=overland&region=vale&tod=dusk', secs: 9, hero: true, stick: 'walk' },
   square: { q: 'scene=town&tod=dusk', secs: 10, warm: 1 },

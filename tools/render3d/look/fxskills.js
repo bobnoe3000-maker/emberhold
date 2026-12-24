@@ -109,7 +109,7 @@ export const FXS = {
     if (L == null) { wind(S, rec, COL.arcane); return null; }
     const x = S.tx, z = S.tz, y = H(x, z) + 0.9;
     if (at(rec, 'in', L, 0)) { const s = seedNext(), n = count(16); for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, d = 1.15 + 0.35 * rnd(s, i), h = (rnd(s, i + 20) - 0.35) * 1.5, li = 0.2 + 0.08 * rnd(s, i + 40); card({ kind: KIND.spark, x: x + Math.cos(a) * d, y: y + h, z: z + Math.sin(a) * d, vx: -Math.cos(a + 0.5) * d / li * 0.85, vy: -h / li * 0.8, vz: -Math.sin(a + 0.5) * d / li * 0.85, g: 0, drag: 0, life: li, s0: 0.034, s1: 0.02, as: 0.06, heat: 1.05, col: COL.arcane, bias: 1.2, gy: -99 }); } }
-    if (at(rec, 'shut', L, 0.17)) card({ kind: KIND.glow, x, y, z, life: 0.24, s0: 0.8, s1: 1.25, heat: 0.85, dens: 0.05, col: COL.arcane, bias: 1.5 });
+    if (at(rec, 'shut', L, 0.17)) card({ kind: KIND.glow, x, y, z, life: 0.24, s0: 0.85, s1: 1.35, heat: 0.6, dens: 0.05, col: COL.arcane, bias: 1.5 });
     if (L < 0.45) ring({ x, z, r: 1.15, u: L / 0.45, col: COL.arcane, amp: 1.1, seed: 0.1 });
     return lit(S, 1.9 * Math.exp(-Math.abs(L - 0.17) / 0.2), ARC);
   },

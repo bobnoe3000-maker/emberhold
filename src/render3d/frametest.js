@@ -60,6 +60,8 @@ function pieces(cur) {
     // (and what its two more lamps on Quality low cost, and the sun parted through cloud: look/light.js)
     lights3: lamps('Lamp lights 3 (of Low\'s 5)', 3),
     nosun: { label: 'Sun through cloud off', on: (w) => w.settings({ light: { sun: [0, 0, 0, 0] } }), off: (w) => w.settings({ light: { sun: undefined } }) },
+    // (the AAA look's effects, ?look=fx: a fight's peak held round the hero, look/fx.js rehearse: the one row that costs more, not less)
+    fight: { label: 'A fight\'s effects at their peak', on: (w) => w.settings({ fx: { load: 1 } }), off: (w) => w.settings({ fx: { load: 0 } }) },
     nolights: lamps('No lamp lights', 0),
     cover: hideBy('Grass and flowers off', (o) => o.name === 'GroundDetail'),
     edges: hideBy('Ground edges off (fringe, brim, skirt)', (o) => /^(fringe|brim|skirt):/.test(o.name)),
@@ -94,7 +96,7 @@ export function variants(cur, set = 'focus') {
   // few lamps keep most of it, and whether a sharp-edged shadow is the shadow's cost
   const light = ['grade', 'bloom', 'edges', 'trees'];
   if (set === 'focus') return [
-    one('base'), one('qhigh'), one('qlow'), one('qhigh'), one('qlow'), ...(lookPart('light') ? [one('contact'), one('lights3'), one('nosun')] : []),
+    one('base'), one('qhigh'), one('qlow'), one('qhigh'), one('qlow'), ...(lookPart('light') ? [one('contact'), one('lights3'), one('nosun')] : []), ...(lookPart('fx') ? [one('fight')] : []),
     { id: 'base2', label: 'As it is (again)', on: () => {}, off: () => {} },
   ];
   if (set === 'lamps') return [
