@@ -42,7 +42,7 @@ import { screenDirToWorld } from './render/iso.js';
 import { createAudio } from './audio/engine.js';
 import { createListener } from './audio/listen.js';
 import { holdWeather } from './render/weatherfx.js';
-import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg } from './render3d/settings.js';
+import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg, lookAaa } from './render3d/settings.js';
 import { createFpsMeter } from './ui/fps.js';
 import { createFrameTest } from './ui/frametest.js';
 import { createAccount, loadOnline } from './net/account.js';
@@ -292,6 +292,15 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
     const q = new URLSearchParams(location.search);
     if (!q.has('rules')) { location.reload(); return; }
     q.delete('rules'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
+  } },
+  // (a PROTOTYPE, the owner, 2026-12-24) the AAA look (docs/aaa-look-proposal.md), kept on this device as the motion is: its
+  // materials and levels are built as the page loads, so a change saves the slot and reloads, the URL's own ?look= dropped
+  look: { on: lookAaa(), set: async (/** @type {boolean} */ on) => {
+    if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
+    writeGraphics({ look: on ? 'aaa' : 'classic' });
+    const q = new URLSearchParams(location.search);
+    if (!q.has('look')) { location.reload(); return; }
+    q.delete('look'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
   } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));
