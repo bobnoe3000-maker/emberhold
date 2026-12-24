@@ -207,7 +207,7 @@ void main() {
 void main() {
   vec3 N = normalize( vN ); if ( ! gl_FrontFacing ) N = - N;
   float form = 0.55 + 0.65 * clamp( dot( N, vec3( -0.42, 0.62, 0.66 ) ) * 0.7 + 0.3, 0.0, 1.0 ), rim = smoothstep( 0.35, 0.9, 1.0 - clamp( N.z, 0.0, 1.0 ) );
-  float t = dot( N, vec3( -0.47, 0.6, 0.65 ) ); form = mix( form, 0.36 + 0.9 * smoothstep( 0.5, 0.92, t ) + 0.8 * smoothstep( 0.9, 0.98, t ), vM );
+  float t = dot( N, vec3( -0.47, 0.6, 0.65 ) ); form = mix( form, 0.56 + 0.8 * smoothstep( 0.5, 0.92, t ) + 0.8 * smoothstep( 0.9, 0.98, t ), vM );
   gl_FragColor = vec4( uLit.x * ( vC * form + 0.03 ) + uTint.rgb * ( 0.06 + rim ), uTint.a * mix( 0.36, 1.0, smoothstep( -0.95, -0.1, vH * uLit.y ) ) );   // (fainter toward his shins: the post stays a post, standing before him)
 }` });
 const seeDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
@@ -294,7 +294,7 @@ const LAST = /* glsl */ `{
 		#ifndef FIG_LOW
 		float lk = max( dot( n, normalize( uFigLamp.xyz + vec3( 0.0, 0.0, 0.8 ) ) ), 0.0 ); met += mc * mc * uFigLampC / S * smoothstep( 0.88, 0.99, lk ) * 0.8;
 		#endif
-		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.7 - 4.5 * uFigV.z, 0.0, 1.0 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
+		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.7 - 4.5 * uFigV.z, 0.0, 0.55 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
 		outgoingLight = met + uFigRim * 0.6 * edge * smoothstep( -0.05, 0.65, side ) * ( 0.4 + 0.6 * sunny ) + figFill * uFigAdd;
 	}
 	// a blow landing, a wind-up: over whatever it stands at, so a pale thing's flash is still one
@@ -422,8 +422,8 @@ export function figLight(f, a, o) {
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
   const gd = seen(grd(0.7), e), want = Math.max(gd * stepOver(gd), 0.3);
   const late = Math.min(1, Math.max(0, (e - 1.2) / 1.4));       // (whites held lower where the hour is exposed up, dusk's and night's: their grade draws the lights further apart)
-  U.uFigV.value.set((0.49 - 0.09 * late) * tune.cap / e, R.sat * (1 - 0.3 * F.bulk), 0.38 - 0.24 * late, (1.08 - 0.34 * late) * tune.cap * (1 - 0.5 * gone) / e);
-  { const S = (v) => unseen(Math.min(0.77, seen(v, e) * 1.22) * tune.metal * (foe ? 0.92 : 1), e); U.uFigT.value.set(shade.want, sunny.want, S(shade.want), S(sunny.want)); }   // (steel's own: its dark body is held down however bright the ground, its lights carry it)
+  U.uFigV.value.set((0.49 - 0.09 * late) * tune.cap / e, R.sat * (1 - 0.3 * F.bulk), 0.38 - 0.22 * late, (1.08 - 0.26 * late) * tune.cap * (1 - 0.5 * gone) / e);
+  { const S = (v) => unseen(Math.min(0.77, seen(v, e) * (1.22 + 0.08 * late)) * tune.metal * (foe ? 0.92 : 1), e); U.uFigT.value.set(shade.want, sunny.want, S(shade.want), S(sunny.want)); }   // (steel's own: its dark body is held down however bright the ground, its lights carry it)
   const hit = Math.min(1, o.fl * 2.8) * unseen(Math.min(0.92, want * step * 1.35 + 0.22), e); U.uFigFl.value.set(hit, hit * 0.93, hit * 0.82, o.wn * 0.9 / Math.max(0.7, e));
   // the edge light: the key's hue, a step over the figure's own value, a foe's leant to its ring's red
   const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim * (1 - gone), q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
@@ -442,7 +442,7 @@ export function figLight(f, a, o) {
   if (one) {
     const see = R.see && F.bulk < 0.4 && (R === ROLES.hero || a.see) && o.op > 0.6 && !(a.mo && a.mo.fell >= 0); one.userData.see = !!see; one.userData.cast = f.sh;
     const s = one.material.uniforms; s.uAt.value.set(P.x, y + (a.air || 0) + tall * 0.5, P.z, 0.35 + 0.42 * Math.max(1, F.w * o.k / 0.5));
-    if (see) { const c = R === ROLES.hero ? SEE.hero : R === ROLES.elite ? SEE.elite : SEE.foe, v = 0.34 * tune.see; s.uTint.value.set(c[0] * v / e, c[1] * v / e, c[2] * v / e, 0.7); s.uLit.value.y = 1.8 / tall; s.uLit.value.x = unseen(Math.max(0.42, want), e) / Math.max(0.12, F.T.alb) * tune.see; }
+    if (see) { const c = R === ROLES.hero ? SEE.hero : R === ROLES.elite ? SEE.elite : SEE.foe, v = 0.46 * tune.see; s.uTint.value.set(c[0] * v / e, c[1] * v / e, c[2] * v / e, 0.8); s.uLit.value.y = 1.8 / tall; s.uLit.value.x = unseen(Math.max(0.42, want), e) / Math.max(0.12, F.T.alb) * tune.see; }
   }
   stand(f, a, o, y);
 }
