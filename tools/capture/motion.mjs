@@ -4,7 +4,7 @@
 // a frame every 1/fps s of the phone's 390 × 844 at --dpr, side by side and labelled, made into an H.264 MP4.
 //
 //   node tools/capture/motion.mjs [run,fight,deaths,idle | all] [--video] [--fps 30] [--dpr 2] [--secs N] [--base url]
-//        [--out dir] [--query a=b] [--sheet] [--modes before,after] [--remeasure] [--burst from:step:n[:x,y,w,h] --name n]
+//        [--after a=b] [--label text] [--out dir] [--query a=b] [--sheet] [--modes before,after] [--remeasure] [--burst from:step:n[:x,y,w,h] --name n]
 //
 // The scenes: run (Thornwick's square: the hero steered east, reversed, turned, swept round a curve and let go), fight (the
 // Old Barrows on the Stage: fighter, rogue and cleric at 4, their skills in play, against the Ashbound's pack, minions, a
@@ -18,6 +18,10 @@
 //   slip: a planted foot's drift along the floor, CSS px per stride (the hero's run);
 //   impact: for each swing, the weapon hand's fastest moment (relative to the body) less the sim's blow (its 'hit' event), ms;
 //     the share within ±25 ms; the strike's speed over the wind-up's (the median: above 1, the blow is the swing's snap).
+// --after a=b: what the second page is, in place of motion=arpg (look=life: the AAA look's motion, docs/aaa-look-proposal.md),
+// --label its name on the film; the first page is always the game as it ships (look=classic, motion=classic). Four scenes at
+// the phone's whole frame, for those films: walk (Thornwick, down the road and back, turning), land (the Vale's overland: the
+// camera's lead), square (10 s stood in the square at dusk), boss (a boss comes on, and falls).
 // Needs ?dev (localhost): it serves the repo itself unless --base is given.
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -29,7 +33,7 @@ import { chromium } from 'playwright';
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SCENES = (args[0] && !args[0].startsWith('--') ? args[0] : 'all') === 'all' ? ['run', 'fight', 'deaths', 'idle', 'dodge', 'creatures'] : args[0].split(',');
-const MODES = opt('--modes', 'before,after').split(','), FPS = +opt('--fps', 30), DPR = +opt('--dpr', 2), VIDEO = has('--video'), SHEET = has('--sheet'), QUERY = opt('--query', '');
+const MODES = opt('--modes', 'before,after').split(','), FPS = +opt('--fps', 30), DPR = +opt('--dpr', 2), VIDEO = has('--video'), SHEET = has('--sheet'), QUERY = opt('--query', ''), AFTER = opt('--after', 'motion=arpg'), LABEL = opt('--label', `?${AFTER}`);
 const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/motion'))), FFMPEG = process.env.FFMPEG || '/usr/bin/ffmpeg';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
 let srv = null, base = opt('--base');
@@ -58,9 +62,15 @@ const S = {
   // from 5 s in); the code-built creatures and the golem taking blows and falling, close up
   dodge: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=12&foes=wickwife&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
   creatures: { q: 'scene=stage&show=fx&site=barrows&floor=0&room=big&lv=6&foes=golem,rat,spider&quiet=0', secs: 10, warm: 3, crop: [W / 2, H / 2] },
+  walk: { q: 'scene=town&tod=dusk', secs: 9, hero: true, stick: 'walk' },
+  land: { q: 'scene=overland&region=vale&tod=dusk', secs: 9, hero: true, stick: 'walk' },
+  square: { q: 'scene=town&tod=dusk', secs: 10, warm: 1 },
+  boss: { q: 'scene=stage&show=fx&site=wickham_keep&floor=1&room=big&lv=8&boss=redhand_captain&quiet=0', secs: 12, warm: 0, fell: 6 },
 };
 // the run's stick, in the sim's axes (+x, +y: screen right-down and left-down): [from s, to s, x, y] (a curve: a turning stick)
 const R2 = Math.SQRT1_2;
+// (walk: off along the road, back on itself, a square turn, round a wide curve, stop, a short step on)
+const WALK = [[0.6, 2.2, R2, -R2], [2.2, 3.6, -R2, R2], [3.6, 4.6, -R2, -R2], [4.6, 7, 'curve'], [7.8, 8.3, R2, R2], [8.3, 99, 0, 0]];
 const STICK = [[0.5, 1.4, R2, -R2], [1.4, 2.4, -R2, R2], [2.4, 3.1, -R2, -R2], [3.1, 4.9, 'curve'], [4.9, 99, 0, 0]];
 
 const deg = (r) => (r * 180) / Math.PI, angDiff = (a, b) => { let d = a - b; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return Math.abs(d); };
@@ -90,7 +100,7 @@ for (const scene of SCENES) {
     if (!MODES.includes(mode)) { const j = JSON.parse(await readFile(join(OUT, `${scene}-${mode}.json`), 'utf8')); delete j.trace; delete j.url; res[mode] = { errors: [], ...j }; continue; }
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-    const url = `${base}/index.html?dev&manual&notitle&${sc.q}${mode === 'after' ? '&motion=arpg' : '&motion=classic'}${QUERY ? '&' + QUERY : ''}`;
+    const url = `${base}/index.html?dev&manual&notitle&${sc.q}${mode === 'after' ? '&' + AFTER : '&look=classic&motion=classic'}${QUERY ? '&' + QUERY : ''}`;
     await page.goto(url);
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 180000 });   // (__lumFigs: once Luminati's module is in, frames driven)
     // settled: the level built, the figures' models in (their keys posed), the stage's fight set up. On frames of no time
@@ -98,13 +108,15 @@ for (const scene of SCENES) {
     // fight up when its fetch comes back, and a tick before that would put one page's fight ahead of the other's
     console.log(`  ${scene} ${mode}: loading`);
     for (let i = 0; i < 900; i++) {
-      const ok = await page.evaluate((stage) => { for (let k = 0; k < 4; k++) globalThis.__frame(0);
+      const ok = await page.evaluate((stage) => { globalThis.__lumDraw = false; for (let k = 0; k < 4; k++) globalThis.__frame(0);   // (stepped, not drawn: hybrid.js; a town's frame in software GL is most of a second)
+       
         const lvl = !globalThis.__renderer.transiting && (!globalThis.__world3d || globalThis.__world3d.world?.stats.level >= 1);
         const h = globalThis.__lumFigs && globalThis.__figKeyOf && globalThis.__lumFigs.figs.get(globalThis.__figKeyOf(globalThis.__sim.state.party[0]));
         return lvl && !!h && h.drawn && (!stage || (globalThis.__stage && globalThis.__stage.ready)); }, sc.q.includes('stage'));
       if (ok) break; await page.waitForTimeout(100);
     }
-    for (let k = 0; k < 6; k++) { await page.evaluate(() => { for (let q = 0; q < 20; q++) globalThis.__frame(0); }); await page.waitForTimeout(400); }   // (the models of all in)
+    for (let k = 0; k < 6; k++) { await page.evaluate(() => { for (let q = 0; q < 20; q++) globalThis.__frame(0); }); await page.waitForTimeout(400); }
+    await page.evaluate(() => { globalThis.__lumDraw = true; for (let q = 0; q < 3; q++) globalThis.__frame(0); globalThis.__lumDraw = false; });   // (drawn a few times: the programs compiled, the figures' first)   // (the models of all in)
     // (the run: the hero set down on the open cobbles west of the square's middle, (53, 58) in Thornwick, so the stick's
     // figure stays in front of every house: from the middle, (60, 60), its first run went behind the Crossed Keys)
     if (scene === 'run') await page.evaluate(async () => { const sim = globalThis.__sim, { isWalkable } = await import('/src/sim/world.js'), f = { x: 53, y: 58 }, P = sim.state.player;
@@ -120,9 +132,10 @@ for (const scene of SCENES) {
     if (VIDEO || SHEET) { await rm(dir, { recursive: true, force: true }); await mkdir(dir, { recursive: true }); }
     const stats0 = await page.evaluate(() => globalThis.__lumFigs.stats());
     for (let fi = 0; fi < frames; fi++) {
-      const shot = await page.evaluate(({ per, t0, steer, crop, hero, label, want, W, H }) => {
+      const shot = await page.evaluate(({ per, t0, steer, crop, hero, label, want, W, H, fell }) => {
         const sim = globalThis.__sim, T = globalThis.__mt, F = globalThis.__lumFigs.figs, K = globalThis.__figKeyOf;
         const STICK = steer;
+        if (fell && t0 >= fell) for (const e of sim.world.enemies || []) if (e.boss && e.hp > 0) e.hp = Math.min(e.hp, 4);   // (dev, the film's: his last blow due now, on both pages)
         for (let k = 0; k < per; k++) {
           const t = (t0 * per + k) / 60;
           if (STICK) { let v = null; for (const [a, b, x, y] of STICK) if (t >= a && t < b) { if (x === 'curve') { const q = (t - a) / (b - a), an = -Math.PI * 0.75 + q * Math.PI * 1.5; v = [Math.cos(an), Math.sin(an)]; } else if (x || y) v = [x, y]; }
@@ -153,7 +166,7 @@ for (const scene of SCENES) {
         }
         if (!want) return null;
         // the frame: every full-screen canvas, as the phone shows them, at the device's pixels (drawn in this task)
-        globalThis.__frame(0);
+        globalThis.__lumDraw = true; globalThis.__frame(0); globalThis.__lumDraw = false;
         const d = devicePixelRatio, cw = crop ? crop[0] : W, ch = crop ? crop[1] : H;
         let cx = W / 2, cy = H / 2;
         if (crop) { const pts = hero ? [globalThis.__renderer.screenAt(sim.state.player.x, sim.state.player.y)] : (sim.world.enemies || []).filter((e) => e.hp > 0 || e.dead > 0).map((e) => globalThis.__renderer.screenAt(e.x, e.y)).concat([globalThis.__renderer.screenAt(sim.state.player.x, sim.state.player.y)]);
@@ -165,7 +178,7 @@ for (const scene of SCENES) {
         g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, c.width, 30 * d); g.fillStyle = label === 'before' ? '#e8e0d0' : '#ffd27a'; g.font = `600 ${16 * d}px sans-serif`; g.textBaseline = 'middle';
         g.fillText(label, 10 * d, 15 * d); g.textAlign = 'right'; g.fillStyle = '#e8e0d0'; g.fillText(`${(t0 * per / 60).toFixed(2)} s`, c.width - 10 * d, 15 * d);
         return c.toDataURL('image/jpeg', 0.9);
-      }, { per, t0: fi, steer: scene === 'run' ? STICK : null, crop: sc.crop || null, hero: !!sc.hero, label: mode === 'before' ? 'before' : '?motion=arpg', want: VIDEO || SHEET, W, H });
+      }, { per, t0: fi, steer: scene === 'run' ? STICK : sc.stick ? WALK : null, fell: sc.fell ? Math.round(sc.fell * FPS) : 0, crop: sc.crop || null, hero: !!sc.hero, label: mode === 'before' ? 'before' : LABEL, want: VIDEO || SHEET, W, H });
       if (shot) await writeFile(join(dir, `${String(fi).padStart(4, '0')}.jpg`), Buffer.from(shot.split(',')[1], 'base64'));
       if (fi % 60 === 0) console.log(`  ${scene} ${mode} ${fi}/${frames} ${new Date().toISOString().slice(11, 19)}`);
     }

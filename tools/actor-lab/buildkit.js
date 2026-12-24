@@ -185,7 +185,7 @@ function crenels(g, S, w, d, y, m = S.m.stone, size = 0.07) {
   for (let z = -d / 2 + size / 2 + step; z <= d / 2 - step; z += step) for (const x of [-w / 2 + size / 2, w / 2 - size / 2]) box(size, size, size, m, x, y, z, g);
 }
 function banner(g, S, x, y, z, side = 'z', h = 0.3) {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.012), S.m.banner);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, 0.012), S.m.banner); b.userData.cloth = { top: h / 2, h };   // (cloth: it hangs; the AAA look bends it, tools/render3d/look/banners.js)
   if (side === 'z') b.position.set(x, y - h / 2, z); else { b.position.set(x, y - h / 2, z); b.rotation.y = Math.PI / 2; }
   g.add(b); const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.015, 0.015), S.m.trim); p.position.set(b.position.x, y, b.position.z); p.rotation.y = b.rotation.y; g.add(p);
 }
@@ -1968,11 +1968,11 @@ Object.assign(TYPES, {
     box(0.08, 0.05, 0.08, S.m.stone, 0, 0, 0, g);
     box(0.022, 0.78, 0.022, S.m.beam, 0, 0.05, 0, g);
     box(0.2, 0.018, 0.018, S.m.beam, 0, 0.78, 0.012, g);
-    const cloth = box(0.17, 0.36, 0.008, S.m.banner, 0, 0.42, 0.02, g); void cloth;
+    const cloth = box(0.17, 0.36, 0.008, S.m.banner, 0, 0.42, 0.02, g); cloth.userData.cloth = { top: 0.18, h: 0.36 };
     const bandM = S.band ? flat(S.band) : S.m.trim;                                                    // (the Greenwood's ochre with the clans' green band)
-    box(0.17, 0.03, 0.01, bandM, 0, 0.6, 0.025, g); box(0.17, 0.03, 0.01, bandM, 0, 0.47, 0.025, g);
+    box(0.17, 0.03, 0.01, bandM, 0, 0.6, 0.025, g).userData.cloth = { top: 0.165, h: 0.36 }; box(0.17, 0.03, 0.01, bandM, 0, 0.47, 0.025, g).userData.cloth = { top: 0.295, h: 0.36 };
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.05, 6), S.m.trim); tip.position.y = 0.86; g.add(tip);
-    const tail = box(0.17, 0.05, 0.008, S.m.banner, 0, 0.37, 0.02, g); tail.scale.x = 0.6; tail.position.x = 0.0;
+    const tail = box(0.17, 0.05, 0.008, S.m.banner, 0, 0.37, 0.02, g); tail.scale.x = 0.6; tail.position.x = 0.0; tail.userData.cloth = { top: 0.385, h: 0.36 };
   },
   // boxes: a stack of crates, a barrel and sacks against a wall, someone's delivery waiting
   boxes(S, g, r) {

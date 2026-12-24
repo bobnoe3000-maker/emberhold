@@ -196,11 +196,11 @@ function geoFor(o, toBone, withUv, colour) {
   if (colour) { const n = g.attributes.position.count, c = new Float32Array(n * 3), col = o.material.color || new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
   return g;
 }
-/** @param {THREE.Object3D} root a built figure at rest @param {(geos: THREE.BufferGeometry[]) => THREE.BufferGeometry | null} merge BufferGeometryUtils.mergeGeometries @returns {{ before: number, after: number }} */
-export function compact(root, merge) {
+/** @param {THREE.Object3D} root a built figure at rest @param {(geos: THREE.BufferGeometry[]) => THREE.BufferGeometry | null} merge BufferGeometryUtils.mergeGeometries @param {RegExp | null} [apart] rigid parts left as they are, by name (world.js: a cape that bends) @returns {{ before: number, after: number }} */
+export function compact(root, merge, apart = null) {
   root.updateMatrixWorld(true);
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes|^Elite_/.test(o.name); };   // (Elite_: shown for an elite alone, world.js placeFigure)
+  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes|^Elite_/.test(o.name) && !(apart && apart.test(o.name)); };   // (Elite_: shown for an elite alone, world.js placeFigure)
   const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
   const before = meshes.filter(shown).length;
   for (const o of meshes) if (!shown(o) && !/^Elite_/.test(o.name)) o.parent?.remove(o);   // (the loadout's hidden kit: never drawn; an elite's own parts kept, hidden till one is: world.js placeFigure)

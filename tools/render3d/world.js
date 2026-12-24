@@ -57,6 +57,8 @@ import { setFaceStyle, forgetFace } from './faces.js';
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
 import { createShelf } from './shelf.js';
+import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
+import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
 const FOV = 1;                                                // (degrees: near enough orthographic, see above)
@@ -238,7 +240,7 @@ function templateOf(name, def, look = null, lk = '') {
     poseFigure(c, 'Idle', 0, true);                           // (sized from the heroic idle, as the bake fits it)
     const { box, ppu } = fitPpu(c.root, def.v, def.px);
     for (const [b, p, q, s] of rest) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
-    const cut = compact(c.root, mergeGeometries);              // (once a figure: its copies share the merged parts)
+    const cut = compact(c.root, mergeGeometries, KEEP_APART);              // (once a figure: its copies share the merged parts)
     templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut });
   }).catch((e) => { console.warn('[luminati] figure', tk, e); figErr ||= `${tk}: ${e?.message || e}`; templates.set(tk, false); });
   return null;
@@ -300,6 +302,7 @@ function figureFor(key, name, T) {
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
   f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite, meshes, sh: true,
     stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
+  if (ALIVE) lifeMake(f, key);                                       // (look `life`: its cape's cloth, its bones to breathe with)
   game.engine.scene.add(root); figs.set(key, f);
   return f;
 }
@@ -309,6 +312,7 @@ function figureFor(key, name, T) {
 function dropFigure(f) {
   game.engine.scene.remove(f.root);
   f.mixer.stopAllAction(); f.mixer.uncacheRoot(f.root);
+  if (ALIVE) lifeDrop(f);
   for (const q of f.mats) q.m.dispose();
   f.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); });
 }
@@ -525,10 +529,11 @@ function placeFigure(a, key, dt, camAz) {
     f.fpos = c < 1 ? ((p % n) + n) % n : c > n / 2 ? fr : fr + 0.999;
   }
   const a0 = d.from ?? 0, a1 = d.to ?? 1, u = d.once ? a0 + (a1 - a0) * (f.fpos / Math.max(1, n - 1)) : a0 + (a1 - a0) * (f.fpos / n);
-  for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
+  const mo = MOTION && a.mo && !(a.mv && def.moves) ? a.mo : null;
+  const held = ALIVE && lifeHeld(f, a, mo);                     // (look `life`: far down a crowd, posed every other frame)
+  if (!held) for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
   // facing: the octant's yaw as the bake turns it (135° − 45° a step, its camera at 45°), on the camera's yaw here
   // (?motion=arpg: a.mo.d, the facing as a continuous octant, already turned and eased: render/motion.js)
-  const mo = MOTION && a.mo && !(a.mv && def.moves) ? a.mo : null;
   const want = (135 - 45 * (mo ? mo.d : a.row)) * Math.PI / 180 + camAz - Math.PI / 4;
   if (mo || f.yaw === null || f.seen < figSeen - 1) f.yaw = want;
   else { let df = want - f.yaw; df -= 2 * Math.PI * Math.round(df / (2 * Math.PI)); f.yaw += df * (1 - Math.exp(-dt * 16)); }
@@ -537,15 +542,17 @@ function placeFigure(a, key, dt, camAz) {
   for (const s of f.souls) s.visible = !a.empty;
   for (const s of f.elite) s.visible = !!a.eliteParts;
   // a Vault in flight (src/render/leap.js): its pose, the chop over the jump's legs, on a model that carries the clips
-  if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
+  if (held) { /* the pose it has */ } else if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
   else if (!(mo && poseMotion(f, mo, def.v.model))) { const t0 = DEV_FIGS ? performance.now() : 0; poseFigure(f, d.clip, Math.min(0.999, u), true); if (DEV_FIGS) { oldN++; oldMs += performance.now() - t0; } }
   if (f.mb && (!mo || (a.mv && def.moves))) f.mb.has = false;   // (posed another way this frame: the next motion pose starts from itself)
   const k = (a.cw && meta.cw ? a.cw / meta.cw : 1) * T.ppu / NATIVE_PER_UNIT;
   const L = T.look; if (L) f.root.scale.set(k * L.w, k * L.h, k * L.w); else f.root.scale.setScalar(k);   // (a build's girth, a height's stature)
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
   if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
+  if (ALIVE) lifeBody(f, mo, ck, dt, held);                     // (look `life`: breath, weight, its own way of standing)
   f.root.updateMatrixWorld(true);
-  if (mo && mo.hk > 0) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (mo && mo.hk > 0 && !held) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (ALIVE) lifeAfter(f, a, mo, dt, k);                        // (look `life`: its cape, what hangs from its hands, a skeleton coming apart)
   if (MOTION || DEV_FIGS) handFigure(f, a);                   // (the weapon hand's tip and grip on the screen: the trails, fx.js)
   if (DEV_FIGS) { f.dbx = a.x; f.dbz = a.z; f.dmo = mo; }       // (dev: where the sim has it and the motion's pose, for tools/capture/motion.mjs)
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
@@ -578,6 +585,7 @@ const MOTION = (() => {
   if (typeof location === 'undefined') return false;
   const q = new URLSearchParams(location.search).get('motion');
   if (q) return q === 'arpg';
+  if (ALIVE) return true;                                       // (the AAA look's `life` is built over it: src/render3d/settings.js motionArpg, the same rule)
   try { return JSON.parse(localStorage.getItem('emberfall.graphics') || '{}')?.motion === 'arpg'; } catch { return false; }
 })();
 const motionClips = new Map();                                // model → its added clips by name (null while loading)
@@ -702,7 +710,7 @@ function leanFigure(f, mo) {
 }
 // (dev, localhost: the figures for the motion captures, tools/capture/motion.mjs)
 const DEV_FIGS = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-if (DEV_FIGS) globalThis.__lumFigs = { figs, motion: MOTION, stats: () => ({ samples: moSamples, ms: moMs, oldN, oldMs }) };
+if (DEV_FIGS) globalThis.__lumFigs = { figs, motion: MOTION, stats: () => ({ samples: moSamples, ms: moMs, oldN, oldMs, ...(ALIVE ? { life: lifeStats() } : {}) }) };
 /** the figures not drawn this frame hidden; one unseen for a minute let go */
 function sweepFigures() {
   for (const [k, f] of figs) {
@@ -788,6 +796,7 @@ function kitPiece(e, x, y, z) {
   src.traverse((o) => {
     if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;   // (bakeOnly: what the world draws itself, the chapel's water)
     const m = o.userData.glow && glass ? glass : o.material;
+    if (ALIVE && o.userData.cloth) { const key = `cloth|${m.uuid}`; if (!by.has(key)) by.set(key, { m, geos: [], cloth: true }); by.get(key).geos.push(clothGeo(o)); return; }   // (look `life`: a banner in rows, to hang in the wind)
     let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     geo.applyMatrix4(o.matrixWorld);
     if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -798,11 +807,11 @@ function kitPiece(e, x, y, z) {
     if (!by.has(key)) by.set(key, { m, geos: [] });
     by.get(key).geos.push(geo);
   });
-  for (const { m, geos } of by.values()) {
+  for (const { m, geos, cloth } of by.values()) {
     const merged = geos.length > 1 ? mergeGeometries(geos) : geos[0];
     if (!merged) continue;
     for (const q of geos) if (q !== merged) q.dispose();
-    const mesh = new THREE.Mesh(merged, m === glass ? m : grade(m)); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
+    const mesh = new THREE.Mesh(merged, m === glass ? m : cloth ? hangCloth(grade(m)) : grade(m)); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
   }
   g.name = `ember:kit:${e.id}`; g.scale.setScalar(KIT_UNIT); KIT_MADE.set(e.id, g);
   const c = g.clone(); c.position.set(x, y, z); return c;
@@ -7333,6 +7342,7 @@ const api = {
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
+    if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
