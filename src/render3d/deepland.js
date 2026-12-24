@@ -103,3 +103,15 @@ export function wallTrim({ W, D, tiles, heights, legend, open, clear, hash }) {
   }
   return out;
 }
+
+/** the Throne's glass pools (convert.js runeDress: the floor's tiles gone to it, 'ᚃ') edged with the plates' broken lip:
+ *  dark glass beside dark rock, a pool read as a hole in the floor @param {string[][]} tiles @param {number} W @param {number} D
+ *  @param {(...v: any[]) => number} hash @param {{ x: number, z: number, r: number }[]} clear */
+export function poolLips(tiles, W, D, hash, clear) {
+  const out = /** @type {any[]} */ ([]), plate = (/** @type {number} */ i, /** @type {number} */ j) => 'ᚁᚂ'.includes(tiles[j]?.[i] || '!');
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    if (tiles[j][i] !== 'ᚃ') continue;
+    for (const [di, dj] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { if (!plate(i + di, j + dj)) continue; const h = hash('pl', i, j, di, dj), x = i + 0.5 + di * 0.5, z = j + 0.5 + dj * 0.5; if (h % 7 === 0 || clear.some((c) => Math.abs(x - c.x) < c.r && Math.abs(z - c.z) < c.r)) continue; out.push({ k: 'lip', stone: 'rune_cap', n: dj ? 'z' : 'x', out: -(di + dj), x, z, seed: h % 997 }); }
+  }
+  return out;
+}

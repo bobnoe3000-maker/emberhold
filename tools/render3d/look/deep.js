@@ -8,7 +8,7 @@
 //   · Quality high: a slow bank of mist in its depths, and its water's slow drift. Low: neither, and fewer small pieces.
 import * as THREE from 'three';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
-import { deepMesh, KINDS, WATER_TEX } from './deepgeo.js';
+import { deepMesh, noise, KINDS, WATER_TEX, LAVA_TEX } from './deepgeo.js';
 import { look } from './flags.js';
 
 export const DEEP = look('deep');
@@ -63,10 +63,11 @@ const RELIEF = 0.55, CALM = 0.42;
 /** a floor's textures as one: each tiled to the same square, its relief lit from the key's side as it's laid in, its
  *  colours drawn in toward their own middle (CALM: the same stone as the room's, quieter), what glows in it kept in alpha @param {any} lib Luminati's texture library @param {string[]} names */
 function layers(lib, names) {
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a), px = names.map((n) => (n === WATER_TEX ? [64, 64] : lib.meta(n).px)), N = Math.min(192, px.flat().reduce((a, b) => (a * b) / gcd(a, b), 16)), data = new Uint8Array(N * N * 4 * names.length);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), px = names.map((n) => (n === WATER_TEX || n === LAVA_TEX ? [64, 64] : lib.meta(n).px)), N = Math.min(192, px.flat().reduce((a, b) => (a * b) / gcd(a, b), 16)), data = new Uint8Array(N * N * 4 * names.length);
   names.forEach((name, k) => {
     const out = data.subarray(k * N * N * 4, (k + 1) * N * N * 4);
     if (name === WATER_TEX) { waterPx(out, N); return; }
+    if (name === LAVA_TEX) { lavaPx(out, N); return; }
     const p = lib.pixels(name), [w, h] = px[k], src = p.color.toCanvas().getContext('2d').getImageData(0, 0, w, h).data, em = p.emissive ? p.emissive.toCanvas().getContext('2d').getImageData(0, 0, w, h).data : null, hf = p.height, mean = [0, 0, 0]; let nm = 0;
     for (let i = 0; i < src.length; i += 4) if (src[i + 3] > 128) { nm++; for (let q = 0; q < 3; q++) mean[q] += src[i + q]; } for (let q = 0; q < 3; q++) mean[q] /= Math.max(1, nm);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -90,13 +91,22 @@ function waterPx(out, N) {
     const l = 74 + 150 * Math.max(0, n - 0.35) ** 1.2 + 26 * n, d = (y * N + x) * 4; out[d] = l * 0.86; out[d + 1] = l * 0.98; out[d + 2] = l * 1.06; out[d + 3] = 255;
   }
 }
+/** what runs under a forge: a crust in plates, dull red where it's thin, bright only along the seams between them */
+function lavaPx(out, N) {
+  const T = (x, y, s, c) => { const u = x / N, v = y / N, a = noise(x, y, s, c), b = noise(x - N, y, s, c), d = noise(x, y - N, s, c), e = noise(x - N, y - N, s, c); return mix(mix(a, b, u), mix(d, e, u), v); };   // (blended over its own edges: it tiles)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const s = N / 64, w = 9 * s * (T(x, y, 3, 14 * s) - 0.5), r = Math.abs(T(x + w, y - w, 5, 11 * s) - 0.5) * 2, k = Math.max(0, 1 - r * 3.4), q = T(x, y, 9, 5 * s), hot = Math.min(1, 0.16 + 0.35 * Math.max(0, q - 0.4) + k * k), d = (y * N + x) * 4;
+    out[d] = 60 + 190 * hot; out[d + 1] = 26 + 120 * hot * hot; out[d + 2] = 18 + 34 * hot ** 4; out[d + 3] = Math.round(255 * (1 - hot * 0.9));
+  }
+}
 
 /** built once a floor, whatever sprites are placed again over it (a chest opened): by the entry convert.js made */
 const built = new WeakMap(), stat = { tris: 0, ms: 0, kind: '', dropped: 0, meshes: 0 };
 /** @param {any} game @param {import('./deepgeo.js').DeepIn} D @returns {THREE.Group} */
 export function buildDeep(game, D) {
   const t0 = performance.now(), K = KINDS[D.kind], g = new THREE.Group(); g.name = 'ember:deep';
-  let G = built.get(D); if (!G || G.low !== low) { G = { low, ...deepMesh(D, { low }) }; built.set(D, G); }
+  // (scenery: if it ever fails, the floor goes without it, not without its chests and lamps after it)
+  let G = built.get(D); if (!G || G.low !== low) { try { G = { low, ...deepMesh(D, { low }) }; } catch (err) { console.warn('[luminati] the Deep:', err); return g; } built.set(D, G); }
   const L = layers(game.world.factory.textures, G.tex), m = material(), back = new THREE.Color(D.back), geo = [];
   const attrs = { position: new THREE.BufferAttribute(G.pos, 3), uv: new THREE.BufferAttribute(G.uv, 2), aCol: new THREE.BufferAttribute(G.col, 4, true), aFx: new THREE.BufferAttribute(G.fx, 4, true) };
   for (const part of split(G)) {

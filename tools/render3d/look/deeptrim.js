@@ -42,6 +42,8 @@ export function buildTrim(game, pieces) {
       b.tinted(wet ? [0.46, 0.56, 0.48] : [1.02, 1.0, 0.98], () => b.box(s, sz(p, 0.86, 0.46, 0.34), { at: on(p, 0, FL + 0.23, 0.16) }));
       b.tinted(cool(TINT), () => b.box(s, sz(p, 0.58, h - 0.46, 0.24), { at: on(p, 0, FL + 0.46 + (h - 0.46) / 2, 0.11) }));
       if (!broken) b.tinted(cool([1.2, 1.17, 1.1]), () => { b.box(s, sz(p, 0.74, 0.1, 0.32), { at: on(p, 0, FL + h - 0.42, 0.15) }); b.box(s, sz(p, 0.82, 0.18, 0.4), { at: on(p, 0, FL + h - 0.06, 0.18) }); });
+    } else if (p.k === 'lip') {   // (the Throne's floor where the glass took it: the plates' broken edge, standing a little proud of the pool)
+      for (let k = 0; k < 2; k++) { const u = (k - 0.5) * 0.5 + (R(k) - 0.5) * 0.12, w = 0.34 + R(k + 2) * 0.24, v = -0.02 - R(k + 4) * 0.14, t = 1.5 + 0.5 * R(k + 6); b.tinted([t, t * 0.98, t * 1.06], () => b.box(s, sz(p, w, 0.09, 0.2 + R(k + 8) * 0.12), { at: on(p, u, FL + 0.025, v * p.out), rot: [(R(k + 10) - 0.5) * 0.16, (R(k + 12) - 0.5) * 0.7, (R(k + 14) - 0.5) * 0.16] })); }
     } else if (p.k === 'pillar') {
       const at = (y) => [p.x, y, p.z], yaw = R(3) * 6;
       if (p.rock) {   // (a stone left standing: broad at its foot, waisted, broken off)

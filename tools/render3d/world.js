@@ -2145,6 +2145,7 @@ function buildTavern(pieces, ice = false) {
       const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, TOPY = 1.5;
       b.tinted([1.08, 1.08, 1.1], () => b.box('rampart_wall', sz(q, len, 0.08, 1.06), { at: on(q, 0, TOPY + 0.04, 0.5) }));
       b.tinted([0.95, 0.95, 0.98], () => { for (let t = 0.5; t < len; t += 1.5) b.box('rampart_wall', sz(q, 0.7, 0.46, 0.8), { at: on(q, t - len / 2, TOPY + 0.31, 0.55) }); });   // (round 2: a hand taller)
+    } else if (DEEP && p.k === 'walldrop') {   // (the AAA look's `deep`: its own wall's face, and a town under it)
     } else if (p.k === 'walldrop') {
       // the town wall's face going down from the parapet into the mist: sheer ashlar, a buttress every four tiles, and the
       // mist closing over it from below (a hanging sheet a tile out, clear at the top and thick at the bottom)
@@ -2157,7 +2158,7 @@ function buildTavern(pieces, ice = false) {
  transparent: true, depthWrite: false, side: THREE.DoubleSide }); })();
       const o = on(q, 0, 0, 2.2), y0 = LOW, y1 = 0.9, h2 = len / 2 + 2;
       const C = q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]];
-      if (!DEEP) b.quad(rampFog, C, [[0, 1], [1, 1], [1, 0], [0, 0]]);   // (the AAA look's `deep`: a town under it, and its own haze)
+      b.quad(rampFog, C, [[0, 1], [1, 1], [1, 0], [0, 0]]);
     } else if (p.k === 'fartower') {
       // a tower of the town's wall standing up out of the mist, far off: a round shaft from far below, a crenellated
       // crown, a conical slate roof, a lit slit or two

@@ -44,42 +44,42 @@ export function noise(x, y, s, cell) {
  */
 export const KINDS = {
   // the Vale's barrows: the mound's own earth, its roots and field stones, a slab or two of an older grave
-  barrow: { mass: 'rock', top: 'barrow_earth', side: 'barrow_cut', amb: 0.09, key: 0.23, tint: [1, 0.9, 0.8], hue: [0.0026, 0.0021, 0.0018], mist: [0.008, 0.0068, 0.0058], rise: 3.6, drop: 2.6, amp: 1.1, set: { root: 0.1, boulder: 0.12, slab: 0.04, bones: 0.012 } },
+  barrow: { mass: 'rock', top: 'barrow_earth', side: 'barrow_cut', amb: 0.09, key: 0.23, tint: [1, 0.9, 0.8], hue: [0.0026, 0.0021, 0.0018], mist: [0.008, 0.0068, 0.0058], rise: 3.6, drop: 2.6, amp: 1.1, set: { root: 0.1, boulder: 0.12, slab: 0.04 } },
   cave: { mass: 'rock', top: 'cinder_earth', side: 'barrow_cut', amb: 0.1, key: 0.25, tint: [0.88, 0.88, 0.94], hue: [0.0019, 0.0020, 0.0025], mist: [0.0062, 0.0065, 0.0075], rise: 4.2, drop: 3.4, amp: 1.5, set: { spire: 0.1, boulder: 0.12, root: 0.03, stake: 0.01 } },
-  mire: { mass: 'rock', top: 'fen_peat_top', side: 'fen_peat', amb: 0.1, key: 0.24, tint: [0.95, 1, 0.86], hue: [0.0016, 0.0027, 0.0022], mist: [0.005, 0.0082, 0.0066], rise: 2.6, drop: 3.0, amp: 1.0, water: -2.3, set: { root: 0.08, reeds: 0.1, stake: 0.03, boulder: 0.05 } },
+  mire: { mass: 'rock', gain: 0.9, top: 'fen_peat_top', side: 'fen_peat', amb: 0.1, key: 0.24, tint: [0.95, 1, 0.86], hue: [0.0016, 0.0027, 0.0022], mist: [0.005, 0.0082, 0.0066], rise: 2.6, drop: 3.0, amp: 1.0, water: -2.3, set: { root: 0.08, reeds: 0.1, stake: 0.03, boulder: 0.05 } },
   // the Fens' drowned stone, and any hall under water: the rest of its cloister, arcades and stumps in black water
-  drowned: { mass: 'ruin', top: 'own', side: 'own', amb: 0.075, key: 0.19, tint: [0.84, 0.97, 1.0], hue: [0.0012, 0.0029, 0.0038], mist: [0.0042, 0.0088, 0.0108], water: -4, rise: 2.4, set: { stump: 0.04, block: 0.012 } },
+  drowned: { mass: 'ruin', gain: 0.8, top: 'own', side: 'own', amb: 0.078, key: 0.2, tint: [0.78, 0.94, 1.12], hue: [0.0012, 0.0029, 0.0038], mist: [0.0042, 0.0088, 0.0108], water: -4, rise: 2.4, set: { stump: 0.04, block: 0.012 } },
   chapel: { mass: 'ruin', top: 'own', side: 'own', amb: 0.075, key: 0.18, tint: [0.72, 0.86, 1.06], hue: [0.0014, 0.0030, 0.0032], mist: [0.0046, 0.0088, 0.0094], water: -4, rise: 2.4, set: { stump: 0.04, block: 0.012 } },
   crypt: { mass: 'ruin', top: 'own', side: 'own', earth: 'barrow_earth', cut: 'barrow_cut', amb: 0.075, key: 0.19, tint: [1, 0.94, 0.86], hue: [0.0023, 0.0021, 0.0021], mist: [0.0076, 0.0068, 0.0062], floor: -3, rise: 2.4, set: { stump: 0.03, block: 0.05, slab: 0.015, root: 0.02 } },
   // (the Hospice, the Glass Keep: the same under three hundred winters)
   icecrypt: { mass: 'ruin', flat: 0.95, top: 'own', side: 'own', earth: 'pass_cap', cut: 'pass_rock', amb: 0.06, key: 0.13, tint: [0.8, 0.92, 1.12], hue: [0.0018, 0.0026, 0.0046], mist: [0.0056, 0.0074, 0.0112], floor: -3, rise: 2.4, set: { stump: 0.03, block: 0.05, spire: 0.015 } },
-  rootcrypt: { mass: 'ruin', top: 'own', side: 'own', earth: 'root_earth', cut: 'root_earth', amb: 0.085, key: 0.2, tint: [1, 0.93, 0.8], hue: [0.0026, 0.0022, 0.0016], mist: [0.0076, 0.0068, 0.0052], floor: -2.6, rise: 2.2, set: { root: 0.16, block: 0.04, stump: 0.02 } },
+  rootcrypt: { mass: 'ruin', gain: 0.5, top: 'own', side: 'own', earth: 'root_earth', cut: 'root_earth', amb: 0.085, key: 0.2, tint: [1, 0.93, 0.8], hue: [0.0026, 0.0022, 0.0016], mist: [0.0076, 0.0068, 0.0052], floor: -2.6, rise: 2.2, set: { root: 0.16, block: 0.04, stump: 0.02 } },
   // under a roof by night: the neighbours' roofs behind, the yard before, falling off to lower ones
   roofs: { mass: 'roofs', roof: ['roof_slate', 'roof_oldtile'], top: 'dirt', side: 'dirt_side', amb: 0.075, key: 0.2, tint: [0.9, 0.93, 1.0], hue: [0.0017, 0.0019, 0.0028], mist: [0.0056, 0.0062, 0.0084], rise: 2.6, drop: 2.4, amp: 0.5, set: { boulder: 0.03, stake: 0.03, block: 0.02 } },
-  offices: { mass: 'roofs', roof: ['roof_slate', 'roof_oldtile'], top: 'cinder_earth', side: 'rust_rock', amb: 0.08, key: 0.21, tint: [0.94, 0.94, 1.0], hue: [0.0019, 0.0019, 0.0025], mist: [0.0062, 0.0062, 0.0078], rise: 2.6, drop: 2.6, amp: 0.7, set: { boulder: 0.05, stake: 0.03, block: 0.03 } },
+  offices: { mass: 'roofs', roof: ['roof_slate', 'roof_oldtile'], top: 'cinder_cobble', side: 'rust_rock', amb: 0.08, key: 0.21, tint: [0.94, 0.94, 1.0], hue: [0.0019, 0.0019, 0.0025], mist: [0.0062, 0.0062, 0.0078], rise: 2.6, drop: 1.6, amp: 0.45, set: { boulder: 0.02, stake: 0.03, block: 0.04 } },
   barns: { mass: 'roofs', roof: ['roof_thatch', 'roof_turf'], top: 'wood_ground', side: 'wood_bank', amb: 0.085, key: 0.21, tint: [1, 0.94, 0.8], hue: [0.0022, 0.0021, 0.0015], mist: [0.007, 0.0066, 0.005], rise: 2.6, drop: 1.8, amp: 0.7, set: { boulder: 0.04, stake: 0.05, root: 0.04, reeds: 0.03 } },
   // Wickham Keep's hall over its cellars: its lower roofs behind, the crag it stands on before
   keephall: { mass: 'roofs', gain: 0.52, roof: ['roof_slate', 'roof_slate'], top: 'cinder_earth', side: 'barrow_cut', amb: 0.1, key: 0.25, tint: [0.76, 0.86, 1.0], hue: [0.0021, 0.0021, 0.0025], mist: [0.007, 0.007, 0.0078], rise: 3.4, drop: 3.6, amp: 1.5, set: { boulder: 0.1, spire: 0.04 } },
   // the Reach: the works go on, brick and slag, its spill still running under it
-  works: { mass: 'ruin', top: 'own', side: 'own', earth: 'cinder_earth', cut: 'slag_brick', flow: 0.1, amb: 0.085, key: 0.18, tint: [1, 0.9, 0.84], hue: [0.0036, 0.0021, 0.0016], mist: [0.0105, 0.006, 0.0044], up: [0.055, 0.016, 0.004], glow: 0.5, floor: -4, rise: 2.8, set: { stack: 0.02, boulder: 0.07, block: 0.03 } },
-  yards: { mass: 'ruin', gain: 0.8, top: 'own', side: 'own', earth: 'cinder_earth', cut: 'rust_rock', amb: 0.09, key: 0.21, tint: [0.94, 0.92, 0.96], hue: [0.0022, 0.0020, 0.0024], mist: [0.0072, 0.0066, 0.0074], floor: -3, rise: 2.8, set: { stack: 0.02, boulder: 0.08, block: 0.03 } },
-  magma: { mass: 'chasm', top: 'scorched', side: 'basalt_cliff', flow: 0.17, amb: 0.1, key: 0.2, tint: [1, 0.88, 0.82], hue: [0.0065, 0.0022, 0.001], mist: [0.016, 0.0058, 0.0026], up: [0.10, 0.026, 0.005], glow: 0.55, floor: -8, fog1: -16, rise: 4, amp: 1.5, set: { spire: 0.07, boulder: 0.09 } },
+  works: { mass: 'ruin', gain: 1, top: 'own', side: 'own', earth: 'cinder_earth', cut: 'slag_brick', flow: 0.075, amb: 0.085, key: 0.18, tint: [1, 0.9, 0.84], hue: [0.0036, 0.0021, 0.0016], mist: [0.0105, 0.006, 0.0044], up: [0.055, 0.016, 0.004], glow: 0.1, floor: -4, rise: 2.8, set: { stack: 0.02, boulder: 0.07, block: 0.03 } },
+  yards: { mass: 'ruin', gain: 0.95, top: 'own', side: 'own', earth: 'cinder_earth', cut: 'rust_rock', amb: 0.09, key: 0.21, tint: [0.94, 0.92, 0.96], hue: [0.0022, 0.0020, 0.0024], mist: [0.0072, 0.0066, 0.0074], floor: -3, rise: 2.8, set: { stack: 0.02, boulder: 0.08, block: 0.03 } },
+  magma: { mass: 'chasm', gain: 0.5, top: 'cinder_earth', side: 'rust_rock', flow: 0.11, amb: 0.1, key: 0.2, tint: [1, 0.88, 0.82], hue: [0.0065, 0.0022, 0.001], mist: [0.016, 0.0058, 0.0026], up: [0.13, 0.034, 0.006], glow: 0.22, floor: -5.4, fog1: -15, rise: 4, amp: 1.5, set: { spire: 0.07, boulder: 0.09 } },
   // the crater: the Soulcracks' black glass, and the Throne on its piers over the ember that made it
-  glass: { mass: 'chasm', gain: 1, top: 'basalt', side: 'glass_basalt', amb: 0.08, key: 0.22, tint: [0.92, 0.88, 1.1], hue: [0.0034, 0.0019, 0.0068], mist: [0.0084, 0.0052, 0.0156], up: [0.03, 0.012, 0.075], floor: -9, fog1: -13, rise: 3.6, amp: 1.7, set: { shard: 0.1, spire: 0.05, boulder: 0.05 } },
-  throne: { mass: 'piers', top: 'rune_cap', side: 'rune_ashlar', rock: 'glass_basalt', amb: 0.1, key: 0.24, tint: [0.95, 0.92, 1.05], hue: [0.0034, 0.0022, 0.0052], mist: [0.0088, 0.006, 0.0124], up: [0.012, 0.006, 0.022], floor: -10, fog1: -14, rise: 3.4, amp: 1.4, set: { shard: 0.05, boulder: 0.03 } },
-  pit: { mass: 'piers', top: 'rune_cap', side: 'rune_ashlar', rock: 'basalt_cliff', flow: 0.12, amb: 0.1, key: 0.22, tint: [1, 0.9, 0.86], hue: [0.0068, 0.0020, 0.0012], mist: [0.0165, 0.0054, 0.003], up: [0.08, 0.018, 0.005], glow: 0.5, floor: -9, fog1: -16, rise: 3.4, amp: 1.4, set: { shard: 0.02, boulder: 0.05 } },
+  glass: { mass: 'chasm', gain: 1.9, top: 'basalt', side: 'glass_basalt', amb: 0.08, key: 0.22, tint: [0.92, 0.88, 1.1], hue: [0.0034, 0.0019, 0.0068], mist: [0.0084, 0.0052, 0.0156], up: [0.03, 0.012, 0.075], floor: -9, fog1: -13, rise: 3.6, amp: 1.7, set: { shard: 0.1, spire: 0.05, boulder: 0.05 } },
+  throne: { mass: 'piers', gain: 1.35, top: 'rune_cap', side: 'rune_cap', rock: 'glass_basalt', amb: 0.1, key: 0.24, tint: [0.95, 0.92, 1.05], hue: [0.0034, 0.0022, 0.0052], mist: [0.0088, 0.006, 0.0124], up: [0.012, 0.006, 0.022], floor: -10, fog1: -14, rise: 3.4, amp: 1.4, set: { shard: 0.05, boulder: 0.03 } },
+  pit: { mass: 'piers', gain: 1.25, top: 'rune_cap', side: 'rune_cap', rock: 'basalt_cliff', flow: 0.085, amb: 0.1, key: 0.22, tint: [1, 0.9, 0.86], hue: [0.0068, 0.0020, 0.0012], mist: [0.0165, 0.0054, 0.003], up: [0.08, 0.018, 0.005], glow: 0.2, floor: -6.5, fog1: -16, rise: 3.4, amp: 1.4, set: { shard: 0.02, boulder: 0.05 } },
   // in the open: Wickham's hill, its pines under it; the Heights' crag in snow
   hill: { mass: 'rock', top: 'grass_dark', side: 'barrow_cut', amb: 0.16, key: 0.24, tint: [0.88, 0.95, 1.05], hue: [0.0085, 0.011, 0.020], mist: [0.016, 0.02, 0.034], rise: -4.5, drop: 6, amp: 1.6, fog0: 1, fog1: -11, set: { pine: 0.12, boulder: 0.05 } },
   crag: { mass: 'rock', flat: 0.94, top: 'pass_cap', side: 'pass_rock', amb: 0.05, key: 0.11, tint: [0.8, 0.92, 1.15], hue: [0.0020, 0.0028, 0.0052], mist: [0.006, 0.008, 0.013], rise: 4.2, drop: 5, amp: 1.7, fog1: -10, set: { spire: 0.04, boulder: 0.1 } },
   // a ship's timbers round her decks, and black water under them; a tower's foot in the sea
   ship: { mass: 'ship', top: 'wood_planks_dark', side: 'wood_planks_dark', amb: 0.09, key: 0.22, tint: [1, 0.92, 0.82], hue: [0.0014, 0.0022, 0.0032], mist: [0.0048, 0.0068, 0.0092], water: -3, rise: 2, set: {} },
 // (the Seventh Tower over the drowned fleet's own sea: her outworks standing in it, broken)
-  sea: { mass: 'ruin', bare: true, gain: 0.9, top: 'own', side: 'own', amb: 0.09, key: 0.18, tint: [0.84, 0.94, 1.1], hue: [0.0052, 0.0088, 0.019], mist: [0.010, 0.016, 0.030], floor: -6.1, fog1: -12, rise: 1, set: {} },
+  sea: { mass: 'ruin', bare: true, gain: 0.62, top: 'own', side: 'own', amb: 0.09, key: 0.18, tint: [0.84, 0.94, 1.1], hue: [0.0052, 0.0088, 0.019], mist: [0.010, 0.016, 0.030], floor: -6.1, fog1: -12, rise: 1, set: {} },
   // a town on its hill under the ramparts, by night: its lower streets' roofs going down into the haze
-  town: { mass: 'roofs', gain: 1, below: [-3.4, 5], many: 0.11, front: true, roof: ['roof_slate', 'roof_slate', 'roof_red'], top: 'cobblestone', side: 'rampart_wall', amb: 0.12, key: 0.24, tint: [0.86, 0.94, 1.1], hue: [0.021, 0.029, 0.044], mist: [0.034, 0.045, 0.066], floor: -10, fog0: -1, fog1: -12.5, rise: 0, amp: 0.4, set: {} },
+  town: { mass: 'roofs', gain: 1, below: [-3.6, 4.5], many: 0.3, front: true, roof: ['roof_slate', 'roof_slate', 'roof_red'], top: 'cobblestone', side: 'rampart_wall', amb: 0.12, key: 0.24, tint: [0.86, 0.94, 1.1], glow: 0.5, hue: [0.0095, 0.0135, 0.0225], mist: [0.018, 0.0245, 0.038], floor: -10, fog0: -2, fog1: -15, rise: 0, amp: 0.4, set: {} },
 };
 /** the light's textures are made of these, whatever the kind: painted by deep.js */
-export const WATER_TEX = 'deep:water';
+export const WATER_TEX = 'deep:water', LAVA_TEX = 'deep:lava';
 
 /**
  * @typedef {{ kind: string, W: number, D: number, y: Float32Array, own: Uint8Array, stones: { side: string, top: string }[],
@@ -174,7 +174,7 @@ export function deepMesh(D, o = {}) {
     for (const [k0, f0, k1, f1] of [[-1, 0, 0, 0.9], [0, 0.9, 1, 0]]) { const q = [P(a, r0, k0, f0), P(a, r0, k1, f1), P(b, r1, k1, f1), P(b, r1, k0, f0)]; if (!put(q, side, [ao[0], ao[0], ao[1], ao[1]], t)) put(q.reverse(), side, [ao[1], ao[1], ao[0], ao[0]], t); }
   };
 
-  const C = { D, K, low, M, W, H, GX, GZ, seed, isLv, at, free, lvY, layer, put, box, lump, stick, stone: (c) => D.stones[c >= 0 ? D.own[(((c / GX) | 0) - M) * W + (c % GX) - M] : 0] || D.stones[0] };
+  const C = { D, K, thatch: K.roof?.includes('roof_thatch') ? layer('roof_thatch') : -1, low, M, W, H, GX, GZ, seed, isLv, at, free, lvY, layer, put, box, lump, stick, stone: (c) => D.stones[c >= 0 ? D.own[(((c / GX) | 0) - M) * W + (c % GX) - M] : 0] || D.stones[0] };
   ({ rock, ruin, roofs, chasm: rock, piers, ship })[K.mass](C);
   skirts(C); setPieces(C);
   return { pos: new Float32Array(pos), uv: new Float32Array(uv), col: new Uint8Array(col), fx: new Uint8Array(fx), idx: new Uint32Array(idx), tex, tris: idx.length / 3, dropped };
@@ -183,7 +183,7 @@ export function deepMesh(D, o = {}) {
 /** the ground's own mesh: a jittered grid over everything that isn't the level, `h(x, z, i, j)` its height; each square's
  *  texture by how steep it is; a square whole under `floor` is left out where there's water */
 function sheet(C, h, texOf, { ao = 0.5, skip = null } = {}) {
-  const { GX, GZ, M, isLv, at, free, put, seed } = C, X = new Float32Array((GX + 1) * (GZ + 1)), Y = new Float32Array((GX + 1) * (GZ + 1)), Z = new Float32Array((GX + 1) * (GZ + 1));
+  const { GX, GZ, M, isLv, at, free, seed } = C, X = new Float32Array((GX + 1) * (GZ + 1)), Y = new Float32Array((GX + 1) * (GZ + 1)), Z = new Float32Array((GX + 1) * (GZ + 1));
   for (let j = 0; j <= GZ; j++) for (let i = 0; i <= GX; i++) {
     const a = i - M, b = j - M, v = j * (GX + 1) + i, on = [isLv(a - 1, b - 1), isLv(a, b - 1), isLv(a - 1, b), isLv(a, b)], edge = on.some(Boolean);
     X[v] = a + (edge ? 0 : (rnd(a, b, seed) - 0.5) * 0.66); Z[v] = b + (edge ? 0 : (rnd(b, a, seed + 1) - 0.5) * 0.66);
@@ -213,14 +213,16 @@ const steep = (P) => { const a = P[0], b = P[1], c = P[2], x = (b[1] - a[1]) * (
  *  falls off its foot to a gully, or (a chasm) to the fire or the dark far under it, what runs there running in it */
 function rock(C, { top = C.K.top, side = C.K.side, back = true } = {}) {
   steep.k = C.K.flat;
-  const { K, at, layer, seed } = C, T1 = layer(top), S1 = layer(side), chasm = K.mass === 'chasm' || K.mass === 'piers' || !!K.front, flow = K.flow ? layer('magma_floor') : -1, bed = K.floor ?? -99;
+  const { K, at, layer, seed } = C, T1 = layer(top), S1 = layer(side), chasm = K.mass === 'chasm' || K.mass === 'piers' || !!K.front, flow = K.flow ? layer(LAVA_TEX) : -1, bed = K.floor ?? -99;
   sheet(C, (x, z) => {
     const [d, bk, c] = at(x, z), hw = c >= 0 ? C.lvY[c] : 1, n = noise(x, z, seed + 3, 3.1) * 0.65 + noise(x, z, seed + 4, 1.4) * 0.35 - 0.5;
-    const up = hw - 0.35 + K.rise * sm(0.8, 6, d) + n * 2 * K.amp * sm(0, 1.5, d), down = chasm ? -1.2 - (-bed - 1.2) * sm(0.1, 2.6 + 2 * noise(x, z, seed + 8, 4), d) + n * 1.6 * K.amp * (1 - 0.7 * sm(1, 3, d)) : -0.5 - K.drop * sm(0.2, 3.2, d) + n * K.amp, u = back ? sm(-0.25, 0.35, bk) : 0;
+    const up = hw - 0.35 + K.rise * sm(0.8, 6, d) + n * 2 * K.amp * sm(0, 1.5, d), down = chasm ? -1.2 - (-bed - 1.2) * sm(0.1, 2.6 + 2 * noise(x, z, seed + 8, 4), d) + n * 1.6 * K.amp * (1 - 0.7 * sm(1, 3, d)) : -0.5 - K.drop * sm(0.2, 3.2, d) + n * K.amp, u = back ? sm(-0.25, 0.35, bk) * (chasm && C.free(x, z) < 8 ? 1 - sm(0.9, 2.4, d) : 1) : 0;   // (a gap between two rooms goes down, whichever it's nearer)
     let y = mix(down, up, u); const st = 1.15, q = Math.round(y / st + (rnd(Math.floor(x / 3), Math.floor(z / 3), seed) - 0.5) * 0.4) * st; y = mix(y, q, 0.55);   // (in ledges, as earth and rock lie)
-    return Math.max(y, bed);
+    if (K.front) return bed;
+    if (flow >= 0) { const v = Math.min(Math.abs(noise(x, z, seed + 12, 5) - 0.5) / K.flow, chasm ? Math.abs(d - 2.6 - 1.2 * noise(x, z, seed + 13, 4)) / 0.7 + (bk > 0.2 && u > 0.5 ? 9 : 0) : 9); y = mix(Math.min(y, bed - 0.1), y, Math.max(u, sm(0.8, 2.6, v))); }   // (what runs there has cut its own bed)
+    return Math.max(y, flow >= 0 ? bed - 0.1 : bed);
   }, () => (P) => {
-    if (flow >= 0 && P.every((p) => p[1] < bed + 1.4)) { const m = P[0], v = Math.abs(noise(m[0], m[2], seed + 12, 4.5) - 0.5); if (v < K.flow) return flow; }
+    if (flow >= 0 && P.every((p) => p[1] < bed + 0.35)) return flow;
     return steep(P) ? S1 : T1;
   }, { skip: K.water });
   if (K.water !== undefined) water(C, K.water);
@@ -259,9 +261,9 @@ function ruin(C) {
   const { K, GX, GZ, M, isLv, at, free, layer, box, seed, stone } = C, y0 = K.water ?? K.floor;
   if (K.water !== undefined) water(C, K.water);
   else if (!K.bare) {
-    steep.k = K.flat; const e = layer(K.earth), cut = layer(K.cut), flow = K.flow ? layer('magma_floor') : -1;
-    sheet(C, (x, z) => { const [d, bk] = at(x, z), n = noise(x, z, seed + 3, 2.6); return y0 + n * 1.5 + 1.6 * (1 - sm(0, 1.6, d)) + (bk > 0.2 ? 3.2 * sm(0.2, 0.6, bk) * (1 - sm(0, 3, d) * 0.4) : 0); },
-      () => (P) => { if (flow >= 0) { const m = P[0], v = Math.abs(noise(m[0], m[2], seed + 12, 5) - 0.5); if (v < K.flow * 0.5 && P.every((p) => p[1] < y0 + 1.1)) return flow; } return steep(P) ? cut : e; });
+    steep.k = K.flat; const e = layer(K.earth), cut = layer(K.cut), flow = K.flow ? layer(LAVA_TEX) : -1;
+    sheet(C, (x, z) => { const [d, bk] = at(x, z), n = noise(x, z, seed + 3, 2.6), h = y0 + n * 1.5 + 1.6 * (1 - sm(0, 1.6, d)) + (bk > 0.2 ? 3.2 * sm(0.2, 0.6, bk) * (1 - sm(0, 3, d) * 0.4) : 0), y = flow < 0 || bk > 0.2 ? 1 : sm(0.8, 2.8, Math.abs(noise(x, z, seed + 12, 5) - 0.5) / K.flow); return mix(y0 - 0.1, h, y); },
+      () => (P) => (flow >= 0 && P.every((p) => p[1] < y0 + 0.3) ? flow : steep(P) ? cut : e));
   }
   // the walls' lines, four to seven tiles apart; between two crossings a length of wall is an arcade, a broken wall, or gone
   const lines = (n, s) => { const o = []; for (let v = 1 + Math.floor(rnd(s, 1, seed) * 3); v < n; v += 4 + Math.floor(rnd(v, s, seed) * 3.6)) o.push(v); return o; }, lx = lines(GX, 11), lz = lines(GZ, 12), TH = 0.7;
@@ -289,7 +291,7 @@ function ruin(C) {
 /** what stands over the back of a big room, out of its middle: the gable of a hall gone to ruin, its window tall and
  *  pointed, a cold light behind it; as high as the rule lets it, or not at all */
 function landmarks(C, y0) {
-  const { W, H, M, GX, isLv, free, lvY, layer, seed, stone, put, stick } = C;
+  const { K, W, H, M, GX, isLv, free, lvY, layer, seed, stone, put, stick } = C;
   for (const ax of [0, 1]) for (let c = 0; c < (ax ? W : H); c++) for (let t = 0, n = ax ? H : W; t < n; t++) {
     const is = (q) => (ax ? isLv(c, q) && !isLv(c - 1, q) : isLv(q, c) && !isLv(q, c - 1)); if (!is(t)) continue; let e = t; while (e + 1 < n && is(e + 1)) e++;
     const len = e - t + 1, cc = ax ? (t + M) * GX + c + M : (c + M) * GX + t + M, hw = lvY[cc]; const from = t; t = e; if (len < 7 || hw < 2.4) continue;
@@ -299,20 +301,21 @@ function landmarks(C, y0) {
     const x0 = ax ? v : u0, z0 = ax ? u0 + L : v, N = ax ? 'x' : 'z', m = L * (0.42 + 0.16 * rnd(from, c, seed + 98)), w = 1.05, P = (u, o, y) => (ax ? [x0 + o, y, z0 - u] : [x0 + u, y, z0 + o]);
     wall(C, N, x0, z0, L, y0, y1, 0.8, S1, S1, { open: [m, w, hw + 0.9, y1 - 0.5], rag: 0.5 });
     // (its light: a pale face well behind it, seen through the window alone; two mullions and a bar)
-    const W2 = layer(WATER_TEX); put([P(m - w - 0.9, -1.4, hw - 0.6), P(m + w - 0.2, -1.4, hw - 0.6), P(m + w - 0.2, -1.4, y1 - 0.7), P(m - w - 0.9, -1.4, y1 - 0.7)], W2, [1.6, 1.6, 0.5, 0.5], [2.4, 2.8, 3.2]);
+    const W2 = layer(WATER_TEX); put([P(m - w - 0.9, -1.4, hw - 0.6), P(m + w - 0.2, -1.4, hw - 0.6), P(m + w - 0.2, -1.4, y1 - 0.7), P(m - w - 0.9, -1.4, y1 - 0.7)], W2, [1.5, 1.5, 0.5, 0.5], K.up ? [1.6, 1.3, 1.1] : [1.5, 1.8, 2.1]);
     for (const q of [-0.35, 0.35]) stick(P(m + q, -0.35, hw - 0.6), P(m + q * 0.8, -0.35, y1 - 0.95), 0.07, 0.06, S1); stick(P(m - w, -0.33, hw + 0.8), P(m + w, -0.33, hw + 0.8), 0.06, 0.06, S1);
     for (const q of [-0.45, L - 0.35]) { const [bx, , bz] = P(q + 0.4, 0.3, 0); C.box(bx, bz, y0, y1 - 1.1, 0.7, 0.7, S1, S1); }
   }
 }
 /** a roof the camera looks on: from its eave up to its ridge and the gable at its right-hand end, its wall under it */
 function gable(C, n, x0, z0, len, run, ye, yr, yb, roofT, wallT) {
-  const { put, stick, layer, seed } = C, P = n === 'z' ? (u, v, y) => [x0 + u, y, z0 + v] : (u, v, y) => [x0 + v, y, z0 - u], N = Math.max(1, Math.round(len / 2)), sag = 0.12, W1 = layer('wood_planks_dark');
+  const { put, stick, layer, seed } = C, P = n === 'z' ? (u, v, y) => [x0 + u, y, z0 + v] : (u, v, y) => [x0 + v, y, z0 - u], N = Math.max(1, Math.round(len / 2)), sag = 0.12, W1 = layer('wood_planks_dark'), dim = roofT === C.thatch ? 0.42 : 1;   // (thatch is pale)
   for (let i = 0; i < N; i++) for (let r = 0; r < 2; r++) {
-    const a = (i / N) * len, b = ((i + 1) / N) * len, v0 = 0.3 - (run + 0.3) * (r / 2), v1 = 0.3 - (run + 0.3) * ((r + 1) / 2), y = (v, u) => mix(ye, yr, (0.3 - v) / (run + 0.3)) - (r === 0 && v < 0.2 ? sag : 0) - sag * Math.sin((u / len) * Math.PI), k = 0.86 + 0.26 * rnd(i + Math.round(x0), r + Math.round(z0), seed + 44);
+    const a = (i / N) * len, b = ((i + 1) / N) * len, v0 = 0.3 - (run + 0.3) * (r / 2), v1 = 0.3 - (run + 0.3) * ((r + 1) / 2), y = (v, u) => mix(ye, yr, (0.3 - v) / (run + 0.3)) - (r === 0 && v < 0.2 ? sag : 0) - sag * Math.sin((u / len) * Math.PI), k = (0.86 + 0.26 * rnd(i + Math.round(x0), r + Math.round(z0), seed + 44)) * dim;
     put([P(a, v0, y(v0, a)), P(b, v0, y(v0, b)), P(b, v1, y(v1, b)), P(a, v1, y(v1, a))], roofT, r ? [0.85, 0.85, 1, 1] : [0.6, 0.6, 0.85, 0.85], [k, k, k]);
   }
   put([P(0, 0, yb), P(len, 0, yb), P(len, 0, ye), P(0, 0, ye)], wallT, [0.3, 0.3, 0.45, 0.45]);
   put([P(len - 0.15, 0, ye), P(len - 0.15, -2 * run, ye), P(len - 0.15, -run, yr - 0.1)], wallT, [0.6, 0.6, 0.9]); put([P(len - 0.15, 0, yb), P(len - 0.15, -2 * run, yb), P(len - 0.15, -2 * run, ye), P(len - 0.15, 0, ye)], wallT, [0.3, 0.3, 0.6, 0.6]);
+  if (C.K.front) { const G = layer('window'), y = Math.floor(ye - 1.3); for (let k = 0; k < 3; k++) { const h = rnd(Math.round(x0) + k, Math.round(z0), seed + 45); if (h < 0.45) continue; const u = 0.7 + ((k + 0.3 * h) * (len - 1.6)) / 2.4, [wx, , wz] = P(u, 0, 0), a = n === 'z' ? Math.round(wx) - x0 : z0 - Math.round(wz); if (a > 0.1 && a < len - 1.1) put([P(a, 0.03, y), P(a + 1, 0.03, y), P(a + 1, 0.03, y + 1), P(a, 0.03, y + 1)], G, 0.5); } }   // (someone still up)
   stick(P(len, 0.35, ye - 0.05), P(len, -run, yr + 0.02), 0.1, 0.1, W1); stick(P(-0.05, -run, yr + 0.03), P(len + 0.05, -run, yr + 0.03), 0.1, 0.1, W1);   // (the verge and the ridge)
 }
 /** under a roof by night: the ground round it, the neighbours' roofs standing up behind, and lower ones before */
@@ -382,14 +385,13 @@ function ship(C) {
 /** what the rooms' fronts stand on, under the level's own faces: a footing of courses and buttresses in the rooms' stone,
  *  or the rock they're cut in, down to the ground before them */
 function skirts(C) {
-  if (C.K.front) return;   // (the ramparts have their own wall's face)
   const { K, W, H, isLv, layer, box, lump, stone, M, GX, seed } = C, y0 = K.water ?? K.floor ?? -3.4;
   for (const ax of [0, 1]) for (let c = 0; c < (ax ? W : H); c++) {
     // (a run of tiles with nothing before them: ax 0 their south faces, 1 their east)
     const is = (t) => (ax ? isLv(c, t) && !isLv(c + 1, t) : isLv(t, c) && !isLv(t, c + 1)), n = ax ? H : W;
     for (let t = 0; t < n; t++) {
       if (!is(t)) continue; let e = t; while (e + 1 < n && is(e + 1)) e++;
-      const st = stone((ax ? t + M : c + M) * GX + (ax ? c + M : t + M)), rocky = K.mass === 'rock' || K.mass === 'chasm', s1 = layer(rocky ? K.side : st.side), t1 = layer(rocky ? K.top : st.side);
+      const st = stone((ax ? t + M : c + M) * GX + (ax ? c + M : t + M)), rocky = K.mass === 'rock' || K.mass === 'chasm', own = K.mass === 'piers' ? K.side : st.side, s1 = layer(rocky ? K.side : own), t1 = layer(rocky ? K.top : own);
       if (!rocky) {
         // a footing two steps out, and buttresses at no even beat
         const len = e - t + 1, at = (u, v) => (ax ? [c + 1 + v, u] : [u, c + 1 + v]), sz = (l, d) => (ax ? [d, l] : [l, d]);
@@ -417,7 +419,7 @@ function setPieces(C) {
     const kind = set.find(([, p]) => (r -= p * k0) < 0)?.[0]; if (!kind) continue;
     const x = a + 0.2 + 0.6 * rnd(i, j, 51), z = b + 0.2 + 0.6 * rnd(i, j, 52), h = rnd(i, j, 53), hw = c >= 0 ? C.lvY[c] : 1, ground = bk > 0.1 ? hw - 0.5 + (K.rise || 0) * sm(0.6, 6, d) : K.water ?? -0.8 - (K.drop || 2.2) * sm(0.2, 3.2, d), cap = free(x, z) - 0.6, st = stone(c), own = K.side === 'own';
     const s1 = layer(own ? st.side : K.side), t1 = layer(own ? st.top : K.top);
-    if (kind === 'boulder') lump(x, Math.min(ground, cap - 0.7), z, 0.5 + h * 0.8, 0.7 + h, s1, t1, h * 6);
+    if (kind === 'boulder') lump(x, Math.min(ground, cap - 0.7), z, 0.5 + h * 0.8, 0.7 + h, s1, t1, h * 6, [0.74, 0.74, 0.74]);
     else if (kind === 'block') { const y = Math.min(ground + 0.2 + h * 0.3, cap); box(x, z, y - 0.8, y, 0.7 + h * 0.6, 0.5 + 0.3 * h, s1, t1, { yaw: h * 5 }); }
     else if (kind === 'slab') { const y = Math.min(ground + 0.9 + h, cap), w = layer(st.side); box(x, z, y - 2, y, 0.9 + h * 1.4, 0.34, w, w, { yaw: (h - 0.5) * 0.9 + (h > 0.5 ? Math.PI / 2 : 0) }); }
     else if (kind === 'spire') { const y1 = Math.min(ground + 1.2 + h * 2.6, cap), w = 0.4 + h * 0.4, n = 5; if (y1 < ground + 0.5) continue; for (let q = 0; q < n; q++) { const A = (q / n) * 2 * Math.PI + h * 6, B = ((q + 1) / n) * 2 * Math.PI + h * 6, m = mix(ground - 0.8, y1, 0.5), p = (g, rr, y) => [x + Math.cos(g) * rr, y, z + Math.sin(g) * rr]; C.put([p(B, w, ground - 0.8), p(A, w, ground - 0.8), p(A, w * 0.55, m), p(B, w * 0.55, m)], s1, [0.4, 0.4, 0.9, 0.9]); C.put([p(B, w * 0.55, m), p(A, w * 0.55, m), [x + 0.1, y1, z]], s1, [0.9, 0.9, 1.1]); } }
