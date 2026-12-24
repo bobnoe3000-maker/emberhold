@@ -122,14 +122,16 @@ export const leastOf = (role, deep) => (deep ? (role === 'hero' ? 0.63 : role ==
  * @param {{ ground: number, own: number, alb: number, amb: number, e: number, step: number, least?: number }} o  ground: the
  *   ground's radiance under it; own: the figure's by the light alone; alb: its mean albedo; amb: the ambient's irradiance;
  *   e: the exposure; step: its role's; least: the dimmest it may be seen at (0..1)
+ * @param {{ fill: number, gain: number, want: number }} [out] written over and given back
  * @returns {{ fill: number, gain: number, want: number }} fill: times its own albedo; gain: ×; want: the radiance it's meant to stand at
  */
-export function lightFor(o) {
+export function lightFor(o, out = { fill: 0, gain: 1, want: 0 }) {
   const g = seen(o.ground, o.e), want = Math.max((o.least ?? 0.27) * Math.min(1, o.step), Math.min(0.76, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
-  if (o.own > hi) return { fill: 0, gain: Math.max(0.5, hi / o.own), want: T };
+  out.want = T; out.fill = 0;
+  if (o.own > hi) { out.gain = Math.max(0.5, hi / o.own); return out; }
   // (a dark robe stays a dark robe: as much again as the sky gives it, no more, or enough to be seen by)
   const top = Math.max(1.3 * o.amb, unseen(0.62, o.e) / 0.14);
   // (half the way by lifting the light that's on it, which keeps its form; the rest by the fill)
-  const gain = Math.max(1, Math.min(1.45, Math.sqrt(T / Math.max(1e-4, o.own))));
-  return { fill: Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))), gain, want: T };
+  const gain = out.gain = Math.max(1, Math.min(1.45, Math.sqrt(T / Math.max(1e-4, o.own))));
+  out.fill = Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))); return out;
 }

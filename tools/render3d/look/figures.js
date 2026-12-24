@@ -228,10 +228,8 @@ uniform vec3 uFigSun;
 const FRAG = /* glsl */ `
 varying vec4 vFig;
 varying vec4 vFigA;
-uniform vec4 uFigF, uFigV, uFigLamp;
+uniform vec4 uFigF, uFigV, uFigT, uFigFl, uFigLamp;
 uniform vec3 uFigTint, uFigRim, uFigLampC;
-uniform vec4 uFigT;
-uniform vec4 uFigFl;
 uniform float uFigAdd;
 #include <common>`;
 const BASE = /* glsl */ `#include <emissivemap_fragment>
@@ -281,8 +279,9 @@ const LAST = /* glsl */ `{
 	if ( figM > 0.5 ) {
 		// steel, painted as a smith's: a dark body, the key across its upper left in a broad light and a small hot core, the
 		// floor's glow up its far side, its worn edges bright. Read off the normal as it's seen, so it slides as he turns; a
-		// flat blade or a shield is taken as a little domed, or it would be one grey card; black iron stays black, its edges alone catch. Its values are steps of his own (T)
-		vec3 n = normalize( N * ( ff * 2.0 - 1.0 ) + vec3( clamp( vFigA.zw, -0.6, 0.6 ) * 0.8, 0.0 ) ), kd = normalize( mix( vec3( -0.5, 0.62, 0.6 ), figL, 0.35 ) );
+		// flat blade or a shield is taken as a little domed, or it would be one grey card; black iron stays
+		// black, its edges alone catch. Its values are steps of his own (S)
+		vec3 n = normalize( N + vec3( clamp( vFigA.zw, -0.6, 0.6 ) * 0.8, 0.0 ) ), kd = normalize( mix( vec3( -0.5, 0.62, 0.6 ), figL, 0.35 ) );
 		float S = mix( uFigT.z, uFigT.w, sunny ), t = dot( n, kd ) + 0.13 * sin( dot( vFigA.zw, vec2( 21.0, 13.0 ) ) + 2.0 * sin( vFigA.w * 9.0 ) ), on = mix( 0.5, 1.0, sunny ), lit = smoothstep( 0.5, 0.92, t ), core = smoothstep( 0.9, 0.98, t ), back = smoothstep( 0.28, -0.2, t ) * smoothstep( -0.85, -0.35, t ), wear = vFig.g * smoothstep( -0.35, 0.5, t );
 		vec3 kc = figC / max( 1e-4, dot( figC, vec3( 0.2126, 0.7152, 0.0722 ) ) ); kc = mix( vec3( 1.0 ), kc, 0.6 );
 		#if NUM_HEMI_LIGHTS > 0
@@ -311,7 +310,7 @@ function lightsChunk() {
   return (lights = `vec3 figC = vec3( 0.0 ), figL = vec3( 0.0, 0.0, 1.0 );\n${s.slice(0, e)}figC += directLight.color; figL = directLight.direction;\n\t\t${s.slice(e)}`);
 }
 /** a figure's own numbers, shared by its materials */
-const uniformsOf = () => ({ uFigAt: { value: new THREE.Vector4(0, 0, 0, 0.55) }, uFigF: { value: new THREE.Vector4(0, 0, 1, 1) }, uFigV: { value: new THREE.Vector4(1, 1, 0, 1) }, uFigT: { value: new THREE.Vector4(0.2, 0.2, 0.2, 0.2) }, uFigFl: { value: new THREE.Vector4() }, uFigTint: { value: new THREE.Vector3(1, 1, 1) }, uFigRim: { value: new THREE.Vector3() }, uFigLamp: { value: new THREE.Vector4(0, 0, 1, 0) }, uFigLampC: { value: new THREE.Vector3() } });
+const uniformsOf = () => ({ uFigAt: { value: new THREE.Vector4(0, 0, 0, 0.55) }, uFigF: { value: new THREE.Vector4(0, 0, 1, 1) }, uFigV: { value: new THREE.Vector4(1, 1, 0, 1) }, uFigT: { value: new THREE.Vector4(0.2, 0.2, 0.2, 0.2) }, uFigFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFigTint: { value: new THREE.Vector3(1, 1, 1) }, uFigRim: { value: new THREE.Vector3() }, uFigLamp: { value: new THREE.Vector4(0, 0, 1, 0) }, uFigLampC: { value: new THREE.Vector3() } });
 /** a material of a figure's painted by this shader (world.js figureFor, once it has its emissive) @param {any} m @param {any} U uniformsOf's @param {number} add a piece's own light over the fill (its rarity) */
 export function figPaint(m, U, add = 0) {
   m.emissiveIntensity = 1; m.roughness = 1; m.metalness = 0;
@@ -359,6 +358,7 @@ const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const now = { e: 1, sky: 1, gnd: 1, key: 1, up: 0.7, face: 0.5, amb: 1, deep: false, night: 0, dt: 0, lamps: /** @type {any[]} */ ([]) };
 const KEYC = new THREE.Color(), TINT = new THREE.Vector3(), VIEW = new THREE.Vector3(), IVORY = new THREE.Color(1.08, 0.99, 0.84);
 const SEE = { hero: [1, 0.86, 0.6], elite: [1, 0.42, 0.1], foe: [0.95, 0.16, 0.1] };
+const ASK = { ground: 0, own: 0, alb: 0, amb: 0, e: 1, step: 1, least: 0 }, SHADE = { fill: 0, gain: 1, want: 0 }, SUNNY = { fill: 0, gain: 1, want: 0 };   // (lightFor's, written over: nothing made a frame)
 let tiles = null, scene = null, camera = null;
 /** @param {{ game: any, dt: number, deep: boolean }} o before the people are stood */
 export function figFrame(o) {
@@ -412,9 +412,11 @@ export function figLight(f, a, o) {
   const PI = Math.PI, occ = 0.8, own = (s) => (F.T.alb * occ / PI) * (now.amb + now.key * now.face * s + lf), grd = (s) => (F.ground * 0.9 / PI) * (now.sky + now.key * now.up * s + lg);
   const foe = R === ROLES.foe || R === ROLES.elite || R === ROLES.boss, gone = a.mo && a.mo.fell >= 0 ? Math.min(1, a.mo.fell / 0.6) : 0;   // (the slain sink into the floor's own value: a plated wight lay there the brightest thing in the room)
   const step = R.step * tune.step * dress(F.T) * bulkStep(F.bulk) * (1 - 0.32 * gone), least = leastOf(a.role, now.deep), alb = F.T.alb * occ * 0.8;
-  const shade = lightFor({ ground: grd(0.12), own: own(0), alb, amb: (now.amb + lf) / PI, e, step, least }), sunny = lightFor({ ground: grd(1), own: own(0.85), alb, amb: (now.amb + now.key * now.up + lf) / PI, e, step, least });
+  ASK.alb = alb; ASK.e = e; ASK.step = step; ASK.least = least;
+  ASK.ground = grd(0.12); ASK.own = own(0); ASK.amb = (now.amb + lf) / PI; const shade = lightFor(ASK, SHADE);
+  ASK.ground = grd(1); ASK.own = own(0.85); ASK.amb = (now.amb + now.key * now.up + lf) / PI; const sunny = lightFor(ASK, SUNNY);
   { const ord = F.bulk > 0.4 ? 0.5 : 2; if (F.ord !== ord) { F.ord = ord; for (const m of f.meshes) m.renderOrder = ord; } }   // (a great thing counts as the world: who fights behind it shows through it)
-  F.roleN = a.role; F.dbg = { k: o.k, w: F.T.w, d: F.T.d, g: grd(1), g0: grd(0.12), o1: own(0.85), o0: own(0), e };
+  F.roleN = a.role;
   const cap = o.top ? o.top * 1.5 : 1.8;
   U.uFigF.value.set(Math.min(cap, shade.fill), Math.min(cap, sunny.fill), shade.gain, sunny.gain);
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
@@ -534,7 +536,7 @@ export const figSkip = (skip) => { if (decal) { skip(decal); skip(under); } };
 // ── the windows' figures: the same material under the room's own lights (the bag, creation, the portraits) ────────────
 /** @param {any} fig figure.js build's, dressed (figDress) */
 export function figStudio(fig) {
-  const U = uniformsOf(); U.uFigAt.value.set(0, 0, 0, 0.5); U.uFigF.value.set(0.06, 0.06, 1, 1); U.uFigV.value.set(1.1, 1.05, 0.3, 0); U.uFigRim.value.set(0.16, 0.13, 0.1);
+  const U = uniformsOf(); U.uFigAt.value.set(0, 0, 0, 0.5); U.uFigF.value.set(0.08, 0.08, 1, 1); U.uFigV.value.set(0.7, 1.05, 0.3, 0.9); U.uFigT.value.set(0.22, 0.22, 0.24, 0.24); U.uFigRim.value.set(0.16, 0.13, 0.1);
   fig.root.traverse((o) => {
     const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || /Eyes/.test(o.name) || (o.userData.glow && !m.userData.rarity)) return;
     const c = (o.material = m.clone()), add = m.userData.rarity || 0; if (!add) { c.emissive = c.map ? new THREE.Color(0xffe9d2) : c.color.clone(); c.emissiveMap = c.map || null; }
@@ -543,4 +545,4 @@ export function figStudio(fig) {
   });
 }
 /** (for checks) */
-export const figStats = (figs) => ({ feet: nDecal, e: +now.e.toFixed(2), sky: +now.sky.toFixed(2), key: +now.key.toFixed(2), of: [...figs].filter((f) => f.root.visible && f.fig).map((f) => ({ n: f.name, alb: +f.fig.T.alb.toFixed(2), ground: +f.fig.ground.toFixed(3), F: f.fig.U.uFigF.value.toArray().map((v) => +v.toFixed(2)), see: !!(f.fig.one && f.fig.one.userData.see), d: Object.fromEntries(Object.entries(f.fig.dbg || {}).map(([k, v]) => [k, +(+v).toFixed(3)])) })) });
+export const figStats = (figs) => ({ feet: nDecal, e: +now.e.toFixed(2), sky: +now.sky.toFixed(2), key: +now.key.toFixed(2), of: [...figs].filter((f) => f.root.visible && f.fig).map((f) => ({ n: f.name, alb: +f.fig.T.alb.toFixed(2), ground: +f.fig.ground.toFixed(3), F: f.fig.U.uFigF.value.toArray().map((v) => +v.toFixed(2)), see: !!(f.fig.one && f.fig.one.userData.see), T: f.fig.U.uFigT.value.toArray().map((v) => +v.toFixed(3)) })) });
