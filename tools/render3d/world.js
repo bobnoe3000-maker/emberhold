@@ -681,8 +681,8 @@ function handsOfFig(f) {
     _hb.getCenter(_hc); _hb.getSize(_hs);
     const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
     tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
-    const end = tip.clone(); if (FX) fxEnds(bone, _hm, tip, end);   // (the longest piece by its own length, not the box round it: a mage's staff lies aslant in the hand, and its box's end was a head's breadth off: look/fx.js)
-    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip, end });
+    const end = tip.clone(), held = FX ? fxEnds(bone, _hm, tip, end) : null;   // (the longest piece by its own length, not the box round it; and what turns in the hand, a staff kept upright, followed: look/fx.js)
+    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip, end, held });
   }
   f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
   return f.hand;

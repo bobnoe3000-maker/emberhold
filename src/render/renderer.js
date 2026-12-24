@@ -1595,7 +1595,7 @@ export function createRenderer(canvas, sim, input) {
   // another (overlayfit.js foldInto); what the party took (red), what it dealt and heals each their own
   const hitFloat = (kind, x, y, amount, crit) => {
     const now = clock(), key = unitAt(x, y, kind !== 'dealt'), i = foldInto(floats, key, kind, x, y, now);
-    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind, { sum: amount, crit, ...(FXP ? { jx: kind === 'dealt' ? 0 : kind === 'heal' ? -13 : 13 } : {}) }); return; }   // (look `fx`: a lane a kind, so a heal never sits on a crit)
+    if (i < 0) { const [col, size] = hitLook(kind, crit); addFloat(x, y, hitText(kind, amount, crit, shortNum), col, size, kind === 'heal' ? 20 : 22, key, kind, { sum: amount, crit, ...(FXP ? { jx: kind === 'dealt' ? 0 : kind === 'heal' ? -20 : 20, base: key && key.boss ? 30 : key && key.elite ? 12 : 0 } : {}) }); return; }   // (look `fx`: a lane a kind, so a heal never sits on a crit; over a boss's head, not his face)
     const f = floats[i]; f.base += f.rise * Math.min(1, (now - f.t0) / 900);
     f.t0 = f.last = f.pop = now; f.x = x; f.y = y; f.sum += amount; f.crit = f.crit || crit;
     f.text = hitText(kind, f.sum, f.crit, shortNum); const L = hitLook(kind, f.crit); f.color = L[0]; f.size = L[1];

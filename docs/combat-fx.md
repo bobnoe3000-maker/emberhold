@@ -611,10 +611,16 @@ follow someone is written again each frame. Every shape is cut from one 128-px n
 and eaten away as it goes. Colours are divided by the picture's exposure, so a fire is as bright at noon as in the crypt;
 smoke and dust take the hour's own light.
 
-**Who asks for them.** `fxskills.js`: 29 skills (Old Marks, Hex, Binding Roots, Caltrops, Shield Wall and the Spirit Totem are
-drawn as before). `fx.js`: blows, by what was struck (`fxmath.js` madeOf); bolts; what someone carries; what a boss's tell
+**Who asks for them.** `fxskills.js`: every class skill (Shield Wall's standing dome and the Spirit Totem's bell are still
+Luminati's own). `fx.js`: blows, by what was struck (`fxmath.js` madeOf); bolts; what someone carries; what a boss's tell
 does to the floor as it lands. The renderer's half is `src/render/fxlook.js`. The hundred-odd moments left in the light plane
 are laid over the picture with their hue kept (`fxplane.js`), its quad cut to the texels that are lit.
+
+**A sweep is an arc.** A ribbon is cut every 8° the blade turns (12° on Low) and bent through its samples, so a boss's heavy
+at 30 fps has no corners; its light is smeared along the blade's way and narrows to the edge as it goes. A crescent that
+stands (Cleave, Cutting Wave, the Whirling Blades) has its far side raised toward the eye, so it is never seen edge on,
+whichever way it runs. What a caster gathers sits on the staff's own head: a staff is turned upright in the hand each pose
+(figure.js plumb), so its ends are found again each frame.
 
 **Told apart without colour.** A ward is a round shell. A freeze is a jagged crust to the waist and a body gone blue. A chill is
 mist about the feet, on rime. A poison is drops falling into a slick. A burn is tongues going up; the sim keeps no burn, so it's
@@ -625,6 +631,6 @@ held ground dims. Live smoke and fire never cover more than 35 % of the screen (
 let go. At most four words stand within 2.5 tiles, a hit on the company kept before a heal, a heal before a plain number; a skill's
 name stands small under the feet of whoever used it, the player's in gold, and isn't said again for three seconds.
 
-**Quality low** has half the cards and marks, and six ribbons for ten, coarser. No pass is
+**Quality low** has half the cards and marks, and six ribbons for ten, cut coarser. No pass is
 added on either. The menu's Frame test has a row for it: *A fight's effects at their peak*.
 

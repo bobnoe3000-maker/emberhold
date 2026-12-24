@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { look } from './flags.js';
 import { LIGHT, lightExposure } from './light.js';
 import { createFxGpu, fxUniforms as U, KIND, MARK } from './fxgpu.js';
-import { madeOf, rakes, loudness, createCover, COVER, between, rnd } from './fxmath.js';
+import { madeOf, rakes, loudness, createCover, COVER, between, turned, rnd } from './fxmath.js';
 
 export const FX = look('fx');
 export { KIND, MARK, rnd };
@@ -23,13 +23,13 @@ export { KIND, MARK, rnd };
 export const COL = {
   fire: [1, 0.44, 0.1], ember: [1, 0.3, 0.05], frost: [0.36, 0.7, 1], arcane: [0.3, 0.52, 1], holy: [1, 0.74, 0.31], life: [0.34, 1, 0.3], steel: [1, 0.82, 0.58], crimson: [1, 0.1, 0.16],
   verdant: [0.34, 1, 0.46], venom: [0.52, 1, 0.12], spirit: [0.22, 1, 0.82], hex: [0.6, 1, 0.16], violet: [0.6, 0.3, 1], white: [0.95, 0.93, 1],
-  dust: [0.62, 0.54, 0.44], stone: [0.6, 0.58, 0.55], bone: [0.92, 0.84, 0.68], ice: [0.62, 0.84, 1], soot: [0.16, 0.14, 0.13], shadow: [0.13, 0.11, 0.2], snow: [0.86, 0.92, 1], web: [0.9, 0.88, 0.8], glass: [0.78, 0.7, 1], wood: [0.42, 0.3, 0.18],
+  dust: [0.62, 0.54, 0.44], stone: [0.45, 0.4, 0.34], bone: [0.92, 0.84, 0.68], ice: [0.62, 0.84, 1], soot: [0.16, 0.14, 0.13], shadow: [0.13, 0.11, 0.2], snow: [0.86, 0.92, 1], web: [0.9, 0.88, 0.8], glass: [0.78, 0.7, 1], wood: [0.42, 0.3, 0.18],
 };
 
 let kit = /** @type {any} */ (null), game = /** @type {any} */ (null), T = 0, warned = false, screenU = 100, low = false, nth = 0, frame = 0;
 const cover = createCover(), figs = new Map(), trails = new Map(), carried = new Map(), burning = new Map(), bolts = new Map();
 const tune = { gain: 1, amb: 1, load: 0 }; let hero = /** @type {number[] | null} */ (null);
-const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _im = new THREE.Matrix4();
 let flash = { k: 0, x: 0, z: 0, col: COL.fire };
 /** the ground's height @param {number} x @param {number} z */
 export const H = (x, z) => game.tileMap.getHeight(x, z);
@@ -65,6 +65,7 @@ export function fxBegin(g, f) {
   const q = U.uAmb.value; q.setScalar(0.2 / Math.max(0.05, E));
   if (L?.hemi) { _c.copy(L.hemi.color).multiplyScalar(L.hemi.intensity * 0.26); q.x += _c.r; q.y += _c.g; q.z += _c.b; }
   if (L?.sun) { _c.copy(L.sun.color).multiplyScalar(L.sun.intensity * 0.15); q.x += _c.r; q.y += _c.g; q.z += _c.b; }
+  { const l = (q.x + q.y + q.z) / 3; q.set(q.x + (l * 1.06 - q.x) * 0.6, q.y + (l - q.y) * 0.6, q.z + (l * 0.92 - q.z) * 0.6); }   // (most of the way to a lamplit grey: a crypt's blue fill alone made every breath of dust indigo)
   q.multiplyScalar(tune.amb);
   screenU = (innerWidth * innerHeight) / (f.ppu * f.ppu);
   // a warning up near the hero: a heavy blow, a lane, a boss's tell (Lucan's song is no blow)
@@ -152,26 +153,38 @@ export function tail(key, x, y, z, w, col, life = 0.16, gain = 1) {
   sample(t, x - (t.wx || 0), y - (t.wy || 0), z - (t.wz || 0), x + (t.wx || 0), y + (t.wy || 0), z + (t.wz || 0));
 }
 /** a crescent standing now, not a trail: drawn whole this frame, thinning to its horns (a wave run down a lane, a great
- *  blade's sweep at its height), or to its tail alone (trail: a blade going round). Lies flat about (x, z), or tipped up by `up` @param {any} o */
-export function crescent(o) { if (kit && arcs.length < 4) arcs.push(o); }
-const arcs = [];
+ *  blade's sweep at its height), or to its tail alone (trail: a blade going round). About (x, z), `tip` how far its far
+ *  side is raised and its near side let down, so it's turned to the eye and is never seen edge on, whichever way it runs;
+ *  over: how far toward the eye it's drawn, past whoever stands in it @param {any} o */
+export function crescent(o) { if (kit && arcs.length < 5) arcs.push(o); }
+/** a cord of light standing now from (ax, ay, az) to (bx, by, bz), wavering, a swell of it going along (at: 0..1) @param {any} o */
+export function cord(o) { if (kit && cords.length < 6) cords.push(o); }
+const arcs = [], cords = [];
 function buildRibbons() {
-  kit.ribbonStart(); let left = low ? 6 : 10;
+  kit.ribbonStart(); let left = low ? 6 : 10; const F = U.uF.value, fl = Math.hypot(F.x, F.z) || 1, fx = -F.x / fl, fz = -F.z / fl;   // (the way off into the picture, on the floor)
   for (const o of arcs) {
-    left--; const N = low ? 9 : 17;
-    for (let i = 0; i < N; i++) { const f = (i / (N - 1)) * 2 - 1, a = o.a + f * o.half, c = Math.cos(a), s = Math.sin(a), w = o.trail ? (1 - (1 - f) / 2) * (f > 0.8 ? (1 - f) * 5 : 1) : 1 - f * f, r1 = o.r1, r0 = r1 - (o.r1 - o.r0) * w, y1 = o.y + (o.up || 0) * w;
-      kit.section(i === 0, o.x + c * r0, o.y, o.z + s * r0, o.x + c * r1, y1, o.z + s * r1, Math.min(0.98, (o.age || 0) + (o.trail ? (1 - f) * 0.42 : Math.abs(f) * 0.45)), 0, 0.31, o.col, o.gain); }
+    left--; const N = Math.min(kit.SEG, Math.max(8, Math.ceil(o.half * 2 / (low ? 0.2 : 0.13)))), k = 0.001 + Math.min(3.9, o.over ?? 0.5) / 4, tip = o.tip || 0, y0 = o.y;
+    for (let i = 0; i < N; i++) { const f = (i / (N - 1)) * 2 - 1, a = o.a + f * o.half, c = Math.cos(a), s = Math.sin(a), w = o.trail ? (1 - (1 - f) / 2) * (f > 0.8 ? (1 - f) * 5 : 1) : 1 - f * f, r1 = o.r1, r0 = r1 - (o.r1 - o.r0) * w, up = (c * fx + s * fz) * tip;
+      kit.section(i === 0, o.x + c * r0, y0 + up * r0, o.z + s * r0, o.x + c * r1, y0 + up * r1 + (o.up || 0) * w, o.z + s * r1, Math.min(0.98, (o.age || 0) + 0.06 + (o.trail ? (1 - f) * (o.trail === 1 ? 0.42 : o.trail) : Math.abs(f) * 0.4)), k, 0.31, o.col, o.gain); }
   }
-  arcs.length = 0;
+  for (const o of cords) {
+    left--; const N = low ? 12 : 20, dx = o.bx - o.ax, dy = o.by - o.ay, dz = o.bz - o.az, l = Math.hypot(dx, dz) || 1;
+    const P = (v) => { const e = Math.sin(v * Math.PI), q = Math.sin(v * 7 + o.ph) * o.wob * e; _v.set(o.ax + dx * v - (dz / l) * q, o.ay + dy * v + e * (o.lift || 0) + Math.cos(v * 7 + o.ph) * o.wob * 0.6 * e, o.az + dz * v + (dx / l) * q); return _v; };
+    for (let i = 0; i < N; i++) { const v = i / (N - 1); P(Math.min(1, v + 0.02)); const px = _v.x, py = _v.y, pz = _v.z; P(Math.max(0, v - 0.02)); _w.set(px - _v.x, py - _v.y, pz - _v.z).cross(F).normalize().multiplyScalar(o.w / 2); P(v);
+      kit.section(i === 0, _v.x - _w.x, _v.y - _w.y, _v.z - _w.z, _v.x + _w.x, _v.y + _w.y, _v.z + _w.z, Math.min(0.92, 0.14 + (o.at === undefined ? 0.2 : Math.min(0.46, Math.abs(v - o.at) * 1.2)) + 0.36 * (1 - Math.min(1, Math.min(v, 1 - v) * 9))), 1.35, o.seed || 0.2, o.col, o.gain); }
+  }
+  arcs.length = cords.length = 0;
   for (const [key, t] of trails) {
     if (!t.n || T - t.at[t.n - 1] > t.life) { trails.delete(key); continue; }
     if (t.n < 2 || left-- <= 0) continue;
-    // (newest first: the hot end is always drawn, the tail is what's let go when it runs out of room)
-    const sub = t.kind ? 1 : low ? 2 : 3; let n = 0, first = true;
-    for (let j = t.n - 1; j > 0 && n < kit.SEG; j--) for (let s = 0; s < sub && n < kit.SEG; s++) {
+    // (newest first: the hot end is always drawn, the tail is what's let go when it runs out of room. A cut every 8° the
+    // blade turned, 12° on Low, or as near that as its room allows, so a heavy sweep is an arc however slow the phone)
+    const m = t.n - 1; let all = 0; for (let j = m; j > 0; j--) { if (T - t.at[j] > t.life) break; all += turned(t.p, j, j - 1); }
+    const step = Math.max(low ? 0.21 : 0.14, all / (kit.SEG - m - 1)); let n = 0, first = true;
+    for (let j = m; j > 0 && n < kit.SEG; j--) { const sub = Math.max(1, Math.ceil(turned(t.p, j, j - 1) / step)); for (let s = 0; s < sub + (j === 1 ? 1 : 0) && n < kit.SEG; s++) {
       const u = s / sub, at = t.at[j] + (t.at[j - 1] - t.at[j]) * u, age = (T - at) / t.life; if (age > 1.02) { j = 0; break; }
-      between(t.p, j, j - 1, u, _o, Math.min(t.n - 1, j + 1), Math.max(0, j - 2)); kit.section(first, _o[0], _o[1], _o[2], _o[3], _o[4], _o[5], Math.min(1, age), t.kind, t.seed, t.col, t.gain); first = false; n++;
-    }
+      between(t.p, j, j - 1, u, _o, Math.min(m, j + 1), Math.max(0, j - 2)); kit.section(first, _o[0], _o[1], _o[2], _o[3], _o[4], _o[5], Math.min(1, age), t.kind + 0.125, t.seed, t.col, t.gain); first = false; n++;
+    } }
   }
   kit.ribbonEnd();
 }
@@ -181,6 +194,7 @@ function buildRibbons() {
 export function fxHand(f, a, hand) {
   if (!kit) return;
   let q = figs.get(a.key); if (!q) figs.set(a.key, (q = { a: null, hand: null, n: 0 })); q.a = a; q.hand = hand; q.n = frame;
+  if (hand) for (const sl of hand.slots) if (sl.held) { const h = sl.held; _im.copy(sl.bone.matrixWorld).invert().multiply(h.o.matrixWorld); sl.tip.copy(h.a).applyMatrix4(_im); sl.end.copy(h.b).applyMatrix4(_im); }
   const sw = a.sw; if (!sw || !hand) return;
   const a0 = sw.heavy ? -0.17 : -0.11, a1 = sw.heavy ? 0.1 : 0.075;
   if (sw.k !== 'arc' || sw.r < a0 || sw.r > a1) { if (sw.k === 'cast') gather(sw, hand, a); else if (sw.k === 'stab') thrust(sw, hand, a); return; }
@@ -192,20 +206,30 @@ export function fxHand(f, a, hand) {
   });
 }
 function tipOf(sl) { _v.copy(sl.tip).applyMatrix4(sl.bone.matrixWorld); _w.setFromMatrixPosition(sl.bone.matrixWorld); }
-/** a held thing's two ends in its slot's space, from its longest mesh's own box: tip the one farther from the grip
+/** a held thing's two ends in its slot's space, from its longest mesh's own box: tip the one farther from the grip. One that
+ *  turns in the hand as the pose does (figure.js plumb: a staff kept upright) is given back, with its ends in its own
+ *  space, and they're found again each frame (fxHand): kept as they stood once, a spell gathered beside the hat
  * @param {any} bone @param {THREE.Matrix4} inv the slot's place in the world, undone @param {THREE.Vector3} tip @param {THREE.Vector3} end */
 export function fxEnds(bone, inv, tip, end) {
-  let best = 0; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3();
+  let best = 0, held = null; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), s = new THREE.Vector3(), la = new THREE.Vector3(), lb = new THREE.Vector3();
   bone.traverse((/** @type {any} */ o) => {
     if (!o.isMesh || !o.visible || o === bone || !o.geometry.boundingBox) return;
     const B = o.geometry.boundingBox; B.getCenter(c); B.getSize(s); const ax = s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z';
-    a.copy(c); b.copy(c); a[ax] = B.max[ax]; b[ax] = B.min[ax]; a.applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.applyMatrix4(o.matrixWorld).applyMatrix4(inv);
-    const l = a.distanceTo(b); if (l <= best) return; best = l; if (a.lengthSq() >= b.lengthSq()) { tip.copy(a); end.copy(b); } else { tip.copy(b); end.copy(a); }
+    a.copy(c); b.copy(c); a[ax] = B.max[ax]; b[ax] = B.min[ax]; la.copy(a); lb.copy(b); a.applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+    const l = a.distanceTo(b); if (l <= best) return; best = l; const far = a.lengthSq() >= b.lengthSq(); tip.copy(far ? a : b); end.copy(far ? b : a);
+    let hung = false; for (let q = o; q && q !== bone; q = q.parent) if (q.userData.hang) hung = true;
+    held = hung ? { o, a: (far ? la : lb).clone(), b: (far ? lb : la).clone() } : null;
   });
+  return held;
 }
-/** the head of what a caster holds: whichever of its ends is up (a staff is held by its middle, its foot the longer end) */
+/** the head of what a caster holds: a wand's the end far from the hand; a staff, held by its middle, whichever end is up.
+ *  A little in from the end: the middle of what's on it. Left in _v */
 const _e = new THREE.Vector3();
-function headOf(sl) { tipOf(sl); if (sl.end) { _e.copy(sl.end).applyMatrix4(sl.bone.matrixWorld); if (_e.y > _v.y + 0.1) _v.copy(_e); } }
+function headOf(sl) {
+  tipOf(sl); const long = sl.end && !sl.held && sl.tip.length() > sl.end.length() * 1.7; _e.copy(sl.end || sl.tip).applyMatrix4(sl.bone.matrixWorld);
+  if (!long && _e.y > _v.y + 0.1) { _w.copy(_v); _v.copy(_e); _e.copy(_w); }
+  _v.lerp(_e, 0.07);
+}
 /** a caster's gathering at the head of the staff, and its release: drawn in, never hanging there */
 function gather(sw, hand, a) {
   const sl = hand.slots[0]; headOf(sl); const x = _v.x, y = _v.y, z = _v.z;
@@ -347,7 +371,7 @@ function carry(list, crystals) {
     c.seen = T; c.x = h.x; c.z = h.z; const y0 = H(h.x, h.z) + (h.air || 0), big = h.big || 1;
     if (h.ward > 0) {
       if (!c.ward) c.wardAt = T; c.ward = h.ward; const t = T - c.wardAt, grow = Math.min(1, t / 0.16), pop = Math.exp(-Math.max(0, t - 0.12) / 0.16) * (t > 0.1 ? 1 : t / 0.1), hit = Math.min(1, (T - c.hitAt) / 0.34);
-      card({ hold: true, kind: KIND.shell, x: h.x, y: y0 + 0.98 * big, z: h.z, s: (0.8 + 0.06 * (1 - grow)) * big, as: 1.36, heat: (0.8 / Math.sqrt(Math.max(1, wards * 0.7)) + 1.0 * pop) * (warned ? 0.8 : 1) * (0.35 + 0.65 * grow), dens: hit, seed: c.hitA, col: COL.arcane, bias: 1.4, gy: y0 });
+      card({ hold: true, kind: KIND.shell, x: h.x, y: y0 + 0.98 * big, z: h.z, s: (0.8 + 0.06 * (1 - grow)) * big, as: 1.36, heat: (0.8 / Math.sqrt(Math.max(1, wards * 0.7)) + 0.8 * pop) * (warned ? 0.8 : 1) * (0.35 + 0.65 * grow), dens: hit, seed: c.hitA, col: COL.arcane, bias: 1.4, gy: y0 });
       mark({ hold: true, kind: MARK.pool, x: h.x, z: h.z, r: 0.66 * big, col: COL.arcane, amp: 0.34 + 0.8 * pop, prog: 1, age: t, life: 1 });
     } else c.ward = 0;
     if (h.frozen > 0) {

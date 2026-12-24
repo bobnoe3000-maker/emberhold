@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { madeOf, rakes, loudness, createCover, between, rnd, COVER } from '../tools/render3d/look/fxmath.js';
+import { madeOf, rakes, loudness, createCover, between, turned, rnd, COVER } from '../tools/render3d/look/fxmath.js';
 import { noisePixels } from '../tools/render3d/look/fxnoise.js';
 import { FX_SKILLS, FX_LIFE, swingOf, linear, crowded, rankOf, landOf, FLOATS_MAX } from '../src/render/fxlook.js';
 import { SKILLS } from '../src/sim/skills.js';
@@ -86,4 +86,18 @@ test('the light plane is drawn where it is lit', async () => {
 test('a blade carried round the body follows the turn', () => {
   const at = (a) => [Math.cos(a), 0, Math.sin(a), 2 * Math.cos(a), 0, 2 * Math.sin(a)], P = [0, 0.9, 1.8, 2.7].flatMap(at), o = [];
   between(P, 1, 2, 0.5, o, 0, 3); const r = Math.hypot(o[0], o[2]), chord = Math.cos(0.45); assert.ok(r > chord + 0.6 * (1 - chord), `the grip at ${r.toFixed(3)} of 1, a chord's middle ${chord.toFixed(3)}`);
+});
+
+test('a heavy sweep has no corners: its edge stays on the arc and bends as it goes', () => {
+  // (30 fps, 34° a frame, the blade 0.9 out from the grip and the grip carried round the body: a boss's heavy)
+  const at = (a) => [0.5 * Math.cos(a), 1, 0.5 * Math.sin(a), 1.4 * Math.cos(a), 1.2, 1.4 * Math.sin(a)], step = 0.6, N = 6, P = Array.from({ length: N }, (_, i) => i * step).flatMap(at), pts = [], o = [];
+  for (let j = 0; j < N - 1; j++) { const sub = Math.ceil(turned(P, j, j + 1) / 0.21); assert.ok(sub >= 3, 'cut fine enough on Low'); for (let k = 0; k < sub; k++) { between(P, j, j + 1, k / sub, o, Math.max(0, j - 1), Math.min(N - 1, j + 2)); pts.push([o[3], o[5]]); } }
+  let bend = 0; for (let i = 1; i < pts.length - 1; i++) { const a = Math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0]), b = Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]); bend = Math.max(bend, Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)))); }
+  for (const [x, y] of pts) assert.ok(Math.abs(Math.hypot(x, y) - 1.4) < 0.06, `the edge at ${Math.hypot(x, y).toFixed(3)} of 1.4`);
+  assert.ok(bend < 0.33, `no corner sharper than ${(bend * 57.3).toFixed(0)}°`);
+});
+
+test('what a caster holds upright is followed as it turns in the hand', () => {
+  // (figure.js plumb turns a staff in its slot each pose: its ends kept in the slot's space were half a tile off at some facings)
+  const src = read('tools/render3d/look/fx.js'); assert.match(src, /userData\.hang/); assert.match(src, /if \(sl\.held\)/); assert.match(read('tools/render3d/world.js'), /held = FX \? fxEnds\(/);
 });

@@ -72,7 +72,7 @@ void main() {
     vec3 N = normalize(vec3(p + (vec2(n, m) - 0.5) * 1.5, 0.7));
     float l = clamp(0.42 + 0.58 * dot(N, KEY), 0.0, 1.0);
     if (kind < 0.5) {
-      float h = clamp(heat * (0.86 - u * 1.85) + (f - 0.5) * 1.75 + (0.4 - r) * 0.6, 0.0, 1.0), em = smoothstep(0.0, 0.34, h), d = dens * smoothstep(0.08, 0.4, u);
+      float h = clamp(heat * (0.9 - u * 2.15) + (f - 0.5) * 2.3 + (0.4 - r) * 0.6, 0.0, 1.0), em = smoothstep(0.02, 0.36, h), d = dens * smoothstep(0.02, 0.26, u);
       vec3 smoke = mix(vec3(0.07, 0.06, 0.058), vec3(0.34, 0.29, 0.26), l) * uAmb + ramp(vC, 0.12) * 0.10 * max(0.0, 1.0 - u * 1.7) * uE;
       o.rgb = (ramp(vC, h) * mix(0.3, 2.3, h * h) * em * uE + smoke * d * (1.0 - em)) * a;
       o.a = a * max(em * 0.86, d);
@@ -85,19 +85,20 @@ void main() {
     float h = clamp(heat * (1.0 - u) + 0.35 * p.y * (1.0 - u), 0.0, 1.0);
     o.rgb = ramp(vC, h) * (0.35 + 2.2 * h) * w * uE * smoothstep(1.0, 0.8, u); o.a = w * 0.35 * smoothstep(1.0, 0.8, u);
   } else if (kind < 3.5) {                                     // a splinter: a triangle of two faces
-    float e = min(p.y + 0.85, 0.85 - abs(p.x) * 1.25 - p.y * 0.5); float a = smoothstep(0.0, 0.18, e) * smoothstep(1.0, 0.75, u);
-    float face = step(p.x * 0.8 + p.y * 0.25, 0.0);
+    float e = min(p.y + 0.85, 0.85 - abs(p.x) * 1.25 - p.y * 0.5), face = step(p.x * 0.8 + p.y * 0.25, 0.0);
+    if (vS.z > 2.5) { float v = p.y * 0.5 + 0.5, x = p.x + 0.9 * v * v - 0.35 + 0.12 * sin(v * 9.0); e = (1.0 - v) * 0.62 * (0.8 + 0.2 * sin(v * 23.0)) - abs(x); face = step(x, 0.0); }   // (a long one: a thorned root, hooked over at its tip)
+    float a = smoothstep(0.0, 0.18, e) * smoothstep(1.0, 0.75, u);
     o = vec4((vC * mix(0.4, 1.35, face) * uAmb + ramp(vC, 0.75) * heat * (0.3 + 0.7 * face) * uE) * a, a);
   } else if (kind < 4.5) {                                     // a flame standing on something
     float v = p.y * 0.5 + 0.5, s = uT * 0.9 + sd;
     float n = texture2D(uN, vec2(p.x * 0.16 + sd * 0.61, v * 0.26 - s * 0.62)).r, m = texture2D(uN, vec2(p.x * 0.3 + sd * 0.23, v * 0.5 - s * 1.05)).g;
     float body;
-    if (vS.z > 1.3) { float x = p.x + (n - 0.5) * 1.7 * v, w = (0.5 + 0.45 * smoothstep(0.0, 0.3, v)) * pow(max(0.0, 1.0 - v), 0.65); body = 1.0 - abs(x) / max(0.05, w) - (m - 0.3) * 1.5 * v; }
+    if (vS.z > 1.3) { float x = p.x + (n - 0.5) * 1.7 * v, w = (0.5 + 0.45 * smoothstep(0.0, 0.3, v)) * pow(max(0.0, 1.0 - v), 0.5); body = 1.0 - abs(x) / max(0.05, w) - (m - 0.24) * (1.4 + 1.5 * v) * v; }
     else {                                                     // (a low wide one: a hedge of tongues, each its own height)
       float x = p.x + (n - 0.5) * 0.5 * v, top = texture2D(uN, vec2(x * 0.34 + sd, s * 0.16)).r * 0.75 + texture2D(uN, vec2(x * 0.62 - sd, 0.4 - s * 0.3)).g * 0.6;
       body = (top * (1.05 - x * x * 0.95) - v * (0.8 + 0.5 * m)) * 1.9;
     }
-    float a = smoothstep(0.0, 0.42, body) * smoothstep(0.0, 0.16, v) * smoothstep(1.0, 0.7, v) * smoothstep(1.0, 0.9, abs(p.x));
+    float a = smoothstep(0.0, 0.42, body) * smoothstep(0.0, 0.12 + 0.34 * m, v + (n - 0.5) * 0.12) * smoothstep(1.0, 0.7, v) * smoothstep(1.0, 0.9, abs(p.x));
     float h = clamp(body * 0.85 + 0.2 - v * 0.6 + (m - 0.5) * 0.5, 0.0, 1.0) * heat;
     o.rgb = ramp(vC, h * 0.85) * mix(0.4, 2.0, h) * a * uE * min(1.0, heat * 1.4); o.a = a * dens;
   } else if (kind < 5.5) {                                     // a ward's shell: heat its brightness, dens the ripple of a blow (0..1, 1 none), u how far it's drawn
@@ -111,8 +112,9 @@ void main() {
     o.rgb = ramp(vC, 0.22 + 0.42 * min(1.0, I)) * I * heat * edge * uE; o.a = edge * (0.03 + 0.16 * fres + 0.2 * hit) * min(1.0, heat);
   } else if (kind < 6.5) {                                     // a shaft of light, soft-sided, its foot on the floor
     float v = p.y * 0.5 + 0.5, s = texture2D(uN, vec2(p.x * 0.23 + sd, v * 0.05 + uT * 0.11)).r, s2 = texture2D(uN, vec2(p.x * 0.5 + sd * 1.7, v * 0.08 + uT * 0.19)).g;
-    float w = exp(-p.x * p.x * (3.2 + 2.0 * v)) * (1.0 - p.x * p.x), I = w * (0.35 + 1.1 * s * s2 * 2.0) * smoothstep(1.0, 0.25, v) * smoothstep(0.0, 0.1, v);
-    o.rgb = ramp(vC, 0.35 + 0.5 * I * heat) * I * heat * uE; o.a = I * dens;
+    float ray = smoothstep(0.42, 0.78, texture2D(uN, vec2(p.x * 0.9 + sd * 2.3 + uT * 0.021, 0.31 + v * 0.03 + uT * 0.05)).g), w = exp(-p.x * p.x * (3.2 + 2.0 * v)) * (1.0 - p.x * p.x);
+    float I = w * (0.22 + 0.75 * s * s2 * 2.0 + 0.62 * ray) * smoothstep(1.0, 0.2, v) * smoothstep(0.0, 0.1, v);
+    o.rgb = ramp(vC, 0.52 + 0.34 * min(1.0, I * heat)) * I * heat * uE * 0.92; o.a = I * dens;
   } else if (kind < 7.5) {                                     // a soft glow, gone with its age
     float r = dot(p, p); if (r > 1.0) discard; float I = pow(1.0 - r, 3.0) * (1.0 - u) * heat;
     o.rgb = ramp(vC, 0.3 + 0.7 * I) * I * uE; o.a = I * dens;
@@ -143,6 +145,14 @@ uniform sampler2D uN; uniform float uT, uE; uniform vec3 uAmb;
 varying vec2 vP; varying vec4 vK, vL; varying vec3 vC; varying float vT;
 ${RAMP}
 const float TAU = 6.2831853;
+// cracks run out from a blow: about n of them, each its own way, bend and length, thinning to nothing (x: the crack, y: its
+// lit lip on one side). (The cells' own lines, laid whole, read as a wire net on the floor.)
+vec2 rays(float a, float r, float n, float sd, float len, float w) {
+  float bend = texture2D(uN, vec2(r * 0.45 + sd * 0.3, 0.5 + sd)).r - 0.5, jag = texture2D(uN, vec2(r * 1.1, a / TAU * 2.0 + sd)).g - 0.5;
+  float q = a / TAU * n + sd * 5.0 + bend * 1.1, id = mod(floor(q), n), h = fract(sin(id * 12.99 + sd * 7.23) * 437.58), k = fract(h * 61.7);
+  float x = (fract(q) - 0.5 - (h - 0.5) * 0.55) + jag * 0.5 * smoothstep(0.0, 0.3, r), d = abs(x) / n * TAU * r, l = len * (0.45 + 0.55 * k), W = w * max(0.0, 1.0 - r / l) + 0.004, f = fwidth(r) * 1.1;
+  float on = step(r, l) * smoothstep(0.02, 0.09, r); return vec2(smoothstep(W + f, W * 0.3, d), smoothstep(W * 2.6 + f, W, d) * step(0.0, x)) * on;
+}
 float band(float r, float at, float w) { float f = fwidth(r) * 1.2; return smoothstep(w + f, w * 0.35, abs(r - at)); }
 void main() {
   float kind = floor(vK.x + 0.5), sd = vK.y, prog = vK.z, amp = vL.x, fade = vL.y, t = vT; vec2 p = vP; float r = length(p);
@@ -164,13 +174,11 @@ void main() {
     float hot = exp(-t / 0.3);
     o = vec4(ice * uAmb * 0.95 * al + ramp(vC, 0.45) * (rim * 0.65 + vein * 0.4) * (0.16 + 0.9 * hot) * fade * amp * uE, al);
   } else if (kind < 2.5) {                                     // the floor broken: dark lines from the blow, each with a lit lip
-    float open = min(1.0, prog); vec4 n = texture2D(uN, q * 0.8), b = texture2D(uN, q * 1.9 + 0.37); vec2 e2 = vec2(0.012, -0.012);
-    float e = r + (texture2D(uN, vec2(a / TAU * 3.0 + sd, 0.3)).r - 0.5) * 0.75 + (n.r - 0.5) * 0.3, far = smoothstep(open, open * 0.55, e), nr = smoothstep(0.55 * open, 0.12, e);
-    float ln = max(smoothstep(0.62, 0.86, n.a) * far, smoothstep(0.62, 0.86, b.a) * nr), lip = max(smoothstep(0.7, 0.92, texture2D(uN, q * 0.8 + e2).a) * far, 0.7 * smoothstep(0.7, 0.92, texture2D(uN, q * 1.9 + 0.37 + e2 * 1.6).a) * nr) * (1.0 - ln);
-    float gap = smoothstep(0.3, 0.62, texture2D(uN, q * 0.55 + 0.71).r + 0.55 * nr); ln *= gap; lip *= gap * 0.6;   // (broken off here and there: a whole net of them read as a wire fence laid down)
-    float slab = (n.b - 0.42) * far * 0.75;                    // (each piece tipped its own way: a little darker, a little lighter)
-    float d = clamp(ln * 0.7 + nr * 0.34 + max(0.0, slab) , 0.0, 0.9) * fade * amp, glow = exp(-t / 0.26) * (ln * 0.9 + nr * 0.25);
-    o = vec4(vec3(0.62, 0.57, 0.5) * uAmb * (lip * 0.26 * (0.3 + n.r) + max(0.0, -slab) * 0.3) * fade * amp + ramp(vC, 0.35) * glow * uE, max(d, lip * 0.3 * fade * amp));
+    float open = min(1.0, prog); vec4 n = texture2D(uN, q * 0.8); vec2 L = max(rays(a, r, 5.0, sd, open, 0.05), rays(a, r, 9.0, sd + 3.1, 0.6 * open, 0.03) * smoothstep(0.12, 0.24, r)); float e = r + (n.r - 0.5) * 0.6;
+    float nr = smoothstep(0.42 * open, 0.05, e), far = smoothstep(open, open * 0.4, e), net = smoothstep(0.66, 0.9, texture2D(uN, q * 1.7 + 0.37).a) * smoothstep(0.55 * open, 0.2, e);
+    float ln = max(L.x, net), lip = L.y * (1.0 - ln), slab = (n.b - 0.42) * far * 0.6;   // (each piece tipped its own way: a little darker, a little lighter)
+    float d = clamp(ln * 0.62 + nr * 0.3 + max(0.0, slab), 0.0, 0.74) * fade * amp, glow = exp(-t / 0.34) * (ln * 1.5 + nr * 0.4 + L.y * 0.3);
+    o = vec4(vec3(0.62, 0.57, 0.5) * uAmb * (lip * 0.34 * (0.3 + n.r) + max(0.0, -slab) * 0.3) * fade * amp + ramp(vC, 0.45) * glow * uE, max(d, lip * 0.3 * fade * amp));
   } else if (kind < 3.5) {                                     // a gouge: one stroke cut in the floor, its lip lit
     float n = texture2D(uN, vec2(p.x * 0.35 + sd, p.y * 0.1)).g, m = texture2D(uN, vec2(p.x * 0.9 - sd, 0.3)).r, y = p.y + 0.8 * p.x * p.x - 0.35 + (n - 0.5) * 0.4, w = 0.4 * (1.0 - p.x * p.x) * smoothstep(0.2, 0.62, m + 0.25 * (1.0 - abs(p.x)));
     float ln = smoothstep(w, w * 0.2, abs(y)) * step(abs(p.x), 1.0), lip = smoothstep(w * 1.9, w, abs(y + w * 0.4)) * (1.0 - ln) * step(y, 0.0);
@@ -211,18 +219,20 @@ void main() {
 
 const RIB_VS = `
 attribute vec4 aR, aC; varying vec4 vR, vC; uniform vec3 uF;
-void main() { vR = aR; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position + uF * 0.5, 1.0); }`;
-// (x: its age 0 → 1 · y: 0 the grip's side, 1 the edge that cuts · z: 0 a blade, 1 a bolt's tail (y across it) · w: a seed)
+void main() { vR = aR; vC = aC; gl_Position = projectionMatrix * viewMatrix * vec4(position + uF * fract(aR.z) * 4.0, 1.0); }`;
+// (x: its age 0 → 1 · y: 0 the grip's side, 1 the edge that cuts · z: 0 a blade, 1 a bolt's tail (y across it), its fraction × 4 how
+//  far it's drawn toward the eye, over whoever it goes round · w: a seed)
 const RIB_FS = `
 uniform sampler2D uN; uniform float uE; varying vec4 vR, vC;
 ${RAMP}
 void main() {
   float u = vR.x, v = vR.y; vec4 o;
-  if (vR.z < 0.5) {
-    float n = texture2D(uN, vec2(u * 0.42 + vR.w, v * 0.55 + vR.w * 1.7)).r, edge = smoothstep(0.25, 0.97, v) * smoothstep(0.0, 0.5, v), lip = smoothstep(0.88, 0.95, v) * smoothstep(1.0, 0.975, v);
-    float body = (1.0 - u) * (1.0 - u) * (0.06 + 0.94 * edge * edge) * smoothstep(1.0, 0.985, v), a = body * smoothstep(u * 1.3 - 0.2, u * 1.3 + 0.25, n + edge * 0.3);
-    float h = clamp(lip * (1.0 - u * 1.5) + edge * 0.45 * (1.0 - u), 0.0, 1.0);
-    o = vec4(ramp(vC.rgb, h * 0.72) * (0.4 + 1.35 * h) * a * vC.a * uE, a * 0.26 * min(1.0, vC.a));
+  if (vR.z < 1.0) {                                            // light smeared along the blade's way, most at its edge; it narrows to the edge as it goes
+    float inn = mix(0.04, 0.88, smoothstep(0.0, 0.95, u)), x = clamp((v - inn) / max(0.06, 0.965 - inn), 0.0, 1.0), k = 1.0 - u, w = 0.028 + 0.05 * k;
+    float sm = texture2D(uN, vec2(v * 0.62 + vR.w, u * 0.16 + vR.w * 1.7)).g * 0.65 + texture2D(uN, vec2(v * 1.7 + vR.w, u * 0.3)).r * 0.5;
+    float body = pow(x, 2.4) * (0.25 + 1.0 * sm) * k * k, lip = exp(-pow((v - 0.945) / w, 2.0)) * k * sqrt(k), out1 = smoothstep(1.0, 0.95, v) * smoothstep(0.0, 0.05, u);
+    float I = (body * 0.8 + lip) * out1, h = clamp(lip * 0.85 * k + body * 0.35, 0.0, 1.0);
+    o = vec4(ramp(vC.rgb, 0.12 + 0.66 * h) * I * (0.55 + 1.15 * h) * vC.a * uE, I * 0.16 * min(1.0, vC.a));
   } else {
     float x = abs(v - 0.5) * 2.0, n = texture2D(uN, vec2(u * 0.6 + vR.w, v * 0.35 + vR.w)).r, w = (1.0 - u * 0.85) * smoothstep(-0.02, 0.1, u), a = smoothstep(w, w * 0.1, x) * (1.0 - u) * smoothstep(u * 1.1 - 0.3, u * 1.1 + 0.1, n + 0.25);
     float h = clamp((1.0 - x) * (1.0 - u * 1.6), 0.0, 1.0);
@@ -277,10 +287,10 @@ export function createFxGpu({ low }) {
   }
   const quad = new THREE.BufferGeometry(); quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); quad.setIndex([0, 1, 2, 0, 2, 3]);
   const markMat = material(MARK_VS, MARK_FS, 'ember:fx-marks'); markMat.polygonOffset = true; markMat.polygonOffsetFactor = -2; markMat.polygonOffsetUnits = -2;
-  const cards = batch(['aPos', 'aVel', 'aForm', 'aPhys', 'aLook', 'aCol'], low ? 144 : 288, low ? 28 : 44, material(CARD_VS, CARD_FS, 'ember:fx-cards'), 6, quad);
+  const cards = batch(['aPos', 'aVel', 'aForm', 'aPhys', 'aLook', 'aCol'], low ? 144 : 288, low ? 36 : 56, material(CARD_VS, CARD_FS, 'ember:fx-cards'), 6, quad);
   const marks = batch(['aPos', 'aForm', 'aLook', 'aLife'], low ? 14 : 28, low ? 16 : 24, markMat, 1, quad);
   // the ribbons: R of them, S cross-sections each, two points a section
-  const R = low ? 6 : 10, SEG = low ? 14 : 26, V = R * SEG * 2, pos = new Float32Array(V * 3), aR = new Float32Array(V * 4), aC = new Float32Array(V * 4), idx = [];
+  const R = low ? 6 : 10, SEG = low ? 26 : 44, V = R * SEG * 2, pos = new Float32Array(V * 3), aR = new Float32Array(V * 4), aC = new Float32Array(V * 4), idx = [];
   const rg = new THREE.BufferGeometry(), dyn = (a, k) => { const b = new THREE.BufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); return b; };
   rg.setAttribute('position', dyn(pos, 3)); rg.setAttribute('aR', dyn(aR, 4)); rg.setAttribute('aC', dyn(aC, 4));
   const ix = new Uint16Array(R * (SEG - 1) * 6); rg.setIndex(new THREE.BufferAttribute(ix, 1).setUsage(THREE.DynamicDrawUsage)); void idx;

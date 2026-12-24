@@ -8,9 +8,10 @@ import { FX_STYLES } from './fx.js';
 /** the skills look/fxskills.js draws whole: their own moment in the light plane (skillfx.js) and the shipped quads stand
  *  aside (test/look-fx.test.mjs holds the two lists to each other) */
 export const FX_SKILLS = new Set(['firebolt', 'flare', 'frost_nova', 'arcane_ward', 'gather', 'glacial_tomb', 'blizzard', 'consecrate', 'mend', 'bless', 'turn_undead', 'judgement', 'sanctuary', 'revive',
-  'cleave', 'cutting_wave', 'vault', 'earthshatter', 'whirling_blades', 'second_wind', 'backstab', 'kidney_shot', 'smoke_step', 'venom', 'fan_of_knives', 'shadowstep', 'spirit_drain', 'ancestors_breath', 'thunder_drum']);
+  'cleave', 'cutting_wave', 'vault', 'earthshatter', 'whirling_blades', 'second_wind', 'backstab', 'kidney_shot', 'smoke_step', 'venom', 'fan_of_knives', 'shadowstep', 'spirit_drain', 'ancestors_breath', 'thunder_drum',
+  'old_marks', 'hex', 'binding_roots', 'caltrops', 'shield_wall', 'spirit_totem']);
 /** how long each of those not in renderer.js SPELL_LIFE lasts, s (its timing as skillfx.js had it) */
-export const FX_LIFE = { arcane_ward: 0.95, second_wind: 1.2, backstab: 0.6, smoke_step: 1.3, venom: 0.8, spirit_drain: 0.9, ancestors_breath: 1.3, earthshatter: 1.5, whirling_blades: 5, glacial_tomb: 1.2, blizzard: 6 };
+export const FX_LIFE = { arcane_ward: 0.95, second_wind: 1.2, backstab: 0.6, smoke_step: 1.3, venom: 0.8, spirit_drain: 0.9, ancestors_breath: 1.3, earthshatter: 1.5, whirling_blades: 5, glacial_tomb: 1.2, blizzard: 6, hex: 1.6, binding_roots: 2.6 };
 /** what skillfx.js leaves on people that this look draws on the body instead */
 export const FX_AURAS = ['ward', 'frozen', 'slow', 'poison'];
 
@@ -22,9 +23,10 @@ export function linear(c) {
   o = l.map((v) => Math.max(0.03, v / m)); linOf.set(c, o); return o;
 }
 
-/** a blade's own colour: its style's, half way to bare steel, so a ribbon is a blade's light and not a painted leaf @param {number[]} c @returns {number[]} */
-const steelOf = new WeakMap(), STEEL = [1, 0.95, 0.88];
-export function steeled(c) { let o = steelOf.get(c); if (!o) { const l = linear(c); o = l.map((v, i) => v + (STEEL[i] - v) * 0.42); steelOf.set(c, o); } return o; }
+/** a blade's own colour: its style's, some way to lamplit steel, so a ribbon is a blade's light and not a painted leaf (to a
+ *  white steel, half way, a brute's red came out the pink of skin) @param {number[]} c @returns {number[]} */
+const steelOf = new WeakMap(), STEEL = [1, 0.88, 0.62];
+export function steeled(c) { let o = steelOf.get(c); if (!o) { const l = linear(c); o = l.map((v, i) => v + (STEEL[i] - v) * 0.3); steelOf.set(c, o); } return o; }
 
 /**
  * a figure's swing this frame, for the ribbon its blade leaves: its kind, seconds from the blow (− before it), its wind,
