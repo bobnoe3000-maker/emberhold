@@ -120,7 +120,7 @@ const NO_TUNE = Object.freeze({});
 // (life: the AAA look's) a blow's hold on the two in it, s, and the most a figure's clock may fall behind; how fast it
 // catches up; how fast a body turns to fall the way it was struck (octants a second)
 export const HOLD = { crit: 0.05, heavy: 0.075, heavyCrit: 0.095, boss: 0.11, most: 0.13 };
-const CATCH_UP = 0.3, FALL_TURN = 24;
+const SHOUT_S = 1.35, CATCH_UP = 0.3, FALL_TURN = 24;
 /** a facing (continuous octant, anim.js's screen dir8 space) as a unit vector in the sim's x, y @param {number} d */
 export function fwdOf(d) { const a = (d * Math.PI) / 4, u = Math.cos(a), v = Math.sin(a), x = (u + v) / 2, y = (v - u) / 2, l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; }
 /** which of KayKit's four dodges for a step `moveOct` while facing `faceOct` (a quarter turn clockwise on screen is the
@@ -181,10 +181,10 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
     if (!s) {
       const L = []; for (let i = 0; i < 5; i++) L.push({ c: '', u: 0, w: 0, m: 0 });
       s = { now: o.now, x: o.x, y: o.y, vx: 0, vy: 0, ax: 0, ay: 0, dir: null, ph: 0, atkN: u.atkN || 0, atk: null, swingN: 0, hitN: u.hitN || 0, hit: null, hitV: 0, kn: null,
-        death: null, lastBlow: null, cutKey: '', cut: 0, cutT: 0, fade: 0, roared: false, roar: null, dodge: null, dodgeAt: -1e9, look: 0, hold: 0, wait: 0, lag: 0, fall: null,
+        shout: 0, death: null, lastBlow: null, cutKey: '', cut: 0, cutT: 0, fade: 0, roared: false, roar: null, dodge: null, dodgeAt: -1e9, look: 0, hold: 0, wait: 0, lag: 0, fall: null,
         // (sk, st, sT, sc: the swing in hand, for the weapon's trail drawn from the model's hand, fx.js; hk, hx, hz: where a
         // townsperson looks and how much, for world.js lookFigure)
-        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0, sk: '', st: -1, sT: 0, sc: '', hk: 0, hx: 0, hz: 0, still: 0, fight: false, hurt: 0, bt: -1, bx: 0, by: 0, bk: 1, bid: 0, sink: 0, fell: -1 } };   // (still, fight, hurt; bt …: a skeleton in pieces, s since, the blow: life)
+        mo: { d: 0, lx: 0, lz: 0, ox: 0, oz: 0, oy: 0, n: 0, L, cut: 0, ft: 0, fade: 0, sk: '', st: -1, sT: 0, sc: '', hk: 0, hx: 0, hz: 0, still: 0, fight: false, hurt: 0, bt: -1, bx: 0, by: 0, bk: 1, bid: 0, sink: 0, fell: -1, roar: 0 } };   // (still, fight, hurt; bt …: a skeleton in pieces, s since, the blow: life)
       st.set(u, s);
     }
     return s;
@@ -295,6 +295,7 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
       }
     }
     if (!o.dead && s.death) s.death = null;                       // (got up: a member revived)
+    if (life && fight && foe && u.boss && !s.roared && !o.dead && !(u.spawn > 0)) { s.roared = true; s.shout = now; }   // (a boss come on: he shouts, life.js roar, as the frame pushes in on him)
     if (fight && foe && !s.roared && !o.dead && (o.moving || s.atk)) { s.roared = true; if (A.x && A.x.taunt && !s.atk) s.roar = { t0: now }; }
 
     // ── the pose: a base, then what's laid over it ──
@@ -338,7 +339,10 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
         const ready = fight && A.x && A.x.ready && u.cd !== undefined && u.cd < (A.s === 'ranged1h' || A.s === 'ranged2h' || A.s === 'caster' ? READY_FAR : READY_NEAR) && !u.down;
         const c = ready ? A.x.ready : fight && A.x && A.x.stance ? A.x.stance : null;
         const t = loc / 1000 + (o.seed || 0) * 3;
-        if (c) { const d = (table.clips[A.m] && table.clips[A.m][c]?.d) || 1; put(c, (t / d) % 1, 1, 0); key = `idle:${c}`; }
+        if (c) { const d = (table.clips[A.m] && table.clips[A.m][c]?.d) || 1; put(c, (t / d) % 1, 1, 0); key = `idle:${c}`;
+          // (one hand's weapon, a pair of blades: the stance's legs under the Idle's own arms, and a guard laid over them; KayKit's
+          // stance is a two-hander's and brought the sword and the shield together into one grey wedge, 2026-12-24)
+          if (A.x.arms) { const q = (table.clips[A.m] && table.clips[A.m][idleK[0]]?.d) || 1; put(idleK[0], span(idleK, (t * 1.25 / q) % 1), 1, 1); if (A.x.guard) { const g = (table.clips[A.m] && table.clips[A.m][A.x.guard]?.d) || 1; put(A.x.guard, (t / g) % 1, A.x.gw || 0.4, 1); } } }
         else { const d = (table.clips[A.m] && table.clips[A.m][idleK[0]]?.d) || 1; put(idleK[0], span(idleK, (t * (fight ? 1.25 : 1) / d) % 1), 1, 0); key = 'idle'; }
         fade = s.lastKey && s.lastKey.startsWith('swing') ? FADE.swingOut : s.lastKey === 'walk' ? FADE.stop : FADE.idle;
         if (fight) { const sh = Math.sin(t * 1.3 + (o.seed || 0) * 9); s.dir += sh * 0.05 * dt * 4; ox += 0.025 * sh * Math.cos(t * 0.7); oz += 0.025 * sh * Math.sin(t * 0.7); }   // (the shuffle)
@@ -366,6 +370,7 @@ export function createMotion(sim, table, inTell = null, { life = false, feel = (
     if (n === 0) return null;
     if (life) {
       if (s.hold > 0 && s.wait <= 0 && s.hit && !o.dead) { const q = Math.sin(now * 0.19) * 0.045 * Math.min(1, s.hold / 0.05); ox -= s.hit.dy * q; oz += s.hit.dx * q; }   // (the struck shivers in its hold, across the blow)
+      if (s.shout) { const x = (now - s.shout) / 1000 / SHOUT_S; if (x >= 1 || o.dead || s.atk) s.shout = 0; mo.roar = s.shout ? x : 0; } else mo.roar = 0;
       const D = s.death, up = !o.dead && !s.atk && !o.moving && !s.dodge && !s.hit;
       mo.still = up && key.startsWith('idle') ? 1 : 0; mo.fight = fight; mo.hurt = !o.dead && u.maxHp > 0 && u.hp > 0 ? clamp01((0.4 - u.hp / u.maxHp) / 0.15) : 0;
       mo.bt = o.dead && D && D.bones ? Math.max(0, (loc - D.t0) / 1000) : -1; mo.sink = (o.sink || 0) / 2; mo.fell = o.dead && D ? Math.max(0, (loc - D.t0) / 1000) : -1;

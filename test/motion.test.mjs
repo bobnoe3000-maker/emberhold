@@ -61,7 +61,7 @@ test('a foe\'s poses: a light swing cycles chop, slice, stab; a blow shoves it f
   const { sim, M, atlas, emit } = rig();
   const e = { id: 7, kind: 'minion', hp: 10, maxHp: 10, x: 5, y: 5, atkN: 0, hitN: 0 }; sim.world.enemies.push(e);
   let now = 1000; const fr = (o = {}) => { now += 1000 / 60; const a = { dir: 2, frame: 0, ck: 'idle', cu: 0, ...o.a }; return M.step(e, atlas, { now, x: e.x, y: e.y, moving: false, facing: true, faceX: 1, faceY: 0, ...o }, a); };
-  let mo = fr(); assert.equal(mo.L[0].c, '2H_Melee_Idle', 'a combat stance in a fight'); assert.equal(mo.n, 1);
+  let mo = fr(); assert.equal(mo.L[0].c, '2H_Melee_Idle', 'a combat stance in a fight'); assert.deepEqual([mo.n, mo.L[1].c, mo.L[1].m], [2, 'Idle', 1], 'its own arms over it');
   const seen = [];
   for (let k = 0; k < 3; k++) { e.atkN++; e.atkKind = k % 2 ? 'b' : 'a'; mo = fr({ a: { ck: 'attack', frame: 18 } }); seen.push(mo.L[0].c); for (let i = 0; i < 50; i++) fr(); }
   assert.deepEqual(seen, ['1H_Melee_Attack_Slice_Horizontal', '1H_Melee_Attack_Chop', '1H_Melee_Attack_Stab']);

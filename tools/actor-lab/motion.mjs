@@ -121,9 +121,11 @@ const styleOf = (clip) => !clip ? 'civil' : /^1H_Melee/.test(clip) ? 'melee1h' :
   : /^Unarmed/.test(clip) ? 'unarmed' : /^1H_Ranged/.test(clip) ? 'ranged1h' : /^2H_Ranged/.test(clip) ? 'ranged2h' : /^Spellcast/.test(clip) ? 'caster' : 'melee1h';
 // a style's clips: its third light swing (the cycle with the actor's own two), its stance between blows and ready before one
 const STYLE = {
-  melee1h: { third: '1H_Melee_Attack_Stab', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle' },
+  // (arms: its own Idle's over the stance's legs: the stance is a two-hander's, and brought a sword and a shield together into
+  // one shape. guard: a clip laid over the arms at gw, a shield brought forward, a knife up)
+  melee1h: { third: '1H_Melee_Attack_Stab', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle', arms: 1 },
   melee2h: { third: '2H_Melee_Attack_Stab', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle' },
-  dual: { third: 'Dualwield_Melee_Attack_Chop', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle' },
+  dual: { third: 'Dualwield_Melee_Attack_Chop', stance: '2H_Melee_Idle', ready: '2H_Melee_Idle', arms: 1, guard: 'Blocking', gw: 0.3 },
   unarmed: { third: 'Unarmed_Melee_Attack_Kick', stance: null, ready: null },
   // (phase 2, the look pass: a shooter stands with its bow or crossbow up between shots, aimed, not slung at its side; at
   // the game's scale an aim held only for its last 0.45 s before the shot read as nothing in any still)
@@ -172,6 +174,8 @@ for (const a of bake.actors) {
   if (S.third && ![keys.attack[0], keys.attack2 && keys.attack2[0]].includes(S.third)) { add.add(S.third); x.third = S.third; }
   if (S.stance) { add.add(S.stance); x.stance = S.stance; }
   if (S.ready) { add.add(S.ready); x.ready = S.ready; }
+  if (S.arms) x.arms = 1;
+  { const g = S.guard || (S.arms && [...(v.show || []), ...Object.values(v.attach || {})].some((n) => /Shield/.test(n)) ? 'Blocking' : null); if (g) { add.add(g); x.guard = g; x.gw = S.gw || 0.42; } }
   if (SKELETONS.test(m) && st !== 'civil') { add.add('Taunt'); x.taunt = 'Taunt'; }
   if (/^hero_/.test(a.out)) { for (const d of DODGES) add.add(d); x.dodge = 1; }   // (the company's: the AI steps them out of a tell)
   const t = tuneOf(TUNE_STYLE[st], TUNE_MODEL[m]);
