@@ -209,7 +209,7 @@ const ARPG = typeof location !== 'undefined' && motionArpg();
 // (the AAA look's `life`, a PROTOTYPE, docs/aaa-look-proposal.md: the camera's own motion, render/director.js, and a blow that
 // holds the two in it, not the world, render/motion.js; off, the camera and its jolt are as they shipped)
 const LIFE = typeof location !== 'undefined' && lookPart('life');
-const CORPSE_S = 3.5, CORPSE_MAX = 10;
+const CORPSE_S = 3.5, BOSS_CORPSE_S = 7, CORPSE_MAX = 10;
 // (dev, localhost: each swing's blade as the effects drew it this frame, from the foot point: tools/capture/motion.mjs)
 const DEV_BLADES = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export function createRenderer(canvas, sim, input) {
@@ -1117,8 +1117,9 @@ export function createRenderer(canvas, sim, input) {
       if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
         if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
         if (dk && Cl.sit && Cl.sitdown) { const t = (now - vesselDarkAt.get(e)) / 1000; a.frame = t < Cl.sitdown.len / Cl.sitdown.fps ? Cl.sitdown.start + Math.min(Cl.sitdown.len - 1, Math.floor(t * Cl.sitdown.fps)) : Cl.sit.start; a.atk = null; } }
-      const fade = dead && !lying && !(ARPG && a.mo) ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;   // (?motion=arpg: no dissolve; the body lies, then sinks: corpses)
-      if (ARPG && dead && !lying && a.mo && !e.boss && !e.fled) corpses.set(e, { atl: skelAtlas, x: exi, y: eyi, big: bigOf(e, skelAtlas, sim.world) || undefined, gone: 0, w: sim.world });
+      const kept = ARPG && dead && !lying && !!a.mo && e.kind !== VESSEL_KIND;    // (?motion=arpg: a body lies where it fell, a boss's too; the vessel is no body)
+      const fade = dead && !lying && !kept ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;   // (?motion=arpg: no dissolve; the body lies, then sinks: corpses)
+      if (kept) corpses.set(e, { atl: skelAtlas, x: exi, y: eyi, big: bigOf(e, skelAtlas, sim.world) || undefined, gone: 0, w: sim.world, s: e.boss ? BOSS_CORPSE_S : CORPSE_S });
       const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
       draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
     }
@@ -1127,10 +1128,10 @@ export function createRenderer(canvas, sim, input) {
       let live = null, extra = corpses.size - CORPSE_MAX;               // (too many: the oldest, first in the map, sink at once)
       for (const [e, c] of corpses) {
         if (!c.gone) { if (!live) live = new Set(sim.world.enemies || []); if (live.has(e) && e.hp <= 0) continue; if (live.has(e)) { corpses.delete(e); continue; } c.gone = now; }
-        const age = (now - c.gone) / 1000, over = extra-- > 0 ? CORPSE_S - CORPSE_SINK : 0;
-        if (age + over >= CORPSE_S || c.w !== sim.world) { corpses.delete(e); continue; }
+        const age = (now - c.gone) / 1000, over = extra-- > 0 ? c.s - CORPSE_SINK : 0;
+        if (age + over >= c.s || c.w !== sim.world) { corpses.delete(e); continue; }
         if (over) c.gone = Math.min(c.gone, now - over * 1000);
-        const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (CORPSE_S - CORPSE_SINK)));
+        const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (c.s - CORPSE_SINK)));
         const cz = heightAt(sim.world, Math.floor(c.x), Math.floor(c.y)), cp = project(c.x, c.y, cz);
         const a = pickAnim(e, c.atl, { now, x: c.x, y: c.y, moving: false, dead: true, deadT: DEATH_T + (now - c.gone) / 1000, sink, facing: false, dir0: 2, stride: STRIDE.walk, seed: (e.id * 0.37) % 1 });
         if (!a.mo) { corpses.delete(e); continue; }

@@ -604,7 +604,7 @@ function moBufs(f) {
   const N = f.bones.length, upper = new Uint8Array(N);
   f.bones.forEach(([b], i) => { for (let q = b; q; q = q.parent) if (q.name === 'spine') { upper[i] = 1; break; } });
   const byName = new Map(); for (const c of f.clips) byName.set(c.name, c);
-  return (f.mb = { N, upper, byName, acc: new Float32Array(N * 10), tmp: new Float32Array(N * 10), out: new Float32Array(N * 10), from: new Float32Array(N * 10), cut: -1, has: false });
+  return (f.mb = { N, upper, byName, acc: new Float32Array(N * 10), tmp: new Float32Array(N * 10), out: new Float32Array(N * 10), from: new Float32Array(N * 10), cut: -1, has: false, src: false });
 }
 function readBones(f, buf) {
   const B = f.bones; for (let i = 0, o = 0; i < B.length; i++, o += 10) { const b = B[i][0], p = b.position, q = b.quaternion, s = b.scale;
@@ -635,8 +635,10 @@ function poseMotion(f, mo, model) {
   }
   if (first) return false;
   // the crossfade: out of the pose shown when this one began, over mo.fade s
-  if (mo.cut !== M.cut) { if (M.has) M.from.set(M.out); M.cut = mo.cut; }
-  if (M.has && mo.fade > 0 && mo.ft < mo.fade) { const x = Math.max(0, mo.ft / mo.fade), w = x * x * (3 - 2 * x); M.tmp.set(M.acc); M.acc.set(M.from); blendInto(M.acc, M.tmp, w, M.N, null); }
+  // (one made half way through a crossfade has no pose to come out of: it blended out of an empty buffer, all its bones at
+  // nought, and a boss come on was gone for two frames and grew back)
+  if (mo.cut !== M.cut) { if (M.has) { M.from.set(M.out); M.src = true; } M.cut = mo.cut; } if (!M.has) M.src = false;
+  if (M.has && M.src && mo.fade > 0 && mo.ft < mo.fade) { const x = Math.max(0, mo.ft / mo.fade), w = x * x * (3 - 2 * x); M.tmp.set(M.acc); M.acc.set(M.from); blendInto(M.acc, M.tmp, w, M.N, null); }
   M.out.set(M.acc); M.has = true;
   const A = M.acc; for (let i = 0, o = 0; i < M.N; i++, o += 10) { const b = f.bones[i][0]; b.position.set(A[o], A[o + 1], A[o + 2]); b.quaternion.set(A[o + 3], A[o + 4], A[o + 5], A[o + 6]); b.scale.set(A[o + 7], A[o + 8], A[o + 9]); }
   if (f.creature) applyFit(f.root);
@@ -7342,7 +7344,7 @@ const api = {
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
-    if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles });
+    if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles, dry: !/rain|storm/.test(f.weather || '') });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
