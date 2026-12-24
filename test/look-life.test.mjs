@@ -117,3 +117,11 @@ test('a body falls the way it was struck; a skeleton under a heavy blow is throw
   const s = fall({ life: true }, [5.3, 4]); const w = octOf(0.3, -1); assert.ok(Math.abs(wrap8((s.L[0].c === 'Death_B' ? s.d + 4 : s.d) - w)) < 0.2, 'along the blow');
   assert.equal(f.bt, -1); assert.ok(fall({ life: true }, [6, 5], true).bt > 0.3); assert.equal(fall({}, [6, 5], true).bt, -1);
 });
+test('the switch: off by default; on by its name in the list or with the whole look, the motion prototype with it unless the page says classic', async () => {
+  const { lookPart, motionArpg } = await import('../src/render3d/settings.js'), at = (/** @type {string} */ s) => { /** @type {any} */ (globalThis).location = { search: s }; return [lookPart('life'), motionArpg()]; };
+  try {
+    assert.deepEqual(at(''), [false, false]); assert.deepEqual(at('?look=classic'), [false, false]); assert.deepEqual(at('?look=ground,light'), [false, false]);
+    assert.deepEqual(at('?look=life'), [true, true]); assert.deepEqual(at('?look=light,life'), [true, true]); assert.deepEqual(at('?look=aaa'), [true, true]);
+    assert.deepEqual(at('?look=aaa&motion=classic'), [true, false]); assert.deepEqual(at('?look=classic&motion=arpg'), [false, true]);
+  } finally { delete (/** @type {any} */ (globalThis)).location; }
+});
