@@ -16,7 +16,7 @@
 // Quality low drops the relief's tap (its roll and its tint) and votes with four tiles in place of nine: no pass is added
 // at any quality.
 import * as THREE from 'three';
-import { topLook, packTiles, warpPixels, reliefPixels, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
+import { topLook, packTiles, packRing, warpPixels, reliefPixels, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
 
 /** a texture array's side, and the most tops a level's ground holds (the city's ten the most seen; the shader's own size) */
 const PX = 64, MAX = 32;
@@ -72,6 +72,7 @@ const PARS = /* glsl */ `
 uniform highp sampler2DArray uSplA;
 uniform highp sampler2DArray uSplN;
 uniform highp sampler2D uSplId;
+uniform highp sampler2D uSplB;
 uniform highp sampler2D uSplW;
 uniform highp sampler2D uSplR;
 uniform vec4 uSplL[${MAX}];
@@ -117,32 +118,42 @@ const MAP = /* glsl */ `
     float wa = 1.0, wb = 0.0;
     if ( dry && uSplM[A].w > 1.5 ) A = bk;
     if ( mixed ) {
-      // the votes of the nine tiles round it (low: of four), by layer; a tile of another ground (a step up or down) has none, nor a stone one with a stone
+      // the votes of the nine tiles round it (low: of four), by layer; its own tile's where the push leaves its ground
       bool four = uSplLow > 0.5;
-      vec2 g = pw - lay + o * ${WARP_AMP}, c = floor( four ? g - 0.5 : g ), f = four ? g - 0.5 - c : g - c - 0.5;
-      vec3 wx = four ? vec3( 1.0 - f.x, f.x, 0.0 ) : vec3( 0.5 * ( 0.5 - f.x ) * ( 0.5 - f.x ), 0.75 - f.x * f.x, 0.5 * ( 0.5 + f.x ) * ( 0.5 + f.x ) );
-      vec3 wz = four ? vec3( 1.0 - f.y, f.y, 0.0 ) : vec3( 0.5 * ( 0.5 - f.y ) * ( 0.5 - f.y ), 0.75 - f.y * f.y, 0.5 * ( 0.5 + f.y ) * ( 0.5 + f.y ) );
-      if ( ! four ) c -= 1.0;
-      int n1 = four ? 2 : 3, nn = n1 * n1;
-      ivec2 hi = textureSize( uSplId, 0 ) - 1; vec4 id = vec4( -1.0 ), vote = vec4( 0.0 );
-      for ( int k = 0; k < nn; k ++ ) {
-        ivec2 d = ivec2( k % n1, k / n1 );
-        vec4 t = floor( texelFetch( uSplId, clamp( ivec2( c ) + d, ivec2( 0 ), hi ), 0 ) * 255.0 + 0.5 ); int tf = int( t.b );
-        if ( t.g != own.g || t.r == ${NO_LAYER}.0 || ( tf & ${BUILT_BIT} ) != 0 || ( t.r != own.r && ( fl & tf & ${STONE_BIT} ) != 0 ) ) continue;
-        if ( dry && uSplM[int( t.r )].w > 1.5 ) t.r = float( bk );
-        float v = wx[d.x] * wz[d.y];
-        if ( t.r == id.x ) vote.x += v; else if ( t.r == id.y ) vote.y += v; else if ( t.r == id.z ) vote.z += v; else if ( t.r == id.w ) vote.w += v;
-        else if ( id.x < 0.0 ) { id.x = t.r; vote.x = v; } else if ( id.y < 0.0 ) { id.y = t.r; vote.y = v; } else if ( id.z < 0.0 ) { id.z = t.r; vote.z = v; } else if ( id.w < 0.0 ) { id.w = t.r; vote.w = v; }
+      vec2 g = pw - lay + o * ${WARP_AMP}, c = floor( g ), oc = floor( vSplT ); vec4 t = own;
+      if ( c != oc ) {
+        t = floor( texelFetch( uSplId, clamp( ivec2( c ), ivec2( 0 ), textureSize( uSplId, 0 ) - 1 ), 0 ) * 255.0 + 0.5 );
+        if ( t.g != own.g || t.r == ${NO_LAYER}.0 || ( int( t.b ) & ${BUILT_BIT} ) != 0 || ( t.r != own.r && ( fl & int( t.b ) & ${STONE_BIT} ) != 0 ) ) { t = own; c = oc; g = clamp( g, c + 0.001, c + 0.999 ); }
       }
-      if ( id.y >= 0.0 ) {
-        // the two heaviest, A the heavier
-        if ( vote.z > vote.x ) { id.xz = id.zx; vote.xz = vote.zx; }
-        if ( vote.w > vote.y ) { id.yw = id.wy; vote.yw = vote.wy; }
-        if ( vote.y > vote.x ) { id.xy = id.yx; vote.xy = vote.yx; }
-        if ( vote.z > vote.y ) { id.y = id.z; vote.y = vote.z; }
-        float s = max( vote.x + vote.y, 1e-4 ); A = int( id.x ); B = int( id.y ); wa = vote.x / s; wb = vote.y / s;
-        if ( wa - wb > 0.62 ) B = -1;
-      } else if ( id.x >= 0.0 ) A = int( id.x );
+      if ( ( int( t.b ) & ${MIXED} ) == 0 ) { A = int( t.r ); if ( dry && uSplM[A].w > 1.5 ) A = bk; }
+      else {
+      ivec2 at = ivec2( int( c.x ) * 3, int( c.y ) );
+      vec4 r1 = floor( texelFetch( uSplB, at, 0 ) * 255.0 + 0.5 ), r2 = floor( texelFetch( uSplB, at + ivec2( 1, 0 ), 0 ) * 255.0 + 0.5 );
+      vec4 id = vec4( t.r, floor( texelFetch( uSplB, at + ivec2( 2, 0 ), 0 ).rgb * 255.0 + 0.5 ) ), vote;
+      vec2 f = g - c - 0.5, lo2 = 0.5 - f, hi2 = 0.5 + f;
+      vec2 w0 = four ? max( - f, 0.0 ) : 0.5 * lo2 * lo2, w1 = four ? 1.0 - abs( f ) : 0.75 - f * f, w2 = four ? max( f, 0.0 ) : 0.5 * hi2 * hi2;
+      vec4 v1 = vec4( vec3( w0.x, w1.x, w2.x ) * w0.y, w0.x * w1.y ), v2 = vec4( w2.x * w1.y, vec3( w0.x, w1.x, w2.x ) * w2.y );
+      vote.x = w1.x * w1.y + dot( v1, vec4( equal( r1, id.xxxx ) ) ) + dot( v2, vec4( equal( r2, id.xxxx ) ) );
+      vote.y = dot( v1, vec4( equal( r1, id.yyyy ) ) ) + dot( v2, vec4( equal( r2, id.yyyy ) ) );
+      vote.z = dot( v1, vec4( equal( r1, id.zzzz ) ) ) + dot( v2, vec4( equal( r2, id.zzzz ) ) );
+      vote.w = dot( v1, vec4( equal( r1, id.wwww ) ) ) + dot( v2, vec4( equal( r2, id.wwww ) ) );
+      vote *= vec4( lessThan( id, vec4( ${NO_LAYER}.0 ) ) );
+      if ( dry ) {
+        // (a bed's votes are the bank's here)
+        float K = float( bk ); vec4 bed = vec4( uSplM[int( id.x )].w > 1.5, id.y < ${MAX}.0 && uSplM[int( id.y )].w > 1.5, id.z < ${MAX}.0 && uSplM[int( id.z )].w > 1.5, id.w < ${MAX}.0 && uSplM[int( id.w )].w > 1.5 );
+        id = mix( id, vec4( K ), bed );
+        if ( id.y == id.x ) { vote.x += vote.y; vote.y = 0.0; }
+        if ( id.z == id.x ) { vote.x += vote.z; vote.z = 0.0; } else if ( id.z == id.y ) { vote.y += vote.z; vote.z = 0.0; }
+        if ( id.w == id.x ) { vote.x += vote.w; vote.w = 0.0; } else if ( id.w == id.y ) { vote.y += vote.w; vote.w = 0.0; } else if ( id.w == id.z ) { vote.z += vote.w; vote.w = 0.0; }
+      }
+      // the two heaviest, A the heavier
+      if ( vote.z > vote.x ) { id.xz = id.zx; vote.xz = vote.zx; }
+      if ( vote.w > vote.y ) { id.yw = id.wy; vote.yw = vote.wy; }
+      if ( vote.y > vote.x ) { id.xy = id.yx; vote.xy = vote.yx; }
+      if ( vote.z > vote.y ) { id.y = id.z; vote.y = vote.z; }
+      float s = max( vote.x + vote.y, 1e-4 ); A = int( id.x ); wa = vote.x / s; wb = vote.y / s;
+      if ( wa - wb <= 0.62 ) B = int( id.y );
+      }
     }
     // turf holds on a bank's shoulder and breaks off down it: bare earth between the grass and the water
     if ( dry && uSplM[A].w == 1.0 && A != bk ) {
@@ -217,18 +228,19 @@ export function splatMaterial(tm, st) {
   names.forEach((name, k) => paint(tm.textures, name, looks[k], alb, nrm, k * PX * PX));
   const ids = packTiles(tm.width, tm.depth, (i, j) => { const t = tm.tileAt(i, j), l = t && !t.stairs ? st.layers.get(t.type.top) : undefined; return l === undefined ? null : { layer: l, ground: st.ground(t), bent: st.isBent(t) }; }, looks);
   const A = arrayTex(alb, n, true), N = arrayTex(nrm, n, false), id = new THREE.DataTexture(ids, tm.width, tm.depth, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const ring = new THREE.DataTexture(packRing(tm.width, tm.depth, ids), tm.width * 3, tm.depth, THREE.RGBAFormat, THREE.UnsignedByteType); ring.magFilter = ring.minFilter = THREE.NearestFilter; ring.generateMipmaps = false; ring.needsUpdate = true;
   id.magFilter = id.minFilter = THREE.NearestFilter; id.generateMipmaps = false; id.needsUpdate = true;
   const L = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.over + k * 1e-3, q.rim, q.blade, q.roll) : new THREE.Vector4(); });
   const M = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.turn ? 1 : 0, q.snow, q.kind === 'stone' ? 1 : 0, q.shore === 'turf' ? 1 : q.shore === 'bed' ? 2 : 0) : new THREE.Vector4(); });
   const { warp, relief } = sharedTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.name = 'TileMap:~splat';
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSplA: { value: A }, uSplN: { value: N }, uSplId: { value: id }, uSplW: { value: warp }, uSplR: { value: relief }, uSplL: { value: L }, uSplM: { value: M }, uSplLow: lookLow, uSplWl: { value: tm.waterLevel } });
+    Object.assign(s.uniforms, { uSplA: { value: A }, uSplN: { value: N }, uSplId: { value: id }, uSplB: { value: ring }, uSplW: { value: warp }, uSplR: { value: relief }, uSplL: { value: L }, uSplM: { value: M }, uSplLow: lookLow, uSplWl: { value: tm.waterLevel } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vSplW;\nvarying highp vec2 vSplT;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vSplT = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PARS}`).replace('#include <map_fragment>', MAP).replace('#include <normal_fragment_maps>', NORMAL).replace('#include <lights_fragment_end>', FILL);
   };
   m.customProgramCacheKey = () => 'ember-splat';
-  m.addEventListener('dispose', () => { A.dispose(); N.dispose(); id.dispose(); });
+  m.addEventListener('dispose', () => { A.dispose(); N.dispose(); id.dispose(); ring.dispose(); });
   return m;
 }

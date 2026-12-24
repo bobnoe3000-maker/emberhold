@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { topLook, mixes, packTiles, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT } from '../tools/render3d/look/groundmath.js';
+import { topLook, mixes, packTiles, packRing, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT } from '../tools/render3d/look/groundmath.js';
 import { bentOf, bentSides, softSheet, heightAt } from '../tools/render3d/look/shore.js';
 import { settle, softBiome, softLegend, shutPools } from '../src/render3d/softland.js';
 import { waterFragment } from '../tools/render3d/look/water.js';
@@ -34,6 +34,7 @@ test('the tile map: a tile asks for the vote only where something it mixes with 
   assert.equal(f(px, 0), 0); assert.equal(f(px, 5), 0); assert.equal(f(px, 6) & 1, 1); assert.equal(f(px, 7) & 1, 1);
   const step = at(['0011'], ['2233']); for (let i = 0; i < 4; i++) assert.equal(f(step, i) & 1, 0, 'nothing mixes over a step');
   const deck = at(['0022'], null); assert.equal(f(deck, 1), 0); assert.equal(f(deck, 2), 4);
+  const ring = packRing(4, 1, at(['0011'], null)); assert.deepEqual([...ring.slice(12, 24)], [255, 255, 255, 0, 1, 255, 255, 255, 1, 255, 255, 255]); assert.ok(ring.slice(0, 12).every((v) => v === NO_LAYER), 'a tile with nothing else round it has no ring');
   const gap = at(['0 01'], null); assert.equal(gap[4], NO_LAYER);
 });
 

@@ -145,6 +145,27 @@ export function packTiles(W, D, at, looks) {
   return px;
 }
 
+/**
+ * Who votes round each tile, RGBA8, three texels a tile (3W × D): the layers of the eight round it row by row, NO_LAYER
+ * for one that has none (another ground, a deck, a stone against a stone), then the three layers other than its own met
+ * most among them. So the shader's vote is four fetches and a few dot products, with no loop.
+ * @param {number} W @param {number} D @param {Uint8Array} px packTiles' @returns {Uint8Array}
+ */
+export function packRing(W, D, px) {
+  const out = new Uint8Array(W * D * 12).fill(NO_LAYER);
+  for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
+    const o = (j * W + i) * 4, at = o * 3; if (!(px[o + 2] & MIXED)) continue;
+    /** @type {Map<number, number>} */ const met = new Map(); let n = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      if (!a && !b) continue; const x = i + a, y = j + b, q = (y * W + x) * 4, k = at + n++;
+      if (x < 0 || y < 0 || x >= W || y >= D || px[q + 1] !== px[o + 1] || px[q + 2] & BUILT_BIT || (px[q] !== px[o] && px[q + 2] & px[o + 2] & STONE_BIT)) continue;
+      out[k] = px[q]; if (px[q] !== px[o]) met.set(px[q], (met.get(px[q]) || 0) + (a && b ? 1 : 2));
+    }
+    [...met].sort((p, q) => q[1] - p[1]).slice(0, 3).forEach(([l], k) => { out[at + 8 + k] = l; });
+  }
+  return out;
+}
+
 // ── the bent ground: banks that slope into their water ──────────────────────────────────────────────────────────────
 /** a bank's height read as this (Luminati's units): its own 0.5 put the waterline (0.4) inside the walked bank tile */
 export const BANK_H = 0.84;
