@@ -62,6 +62,7 @@ import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
+import { FIGS, figDress, figArms, figBody, figPaint, figUniforms, figMake, figDrop, figFrame, figLight, figRing, figFlush, figQuality, figStudio, figTune, figSkip, figStats } from './look/figures.js';   // (the AAA look's people, a PROTOTYPE: ?look=figures; off, none of it runs)
 import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
@@ -240,12 +241,15 @@ function templateOf(name, def, look = null, lk = '') {
   templates.set(tk, null);
   if (!metaOf.has(name)) json(`${ASSETS}actors/${name}.json`).then((m) => metaOf.set(name, m));
   buildFigure(withLook(def.v, look), { far: false, load: loadModel, faces: async () => cast.faces, lod: 'play' }).then((c) => {   // (the head as play draws it: faces.js LOD)
+    const fig = FIGS ? figDress(c, name, def.v, look) : null;   // (look `figures`: what each vertex is made of, the waist)
     const rest = []; c.root.traverse((b) => { if (b.isBone) rest.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]); });
     poseFigure(c, 'Idle', 0, true);                           // (sized from the heroic idle, as the bake fits it)
     const { box, ppu } = fitPpu(c.root, def.v, def.px);
     for (const [b, p, q, s] of rest) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
+    if (fig) figArms(c.root, def.v);
     const cut = compact(c.root, mergeGeometries, KEEP_APART);              // (once a figure: its copies share the merged parts)
-    templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut });
+    if (fig) { const B = figBody(c.root); fig.w = B.w; fig.d = B.d; }   // (its one body, for the shadow map and through walls)
+    templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut, ...(fig ? { fig } : null) });
   }).catch((e) => { console.warn('[luminati] figure', tk, e); figErr ||= `${tk}: ${e?.message || e}`; templates.set(tk, false); });
   return null;
 }
@@ -275,11 +279,12 @@ function figureFor(key, name, T) {
   let f = figs.get(key);
   if (f && f.name !== name) { dropFigure(f); figs.delete(key); f = null; }
   if (f) return f;
-  const root = cloneSkinned(T.root), mats = [], meshes = [];
+  const root = cloneSkinned(T.root), mats = [], meshes = [], figU = FIGS ? figUniforms() : null;
   root.traverse((o) => {
     if (!o.isMesh) return;
+    if (o.userData.figOne) { o.onBeforeShadow = freshDepth; return; }   // (look `figures`: the one body, its own material: figures.js)
     meshes.push(o);
-    o.castShadow = !o.userData.face || HEAD_SHADOW; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
+    o.castShadow = (!o.userData.face || HEAD_SHADOW) && !o.userData.figIn; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
     o.onBeforeShadow = freshDepth;   // (its depth program at its first shadow draw: freshDepth)
     o.material = o.material.clone();
     // matte, as the atlases are (they're baked unlit): KayKit's sheen took the hero's carry light, a light at the shoulder,
@@ -290,7 +295,8 @@ function figureFor(key, name, T) {
     const own = /Eyes/.test(o.name) || (!!o.userData.glow && !o.material.userData.rarity) || !o.material.emissive;
     if (!own) { o.material.emissive = o.material.map ? new THREE.Color(0xffe9d2) : o.material.color.clone(); if (o.material.map) o.material.emissiveMap = o.material.map; }
     // a compacted face (figure.js compact) is coloured by vertex: its fill is too, or every part of it glowed one white
-    if (!own && o.material.vertexColors) {
+    if (figU && !own) figPaint(o.material, figU, o.material.userData.rarity || 0);
+    else if (!own && o.material.vertexColors) {
       o.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif'); };
       o.material.customProgramCacheKey = () => 'ember-figure-vc';
     }
@@ -306,7 +312,8 @@ function figureFor(key, name, T) {
   const elite = []; root.traverse((o) => { if (/^Elite_/.test(o.name)) elite.push(o); });
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
   f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite, meshes, sh: true,
-    stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
+    stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null, figU };
+  if (FIGS) figMake(f, T);
   if (ALIVE) lifeMake(f, key);                                       // (look `life`: its cape's cloth, its bones to breathe with)
   game.engine.scene.add(root); figs.set(key, f);
   return f;
@@ -318,6 +325,7 @@ function dropFigure(f) {
   game.engine.scene.remove(f.root);
   f.mixer.stopAllAction(); f.mixer.uncacheRoot(f.root);
   if (ALIVE) lifeDrop(f);
+  if (FIGS) figDrop(f);
   for (const q of f.mats) q.m.dispose();
   f.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); });
 }
@@ -524,7 +532,7 @@ function placeFigure(a, key, dt, camAz) {
   f.drawn = true;
   // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
   // set only when it changes (and, in the look's light, nobody's while they fade in or out: the shadow stood there before them)
-  { const sh = a.shadow !== 0 && !(LIGHT && a.fade > 0.2); if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
+  { const sh = a.shadow !== 0 && !(LIGHT && a.fade > 0.2); if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW) && !o.userData.figIn; } }
   // played on between the baked frames: the frame Emberlit chose is the floor, the next its ceiling (a walk, stepped by
   // distance, waits there; a figure far off its frame is put back on it)
   if (f.key !== ck) { f.key = ck; f.fpos = fr; }
@@ -564,16 +572,17 @@ function placeFigure(a, key, dt, camAz) {
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
   const glow = GLOW_CAP[a.name] !== undefined ? Math.min(figGlow, GLOW_CAP[a.name]) : figGlow;   // (a kind's own ceiling on the night's self-light: GLOW_CAP)
-  const lit = `${glow}|${fl}|${wn}|${op.toFixed(2)}`;
+  if (FIGS) figLight(f, a, { k, fl, wn, op, top: GLOW_CAP[a.name] });   // (look `figures`: its value against its ground, its edge light, its feet's shadow; the fill below is its shader's)
+  const lit = FIGS ? `${wn}|${op.toFixed(2)}` : `${glow}|${fl}|${wn}|${op.toFixed(2)}`;
   if (f.lit !== lit) {
     f.lit = lit;
     for (const q of f.mats) {
-      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = glow * FILL + q.add + fl * 2.6 + wn * 0.9; }
+      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); if (!FIGS) q.m.emissiveIntensity = glow * FILL + q.add + fl * 2.6 + wn * 0.9; }
       const tr = op < 0.999; if (q.m.transparent !== tr) { q.m.transparent = tr; q.m.needsUpdate = true; } q.m.opacity = op;
     }
   }
   if (f.shines) { const br = 0.75 + 0.25 * Math.sin(performance.now() * 0.0026 + f.root.id);   // (an heirloom's light pulses: gear.js)
-    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = glow * FILL + q.add * br + fl * 2.6 + wn * 0.9; }
+    for (const q of f.mats) if (q.shine) { if (FIGS) q.m.userData.figAdd.value = q.add * br; else q.m.emissiveIntensity = glow * FILL + q.add * br + fl * 2.6 + wn * 0.9; } }
   f.root.visible = true; f.seen = figSeen; f.seenAt = figNow;
   return true;
 }
@@ -6431,6 +6440,7 @@ async function warmOurs() {
 function applyQuality() {
   const R = game?.engine?.renderer; if (!R) return;
   if (LIGHT) lightQuality(quality);
+  if (FIGS) figQuality(quality, figs.values());
   const t = quality === 'low' && !LIGHT ? THREE.BasicShadowMap : THREE.PCFShadowMap;   // (the look's light: one bilinear tap on low, look/light.js)
   if (R.shadowMap.type !== t) {
     R.shadowMap.type = t; R.shadowMap.needsUpdate = true;
@@ -7228,6 +7238,7 @@ const api = {
   /** (for checks) Luminati's game */
   get game() { return game; },
   get light() { return LIGHT ? lightStats(game) : null; },
+  get figs() { return FIGS ? figStats(figs.values()) : null; },   // (for checks: look/figures.js)
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
    * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
@@ -7317,6 +7328,7 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (FIGS && o.fig) figTune(o.fig);
     if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
@@ -7376,6 +7388,7 @@ const api = {
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
     if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles, dry: !/rain|storm/.test(f.weather || '') });
+    if (FIGS) figFrame({ game, dt: Math.max(0, Math.min(0.1, f.dt || 0)), deep: inside });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
@@ -7407,7 +7420,8 @@ const api = {
     puffCity(Math.max(0, Math.min(0.1, f.dt || 0)));   // (Solmere's chimneys: round 2)
     // the fight's ground
     const nk = { ring: 0, disc: 0, rim: 0, focus: 0, wfill: 0, wrim: 0, lane: 0, cone: 0, crim: 0, thin: 0, band: 0, wave: 0, shard: 0 };
-    for (const r of f.rings || []) if (r.who == null || !absent.has(r.who)) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);   // (none under nobody)
+    for (const r of f.rings || []) if (r.who == null || !absent.has(r.who)) { if (FIGS) figRing(r); else placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a); }   // (none under nobody)
+    if (FIGS) figFlush();
     if (f.mark) { const m = groundMesh('focus', nk.focus++); placeGround(m, f.mark.x, f.mark.z, 1, [255, 226, 150], 0.7 + 0.2 * Math.sin(focusSpin * 4)); m.rotation.z = focusSpin; focusSpin += (f.dt || 0) * 0.9; }
     // (G5, the art pass's round 2: in the fight the cages read as dressing and his shields not at all) the Tithe-Reeve's
     // arrears: a gold ring on the floor at each soul-cage still shut, where one of the company stands to open it, filling as
@@ -7714,6 +7728,7 @@ const api = {
     for (const p of pools.values()) for (const q of p) skip.add(q);
     for (const q of beastPool) if (q) skip.add(q);
     for (const k of Object.keys(groundPools)) for (const m of groundPools[k]) skip.add(m);
+    if (FIGS) figSkip((o) => skip.add(o));
     const walk = (o) => {
       if (skip.has(o) || !o.visible) return;
       if (o.parent && o.parent.shadowProxy === o) return;
@@ -7844,10 +7859,12 @@ export function createPreview(canvas, o) {
         if (o2.bare && v.gear) v.gear = { ...v.gear, helm: null };
         const fig = await buildFigure(v, { far: false, load: loadModel, faces: async () => cast.faces });
         if (dead || n !== wantN) return false;
+        if (FIGS) { figDress(fig, actor, def.v, { appearance: look }); }
         // matte, as in play (figureFor): KayKit's sheen on a dark skin caught every curve of the face as a pale blotch
         fig.root.traverse((q) => { if (q.isMesh && q.material && q.material.isMeshStandardMaterial) { q.material.metalness = 0; q.material.roughness = Math.max(q.material.roughness ?? 1, 0.92); } });
         poseFigure(fig, 'Idle', 0, true);
         const box = new THREE.Box3(); fig.root.updateMatrixWorld(true); fig.root.traverse((q) => { if (q.isMesh && q.visible) box.expandByObject(q); });
+        if (FIGS) { figArms(fig.root, def.v); figStudio(fig); }
         const L = fig.look || { w: 1, h: 1 }, h0 = box.max.y - box.min.y, cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
         const pin = new THREE.Group(); pin.add(fig.root); fig.root.position.set(-cx, -box.min.y, -cz); pin.scale.set(L.w, L.h, L.w);   // (a build's girth, a height's stature: framed for the average, so a tall one stands taller)
         const h = h0 * 1.06;
@@ -7890,8 +7907,10 @@ export async function renderPortrait(actor, look = null, o = {}) {
   const c = await json(`${ASSETS}models/cast.json`); if (c && !cast) cast = c;
   const def = c && c.actors[actor]; if (!def) return null;
   const fig = await buildFigure(withLook(def.v, look), { far: false, load: loadModel, faces: async () => cast.faces });
+  if (FIGS) figDress(fig, actor, def.v, look);
   fig.root.traverse((q) => { if (q.isMesh && q.material && q.material.isMeshStandardMaterial) { q.material = q.material.clone(); q.material.metalness = 0; q.material.roughness = Math.max(q.material.roughness ?? 1, 0.92); } });
   poseFigure(fig, 'Idle', 0, true);
+  if (FIGS) figStudio(fig);
   const L = fig.look; if (L) fig.root.scale.set(L.w, L.h, L.w);
   fig.root.rotation.y = THREE.MathUtils.degToRad(22); fig.root.updateMatrixWorld(true);
   const head = findNode(fig.root, 'head'); if (!head) return null;

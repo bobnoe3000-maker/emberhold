@@ -138,7 +138,10 @@ const BOSS_BIG = 2, DUNGEON_BOSS = 1.5, MAN_CW = 88;
 // an elite of these kinds drawn bigger (the thorn-warden gone to holly, the owner: "bigger and heavier than the plain one"; its
 // holly hybrid.js ELITE_PARTS); its bar kept as an elite's, over its head
 const ELITE_BIG = /** @type {Record<string, number>} */ ({ thornwarden: 1.22 });
-const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && ELITE_BIG[e.kind]) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
+// (the AAA look's `figures`, a PROTOTYPE: every elite a size up, its bar, its stride and its taps following as the thorn-warden's
+// do; the names and plaques quieter, dimmer by night: PLATE)
+const FIG_LOOK = lookPart('figures'), ELITE_K = FIG_LOOK ? 1.15 : 0;
+const bigOf = (e, atl, w) => BIG[e.kind] || (e.elite && !e.boss && (ELITE_BIG[e.kind] || ELITE_K)) || (!e.boss ? 0 : w && w.kind !== 'overland' ? Math.max(1, DUNGEON_BOSS * MAN_CW / ((atl && atl.meta && atl.meta.cw) || 114)) : BOSS_BIG);
 const UNDEAD_LOOK = new Set(SKELETONS.concat(['enemy_forgewight', 'boss_oruth', 'boss_standard', 'boss_quartermaster', 'drowned_brother', 'drowned_cantor', 'boss_bellringer', 'boss_hush', 'boss_watcher', 'boss_starroom', 'boss_choir', 'boss_abbess', 'enemy_sailor', 'enemy_bosun', 'boss_harbourmaster', 'enemy_barnwight', 'enemy_tallyman', 'boss_reeves_clerk', 'enemy_thornwarden', 'boss_the_tally', 'boss_green_warden', 'boss_tithe_reeve', 'boss_unpaid', 'enemy_revenant']));   // (they rise from the ground and shamble)
 // (the Soulcracks, heights-plan.md §4b) a kind that plays its `spawn` clip as it comes in, as the Ashbound rise, but walks
 // at its own stride: the glass-touched stand up out of the glass they sat in (Sit_Floor_StandUp), a choir statue woken too
@@ -1326,6 +1329,8 @@ export function createRenderer(canvas, sim, input) {
     if (y > (hudL1 + 114) * k && y - 14 * k < (hudL1 + 288) * k) return Math.min(sx, vw - tw / 2 - (62 + safeR) * k);
     return sx;
   };
+  // (the AAA look's: parchment for gold, and lower as the lamps come up, so a name is read and doesn't outshine a window)
+  const plateK = () => (sim.world.kind === 'dungeon' ? 0.86 : 1 - 0.17 * Math.max(0, Math.min(1, sky.lamp))), PLATE = (/** @type {number} */ a) => { const q = plateK(); return `rgba(${Math.round(232 * q)},${Math.round(212 * q)},${Math.round(170 * q)},${a})`; };
   function drawLabels(ox, oy, ix, iy) {
     const k = vw / window.innerWidth, z = heightAt(sim.world, 0, 0);
     doorRects.length = 0; plaqueRects.length = 0; labFit.reset();
@@ -1342,19 +1347,19 @@ export function createRenderer(canvas, sim, input) {
         const tw = octx.measureText(L.text).width + 14 * k, th = 17 * k, ax = sx;   // (ax: where it hangs, before it's kept on screen)
         sx = Math.min(Math.max(sx, tw / 2 + 4 * k), vw - tw / 2 - 4 * k);      // a service at the frame's edge keeps its plaque on screen
         if (sy > (hudL1 + 114) * k && sy - th < (hudL1 + 288) * k) sx = Math.min(sx, vw - tw / 2 - (62 + safeR) * k);   // ...and clear of the compass, journal and world map buttons on the right (ui/compass.js, ui/journal.js, ui/worldmap.js: right 12, 44 wide, from 122 to 284 under the bar's line 1)
-        octx.fillStyle = `rgba(16,12,22,${0.78 * a})`; octx.strokeStyle = `rgba(214,170,98,${0.55 * a})`; octx.lineWidth = Math.max(1, k);
+        octx.fillStyle = FIG_LOOK ? `rgba(14,11,18,${0.62 * a})` : `rgba(16,12,22,${0.78 * a})`; octx.strokeStyle = FIG_LOOK ? `rgba(196,164,112,${0.3 * a * plateK()})` : `rgba(214,170,98,${0.55 * a})`; octx.lineWidth = Math.max(1, k);
         octx.beginPath(); octx.roundRect(sx - tw / 2, sy - th + 4 * k, tw, th, 5 * k); octx.fill(); octx.stroke();
         plaqueRects.push({ kind: L.service, ax, x0: sx - tw / 2, y0: sy - th + 4 * k, x1: sx + tw / 2, y1: sy + 4 * k });
-        octx.fillStyle = `rgba(240,200,128,${a})`; octx.fillText(L.text, sx, sy);
+        octx.fillStyle = FIG_LOOK ? PLATE(a) : `rgba(240,200,128,${a})`; octx.fillText(L.text, sx, sy);
         labFit.add(sx, sy - th / 2 + 4 * k, tw, th, 0, true);
         continue;
       }
       if (L.door) {                                                 // a way somewhere (the Mere Tower's punt): a sign with a ›, tapped to walk there
         const t = L.text + '  ›', tw = octx.measureText(t).width + 16 * k, th = 19 * k, y0 = sy - th + 5 * k;
         sx = Math.min(Math.max(sx, tw / 2 + 4 * k), vw - tw / 2 - 4 * k);       // (kept on screen whole, as a service's is)
-        octx.fillStyle = `rgba(16,12,22,${0.82 * a})`; octx.strokeStyle = `rgba(232,190,110,${0.85 * a})`; octx.lineWidth = Math.max(1.5, 1.5 * k);
+        octx.fillStyle = FIG_LOOK ? `rgba(14,11,18,${0.68 * a})` : `rgba(16,12,22,${0.82 * a})`; octx.strokeStyle = FIG_LOOK ? `rgba(206,172,114,${0.55 * a * plateK()})` : `rgba(232,190,110,${0.85 * a})`; octx.lineWidth = FIG_LOOK ? Math.max(1, k) : Math.max(1.5, 1.5 * k);
         octx.beginPath(); octx.roundRect(sx - tw / 2, y0, tw, th, 6 * k); octx.fill(); octx.stroke();
-        octx.fillStyle = `rgba(250,214,140,${a})`; octx.fillText(t, sx, sy);
+        octx.fillStyle = FIG_LOOK ? PLATE(a) : `rgba(250,214,140,${a})`; octx.fillText(t, sx, sy);
         if (a > 0.3) doorRects.push({ x0: sx - tw / 2, y0, x1: sx + tw / 2, y1: y0 + th, L });
         labFit.add(sx, y0 + th / 2, tw, th, 0, true);
         continue;
@@ -1386,6 +1391,9 @@ export function createRenderer(canvas, sim, input) {
       if (!labFit.ok[j] || labFit.ref[j] == null) continue;     // (dropped for room, or a plaque: drawn already)
       if (labK[j] >= 2) { drawPlate(j, k, px); continue; }       // (C5: a hero's nameplate and chip, or the chip over your own)
       const t = labFit.ref[j], a = labA[j], x = labFit.cx[j], y = labFit.cy[j] + 3.5 * k;
+      if (FIG_LOOK) {                                           // (one style, a soft dark edge for a hard shadow)
+        octx.lineJoin = 'round'; octx.lineWidth = 2.6 * k; octx.strokeStyle = `rgba(10,8,14,${0.5 * a})`; octx.strokeText(t, x, y); octx.fillStyle = PLATE(a * (labK[j] ? 1 : 0.86)); octx.fillText(t, x, y); continue;
+      }
       octx.fillStyle = `rgba(8,5,14,${(labK[j] ? 0.75 : 0.7) * a})`; octx.fillText(t, x + k, y + k);
       octx.fillStyle = labK[j] ? `rgba(255,226,160,${a})` : `rgba(236,214,170,${0.92 * a})`; octx.fillText(t, x, y);
     }
@@ -1405,9 +1413,9 @@ export function createRenderer(canvas, sim, input) {
       if (sx < -20 * k || sx > vw + 20 * k || sy < (hudB + 14) * k || sy > vh) continue;
       const col = q.mark === 'ready' ? QUEST_DONE : q.main ? QUEST_MAIN : QUEST_SIDE, going = q.mark === 'going';
       const diamond = (rr) => { octx.beginPath(); octx.moveTo(sx, sy - rr * 1.25); octx.lineTo(sx + rr, sy); octx.lineTo(sx, sy + rr * 1.25); octx.lineTo(sx - rr, sy); octx.closePath(); };
-      octx.globalAlpha = going ? 0.72 : 1;
-      diamond(r); octx.shadowColor = col; octx.shadowBlur = (going ? 4 : 8) * k; octx.fillStyle = 'rgba(16,12,22,0.9)'; octx.fill(); octx.shadowBlur = 0;
-      octx.lineWidth = Math.max(2, 2 * k); octx.strokeStyle = col; octx.stroke();
+      octx.globalAlpha = (going ? 0.72 : 1) * (FIG_LOOK ? 0.4 + 0.6 * plateK() : 1);
+      diamond(r); octx.shadowColor = col; octx.shadowBlur = FIG_LOOK ? 0 : (going ? 4 : 8) * k; octx.fillStyle = FIG_LOOK ? 'rgba(14,11,18,0.78)' : 'rgba(16,12,22,0.9)'; octx.fill(); octx.shadowBlur = 0;
+      octx.lineWidth = FIG_LOOK ? Math.max(1.4, 1.4 * k) : Math.max(2, 2 * k); octx.strokeStyle = col; octx.stroke();
       if (q.main) { diamond(r * 0.74); octx.lineWidth = Math.max(1, 1.1 * k); octx.stroke(); }
       octx.font = `800 ${Math.round((q.main ? 15 : 17) * k)}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center'; octx.textBaseline = 'middle';
       octx.fillStyle = col; octx.fillText(q.mark === 'new' ? '!' : '?', sx, sy + 0.5 * k);
@@ -1456,8 +1464,9 @@ export function createRenderer(canvas, sim, input) {
     const r = labFit.ref[j], a = labA[j], x = labFit.cx[j], top = labFit.cy[j] - labFit.h[j] / 2;
     if (labK[j] === 3) { drawChip(x, top, r.list, k, a); r.top = top; r.x = x; return; }
     octx.font = `600 ${px}px Georgia, 'Times New Roman', serif`; octx.textAlign = 'center';
-    octx.fillStyle = `rgba(8,5,14,${0.8 * a})`; octx.fillText(r.plate, x + k, top + 10 * k + k);
-    octx.fillStyle = `rgba(239,228,207,${a})`; octx.fillText(r.plate, x, top + 10 * k);
+    if (FIG_LOOK) { octx.lineJoin = 'round'; octx.lineWidth = 2.6 * k; octx.strokeStyle = `rgba(10,8,14,${0.5 * a})`; octx.strokeText(r.plate, x, top + 10 * k); octx.fillStyle = PLATE(a); octx.fillText(r.plate, x, top + 10 * k); }
+    else { octx.fillStyle = `rgba(8,5,14,${0.8 * a})`; octx.fillText(r.plate, x + k, top + 10 * k + k);
+    octx.fillStyle = `rgba(239,228,207,${a})`; octx.fillText(r.plate, x, top + 10 * k); }
     if (r.chip.length) drawChip(x, top + 15 * k, r.chip, k, a);
     r.px0 = x - labFit.w[j] / 2; r.px1 = x + labFit.w[j] / 2; r.py0 = top; r.py1 = top + labFit.h[j]; r.plateAt = clockNow;   // (for a tap on the plate: standinAt)
   }
@@ -1942,11 +1951,16 @@ export function createRenderer(canvas, sim, input) {
     const scr = (x, y, lift = 0) => { const z = heightAt(w, Math.floor(x), Math.floor(y)), P = project(x, y, z); return [(ox + P.sx) * S, (oy + P.sy - lift) * S]; };
     const bar = (x, y, frac, col, wide = 18) => {
       const [sx, sy] = scr(x, y, 62), bw = wide * S * 0.9, bh = Math.max(3, 3.2 * k);
+      if (FIG_LOOK) {                                           // (thinner, no black box: a dark line under a lit one; one of ours unhurt, faint)
+        const h = Math.max(2, 2.4 * k), f = Math.max(0, Math.min(1, frac)); octx.globalAlpha = frac >= 0.999 && col !== '#d24a3c' && col !== '#ff9a3a' ? 0.5 : 0.94;
+        octx.fillStyle = 'rgba(10,8,14,0.66)'; octx.beginPath(); octx.roundRect(sx - bw / 2 - 0.7 * k, sy - 0.7 * k, bw + 1.4 * k, h + 1.4 * k, 1.6 * k); octx.fill();
+        octx.fillStyle = col; octx.fillRect(sx - bw / 2, sy, bw * f, h); octx.fillStyle = 'rgba(255,240,214,0.22)'; octx.fillRect(sx - bw / 2, sy, bw * f, Math.max(1, h * 0.38)); octx.globalAlpha = 1; return;
+      }
       octx.fillStyle = 'rgba(8,6,12,0.8)'; octx.fillRect(sx - bw / 2 - k, sy - k, bw + 2 * k, bh + 2 * k);
       octx.fillStyle = col; octx.fillRect(sx - bw / 2, sy, bw * Math.max(0, Math.min(1, frac)), bh);
     };
     if (b) {
-      for (const e of w.enemies || []) if (e.hp > 0 && !(e.spawn > 0) && (!bigOf(e, null, w) || (e.elite && !e.boss && ELITE_BIG[e.kind]))) bar(e.x, e.y, e.hp / e.maxHp, e.elite ? '#ff9a3a' : '#d24a3c', e.elite || e.rival ? 24 : 18);   // (a rival's as long as a party member's)
+      for (const e of w.enemies || []) if (e.hp > 0 && !(e.spawn > 0) && (!bigOf(e, null, w) || (e.elite && !e.boss && (ELITE_BIG[e.kind] || (ELITE_K && !BIG[e.kind]))))) bar(e.x, e.y, e.hp / e.maxHp, e.elite ? '#ff9a3a' : '#d24a3c', e.elite || e.rival ? 24 : 18);   // (a rival's as long as a party member's)
       for (const m of w.allies || []) if (!m.down && m.hp > 0) bar(m.x, m.y, m.hp / maxHpOf(m), '#4f8f74', 14);   // (the Ring's other companies: a cooler green, shorter)
       party.forEach((m, i) => { if (m.down || m.fallen || (i && b.bout && b.bout.alone)) return; const x = i ? (fol[i - 1] || m).x : ix, y = i ? (fol[i - 1] || m).y : iy; const s = sim.state.party[i]; const mx = maxHpOf(s); bar(x, y, s.hp / mx, '#5aa35c', 16); });
       // the room-level · wave pill under the HUD, tinted by how far the room is above you
