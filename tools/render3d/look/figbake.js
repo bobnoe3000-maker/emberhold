@@ -86,9 +86,9 @@ export function taperAt(y, hips, chest, top, k) {
 /** the part each plays: `step` its step over the ground (× the hero's), `rim` its edge light, `sat` its colour's strength,
  *  `ring` its ring's, `see` whether it shows through a wall that hides it */
 export const ROLES = /** @type {Record<string, { step: number, rim: number, sat: number, ring: number, see: number }>} */ ({
-  hero: { step: 1.18, rim: 1, sat: 1.06, ring: 1, see: 1 },
+  hero: { step: 1.3, rim: 1, sat: 1.06, ring: 1, see: 1 },
   party: { step: 1, rim: 0.8, sat: 1, ring: 0.6, see: 0 },
-  town: { step: 1.18, rim: 0.5, sat: 0.95, ring: 0.7, see: 0 },
+  town: { step: 1.28, rim: 0.5, sat: 0.95, ring: 0.7, see: 0 },
   foe: { step: 0.95, rim: 0.85, sat: 1, ring: 0.8, see: 1 },
   elite: { step: 1.02, rim: 1.35, sat: 1.08, ring: 1, see: 1 },
   boss: { step: 1.04, rim: 1.5, sat: 1.06, ring: 1, see: 1 },
@@ -100,19 +100,26 @@ export const unseen = (d, e) => Math.pow(Math.max(0, d), 2.2) / Math.max(1e-3, e
 /** the step a figure should stand over its ground: near twice a dark floor, a little over a bright one @param {number} d the ground, as seen */
 export const stepOver = (d) => 1.8 - 0.5 * smooth(0.12, 0.5, d);
 
+/** how much of a great thing it is, 0 (a man) to 1 (a golem), by its half width and depth in units @param {number} w @param {number} d */
+export const bulkOf = (w, d) => smooth(0.55, 1.05, Math.min(w, d * 1.5));
+/** a great thing is seen by its size: it stands hardly over its ground, or it's the lightest and the largest thing there @param {number} b bulkOf */
+export const bulkStep = (b) => 1 - 0.36 * b;
+/** the dimmest a figure may be seen at: underground the hero no lower than he stood before this look, whatever the floor is
+ * @param {string} role @param {boolean} deep */
+export const leastOf = (role, deep) => (deep ? (role === 'hero' ? 0.63 : role === 'party' ? 0.46 : 0.3) : 0.27);
 /**
  * the fill a figure is given so it stands its step over the ground, and what it's held to if the light alone puts it over
  * @param {{ ground: number, own: number, alb: number, amb: number, e: number, step: number, least?: number }} o  ground: the
  *   ground's radiance under it; own: the figure's by the light alone; alb: its mean albedo; amb: the ambient's irradiance;
  *   e: the exposure; step: its role's; least: the dimmest it may be seen at (0..1)
- * @returns {{ fill: number, gain: number }} fill: times its own albedo; gain: ×
+ * @returns {{ fill: number, gain: number, want: number }} fill: times its own albedo; gain: ×; want: the radiance it's meant to stand at
  */
 export function lightFor(o) {
-  const g = seen(o.ground, o.e), want = Math.max(o.least ?? 0.27, Math.min(0.76, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
-  if (o.own > hi) return { fill: 0, gain: Math.max(0.5, hi / o.own) };
+  const g = seen(o.ground, o.e), want = Math.max((o.least ?? 0.27) * Math.min(1, o.step), Math.min(0.76, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
+  if (o.own > hi) return { fill: 0, gain: Math.max(0.5, hi / o.own), want: T };
   // (a dark robe stays a dark robe: as much again as the sky gives it, no more, or enough to be seen by)
   const top = Math.max(1.3 * o.amb, unseen(0.62, o.e) / 0.14);
   // (half the way by lifting the light that's on it, which keeps its form; the rest by the fill)
   const gain = Math.max(1, Math.min(1.45, Math.sqrt(T / Math.max(1e-4, o.own))));
-  return { fill: Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))), gain };
+  return { fill: Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))), gain, want: T };
 }

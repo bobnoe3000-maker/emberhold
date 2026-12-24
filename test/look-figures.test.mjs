@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { swatchOf, kitOf, KIND, bendOf, ridge, crease, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver } from '../tools/render3d/look/figbake.js';
+import { swatchOf, kitOf, KIND, bendOf, ridge, crease, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from '../tools/render3d/look/figbake.js';
 
 const at = (c, r) => [(c + 0.5) / 8, (r + 0.5) / 4];
 
@@ -53,4 +53,13 @@ test('the fill: a step over the ground at every hour, held back where the light 
   const bright = lightFor({ ground: 0.02, own: 0.6, alb: 0.7, amb: 0.3, e: 2, step: 1 }); assert.equal(bright.fill, 0); assert.ok(bright.gain < 1 && bright.gain >= 0.5, 'bone at dusk is held');
   const robe = lightFor({ ground: 0.1, own: 0.005, alb: 0.03, amb: 0.2, e: 1, step: 1 }); assert.ok(robe.fill * 0.03 < unseen(seen(0.1, 1) * stepOver(seen(0.1, 1)), 1), 'a black robe stays the darker for it');
   assert.ok(stepOver(0.05) > stepOver(0.6));
+  assert.ok(Math.abs(seen(bright.want, 2) - seen(unseen(seen(bright.want, 2), 2), 2)) < 1e-9 && bright.want < 0.6, 'and says where it meant it to stand');
+});
+
+test('a golem stands hardly over its floor, a man at his step; underground the hero is never let down to it', () => {
+  assert.equal(bulkOf(0.42, 0.42), 0, 'a man'); assert.equal(bulkOf(1.6, 0.9), 1, 'a golem'); assert.equal(bulkOf(1.4, 0.3), 0, 'arms held out are not girth');
+  assert.equal(bulkStep(0), 1); assert.ok(bulkStep(1) > 0.6 && bulkStep(1) < 0.7);
+  const floor = { ground: 0.005, own: 0.002, alb: 0.28, amb: 0.02, e: 1.3 }, dark = lightFor({ ...floor, step: 1, least: leastOf('foe', true) }), hero = lightFor({ ...floor, step: ROLES.hero.step, least: leastOf('hero', true) }), big = lightFor({ ...floor, step: bulkStep(1), least: leastOf('foe', true) });
+  assert.ok(hero.want > 3 * dark.want && big.want < dark.want);
+  assert.ok(leastOf('hero', true) > leastOf('hero', false), 'by day the ground says');
 });
