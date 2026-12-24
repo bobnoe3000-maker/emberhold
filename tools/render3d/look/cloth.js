@@ -10,7 +10,8 @@ export const COLS = 5, ROWS = 6, N = COLS * ROWS;
 const STEP = 1 / 60, MAX_STEPS = 4, FLY = 0.42;
 // how hard each row is held to where the rigid board would have it, a step: the shoulders pinned, the hem all but free
 const HOLD = [1, 0.16, 0.05, 0.022, 0.012, 0.007];
-const PLEAT = 0.1;                                            // (how deep the fold it hangs in at the hem, the sheet's units)
+const PLEAT = 0.05;                                           // (how deep the one big fold it hangs in at the hem, the sheet's units)
+const FOLD = 0.052, FOLD_N = 1.55;                            // (its small folds' depth, and how much harder they shade than they stand: at 22 px a unit a true one is a pixel)
 const G = 8.6, DAMP = 0.972;                                  // (units/s²; what's kept of a point's speed a step: the air)
 /** the distance constraints: [a, b, stiffness] along a column, across a row, the diagonals and every other row (the bend) */
 const LINKS = (() => {
@@ -27,6 +28,30 @@ const LINKS = (() => {
 })();
 const NL = LINKS.length / 3;
 
+/** the small folds at (u across, f down), −1..1: none at the collar, three uneven ones by the waist, wandering a little as they fall */
+const foldAt = (/** @type {number} */ u, /** @type {number} */ f) => { const a = Math.min(1, f / 0.55), T = Math.PI * 2; return a * a * (3 - 2 * a) * (0.66 * Math.sin(T * (2.05 * u + 0.17 + 0.07 * Math.sin(2.7 * f))) + 0.34 * Math.sin(T * (3.4 * u + 0.45 - 0.1 * f))); };
+/**
+ * KayKit's sheet with each triangle cut in four (seven points across carry no fold): a cape's own, once a template
+ * @param {ArrayLike<number>} pos @param {ArrayLike<number>} nor @param {ArrayLike<number>} uv @param {ArrayLike<number>} ix
+ */
+export function splitSheet(pos, nor, uv, ix) {
+  const P = Array.from(pos), Q = Array.from(nor), U = Array.from(uv), I = [], mid = new Map(); let n = P.length / 3;
+  const half = (/** @type {number} */ a, /** @type {number} */ b) => {
+    const k = a < b ? a * 65536 + b : b * 65536 + a, m = mid.get(k); if (m !== undefined) return m;
+    let l = 0; for (let q = 0; q < 3; q++) { P.push((P[a * 3 + q] + P[b * 3 + q]) / 2); const v = Q[a * 3 + q] + Q[b * 3 + q]; Q.push(v); l += v * v; }
+    l = Math.sqrt(l) || 1; for (let q = 0; q < 3; q++) Q[n * 3 + q] /= l;
+    U.push((U[a * 2] + U[b * 2]) / 2, (U[a * 2 + 1] + U[b * 2 + 1]) / 2); mid.set(k, n); return n++;
+  };
+  for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], c = ix[t + 2], d = half(a, b), e = half(b, c), f = half(c, a); I.push(a, d, f, d, b, e, f, e, c, d, e, f); }
+  return { pos: Float32Array.from(P), nor: Float32Array.from(Q), uv: Float32Array.from(U), index: Uint16Array.from(I) };
+}
+/**
+ * the folds' valleys darkened: KayKit colours by a swatch that runs light to dark down its tile (a quarter of the sheet), so a
+ * valley reads a little further down it. The cloth's own, so set once @param {ReturnType<typeof bindCape>} B @param {Float32Array} uv changed in place
+ */
+export function shadeFolds(B, uv) {
+  for (let i = 0; i < B.n; i++) { const v = uv[i * 2 + 1], t0 = Math.floor(v * 4 - 1e-4) / 4, q = v - B.fold[i] * 0.055 + 0.014; uv[i * 2 + 1] = Math.max(t0 + 0.012, Math.min(t0 + 0.238, q)); }
+}
 /**
  * a sheet bound to its grid, once a template: the grid at rest, and each vertex's cell, its place in it and its offset
  * off it (in the cell's own frame, so a fold carries it)
@@ -53,11 +78,16 @@ export function bindCape(pos, nor) {
     for (let q = 0; q < 3; q++) off[i * 3 + q] = dx * F[3 + q * 3] + dy * F[4 + q * 3] + dz * F[5 + q * 3];
   }
   let s = 0; for (let i = 0; i < n; i++) { frame(rest, cell[i], a[i], b[i], F); s += nor[i * 3] * F[9] + nor[i * 3 + 1] * F[10] + nor[i * 3 + 2] * F[11]; }
+  // it hangs straight: KayKit's narrows from the waist to the hem and reads as an egg from behind, the way we see it most
+  let wide = 0; for (const x of w) wide = Math.max(wide, x);
+  for (let r = 1; r < ROWS; r++) { const f = r / (ROWS - 1), e = Math.max(0, (f - 0.35) / 0.65), hw = Math.max(prof(w, f), wide * (0.94 + 0.12 * e) * (f > 0.35 ? 1 : 0)); for (let c = 0; c < COLS; c++) { const i = (r * COLS + c) * 3; rest[i] = ((c / (COLS - 1)) * 2 - 1) * hw; rest[i + 2] -= 0.04 * e * e; } }
   // it hangs in a fold, out on one side and in on the other, deeper toward the hem: the board has none, and a flat sheet shades as one slab from behind
   for (let r = 1; r < ROWS; r++) for (let c = 0; c < COLS; c++) rest[(r * COLS + c) * 3 + 2] += PLEAT * Math.sqrt(r / (ROWS - 1)) * (Math.sin((c / (COLS - 1)) * Math.PI * 2) - 0.6);
   const len = new Float32Array(NL); for (let i = 0; i < NL; i++) { const p = LINKS[i * 3] * 3, q = LINKS[i * 3 + 1] * 3; len[i] = Math.hypot(rest[p] - rest[q], rest[p + 1] - rest[q + 1], rest[p + 2] - rest[q + 2]); }
   const drop = new Float32Array(N); for (let i = COLS; i < N; i++) { const p = i * 3, q = (i % COLS) * 3; drop[i] = Math.hypot(rest[p] - rest[q], rest[p + 1] - rest[q + 1], rest[p + 2] - rest[q + 2]); }
-  return { n, rest, cell, a, b, off, len, drop, side: s < 0 ? -1 : 1 };
+  const fold = new Float32Array(n), slope = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const u = ((cell[i] % COLS) + a[i]) / (COLS - 1), f = (((cell[i] / COLS) | 0) + b[i]) / (ROWS - 1); fold[i] = foldAt(u, f); slope[i] = (foldAt(u + 0.01, f) - foldAt(u - 0.01, f)) / 0.02 / (2 * wide); }
+  return { n, rest, cell, a, b, off, len, drop, side: s < 0 ? -1 : 1, fold, slope, wide: rest[(N - 1) * 3] - rest[(N - COLS) * 3] };
 }
 /** a cell's point and its frame (across, down, out) at (a, b): 12 floats into F */
 function frame(g, cell, a, b, F) {
@@ -84,8 +114,9 @@ const at = (m, x, y, z, out, o) => { out[o] = m[0] * x + m[4] * y + m[8] * z + m
  * @param {ReturnType<typeof makeCape>} C
  * @param {ArrayLike<number>} m the sheet's matrix to the world this frame, column-major
  * @param {number} dt
- * @param {{ caps: Float32Array, nc: number, floor: number, wx: number, wz: number, gust: (x: number, z: number) => number, breeze: number, t: number, seed: number, iters?: number }} o
+ * @param {{ caps: Float32Array, nc: number, floor: number, wx: number, wz: number, gust: (x: number, z: number) => number, breeze: number, t: number, seed: number, iters?: number, left?: number, right?: number }} o
  *   caps: the body's capsules, 7 floats each (from, to, radius); floor: the ground's height; wx, wz: the wind's way;
+ *   left, right: how far the hem may swing out to that hand's side (the sheet's units: less where a shield hangs);
  *   gust: a front at a point, 0..1; breeze: the air's strength here (0 underground: still)
  */
 export function stepCape(C, m, dt, o) {
@@ -97,7 +128,7 @@ export function stepCape(C, m, dt, o) {
   const steps = Math.floor(C.acc / STEP + 1e-6); C.acc -= steps * STEP;
   // behind the back: the board's own outward way (−z of the sheet)
   const bx = -m[8] / k, by = -m[9] / k, bz = -m[10] / k, upright = m[5] / k > 0.45;
-  const S2 = STEP * STEP, iters = o.iters || 3;
+  const S2 = STEP * STEP, iters = o.iters || 3, xx = m[0] / k, xy = m[1] / k, xz = m[2] / k, left = (o.left ?? 0.4) * k, right = (o.right ?? 0.4) * k;
   for (let s = 0; s < steps; s++) {
     const w = (s + 1) / steps; for (let i = 0; i < N * 3; i++) pin[i] = last[i] + (tgt[i] - last[i]) * w;   // (the shoulders carried between the frames, so 24 a second hangs as 60 does)
     const T = o.t - (steps - 1 - s) * STEP;
@@ -136,6 +167,9 @@ export function stepCape(C, m, dt, o) {
         // never through to the front: at most a little inside where the board hung
         const inn = (pos[p] - pin[p]) * bx + (pos[p + 1] - pin[p + 1]) * by + (pos[p + 2] - pin[p + 2]) * bz, lim = -k * (0.03 + 0.022 * r);
         if (inn < lim) { pos[p] += bx * (lim - inn); pos[p + 1] += by * (lim - inn); pos[p + 2] += bz * (lim - inn); }
+        // nor out to the side past the arm's own room (a turn swung it through the shield)
+        const sd = (pos[p] - pin[p]) * xx + (pos[p + 1] - pin[p + 1]) * xy + (pos[p + 2] - pin[p + 2]) * xz, rf = r / (ROWS - 1), over = sd > left * rf ? sd - left * rf : sd < -right * rf ? sd + right * rf : 0;
+        if (over) { pos[p] -= xx * over; pos[p + 1] -= xy * over; pos[p + 2] -= xz * over; }
         // never longer than it was sewn
         const dx = pos[p] - pos[c3], dy = pos[p + 1] - pos[c3 + 1], dz = pos[p + 2] - pos[c3 + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz), mxl = bind.drop[i] * k * 1.04;
         if (d > mxl) { const q = mxl / d; pos[p] = pos[c3] + dx * q; pos[p + 1] = pos[c3 + 1] + dy * q; pos[p + 2] = pos[c3 + 2] + dz * q; }
@@ -161,11 +195,15 @@ export function drawCape(C, inv, P, Q) {
     let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; const n = (Math.sqrt(x * x + y * y + z * z) || 1) * bind.side;
     nor[i] = x / n; nor[i + 1] = y / n; nor[i + 2] = z / n;
   }
+  // (the small folds: deeper where the hem is gathered, shallower where it's pulled wide)
+  const h0 = (N - COLS) * 3, h1 = (N - 1) * 3, gx = loc[h1] - loc[h0], gy = loc[h1 + 1] - loc[h0 + 1], gz = loc[h1 + 2] - loc[h0 + 2], g = Math.max(0.55, Math.min(1.5, 1 + 1.6 * (1 - Math.sqrt(gx * gx + gy * gy + gz * gz) / bind.wide))) * FOLD;
   for (let v = 0; v < bind.n; v++) {
     const a = bind.a[v], b = bind.b[v], i = bind.cell[v] * 3, j = i + 3, k = i + COLS * 3, l = k + 3, w0 = (1 - a) * (1 - b), w1 = a * (1 - b), w2 = (1 - a) * b, w3 = a * b, o = v * 3;
     frame(loc, bind.cell[v], a, b, _F);
     const ox = bind.off[o], oy = bind.off[o + 1], oz = bind.off[o + 2];
-    for (let q = 0; q < 3; q++) { P[o + q] = _F[q] + ox * _F[3 + q] + oy * _F[6 + q] + oz * _F[9 + q]; Q[o + q] = nor[i + q] * w0 + nor[j + q] * w1 + nor[k + q] * w2 + nor[l + q] * w3; }
+    const h = bind.fold[v] * g * bind.side, s = bind.slope[v] * g * FOLD_N; let len = 0;
+    for (let q = 0; q < 3; q++) { P[o + q] = _F[q] + ox * _F[3 + q] + oy * _F[6 + q] + (oz + h) * _F[9 + q]; const y = nor[i + q] * w0 + nor[j + q] * w1 + nor[k + q] * w2 + nor[l + q] * w3 - s * _F[3 + q]; Q[o + q] = y; len += y * y; }
+    len = 1 / (Math.sqrt(len) || 1); Q[o] *= len; Q[o + 1] *= len; Q[o + 2] *= len;
   }
 }
 const _F = new Float32Array(12);

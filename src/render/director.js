@@ -35,12 +35,12 @@ export const PUSH_IN = true;
 
 const clamp = (/** @type {number} */ x, /** @type {number} */ m) => (x < -m ? -m : x > m ? m : x);
 const ease = (/** @type {number} */ x) => { const t = x < 0 ? 0 : x > 1 ? 1 : x; return t * t * (3 - 2 * t); };
-/** a critically damped step toward `want`: [position, speed] @param {number} x @param {number} v @param {number} want @param {number} w @param {number} dt */
-export function settle(x, v, want, w, dt) { const e = Math.exp(-w * dt), d = x - want, q = (v + w * d) * dt; return [want + (d + q) * e, (v - w * q) * e]; }
+/** a critically damped step toward `want`: [position, speed] @param {number} x @param {number} v @param {number} want @param {number} w @param {number} dt @param {number[]} [into] written into this (the loop's own: no array a frame) */
+export function settle(x, v, want, w, dt, into = [0, 0]) { const e = Math.exp(-w * dt), d = x - want, q = (v + w * d) * dt; into[0] = want + (d + q) * e; into[1] = (v - w * q) * e; return into; }
 
 /** the camera's motion for one renderer @param {{ calm?: boolean }} [o] calm: prefers-reduced-motion (a quarter of the shake, no push-in) */
 export function createDirector(o = {}) {
-  const still = o.calm ? 0.25 : 1, out = { ox: 0, oy: 0, z: 0 };
+  const still = o.calm ? 0.25 : 1, out = { ox: 0, oy: 0, z: 0 }, sv = [0, 0];
   let lx = 0, ly = 0, vx = 0, vy = 0, hx = 0, hy = 0, sx = 0, sy = 0, seen = false;
   let trauma = 0, t = 0, kx = 0, ky = 0, kvx = 0, kvy = 0, fx = 0, fy = 0, pickAt = -1;
   let beat = /** @type {null | { B: { in: number, hold: number, out: number, z: number, k: number, cap: number }, t: number, dx: number, dy: number }} */ (null);
@@ -73,7 +73,7 @@ export function createDirector(o = {}) {
       const lk = f.fight ? FIGHT_LEAD : 1;                      // (in a fight the hero steps about by himself: the frame doesn't chase each step)
       const wx = clamp(clamp(sx * LEAD_S, LEAD_X) * lk + fx, SUM_X) * f.free, wy = clamp(clamp(sy * LEAD_S, LEAD_Y) * lk + fy, SUM_Y) * f.free;
       const w = Math.hypot(wx, wy) >= Math.hypot(lx, ly) ? OUT_W : BACK_W;
-      [lx, vx] = settle(lx, vx, wx, w, dt); [ly, vy] = settle(ly, vy, wy, w, dt);
+      settle(lx, vx, wx, w, dt, sv); lx = sv[0]; vx = sv[1]; settle(ly, vy, wy, w, dt, sv); ly = sv[0]; vy = sv[1];
       // the shake and the shove
       trauma = Math.max(0, trauma - DECAY * dt * (0.35 + 0.65 * trauma));
       const a = Math.pow(trauma, POW) * AMP * still;

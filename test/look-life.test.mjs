@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bindCape, makeCape, stepCape, drawCape, hemOff, COLS, ROWS, N } from '../tools/render3d/look/cloth.js';
+import { bindCape, makeCape, stepCape, drawCape, hemOff, splitSheet, shadeFolds, COLS, ROWS, N } from '../tools/render3d/look/cloth.js';
 import { PIECES, throwPieces, stepPieces } from '../tools/render3d/look/scatter.js';
 import { gustAt } from '../tools/render3d/look/gust.js';
 import { createDirector, settle, BEATS, WORLD_STOPS, SHOCK } from '../src/render/director.js';
@@ -17,7 +17,9 @@ function knightCape() {
   const b = read('assets/models/Knight.glb'), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n).toString()), bin = b.subarray(28 + n);
   const prim = j.meshes[j.nodes.find((q) => q.name === 'Knight_Cape').mesh].primitives[0];
   const rd = (i) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView], o = (v.byteOffset || 0) + (a.byteOffset || 0), st = v.byteStride || 12, r = new Float32Array(a.count * 3); for (let k = 0; k < a.count; k++) for (let c = 0; c < 3; c++) r[k * 3 + c] = bin.readFloatLE(o + k * st + c * 4); return r; };
-  return [rd(prim.attributes.POSITION), rd(prim.attributes.NORMAL)];
+  const A = j.accessors[prim.indices], V = j.bufferViews[A.bufferView], o = (V.byteOffset || 0) + (A.byteOffset || 0), ix = Array.from({ length: A.count }, (_, k) => (A.componentType === 5123 ? bin.readUInt16LE(o + k * 2) : A.componentType === 5125 ? bin.readUInt32LE(o + k * 4) : bin.readUInt8(o + k)));
+  const T = j.accessors[prim.attributes.TEXCOORD_0], W = j.bufferViews[T.bufferView], w = (W.byteOffset || 0) + (T.byteOffset || 0), uv = Float32Array.from({ length: T.count * 2 }, (_, k) => bin.readFloatLE(w + (k >> 1) * (W.byteStride || 8) + (k & 1) * 4));
+  return [rd(prim.attributes.POSITION), rd(prim.attributes.NORMAL), uv, ix];
 }
 /** a sheet's matrix: turned yaw about y, at (x, 1.4, z) */
 const mat = (x, z, yaw = 0) => { const c = Math.cos(yaw), s = Math.sin(yaw); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, 1.4, z, 1]; };
@@ -52,6 +54,18 @@ test('a leg in the way of a cape pushes it, a step elsewhere sets it down', () =
   for (let i = COLS * 3; i < N; i++) { const x = C.pos[i * 3], y = C.pos[i * 3 + 1], q = C.pos[i * 3 + 2] + 0.42; if (y > 0.2 && y < 0.8) assert.ok(Math.hypot(x, q) > 0.12, 'outside the leg'); }
   stepCape(C, mat(40, 9), 1 / 60, env()); assert.ok(hemOff(C) < 1e-6, 'set down whole');
   assert.equal(ROWS * COLS, N);
+});
+test('the sheet cut finer carries three folds: every triangle in four, its colours kept to their own swatch, a valley darker than a crest', () => {
+  const [pos, nor, uv, ix] = knightCape(), S = splitSheet(pos, nor, uv, ix), B = bindCape(S.pos, S.nor);
+  assert.equal(S.index.length, ix.length * 4); assert.ok(S.pos.length / 3 < 240, `${S.pos.length / 3} points`); assert.equal(Math.max(...S.index), S.pos.length / 3 - 1);
+  const was = S.uv.slice(); shadeFolds(B, S.uv); let hi = 0, lo = 0;
+  for (let i = 0; i < B.n; i++) { assert.equal(Math.floor(S.uv[i * 2 + 1] * 4), Math.floor(was[i * 2 + 1] * 4 - 1e-4), 'its own swatch'); hi = Math.max(hi, B.fold[i]); lo = Math.min(lo, B.fold[i]); if (B.fold[i] < -0.6) assert.ok(S.uv[i * 2 + 1] > was[i * 2 + 1], 'darker in the valley'); }
+  assert.ok(hi > 0.7 && lo < -0.7); for (let i = 0; i < B.n; i++) if (S.pos[i * 3 + 1] > -0.03) assert.ok(Math.abs(B.fold[i]) < 0.1, 'smooth at the collar');
+});
+test('a turn never swings the hem out past the room its side has: a shield hung there is clear of it', () => {
+  const [pos, nor] = knightCape(), run = (left) => { const C = makeCape(bindCape(pos, nor)); let most = 0;
+    for (let i = 0; i < 90; i++) { const yaw = i < 45 ? 0 : Math.min(1, (i - 45) / 10) * Math.PI; stepCape(C, mat(i * 0.07, 0, yaw), 1 / 60, env({ left, right: 0.34 })); const x = Math.cos(yaw), z = -Math.sin(yaw); for (let k = N - COLS; k < N; k++) most = Math.max(most, (C.pos[k * 3] - C.last[k * 3]) * x + (C.pos[k * 3 + 2] - C.last[k * 3 + 2]) * z); } return most; };
+  const free = run(1), shield = run(0.07); assert.ok(shield < 0.16, `by the shield ${shield.toFixed(2)}`); assert.ok(free > shield, `${free.toFixed(2)} with nothing there`);
 });
 test('a skeleton thrown apart: its pieces land on the floor along the blow, lie flat and still, the same every time', () => {
   const n = PIECES.length, p = new Float32Array(n * 3), q = new Float32Array(n * 4), ax = new Float32Array(n * 3);
@@ -116,6 +130,13 @@ test('a body falls the way it was struck; a skeleton under a heavy blow is throw
   const b = fall({ life: true }, [4, 5]); assert.equal(b.L[0].c, 'Death_B'); assert.ok(Math.abs(wrap8(b.d - octOf(1, 0))) < 0.15);
   const s = fall({ life: true }, [5.3, 4]); const w = octOf(0.3, -1); assert.ok(Math.abs(wrap8((s.L[0].c === 'Death_B' ? s.d + 4 : s.d) - w)) < 0.2, 'along the blow');
   assert.equal(f.bt, -1); assert.ok(fall({ life: true }, [6, 5], true).bt > 0.3); assert.equal(fall({}, [6, 5], true).bt, -1);
+});
+test('a boss come on shouts once, not while he rises, and drops it to swing; a rank foe never, nor anyone without the part', () => {
+  const run = (/** @type {any} */ o, /** @type {any} */ u) => { const { sim, M, atlas } = rig(o), e = { id: 9, kind: 'quartermaster', hp: 90, maxHp: 90, x: 5, y: 5, atkN: 0, hitN: 0, spawn: 0.2, ...u }; sim.world.enemies.push(e); let now = 1000; const R = [];
+    for (let i = 0; i < 180; i++) { now += 1000 / 60; e.spawn = Math.max(0, e.spawn - 1 / 60); if (u.swings && i === 40) e.atkN++; R.push(M.step(e, atlas, { now, x: 5, y: 5, moving: false, facing: true, faceX: 1, faceY: 0 }, { dir: 2, frame: 0, ck: 'idle', cu: 0 }).roar); } return R; };
+  const b = run({ life: true }, { boss: 'quartermaster' }); assert.equal(b[5], 0, 'rising'); assert.ok(b[60] > 0.4 && b[60] < 0.8); assert.ok(b.slice(110).every((x) => x === 0), 'once');
+  assert.ok(run({ life: true }, { boss: 'quartermaster', swings: 1 }).slice(42).every((x) => x === 0));
+  assert.ok(run({ life: true }, {}).every((x) => x === 0)); assert.ok(run({}, { boss: 'quartermaster' }).every((x) => x === 0));
 });
 test('the switch: off by default; on by its name in the list or with the whole look, the motion prototype with it unless the page says classic', async () => {
   const { lookPart, motionArpg } = await import('../src/render3d/settings.js'), at = (/** @type {string} */ s) => { /** @type {any} */ (globalThis).location = { search: s }; return [lookPart('life'), motionArpg()]; };
