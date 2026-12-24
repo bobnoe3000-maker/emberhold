@@ -4,7 +4,7 @@
 // a frame every 1/fps s of the phone's 390 × 844 at --dpr, side by side and labelled, made into an H.264 MP4.
 //
 //   node tools/capture/motion.mjs [run,fight,deaths,idle | all] [--video] [--fps 30] [--dpr 2] [--secs N] [--base url]
-//        [--out dir] [--query a=b] [--sheet] [--modes before,after] [--remeasure] [--burst from:step:n[:x,y,w,h] --name n]
+//        [--out dir] [--query a=b] [--quality high|low] [--sheet] [--modes before,after] [--remeasure] [--burst from:step:n[:x,y,w,h] --name n]
 //
 // The scenes: run (Thornwick's square: the hero steered east, reversed, turned, swept round a curve and let go), fight (the
 // Old Barrows on the Stage: fighter, rogue and cleric at 4, their skills in play, against the Ashbound's pack, minions, a
@@ -25,11 +25,12 @@ import { join, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import { modelsIn, quality } from './page.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const SCENES = (args[0] && !args[0].startsWith('--') ? args[0] : 'all') === 'all' ? ['run', 'fight', 'deaths', 'idle', 'dodge', 'creatures'] : args[0].split(',');
-const MODES = opt('--modes', 'before,after').split(','), FPS = +opt('--fps', 30), DPR = +opt('--dpr', 2), VIDEO = has('--video'), SHEET = has('--sheet'), QUERY = opt('--query', '');
+const MODES = opt('--modes', 'before,after').split(','), FPS = +opt('--fps', 30), DPR = +opt('--dpr', 2), VIDEO = has('--video'), SHEET = has('--sheet'), QUERY = opt('--query', ''), QUALITY = opt('--quality', '');
 const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/motion'))), FFMPEG = process.env.FFMPEG || '/usr/bin/ffmpeg';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
 let srv = null, base = opt('--base');
@@ -89,7 +90,7 @@ for (const scene of SCENES) {
     // (--modes after: only that page this run, the other's numbers from its last run's file, its frames as they are)
     if (!MODES.includes(mode)) { const j = JSON.parse(await readFile(join(OUT, `${scene}-${mode}.json`), 'utf8')); delete j.trace; delete j.url; res[mode] = { errors: [], ...j }; continue; }
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
-    const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+    const errs = []; page.on('pageerror', (e) => errs.push(String(e))); await quality(page, QUALITY);
     const url = `${base}/index.html?dev&manual&notitle&${sc.q}${mode === 'after' ? '&motion=arpg' : '&motion=classic'}${QUERY ? '&' + QUERY : ''}`;
     await page.goto(url);
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 180000 });   // (__lumFigs: once Luminati's module is in, frames driven)
@@ -105,6 +106,7 @@ for (const scene of SCENES) {
       if (ok) break; await page.waitForTimeout(100);
     }
     for (let k = 0; k < 6; k++) { await page.evaluate(() => { for (let q = 0; q < 20; q++) globalThis.__frame(0); }); await page.waitForTimeout(400); }   // (the models of all in)
+    await modelsIn(page);
     // (the run: the hero set down on the open cobbles west of the square's middle, (53, 58) in Thornwick, so the stick's
     // figure stays in front of every house: from the middle, (60, 60), its first run went behind the Crossed Keys)
     if (scene === 'run') await page.evaluate(async () => { const sim = globalThis.__sim, { isWalkable } = await import('/src/sim/world.js'), f = { x: 53, y: 58 }, P = sim.state.player;

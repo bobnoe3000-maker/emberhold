@@ -14,6 +14,11 @@
 //
 //   node tools/capture/rig.mjs [preset|shots.json] [--out dir] [--dpr 1|2]
 //                              [--base http://localhost:8080] [--sheet] [--settle 40]
+//                              [--quality high|low] [--query look=aaa&motion=arpg]
+// --quality: the menu's Quality, from the page's first line (low: what the owner's phone starts on; a plain browser gets
+// high; a shot's own "set": { "quality": … } wins). --query: more of the page's flags.
+// Each shot waits, its clock held, till everyone in view stands as his model (page.mjs modelsIn): shot in the frames that
+// asked for them, figures were their fallback sprites, or a name plate and a ring over nobody (2026-12-24).
 //
 // presets: solmere (the city: the arrival at each hour, the Basin, each service's door, the Muster Yard, a gate, the Long Quay out through the breach), vale-rooms (every space of the Vale's authored dungeon floors, at: "part:<id>"), vale (the Hollow Vale for art critic pass 19: Thornwick and the Vale at each hour, a fighting room on six
 // dungeon floors), vale-hours, vale-dungeons, smoke (one of each). A shots file is a JSON array of
@@ -29,6 +34,7 @@ import { readFileSync } from 'node:fs';
 import { join, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { modelsIn, quality, withQuery } from './page.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -37,7 +43,7 @@ const WHAT = args[0] && !args[0].startsWith('--') ? args[0] : 'smoke';
 // (Luminati only since 2026-11-09, docs/luminati-only-cleanup.md: --renderer is gone. The URL still says
 // &renderer=luminati, so a --base checkout from before draws on Luminati too, for a before and an after)
 const RENDERERS = ['luminati'];
-const QUERY = opt('--query', '');   // (more of the page's flags, e.g. landmarks=3d)
+const QUERY = opt('--query', ''), QUALITY = opt('--quality', '');
 const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/rig'))), DPR = +opt('--dpr', 1), SETTLE = +opt('--settle', 40);
 const HOURS = ['dawn', 'day', 'dusk', 'night'];
 const FLOORS = [['barrows', 0], ['barrows', 1], ['wickham_keep', 0], ['wickham_keep', 1], ['sunken_chapel', 0], ['sunken_chapel', 1]];   // (the Vale's six floors, two a dungeon: plans.js)
@@ -96,10 +102,10 @@ const PAGE = {
   },
   /** the hour held, the party stood (the spawn, or found as tools/dungeon/capture.mjs finds them: the first fighting room,
    *  a medium room), then a few frames to settle (a page function: each is sent to the page on its own) */
-  prep([tod, at, n, bright, set, flags]) {
+  prep([tod, at, n, bright, set, flags, quality]) {
     globalThis.__tod(tod);
     if (flags) Object.assign((globalThis.__sim.state.flags ||= {}), flags);   // ("flags": the story as of that shot, e.g. {"lucan_gone": true}: the Seventh Tower's lanterns out)
-    globalThis.__world3d?.world?.settings({ bright: bright || 1, ...set });
+    globalThis.__world3d?.world?.settings({ bright: bright || 1, ...(quality ? { quality } : {}), ...set });
     const sim = globalThis.__sim, w = sim.world, P = sim.state.player;
     let x = P.x, y = P.y;
     if (Array.isArray(at)) [x, y] = at;
@@ -150,24 +156,30 @@ async function run(renderer) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR });
   const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  await quality(p, QUALITY);
+  // (a shot that sets its own quality sets it for that shot alone: the rest put back to the run's)
+  const Q = QUALITY || (SHOTS.some((s) => s.set?.quality) ? 'high' : '');
   const first = SHOTS[0];
-  await p.goto(`${base}/index.html?dev&manual&notitle&scene=${first.scene}&region=${first.region || 'vale'}${first.site ? '&site=' + first.site : ''}&renderer=luminati${QUERY ? '&' + QUERY : ''}`);
+  await p.goto(withQuery(`${base}/index.html?dev&manual&notitle&scene=${first.scene}&region=${first.region || 'vale'}${first.site ? '&site=' + first.site : ''}&renderer=luminati`, QUERY));
   await p.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 120000 });
   log(renderer, 'page up');
   await mkdir(join(OUT, renderer), { recursive: true });
   // a warm-up shot, thrown away: the first frame shot after the page loads came out under-exposed (the Barrow Mouth read
   // 13 first and 27 when shot again last in the same run: Luminati's lights and exposure still coming up)
   await p.evaluate(PAGE.goTo, SHOTS[0]).catch(() => false);
-  await p.evaluate(PAGE.prep, [SHOTS[0].tod || null, SHOTS[0].at || 'spawn', SETTLE * 3, SHOTS[0].bright || 1, SHOTS[0].set || {}, SHOTS[0].flags || null]);
+  await p.evaluate(PAGE.prep, [SHOTS[0].tod || null, SHOTS[0].at || 'spawn', SETTLE * 3, SHOTS[0].bright || 1, SHOTS[0].set || {}, SHOTS[0].flags || null, Q]);
+  await modelsIn(p);
   await p.evaluate(PAGE.take);
   for (const s of SHOTS) {
     const ok = await p.evaluate(PAGE.goTo, s).catch((e) => (errs.push(String(e)), false));
-    await p.evaluate(PAGE.prep, [s.tod || null, s.at || 'spawn', SETTLE, s.bright || 1, s.set || {}, s.flags || null]);
+    await p.evaluate(PAGE.prep, [s.tod || null, s.at || 'spawn', SETTLE, s.bright || 1, s.set || {}, s.flags || null, Q]);
+    const still = await modelsIn(p);
+    await p.evaluate(() => { for (let i = 0; i < 2; i++) globalThis.__frame(33); });   // (drawn: the shadows and the light with them in)
     const file = join(OUT, renderer, `${s.name}.png`);
     if (s.hud) await p.screenshot({ path: file, timeout: 300000 });
     else await writeFile(file, Buffer.from((await p.evaluate(PAGE.take, s.crop || null)).split(',')[1], 'base64'));
     const st = flag('--stats') ? await p.evaluate(() => globalThis.__world3d?.world?.stats ?? null) : null;
-    log(renderer, `${s.name}${ok ? '' : ' (not built in 2 min)'}${st ? ' ' + JSON.stringify(st) : ''}`);
+    log(renderer, `${s.name}${ok ? '' : ' (not built in 2 min)'}${still.length ? ` (still fetching ${still.join(', ')})` : ''}${st ? ' ' + JSON.stringify(st) : ''}`);
   }
   if (errs.length) log(renderer, 'page errors: ' + errs.slice(0, 3).join(' | '));
   await b.close();

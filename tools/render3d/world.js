@@ -7175,6 +7175,11 @@ function levelKey(o) {
 /** our art's list as a key: what stands where (a chest opened is another prop's canvas, an id of its own: hybrid.js) */
 const envKeyOf = (list) => levelKey(list.map((q) => [q.id, q.x, q.z, q.prop || '', q.arch ? 1 : 0, q.tavern ? q.tavern.pieces.length : 0, q.fleet ? (q.fleet.lit ? 1 : 2) : 0, ...(q.dream ? [q.dream.pieces.length] : [])]));
 
+/** (for the captures: tools/capture/page.mjs) what the scene is still fetching or building: the level, the people's models
+ *  and the sheets that stand in for them meanwhile, our art's cards; empty once everyone asked for is drawn as he is */
+const waitingFor = () => [...(loading ? ['level'] : []), ...[templates, atlases, envFrames, motionClips].flatMap((m) => [...m].filter(([, v]) => v === null).map(([k]) => k)),
+  ...[...templates].filter(([k, v]) => v && !metaOf.has(k.split('#')[0])).map(([k]) => k)];
+
 /** the frame's API, for src/render3d/hybrid.js */
 const api = {
   ready: false,
@@ -7702,7 +7707,7 @@ const api = {
   get stats() {
     const shown = (k) => groundPools[k].filter((m) => m.visible).length;
     return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
-      programs: game?.engine?.renderer?.info?.programs?.length ?? null };
+      programs: game?.engine?.renderer?.info?.programs?.length ?? null, waiting: waitingFor() };
   },
 };
 /**
