@@ -477,10 +477,11 @@ export async function attachLuminati({ renderer, sim, region = 'vale', vendor = 
         if (d.u && d.u.boarder && !boarded.has(d.u)) { boarded.add(d.u); surfs.push({ kind: 'surf', x: X, z: Z }); }   // (v1.157: the Grace's boarders up out of the surf)
         actors.push({ name: d.atl.name, cw: d.atl.meta.cw * (d.big || 1), col: d.a.frame, row: d.a.dir, x: X, z: Z, fade, flash: (d.look && d.look.flash) || 0, warn: (d.look && d.look.warn) || 0, key: keyOf(d.u || d.who), look: lk && lk.a, lk: lk ? lk.k : '', ...(d.u && d.foe && CAGE_KINDS.has(d.u.kind) && !d.u.elite ? { empty: true } : {}), ...(d.u && d.foe && d.u.elite && !d.u.boss && ELITE_PARTS.has(d.u.kind) ? { eliteParts: true } : {}), ...(d.mv ? { air: (d.air || 0) / 2, mv: d.mv } : d.air ? { air: d.air / 2 } : {}), ...(d.lod === 1 ? { far: 1 } : d.lod === 2 ? { shadow: 0 } : {}), ...(d.a.mo ? { mo: d.a.mo } : {}) });   // (mo: ?motion=arpg's pose, render/motion.js)   // (H4: the guard-lamp hung on its chain: its air alone)   // (cw: as drawn, a boss 1.3×; key: the same figure each frame, its model's)
         // a named person met in a dungeon (Wren in the Toadking's Mound…): a gold ring at their feet, fight or no fight
-        if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9 });
+        const who = actors[actors.length - 1].key;              // (a ring waits for the one it's under: world.js, his model or his sheet still being fetched)
+        if (d.guide) rings.push({ x: X, z: Z, col: GUIDE_RGB, a: 0.9, who });
         // in a fight, a ring at each fighter's feet in its side's colour (Emberlit's footMark), on the ground in 3D
         if (c.rings && d.team !== undefined && TEAM_RGB[d.team] && !(d.look && (d.look.ghost || d.look.dissolve))) {
-          rings.push({ x: X, z: Z, col: TEAM_RGB[d.team], a: sim.world.arena || held != null ? 0.9 : 0.55 });   // (and on the pass's snow)   // (on the Bowl's sunlit sand a ring at 0.55 all but vanished)
+          rings.push({ x: X, z: Z, col: TEAM_RGB[d.team], a: sim.world.arena || held != null ? 0.9 : 0.55, who });   // (and on the pass's snow)   // (on the Bowl's sunlit sand a ring at 0.55 all but vanished)
           if (d.uid && d.uid === sim.focusId) mark = { x: X, z: Z };   // the foe a tap set the party on (battle.js focus)
         }
       }

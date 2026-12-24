@@ -2293,12 +2293,12 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       const keep = () => { for (const m of s.state.party) { m.hp = 9999; m.down = false; } };
       let up = false;
       for (let i = 0; i < 20 * 120 && !up; i++) { keep(); s.tick(); up = (s.world.enemies || []).some((e) => e.kind === 'rat' && e.hp > 0); }
-      let st = globalThis.__world3d.world.stats;
-      for (let i = 0; i < 100 && up && !st.modelNames.includes('vermin_rat'); i++) { keep(); globalThis.__frame(16.7); await new Promise((q) => setTimeout(q, 100)); st = globalThis.__world3d.world.stats; }
-      return { room: true, up, names: st.modelNames, figErr: st.figErr, figFailed: st.figFailed };
+      let st = globalThis.__world3d.world.stats, bare = 0;   // (bare: frames with a fighter's ring under nobody, its model and its sheet still being fetched: the AAA evaluation, 2026-12-24)
+      for (let i = 0; i < 100 && up && !st.modelNames.includes('vermin_rat'); i++) { keep(); globalThis.__frame(16.7); st = globalThis.__world3d.world.stats; if (st.rings > st.actors + st.culled) bare++; await new Promise((q) => setTimeout(q, 100)); }
+      return { room: true, up, bare, names: st.modelNames, figErr: st.figErr, figFailed: st.figFailed };
     });
-    check('render3d: a grave rat in the Old Barrows\' Cutting stands as its model, built in code (creatures.js), no figure failed (GDD v1.58)',
-      rat.room && rat.up && rat.names.includes('vermin_rat') && !rat.figErr && rat.figFailed === 0 && errs.length === 0, JSON.stringify(rat) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    check('render3d: a grave rat in the Old Barrows\' Cutting stands as its model, built in code (creatures.js), no figure failed (GDD v1.58), and no ring stood under nobody while it came',
+      rat.room && rat.up && rat.bare === 0 && rat.names.includes('vermin_rat') && !rat.figErr && rat.figFailed === 0 && errs.length === 0, JSON.stringify(rat) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     check('render3d: in Thornwick, a tap on a service\'s building as Luminati draws it opens that service',
       Object.keys(doors).length >= 2 && Object.entries(doors).every(([id, got]) => id === got), JSON.stringify(doors));
     check('render3d: the effects\' light respects walls: over a wall\'s top, an effect whose owner is behind it is cut to under half of one in front',

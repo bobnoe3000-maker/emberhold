@@ -251,6 +251,7 @@ const HEAD_SHADOW = typeof location !== 'undefined' && new URLSearchParams(locat
 // the view's frustum, for a figure's sphere (placeFigure): set once a frame from the camera, before the people are stood
 const _frustum = new THREE.Frustum(), _vp = new THREE.Matrix4(), _figSphere = new THREE.Sphere(new THREE.Vector3(), 1);
 let frustumOn = false, figCulled = 0;
+const absent = new Set();                                     // the keys of those this frame neither a model nor a sheet yet: no ring under them
 const figs = new Map();                                       // a figure's key (hybrid.js) → its model, posed
 let figSeen = 0, figNow = 0;   // (figNow: the frame's clock, ms: the sweep goes by time too, v1.146 perf pass: a slow phone's minute was three by frames)
 // the halo round a full cage's soul (figureFor): one additive sprite material, a soft violet disc, made once
@@ -7337,7 +7338,7 @@ const api = {
     // the people: as models (placeFigure), or each atlas's pool filled in the order drawn; the rest hidden
     figGlow = figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
-    figSeen++; figNow = performance.now(); figCulled = 0;
+    figSeen++; figNow = performance.now(); figCulled = 0; absent.clear();
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
@@ -7345,7 +7346,7 @@ const api = {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
       if (!a.far && placeFigure(a, a.key ?? `${a.name}#${nth}`, Math.max(0, Math.min(0.1, f.dt || 0)), camAz)) continue;
-      const A = atlas(a.name); if (!A) continue;
+      const A = atlas(a.name); if (!A) { if (a.key != null) absent.add(a.key); continue; }
       const k = a.cw ? a.cw / A.meta.cw : 1, sheet = a.far ? farSheetOf(A, k) : sheetOf(A, k), n = used.get(sheet) || 0; used.set(sheet, n + 1);
       const s = a.far ? bitFor(sheet, n) : spriteFor(sheet, n);
       s.visible = true;
@@ -7372,7 +7373,7 @@ const api = {
     puffCity(Math.max(0, Math.min(0.1, f.dt || 0)));   // (Solmere's chimneys: round 2)
     // the fight's ground
     const nk = { ring: 0, disc: 0, rim: 0, focus: 0, wfill: 0, wrim: 0, lane: 0, cone: 0, crim: 0, thin: 0, band: 0, wave: 0, shard: 0 };
-    for (const r of f.rings || []) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);
+    for (const r of f.rings || []) if (r.who == null || !absent.has(r.who)) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);   // (none under nobody)
     if (f.mark) { const m = groundMesh('focus', nk.focus++); placeGround(m, f.mark.x, f.mark.z, 1, [255, 226, 150], 0.7 + 0.2 * Math.sin(focusSpin * 4)); m.rotation.z = focusSpin; focusSpin += (f.dt || 0) * 0.9; }
     // (G5, the art pass's round 2: in the fight the cages read as dressing and his shields not at all) the Tithe-Reeve's
     // arrears: a gold ring on the floor at each soul-cage still shut, where one of the company stands to open it, filling as
