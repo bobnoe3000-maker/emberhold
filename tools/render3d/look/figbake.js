@@ -86,9 +86,9 @@ export function taperAt(y, hips, chest, top, k) {
 /** the part each plays: `step` its step over the ground (× the hero's), `rim` its edge light, `sat` its colour's strength,
  *  `ring` its ring's, `see` whether it shows through a wall that hides it */
 export const ROLES = /** @type {Record<string, { step: number, rim: number, sat: number, ring: number, see: number }>} */ ({
-  hero: { step: 1.1, rim: 1, sat: 1.06, ring: 1, see: 1 },
+  hero: { step: 1.18, rim: 1, sat: 1.06, ring: 1, see: 1 },
   party: { step: 1, rim: 0.8, sat: 1, ring: 0.6, see: 0 },
-  town: { step: 1.1, rim: 0.5, sat: 0.9, ring: 0.7, see: 0 },
+  town: { step: 1.18, rim: 0.5, sat: 0.95, ring: 0.7, see: 0 },
   foe: { step: 0.95, rim: 0.85, sat: 1, ring: 0.8, see: 1 },
   elite: { step: 1.02, rim: 1.35, sat: 1.08, ring: 1, see: 1 },
   boss: { step: 1.04, rim: 1.5, sat: 1.06, ring: 1, see: 1 },
@@ -108,10 +108,10 @@ export const stepOver = (d) => 1.8 - 0.57 * smooth(0.12, 0.5, d);
  * @returns {{ fill: number, gain: number }} fill: times its own albedo; gain: ×
  */
 export function lightFor(o) {
-  const g = seen(o.ground, o.e), want = Math.max(o.least ?? 0.27, Math.min(0.72, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.16, o.e);
+  const g = seen(o.ground, o.e), want = Math.max(o.least ?? 0.27, Math.min(0.72, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
   if (o.own > hi) return { fill: 0, gain: Math.max(0.5, hi / o.own) };
   // (a dark robe stays a dark robe: as much again as the sky gives it, no more, or enough to be seen by)
-  const top = Math.max(1.3 * o.amb, unseen(0.58, o.e) / 0.18);
+  const top = Math.max(1.3 * o.amb, unseen(0.62, o.e) / 0.14);
   // (half the way by lifting the light that's on it, which keeps its form; the rest by the fill)
   const gain = Math.max(1, Math.min(1.45, Math.sqrt(T / Math.max(1e-4, o.own))));
   return { fill: Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))), gain };

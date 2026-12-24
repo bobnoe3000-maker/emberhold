@@ -211,7 +211,7 @@ const BASE = /* glsl */ `#include <emissivemap_fragment>
 	totalEmissiveRadiance *= vColor.rgb;
 #endif
 	float figM = step( 0.5, vFig.r ), figK = vFig.a * 3.0, figLea = max( 0.0, 1.0 - abs( figK - 2.0 ) ), figSkin = max( 0.0, 1.0 - abs( figK - 1.0 ) ), figBone = max( 0.0, 1.0 - figK ), figCloth = max( 0.0, figK - 2.0 );
-	float figOcc = ( 1.0 - 0.5 * vFig.b ) * mix( 0.66, 1.0, smoothstep( 0.0, 0.38, vFigA.x ) );
+	float figOcc = ( 1.0 - 0.5 * vFig.b ) * mix( 0.72, 1.0, smoothstep( 0.0, 0.36, vFigA.x ) );
 	// bone aged in its hollows and never chalk; steel's body dark, its edges worn bright; every ridge a little lighter
 	vec3 figT = mix( vec3( 1.0 + 0.28 * vFig.g ), mix( vec3( 0.7, 0.71, 0.7 ), vec3( 0.46, 0.4, 0.34 ), vFig.b ), figBone );
 	figT = mix( figT, mix( vec3( 0.5, 0.53, 0.58 ), vec3( 1.2, 1.16, 1.08 ), vFig.g ), figM );
@@ -222,7 +222,7 @@ const LAST = /* glsl */ `{
 	vec3 N = normal, V = normalize( vViewPosition ), up = viewMatrix[ 1 ].xyz; float ff = gl_FrontFacing ? 1.0 : 0.0, sunny = vFigA.y;
 	float ndl = dot( N, figL ), ndv = clamp( dot( N, V ), 0.0, 1.0 );
 	// the fill: from the camera's upper left, not flat, so what's in the shade keeps its form
-	float shape = smoothstep( -0.75, 1.05, dot( N, vec3( -0.5, 0.67, 0.55 ) ) ); shape = 0.2 + 1.18 * shape;
+	float shape = smoothstep( -0.75, 1.05, dot( N, vec3( -0.5, 0.67, 0.55 ) ) ); shape = 0.34 + 1.06 * shape;
 	float hot = uFigV.w;
 	outgoingLight += figFill * ( mix( uFigF.x, uFigF.y, sunny ) * figOcc * shape * uFigTint + uFigAdd );
 	// soft things wrap: the key comes round cloth and skin, skin's edge of it warm
@@ -266,7 +266,7 @@ const LAST = /* glsl */ `{
 	// (its own lights and darks drawn apart about the value it stands at: lifted off its ground, it isn't flattened)
 	// (and a strong dye is a dark one: the more so the brighter it's lit, or a green goes to neon)
 	float q = L / uFigV.z, hi = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ), dye = 1.0 - min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ) / max( hi, 1e-4 );
-	float k0 = pow( clamp( q, 0.06, 3.0 ), q < 1.0 ? 0.32 : 0.1 ) * ( 1.0 - 0.42 * dye * dye * smoothstep( 0.4, 2.0, q ) ); L *= k0;
+	float k0 = pow( clamp( q, 0.06, 3.0 ), q < 1.0 ? 0.2 : 0.08 ) * ( 1.0 - 0.42 * dye * dye * smoothstep( 0.4, 2.0, q ) ); L *= k0;
 	outgoingLight = max( vec3( 0.0 ), mix( vec3( L ), outgoingLight * k0, uFigV.y ) );
 	float cap = uFigV.x * ( 1.0 - 0.2 * figBone ), k = cap * 0.5; if ( L > k ) outgoingLight *= ( k + ( cap - k ) * ( 1.0 - exp( - ( L - k ) / ( cap - k ) ) ) ) / L;
 	outgoingLight += figFill * hot;
@@ -381,7 +381,7 @@ export function figLight(f, a, o) {
   U.uFigF.value.set(Math.min(cap, shade.fill), Math.min(cap, sunny.fill), shade.gain, sunny.gain);
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
   const gd = seen(grd(0.7), e), want = Math.max(gd * stepOver(gd), 0.3);
-  U.uFigV.value.set((0.43 * tune.cap) / e, R.sat, unseen(Math.min(0.6, want * step), e) * 0.5, hot);
+  U.uFigV.value.set((0.41 * tune.cap) / e, R.sat, unseen(Math.min(0.6, want * step), e) * 0.5, hot);
   // the edge light: the key's hue, a step over the figure's own value, a foe's leant to its ring's red
   const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim, foe = R === ROLES.foe || R === ROLES.elite || R === ROLES.boss, q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
   U.uFigRim.value.set(rim * (KEYC.r + ((R === ROLES.elite ? 1.9 : 1.7) - KEYC.r) * q), rim * (KEYC.g + ((R === ROLES.elite ? 0.85 : 0.72) - KEYC.g) * q), rim * (KEYC.b + ((R === ROLES.elite ? 0.3 : 0.6) - KEYC.b) * q));
