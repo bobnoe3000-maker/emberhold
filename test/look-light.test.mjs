@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { arcAt, partAt, PART_MID, rowAt, PLACES, tintOf, fitBox, curveOf, FIT, CAM_AZ, DEEP_KEY, DEEP } from '../tools/render3d/look/light-table.js';
+import { arcAt, partAt, PART_MID, rowAt, PLACES, tintOf, fitBox, curveOf, FIT, CAM_AZ, DEEP_KEY, DEEP, EMBER, emberOf, deepAt } from '../tools/render3d/look/light-table.js';
 import { hourOf } from '../src/render3d/hybrid.js';
+import { ambientOf } from '../src/render3d/convert.js';
 import { PART_S } from '../src/sim/npcs.js';
 
 test('the key comes from screen left at every hour, never through the camera, and never jumps', () => {
@@ -31,9 +32,18 @@ test('every place has a whole look at every hour, held at the parts\' middles an
     for (let h = 0; h < 24; h += 0.25) {
       const r = rowAt(place, h);
       for (const k of ['e', 'key', 'fill', 'ct', 'sat', 'fig', 'lamps']) assert.ok(r[k] > 0 && r[k] < 5, `${place} ${h} ${k} ${r[k]}`);
+      assert.ok(r.sun >= 0 && r.sun <= 0.7 && r.bounce >= 0 && r.vig > 0 && r.top > 0.3, `${place} ${h}`);
       assert.ok(r.shade.length === 3 && r.shade[2] > r.shade[0], `${place}: the shade is the cooler side`);
     }
   }
+});
+
+test('a room lit by fire keeps an ember key, a cold one the cool key', () => {
+  const k = (kit) => emberOf(ambientOf(kit).sky);
+  for (const kit of ['works', 'ember', 'lava', 'vault', 'deepforge', 'forge']) assert.ok(k(kit) > 0.8, `${kit} ${k(kit)}`);
+  for (const kit of ['barracks', 'dig', 'gallery', 'nave', 'abbey', 'locks', 'crypt', 'glasskeep', 'seacave']) assert.ok(k(kit) < 0.2, `${kit} ${k(kit)}`);
+  assert.deepEqual(deepAt(0), DEEP); assert.ok(Math.abs(deepAt(1).key - EMBER.key) < 1e-9 && Math.abs(deepAt(1).lift[0] - EMBER.lift[0]) < 1e-9); assert.equal(deepAt(0, { key: 3 }).key, 3);
+  assert.ok(EMBER.lift[0] > EMBER.lift[2] && EMBER.key < DEEP.key, 'its dark is brown, its key under the fires');
 });
 
 test('a tint colours without darkening; the contrast keeps black, white and its middle', () => {
@@ -57,8 +67,9 @@ test('the shadow box covers its ground, sits on its texels and holds its size as
 test('the light\'s changes in Luminati\'s files are behind its switch', () => {
   const read = (f) => readFileSync(new URL(`../tools/render3d/look/${f}`, import.meta.url), 'utf8');
   assert.match(read('light-grade.js'), /if \(!look\('light'\)\) return shader;/);
-  assert.match(read('light-ao.js'), /if \(!AO\) return shader;/); assert.match(read('light-ao.js'), /if \(!AO\) return;/);
+  assert.match(read('light-tone.js'), /if \(!look\('light'\)\) return pass;/); assert.match(read('light-ao.js'), /if \(!AO\) return shader;/); assert.match(read('light-ao.js'), /if \(!AO\) return;/);
   assert.match(read('light.js'), /if \(LIGHT\) install\(\);/);
   const w = readFileSync(new URL('../tools/render3d/world.js', import.meta.url), 'utf8');
-  for (const f of ['lightFrame', 'lightFit', 'lightPlace', 'lightQuality', 'lightGlow', 'lightTune', 'lightStats']) for (const l of w.split('\n').filter((q) => q.includes(f + '('))) assert.match(l, /LIGHT/, f);
+  for (const f of ['lightFrame', 'lightFit', 'lightPlace', 'lightQuality', 'lightGlow', 'lightTune', 'lightStats', 'lightExposure']) for (const l of w.split('\n').filter((q) => q.includes(f + '('))) assert.match(l, /LIGHT/, f);
+  assert.match(w, /a\.shadow !== 0 && !\(LIGHT && a\.fade > 0\.2\)/, 'nobody casts a shadow while they fade in: with the look alone');
 });

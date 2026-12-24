@@ -515,8 +515,8 @@ function placeFigure(a, key, dt, camAz) {
     if (frustumOn && f.drawn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
   f.drawn = true;
   // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
-  // set only when it changes
-  { const sh = a.shadow !== 0; if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
+  // set only when it changes (and, in the look's light, nobody's while they fade in or out: the shadow stood there before them)
+  { const sh = a.shadow !== 0 && !(LIGHT && a.fade > 0.2); if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
   // played on between the baked frames: the frame Emberlit chose is the floor, the next its ceiling (a walk, stepped by
   // distance, waits there; a figure far off its frame is put back on it)
   if (f.key !== ck) { f.key = ck; f.fpos = fr; }

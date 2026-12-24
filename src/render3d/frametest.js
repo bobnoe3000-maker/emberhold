@@ -55,6 +55,9 @@ function pieces(cur) {
       off: (w, st) => { const R = w.game.engine.renderer; R.shadowMap.type = st.t ?? 1; R.shadowMap.needsUpdate = true; recompile(w.game); } },
     // (the AAA look's light, a PROTOTYPE, ?look=light: its half-size contact shade, Quality high's alone: look/light-ao.js)
     contact: { label: 'Contact shade off (High)', on: (w) => { w.settings({ quality: 'high', light: { ao: 0 } }); }, off: (w) => { w.settings({ quality: cur.quality || 'high', light: { ao: undefined } }); } },
+    // (and what its two more lamps on Quality low cost, and the sun parted through cloud: look/light.js)
+    lights3: lamps('Lamp lights 3 (of Low\'s 5)', 3),
+    nosun: { label: 'Sun through cloud off', on: (w) => w.settings({ light: { sun: [0, 0, 0, 0] } }), off: (w) => w.settings({ light: { sun: undefined } }) },
     nolights: lamps('No lamp lights', 0),
     cover: hideBy('Grass and flowers off', (o) => o.name === 'GroundDetail'),
     edges: hideBy('Ground edges off (fringe, brim, skirt)', (o) => /^(fringe|brim|skirt):/.test(o.name)),
@@ -89,7 +92,7 @@ export function variants(cur, set = 'focus') {
   // few lamps keep most of it, and whether a sharp-edged shadow is the shadow's cost
   const light = ['grade', 'bloom', 'edges', 'trees'];
   if (set === 'focus') return [
-    one('base'), one('qhigh'), one('qlow'), one('qhigh'), one('qlow'), ...(lookPart('light') ? [one('contact')] : []),
+    one('base'), one('qhigh'), one('qlow'), one('qhigh'), one('qlow'), ...(lookPart('light') ? [one('contact'), one('lights3'), one('nosun')] : []),
     { id: 'base2', label: 'As it is (again)', on: () => {}, off: () => {} },
   ];
   if (set === 'lamps') return [

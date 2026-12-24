@@ -65,7 +65,7 @@ if (show === 'fx') {
   const AT = arg('at', '0,150,300,500,800,1200').split(',').map(Number), WAIT = +arg('wait', '40'), CW = 300, CH = 260;
   const open = async (extra) => {
     const q = new URLSearchParams({ ...(extra ? {} : { skill: ids[0], with: arg('with', 'fighter,cleric') }), lv: arg('lv', extra ? '6' : '15'), site: arg('site', 'barrows'), ...(arg('floor') ? { floor: arg('floor') } : extra && extra.boss ? {} : { floor: '0' }), room: arg('room', 'big'), ...(extra || {}) });
-    await page.goto(`${base}/index.html?dev&manual&notitle&scene=stage&show=fx&${q}`);
+    await page.goto(`${base}/index.html?dev&manual&notitle&scene=stage&show=fx&${q}${arg('query', '') ? '&' + arg('query', '') : ''}`);
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__stage && globalThis.__stage.ready);
     await page.evaluate(async () => { const end = performance.now() + 180000; globalThis.__lumDraw = false;
       while (!(globalThis.__world3d?.world && !globalThis.__renderer.transiting && globalThis.__world3d.world.stats.level >= 1) && performance.now() < end) { for (let i = 0; i < 4; i++) globalThis.__frame(16); await new Promise((r) => setTimeout(r, 0)); } });
