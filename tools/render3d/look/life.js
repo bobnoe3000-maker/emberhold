@@ -35,7 +35,7 @@ if (LIFE) registerPresets({
     count: 5, life: [0.45, 0.8], size: [0.22, 0.36], sizeEnd: 2.4, spawnSize: [0.5, 0.05, 0.5], burstSpeed: [0.3, 0.9], burstUp: [0.05, 0.3], gravity: -0.2, drag: 2.2, windInfluence: 0.3, spin: [0.1, 0.4], color: '#6c7c84', alpha: 0.3 },
   // a running foot set down out of doors: a scuff of dust behind it
   lookStepDust: { mode: 'burst', motion: 'emit', texture: 'smoke', blending: 'normal', variants: 1, lit: 1, pulse: 0, tumble: 0, aspect: 1, streak: 0, fade: [0.05, 0.5], twinkle: 0, blink: 0, nightVisibility: 0,
-    count: 2, life: [0.35, 0.6], size: [0.1, 0.17], sizeEnd: 2.6, spawnSize: [0.1, 0.02, 0.1], burstSpeed: [0.05, 0.3], burstUp: [0.1, 0.35], gravity: -0.3, drag: 2.5, windInfluence: 0.4, spin: [0.1, 0.5], color: '#9a8f7c', alpha: 0.26 },
+    count: 3, life: [0.4, 0.75], size: [0.22, 0.34], sizeEnd: 2.3, spawnSize: [0.14, 0.03, 0.14], burstSpeed: [0.1, 0.4], burstUp: [0.15, 0.45], gravity: -0.3, drag: 2.5, windInfluence: 0.4, spin: [0.1, 0.5], color: '#e0cca6', alpha: 0.6 },
 });
 
 /**
@@ -80,8 +80,9 @@ export function lifeMake(f, key) {
     if (B.uv) g.setAttribute('uv', B.uv); g.setIndex(B.index);
     cape.geometry = g; cape.frustumCulled = false;
     // (how far its hem swings out to each side: no further than the hand there leaves it room, a shield the least)
-    L.cape = { mesh: cape, cloth: makeCape(B.bind), rest: B.rest, restN: B.restN, lag: 0, lagV: 0, stiff: true, caps: new Float32Array(6 * 7), left: ROOM[L.hl], right: ROOM[L.hr] };
-    L.legs = [['upperleg.l', 'lowerleg.l', 0.21], ['lowerleg.l', 'foot.l', 0.15], ['upperleg.r', 'lowerleg.r', 0.21], ['lowerleg.r', 'foot.r', 0.15], ['hips', 'chest', 0.36]].map(([a, b, r]) => [boneOf(f.root, a), boneOf(f.root, b), r]).filter((q) => q[0] && q[1]);
+    L.cape = { mesh: cape, cloth: makeCape(B.bind), rest: B.rest, restN: B.restN, lag: 0, lagV: 0, stiff: true, caps: new Float32Array(9 * 7), left: ROOM[L.hl], right: ROOM[L.hr] };
+    // (what it lies on, with a fold's depth to spare: the legs, a heel kicked up behind, the back, the arms swung back)
+    L.legs = [['upperleg.l', 'lowerleg.l', 0.24], ['lowerleg.l', 'foot.l', 0.19], ['foot.l', 'toes.l', 0.22], ['upperleg.r', 'lowerleg.r', 0.24], ['lowerleg.r', 'foot.r', 0.19], ['foot.r', 'toes.r', 0.22], ['hips', 'chest', 0.38], ['upperarm.l', 'lowerarm.l', 0.17], ['upperarm.r', 'lowerarm.r', 0.17]].map(([a, b, r]) => [boneOf(f.root, a), boneOf(f.root, b), r]).filter((q) => q[0] && q[1]);
   }
   { const a = boneOf(f.root, 'foot.l'), b = boneOf(f.root, 'foot.r'); if (a && b && !f.creature) { L.feet = [a, b]; L.up = [0, 0]; } }
   const hung = []; f.root.traverse((o) => { if (o.userData.hang) hung.push({ o, x: 0, y: 0, z: 0, vx: 0, vz: 0, ax: 0, az: 0, a: 0, b: 0, seen: false }); });
@@ -198,7 +199,7 @@ function steps(f, L, scale) {
   const run = L.vx * L.vx + L.vz * L.vz > RUN * RUN, y0 = f.root.position.y;
   for (let i = 0; i < 2; i++) {
     const e = L.feet[i].matrixWorld.elements, h = (e[13] - y0) / scale;
-    if (h > 0.34) L.up[i] = 1; else if (L.up[i] && h < 0.2) { L.up[i] = 0; if (run) { _v.set(e[12] - L.vx * 0.03, (tiles ? tiles.getHeight(e[12], e[14]) : 0) + 0.06, e[14] - L.vz * 0.03); parts.burst('lookStepDust', _v, low ? 1 : 2); } }
+    if (h > 0.2) L.up[i] = 1; else if (L.up[i] && h < 0.03) { L.up[i] = 0; if (run) { _v.set(e[12] - L.vx * 0.03, (tiles ? tiles.getHeight(e[12], e[14]) : 0) + 0.06, e[14] - L.vz * 0.03); parts.burst('lookStepDust', _v, low ? 1 : 3); } }
   }
 }
 function capeFig(f, L, dt) {
