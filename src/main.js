@@ -399,7 +399,7 @@ function frame(now) {
   { const h = renderer.takeHitStop(); if (h > 0 && real > holdTo + STOP_GAP) { holdFrom = real; holdTo = real + h * SLOW; if (DEV) { const H = (globalThis.__holds ||= { n: 0, ms: 0 }); H.n++; H.ms += h; } } }   // (dev: counted, for checks)
 
   renderer.holdSky(title.isOpen ? 'dusk' : STAGE ? TOD || 'dusk' : previewPart || TOD);   // the title is always at dusk; the Brightness tray holds its part; play follows the clock
-  if (!cinema.playing) renderer.render(acc / TICK_DT, now);   // the intro covers the world: don't draw it underneath
+  if (!cinema.playing) renderer.render(acc / TICK_DT, now, real);   // the intro covers the world: don't draw it underneath
 }
 // dev manual clock (?dev&manual): the page stops driving frames itself; a capture script calls
 // globalThis.__frame(ms) at exact intervals, so motion traces don't depend on the machine's speed

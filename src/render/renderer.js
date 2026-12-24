@@ -23,7 +23,8 @@ import { buildProps } from './gsprite.js';
 import { createAnimator, LAMP_AIR, LAMP_FALL } from './anim.js';
 import { createMotion, sinkAt, CORPSE_SINK } from './motion.js';
 import { inTell } from '../sim/hazards.js';
-import { motionArpg } from '../render3d/settings.js';
+import { motionArpg, lookPart } from '../render3d/settings.js';
+import { createDirector, WORLD_STOPS } from './director.js';
 import { leapAt } from './leap.js';
 import { landed, markAt } from './landing.js';
 import { hopAt, dashAt, dashPoint } from './moves.js';
@@ -206,7 +207,10 @@ const PHONE_CSS = 390 / (VIEW_TILES * 16); // an iPhone 13 upright: CSS px per n
 // the slain lies once the sim has let it go, the last CORPSE_SINK of it sinking; at most CORPSE_MAX at once
 // (on by the URL or the menu's Developer → Prototypes: render3d/settings.js motionArpg)
 const ARPG = typeof location !== 'undefined' && motionArpg();
-const CORPSE_S = 3.5, CORPSE_MAX = 10;
+// (the AAA look's `life`, a PROTOTYPE, docs/aaa-look-proposal.md: the camera's own motion, render/director.js, and a blow that
+// holds the two in it, not the world, render/motion.js; off, the camera and its jolt are as they shipped)
+const LIFE = typeof location !== 'undefined' && lookPart('life');
+const CORPSE_S = 3.5, BOSS_CORPSE_S = 7, CORPSE_MAX = 10;
 // (dev, localhost: each swing's blade as the effects drew it this frame, from the foot point: tools/capture/motion.mjs)
 const DEV_BLADES = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export function createRenderer(canvas, sim, input) {
@@ -291,7 +295,7 @@ export function createRenderer(canvas, sim, input) {
   // continuous facing, crossfades, time-warped swings, flinches, falls; world.js poseMotion), the slain kept a while; off,
   // the animator alone, as before
   let motion = null;
-  if (ARPG) fetch('./assets/motion/motion.json').then((r) => r.json()).then((t) => { motion = createMotion(sim, t, inTell); }).catch((e) => console.warn('[motion]', e));
+  if (ARPG) fetch('./assets/motion/motion.json').then((r) => r.json()).then((t) => { motion = createMotion(sim, t, inTell, { life: LIFE, feel: () => feelMul }); }).catch((e) => console.warn('[motion]', e));
   const pickAnim = !ARPG ? pickAnim0 : (u, atl, o) => { const a = pickAnim0(u, atl, o); if (motion) a.mo = motion.step(u, atl, o, a); return a; };
   const corpses = new Map();                           // (?motion=arpg) a slain foe the sim has let go: its last draw, kept CORPSE_S
 
@@ -753,12 +757,41 @@ export function createRenderer(canvas, sim, input) {
   function jolt(kind, x, y, ax = null, ay = null) {
     const F = FEEL[kind], pl = sim.state.player;
     if (!F || !feelMul || Math.hypot(x - pl.x, y - pl.y) > 14) return;
-    stopMs = Math.max(stopMs, F.stop * feelMul);
+    if (!LIFE || WORLD_STOPS.has(kind)) stopMs = Math.max(stopMs, F.stop * feelMul);
     const amp = F.amp * feelMul, now = clock();
     if (shake) { const a = (now - shake.t0) / shake.ms; if (a < 1 && shake.amp * (1 - a) * (1 - a) >= amp) return; }
     let ux = 0, uy = 0;
     if (ax != null) { const dx = x - ax, dy = y - ay, sx = dx - dy, sy = (dx + dy) / 2, l = Math.hypot(sx, sy); if (l > 0.01) { ux = sx / l; uy = sy / l; } }   // (the blow's way on screen: iso)
+    if (director) { director.shock(kind, ux, uy, feelMul); return; }
     shake = { t0: now, amp, ms: F.ms, ux, uy };
+  }
+  // (look `life`) the director: told each frame where the hero is on the ground's screen plane, the living foes near him, the
+  // real time gone and the world's (a hit-stop holds the one, not the other); its offset is the camera's (camera below), its
+  // push-in this frame's scale: S itself, so Luminati, the overlay and every tap until the next frame read the one camera
+  const director = LIFE ? createDirector({ calm: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }) : null;
+  let dirAt = 0, dirNow = 0, dirOut = { ox: 0, oy: 0, z: 0 }, entering = '', dirWorld = null; const nearFoes = [], foeSpots = [], dirIn = { x: 0, y: 0, free: 1, foes: nearFoes, fight: false, ticks: 0 };   // (foeSpots: the pool nearFoes is filled from: no allocation a frame)
+  const FRAME_X = 210, FRAME_Y = 280;                          // (native px: a phone's frame and a little over)
+  function direct(ix, iy, pz, now, real) {
+    if (!director) return;
+    if (dirWorld !== sim.world) { dirWorld = sim.world; director.reset(); entering = ''; }
+    const C = project(ix, iy, pz), dt = dirAt ? (real - dirAt) / 1000 : 0, ticks = Math.max(0, (now - dirNow) / 1000); dirAt = real; dirNow = now;
+    nearFoes.length = 0;
+    const foes = sim.battle && !sim.world.arena ? sim.world.enemies || [] : [];
+    for (const e of foes) {                                      // (by where they'd stand on the screen, not by tiles: ten tiles up it is half as far as ten across)
+      if (!(e.hp > 0) || e.hung || e.spawn > 0) continue;
+      const q = project(e.x, e.y, pz), dx = q.sx - C.sx, dy = q.sy - C.sy; if (Math.abs(dx) > FRAME_X || Math.abs(dy) > FRAME_Y) continue;
+      const o = foeSpots[nearFoes.length] || (foeSpots[nearFoes.length] = { x: 0, y: 0 }); o.x = dx; o.y = dy; nearFoes.push(o);
+    }
+    if (entering) { const e = (sim.world.enemies || []).find((o) => o.boss && o.hp > 0); if (e) { entering = ''; const q = project(e.x, e.y, pz); if (Math.hypot(e.x - ix, e.y - iy) < 16) director.beat('enter', q.sx - C.sx, q.sy - C.sy); } }
+    if (director.beating && input.joystick()) director.cancel();
+    const t = camT * camT * (3 - 2 * camT), l = leadT * leadT * (3 - 2 * leadT);
+    dirIn.x = C.sx; dirIn.y = C.sy; dirIn.free = (sim.world.hub ? 1 - t : 1) * (sim.world.lead ? 1 - l : 1); dirIn.foes = nearFoes; dirIn.fight = !!sim.battle; dirIn.ticks = ticks;
+    dirOut = director.step(dt, dirIn);
+    S = baseS * zoom * (1 + dirOut.z);
+  }
+  if (director) {
+    sim.bus.on('bossWave', () => { if (!sim.raid) entering = 'boss'; });
+    sim.bus.on('bossDown', (e) => { if (e.spared || e.fled || e.x === undefined) return; const p = sim.state.player, a = project(p.x, p.y, 0), b = project(e.x, e.y, 0); if (Math.hypot(e.x - p.x, e.y - p.y) < 16) director.beat('fall', b.sx - a.sx, b.sy - a.sy); });
   }
   function camera(ix, iy, pz) {
     const hub = sim.world.hub;
@@ -794,6 +827,10 @@ export function createRenderer(canvas, sim, input) {
     // an uneven 1-1-2 cadence, a judder over the whole screen). The window is rendered at the
     // camera rounded UP (ox, oy) and PASS B shifts the upscaled image back by the fraction
     // (rx − ox, a value in (−1, 0]), so the world glides; figures land on the nearest pixel.
+    if (director) {   // (the window's middle where it was whatever the push-in: S is this frame's, nvw and nvh the scale's own)
+      const z = 1 + dirOut.z, rx = (nvw / 2) / z + ((sideL - safeR) * vw) / (2 * window.innerWidth * S) - C.sx - dirOut.ox, ry = (nvh * anchor) / z - C.sy - dirOut.oy;
+      return { ox: Math.ceil(rx), oy: Math.ceil(ry), rx, ry };
+    }
     const rx = nvw / 2 + ((sideL - safeR) * vw) / (2 * window.innerWidth * S) - C.sx + jx, ry = nvh * anchor - C.sy + jy;
     return { ox: Math.ceil(rx), oy: Math.ceil(ry), rx, ry };
   }
@@ -880,7 +917,7 @@ export function createRenderer(canvas, sim, input) {
     }
   }
 
-  function render(alpha, now) {
+  function render(alpha, now, real = now) {
     clockNow = now; alphaNow = alpha;
     const p = sim.state.player;
     let ix = p.px + (p.x - p.px) * alpha, iy = p.py + (p.y - p.py) * alpha;
@@ -896,6 +933,7 @@ export function createRenderer(canvas, sim, input) {
     if (camFrom) { const a = Math.min(1, (now - camFrom.t) / CAM_SWAP), e = a * a * (3 - 2 * a); cx = camFrom.x + (cx - camFrom.x) * e; cy = camFrom.y + (cy - camFrom.y) * e; if (a >= 1) camFrom = null; }
     camAt = { x: cx, y: cy };
     const cz = Ld || camFrom ? heightAt(sim.world, Math.floor(cx), Math.floor(cy)) : pz;
+    if (LIFE) direct(cx, cy, cz, now, real);
     const { ox, oy } = (lastCam = camera(cx, cy, cz)); lastDrawn = now;
 
     const t0 = performance.now();
@@ -1081,8 +1119,9 @@ export function createRenderer(canvas, sim, input) {
       if (e.kind === VESSEL_KIND && !dead) { const Cl = skelAtlas.meta.clips, dk = !!(sim.battle && sim.battle.dark);
         if (dk && !vesselDarkAt.has(e)) vesselDarkAt.set(e, now); if (!dk) vesselDarkAt.delete(e);
         if (dk && Cl.sit && Cl.sitdown) { const t = (now - vesselDarkAt.get(e)) / 1000; a.frame = t < Cl.sitdown.len / Cl.sitdown.fps ? Cl.sitdown.start + Math.min(Cl.sitdown.len - 1, Math.floor(t * Cl.sitdown.fps)) : Cl.sit.start; a.atk = null; } }
-      const fade = dead && !lying && !(ARPG && a.mo) ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;   // (?motion=arpg: no dissolve; the body lies, then sinks: corpses)
-      if (ARPG && dead && !lying && a.mo && !e.boss && !e.fled) corpses.set(e, { atl: skelAtlas, x: exi, y: eyi, big: bigOf(e, skelAtlas, sim.world) || undefined, gone: 0, w: sim.world });
+      const kept = ARPG && dead && !lying && !!a.mo && e.kind !== VESSEL_KIND;    // (?motion=arpg: a body lies where it fell, a boss's too; the vessel is no body)
+      const fade = dead && !lying && !kept ? Math.max(0, (deadT - (DEATH_T - 0.35)) / 0.35) : 0;   // (?motion=arpg: no dissolve; the body lies, then sinks: corpses)
+      if (kept) corpses.set(e, { atl: skelAtlas, x: exi, y: eyi, big: bigOf(e, skelAtlas, sim.world) || undefined, gone: 0, w: sim.world, s: e.boss ? BOSS_CORPSE_S : CORPSE_S });
       const air = e.kind === LAMP_KIND ? lampAir(e, now) : 0;
       draws.push({ d: exi + eyi, fx: ex, fy: ey - air * ZH, h: ez * ZH + air * ZH, k: exi + eyi, look: { flash: e.flash > 0 ? 0.36 : 0, warn: dead ? 0 : windGlow.get(e.id) || 0, dissolve: dead ? fade : !up2 && e.spawn > 0 ? e.spawn / 0.5 : 0, fade: GHOSTLY[skelAtlas.name] || 0 }, team: dead || e.hung ? (e.hung ? undefined : 0) : e.elite ? 3 : 2, atl: skelAtlas, a, uid: e.id, u: e, foe: true, big: bigOf(e, skelAtlas, sim.world) || undefined, ...(air ? { air, hung: true } : {}) });   // (the living walk in out of the dark: a fade, not a rise)   // (air: the lamp on its chain, over the floor; no ring under it while it hangs)
     }
@@ -1091,10 +1130,10 @@ export function createRenderer(canvas, sim, input) {
       let live = null, extra = corpses.size - CORPSE_MAX;               // (too many: the oldest, first in the map, sink at once)
       for (const [e, c] of corpses) {
         if (!c.gone) { if (!live) live = new Set(sim.world.enemies || []); if (live.has(e) && e.hp <= 0) continue; if (live.has(e)) { corpses.delete(e); continue; } c.gone = now; }
-        const age = (now - c.gone) / 1000, over = extra-- > 0 ? CORPSE_S - CORPSE_SINK : 0;
-        if (age + over >= CORPSE_S || c.w !== sim.world) { corpses.delete(e); continue; }
+        const age = (now - c.gone) / 1000, over = extra-- > 0 ? c.s - CORPSE_SINK : 0;
+        if (age + over >= c.s || c.w !== sim.world) { corpses.delete(e); continue; }
         if (over) c.gone = Math.min(c.gone, now - over * 1000);
-        const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (CORPSE_S - CORPSE_SINK)));
+        const sink = sinkAt(Math.max(0, (now - c.gone) / 1000 - (c.s - CORPSE_SINK)));
         const cz = heightAt(sim.world, Math.floor(c.x), Math.floor(c.y)), cp = project(c.x, c.y, cz);
         const a = pickAnim(e, c.atl, { now, x: c.x, y: c.y, moving: false, dead: true, deadT: DEATH_T + (now - c.gone) / 1000, sink, facing: false, dir0: 2, stride: STRIDE.walk, seed: (e.id * 0.37) % 1 });
         if (!a.mo) { corpses.delete(e); continue; }

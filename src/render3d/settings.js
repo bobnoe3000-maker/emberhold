@@ -68,7 +68,7 @@ export function readGraphics() {
  * world.js reads it by the same rule) @returns {boolean} */
 export function motionArpg() {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('motion') : null;
-  return q ? q === 'arpg' : readGraphics().motion === 'arpg';
+  return q ? q === 'arpg' : lookPart('life') || readGraphics().motion === 'arpg';   // (the AAA look's `life` is built over it)
 }
 /** the Action-RPG rules wanted for this page's game: ?rules=arpg on, ?rules=classic off, else the stored setting. The page
  *  hands it to the sim as the 'arpg' command (main.js) @returns {boolean} */
