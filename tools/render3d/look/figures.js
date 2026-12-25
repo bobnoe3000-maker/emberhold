@@ -284,7 +284,7 @@ const LAST = /* glsl */ `{
 		// black, its edges alone catch. Its values are steps of his own (S)
 		vec3 n = normalize( N + vec3( clamp( vFigA.zw, -0.6, 0.6 ) * 0.8, 0.0 ) ), kd = normalize( mix( vec3( -0.5, 0.62, 0.6 ), figL, 0.35 ) );
 		float S = mix( uFigT.z, uFigT.w, sunny ), t = dot( n, kd ) + 0.13 * sin( dot( vFigA.zw, vec2( 21.0, 13.0 ) ) + 2.0 * sin( vFigA.w * 9.0 ) ), on = mix( 0.5, 1.0, sunny ), lit = smoothstep( 0.5, 0.92, t ), core = smoothstep( 0.9, 0.98, t ), back = smoothstep( 0.28, -0.2, t ) * smoothstep( -0.85, -0.35, t ), wear = vFig.g * smoothstep( -0.35, 0.5, t );
-		vec3 kc = figC / max( 1e-4, dot( figC, vec3( 0.2126, 0.7152, 0.0722 ) ) ); kc = mix( vec3( 1.0 ), kc, 0.6 );
+		vec3 kc = figC / max( 1e-4, dot( figC, vec3( 0.2126, 0.7152, 0.0722 ) ) ); kc = mix( vec3( 1.0 ), kc, 0.25 + 0.9 * uFigV.z );   // (by night its light is told by its value, not the moon's blue: beside a fire he stood like ice)
 		#if NUM_HEMI_LIGHTS > 0
 		vec3 gc = hemisphereLights[ 0 ].groundColor / max( 1e-4, dot( hemisphereLights[ 0 ].groundColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), sc = hemisphereLights[ 0 ].skyColor / max( 1e-4, dot( hemisphereLights[ 0 ].skyColor, vec3( 0.2126, 0.7152, 0.0722 ) ) );
 		#else
@@ -295,7 +295,7 @@ const LAST = /* glsl */ `{
 		#ifndef FIG_LOW
 		float lk = max( dot( n, normalize( uFigLamp.xyz + vec3( 0.0, 0.0, 0.8 ) ) ), 0.0 ); met += mc * mc * uFigLampC / S * smoothstep( 0.88, 0.99, lk ) * 0.8;
 		#endif
-		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.7 - 4.5 * uFigV.z, 0.0, 0.55 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
+		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.9 - 4.5 * uFigV.z, 0.0, 1.0 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
 		outgoingLight = met + uFigRim * 0.6 * edge * smoothstep( -0.05, 0.65, side ) * ( 0.4 + 0.6 * sunny ) + figFill * uFigAdd;
 	}
 	// frozen, poisoned (the effects say so, a.st): the hue of it over the value it stands at, frost caught at its edges
