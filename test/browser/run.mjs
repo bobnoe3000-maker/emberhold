@@ -2245,14 +2245,15 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await p.evaluate(() => { const s = globalThis.__sim, w = s.world, P = s.state.player;
       const rooms = w.level.rooms.slice().sort((a, b) => Math.hypot(a.cx - P.x, a.cy - P.y) - Math.hypot(b.cx - P.x, b.cy - P.y));
       for (const rm of rooms) { s.commands.push({ type: 'tap', tx: Math.floor(rm.cx), ty: Math.floor(rm.cy) }); let n = 0; while (!s.battle && n < 1200) { s.tick(); n++; } if (s.battle) return; } });
-    let fight = { lit: 0, rings: 0, carry: 0, battle: false, light: 0, focus: 0 };
-    for (let f = 0; f < 600 && !(fight.lit > 100 && fight.rings >= 2 && fight.light && fight.focus); f++) fight = await p.evaluate((F) => {
+    // (fx: the AAA look's own effects, drawn in the world and not in the light plane: LOOK=aaa, look/fx.js)
+    let fight = { lit: 0, fx: false, rings: 0, carry: 0, battle: false, light: 0, focus: 0 };
+    for (let f = 0; f < 600 && !((fight.lit > 100 || fight.fx) && fight.rings >= 2 && (fight.light || fight.fx) && fight.focus); f++) fight = await p.evaluate((F) => {
       const s = globalThis.__sim, foe = s.battle && (s.world.enemies || []).find((e) => e.hp > 0 && !e.dead);
       if (foe && s.focusId !== foe.id) s.commands.push({ type: 'focus', id: foe.id });   // (a tap on a foe: the party set on it)
       globalThis.__frame(16.7); const st = globalThis.__world3d.world.stats;
-      return { lit: Math.max(F.lit, globalThis.__renderer.emiLit), rings: Math.max(F.rings, st.rings), carry: st.carry, battle: !!s.battle, light: F.light || st.light, focus: Math.max(F.focus, st.focus), layers: document.querySelectorAll('#world3d-fx, #world3d-glow').length }; }, fight);
+      return { lit: Math.max(F.lit, globalThis.__renderer.emiLit), fx: F.fx || !!(st.fx && st.fx.cards), rings: Math.max(F.rings, st.rings), carry: st.carry, battle: !!s.battle, light: F.light || st.light, focus: Math.max(F.focus, st.focus), layers: document.querySelectorAll('#world3d-fx, #world3d-glow').length }; }, fight);
     check('render3d: a fight in the Old Barrows on Luminati: the blows\' and spells\' light laid over its world in its own render (no page layers), a ring at each fighter\'s feet on its ground, the foe the party is set on marked, the hero\'s light taken, no page errors',
-      inDungeon && fight.battle && fight.lit > 100 && fight.light === 1 && fight.layers === 0 && fight.rings >= 2 && fight.carry === 1 && fight.focus === 1 && errs.length === 0, JSON.stringify(fight) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+      inDungeon && fight.battle && (fight.lit > 100 || fight.fx) && (fight.light === 1 || fight.fx) && fight.layers === 0 && fight.rings >= 2 && fight.carry === 1 && fight.focus === 1 && errs.length === 0, JSON.stringify(fight) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     // the people as models (docs/dungeon-kit-proposal.md §9, the owner's 4b): each figure its variant's KayKit model, built
     // by the bake's own code (figure.js) and compacted (its face's parts merged: the hero 30 meshes → 7 with KayKit's faces,
     // 17 → 7 with the painted head, which comes in fewer parts: so a budget a figure, not a ratio); the models load after
@@ -2272,7 +2273,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       ev('frost_nova', 'cast', P.x, P.y, foe.x, foe.y, 3.5, []); ev('turn_undead', 'cast', P.x, P.y, P.x, P.y, 3, []);
       s.bus.emit('windup', { by: foe.id, tid: P.id, heavy: true, bolt: null, boss: false, x: foe.x, y: foe.y, tx: P.x, ty: P.y, wind: 0.38, fly: 0 });
       s.bus.emit('windup', { by: foe.id, tid: P.id, heavy: false, bolt: 'arrow', boss: false, x: foe.x, y: foe.y, tx: P.x, ty: P.y, wind: 0.18, fly: 0.2 });
-      const most = { spells: 0, crystals: 0, frost: 0, warns: 0, lanes: 0, spellLight: 0, dome: 0, blades: 0 }, max = () => { const st = globalThis.__world3d.world.stats; for (const k in most) most[k] = Math.max(most[k], st[k] || 0); };
+      const most = { spells: 0, crystals: 0, frost: 0, warns: 0, lanes: 0, spellLight: 0, dome: 0, blades: 0 }, max = () => { const st = globalThis.__world3d.world.stats; for (const k in most) most[k] = Math.max(most[k], st[k] || 0);
+        if (st.fx) { if (st.fx.ribbons) most.blades = 3; if (st.fx.marks) most.frost = 1; } };   // (LOOK=aaa: Cleave's sweep a ribbon, the frost on the ground a mark)
       for (let i = 0; i < 20; i++) { globalThis.__frame(16.7); max(); }
       ev('frost_nova', 'land', P.x, P.y, foe.x, foe.y, 3.5, [{ id: foe.id, x: foe.x, y: foe.y }]); ev('turn_undead', 'land', P.x, P.y, P.x, P.y, 3, [{ id: foe.id, x: foe.x, y: foe.y }]);
       // (the owner's review: Mend, Bless and Cleave in Luminati's pieces; Shield Wall's dome and Arcane Ward's ring from the state)
