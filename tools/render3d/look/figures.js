@@ -207,7 +207,7 @@ void main() {
 void main() {
   vec3 N = normalize( vN ); if ( ! gl_FrontFacing ) N = - N;
   float form = 0.55 + 0.65 * clamp( dot( N, vec3( -0.42, 0.62, 0.66 ) ) * 0.7 + 0.3, 0.0, 1.0 ), rim = smoothstep( 0.35, 0.9, 1.0 - clamp( N.z, 0.0, 1.0 ) );
-  float t = dot( N, vec3( -0.47, 0.6, 0.65 ) ); form = mix( form, 0.56 + 0.8 * smoothstep( 0.5, 0.92, t ) + 0.8 * smoothstep( 0.9, 0.98, t ), vM );
+  float t = dot( N, vec3( -0.47, 0.6, 0.65 ) ); form = mix( form, 0.48 + 0.75 * smoothstep( 0.5, 0.92, t ) + 0.8 * smoothstep( 0.9, 0.98, t ), vM );
   gl_FragColor = vec4( uLit.x * ( vC * form + 0.03 ) + uTint.rgb * ( 0.06 + rim ), uTint.a * mix( 0.36, 1.0, smoothstep( -0.95, -0.1, vH * uLit.y ) ) );   // (fainter toward his shins: the post stays a post, standing before him)
 }` });
 const seeDepth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
@@ -442,7 +442,7 @@ export function figLight(f, a, o) {
   if (one) {
     const see = R.see && F.bulk < 0.4 && (R === ROLES.hero || a.see) && o.op > 0.6 && !(a.mo && a.mo.fell >= 0); one.userData.see = !!see; one.userData.cast = f.sh;
     const s = one.material.uniforms; s.uAt.value.set(P.x, y + (a.air || 0) + tall * 0.5, P.z, 0.35 + 0.42 * Math.max(1, F.w * o.k / 0.5));
-    if (see) { const c = R === ROLES.hero ? SEE.hero : R === ROLES.elite ? SEE.elite : SEE.foe, v = 0.46 * tune.see; s.uTint.value.set(c[0] * v / e, c[1] * v / e, c[2] * v / e, 0.8); s.uLit.value.y = 1.8 / tall; s.uLit.value.x = unseen(Math.max(0.42, want), e) / Math.max(0.12, F.T.alb) * tune.see; }
+    if (see) { const c = R === ROLES.hero ? SEE.hero : R === ROLES.elite ? SEE.elite : SEE.foe, v = 0.46 * tune.see; s.uTint.value.set(c[0] * v / e, c[1] * v / e, c[2] * v / e, 0.8); s.uLit.value.y = 1.8 / tall; s.uLit.value.x = 0.9 * unseen(Math.max(0.42, want), e) / Math.max(0.12, F.T.alb) * tune.see; }
   }
   stand(f, a, o, y);
 }
