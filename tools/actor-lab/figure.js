@@ -188,7 +188,7 @@ function geoFor(o, toBone, withUv, colour) {
   // welded when merged, each corner shaded once; unwelded, the play head shaded four times its corners (11,400 v 2,800)
   const g = o.geometry.clone();
   if (!g.index) { const n = g.attributes.position.count, ix = n > 65535 ? new Uint32Array(n) : new Uint16Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
-  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'aFig'].includes(k)) g.deleteAttribute(k);   // (aFig: what each vertex is made of, tools/render3d/look/figures.js; the bake has none)
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!withUv && g.attributes.uv) g.deleteAttribute('uv');
   if (withUv && !g.attributes.uv) return null;
@@ -210,7 +210,7 @@ export function compact(root, merge, apart = null) {
   for (const o of meshes) if (o.isSkinnedMesh && shown(o) && o.parent) { const k = `${o.material.map ? o.material.map.uuid : o.material.uuid}|${o.material.type}|${o.skeleton.bones.map((b) => b.uuid).join(',')}`; (skins.get(k) || skins.set(k, []).get(k)).push(o); }
   for (const list of skins.values()) {
     if (list.length < 2 || list.some((o) => !o.bindMatrix.equals(list[0].bindMatrix) || !o.matrix.equals(list[0].matrix))) continue;
-    const geos = list.map((o) => { const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].includes(k)) g.deleteAttribute(k); return g; });
+    const geos = list.map((o) => { const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight', 'aFig'].includes(k)) g.deleteAttribute(k); return g; });
     const g = merge(geos); if (!g) continue;
     const m = new THREE.SkinnedMesh(g, list[0].material); m.castShadow = list[0].castShadow; m.name = list.map((o) => o.name).join('+');
     (root.userData.ownGeos ||= []).push(g);                     // (its own: let go with the figure's template, world.js)
