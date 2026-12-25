@@ -49,6 +49,9 @@ function patient(b) {
   // M3 loop, Luminati's can't-start message and the render3d section, ask for it with &world=on)
   b.newContext = async (o) => { const c = await ctx(o); c.setDefaultTimeout(PATIENT); c.setDefaultNavigationTimeout(PATIENT);
     await c.addInitScript(() => { try { if (!sessionStorage.getItem('emberfall.world')) sessionStorage.setItem('emberfall.world', 'off'); if (!sessionStorage.getItem('emberfall.firstopen')) sessionStorage.setItem('emberfall.firstopen', 'off'); } catch { /* no storage */ } });   // (firstopen: the windows' first-open cards off for the flows; their own check turns them on)
+    // (LOOK=aaa: the whole suite with that look on, as the Developer menu stores it: flags.js; docs/aaa-look-proposal.md;
+    // set where none is stored, so the menu's own row can still turn it off: 15c3e)
+    if (process.env.LOOK) await c.addInitScript((look) => { try { const k = 'emberfall.graphics'; const g = JSON.parse(localStorage.getItem(k) || '{}'); if (!g.look) localStorage.setItem(k, JSON.stringify({ ...g, look })); } catch { /* no storage */ } }, process.env.LOOK);
     return c; };   // (newPage makes its context through this)
   return b;
 }
@@ -1233,17 +1236,27 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     };
     await p.goto(`${base}/index.html?slot=2&notitle&dev&world=on`); await booted(p);
     await p.evaluate(() => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Mover' }); for (let i = 0; i < 3; i++) s.tick(); } });
+    if (process.env.LOOK === 'aaa') {
+      // (the AAA look is built over the motion: its row on, disabled, and tapping it stores nothing)
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const t = p.locator('#title [data-k="motion"]'), r = { on: await t.getAttribute('aria-checked'), off: await t.isDisabled(), row: await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent(), world: await p.evaluate(() => globalThis.__lumFigs.motion) };
+      await t.click({ force: true }).catch(() => {}); await p.waitForTimeout(400);
+      const stored = await p.evaluate(() => JSON.parse(localStorage.getItem('emberfall.graphics') || '{}').motion || '');
+      check('motion: with the AAA look on, its row says the look has it on, can\'t be tapped and stores nothing, no page errors', r.on === 'true' && r.off && r.world === true && /with the AAA look/.test(r.row || '') && stored !== 'classic' && errs.length === 0, JSON.stringify({ ...r, stored }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    } else {
     const on = await flip();
-    await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
-    await p.locator('#title button', { hasText: 'Developer' }).click();
-    const row = await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent();
-    const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
-    await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
-    const off = await flip();
-    check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
-      on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
-        && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
-      JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const row = await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent();
+      const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
+      await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
+      const off = await flip();
+      check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
+        on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
+          && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
+        JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    }
     await b.close();
   }
 }
@@ -1275,6 +1288,40 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await b.close();
   }
 }
+// 15c3e. The AAA look from the menu (a PROTOTYPE, docs/aaa-look-proposal.md): Developer → Prototypes → AAA look, on: the slot
+// saved, the page reloaded with it on (kept on this device with no ?look= in the URL; the game's parts and Luminati's alike:
+// the figures alive and the effects its own, its shadow box fitted to the view), its row saying so; off again the same way,
+// and nothing of it left. With LOOK=aaa it starts on: off, then on
+{
+  const b = await launch(chromium, 'chromium');
+  if (b) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), errs = [];
+    p.on('pageerror', (e) => errs.push(e.message));
+    const row = p.locator('#title [data-k="look"]'), dev = async () => {
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      return { on: await row.getAttribute('aria-checked'), says: await p.locator('#title .set', { hasText: 'AAA look' }).first().textContent() };
+    };
+    const flip = async () => {
+      const was = await dev();
+      await Promise.all([p.waitForEvent('load', { timeout: 60000 * SLOW }), row.click()]);
+      await booted(p);
+      await p.waitForFunction(() => !!globalThis.__lumFigs && globalThis.__world3d?.state.loads >= 1 && globalThis.__world3d.world?.stats.level >= 1, null, { timeout: 120000 * SLOW });
+      const now = await p.evaluate(async () => { const { lookAaa, lookPart } = await import('./src/render3d/settings.js'), W = globalThis.__world3d.world, cam = W.game.lighting.sun.shadow.camera;
+        return { stored: JSON.parse(localStorage.getItem('emberfall.graphics') || '{}').look, game: lookAaa() && lookPart('life'), life: !!globalThis.__lumFigs.stats().life, fx: 'fx' in W.stats, fitted: cam.right !== cam.top, kept: globalThis.__sim.state.party[0]?.name || '' }; });
+      const says = await dev(); await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
+      return { was: was.on, ...now, row: says.on, says: says.says, url: p.url() };
+    };
+    await p.goto(`${base}/index.html?slot=1&notitle&dev&world=on`); await booted(p);
+    await p.evaluate(() => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Looker' }); for (let i = 0; i < 3; i++) s.tick(); } });
+    const a = await flip(), z = await flip(), [on, off] = process.env.LOOK ? [z, a] : [a, z];
+    const all = (r, v) => r.game === v && r.life === v && r.fx === v && r.fitted === v && r.row === String(v) && r.was === String(!v) && r.kept === 'Looker' && !/look=/.test(r.url);
+    check('look: the menu\'s Developer → Prototypes turns the AAA look on (saved, reloaded, kept on this device, the game\'s parts and Luminati\'s too) and off again with nothing of it left, no page errors',
+      on.stored === 'aaa' && all(on, true) && /on: new light/.test(on.says || '') && off.stored === 'classic' && all(off, false) && /off: the picture as it always has been/.test(off.says || '') && errs.length === 0,
+      JSON.stringify({ on, off }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    await ctx.close(); await b.close();
+  }
+}
 // 15c4. Load times (the owner, 2026-11-11: "Load times from town to the main map takes up to 5-6 seconds"): Thornwick's
 // overland built ahead while you stand in the square (world.js prepare) and taken by the trip out; the trip back finds
 // Thornwick set aside and re-attaches it, as does the next trip out the overland, building nothing; and no shader
@@ -1282,7 +1329,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
 // the shadow pass's depth programs compiled at the load, world.js warmOurs: the count once wandered 82 to 83 on the
 // fourth trip, as the order the sun's pass met the casters turned up a depth variant). The fourth trip against the
 // third: into Thornwick, met, with nothing in it not met. A figure met for the first time compiles with it (a skeleton
-// wandering onto the overland on the third trip: 83 → 88), a first meeting, not this check's
+// wandering onto the overland on the third trip: 83 → 88), a first meeting, not this check's: on the fourth (2026-12-25),
+// the two trips are made again, up to twice
 {
   const b = await launch(chromium, 'chromium');
   if (b) {
@@ -1303,12 +1351,13 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       if (!(await settle(1))) return { err: 'Thornwick never built' };
       const ready = await ahead();
       const out = [await trip(), await trip(), await trip(), await trip()];
+      for (let k = 0; k < 2 && out.at(-1).programs !== out.at(-2).programs; k++) out.push(await trip(), await trip());   // (someone met first on the fourth: the same trips again)
       return { ready, out };
     }, 300000 * SLOW);
     await ctx.close(); await b.close();
     const t = trips.out || [];
     check('load times: the overland is built ahead in Thornwick and taken by the trip out; every trip after re-attaches the level set aside (building nothing) and compiles no new shader program, no page errors',
-      !!trips.ready && t.length === 4 && t.every((q) => q.ok) && t[0].to === 'overland' && t[0].last === 'ahead' && t.slice(1).every((q) => q.last === 'kept') && t[3].programs === t[2].programs && errs.length === 0,
+      !!trips.ready && t.length >= 4 && t.every((q) => q.ok) && t[0].to === 'overland' && t[0].last === 'ahead' && t.slice(1).every((q) => q.last === 'kept') && t.at(-1).programs === t.at(-2).programs && errs.length === 0,
       JSON.stringify(trips) + (errs.length ? ' · ' + errs.join(' | ') : ''));
   }
 }
@@ -2059,6 +2108,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
   if (b) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage();
     const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => { if (r.status() >= 400) errs.push(`${r.status()} ${r.url()}`); });
+    // (the rings on the ground: the shipped ones counted by the world; LOOK=aaa: the one draw at everybody's feet, look/figures.js, its instances that carry a side's ring)
+    await p.addInitScript(() => { globalThis.__rings = () => { const W = globalThis.__world3d.world, m = W.stats.rings ? null : W.game.engine.scene.getObjectByName('ember:feet'), r = m && m.visible && m.geometry.attributes.iR; let n = W.stats.rings; if (r) for (let i = 0; i < m.geometry.instanceCount; i++) if (r.array[i * 4 + 3]) n++; return n; }; });
     await p.goto(`${base}/index.html?scene=town&notitle&dev&manual&world=on`);
     await p.waitForFunction(() => typeof globalThis.__frame === 'function', null, { timeout: 60000 * SLOW });
     const built = async (loads) => { for (let i = 0; i < 1200; i++) { if (await p.evaluate((n) => { globalThis.__frame(16); const h = globalThis.__world3d; return !!h && h.state.loads >= n && h.world?.stats.level >= n && !globalThis.__renderer.transiting; }, loads)) return true; await p.waitForTimeout(150); } return false; };
@@ -2068,9 +2119,9 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     // the ground (tools/render3d/ground.js, the owner, 2026-10-31): the ground cover at a quarter of its size, and no
     // floating luminous dots (no camera dust, no firefly, dust or sparkle area); it was checked on the prototype's Thornwick
     const ground = await p.evaluate(() => { const w = window.__game.world, g = globalThis.__emberGround;
-      return { size: g?.size, scaled: g?.scaled, fields: w.groundDetail?.fields?.length ?? 0, dust: !!w.emitters?.dust, areas: (w.areaEmitters || []).map((e) => e.preset) }; });
-    check('render3d: Thornwick\'s ground cover is at a quarter of its size and it has no floating luminous dots (no camera dust, no firefly, dust or sparkle area)',
-      ground.size === 0.25 && ground.scaled > 1000 && ground.fields > 0 && !ground.dust && !ground.areas.some((a) => ['dust', 'fireflies', 'sparkle'].includes(a)), JSON.stringify(ground));
+      return { size: g?.size, scaled: g?.scaled, fields: w.groundDetail?.fields?.length ?? 0, dust: !!w.emitters?.dust, areas: (w.areaEmitters || []).map((e) => e.preset), discs: window.__game.postfx.settings.dof.bokehSprites !== false }; });
+    check('render3d: Thornwick\'s ground cover is at a quarter of its size and it has no floating luminous dots (no camera dust, no firefly, dust or sparkle area, no glint scattered as a disc in the soft bands)',
+      !ground.discs && ground.size === 0.25 && ground.scaled > 1000 && ground.fields > 0 && !ground.dust && !ground.areas.some((a) => ['dust', 'fireflies', 'sparkle'].includes(a)), JSON.stringify(ground));
     // the owner's choice of the Vale's kit pieces (docs/vale-landmarks-proposal.md §8): in Thornwick, its palisade, towers
     // and gatehouse stay cards (from inside, the model shows its shaded face) and the rest of the kit stands in 3D
     const kitTown = await p.evaluate(async () => { const G = window.__game; let kit = 0, wall = 0;
@@ -2095,8 +2146,11 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     // dusk and by night they glow in their own colours, not dark silhouettes (the owner, 2026-11-02)
     const glow = await p.evaluate(() => { const at = (tod) => { globalThis.__tod(tod); for (let i = 0; i < 6; i++) globalThis.__frame(33); const st = globalThis.__world3d.world.stats; return { fig: st.fig, lit: st.lit }; };
       try { return { day: at('day'), dusk: at('dusk'), night: at('night') }; } finally { globalThis.__tod(null); } });
+    // (LOOK=aaa: the same glow by its own light's table, look/light-table.js `fig`: by day the 0.2 × 1.7 under its stronger
+    // sun, by night × 0.8, its moon and the figures' own shader doing the rest)
+    const own = process.env.LOOK ? { day: 0.34, night: 0.8 } : { day: 0.2, night: 0.95 };
     check('render3d: the townsfolk glow in their own colours at dusk and by night as the light falls (world.js figureGlow), and by day are lit by the sky alone',
-      glow.day.fig === 0.2 && glow.dusk.fig >= 0.6 && glow.night.fig >= 0.95 && glow.night.lit < glow.dusk.lit && glow.dusk.lit < glow.day.lit, JSON.stringify(glow));
+      Math.abs(glow.day.fig - own.day) < 1e-6 && glow.dusk.fig >= 0.6 && glow.night.fig >= own.night - 1e-6 && glow.night.lit < glow.dusk.lit && glow.dusk.lit < glow.day.lit, JSON.stringify(glow));
     // the floating stick where the thumb is (the owner's phone, 2026-11-09: with Luminati it showed in the top-left corner,
     // scaled by the tap surface's width, which Luminati's mode never sizes): a drag from (260, 620), the knob drawn under the
     // finger on the overlay (at 1× the old scaling drew it at 0.77× of the touch, (220, 490); on a 3× phone near the corner)
@@ -2242,14 +2296,15 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     await p.evaluate(() => { const s = globalThis.__sim, w = s.world, P = s.state.player;
       const rooms = w.level.rooms.slice().sort((a, b) => Math.hypot(a.cx - P.x, a.cy - P.y) - Math.hypot(b.cx - P.x, b.cy - P.y));
       for (const rm of rooms) { s.commands.push({ type: 'tap', tx: Math.floor(rm.cx), ty: Math.floor(rm.cy) }); let n = 0; while (!s.battle && n < 1200) { s.tick(); n++; } if (s.battle) return; } });
-    let fight = { lit: 0, rings: 0, carry: 0, battle: false, light: 0, focus: 0 };
-    for (let f = 0; f < 600 && !(fight.lit > 100 && fight.rings >= 2 && fight.light && fight.focus); f++) fight = await p.evaluate((F) => {
+    // (fx: the AAA look's own effects, drawn in the world and not in the light plane: LOOK=aaa, look/fx.js)
+    let fight = { lit: 0, fx: false, rings: 0, carry: 0, battle: false, light: 0, focus: 0 };
+    for (let f = 0; f < 600 && !((fight.lit > 100 || fight.fx) && fight.rings >= 2 && (fight.light || fight.fx) && fight.focus); f++) fight = await p.evaluate((F) => {
       const s = globalThis.__sim, foe = s.battle && (s.world.enemies || []).find((e) => e.hp > 0 && !e.dead);
       if (foe && s.focusId !== foe.id) s.commands.push({ type: 'focus', id: foe.id });   // (a tap on a foe: the party set on it)
       globalThis.__frame(16.7); const st = globalThis.__world3d.world.stats;
-      return { lit: Math.max(F.lit, globalThis.__renderer.emiLit), rings: Math.max(F.rings, st.rings), carry: st.carry, battle: !!s.battle, light: F.light || st.light, focus: Math.max(F.focus, st.focus), layers: document.querySelectorAll('#world3d-fx, #world3d-glow').length }; }, fight);
+      return { lit: Math.max(F.lit, globalThis.__renderer.emiLit), fx: F.fx || !!(st.fx && st.fx.cards), rings: Math.max(F.rings, globalThis.__rings()), carry: st.carry, battle: !!s.battle, light: F.light || st.light, focus: Math.max(F.focus, st.focus), layers: document.querySelectorAll('#world3d-fx, #world3d-glow').length }; }, fight);
     check('render3d: a fight in the Old Barrows on Luminati: the blows\' and spells\' light laid over its world in its own render (no page layers), a ring at each fighter\'s feet on its ground, the foe the party is set on marked, the hero\'s light taken, no page errors',
-      inDungeon && fight.battle && fight.lit > 100 && fight.light === 1 && fight.layers === 0 && fight.rings >= 2 && fight.carry === 1 && fight.focus === 1 && errs.length === 0, JSON.stringify(fight) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+      inDungeon && fight.battle && (fight.lit > 100 || fight.fx) && (fight.light === 1 || fight.fx) && fight.layers === 0 && fight.rings >= 2 && fight.carry === 1 && fight.focus === 1 && errs.length === 0, JSON.stringify(fight) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     // the people as models (docs/dungeon-kit-proposal.md §9, the owner's 4b): each figure its variant's KayKit model, built
     // by the bake's own code (figure.js) and compacted (its face's parts merged: the hero 30 meshes → 7 with KayKit's faces,
     // 17 → 7 with the painted head, which comes in fewer parts: so a budget a figure, not a ratio); the models load after
@@ -2269,7 +2324,8 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       ev('frost_nova', 'cast', P.x, P.y, foe.x, foe.y, 3.5, []); ev('turn_undead', 'cast', P.x, P.y, P.x, P.y, 3, []);
       s.bus.emit('windup', { by: foe.id, tid: P.id, heavy: true, bolt: null, boss: false, x: foe.x, y: foe.y, tx: P.x, ty: P.y, wind: 0.38, fly: 0 });
       s.bus.emit('windup', { by: foe.id, tid: P.id, heavy: false, bolt: 'arrow', boss: false, x: foe.x, y: foe.y, tx: P.x, ty: P.y, wind: 0.18, fly: 0.2 });
-      const most = { spells: 0, crystals: 0, frost: 0, warns: 0, lanes: 0, spellLight: 0, dome: 0, blades: 0 }, max = () => { const st = globalThis.__world3d.world.stats; for (const k in most) most[k] = Math.max(most[k], st[k] || 0); };
+      const most = { spells: 0, crystals: 0, frost: 0, warns: 0, lanes: 0, spellLight: 0, dome: 0, blades: 0 }, max = () => { const st = globalThis.__world3d.world.stats; for (const k in most) most[k] = Math.max(most[k], st[k] || 0);
+        if (st.fx) { if (st.fx.ribbons) most.blades = 3; if (st.fx.marks) most.frost = 1; } };   // (LOOK=aaa: Cleave's sweep a ribbon, the frost on the ground a mark)
       for (let i = 0; i < 20; i++) { globalThis.__frame(16.7); max(); }
       ev('frost_nova', 'land', P.x, P.y, foe.x, foe.y, 3.5, [{ id: foe.id, x: foe.x, y: foe.y }]); ev('turn_undead', 'land', P.x, P.y, P.x, P.y, 3, [{ id: foe.id, x: foe.x, y: foe.y }]);
       // (the owner's review: Mend, Bless and Cleave in Luminati's pieces; Shield Wall's dome and Arcane Ward's ring from the state)
@@ -2284,6 +2340,23 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     check('render3d: on Luminati Frost Nova is its ice (crystals standing up, frost on the ground), Turn Undead, Mend and Bless its holy light, Cleave its spectral swords, Shield Wall its ward dome (and Arcane Ward its ring), with spell lights; a heavy blow\'s ring and a shot\'s lane on its ground; all of it gone after',
       looks.most.spells >= 5 && looks.most.dome === 1 && looks.most.blades >= 3 && looks.most.crystals >= 7 && looks.most.frost === 1 && looks.most.spellLight === 1 && looks.most.warns >= 1 && looks.most.lanes >= 1
         && Object.values(looks.after).every((n) => n === 0) && errs.length === 0, JSON.stringify(looks) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    // Quality Low, the phone's own (the AAA evaluation, 2026-12-24): a Firebolt lit nothing in the room there; and the sun's
+    // shadow box the size it's set, by its setter (the field alone was set: a wedge of the view's foot had no shadows)
+    const low = await p.evaluate(() => {
+      const s = globalThis.__sim, P = s.state.player, W = globalThis.__world3d.world, G = W.game, cam = G.lighting.sun.shadow.camera;
+      const lit = () => G.vfxLights._slots.filter((q) => q.handle.light.visible && q.handle.light.intensity > 0.5).length, most = () => { let n = 0; for (let i = 0; i < 6; i++) { globalThis.__frame(16.7); n = Math.max(n, lit()); } return n; };
+      W.settings({ quality: 'low' }); const before = most();
+      s.bus.emit('skill', { id: 'firebolt', at: 'land', cls: 'mage', by: P.id, x: P.x, y: P.y, tid: null, ally: false, tx: P.x + 2, ty: P.y, r: 0, reached: [], crit: false });
+      const blast = most(), shown = G.vfxLights._slots.filter((q) => q.handle.light.visible).length; W.settings({ quality: 'high' });
+      // (where the ground at the screen's corners falls in the box, 1 its edge: the look fits it to the view)
+      const eye = G.engine.camera, y = globalThis.__world3d.world.ground((P.x - globalThis.__world3d.origin.x) / 2, (P.y - globalThis.__world3d.origin.y) / 2); let reach = 0;
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const a = eye.position.clone().set(sx, sy, -1).unproject(eye), z = eye.position.clone().set(sx, sy, 1).unproject(eye); a.lerp(z, (y - a.y) / (z.y - a.y)).project(cam); reach = Math.max(reach, Math.abs(a.x), Math.abs(a.y), Math.abs(a.z)); }
+      return { before, blast, shown, box: [cam.right, G.lighting.shadowExtent], size: [cam.right, cam.top], reach: +reach.toFixed(2) };
+    });
+    // (LOOK=aaa: the box is fitted to the ground in view, look/light.js fit: no one width, but all the view's ground inside it,
+    // and no more of a box than the set one)
+    const boxed = process.env.LOOK ? low.reach > 0.5 && low.reach <= 1 && low.size[0] * low.size[1] <= 34 * 34 : low.box[0] === 34 && low.box[1] === 34;
+    check('render3d: on Quality Low a Firebolt lights the room by the spells\' light, no more effect lights shown than Low\'s two; the sun\'s shadow box as wide as it\'s set (the AAA look\'s fitted round the ground in view)', low.blast > low.before && low.shown === 2 && boxed, JSON.stringify(low));
     // the vermin (GDD v1.58, docs/creatures-proposal.md): the party in the Cutting until a grave rat is up, then frames until
     // it stands as its model, built in code (tools/actor-lab/creatures.js), not a KayKit man
     const rat = await p.evaluate(async () => {
@@ -2293,12 +2366,12 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
       const keep = () => { for (const m of s.state.party) { m.hp = 9999; m.down = false; } };
       let up = false;
       for (let i = 0; i < 20 * 120 && !up; i++) { keep(); s.tick(); up = (s.world.enemies || []).some((e) => e.kind === 'rat' && e.hp > 0); }
-      let st = globalThis.__world3d.world.stats;
-      for (let i = 0; i < 100 && up && !st.modelNames.includes('vermin_rat'); i++) { keep(); globalThis.__frame(16.7); await new Promise((q) => setTimeout(q, 100)); st = globalThis.__world3d.world.stats; }
-      return { room: true, up, names: st.modelNames, figErr: st.figErr, figFailed: st.figFailed };
+      let st = globalThis.__world3d.world.stats, bare = 0;   // (bare: frames with a fighter's ring under nobody, its model and its sheet still being fetched: the AAA evaluation, 2026-12-24)
+      for (let i = 0; i < 100 && up && !st.modelNames.includes('vermin_rat'); i++) { keep(); globalThis.__frame(16.7); st = globalThis.__world3d.world.stats; if (globalThis.__rings() > st.actors + st.culled) bare++; await new Promise((q) => setTimeout(q, 100)); }
+      return { room: true, up, bare, names: st.modelNames, figErr: st.figErr, figFailed: st.figFailed };
     });
-    check('render3d: a grave rat in the Old Barrows\' Cutting stands as its model, built in code (creatures.js), no figure failed (GDD v1.58)',
-      rat.room && rat.up && rat.names.includes('vermin_rat') && !rat.figErr && rat.figFailed === 0 && errs.length === 0, JSON.stringify(rat) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    check('render3d: a grave rat in the Old Barrows\' Cutting stands as its model, built in code (creatures.js), no figure failed (GDD v1.58), and no ring stood under nobody while it came',
+      rat.room && rat.up && rat.bare === 0 && rat.names.includes('vermin_rat') && !rat.figErr && rat.figFailed === 0 && errs.length === 0, JSON.stringify(rat) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     check('render3d: in Thornwick, a tap on a service\'s building as Luminati draws it opens that service',
       Object.keys(doors).length >= 2 && Object.entries(doors).every(([id, got]) => id === got), JSON.stringify(doors));
     check('render3d: the effects\' light respects walls: over a wall\'s top, an effect whose owner is behind it is cut to under half of one in front',

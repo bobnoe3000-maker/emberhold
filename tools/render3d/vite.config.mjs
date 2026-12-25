@@ -11,7 +11,8 @@
 //   · the Japanese and Chinese font slices left out (the game is in English).
 import { defineConfig } from 'vite';
 import { resolve, sep } from 'node:path';
-import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { realpathSync, readdirSync } from 'node:fs';
 
 const LUM = process.env.LUMINATI, OUT = process.env.EMBER_OUT;
 if (!LUM || !OUT) throw new Error('tools/render3d/vite.config.mjs is run by tools/render3d/build.mjs');
@@ -33,6 +34,9 @@ const TAGS = [
   // big-level budgets; no other level has one)
   ['game/World.js', 'this.batching = World.isBigLevel(level) ? { ...BIG_LEVEL_BATCHING } : null;', 'this.batching = World.isBigLevel(level) ? { ...BIG_LEVEL_BATCHING, ...(level.environment?.batching || {}) } : null;'],
 ];
+// (the AAA look, a PROTOTYPE, docs/aaa-look-proposal.md: each part's own tags in look/<part>.tags.mjs, `export default
+// [[file, from, to], …]`, tags as above. What they put in must do exactly what Luminati did while the part is off)
+for (const f of readdirSync(resolve(EMBER, 'look')).filter((n) => n.endsWith('.tags.mjs')).sort()) TAGS.push(...(await import(pathToFileURL(resolve(EMBER, 'look', f)).href)).default);
 const CJK = /^@fontsource\/(?:noto-sans-jp|noto-sans-sc|dotgothic16)\//;
 
 /** @returns {import('vite').Plugin} */
@@ -58,6 +62,7 @@ export default defineConfig({
   base: './',
   publicDir: false,
   plugins: [emberfall()],
+  worker: { format: 'es', plugins: () => [emberfall()] },   // (Luminati's shore bakes in a worker, a bundle of its own: tagged too)
   logLevel: 'warn',
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {

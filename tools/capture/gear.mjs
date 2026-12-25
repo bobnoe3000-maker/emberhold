@@ -1,13 +1,14 @@
 // gear.mjs — the gear sheet (docs/character-look-plan.md §6–8): every piece of gear worn on its class's figure in the
 // game's own preview, a figure a piece, the rest of the class's kit as it sets out. For making and judging the pieces
 // (props.js, gear.js) at the size they're seen in the character window; a back view for what hangs behind (a quiver).
-//   node tools/capture/gear.mjs [--cls fighter,cleric|all] [--slot helm,weapon,…] [--only base,base] [--rarity heirloom] [--back] [--big] [--per 12] [--out dir]
+//   node tools/capture/gear.mjs [--cls fighter,cleric|all] [--slot helm,weapon,…] [--only base,base] [--rarity heirloom] [--back] [--big] [--per 12] [--query look=aaa] [--out dir]
 // → tools/capture/out/gear/sheet-<n>.png (needs the bundle built: node tools/render3d/build.mjs)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { withQuery } from './page.mjs';
 import { BASES, STARTER, STARTER_LOOK } from '../../src/sim/items.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -38,7 +39,7 @@ for (const cls of (CLS === 'all' ? Object.keys(ACTOR) : CLS.split(','))) {
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--max-active-webgl-contexts=32'] });
 const page = await b.newPage({ viewport: { width: 1260, height: 900 }, deviceScaleFactor: 1 });
 page.on('console', (m) => { if (/gear|rror/.test(m.text())) console.log('[page]', m.text()); });
-await page.goto(`${base}/tools/capture/gear.html`);
+await page.goto(withQuery(`${base}/tools/capture/gear.html`, opt('--query', '')));
 if (BIG) await page.addStyleTag({ content: '.c{width:300px}.c canvas{width:300px;height:380px}' });   // (--big: a closer look, four a row)
 await mkdir(OUT, { recursive: true });
 for (let i = 0, n = 0; i < cases.length; i += PER, n++) {

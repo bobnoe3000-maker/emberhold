@@ -7,7 +7,7 @@
 //   the stairs both ways, and each closed chest at a chest's height (0.8 units: the owner, 2026-11-12).
 // A subject passes when at least SEEN of it is in view (the rules: 0.5; a person half behind a corner still reads). Prints
 // each map's subjects, the hidden ones with what hid them, and the totals; exit 1 if any is under the bar (--warn: 0).
-//   node tools/capture/visibility.mjs [dream vale-town fens-town tidemark-town reach-town solmere vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir]
+//   node tools/capture/visibility.mjs [dream vale-town fens-town tidemark-town reach-town solmere vale fens reach heights tidemark barrows-f1 tower-f1 … | all] [--seen 0.5] [--warn] [--json out.json] [--shots dir] [--query a=b]
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -16,7 +16,7 @@ import { chromium } from 'playwright';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const SEEN = +opt('--seen', 0.5), JSON_OUT = opt('--json', ''), SHOTS = opt('--shots', ''), WARN = args.includes('--warn');
+const SEEN = +opt('--seen', 0.5), JSON_OUT = opt('--json', ''), SHOTS = opt('--shots', ''), WARN = args.includes('--warn'), QUERY = opt('--query', '');   // (--query: more of the page's flags, e.g. look=aaa)
 // the maps: a scene, its land, and for a dungeon its site and floor (0 the first)
 export const MAPS = {
   'vale-town': { scene: 'town', region: 'vale' }, 'fens-town': { scene: 'town', region: 'fens' },
@@ -81,7 +81,7 @@ const STAND = () => {
 /** survey one map: its subjects and how much of each is in view @param {string} name */
 export async function survey(page, name) {
   const m = MAPS[name], q = new URLSearchParams({ scene: m.scene, ...(m.region ? { region: m.region } : {}), ...(m.site ? { site: m.site } : {}) });
-  await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}`, { timeout: 120000 });   // (the default 30 s ran out loading a second map on a slow machine)
+  await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}${QUERY ? '&' + QUERY : ''}`, { timeout: 120000 });   // (the default 30 s ran out loading a second map on a slow machine)
   await page.waitForFunction(() => typeof globalThis.__frame === 'function' && !!globalThis.__sim, null, { timeout: 120000 });
   const built = async (n) => { for (let i = 0; i < 1600; i++) { if (await page.evaluate((n) => { globalThis.__frame(16); const h = globalThis.__world3d; return !!h && h.state.loads >= n && h.world?.stats.level >= n && !globalThis.__renderer.transiting; }, n)) return true; await page.waitForTimeout(120); } return false; };
   if (!(await built(1))) return { name, error: 'the world never built' };

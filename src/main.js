@@ -42,7 +42,7 @@ import { screenDirToWorld } from './render/iso.js';
 import { createAudio } from './audio/engine.js';
 import { createListener } from './audio/listen.js';
 import { holdWeather } from './render/weatherfx.js';
-import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg } from './render3d/settings.js';
+import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg, lookAaa, lookPart } from './render3d/settings.js';
 import { createFpsMeter } from './ui/fps.js';
 import { createFrameTest } from './ui/frametest.js';
 import { createAccount, loadOnline } from './net/account.js';
@@ -277,7 +277,8 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
   // (the owner, 2026-12-20: "I want to access this via the dev menu") the ARPG motion prototype (docs/arpg-motion-proposal.md),
   // kept on this device (render3d/settings.js motion); it's read as the page loads, so a change saves the slot and reloads,
   // the URL's own ?motion= dropped so the setting holds
-  motion: { on: motionArpg(), set: async (/** @type {boolean} */ on) => {
+  // (byLook: the AAA look's `life` is built over it, so it's on whatever is stored: its row says so, and stores nothing)
+  motion: { on: motionArpg(), byLook: lookPart('life') && !new URLSearchParams(location.search).get('motion'), set: async (/** @type {boolean} */ on) => {
     if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
     writeGraphics({ motion: on ? 'arpg' : 'classic' });
     const q = new URLSearchParams(location.search);
@@ -292,6 +293,15 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
     const q = new URLSearchParams(location.search);
     if (!q.has('rules')) { location.reload(); return; }
     q.delete('rules'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
+  } },
+  // (a PROTOTYPE, the owner, 2026-12-24) the AAA look (docs/aaa-look-proposal.md), kept on this device as the motion is: its
+  // materials and levels are built as the page loads, so a change saves the slot and reloads, the URL's own ?look= dropped
+  look: { on: lookAaa(), set: async (/** @type {boolean} */ on) => {
+    if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
+    writeGraphics({ look: on ? 'aaa' : 'classic' });
+    const q = new URLSearchParams(location.search);
+    if (!q.has('look')) { location.reload(); return; }
+    q.delete('look'); location.replace(`${location.pathname}${q.size ? `?${q}` : ''}`);
   } },
   devApply: (cmds) => { for (const c of cmds) sim.commands.push(c); sim.tick(); if (!PREVIEW && sim.state.created) writeSlot(SLOT, sim).catch(() => {}); } });
 if (BOOT) cinema.boot(renderer.ready, () => title.open('title'));
@@ -390,7 +400,7 @@ function frame(now) {
   { const h = renderer.takeHitStop(); if (h > 0 && real > holdTo + STOP_GAP) { holdFrom = real; holdTo = real + h * SLOW; if (DEV) { const H = (globalThis.__holds ||= { n: 0, ms: 0 }); H.n++; H.ms += h; } } }   // (dev: counted, for checks)
 
   renderer.holdSky(title.isOpen ? 'dusk' : STAGE ? TOD || 'dusk' : previewPart || TOD);   // the title is always at dusk; the Brightness tray holds its part; play follows the clock
-  if (!cinema.playing) renderer.render(acc / TICK_DT, now);   // the intro covers the world: don't draw it underneath
+  if (!cinema.playing) renderer.render(acc / TICK_DT, now, real);   // the intro covers the world: don't draw it underneath
 }
 // dev manual clock (?dev&manual): the page stops driving frames itself; a capture script calls
 // globalThis.__frame(ms) at exact intervals, so motion traces don't depend on the machine's speed

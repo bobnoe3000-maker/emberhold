@@ -56,7 +56,22 @@ import { setFaceStyle, forgetFace } from './faces.js';
 // (GDD v1.79: every face is the painted head, faces.js paintedFace; ?faces=mesh the 3D parts, as before, for a comparison)
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
+import { lookQuality, lookWater, lookOuter, outerFlat, waterSea } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
+import { look as lookOn, LOOK_ANY } from './look/flags.js';
+import { softSheet } from './look/shore.js';
+import { seaSpit } from './look/groundmath.js';
 import { createShelf } from './shelf.js';
+import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
+import { DEEP, buildDeep, deepQuality, deepTune, deepStats, seaOf } from './look/deep.js';   // (the AAA look's `deep`, a PROTOTYPE: what lies round a dungeon's rooms)
+import { buildTrim, trimHero } from './look/deeptrim.js';
+import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
+import { FIGS, figDress, figArms, figHung, figBody, figPaint, figUniforms, figMake, figDrop, figFrame, figLight, figRing, figFlush, figQuality, figStudio, figTune, figSkip, figStats } from './look/figures.js';   // (the AAA look's people, a PROTOTYPE: ?look=figures; off, none of it runs)
+import { FX, fxWarm, fxBegin, fxHand, fxEnds, fxFrost, fxEnd, fxClear, fxTune, fxStats } from './look/fx.js';   // (the AAA look's `fx`, a PROTOTYPE: ?look=fx)
+import { FXS } from './look/fxskills.js';
+import { planeOf, litBox, cutTo } from './look/fxplane.js';
+import { clothGeo, hangCloth } from './look/banners.js';   // (the AAA look's `life`, a PROTOTYPE: capes, breath, bones; off, none of it runs)
+import { massifs } from './look/massif.js';   // (the AAA look's `land`, a PROTOTYPE: mountains of rock, where convert.js hands them over)
+import { WIND, windCard } from './look/wind.js';   // (and its gust, through the trees, the tufts, the turf and the grain; off, none of it runs)
 
 let ASSETS = '';                                              // (the game's assets/: createWorld's `assets`)
 const FOV = 1;                                                // (degrees: near enough orthographic, see above)
@@ -75,7 +90,7 @@ let game = null, building = null, levelId = 0, dof = 'soft', res = 'sharp', resS
 // shader: 4 in all saved 2.7 ms of 16's, 8 only 0.8); the grade's sharpen, grain and colour fringe off (unseen at play's
 // size). High: all of it as it was.
 let quality = 'high', lampsSet = 0, gradeKeep = null, wispSlots = [];
-const LOW_LAMPS = 3;
+const LOW_LAMPS = LIGHT ? 5 : 3;                              // (the look's light: two more, about a fiftieth of a dungeon's frame in software; the menu's Frame test times them, frametest.js lights3)
 const lampsFor = () => (quality === 'low' ? LOW_LAMPS : MAX_POINT_LIGHTS);
 // The levels set aside on leaving (Luminati's swapLevel `keep`), by their content (levelKey): going back re-attaches
 // one, its programs compiled and its buffers on the GPU, instead of building it again (the owner, 2026-11-11: "Load
@@ -234,12 +249,15 @@ function templateOf(name, def, look = null, lk = '') {
   templates.set(tk, null);
   if (!metaOf.has(name)) json(`${ASSETS}actors/${name}.json`).then((m) => metaOf.set(name, m));
   buildFigure(withLook(def.v, look), { far: false, load: loadModel, faces: async () => cast.faces, lod: 'play' }).then((c) => {   // (the head as play draws it: faces.js LOD)
+    const fig = FIGS ? figDress(c, name, def.v, look) : null;   // (look `figures`: what each vertex is made of, the waist)
     const rest = []; c.root.traverse((b) => { if (b.isBone) rest.push([b, b.position.clone(), b.quaternion.clone(), b.scale.clone()]); });
     poseFigure(c, 'Idle', 0, true);                           // (sized from the heroic idle, as the bake fits it)
     const { box, ppu } = fitPpu(c.root, def.v, def.px);
     for (const [b, p, q, s] of rest) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
-    const cut = compact(c.root, mergeGeometries);              // (once a figure: its copies share the merged parts)
-    templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut });
+    if (fig) figArms(c.root, def.v);
+    const cut = compact(c.root, mergeGeometries, KEEP_APART);              // (once a figure: its copies share the merged parts)
+    if (fig) { figHung(c.root); const B = figBody(c.root); fig.w = B.w; fig.d = B.d; }   // (its one body, for the shadow map and through walls)
+    templates.set(tk, { root: c.root, clips: c.clips, frame: c.frame, creature: c.creature || null, look: c.look || null, ppu, minY: box.min.y, meshes: cut, ...(fig ? { fig } : null) });
   }).catch((e) => { console.warn('[luminati] figure', tk, e); figErr ||= `${tk}: ${e?.message || e}`; templates.set(tk, false); });
   return null;
 }
@@ -251,6 +269,7 @@ const HEAD_SHADOW = typeof location !== 'undefined' && new URLSearchParams(locat
 // the view's frustum, for a figure's sphere (placeFigure): set once a frame from the camera, before the people are stood
 const _frustum = new THREE.Frustum(), _vp = new THREE.Matrix4(), _figSphere = new THREE.Sphere(new THREE.Vector3(), 1);
 let frustumOn = false, figCulled = 0;
+const absent = new Set();                                     // the keys of those this frame neither a model nor a sheet yet: no ring under them
 const figs = new Map();                                       // a figure's key (hybrid.js) → its model, posed
 let figSeen = 0, figNow = 0;   // (figNow: the frame's clock, ms: the sweep goes by time too, v1.146 perf pass: a slow phone's minute was three by frames)
 // the halo round a full cage's soul (figureFor): one additive sprite material, a soft violet disc, made once
@@ -268,11 +287,12 @@ function figureFor(key, name, T) {
   let f = figs.get(key);
   if (f && f.name !== name) { dropFigure(f); figs.delete(key); f = null; }
   if (f) return f;
-  const root = cloneSkinned(T.root), mats = [], meshes = [];
+  const root = cloneSkinned(T.root), mats = [], meshes = [], figU = FIGS ? figUniforms() : null;
   root.traverse((o) => {
     if (!o.isMesh) return;
+    if (o.userData.figOne) { o.onBeforeShadow = freshDepth; return; }   // (look `figures`: the one body, its own material: figures.js)
     meshes.push(o);
-    o.castShadow = !o.userData.face || HEAD_SHADOW; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
+    o.castShadow = (!o.userData.face || HEAD_SHADOW) && !o.userData.figIn; o.receiveShadow = true; o.frustumCulled = false;   // (the head out of the shadow pass: the body's shadow is the figure's)
     o.onBeforeShadow = freshDepth;   // (its depth program at its first shadow draw: freshDepth)
     o.material = o.material.clone();
     // matte, as the atlases are (they're baked unlit): KayKit's sheen took the hero's carry light, a light at the shoulder,
@@ -283,7 +303,8 @@ function figureFor(key, name, T) {
     const own = /Eyes/.test(o.name) || (!!o.userData.glow && !o.material.userData.rarity) || !o.material.emissive;
     if (!own) { o.material.emissive = o.material.map ? new THREE.Color(0xffe9d2) : o.material.color.clone(); if (o.material.map) o.material.emissiveMap = o.material.map; }
     // a compacted face (figure.js compact) is coloured by vertex: its fill is too, or every part of it glowed one white
-    if (!own && o.material.vertexColors) {
+    if (figU && !own) figPaint(o.material, figU, o.material.userData.rarity || 0);
+    else if (!own && o.material.vertexColors) {
       o.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif'); };
       o.material.customProgramCacheKey = () => 'ember-figure-vc';
     }
@@ -299,9 +320,18 @@ function figureFor(key, name, T) {
   const elite = []; root.traverse((o) => { if (/^Elite_/.test(o.name)) elite.push(o); });
   for (const s of souls) { const h = new THREE.Sprite(soulHalo()); h.scale.setScalar(0.9 / Math.max(1e-3, s.scale.x)); h.renderOrder = 2; s.add(h); s.scale.multiplyScalar(1.3); }   // (a halo three times the soul, so a full cage reads at a phone's size)
   f = { name, root, mixer: new THREE.AnimationMixer(root), clips: T.clips, frame: T.frame, creature: T.creature, look: T.look, bones, mats, shines: mats.some((q) => q.shine), yaw: null, key: '', fpos: 0, seen: 0, lit: '', souls, elite, meshes, sh: true,
-    stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null };
+    stack: T.creature === 'furnace' ? stackOf(root) : null, puff: 0, puffN: 0, eye: T.creature === 'pilgrim' ? eyeOf(root) : null, figU };
+  if (FIGS) figMake(f, T);
+  if (ALIVE) lifeMake(f, key);                                       // (look `life`: its cape's cloth, its bones to breathe with)
   game.engine.scene.add(root); figs.set(key, f);
   return f;
+}
+/** (the AAA look's light: its exposure ahead of the tone curve drew the old halo's faint skirt as a flat tan disc with a rim) a lamp's
+ *  halo with no edge to it: amber, a third of the size it was to the eye, gone by the cube of the way out */
+function lampHalo() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), im = g.createImageData(64, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const r = Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31), k = (1 - r) ** 3.4 * 0.34, o = (y * 64 + x) * 4; im.data[o] = 255; im.data[o + 1] = 168; im.data[o + 2] = 78; im.data[o + 3] = Math.round(255 * k); }
+  g.putImageData(im, 0, 0); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 }
 /** a figure let go: out of the scene, with what its copy made for itself, its materials (figureFor clones them) and its
  *  skeletons' bone textures (cloneSkinned makes a skeleton a copy: each a float texture on the GPU, never freed when a
@@ -309,6 +339,8 @@ function figureFor(key, name, T) {
 function dropFigure(f) {
   game.engine.scene.remove(f.root);
   f.mixer.stopAllAction(); f.mixer.uncacheRoot(f.root);
+  if (ALIVE) lifeDrop(f);
+  if (FIGS) figDrop(f);
   for (const q of f.mats) q.m.dispose();
   f.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton?.dispose(); });
 }
@@ -514,8 +546,8 @@ function placeFigure(a, key, dt, camAz) {
     if (frustumOn && f.drawn && !_frustum.intersectsSphere(_figSphere)) { if (f.root.visible) f.root.visible = false; f.seen = figSeen; f.seenAt = figNow; figCulled++; return true; } }
   f.drawn = true;
   // (C5) a figure out of the shadow pass (Solmere's crowd past the nearest few: hybrid.js `shadow: 0`), its meshes' casting
-  // set only when it changes
-  { const sh = a.shadow !== 0; if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW); } }
+  // set only when it changes (and, in the look's light, nobody's while they fade in or out: the shadow stood there before them)
+  { const sh = a.shadow !== 0 && !(LIGHT && a.fade > 0.2); if (f.sh !== sh) { f.sh = sh; for (const o of f.meshes) o.castShadow = sh && (!o.userData.face || HEAD_SHADOW) && !o.userData.figIn; } }
   // played on between the baked frames: the frame Emberlit chose is the floor, the next its ceiling (a walk, stepped by
   // distance, waits there; a figure far off its frame is put back on it)
   if (f.key !== ck) { f.key = ck; f.fpos = fr; }
@@ -525,10 +557,11 @@ function placeFigure(a, key, dt, camAz) {
     f.fpos = c < 1 ? ((p % n) + n) % n : c > n / 2 ? fr : fr + 0.999;
   }
   const a0 = d.from ?? 0, a1 = d.to ?? 1, u = d.once ? a0 + (a1 - a0) * (f.fpos / Math.max(1, n - 1)) : a0 + (a1 - a0) * (f.fpos / n);
-  for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
+  const mo = MOTION && a.mo && !(a.mv && def.moves) ? a.mo : null;
+  const held = ALIVE && lifeHeld(f, a, mo);                     // (look `life`: far down a crowd, posed every other frame)
+  if (!held) for (const [b, p, q, s] of f.bones) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); }
   // facing: the octant's yaw as the bake turns it (135° − 45° a step, its camera at 45°), on the camera's yaw here
   // (?motion=arpg: a.mo.d, the facing as a continuous octant, already turned and eased: render/motion.js)
-  const mo = MOTION && a.mo && !(a.mv && def.moves) ? a.mo : null;
   const want = (135 - 45 * (mo ? mo.d : a.row)) * Math.PI / 180 + camAz - Math.PI / 4;
   if (mo || f.yaw === null || f.seen < figSeen - 1) f.yaw = want;
   else { let df = want - f.yaw; df -= 2 * Math.PI * Math.round(df / (2 * Math.PI)); f.yaw += df * (1 - Math.exp(-dt * 16)); }
@@ -537,31 +570,37 @@ function placeFigure(a, key, dt, camAz) {
   for (const s of f.souls) s.visible = !a.empty;
   for (const s of f.elite) s.visible = !!a.eliteParts;
   // a Vault in flight (src/render/leap.js): its pose, the chop over the jump's legs, on a model that carries the clips
-  if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
+  if (held) { /* the pose it has */ } else if (a.mv && def.moves) poseFigure(f, a.mv.clip, Math.min(0.999, a.mv.t), true, a.mv.legs ? { clip: a.mv.legs.clip, t: Math.min(0.999, a.mv.legs.t) } : null);
   else if (!(mo && poseMotion(f, mo, def.v.model))) { const t0 = DEV_FIGS ? performance.now() : 0; poseFigure(f, d.clip, Math.min(0.999, u), true); if (DEV_FIGS) { oldN++; oldMs += performance.now() - t0; } }
   if (f.mb && (!mo || (a.mv && def.moves))) f.mb.has = false;   // (posed another way this frame: the next motion pose starts from itself)
   const k = (a.cw && meta.cw ? a.cw / meta.cw : 1) * T.ppu / NATIVE_PER_UNIT;
   const L = T.look; if (L) f.root.scale.set(k * L.w, k * L.h, k * L.w); else f.root.scale.setScalar(k);   // (a build's girth, a height's stature)
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
+  if (FIGS && mo && mo.fell > 0.8 && f.fig.bulk > 0.4 && a.role !== 'boss') { const u = Math.min(1, (mo.fell - 0.8) / 0.8); f.root.position.y -= u * u * (3 - 2 * u) * 2.2 * k; }   // (look `figures`: a golem's body goes into the floor at once: it lay four seconds over the fight and what was laid under it)
   if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
+  if (ALIVE) lifeBody(f, mo, ck, dt, held);                     // (look `life`: breath, weight, its own way of standing)
   f.root.updateMatrixWorld(true);
-  if (mo && mo.hk > 0) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (mo && mo.hk > 0 && !held) lookFigure(f, mo);                     // (a townsperson's head turned to the hero going by)
+  if (ALIVE) lifeAfter(f, a, mo, dt, k);                        // (look `life`: its cape, what hangs from its hands, a skeleton coming apart)
+  if (FX) fxHand(f, a, handsOfFig(f));
   if (MOTION || DEV_FIGS) handFigure(f, a);                   // (the weapon hand's tip and grip on the screen: the trails, fx.js)
   if (DEV_FIGS) { f.dbx = a.x; f.dbz = a.z; f.dmo = mo; }       // (dev: where the sim has it and the motion's pose, for tools/capture/motion.mjs)
   // its light: a share of the sprites' self-light, a hit's white flash, a wind-up's ember glow (as the sprites' tint)
   const fl = a.flash || 0, wn = fl ? 0 : Math.round((a.warn || 0) * 20) / 20, op = 1 - (a.fade || 0);
   if (f.stack && op > 0.5) puffStack(f, dt);                   // (Furnace Nine's stack smoke: while it stands, not as it goes out)
   const glow = GLOW_CAP[a.name] !== undefined ? Math.min(figGlow, GLOW_CAP[a.name]) : figGlow;   // (a kind's own ceiling on the night's self-light: GLOW_CAP)
-  const lit = `${glow}|${fl}|${wn}|${op.toFixed(2)}`;
-  if (f.lit !== lit) {
+  if (FIGS) figLight(f, a, { k, fl, wn, op, top: GLOW_CAP[a.name], hit: FX ? 0.6 : 1 });   // (look `figures`: its value against its ground, its edge light, its feet's shadow; the fill below is its shader's)
+  const lit = FIGS ? `${wn}|${op.toFixed(2)}` : `${glow}|${fl}|${wn}|${op.toFixed(2)}`, relit = f.lit !== lit;
+  if (relit) {
     f.lit = lit;
     for (const q of f.mats) {
-      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); q.m.emissiveIntensity = glow * FILL + q.add + fl * 2.6 + wn * 0.9; }
+      if (!q.own) { if (wn) q.m.emissive.copy(q.base).lerp(WARN_EMI, Math.min(1, wn)); else q.m.emissive.copy(q.base); if (!FIGS) q.m.emissiveIntensity = glow * FILL + q.add + fl * HIT_LIT + wn * 0.9; }
       const tr = op < 0.999; if (q.m.transparent !== tr) { q.m.transparent = tr; q.m.needsUpdate = true; } q.m.opacity = op;
     }
   }
   if (f.shines) { const br = 0.75 + 0.25 * Math.sin(performance.now() * 0.0026 + f.root.id);   // (an heirloom's light pulses: gear.js)
-    for (const q of f.mats) if (q.shine) q.m.emissiveIntensity = glow * FILL + q.add * br + fl * 2.6 + wn * 0.9; }
+    for (const q of f.mats) if (q.shine) { if (FIGS) q.m.userData.figAdd.value = q.add * br; else q.m.emissiveIntensity = glow * FILL + q.add * br + fl * HIT_LIT + wn * 0.9; } }
+  if (FX) fxFrost(f, a.st, relit || !!f.shines);
   f.root.visible = true; f.seen = figSeen; f.seenAt = figNow;
   return true;
 }
@@ -578,6 +617,7 @@ const MOTION = (() => {
   if (typeof location === 'undefined') return false;
   const q = new URLSearchParams(location.search).get('motion');
   if (q) return q === 'arpg';
+  if (ALIVE) return true;                                       // (the AAA look's `life` is built over it: src/render3d/settings.js motionArpg, the same rule)
   try { return JSON.parse(localStorage.getItem('emberfall.graphics') || '{}')?.motion === 'arpg'; } catch { return false; }
 })();
 const motionClips = new Map();                                // model → its added clips by name (null while loading)
@@ -596,7 +636,7 @@ function moBufs(f) {
   const N = f.bones.length, upper = new Uint8Array(N);
   f.bones.forEach(([b], i) => { for (let q = b; q; q = q.parent) if (q.name === 'spine') { upper[i] = 1; break; } });
   const byName = new Map(); for (const c of f.clips) byName.set(c.name, c);
-  return (f.mb = { N, upper, byName, acc: new Float32Array(N * 10), tmp: new Float32Array(N * 10), out: new Float32Array(N * 10), from: new Float32Array(N * 10), cut: -1, has: false });
+  return (f.mb = { N, upper, byName, acc: new Float32Array(N * 10), tmp: new Float32Array(N * 10), out: new Float32Array(N * 10), from: new Float32Array(N * 10), cut: -1, has: false, src: false });
 }
 function readBones(f, buf) {
   const B = f.bones; for (let i = 0, o = 0; i < B.length; i++, o += 10) { const b = B[i][0], p = b.position, q = b.quaternion, s = b.scale;
@@ -627,8 +667,10 @@ function poseMotion(f, mo, model) {
   }
   if (first) return false;
   // the crossfade: out of the pose shown when this one began, over mo.fade s
-  if (mo.cut !== M.cut) { if (M.has) M.from.set(M.out); M.cut = mo.cut; }
-  if (M.has && mo.fade > 0 && mo.ft < mo.fade) { const x = Math.max(0, mo.ft / mo.fade), w = x * x * (3 - 2 * x); M.tmp.set(M.acc); M.acc.set(M.from); blendInto(M.acc, M.tmp, w, M.N, null); }
+  // (one made half way through a crossfade has no pose to come out of: it blended out of an empty buffer, all its bones at
+  // nought, and a boss come on was gone for two frames and grew back)
+  if (mo.cut !== M.cut) { if (M.has) { M.from.set(M.out); M.src = true; } M.cut = mo.cut; } if (!M.has) M.src = false;
+  if (M.has && M.src && mo.fade > 0 && mo.ft < mo.fade) { const x = Math.max(0, mo.ft / mo.fade), w = x * x * (3 - 2 * x); M.tmp.set(M.acc); M.acc.set(M.from); blendInto(M.acc, M.tmp, w, M.N, null); }
   M.out.set(M.acc); M.has = true;
   const A = M.acc; for (let i = 0, o = 0; i < M.N; i++, o += 10) { const b = f.bones[i][0]; b.position.set(A[o], A[o + 1], A[o + 2]); b.quaternion.set(A[o + 3], A[o + 4], A[o + 5], A[o + 6]); b.scale.set(A[o + 7], A[o + 8], A[o + 9]); }
   if (f.creature) applyFit(f.root);
@@ -646,6 +688,7 @@ function poseMotion(f, mo, model) {
 // figure's foot point on the screen (through this frame's camera) and the tip's depth toward the camera (units: in front
 // of the body > 0), so the renderer draws a swing's ribbon where the model's blade actually went, not where the atlas's
 // eight baked facings had it. A figure with no held mesh has no slots (the effects keep the atlas's anchors).
+const HIT_LIT = FX ? 0.95 : 2.6;                              // (a hit's white over the figure; under the look's `fx` the cut and the sparks say it, and three struck at once stay three figures)
 const HAND_N = 12, HAND_F = 5;                                // (frames kept; floats a slot a frame: tx, ty, gx, gy, z)
 const _hv = new THREE.Vector3(), _hg = new THREE.Vector3(), _hf = new THREE.Vector3(), _hm = new THREE.Matrix4(), _hb = new THREE.Box3(), _hc = new THREE.Vector3(), _hs = new THREE.Vector3();
 function handsOfFig(f) {
@@ -660,7 +703,8 @@ function handsOfFig(f) {
     _hb.getCenter(_hc); _hb.getSize(_hs);
     const ax = _hs.x >= _hs.y && _hs.x >= _hs.z ? 'x' : _hs.y >= _hs.z ? 'y' : 'z', tip = _hc.clone();
     tip[ax] = Math.abs(_hb.max[ax]) >= Math.abs(_hb.min[ax]) ? _hb.max[ax] : _hb.min[ax];
-    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip });
+    const end = tip.clone(), held = FX ? fxEnds(bone, _hm, tip, end) : null;   // (the longest piece by its own length, not the box round it; and what turns in the hand, a staff kept upright, followed: look/fx.js)
+    slots.push({ name: nm.endsWith('r') ? 'r' : 'l', bone, tip, end, held });
   }
   f.hand = slots.length ? { slots, N: HAND_N, buf: new Float32Array(slots.length * HAND_N * HAND_F), n: 0, i: 0, frame: 0 } : null;
   return f.hand;
@@ -702,7 +746,7 @@ function leanFigure(f, mo) {
 }
 // (dev, localhost: the figures for the motion captures, tools/capture/motion.mjs)
 const DEV_FIGS = typeof location !== 'undefined' && /[?&]dev\b/.test(location.search) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-if (DEV_FIGS) globalThis.__lumFigs = { figs, motion: MOTION, stats: () => ({ samples: moSamples, ms: moMs, oldN, oldMs }) };
+if (DEV_FIGS) globalThis.__lumFigs = { figs, motion: MOTION, stats: () => ({ samples: moSamples, ms: moMs, oldN, oldMs, ...(ALIVE ? { life: lifeStats() } : {}) }) };
 /** the figures not drawn this frame hidden; one unseen for a minute let go */
 function sweepFigures() {
   for (const [k, f] of figs) {
@@ -788,6 +832,7 @@ function kitPiece(e, x, y, z) {
   src.traverse((o) => {
     if (!o.isMesh || o.userData.mask || o.userData.bakeOnly) return;   // (bakeOnly: what the world draws itself, the chapel's water)
     const m = o.userData.glow && glass ? glass : o.material;
+    if (ALIVE && o.userData.cloth) { const key = `cloth|${m.uuid}`; if (!by.has(key)) by.set(key, { m, geos: [], cloth: true }); by.get(key).geos.push(clothGeo(o)); return; }   // (look `life`: a banner in rows, to hang in the wind)
     let geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
     geo.applyMatrix4(o.matrixWorld);
     if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -798,11 +843,11 @@ function kitPiece(e, x, y, z) {
     if (!by.has(key)) by.set(key, { m, geos: [] });
     by.get(key).geos.push(geo);
   });
-  for (const { m, geos } of by.values()) {
+  for (const { m, geos, cloth } of by.values()) {
     const merged = geos.length > 1 ? mergeGeometries(geos) : geos[0];
     if (!merged) continue;
     for (const q of geos) if (q !== merged) q.dispose();
-    const mesh = new THREE.Mesh(merged, m === glass ? m : grade(m)); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
+    const mesh = new THREE.Mesh(merged, m === glass ? m : cloth ? hangCloth(grade(m)) : grade(m)); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
   }
   g.name = `ember:kit:${e.id}`; g.scale.setScalar(KIT_UNIT); KIT_MADE.set(e.id, g);
   const c = g.clone(); c.position.set(x, y, z); return c;
@@ -1630,7 +1675,7 @@ function buildTavern(pieces, ice = false) {
       b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [0.36, 1.9 - L, 0.36], { at: [p.x, y0 + (1.9 - L) / 2, p.z] }); b.box('wood_ashlar', [0.5, 0.16, 0.5], { at: [p.x, y + 1.95, p.z] }); b.box('wood_ashlar', [0.56, 0.22, 0.56], { at: [p.x, y0 + 0.11, p.z] }); });
       b.tinted([1, 1, 1], () => { b.box('wood_verdigris', [0.07, 0.07, 0.6], { at: [p.x, y + 1.82, p.z + 0.36] }); b.box('wood_verdigris', [0.26, 0.04, 0.26], { at: [p.x, y + 1.6, p.z + 0.6] }); b.box('wood_verdigris', [0.28, 0.05, 0.28], { at: [p.x, y + 1.24, p.z + 0.6] }); for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('wood_verdigris', [0.03, 0.36, 0.03], { at: [p.x + ex * 0.11, y + 1.42, p.z + 0.6 + ez * 0.11] }); b.box('wood_verdigris', [0.02, 0.2, 0.02], { at: [p.x, y + 1.72, p.z + 0.6] }); });
       b.box(tavernGlass, [0.18, 0.3, 0.18], { at: [p.x, y + 1.42, p.z + 0.6] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, y + 1.42, p.z + 0.6); hs.scale.setScalar(1.6); loose.push(hs); }
     } else if (p.k === 'bplate' || p.k === 'bwpost' || p.k === 'bslit' || p.k === 'haybay' || p.k === 'sheafstack' || p.k === 'toolrack') {
       // ── the tithe barn's back walls (v1.167, convert.js barnRun; docs/greenwood-plan.md §4a) ──────────────────────────
@@ -1733,7 +1778,7 @@ function buildTavern(pieces, ice = false) {
         for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; b.box('metal', [0.05, 0.9, 0.05], { at: [p.x + Math.cos(a) * 0.32, ly, p.z + Math.sin(a) * 0.32] }); }
       });
       b.box(tavernGlass, [0.44, 0.7, 0.44], { at: [p.x, ly, p.z] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(3.4); loose.push(hs); }
     } else if (p.k === 'barnlamp') {
       // a lantern on an oak post (the barn's lamps): the post on its stone, an iron arm, the lantern hung off it lit
@@ -1747,7 +1792,7 @@ function buildTavern(pieces, ice = false) {
         for (const [du, dv] of [[-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]]) b.box('metal', [0.025, 0.42, 0.025], { at: [p.x + du, ly, p.z + 0.52 + dv] });
       });
       b.box(tavernGlass, [0.17, 0.32, 0.17], { at: [p.x, ly, p.z + 0.52] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z + 0.52); hs.scale.setScalar(1.5); loose.push(hs); }
     } else if (p.k === 'tiltcart') {
       // one of the Cult's carts (Hollin Ford, the barn's cart bay): a plank bed on two big wheels, its shafts down on the
@@ -1872,7 +1917,7 @@ function buildTavern(pieces, ice = false) {
           b.tinted([0.1, 0.08, 0.06], () => b.lathe('metal', [{ y: 0, r: 1.3 }, { y: 0.01, r: 0 }], { segments: 12, at: [p.x, FL + 0.005, p.z], scale: [1, 1, 0.7] }));
         } else {
         b.lathe(greatGlass, [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] });
-        dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+        dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
         { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(5.5); hs.name = 'ember:greatlamp:halo'; loose.push(hs); }
         }
       } else {
@@ -2071,7 +2116,7 @@ function buildTavern(pieces, ice = false) {
       b.box(dockPost, [0.34, 0.3, 0.34], { at: [p.x, FL + 0.15, p.z] });
       b.box(dockPost, [0.12, 0.12, 0.85], { at: [p.x, FL + 2.62, p.z + 0.38] });
       b.box(dockPost, [0.08, 0.5, 0.08], { at: [p.x, FL + 2.38, p.z + 0.2], rot: [0.75, 0, 0] });   // (its brace)
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const h = new THREE.Sprite(dockHalo); h.position.set(p.x, FL + 2.17, p.z + 0.68); h.scale.setScalar(1.9); loose.push(h); }   // (a soft halo in the damp air round the lantern: round 4)
       b.tinted(TAV_IRON, () => { b.box('metal', [0.3, 0.04, 0.3], { at: [p.x, FL + 2.36, p.z + 0.68] }); b.box('metal', [0.32, 0.05, 0.32], { at: [p.x, FL + 1.98, p.z + 0.68] }); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('metal', [0.03, 0.38, 0.03], { at: [p.x + dx * 0.14, FL + 2.17, p.z + 0.68 + dz * 0.14] }); b.lathe('metal', [{ y: 0, r: 0.18 }, { y: 0.12, r: 0.05 }, { y: 0.2, r: 0 }], { segments: 8, at: [p.x, FL + 2.37, p.z + 0.68] }); b.box('metal', [0.02, 0.14, 0.02], { at: [p.x, FL + 2.55, p.z + 0.68] }); });
       b.box(tavernGlass, [0.24, 0.34, 0.24], { at: [p.x, FL + 2.17, p.z + 0.68] });
@@ -2127,6 +2172,7 @@ function buildTavern(pieces, ice = false) {
       const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, TOPY = 1.5;
       b.tinted([1.08, 1.08, 1.1], () => b.box('rampart_wall', sz(q, len, 0.08, 1.06), { at: on(q, 0, TOPY + 0.04, 0.5) }));
       b.tinted([0.95, 0.95, 0.98], () => { for (let t = 0.5; t < len; t += 1.5) b.box('rampart_wall', sz(q, 0.7, 0.46, 0.8), { at: on(q, t - len / 2, TOPY + 0.31, 0.55) }); });   // (round 2: a hand taller)
+    } else if (DEEP && p.k === 'walldrop') {   // (the AAA look's `deep`: its own wall's face, and a town under it)
     } else if (p.k === 'walldrop') {
       // the town wall's face going down from the parapet into the mist: sheer ashlar, a buttress every four tiles, and the
       // mist closing over it from below (a hanging sheet a tile out, clear at the top and thick at the bottom)
@@ -2173,7 +2219,7 @@ function buildTavern(pieces, ice = false) {
       // the roof's parapet shows it), a breath of the walls' mist a little over it
       const PD = 60, W = p.W, D = p.D;
       fleetWater ||= new THREE.MeshStandardMaterial({ color: '#16222e', roughness: 0.32, metalness: 0.1 });
-      const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetWater); sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, p.y, D / 2); sea.receiveShadow = true; sea.castShadow = false; sea.updateMatrixWorld(true); loose.push(sea);   // (loose: whole, no shadow of its own)
+      const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetWater); sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, p.y, D / 2); sea.receiveShadow = true; sea.castShadow = false; if (DEEP) own.push(...seaOf(sea, W + 2 * PD, D + 2 * PD)); sea.updateMatrixWorld(true); loose.push(sea);   // (loose: whole, no shadow of its own)
       fleetHaze ||= new THREE.MeshBasicMaterial({ color: '#3c4a5a', transparent: true, opacity: 0.32, depthWrite: false });
       const haze = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetHaze); haze.rotation.x = -Math.PI / 2; haze.position.set(W / 2, p.y + 1.6, D / 2); haze.castShadow = haze.receiveShadow = false; haze.updateMatrixWorld(true); loose.push(haze);
     } else if (p.k === 'fleethull') {
@@ -2203,7 +2249,7 @@ function buildTavern(pieces, ice = false) {
       // edges (round 3: a hard wedge)
       const PD = 40, W = p.W, D = p.D, GW = W + 2 * PD, GD = D + 2 * PD, c = document.createElement('canvas'); c.width = GW; c.height = GD;   // (round 4: the sheet runs far past the level, thick there: the level's edge showed as a wedge of bare plane)
       const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), img = g2.createImageData(GW, GD);
-      for (let j = 0; j < GD; j++) for (let i = 0; i < GW; i++) { const li = i - PD, lj = j - PD, inl = li >= 0 && lj >= 0 && li < W && lj < D, d = inl ? +p.rows[lj][li] : 9, a = Math.max(0, Math.min(1, (d - 0.6) / 6)) * (p.coast ? (inl ? 0.36 : 0) : 0.62), o = (j * GW + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(255 * a); img.data[o + 3] = 255; }
+      for (let j = 0; j < GD; j++) for (let i = 0; i < GW; i++) { const li = i - PD, lj = j - PD, inl = li >= 0 && lj >= 0 && li < W && lj < D, d = inl ? +p.rows[lj][li] : 9, a = Math.max(0, Math.min(1, (d - 0.6) / 6)) * (p.coast ? (inl ? 0.36 : 0) : lookOn('water') ? 0.24 : 0.62), o = (j * GW + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(255 * a); img.data[o + 3] = 255; }
       g2.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.LinearFilter;
       const mat = dockMist = new THREE.MeshBasicMaterial({ color: p.coast ? COAST_MIST : '#46566a', alphaMap: tex, transparent: true, depthWrite: false }); own.push(mat, tex);   // (the perf pass: a level's own, disposed with it)
       const mist = new THREE.Mesh(new THREE.PlaneGeometry(GW, GD), mat); mist.rotation.x = -Math.PI / 2; mist.position.set(W / 2, DOCK_WL + 0.08, D / 2); mist.updateMatrixWorld(true);
@@ -2212,11 +2258,11 @@ function buildTavern(pieces, ice = false) {
       // (the coast's: the level's own water past its edges, as the Tidemark overland's sea sheet is (seaAir: its material's
       // copy, every uniform the level's, its shore one texel of open deep water), a frame round the level so the water in it
       // isn't laid twice; the perf pass: the coast's sea in tiles to a wide margin cost a third of its triangles)
-      const wm = p.coast ? game?.world?.water?.material : null;
+      const wm = p.coast || lookOn('water') ? game?.world?.water?.material : null;   // (the AAA look's water: a wharf's and a mole's too, where the sea ended in a white line two tiles out and flat mist began)
       if (wm) {
         const fm = wm.clone(); for (const k of Object.keys(wm.uniforms)) fm.uniforms[k] = wm.uniforms[k];
         seaDeep ||= Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 128, 128]), 1, 1), { needsUpdate: true });
-        fm.uniforms.uShore = { value: seaDeep }; fm.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; own.push(fm);
+        fm.uniforms.uShore = { value: seaDeep }; fm.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; waterSea(wm.uniforms, fm.uniforms); own.push(fm);
         const pos = [], y = DOCK_WL, q4 = (x0, z0, x1, z1) => pos.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
         q4(-PD, -PD, W + PD, 0); q4(-PD, D, W + PD, D + PD); q4(-PD, 0, 0, D); q4(W, 0, W + PD, D);
         const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -3222,14 +3268,14 @@ function buildPass(pieces) {
       // a ledge's face down into the cloud: the rock's face, chunks jutting from it, a snow lip along its top, the cloud's
       // veil hanging over its foot a little out from it
       const len = Math.hypot(p.x1 - p.x0, p.z1 - p.z0), q = { n: p.n, x: (p.x0 + p.x1) / 2, z: (p.z0 + p.z1) / 2 }, LOW = -11;
-      bs.box(p.brown ? 'pass_brown' : 'pass_rock', sz(q, len, -LOW, 1.2), { at: on(q, 0, LOW / 2, -p.out * 0.6) });
-      for (let t = 0.4, k = 0; t < len; t += 1.1 + R(k) * 1.2, k++) {
+      if (!p.bare) bs.box(p.brown ? 'pass_brown' : 'pass_rock', sz(q, len, -LOW, 1.2), { at: on(q, 0, LOW / 2, -p.out * 0.6) });
+      if (!p.bare) for (let t = 0.4, k = 0; t < len; t += 1.1 + R(k) * 1.2, k++) {   // (bare: the AAA look's `deep` has the crag, src/render3d/deepland.js ledgeCloud)
         const s = 0.7 + R(k + 3) * 1.1, y = -0.8 - R(k + 5) * 6.5;
         rock(...on(q, t - len / 2, y, p.out * (0.15 + R(k + 7) * 0.25)).map((v, i) => (i === 1 ? y : v)), [s, s * (0.9 + R(k + 9) * 0.8), s * 0.8], (p.seed || 0) + k, { brown: p.brown, yaw: R(k + 11) * 6, flat: 0.15, sink: 0.5, bb: bs });
       }
       b.tinted([1.06, 1.06, 1.08], () => b.box('pass_cap', sz(q, len + 0.1, 0.1, 0.22), { at: on(q, 0, FL + 0.03, p.out * 0.06) }));   // (the snow's lip along the edge: the references' inked line, lit)
       const o = on(q, 0, 0, p.out * 2.0), y0 = -7.5, y1 = 0.35, h2 = len / 2 + 1.5;
-      bs.quad(passVeil, q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
+      if (!p.bare) bs.quad(passVeil, q.n === 'z' ? [[o[0] - h2, y1, o[2]], [o[0] + h2, y1, o[2]], [o[0] + h2, y0, o[2]], [o[0] - h2, y0, o[2]]] : [[o[0], y1, o[2] - h2], [o[0], y1, o[2] + h2], [o[0], y0, o[2] + h2], [o[0], y0, o[2] - h2]], [[0, 1], [1, 1], [1, 0], [0, 0]]);
     } else if (p.k === 'cloud') {
       // the cloud below: a floor of it far down, billowed (a soft noise, tiled), and over the drop a veil by each tile's
       // distance from a ledge (convert.js passDress rows), clear at the edges, thick six out, past the level all cloud
@@ -4440,6 +4486,7 @@ function buildShallows(sh) {
     for (let q = 0; q < 4; q++) { pos.set([x + CORN[q][0], y, z + CORN[q][1]], k * 12 + q * 3); edge[k * 4 + q] = (f >> (q + 1)) & 1 ? 0 : 1; wall[k * 4 + q] = (f >> (q + 5)) & 1; sky[k * 4 + q] = f & 1; refl[k * 4 + q] = c[k * 4 + 3]; }
     idx.set([k * 4, k * 4 + 3, k * 4 + 1, k * 4 + 1, k * 4 + 3, k * 4 + 2], k * 6);
   }
+  if (lookOn('water')) softSheet(pos, edge, wall);   // (the AAA look: its edge a curve)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 12).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setAttribute('aEdge', new THREE.BufferAttribute(edge, 1)); geo.setAttribute('aWall', new THREE.BufferAttribute(wall, 1)); geo.setAttribute('aSky', new THREE.BufferAttribute(sky, 1)); geo.setAttribute('aRefl', new THREE.BufferAttribute(refl, 1));
@@ -4639,6 +4686,8 @@ async function placeEnv(list, region) {
   const at = (id) => { for (let i = 0; i < sets.length; i++) { const m = all[i]?.sprites?.[id]; if (m) return [sets[i], m]; } return null; };
   for (const p of list) {
     if (p.canvas) { standOurs(p); continue; }
+    if (DEEP && p.deeptrim) { const g = buildTrim(game, p.deeptrim.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
+    if (DEEP && p.deep) { const g = buildDeep(game, p.deep); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.arch) { const g = buildArch(p.arch); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.tavern) {
       // (H2: a batch may carry pass pieces, `pass: true`, built as the pass builds them: the Heights' stair foot on its land)
@@ -4652,6 +4701,7 @@ async function placeEnv(list, region) {
     }
     if (p.fleet) { const g = buildTavern(p.fleet.pieces.map((q) => (q.k === 'fleethull' ? { ...q, lit: p.fleet.lit } : q))); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the Seventh Tower's drowned fleet, its lanterns lit or out: hybrid.js)
     if (p.seaMask) { seaMask = p.seaMask; if (seaLv) seaAir(seaLv, seaRegion, true); continue; }
+    if (p.massif) { const g = massifs(p.massif, game.tileMap); game.engine.scene.add(g); envSprites.push(g); continue; }   // (the AAA look's `land`: look/massif.js)
     if (p.magma) { const g = buildMagma(p.magma.cells); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.pass) { const g = buildPass(p.pass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
     if (p.glass) { const g = buildGlass(p.glass.pieces); game.engine.scene.add(g); envSprites.push(g); continue; }
@@ -4669,7 +4719,7 @@ async function placeEnv(list, region) {
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
       // (on the ground round it, not the tile under its middle: the chapel stands in water the converter laid under it)
       // (here: on the ground under its middle alone: a boat moored off a jetty, its deck within three units, sat on the sea floor)
-      const H = (dx, dz) => game.tileMap.getHeight(p.x + dx, p.z + dz), y = p.y ?? (p.here ? H(0, 0) : Math.max(H(0, 0), H(0, 3), H(0, -3), H(3, 0), H(-3, 0)));   // (y: set outright, a piece past the level's edge: the Grace on the sea)
+      const H = (dx, dz) => { const tm = game.tileMap, t = lookOn('water') ? tm.tileAt(Math.floor(p.x + dx), Math.floor(p.z + dz)) : null; return t && !t.stairs && t.type.soft ? t.h : tm.getHeight(p.x + dx, p.z + dz); }, y = p.y ?? (p.here ? H(0, 0) : Math.max(H(0, 0), H(0, 3), H(0, -3), H(3, 0), H(-3, 0)));   // (y: set outright, a piece past the level's edge: the Grace on the sea)
       const g = kitPiece(kit, p.x, y, p.z);
       if (p.ring) { g.userData.ring = p.ring; g.visible = false; ringPieces.push(g); }   // (a region boss's set piece: shown in its window, frame's ringOn)
       game.engine.scene.add(g); envSprites.push(g); continue;
@@ -4684,6 +4734,7 @@ async function placeEnv(list, region) {
       animations: { idle_down: { frames: [{ col: 0, row: 0 }], fps: 1, loop: false } }, name: `ember-env:${p.id}`, dispose() { tex.dispose(); } };
     const s = new Sprite3D(sheet, { ...SPRITE_OPTS, castShadow: false, blobShadow: false });
     s.name = `ember:${set}:${p.id}`; s.userData.sheet = sheet;
+    if (WIND && /^wheat_/.test(p.id)) windCard(s);   // (the AAA look's `land`)
     standAt(s, p.x, p.z, m.h - m.ay, NATIVE_PER_UNIT);
     game.engine.scene.add(s); envSprites.push(s);
     s.update(0, game.engine.camera);
@@ -4832,7 +4883,7 @@ function skyFor(lv, region) {
   skySeasonal = !!(env.season || (env.climate && env.climate !== 'arid'));
   if (G) { if (!gradeOwn) gradeOwn = { ...G }; Object.assign(G, gradeOwn, env.pass ? PASS_GRADE : env.dream ? DREAM_GRADE : region === 'vale' ? VALE_GRADE : ash ? REACH_GRADE : {}); gradeKeep = { sharpen: G.sharpen, grain: G.grain, chromaticAberration: G.chromaticAberration }; applyGrade(); }
   const Bl = game.postfx?.settings?.bloom, Df = game.postfx?.settings?.dof;
-  if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : {}); }
+  if (Bl) { bloomOwn ||= { ...Bl }; Object.assign(Bl, bloomOwn, env.dream ? DREAM_BLOOM : LIGHT_BLOOM); }
   if (Df) { tiltOwn ??= Df.tiltShift; Df.tiltShift = env.dream ? DREAM_TILT : tiltOwn; }
   // (round 6: the grade's saturation is Luminati's weather's, set again from its tuning every frame (Weather.update): the
   // dream's never stuck, and the drained land was only ever our lawn's own colour. The dream's through the tuning; every
@@ -4847,9 +4898,11 @@ function skyFor(lv, region) {
   if (env.climate === 'arid' && !env.interior) { const want = ash ? 'ash' : 'arid'; if (skyShown !== want) { L.setKeyframes(ash ? ASH_KEYFRAMES : ARID_KEYFRAMES); skyShown = want; } }
   if (ash) reachAir();
   if (region === 'vale' && !env.interior && !env.harbour && !env.wet && !env.coast) valeAir();   // (the final pass)
+  if (!env.interior && !env.harbour && !env.wet && !env.coast) lookWater(game.world, region);   // (the AAA look's water)
   if (env.harbour) harbourAir();
   if (env.wet) wetAir(env.wet);
   if (env.coast) coastAir();   // (after the wet's: a sea cave's floor is both, and the sea round it is the coast's)
+  lookOuter(game.world, game.tileMap);                         // (the AAA look's ground: the land round the level in it too)
   seaAir(lv, region);
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
   dreamOn = !!env.dream;
@@ -4945,7 +4998,7 @@ function seaAir(lv, region, masked = false) {
   const edgeWet = (x, z) => { const m = maskAt(x, z); return m === null ? edgeOnly(x, z) : m; };
   seaStat = { flat: 0, hid: 0, kept: 0 };
   // the outer ground under the sea
-  const og = W.outerGround;
+  const og = W.outerGround, beach = lookOn('water');
   if (og && (!og.userData.sea || masked)) {
     og.userData.sea = true;
     const v = new THREE.Vector3(), inv = new THREE.Matrix4();
@@ -4957,9 +5010,10 @@ function seaAir(lv, region, masked = false) {
       for (let i = 0; i < pa.count; i++) {
         v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
         if (!outside(v.x, v.z) || !edgeWet(v.x, v.z)) continue;
-        v.y = Math.min(v.y, wl - 0.9); v.applyMatrix4(inv); pa.setXYZ(i, v.x, v.y, v.z); n++; seaStat.flat++;
+        { const t = beach && tm.tileAt(Math.max(0, Math.min(Wd - 1, Math.floor(v.x))), Math.max(0, Math.min(Dd - 1, Math.floor(v.z)))); v.y = Math.min(v.y, t && t.type.sea ? Math.max(wl - 0.9, seaSpit(wl, Math.hypot(Math.max(0, -v.x, v.x - Wd), Math.max(0, -v.z, v.z - Dd)), v.x, v.z)) : wl - 0.9); } v.applyMatrix4(inv);   // (the look's water: a beach runs on out into the sea, it isn't cut off)
+        pa.setXYZ(i, v.x, v.y, v.z); n++; seaStat.flat++;
       }
-      if (n) { pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); }
+      if (n) { pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); outerFlat(o, tm); }
     });
   }
   // the outer trees over it, tree by tree: the pieces are merged across land and sea (a trunk was left standing in the
@@ -5003,7 +5057,7 @@ function seaAir(lv, region, masked = false) {
   const src = W.water.material, mat = seaMat ||= Object.assign(src.clone(), { userData: { of: src } });
   for (const k of Object.keys(src.uniforms)) mat.uniforms[k] = src.uniforms[k];
   seaDeep ||= Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 128, 128]), 1, 1), { needsUpdate: true });
-  mat.uniforms.uShore = { value: seaDeep }; mat.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) };
+  mat.uniforms.uShore = { value: seaDeep }; mat.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; waterSea(src.uniforms, mat.uniforms);
   seaSheet = new THREE.Mesh(g, mat); seaSheet.name = 'ember:sea'; seaSheet.receiveShadow = true; seaSheet.frustumCulled = false;
   W.root.add(seaSheet);
 }
@@ -5732,6 +5786,7 @@ registerTextureSet((K) => {
     barrow_cutturf: { px: [48, 16], normalScale: 0.8, gen: (s) => cutEarth(s, K, 1131, 4) },
     // its floors: packed earth, a warm umber trodden smooth; worn slabs set in it, earth in their joints
     barrow_earth: { px: [64, 64], normalScale: 0.5, gen: recolor('dirt', P(['#3e3226', '#4c3e30', '#5a4a3a', '#685645', '#766350', '#84705b', '#927d66'])) },
+    barrow_moss: { px: [64, 64], normalScale: 0.6, gen: recolor('grass_dark', P(['#2a2b1c', '#363722', '#43412a', '#524d34', '#625a3e', '#736949'])) },   // (the AAA look's `deep`: deepland.js quietTop)
     barrow_slab: { px: [64, 64], normalScale: 0.7, gen: (s) => barrowSlabs(s, K, P(['#5a554c', '#6a6359', '#787066', '#857d72', '#928a7e', '#9e968a']), P(['#3e3226', '#4c3e30', '#5a4a3a', '#685645', '#766350'])) },
     // the keep: its curtain walls' ashlar, honey-grey in a pale lime mortar; the yard's cobbles, warm and a step lighter
     // than the dungeons' (a yard under the sky); the great hall's limewash and its flags, rushes strewn on them
@@ -6301,11 +6356,12 @@ function lightPass() {
 function setLight(L) {
   if (!L || !L.emi) { light.on = false; return; }
   const words = new Uint32Array(L.emi.buffer, L.emi.byteOffset, L.emi.byteLength >> 2);
-  let any = false; for (let i = 0; i < words.length; i++) if (words[i] & 0x00ffffff) { any = true; break; }
+  let any = false; const lit = FX ? litBox(words, L.w, L.h) : null; if (FX) any = !!lit; else for (let i = 0; i < words.length; i++) if (words[i] & 0x00ffffff) { any = true; break; }
   light.on = any; if (!any) return;
   if (!light.scene) {
     light.scene = new THREE.Scene(); light.cam = new THREE.Camera();
     light.mat = new THREE.ShaderMaterial({ vertexShader: LIGHT_VS, fragmentShader: LIGHT_FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+      ...planeOf(LIGHT_FS),   // (look `fx`: over the picture with its hue kept, not added to it: look/fxplane.js)
       uniforms: { tEmi: { value: null }, uTexel: { value: new THREE.Vector2() }, uRect: { value: new THREE.Vector4() }, uView: { value: new THREE.Vector2() },
         tDepth: { value: null }, uBuf: { value: new THREE.Vector2(1, 1) }, uInvVP: { value: new THREE.Matrix4() }, uKey: { value: new THREE.Vector4() }, uFloor: { value: 1.2 } } });   // (the floor of our levels is 1: convert.js GROUND_Y)
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0], 3)); geo.setIndex([0, 2, 1, 1, 2, 3]);
@@ -6321,6 +6377,7 @@ function setLight(L) {
   light.tex.needsUpdate = true;
   light.mat.uniforms.uRect.value.set(L.x, L.y, L.w * L.px, L.h * L.px);
   light.mat.uniforms.uView.value.set(innerWidth, innerHeight);
+  if (lit) cutTo(light.scene.children[0], lit, L.w, L.h);
   light.keyed = !!L.key;
   if (L.key) light.mat.uniforms.uKey.value.set(L.key.base, L.key.step, L.key.origin, 1);
 }
@@ -6393,6 +6450,7 @@ function dropDepthPrimer() { if (depthPrimer) { depthPrimer.dispose(); depthPrim
 async function warmOurs() {
   if (!game?.engine) return;
   const t0 = performance.now();
+  if (FX) fxWarm(game, quality);
   try {
     await game._compileScene();
     const tc = performance.now();
@@ -6412,7 +6470,10 @@ async function warmOurs() {
 // programs once, three.js seeing the change
 function applyQuality() {
   const R = game?.engine?.renderer; if (!R) return;
-  const t = quality === 'low' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
+  if (LIGHT) lightQuality(quality);
+  if (DEEP) deepQuality(quality);
+  if (FIGS) figQuality(quality, figs.values());
+  const t = quality === 'low' && !LIGHT ? THREE.BasicShadowMap : THREE.PCFShadowMap;   // (the look's light: one bilinear tap on low, look/light.js)
   if (R.shadowMap.type !== t) {
     R.shadowMap.type = t; R.shadowMap.needsUpdate = true;
     game.engine.scene.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) m.needsUpdate = true; });
@@ -6436,11 +6497,16 @@ function lampsTo(n) {
   if (w) { w._sharedPool = np; w._wireLights(); }
   old.dispose();
 }
+/** a fire landing's light (renderer.js blasts) on one of the effect lights */
+const blastOn = (l, b, lamps) => l.set(b.x, game.tileMap.getHeight(b.x, b.z) + 1.6, b.z, { color: [2.0, 0.95, 0.32], intensity: 9 * b.k / (lamps ?? 1), distance: 7, decay: 1.6, flicker: 0.25 });
 // of the effect lights, Low shows the hero's wisp and the spells' light (wispSlots: theirs, found as they're taken); the
 // blast's flash and the spare go dark (each still taken and set: unseen)
 function showWisps() {
   const S = game?.vfxLights?._slots; if (!S) return;
-  for (const sl of S) sl.handle.light.visible = quality !== 'low' || wispSlots.includes(sl);
+  // (before they're taken, the two that will be, the first and the third: else a page on Low with the look on built every lit program for nine
+  // lights, then five, then seven)
+  const own = wispSlots.length || !LOOK_ANY ? wispSlots : [S[0], S[2]];
+  for (const sl of S) sl.handle.light.visible = quality !== 'low' || own.includes(sl);
 }
 const loaned = () => new Set((game?.vfxLights?._slots || []).filter((sl) => sl.loan));
 
@@ -6479,6 +6545,7 @@ async function boot(level) {
   let pool = null;
   Object.defineProperty(game, 'lightPool', { configurable: true, enumerable: true, get: () => pool,
     set: (v) => { pool = v || pool || (game.lighting ? new LightPool(game.lighting, [], { size: (lampsSet = lampsFor()), fixed: true }) : null); } });
+  if (LOOK_ANY) { let v = game.vfxLights; Object.defineProperty(game, 'vfxLights', { configurable: true, enumerable: true, get: () => v, set: (q) => { v = q; showWisps(); } }); }   // (their count settled before anything is compiled)
   await game.init(() => {});
   if (game.audio) game.audio.muted = true;                    // (the game has its own sound: src/audio/)
   game._updatePlayCamera = () => {};                          // (the camera is the game's: placeCamera)
@@ -6496,7 +6563,7 @@ async function boot(level) {
     }
     return Promise.resolve(undefined);
   };
-  game.engine.events.on('lateUpdate', () => { if (game) placeCamera(); });
+  game.engine.events.on('lateUpdate', () => { if (game) { placeCamera(); if (LIGHT) lightFit(game, cam.y); } });
   // underground, the ambient is the game's (convert.js ambientOf), laid over the palette's after it updates
   game.engine.events.on('update', gradeByHour);
   game.engine.events.on('update', () => {
@@ -6504,7 +6571,12 @@ async function boot(level) {
     L.hemi.color.setRGB(a.sky[0], a.sky[1], a.sky[2]); L.hemi.groundColor.setRGB(a.ground[0], a.ground[1], a.ground[2]); L.hemi.intensity = a.i;
     if (L.sun) L.sun.intensity *= a.sun;
   });
-  if (game.lighting) game.lighting._shadowExtent = Math.max(game.lighting._shadowExtent || 22, 34);   // (the view is wider than Luminati's: shadows reach the screen's top)
+  // (the sun's shadow box, wide enough for the phone's whole view: Luminati's 26 stopped short of the screen's top and foot.
+  // By the setter, which sizes the shadow's camera: till 2026-12-24 the field alone was set, so the box stayed at 26,
+  // pushed off up the screen as if it were 34, its shadows gone from a wedge at the foot by day, and its texels
+  // snapped to a grid that wasn't theirs)
+  if (game.lighting) game.lighting.shadowExtent = 34;
+  if (LIGHT) game.engine.events.on('update', () => lightFrame(game, frameAmbient));   // (after both: the key, the fill and the tone over the hour's)
   api.settings({});   // (what the menu set before the game was up: the shadows' edges, the resolution; a level swap applies them again)
 }
 function hidePlayer() {
@@ -6546,7 +6618,7 @@ const CAGE_GOLD = [255, 200, 96], CAGE_HOT = [255, 240, 190];   // (the Tithe-Re
 const TWO_SIDED = new Set(['wave', 'shard']);   // (built here, their winding not three's: drawn from either side)
 function groundMesh(kind, n) {
   const p = groundPools[kind];
-  while (p.length <= n) { const m = new THREE.Mesh(GEO[kind], groundMat()); if (TWO_SIDED.has(kind)) m.material.side = THREE.DoubleSide; m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; game.engine.scene.add(m); p.push(m); }
+  while (p.length <= n) { const m = new THREE.Mesh(GEO[kind], groundMat()); if (TWO_SIDED.has(kind)) m.material.side = THREE.DoubleSide; m.rotation.x = -Math.PI / 2; m.renderOrder = FX && (kind === 'wrim' || kind === 'crim') ? 7 : 2; m.visible = false; game.engine.scene.add(m); p.push(m); }
   return p[n];
 }
 function placeGround(m, x, z, r, col, a) {
@@ -6679,7 +6751,7 @@ const LIFE = { body: [0.32, 0.85, 0.1], core: [0.75, 1.65, 0.25] }, WARD = [0.45
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)), clamp01 = (u) => (u < 0 ? 0 : u > 1 ? 1 : u);
 /** a crystal's eruption (IceSpellFx riseAt): up to 1.15 at 55 % of its rise, settling to 1 */
 const riseAt = (u) => (u <= 0 ? 0 : u < 0.55 ? 1.15 * (1 - (1 - u / 0.55) ** 3) : u < 1 ? 1.15 - 0.15 * smooth((u - 0.55) / 0.45) : 1);
-let SK = null, spellLight = null;
+let SK = null, spellLight = null, spellLit = false;   // (spellLit: a spell holds its light this frame)
 const spellLive = new Map(), qp = {}, camDir = new THREE.Vector3();
 function spellKit() {
   if (SK || !game?.engine) return SK;
@@ -6784,6 +6856,7 @@ function placePitch(list, K, H, vx, vz) {
 }
 /** the frame's spells: start, animate, end @param {any[]} spells @param {number} dt @param {number} [lamps] @param {boolean} [fight] @param {any[]} [hazards] */
 function placeSpells(spells, dt, lamps, fight, hazards) {
+  spellLit = false;
   if (!SK && !fight && !spells.length) return;                // (made as the first fight starts: warmed before anyone casts)
   const K = spellKit(); if (!K) return;
   if (K.warmN > 0 && --K.warmN === 0) { K.crystals.unwarm(); K.frost.unwarm(); K.dome.unwarm(); K.blades.unwarm(); K.rocks.unwarm(); K.bells.unwarm(); K.quads.free(K.warmQuad); }
@@ -6795,8 +6868,12 @@ function placeSpells(spells, dt, lamps, fight, hazards) {
     let rec = spellLive.get(S.key);
     if (!rec) { rec = { crystals: [], quads: [], gf: -1, landed: false, seed: (S.seed >>> 0) % 8192 }; spellLive.set(S.key, rec); }
     const L = S.land;                                         // s since it landed (null: still being cast)
+    if (FX && FXS[S.id]) { const lt = FXS[S.id](S, rec, L, K); if (lt && (!light || lt.k > light.k)) light = lt; continue; }   // (the AAA look's own: look/fxskills.js)
     if (S.id === 'frost_nova') {
-      if (rec.gf < 0) rec.gf = K.frost.add({ x: S.tx, z: S.tz, radius: Math.max(0.6, Math.min(7, S.r)), seed: rec.seed + 1 });
+      // (laid as it's cast, under the foe it's thrown at; he walks through the wind-up and it bursts where he's got to, so
+      // it's laid again there, a third of a tile off or more: a patch is painted over six frames)
+      if (L != null && !rec.landed && rec.gf >= 0 && Math.hypot(S.tx - rec.gx, S.tz - rec.gz) > 0.17) { K.frost.free(rec.gf); rec.gf = -1; }
+      if (rec.gf < 0) { rec.gf = K.frost.add({ x: S.tx, z: S.tz, radius: Math.max(0.6, Math.min(7, S.r)), seed: rec.seed + 1 }); rec.gx = S.tx; rec.gz = S.tz; }
       if (L != null && !rec.landed) {                         // the eruption: a ring round the edge, one under each foe taken
         rec.landed = true; rec.spikes = [];
         const N = 7;
@@ -6909,8 +6986,9 @@ function placeSpells(spells, dt, lamps, fight, hazards) {
   }
   for (const [key, rec] of spellLive) if (!seen.has(key)) { freeSpell(rec); spellLive.delete(key); }
   { const lt = placePitch(hazards, K, H, vx, vz); if (lt && (!light || lt.k > light.k)) light = lt; }
+  spellLit = !!(light && light.k > 0.02);
   if (spellLight) {
-    if (light && light.k > 0.02) spellLight.set(light.x, H(light.x, light.z) + 1.4, light.z, { color: light.color, intensity: 2.6 * light.k / (lamps ?? 1), distance: 6.5, decay: 1.5, flicker: 0.08 });
+    if (spellLit) spellLight.set(light.x, H(light.x, light.z) + 1.4, light.z, { color: light.color, intensity: 2.6 * light.k / (lamps ?? 1), distance: 6.5, decay: 1.5, flicker: 0.08 });
     else spellLight.off();
   }
   if (K.domeOf && !spellLive.has(K.domeOf.key)) { K.dome.hide(); K.domeOf = null; }
@@ -7172,6 +7250,11 @@ function levelKey(o) {
 /** our art's list as a key: what stands where (a chest opened is another prop's canvas, an id of its own: hybrid.js) */
 const envKeyOf = (list) => levelKey(list.map((q) => [q.id, q.x, q.z, q.prop || '', q.arch ? 1 : 0, q.tavern ? q.tavern.pieces.length : 0, q.fleet ? (q.fleet.lit ? 1 : 2) : 0, ...(q.dream ? [q.dream.pieces.length] : [])]));
 
+/** (for the captures: tools/capture/page.mjs) what the scene is still fetching or building: the level, the people's models
+ *  and the sheets that stand in for them meanwhile, our art's cards; empty once everyone asked for is drawn as he is */
+const waitingFor = () => [...(loading ? ['level'] : []), ...[templates, atlases, envFrames, motionClips].flatMap((m) => [...m].filter(([, v]) => v === null).map(([k]) => k)),
+  ...[...templates].filter(([k, v]) => v && !metaOf.has(k.split('#')[0])).map(([k]) => k)];
+
 /** the frame's API, for src/render3d/hybrid.js */
 const api = {
   ready: false,
@@ -7191,6 +7274,9 @@ const api = {
   },
   /** (for checks) Luminati's game */
   get game() { return game; },
+  get light() { return LIGHT ? lightStats(game) : null; },
+  get deep() { return DEEP ? deepStats() : null; },
+  get figs() { return FIGS ? figStats(figs.values()) : null; },   // (for checks: look/figures.js)
   /** (for checks: the load times) Luminati's last level swap (ms), three.js's compiled programs and what's on the GPU, and
    * the last warm-up of our art in a level built (warmOurs: ms in all, ms compiling, the depth variants primed) */
   loadStats() {
@@ -7238,6 +7324,7 @@ const api = {
         inside = !!lv.environment?.interior;
         api.settings({ dof });
         skyFor(lv, region);
+        if (LIGHT) lightPlace(lv.environment || {}, region);
       }
       let warm = true;
       if (id === levelId && back && back.envKey === envKey) {   // its art as it was: stood back in
@@ -7279,6 +7366,10 @@ const api = {
       resSet = res;
     }
     if (o.bright > 0) bright = o.bright;
+    if (DEEP && o.deep) deepTune(o.deep);
+    if (FIGS && o.fig) figTune(o.fig);
+    if (FX && o.fx) fxTune(o.fx);
+    if (LIGHT && o.light) lightTune(o.light);   // (look-dev: look/light-table.js's rows, live)
     if (o.figLit > 0) FIG_LIT = o.figLit;
     if (o.carryUp > 0) CARRY_UP = o.carryUp;
     if (o.carryGain > 0) CARRY_GAIN = o.carryGain;
@@ -7291,9 +7382,12 @@ const api = {
     // of the height, the blur building from nothing at the band's edge to tiltShift at the screen's), its blur by depth off
     // (a focus range wider than any view: before, 16 units in focus softened the far roofs and near hedges wherever they
     // stood on screen); 'off': everything sharp (none underground: the rooms below the one in view held their fires as
-    // blurred orbs over the HUD)
-    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15 });
+    // blurred orbs over the HUD). No bokeh discs (bokehSprites): Luminati scatters each small highlight in the soft bands as
+    // a glowing ball the size of a head, every glint of the Fens' water and every far window; the owner's rule is no
+    // floating luminous dots, and they were two draws of some 131,000 points
+    if (S?.dof) Object.assign(S.dof, { enabled: dof !== 'off' && !inside, focusRange: 1e4, tiltShift: 0.45, tiltCenter: 0.5, tiltWidth: 0.7, tiltFeather: 0.15, bokehSprites: false });
     if (o.quality === 'high' || o.quality === 'low') quality = o.quality;
+    lookQuality(quality);
     applyQuality();
   },
   /**
@@ -7327,17 +7421,21 @@ const api = {
     if (game.lighting?.settings) { game.lighting.settings.fogMul = 1 + 0.6 * (f.fog || 0); game.lighting.settings.pointLightMul = f.ambient?.lamps ?? 1; }   // (the sim's fog: the air a little thicker, Emberlit's overlay drifting its banks over it; underground, the lamps the game's)
     if (f.hero && game.player) { hidePlayer(); game.player.position.set(f.hero[0], game.tileMap.getHeight(f.hero[0], f.hero[1]), f.hero[1]); }
     // the people: as models (placeFigure), or each atlas's pool filled in the order drawn; the rest hidden
-    figGlow = figureGlow();
+    figGlow = LIGHT ? lightGlow(figureGlow()) : figureGlow();
     const used = new Map(), camera = game.engine.camera, order = new Map();
-    figSeen++; figNow = performance.now(); figCulled = 0;
+    figSeen++; figNow = performance.now(); figCulled = 0; absent.clear();
+    if (FX) fxBegin(game, { dt: f.dt, quality, ppu: f.ppu, warns: f.warns || [], tells: f.tells || [], hero: f.hero });
     camera.getWorldDirection(_camDir); const camAz = Math.atan2(-_camDir.x, -_camDir.z);
     camera.updateMatrixWorld(); _vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frustum.setFromProjectionMatrix(_vp); frustumOn = !!camera.projectionMatrix;
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
+    if (DEEP) trimHero(inside ? f.hero || null : null, cam.y);
+    if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles, dry: !/rain|storm/.test(f.weather || '') });
+    if (FIGS) figFrame({ game, dt: Math.max(0, Math.min(0.1, f.dt || 0)), deep: inside, wisp: wispSlots[0]?.handle });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)
       if (!a.far && placeFigure(a, a.key ?? `${a.name}#${nth}`, Math.max(0, Math.min(0.1, f.dt || 0)), camAz)) continue;
-      const A = atlas(a.name); if (!A) continue;
+      const A = atlas(a.name); if (!A) { if (a.key != null) absent.add(a.key); continue; }
       const k = a.cw ? a.cw / A.meta.cw : 1, sheet = a.far ? farSheetOf(A, k) : sheetOf(A, k), n = used.get(sheet) || 0; used.set(sheet, n + 1);
       const s = a.far ? bitFor(sheet, n) : spriteFor(sheet, n);
       s.visible = true;
@@ -7364,7 +7462,8 @@ const api = {
     puffCity(Math.max(0, Math.min(0.1, f.dt || 0)));   // (Solmere's chimneys: round 2)
     // the fight's ground
     const nk = { ring: 0, disc: 0, rim: 0, focus: 0, wfill: 0, wrim: 0, lane: 0, cone: 0, crim: 0, thin: 0, band: 0, wave: 0, shard: 0 };
-    for (const r of f.rings || []) placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a);
+    for (const r of f.rings || []) if (r.who == null || !absent.has(r.who)) { if (FIGS) figRing(r); else placeGround(groundMesh('ring', nk.ring++), r.x, r.z, 1, r.col, r.a); }   // (none under nobody)
+    if (FIGS) figFlush();
     if (f.mark) { const m = groundMesh('focus', nk.focus++); placeGround(m, f.mark.x, f.mark.z, 1, [255, 226, 150], 0.7 + 0.2 * Math.sin(focusSpin * 4)); m.rotation.z = focusSpin; focusSpin += (f.dt || 0) * 0.9; }
     // (G5, the art pass's round 2: in the fight the cages read as dressing and his shields not at all) the Tithe-Reeve's
     // arrears: a gold ring on the floor at each soul-cage still shut, where one of the company stands to open it, filling as
@@ -7581,7 +7680,7 @@ const api = {
       for (const rec of spellLive.values()) if (SK) freeSpell(rec);
       spellLive.clear();
       if (SK) for (const rec of pitchLive.values()) for (const q0 of [...rec.quads, rec.embers, rec.splash, rec.smoke]) SK.quads.free(q0);
-      pitchLive.clear();
+      pitchLive.clear(); if (FX) fxClear(SK && SK.crystals);
     }
     if (carryLight && f.hero) {
       const k = Math.max(0, Math.min(1, f.carry ?? 0)), hx = f.hero[0] + 0.35, hz = f.hero[1] + 0.35;
@@ -7598,11 +7697,15 @@ const api = {
     if (blastLight) {
       const b = f.blast;
       const eye = gazeFlare > 0.01 ? pilgrimEye() : null;
-      if (b && b.k > 0.01) blastLight.set(b.x, game.tileMap.getHeight(b.x, b.z) + 1.6, b.z, { color: [2.0, 0.95, 0.32], intensity: 9 * b.k / (f.ambient?.lamps ?? 1), distance: 7, decay: 1.6, flicker: 0.25 });
+      if (b && b.k > 0.01) blastOn(blastLight, b, f.ambient?.lamps);
       else if (eye) blastLight.set(eye.x, eye.y, eye.z, { color: [2.0, 1.05, 0.4], intensity: 12 * gazeFlare / (f.ambient?.lamps ?? 1), distance: 9, decay: 1.4, flicker: 0.1 });   // (the gaze's flare: the eye lights the ground round him as it burns, v1.147)
       else blastLight.off();
     }
     placeSpells(f.spells || [], f.dt || 0, f.ambient?.lamps, !!(f.rings && f.rings.length), f.hazards);
+    if (FX) { const l = fxEnd({ ev: f.fxev, bolts: f.bolts, holds: f.holds }, SK && SK.crystals); if (l && spellLight && !spellLit) spellLight.set(l.x, game.tileMap.getHeight(l.x, l.z) + 1.2, l.z, { color: l.color, intensity: 2.6 * l.k / (f.ambient?.lamps ?? 1), distance: 5, decay: 1.5, flicker: 0 }); }   // (a blow's own flash, where no spell holds the light)
+    // (Low keeps the blast's own light dark, showWisps: a Firebolt lit nothing on the phone. The spells' light, lit on Low
+    // and a fire landing's to borrow while no spell holds it: the same lights a pixel as before)
+    if (quality === 'low' && spellLight && !spellLit && f.blast && f.blast.k > 0.01) blastOn(spellLight, f.blast, f.ambient?.lamps);
     for (const g of ringPieces) g.visible = g.userData.ring === (f.ringOn || null);
     if (magmaMats.length) { magmaT += Math.min(0.1, f.dt || 0); for (const m of magmaMats) if (m.userData.u) m.userData.u.value = magmaT; }
     if (wetMats.length) { wetT += Math.min(0.1, f.dt || 0); for (const m of wetMats) if (m.userData.u) m.userData.u.value = wetT; }
@@ -7668,6 +7771,7 @@ const api = {
     for (const p of pools.values()) for (const q of p) skip.add(q);
     for (const q of beastPool) if (q) skip.add(q);
     for (const k of Object.keys(groundPools)) for (const m of groundPools[k]) skip.add(m);
+    if (FIGS) figSkip((o) => skip.add(o));
     const walk = (o) => {
       if (skip.has(o) || !o.visible) return;
       if (o.parent && o.parent.shadowProxy === o) return;
@@ -7698,8 +7802,8 @@ const api = {
   ground(x, z) { return game?.tileMap ? game.tileMap.getHeight(x, z) : null; },
   get stats() {
     const shown = (k) => groundPools[k].filter((m) => m.visible).length;
-    return { bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
-      programs: game?.engine?.renderer?.info?.programs?.length ?? null };
+    return { ...(FX ? { fx: fxStats() } : {}), bits: [...pools.entries()].filter(([sh]) => sh.name === 'ember-bit').reduce((n, [, p]) => n + p.filter((s) => s.visible).length, 0), water: WATER.mesh && WATER.mesh.visible ? WATER.mesh.count : 0, fig: figGlow, lit: Math.round(figLit * 100) / 100, beasts: beastPool.filter((s) => s?.visible).length, light: light.on ? 1 : 0, lightDepth: light.on && light.keyed && game?.postfx?.depthTexture ? 1 : 0, rings: shown('ring'), hazards: shown('disc'), warns: shown('wrim'), lanes: shown('lane'), pans: panPool.filter((m) => m.visible).length, spells: spellLive.size, dome: SK && SK.domeOf ? 1 : 0, blades: SK ? SK.blades.count - (SK.warmN > 0 ? 2 : 0) : 0, crystals: SK ? SK.crystals.count - (SK.warmN > 0 ? 1 : 0) : 0, frost: SK ? SK.frost.count - (SK.warmN > 0 ? 1 : 0) : 0, spellLight: spellLight && SK ? 1 : 0, focus: shown('focus'), carry: carryLight ? 1 : 0, level: levelId, actors: [...pools.values()].reduce((n, p) => n + p.filter((s) => s.visible).length, 0) + [...figs.values()].filter((q) => q.root.visible).length, models: [...figs.values()].filter((q) => q.root.visible).length, far: [...farSheets].reduce((n, sh) => n + (pools.get(sh) || []).filter((q) => q.visible).length, 0), culled: figCulled, shadowless: [...figs.values()].filter((q) => q.root.visible && !q.sh).length, modelNames: [...new Set([...figs.values()].filter((q) => q.root.visible).map((q) => q.name))], figErr, figFailed: [...templates.values()].filter((t) => t === false).length, pr: game?.engine?.pixelRatio ?? null, dpr: devicePixelRatio || 1, modelMeshes: [...templates.values()].filter(Boolean).map((t) => t.meshes.after).reduce((a, b) => a + b, 0), modelMeshesBefore: [...templates.values()].filter(Boolean).map((t) => t.meshes.before).reduce((a, b) => a + b, 0), figures: FIGURES, atlases: atlases.size, env: envSprites.length, sky: skyShown, city: cityStats, sea: seaStat, ours: envSprites.filter((q) => q.name.startsWith('ember:prop:')).length,
+      programs: game?.engine?.renderer?.info?.programs?.length ?? null, waiting: waitingFor() };
   },
 };
 /**
@@ -7798,10 +7902,12 @@ export function createPreview(canvas, o) {
         if (o2.bare && v.gear) v.gear = { ...v.gear, helm: null };
         const fig = await buildFigure(v, { far: false, load: loadModel, faces: async () => cast.faces });
         if (dead || n !== wantN) return false;
+        if (FIGS) { figDress(fig, actor, def.v, { appearance: look }); }
         // matte, as in play (figureFor): KayKit's sheen on a dark skin caught every curve of the face as a pale blotch
         fig.root.traverse((q) => { if (q.isMesh && q.material && q.material.isMeshStandardMaterial) { q.material.metalness = 0; q.material.roughness = Math.max(q.material.roughness ?? 1, 0.92); } });
         poseFigure(fig, 'Idle', 0, true);
         const box = new THREE.Box3(); fig.root.updateMatrixWorld(true); fig.root.traverse((q) => { if (q.isMesh && q.visible) box.expandByObject(q); });
+        if (FIGS) { figArms(fig.root, def.v); figStudio(fig); }
         const L = fig.look || { w: 1, h: 1 }, h0 = box.max.y - box.min.y, cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
         const pin = new THREE.Group(); pin.add(fig.root); fig.root.position.set(-cx, -box.min.y, -cz); pin.scale.set(L.w, L.h, L.w);   // (a build's girth, a height's stature: framed for the average, so a tall one stands taller)
         const h = h0 * 1.06;
@@ -7844,8 +7950,10 @@ export async function renderPortrait(actor, look = null, o = {}) {
   const c = await json(`${ASSETS}models/cast.json`); if (c && !cast) cast = c;
   const def = c && c.actors[actor]; if (!def) return null;
   const fig = await buildFigure(withLook(def.v, look), { far: false, load: loadModel, faces: async () => cast.faces });
+  if (FIGS) figDress(fig, actor, def.v, look);
   fig.root.traverse((q) => { if (q.isMesh && q.material && q.material.isMeshStandardMaterial) { q.material = q.material.clone(); q.material.metalness = 0; q.material.roughness = Math.max(q.material.roughness ?? 1, 0.92); } });
   poseFigure(fig, 'Idle', 0, true);
+  if (FIGS) figStudio(fig);
   const L = fig.look; if (L) fig.root.scale.set(L.w, L.h, L.w);
   fig.root.rotation.y = THREE.MathUtils.degToRad(22); fig.root.updateMatrixWorld(true);
   const head = findNode(fig.root, 'head'); if (!head) return null;

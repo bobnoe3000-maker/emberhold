@@ -592,3 +592,45 @@ two levels up, seeds 1–3): before held 8 of 9 (15: 14/14/14 waves; 18: 14/14/1
 
 Shot with `node tools/capture/stage.mjs --show fx --skills vault --at 0,250,450,650,850,1050,1250,1450,1750` (`--at`, new:
 the moments of a slower skill's strip).
+
+## The AAA look's effects (2026-12-24, a PROTOTYPE, off by default)
+
+The look's `fx` part (`?look=fx`, or with the rest of it `?look=aaa`, or the menu's Developer → Prototypes). With it off,
+everything above is what's drawn. What it changes is how an effect is made, not what the owner picked: the sigils, the
+pillars, the glyphs, the ice and the ward are the same ideas, on the sim's same moments, places and reaches.
+
+**Why.** Every effect came from one of two layers. The light plane is added over the finished picture, so any hue ends in
+white and nothing can get darker; the 16-px atlas's quads are cut out hard, enlarged to 10 px a texel and faded with a dot
+pattern. So there was no smoke, no soft fire, nothing between the two.
+
+**What draws them** (`tools/render3d/look/fxgpu.js`): three batches in the scene itself, before the bloom and the tone curve.
+*Cards* are fire that cools to smoke, dust, sparks, splinters, flames, a ward's shell, shafts of light. *Marks* lie on the
+floor: scorch, rime, cracks, gouges, rings, holy ground, a sigil. *Ribbons* are a blade's sweep and a bolt's tail. All blend
+premultiplied, so one draw both lights and darkens. A card is written once as it's born and moved by its shader; what must
+follow someone is written again each frame. Every shape is cut from one 128-px noise made as the page loads (`fxnoise.js`)
+and eaten away as it goes. Colours are divided by the picture's exposure, so a fire is as bright at noon as in the crypt;
+smoke and dust take the hour's own light.
+
+**Who asks for them.** `fxskills.js`: every class skill (Shield Wall's standing dome and the Spirit Totem's bell are still
+Luminati's own). `fx.js`: blows, by what was struck (`fxmath.js` madeOf); bolts; what someone carries; what a boss's tell
+does to the floor as it lands. The renderer's half is `src/render/fxlook.js`. The hundred-odd moments left in the light plane
+are laid over the picture with their hue kept (`fxplane.js`), its quad cut to the texels that are lit.
+
+**A sweep is an arc.** A ribbon is cut every 8° the blade turns (12° on Low) and bent through its samples, so a boss's heavy
+at 30 fps has no corners; its light is smeared along the blade's way and narrows to the edge as it goes. A crescent that
+stands (Cleave, Cutting Wave, the Whirling Blades) has its far side raised toward the eye, so it is never seen edge on,
+whichever way it runs. What a caster gathers sits on the staff's own head: a staff is turned upright in the hand each pose
+(figure.js plumb), so its ends are found again each frame.
+
+**Told apart without colour.** A ward is a round shell. A freeze is a jagged crust to the waist and a body gone blue. A chill is
+mist about the feet, on rime. A poison is drops falling into a slick. A burn is tongues going up; the sim keeps no burn, so it's
+drawn for a second after a fire lands. There is no bleed in the sim, so none is drawn, and no blood.
+
+**Loudness.** A warning's rim draws over every effect. While one is up near the hero the company's effects throw fewer cards and
+held ground dims. Live smoke and fire never cover more than 35 % of the screen (20 % on Quality low): past it no more is
+let go. At most four words stand within 2.5 tiles, a hit on the company kept before a heal, a heal before a plain number; a skill's
+name stands small under the feet of whoever used it, the player's in gold, and isn't said again for three seconds.
+
+**Quality low** has half the cards and marks, and six ribbons for ten, cut coarser. No pass is
+added on either. The menu's Frame test has a row for it: *A fight's effects at their peak*.
+

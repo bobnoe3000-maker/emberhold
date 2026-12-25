@@ -4,6 +4,7 @@
 // the same moment on every checkout: a before and an after line up frame for frame.
 //
 //   node tools/capture/bosses.mjs [--out dir] [--base url] [--secs 90] [--only id,id] [--warn] [--dpr 2] [--crop 390x700]
+//        [--query look=aaa] [--quality high|low]   (more of the page's flags; the menu's Quality: low is the owner's phone's)
 // (--crop: each frame's size round the spot, CSS px; 300x300 by default, a phone's width and most of its height to see a
 // whole hall: the Lamp Hall's lamp and cages round the fight)
 //
@@ -19,6 +20,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { modelsIn, quality, withQuery } from './page.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -26,7 +28,7 @@ const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k);
 // &renderer=luminati, so a --base checkout from before draws on Luminati too, for a before and an after)
 const RENDERERS = ['luminati'];
 const WARN = args.includes('--warn');
-const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/' + (WARN ? 'warn' : 'bosses')))), SECS = +opt('--secs', 90), ONLY = opt('--only', ''), DPR = +opt('--dpr', 1), [CW, CH] = opt('--crop', '300x300').split('x').map(Number);   // (--dpr 2: the strips at twice the pixels, for a close look)
+const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/' + (WARN ? 'warn' : 'bosses')))), SECS = +opt('--secs', 90), ONLY = opt('--only', ''), DPR = +opt('--dpr', 1), QUERY = opt('--query', ''), QUALITY = opt('--quality', ''), [CW, CH] = opt('--crop', '300x300').split('x').map(Number);   // (--dpr 2: the strips at twice the pixels, for a close look)
 const AT = WARN ? [0, 100, 200, 300, 400, 540] : [0, 200, 400, 700, 1000, 1400];
 // each boss: its site and floor (sites.js bosses: floor n is depth n − 1), the event its mechanic fires, or a moment of
 // the fight for one that holds (`hold`, ms after the boss's wave)
@@ -179,19 +181,19 @@ async function run(renderer) {
   await mkdir(join(OUT, renderer), { recursive: true });
   const rows = [];
   for (const C of LIST) {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR });
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR }); await quality(p, QUALITY);
     const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
-    await p.goto(`${base}/index.html?dev&manual&notitle&scene=dungeon&site=${C.site}&renderer=luminati`);
+    await p.goto(withQuery(`${base}/index.html?dev&manual&notitle&scene=dungeon&site=${C.site}&renderer=luminati`, QUERY));
     await p.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 120000 });
     await p.evaluate(`globalThis.__take = ${take.toString()}; globalThis.__advance = ${advance.toString()}; globalThis.__untilAttack = ${untilAttack.toString()};`);
     const settle = async () => { for (let i = 0; i < 600; i++) { if (await p.evaluate(() => { for (let k = 0; k < 4; k++) globalThis.__frame(16); return !globalThis.__renderer.transiting && (!globalThis.__world3d || globalThis.__world3d.world?.stats.level >= 1); })) return; await p.waitForTimeout(100); } };
     await settle();
     const info = await p.evaluate(stagePage, C);
-    await settle();
+    await settle(); await modelsIn(p);
     let got = null;
     for (let t = 0; t < SECS * 1000 && !got; t += 250) {
       if (C.warn) { got = await p.evaluate((k) => globalThis.__untilAttack(k, 250), C.warn); continue; }
-      await p.evaluate((ms) => globalThis.__advance(ms), 250);
+      await p.evaluate((ms) => globalThis.__advance(ms), 250); await modelsIn(p);
       got = await p.evaluate((C) => {
         const s = globalThis.__sim, P = s.state.player;
         const w0 = globalThis.__waveAt;
@@ -213,6 +215,7 @@ async function run(renderer) {
       if (await p.evaluate(() => globalThis.__sim.state.party.every((m) => m.down || m.fallen))) break;
     }
     if (!got) { console.log(`${renderer} ${C.boss}: no ${C.warn || C.ev || 'hold'} in ${SECS} s (lv ${info.lv})`); await p.close(); continue; }
+    await modelsIn(p);   // (the clock held: whoever came in with the mechanic)
     const frames = []; let last = 0;
     for (const at of C.at || AT) {
       await p.evaluate((ms) => globalThis.__advance(ms), at - last); last = at;

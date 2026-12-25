@@ -22,6 +22,8 @@
 //     heavy blow or shot (else a blow) · --bosses rat_king,spider_queen: a row a boss in a hall, from his mechanic (else
 //     a heavy blow). A page a row (the room's family is set as the page starts)
 //
+//   --query look=aaa&motion=arpg: more of the page's flags, any sheet · --quality high|low: the menu's Quality (low: what
+//     the owner's phone starts on)
 // Needs Chromium (playwright's, or /opt/pw-browsers/chromium where `playwright install` can't run).
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
@@ -29,6 +31,7 @@ import { existsSync } from 'node:fs';
 import { join, extname, normalize, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { modelsIn, quality, withQuery } from './page.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -51,6 +54,7 @@ const exe = ['/opt/pw-browsers/chromium'].find((p) => existsSync(p));
 const b = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), ...(show === 'cast' || show === 'fx' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {}) });
 const page = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
 page.setDefaultTimeout(180000);
+const QUERY = arg('query', ''); await quality(page, arg('quality', ''));
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
 
 if (show === 'fx') {
@@ -65,7 +69,7 @@ if (show === 'fx') {
   const AT = arg('at', '0,150,300,500,800,1200').split(',').map(Number), WAIT = +arg('wait', '40'), CW = 300, CH = 260;
   const open = async (extra) => {
     const q = new URLSearchParams({ ...(extra ? {} : { skill: ids[0], with: arg('with', 'fighter,cleric') }), lv: arg('lv', extra ? '6' : '15'), site: arg('site', 'barrows'), ...(arg('floor') ? { floor: arg('floor') } : extra && extra.boss ? {} : { floor: '0' }), room: arg('room', 'big'), ...(extra || {}) });
-    await page.goto(`${base}/index.html?dev&manual&notitle&scene=stage&show=fx&${q}`);
+    await page.goto(withQuery(`${base}/index.html?dev&manual&notitle&scene=stage&show=fx&${q}`, QUERY));
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__stage && globalThis.__stage.ready);
     await page.evaluate(async () => { const end = performance.now() + 180000; globalThis.__lumDraw = false;
       while (!(globalThis.__world3d?.world && !globalThis.__renderer.transiting && globalThis.__world3d.world.stats.level >= 1) && performance.now() < end) { for (let i = 0; i < 4; i++) globalThis.__frame(16); await new Promise((r) => setTimeout(r, 0)); } });
@@ -86,7 +90,7 @@ if (show === 'fx') {
     if (rowQuery(id)) await open(rowQuery(id)); else await page.evaluate((id) => globalThis.__stage.set({ skill: id }), id);
     let c = null; const pick = pickOf(id);
     for (let t = 0; t < WAIT * 1000 && !c; t += 250) {
-      await advance(250);
+      await advance(250); await modelsIn(page);
       const L = await page.evaluate(() => globalThis.__stage.casts), late = t > WAIT * 700;   // (a creature's heavy blow or shot, waited for; a plain blow only late)
       const got = (FOES || BOSSES) && !late ? L.find((q) => q.id === id + ':tell') || L.find((q) => q.id === id + (BOSSES ? ':swarm' : ':heavy') || q.id === id + (BOSSES ? ':call' : ':shot')) : pick(L.slice().reverse());   // (late: the latest, where they are now)
       if (got && await inView(got)) c = got;
@@ -111,7 +115,7 @@ if (show === 'fx') {
   await writeFile(join(out, 'sheet.jpg'), Buffer.from(jpg.split(',')[1], 'base64'));
   console.log(`fx: ${out}/sheet.jpg (${rows.filter((r) => r.frames.length).length} of ${ids.length} skills) in ${secs()}${errs.length ? ' · ERRORS ' + errs.join(' | ') : ''}`);
 } else if (show !== 'cast') {
-  await page.goto(`${base}/index.html?dev&scene=stage&${new URLSearchParams({ show, match, panel: '0' })}`);
+  await page.goto(withQuery(`${base}/index.html?dev&scene=stage&${new URLSearchParams({ show, match, panel: '0' })}`, QUERY));
   await page.waitForFunction(() => !!globalThis.__stage && globalThis.__stage.ready);
   await page.waitForFunction(() => [...document.querySelectorAll('#reviewGrid img')].every((im) => im.complete));
   // the grid scrolls inside a fixed box (the game's page never scrolls): grow the window to the grid's height
@@ -125,7 +129,7 @@ if (show === 'fx') {
   // the columns: each clip held at --at, or one clip at --frames moments through it
   const cols = frames ? Array.from({ length: frames }, (_, i) => ({ clip: clips[0], at: frames === 1 ? at : i / (frames - 1) * 0.999, label: `${clips[0]} ${Math.round((i / Math.max(1, frames - 1)) * 100)} %` })) : clips.map((c) => ({ clip: c, at, label: c }));
   const q = new URLSearchParams({ cast: arg('cast', 'vermin,party'), match, per: arg('per', '8'), cols: arg('cols', '4'), gap: arg('gap', '4.5'), dir: arg('dir', '2'), site: arg('site', 'barrows'), floor: arg('floor', '0'), room: arg('room', 'big'), labels: arg('labels', '1') });
-  await page.goto(`${base}/index.html?dev&manual&notitle&scene=stage&show=cast&${q}${arg('query', '') ? '&' + arg('query', '') : ''}`);   // (--query: more of the page's flags, e.g. faces=painted)
+  await page.goto(withQuery(`${base}/index.html?dev&manual&notitle&scene=stage&show=cast&${q}`, QUERY));
   await page.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__stage && globalThis.__stage.ready);
   // frames until the floor is built and every figure on the page stands as its model (stepped, not drawn: a software
   // frame takes a second to draw)

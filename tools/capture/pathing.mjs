@@ -24,7 +24,7 @@
 // townsperson and WALKS seeded random tiles of R, every tick's position kept; a sample is bad where its tile is drawn
 // solid (through, over), or (cut) where the unit's middle is on a tile the sim blocks.
 // Out: tools/capture/out/pathing/<map>.png (the map top-down, a few pixels a tile, the walks over it) and summary.json.
-//   node tools/capture/pathing.mjs [towns | overlands | dungeons | all | <map> …] [--walks 60] [--px 3] [--out dir] [--json file] [--no-walks] [--base url]
+//   node tools/capture/pathing.mjs [towns | overlands | dungeons | all | <map> …] [--walks 60] [--px 3] [--out dir] [--json file] [--no-walks] [--base url] [--query a=b]
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, extname, normalize, resolve } from 'node:path';
@@ -37,7 +37,7 @@ import { ENV_FOOT } from '../../src/sim/envfoot.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const WALKS = +opt('--walks', 60), PX = +opt('--px', 3), OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/pathing'))), JSON_OUT = opt('--json', ''), BASE = opt('--base', '');
+const WALKS = +opt('--walks', 60), PX = +opt('--px', 3), OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/pathing'))), JSON_OUT = opt('--json', ''), BASE = opt('--base', ''), QUERY = opt('--query', '');   // (--query: more of the page's flags, e.g. look=ground,water)
 const NO_WALKS = args.includes('--no-walks');
 const PROBE = (opt('--probe', '') || '').split(';').filter(Boolean).map((q) => q.split(',').map(Number));   // (--probe x,y;x,y: what's drawn there, for a look)
 /** the band a figure fills, Luminati units over its walk level (a man is 1.75), and a body's half-width in our tiles */
@@ -270,7 +270,7 @@ for (const name of names) {
   const q = new URLSearchParams({ scene: m.scene, ...(m.region ? { region: m.region } : {}), ...(m.site ? { site: m.site } : {}) });
   let r;
   try {
-    await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}`);
+    await page.goto(`${base}/index.html?dev&manual&notitle&world=on&tod=day&${q}${QUERY ? '&' + QUERY : ''}`);
     await page.waitForFunction(() => typeof globalThis.__frame === 'function' && !!globalThis.__sim, null, { timeout: 400000 });
     const built = async (n) => { for (let i = 0; i < 1600; i++) { if (await page.evaluate((n) => { globalThis.__frame(16); const h = globalThis.__world3d; return !!h && h.state.loads >= n && h.world?.stats.level >= n && !globalThis.__renderer.transiting; }, n)) return true; await page.waitForTimeout(120); } return false; };
     if (!(await built(1))) throw new Error('the world never built');
