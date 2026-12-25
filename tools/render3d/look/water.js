@@ -102,7 +102,7 @@ export function waterFragment(frag, uniforms, low) {
   const a = frag.indexOf(FROM), b = frag.indexOf(TO);
   if (a < 0 || b < 0) throw new Error('look/water.js: Luminati\'s water shader has moved');
   uniforms.uWatLow = low; uniforms.uWatSea = { value: 0 };
-  return frag.slice(0, a).replace('uniform float uNeutral;', 'uniform float uNeutral;\nuniform float uWatLow, uWatSea;') + BODY.trimStart() + frag.slice(b + TO.length);
+  return frag.slice(0, a).replace('uniform float uNeutral;', 'uniform float uNeutral;\nuniform float uWatLow, uWatSea;').replace('void main() {', 'void main() {\n  if (uWatSea > 0.5 && vWorldNormal.y < 0.5) discard;   // (no cut face where the sea goes on)') + BODY.trimStart() + frag.slice(b + TO.length);
 }
 
 /** a region's water where Luminati's own vivid blue still ran (world.js has the Reach's and the harbours'):
