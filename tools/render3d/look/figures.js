@@ -231,6 +231,7 @@ varying vec4 vFigA;
 uniform vec4 uFigF, uFigV, uFigT, uFigFl, uFigLamp;
 uniform vec3 uFigTint, uFigRim, uFigLampC;
 uniform float uFigAdd;
+uniform vec2 uFigSt;
 #include <common>`;
 const BASE = /* glsl */ `#include <emissivemap_fragment>
 #ifdef USE_COLOR
@@ -297,6 +298,12 @@ const LAST = /* glsl */ `{
 		met *= S * figOcc * mix( vec3( 1.0 ), uFigTint, clamp( 1.7 - 4.5 * uFigV.z, 0.0, 0.55 ) ); float m = max( met.r, max( met.g, met.b ) ), mt = uFigV.w, mk = mt * 0.55; if ( m > mk ) met *= ( mk + ( mt - mk ) * ( 1.0 - exp( - ( m - mk ) / ( mt - mk ) ) ) ) / m;
 		outgoingLight = met + uFigRim * 0.6 * edge * smoothstep( -0.05, 0.65, side ) * ( 0.4 + 0.6 * sunny ) + figFill * uFigAdd;
 	}
+	// frozen, poisoned (the effects say so, a.st): the hue of it over the value it stands at, frost caught at its edges
+	if ( uFigSt.x + uFigSt.y > 0.0 ) {
+		float sv = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
+		outgoingLight = mix( outgoingLight, ( sv * 0.85 + T * 0.22 ) * vec3( 0.42, 0.98, 1.9 ), 0.8 * uFigSt.x ) + vec3( 0.55, 0.9, 1.2 ) * T * uFigSt.x * smoothstep( 0.45, 0.95, fr ) * 0.9;
+		outgoingLight = mix( outgoingLight, sv * vec3( 0.82, 1.2, 0.4 ), 0.62 * uFigSt.y );
+	}
 	// a blow landing, a wind-up: over whatever it stands at, so a pale thing's flash is still one
 	outgoingLight += figFill * uFigFl.w + ( figFill / max( 0.08, dot( figFill, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * 0.7 + 0.3 ) * uFigFl.rgb * ( 0.3 + 0.55 * shape );
 }
@@ -310,7 +317,7 @@ function lightsChunk() {
   return (lights = `vec3 figC = vec3( 0.0 ), figL = vec3( 0.0, 0.0, 1.0 );\n${s.slice(0, e)}figC += directLight.color; figL = directLight.direction;\n\t\t${s.slice(e)}`);
 }
 /** a figure's own numbers, shared by its materials */
-const uniformsOf = () => ({ uFigAt: { value: new THREE.Vector4(0, 0, 0, 0.55) }, uFigF: { value: new THREE.Vector4(0, 0, 1, 1) }, uFigV: { value: new THREE.Vector4(1, 1, 0, 1) }, uFigT: { value: new THREE.Vector4(0.2, 0.2, 0.2, 0.2) }, uFigFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFigTint: { value: new THREE.Vector3(1, 1, 1) }, uFigRim: { value: new THREE.Vector3() }, uFigLamp: { value: new THREE.Vector4(0, 0, 1, 0) }, uFigLampC: { value: new THREE.Vector3() } });
+const uniformsOf = () => ({ uFigAt: { value: new THREE.Vector4(0, 0, 0, 0.55) }, uFigF: { value: new THREE.Vector4(0, 0, 1, 1) }, uFigV: { value: new THREE.Vector4(1, 1, 0, 1) }, uFigT: { value: new THREE.Vector4(0.2, 0.2, 0.2, 0.2) }, uFigFl: { value: new THREE.Vector4(0, 0, 0, 0) }, uFigTint: { value: new THREE.Vector3(1, 1, 1) }, uFigRim: { value: new THREE.Vector3() }, uFigLamp: { value: new THREE.Vector4(0, 0, 1, 0) }, uFigLampC: { value: new THREE.Vector3() }, uFigSt: { value: new THREE.Vector2() } });
 /** a material of a figure's painted by this shader (world.js figureFor, once it has its emissive) @param {any} m @param {any} U uniformsOf's @param {number} add a piece's own light over the fill (its rarity) */
 export function figPaint(m, U, add = 0) {
   m.emissiveIntensity = 1; m.roughness = 1; m.metalness = 0;
@@ -416,7 +423,7 @@ export function figLight(f, a, o) {
   ASK.ground = grd(0.12); ASK.own = own(0); ASK.amb = (now.amb + lf) / PI; const shade = lightFor(ASK, SHADE);
   ASK.ground = grd(1); ASK.own = own(0.85); ASK.amb = (now.amb + now.key * now.up + lf) / PI; const sunny = lightFor(ASK, SUNNY);
   { const ord = F.bulk > 0.4 ? 0.5 : 2; if (F.ord !== ord) { F.ord = ord; for (const m of f.meshes) m.renderOrder = ord; } }   // (a great thing counts as the world: who fights behind it shows through it)
-  F.roleN = a.role;
+  F.roleN = a.role; U.uFigSt.value.set(a.st?.ice || 0, a.st?.sick || 0);
   const cap = o.top ? o.top * 1.5 : 1.8;
   U.uFigF.value.set(Math.min(cap, shade.fill), Math.min(cap, sunny.fill), shade.gain, sunny.gain);
   U.uFigAt.value.set(a.x, y + (a.air || 0), a.z, 1 / tall);
@@ -424,7 +431,7 @@ export function figLight(f, a, o) {
   const late = Math.min(1, Math.max(0, (e - 1.2) / 1.4));       // (whites held lower where the hour is exposed up, dusk's and night's: their grade draws the lights further apart)
   U.uFigV.value.set((0.49 - 0.09 * late) * tune.cap / e, R.sat * (1 - 0.3 * F.bulk), 0.38 - 0.22 * late, (1.08 - 0.26 * late) * tune.cap * (1 - 0.5 * gone) / e);
   { const S = (v) => unseen(Math.min(0.77, seen(v, e) * (1.22 + 0.08 * late)) * tune.metal * (foe ? 0.92 : 1), e); U.uFigT.value.set(shade.want, sunny.want, S(shade.want), S(sunny.want)); }   // (steel's own: its dark body is held down however bright the ground, its lights carry it)
-  const hit = Math.min(1, o.fl * 2.8) * unseen(Math.min(0.92, want * step * 1.35 + 0.22), e); U.uFigFl.value.set(hit, hit * 0.93, hit * 0.82, o.wn * 0.9 / Math.max(0.7, e));
+  const hit = (o.hit ?? 1) * Math.min(1, o.fl * 2.8) * unseen(Math.min(0.92, want * step * 1.35 + 0.22), e); U.uFigFl.value.set(hit, hit * 0.93, hit * 0.82, o.wn * 0.9 / Math.max(0.7, e));
   // the edge light: the key's hue, a step over the figure's own value, a foe's leant to its ring's red
   const rim = unseen(Math.min(0.72, want + 0.16), e) * 0.62 * R.rim * tune.rim * (1 - gone), q = R === ROLES.elite ? 0.6 : foe ? 0.3 : 0;
   U.uFigRim.value.set(rim * (KEYC.r + ((R === ROLES.elite ? 1.9 : 1.7) - KEYC.r) * q), rim * (KEYC.g + ((R === ROLES.elite ? 0.85 : 0.72) - KEYC.g) * q), rim * (KEYC.b + ((R === ROLES.elite ? 0.3 : 0.6) - KEYC.b) * q));
