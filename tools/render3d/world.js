@@ -59,6 +59,7 @@ import './ground.js';
 import { lookQuality, lookWater, lookOuter, outerFlat, waterSea } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
 import { look as lookOn, LOOK_ANY } from './look/flags.js';
 import { softSheet } from './look/shore.js';
+import { seaSpit } from './look/groundmath.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
 import { DEEP, buildDeep, deepQuality, deepTune, deepStats, seaOf } from './look/deep.js';   // (the AAA look's `deep`, a PROTOTYPE: what lies round a dungeon's rooms)
@@ -4997,7 +4998,7 @@ function seaAir(lv, region, masked = false) {
   const edgeWet = (x, z) => { const m = maskAt(x, z); return m === null ? edgeOnly(x, z) : m; };
   seaStat = { flat: 0, hid: 0, kept: 0 };
   // the outer ground under the sea
-  const og = W.outerGround;
+  const og = W.outerGround, beach = lookOn('water');
   if (og && (!og.userData.sea || masked)) {
     og.userData.sea = true;
     const v = new THREE.Vector3(), inv = new THREE.Matrix4();
@@ -5009,7 +5010,8 @@ function seaAir(lv, region, masked = false) {
       for (let i = 0; i < pa.count; i++) {
         v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
         if (!outside(v.x, v.z) || !edgeWet(v.x, v.z)) continue;
-        v.y = Math.min(v.y, wl - 0.9); v.applyMatrix4(inv); pa.setXYZ(i, v.x, v.y, v.z); n++; seaStat.flat++;
+        { const t = beach && tm.tileAt(Math.max(0, Math.min(Wd - 1, Math.floor(v.x))), Math.max(0, Math.min(Dd - 1, Math.floor(v.z)))); v.y = Math.min(v.y, t && t.type.sea ? Math.max(wl - 0.9, seaSpit(wl, Math.hypot(Math.max(0, -v.x, v.x - Wd), Math.max(0, -v.z, v.z - Dd)), v.x, v.z)) : wl - 0.9); } v.applyMatrix4(inv);   // (the look's water: a beach runs on out into the sea, it isn't cut off)
+        pa.setXYZ(i, v.x, v.y, v.z); n++; seaStat.flat++;
       }
       if (n) { pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); outerFlat(o, tm); }
     });

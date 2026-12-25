@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { topLook, mixes, packTiles, packRing, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT, outerEase } from '../tools/render3d/look/groundmath.js';
+import { topLook, mixes, packTiles, packRing, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT, outerEase, seaSpit, DRY } from '../tools/render3d/look/groundmath.js';
 import { bentOf, bentSides, softSheet, heightAt } from '../tools/render3d/look/shore.js';
 import { settle, softBiome, softLegend, shutPools } from '../src/render3d/softland.js';
 import { waterFragment } from '../tools/render3d/look/water.js';
@@ -116,7 +116,7 @@ test('off (no page, no ?look): the converter hands on what it always did', () =>
 const SRC = fileURLToPath(new URL('../tools/render3d/.work/luminati/src/', import.meta.url));
 test('a beach by an edge the sea lies past goes down into it; the ground beside it keeps its height', () => {
   const W = 12, D = 12, S = (i, j) => (i < 5 ? 1 : BANK_H), b = bend(W, D, S, undefined, 0.4, (i, j) => i >= 5), at = (x, z) => { const y = latticeAt(b.h, W, D, x, z); return y === y ? y : BANK_H; };
-  assert.ok(at(8, 11.95) < 0.3, `${at(8, 11.95)}`); assert.ok(at(8, 6) > 0.8 && at(8, 9.4) > 0.6, 'three units in it stands as it did'); assert.ok(at(1, 11.9) >= BANK_H, 'turf keeps its edge');
+  assert.ok(at(8, 11.95) < 0.6 && at(8, 11.95) > 0.4 + DRY, `${at(8, 11.95)}`); assert.ok(seaSpit(0.4, 0, 8, 12) > 0.4 && seaSpit(0.4, 3.5, 8, 15) < 0.4, 'and on out under the water'); assert.ok(at(8, 6) > 0.8 && at(8, 9.4) > 0.6, 'three units in it stands as it did'); assert.ok(at(1, 11.9) >= BANK_H, 'turf keeps its edge');
   const dry = bend(W, D, S, undefined, 0.4); assert.ok(latticeAt(dry.h, W, D, 8, 11.95) > 0.7 || Number.isNaN(latticeAt(dry.h, W, D, 8, 11.95)), 'with land past it, nothing changes');
 });
 

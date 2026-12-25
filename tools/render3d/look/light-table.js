@@ -117,7 +117,7 @@ export const FIT = /** @type {Record<string, number[]>} */ ({
   'reach:town': [1.16, 1.13, 1.102, 1.287],
   'reach:land': [1.22, 1.04, 1.38, 1.365],
   'tidemark:town': [1.11, 0.972, 1, 1.172],
-  'tidemark:land': [1.3, 0.78, 1.22, 1.114],
+  'tidemark:land': [1.3, 0.8, 1.22, 1.114],
   'greenwood:town': [1.07, 0.948, 1.028, 1.252],
   'greenwood:land': [1.13, 0.983, 1.229, 0.942],
   'heights:town': [1.09, 0.924, 1.045, 1.131],

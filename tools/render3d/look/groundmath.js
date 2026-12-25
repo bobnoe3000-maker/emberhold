@@ -185,6 +185,11 @@ export const BANK_H = 0.84;
 export const DRY = 0.025;
 /** how far in from the level's edge a beach begins to go down to the sea past it, units */
 export const OUT = 2;
+/** how far over the water it stands there, and how it goes on out past the edge into the sea: a spit a unit to three long, `d`
+ *  units past the edge at (x, z) (the outer ground's height, world.js seaAir) */
+export const SPIT = 0.12;
+/** @param {number} level @param {number} d @param {number} x @param {number} z */
+export const seaSpit = (level, d, x, z) => { const R = 0.7 + 2.4 * tileNoise(x / 2.7, z / 2.7, 89, 997); return level + SPIT * (1 - d / R) - 0.3 * Math.max(0, d - R); };
 /** lattice steps a tile (Luminati's TileMap SUB) */
 export const LAT = 4;
 /** the quadratic B-spline's three weights at f in -0.5..0.5 of the middle one @param {number} f */
@@ -232,7 +237,11 @@ export function bend(W, D, soft, cut, level = 0.4, sea = undefined) {
       // (at the level's edge the ground beyond stands on the tiles' own heights: the bend dies out over the last unit)
       let e = Math.min(x, z, W - x, D - z);
       if (cut) for (let q = Math.floor(z) - 1; q <= Math.floor(z) + 1; q++) for (let t = Math.floor(x) - 1; t <= Math.floor(x) + 1; t++) if (t >= 0 && q >= 0 && t < W && q < D && cut(t, q)) e = Math.min(e, Math.hypot(Math.max(t - x, 0, x - t - 1), Math.max(q - z, 0, z - q - 1)));
-      if (sea && sea(i, j) && Math.min(x, z, W - x, D - z) < OUT) { const d = Math.min(x, z, W - x, D - z), u = Math.max(0, Math.min(1, (d - 0.15 + 0.5 * (tileNoise(x / 1.3, z / 1.3, 83, 997) - 0.5)) / (OUT - 0.4))); h[p] = level - 0.45 + (h[p] - level + 0.45) * u * u * (3 - 2 * u); e = Math.max(e, 1); }
+      if (sea && sea(i, j) && Math.min(x, z, W - x, D - z) < OUT) {
+        // (down to a hand over the water at the edge, never under it: no one stands wading. seaSpit takes it on from there)
+        const d = Math.min(x, z, W - x, D - z), n = tileNoise(x / 1.3, z / 1.3, 83, 997), u = Math.max(0, Math.min(1, (d - 0.3 - 0.5 * n) / (OUT - 0.8))), low = level + SPIT;
+        h[p] = Math.max(low, low + (h[p] - low) * u * u * (3 - 2 * u)); e = Math.max(e, 1);
+      }
       if (e < 1) {
         let own = -1e9; for (const q of [x - 0.01, x + 0.01]) for (const t of [z - 0.01, z + 0.01]) { const v = q >= 0 && t >= 0 && q < W && t < D ? S[Math.floor(t) * W + Math.floor(q)] : NaN; if (v > own) own = v; }
         if (own > -1e8) h[p] = own + (h[p] - own) * e * e * (3 - 2 * e);
