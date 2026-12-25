@@ -115,8 +115,9 @@ export const bulkOf = (w, d) => smooth(0.55, 1.05, Math.min(w, d * 1.5));
 /** a great thing is seen by its size: it stands hardly over its ground, or it's the lightest and the largest thing there @param {number} b bulkOf */
 export const bulkStep = (b) => 1 - 0.36 * b;
 /** the dimmest a figure may be seen at: underground the hero no lower than he stood before this look, whatever the floor is
- * @param {string} role @param {boolean} deep */
-export const leastOf = (role, deep) => (deep ? (role === 'hero' ? 0.63 : role === 'party' ? 0.46 : 0.3) : 0.27);
+ * outdoors at night a foe is lifted off ground near black: a camp read as rubble till you stood in it
+ * @param {string} role @param {boolean} deep @param {number} [late] how dark the hour is, 0..1 */
+export const leastOf = (role, deep, late = 0) => (deep ? (role === 'hero' ? 0.63 : role === 'party' ? 0.46 : 0.3) : role === 'foe' || role === 'elite' || role === 'boss' ? 0.27 + 0.16 * late : 0.27);
 /**
  * the fill a figure is given so it stands its step over the ground, and what it's held to if the light alone puts it over
  * @param {{ ground: number, own: number, alb: number, amb: number, e: number, step: number, least?: number }} o  ground: the
@@ -124,14 +125,17 @@ export const leastOf = (role, deep) => (deep ? (role === 'hero' ? 0.63 : role ==
  *   e: the exposure; step: its role's; least: the dimmest it may be seen at (0..1)
  * @param {{ fill: number, gain: number, want: number }} [out] written over and given back
  * @returns {{ fill: number, gain: number, want: number }} fill: times its own albedo; gain: ×; want: the radiance it's meant to stand at
+ * However strong a light is on it, a share of the fill stays (KEEP): with none, every side turned from a near fire went black.
  */
 export function lightFor(o, out = { fill: 0, gain: 1, want: 0 }) {
   const g = seen(o.ground, o.e), want = Math.max((o.least ?? 0.27) * Math.min(1, o.step), Math.min(0.76, g * stepOver(g) * o.step)), T = unseen(want, o.e), hi = unseen(want * 1.36, o.e);
-  out.want = T; out.fill = 0;
-  if (o.own > hi) { out.gain = Math.max(0.5, hi / o.own); return out; }
+  out.want = T;
+  if (o.own > hi) { const f = KEEP * T / Math.max(0.03, o.alb); out.gain = Math.max(0.7, hi / (o.own + f * o.alb)); out.fill = Math.min(1.3 * o.amb, f); return out; }
   // (a dark robe stays a dark robe: as much again as the sky gives it, no more, or enough to be seen by)
   const top = Math.max(1.3 * o.amb, unseen(0.62, o.e) / 0.14);
   // (half the way by lifting the light that's on it, which keeps its form; the rest by the fill)
   const gain = out.gain = Math.max(1, Math.min(1.45, Math.sqrt(T / Math.max(1e-4, o.own))));
-  out.fill = Math.min(top, Math.max(0, (T / gain - o.own) / Math.max(0.03, o.alb))); return out;
+  out.fill = Math.min(top, Math.max(KEEP * T, T / gain - o.own) / Math.max(0.03, o.alb)); return out;
 }
+/** the least share of its step a figure's fill is worth */
+export const KEEP = 0.3;

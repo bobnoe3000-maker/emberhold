@@ -15,7 +15,8 @@ import { LightingSystem } from '../../src/engine/lighting/LightingSystem.js';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
 import { look } from './flags.js';
 import { AO, aoNow } from './light-ao.js';
-import { arcAt, rowAt, tintOf, fitBox, curveOf, deepAt, emberOf, DEEP_KEY, KEY, SKY, BLOOM } from './light-table.js';
+import { floorAlb } from './albedo.js';
+import { arcAt, rowAt, tintOf, fitBox, curveOf, deepAt, emberOf, DEEP_KEY, KEY, SKY, BLOOM, paleK } from './light-table.js';
 
 export const LIGHT = look('light');
 /** the bloom a level gets with the part on (world.js skyFor; the Lampdream keeps its own) */
@@ -134,7 +135,7 @@ const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
  *  frame: nothing is allocated in between) @param {any} L @param {any} amb @returns {any} */
 let rowH = NaN, rowOf = '', shadeV = [1, 1, 1], curveV = [1, 0, 1];
 function rowNow(L, amb) {
-  const h = deep ? (amb ? emberOf(amb.sky) : 0) : L.timeOfDay ?? 12;
+  const h = deep ? (amb ? emberOf(amb.sky) * (amb.sun ? 0.25 : 1) : 0) : L.timeOfDay ?? 12;
   if (row && rowOf === place && Math.abs(h - rowH) < 2e-3) return row;
   rowH = h; rowOf = place; row = deep ? deepAt(h, tune.deep) : rowAt(place, h, tune);
   shadeV = tintOf(row.shade); curveV = curveOf(row.ct);
@@ -152,9 +153,11 @@ export function lightFrame(game, amb) {
       const k = lum(hemi.color) * hemi.intensity;
       _col.copy(hemi.color).multiplyScalar(1 / Math.max(1e-3, lum(hemi.color))).lerp(_sky.copy(MOONLIT).multiplyScalar(1.6), K.cool);
       _col.g = Math.max(_col.g, 0.5 * (_col.r + _col.b) * 0.98);   // (never a violet: Emberlit's old fill leans to one, and pale cobbles took it whole)
-      sun.color.copy(_col); sun.intensity = Math.pow(k, 0.3) * K.key;   // (hardly by the room's fill: a dark kit isn't lost, a bright one not washed)
+      sun.color.copy(_col); sun.intensity = Math.pow(k, 0.3) * K.key * paleK(floorAlb(game.tileMap));   // (hardly by the room's fill: a dark kit isn't lost, a bright one not washed)
       hemi.intensity *= K.fill; sh.intensity = K.shadow ?? 0.76;
       globalUniforms.uSunDirection.value.copy(L._lightDir); globalUniforms.uSunColor.value.copy(_col).multiplyScalar(sun.intensity / 3.5);
+    } else {                                                  // (a yard's low sun raked every stone of it to brick: the warmth left to its braziers)
+      const l = lum(sun.color), w = 0.62 * Math.max(0, Math.min(1, (sun.color.r / Math.max(1e-3, sun.color.b) - 1.4) / 1.2)); if (w > 0) sun.color.lerp(_col.setRGB(1.12 * l, 0.98 * l, 0.84 * l), w);
     }
     FLOOR.value[0] = lightFit.y + 0.5; FLOOR.value[1] = lightFit.y - 0.25; FLOOR.value[2] = 0.3; FLOOR.value[3] = 1; SUNNY.value[2] = 0;
     U.uVigCap.value = 0.5;
@@ -176,7 +179,9 @@ export function lightFrame(game, amb) {
 /** what the finished picture is multiplied by before the tone curve (the exposure): an effect that wants a set brightness
  *  on the screen whatever the hour divides its own by this @returns {number} */
 export const lightExposure = () => lastE;
+/** the grade's tint on what stands in the shade now (light-table.js `shade`): steel is given some of it back beforehand, figures.js @returns {number[]} */
+export const lightShade = () => shadeV;
 /** a light's colour leant toward another's hue, its luminance kept @param {any} c @param {any} to @param {number} k */
 function lean(c, to, k) { const a = lum(c); c.lerp(to.multiplyScalar(a / Math.max(1e-4, lum(to))), k); }
 /** (for checks) what the light is doing now */
-export const lightStats = (game) => { const L = game?.lighting; return { place, deep, e: +lastE.toFixed(3), key: L && +L.sun.intensity.toFixed(3), dir: L && L._lightDir.toArray().map((v) => +v.toFixed(3)), box: L && [L.sun.shadow.camera.right, L.sun.shadow.camera.top, L.sun.shadow.camera.far] }; };
+export const lightStats = (game) => { const L = game?.lighting; return { place, deep, e: +lastE.toFixed(3), key: L && +L.sun.intensity.toFixed(3), dir: L && L._lightDir.toArray().map((v) => +v.toFixed(3)), floor: game?.tileMap ? +floorAlb(game.tileMap).toFixed(3) : 0, box: L && [L.sun.shadow.camera.right, L.sun.shadow.camera.top, L.sun.shadow.camera.far] }; };

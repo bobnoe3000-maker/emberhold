@@ -35,15 +35,15 @@ const foldAt = (/** @type {number} */ u, /** @type {number} */ f) => { const a =
  * @param {ArrayLike<number>} pos @param {ArrayLike<number>} nor @param {ArrayLike<number>} uv @param {ArrayLike<number>} ix
  */
 export function splitSheet(pos, nor, uv, ix) {
-  const P = Array.from(pos), Q = Array.from(nor), U = Array.from(uv), I = [], mid = new Map(); let n = P.length / 3;
+  const P = Array.from(pos), Q = Array.from(nor), U = Array.from(uv), I = [], from = /** @type {number[]} */ ([]), mid = new Map(); let n = P.length / 3;
   const half = (/** @type {number} */ a, /** @type {number} */ b) => {
     const k = a < b ? a * 65536 + b : b * 65536 + a, m = mid.get(k); if (m !== undefined) return m;
     let l = 0; for (let q = 0; q < 3; q++) { P.push((P[a * 3 + q] + P[b * 3 + q]) / 2); const v = Q[a * 3 + q] + Q[b * 3 + q]; Q.push(v); l += v * v; }
     l = Math.sqrt(l) || 1; for (let q = 0; q < 3; q++) Q[n * 3 + q] /= l;
-    U.push((U[a * 2] + U[b * 2]) / 2, (U[a * 2 + 1] + U[b * 2 + 1]) / 2); mid.set(k, n); return n++;
+    U.push((U[a * 2] + U[b * 2]) / 2, (U[a * 2 + 1] + U[b * 2 + 1]) / 2); from.push(a, b); mid.set(k, n); return n++;
   };
   for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], c = ix[t + 2], d = half(a, b), e = half(b, c), f = half(c, a); I.push(a, d, f, d, b, e, f, e, c, d, e, f); }
-  return { pos: Float32Array.from(P), nor: Float32Array.from(Q), uv: Float32Array.from(U), index: Uint16Array.from(I) };
+  return { pos: Float32Array.from(P), nor: Float32Array.from(Q), uv: Float32Array.from(U), index: Uint16Array.from(I), from };
 }
 /**
  * the folds' valleys darkened: KayKit colours by a swatch that runs light to dark down its tile (a quarter of the sheet), so a

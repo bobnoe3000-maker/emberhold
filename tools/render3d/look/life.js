@@ -77,7 +77,7 @@ export function lifeMake(f, key) {
     const g = new THREE.BufferGeometry();                       // (its colours and its triangles the template's, its points its own: it bends)
     g.setAttribute('position', new THREE.BufferAttribute(B.rest.slice(), 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('normal', new THREE.BufferAttribute(B.restN.slice(), 3).setUsage(THREE.DynamicDrawUsage));
-    if (B.uv) g.setAttribute('uv', B.uv); g.setIndex(B.index);
+    if (B.uv) g.setAttribute('uv', B.uv); if (B.fig) g.setAttribute('aFig', B.fig); g.setIndex(B.index);
     cape.geometry = g; cape.frustumCulled = false;
     // (how far its hem swings out to each side: no further than the hand there leaves it room, a shield the least)
     L.cape = { mesh: cape, cloth: makeCape(B.bind), rest: B.rest, restN: B.restN, lag: 0, lagV: 0, stiff: true, caps: new Float32Array(9 * 7), left: ROOM[L.hl], right: ROOM[L.hr] };
@@ -94,7 +94,9 @@ function sheetOf(src) {
   if (A.uv) for (let i = 0; i < n; i++) { uv[i * 2] = A.uv.getX(i); uv[i * 2 + 1] = A.uv.getY(i); }
   const S = splitSheet(flat(A.position), flat(A.normal), uv, ix), bind = bindCape(S.pos, S.nor), C = makeCape(bind), rest = new Float32Array(S.pos.length), restN = new Float32Array(S.pos.length);
   shadeFolds(bind, S.uv); C.pos.set(bind.rest); drawCape(C, _inv.identity().elements, rest, restN);
-  return { bind, rest, restN, uv: A.uv ? new THREE.BufferAttribute(S.uv, 2) : null, index: new THREE.BufferAttribute(S.index, 1) };
+  // (its ridges and creases, look `figures`: figbake.js; a new one between two is the mean of them. Cloth all of it: a white cape sits in the steel's swatch)
+  let fig = null; if (A.aFig) { const N = S.pos.length / 3, F = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { const o = i * 4; F[o + 3] = 255; for (let k = 1; k < 3; k++) F[o + k] = i < n ? Math.round(255 * A.aFig.getComponent(i, k)) : (F[S.from[(i - n) * 2] * 4 + k] + F[S.from[(i - n) * 2 + 1] * 4 + k]) >> 1; } fig = new THREE.BufferAttribute(F, 4, true); }
+  return { bind, rest, restN, fig, uv: A.uv ? new THREE.BufferAttribute(S.uv, 2) : null, index: new THREE.BufferAttribute(S.index, 1) };
 }
 const flat = (A) => { const n = A.count, o = new Float32Array(n * 3); for (let i = 0; i < n; i++) { o[i * 3] = A.getX(i); o[i * 3 + 1] = A.getY(i); o[i * 3 + 2] = A.getZ(i); } return o; };
 /** @param {any} f */

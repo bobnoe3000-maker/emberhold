@@ -52,7 +52,8 @@ test('every part a figure can play has its numbers; the hero stands highest, eli
 test('the fill: a step over the ground at every hour, held back where the light alone would whiten', () => {
   const Pi = Math.PI, amb = 0.9, stand = (ground, alb, key, e) => { const own = alb * (amb + key * 0.3) / Pi, g = ground * (amb + key * 0.7) / Pi, L = lightFor({ ground: g, own, alb, amb: (amb + key) / Pi, e, step: 1 }), out = own * L.gain + L.fill * alb; return seen(out, e) / seen(g, e); };
   for (const [g, a, k, e] of [[0.33, 0.28, 2, 0.7], [0.1, 0.28, 0.2, 1.4], [0.2, 0.3, 0.4, 2.4], [0.5, 0.35, 1.5, 0.5]]) { const r = stand(g, a, k, e); assert.ok(r > 1.1 && r < 2.3, `ground ${g}: ×${r.toFixed(2)}`); }
-  const bright = lightFor({ ground: 0.02, own: 0.6, alb: 0.7, amb: 0.3, e: 2, step: 1 }); assert.equal(bright.fill, 0); assert.ok(bright.gain < 1 && bright.gain >= 0.5, 'bone at dusk is held');
+  const bright = lightFor({ ground: 0.02, own: 0.6, alb: 0.7, amb: 0.3, e: 2, step: 1 }); assert.ok(bright.gain < 1 && bright.gain >= 0.7, 'bone at dusk is held');
+  for (const own of [0.05, 0.6, 5]) { const near = lightFor({ ground: 0.02, own, alb: 0.3, amb: 0.3, e: 2, step: 1 }); assert.ok(near.fill * 0.3 >= 0.29 * near.want, `however strong the light by it, what's turned from it is no hole: ${near.fill}`); }
   const robe = lightFor({ ground: 0.1, own: 0.005, alb: 0.03, amb: 0.2, e: 1, step: 1 }); assert.ok(robe.fill * 0.03 < unseen(seen(0.1, 1) * stepOver(seen(0.1, 1)), 1), 'a black robe stays the darker for it');
   assert.ok(stepOver(0.05) > stepOver(0.6));
   assert.ok(Math.abs(seen(bright.want, 2) - seen(unseen(seen(bright.want, 2), 2), 2)) < 1e-9 && bright.want < 0.6, 'and says where it meant it to stand');
@@ -64,4 +65,5 @@ test('a golem stands hardly over its floor, a man at his step; underground the h
   const floor = { ground: 0.005, own: 0.002, alb: 0.28, amb: 0.02, e: 1.3 }, dark = lightFor({ ...floor, step: 1, least: leastOf('foe', true) }), hero = lightFor({ ...floor, step: ROLES.hero.step, least: leastOf('hero', true) }), big = lightFor({ ...floor, step: bulkStep(1), least: leastOf('foe', true) });
   assert.ok(hero.want > 3 * dark.want && big.want < dark.want);
   assert.ok(leastOf('hero', true) > leastOf('hero', false), 'by day the ground says');
+  assert.ok(leastOf('foe', false, 1) > 0.36 && leastOf('foe', false, 0) === leastOf('town', false, 1), 'a camp at night is seen, and nobody else is lifted');
 });

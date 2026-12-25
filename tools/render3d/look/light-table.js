@@ -51,14 +51,14 @@ export const PART_MID = [6.25, 12.25, 18.3, 24.3];
  */
 const BASE = {
   e: [1, 1, 1, 1],
-  key: [1, 2, 0.92, 1.8],
-  fill: [0.8, 0.72, 0.62, 0.85],
-  warm: [0.3, 0.8, 0.6, 0], cool: [0.45, 0.6, 0.68, 0.2],
+  key: [1, 1.65, 0.92, 1.8],
+  fill: [0.8, 0.8, 0.62, 0.85],
+  warm: [0.3, 0.5, 0.6, 0], cool: [0.45, 0.6, 0.68, 0.2],
   shade: [[0.7, 0.96, 1.5], [0.8, 0.98, 1.38], [0.76, 0.94, 1.5], [0.7, 0.96, 1.52]],
-  ct: [1.16, 1.03, 1.46, 1.3], sat: [1, 1.05, 1, 0.85], fig: [0.7, 1.7, 0.7, 0.8],
+  ct: [1.16, 1.03, 1.46, 1.3], sat: [1, 0.86, 1, 0.85], fig: [0.7, 1.7, 0.7, 0.8],
   lamps: [1.5, 1, 2, 1.4],
   lift: [[0.004, 0.005, 0.01], [0.004, 0.005, 0.01], [0.004, 0.005, 0.012], [0.004, 0.006, 0.014]],
-  bounce: [0.1, 0.65, 0, 0], sun: [0.2, 0.6, 0.15, 0], vig: [0.5, 0.25, 0.5, 0.5],
+  bounce: [0.1, 0.4, 0, 0], sun: [0.2, 0.68, 0.15, 0], vig: [0.5, 0.25, 0.5, 0.5],
   top: [0.6, 0.45, 0.64, 0.64],
 };
 /** Luminati's bloom under this light: only what's truly hot, and half as much. Its own (0.55 over 0.82) was set for a picture
@@ -67,13 +67,13 @@ export const BLOOM = { strength: 0.3, threshold: 1 };
 /** what the key's and the sky's colours lean to, a part */
 export const KEY = ['#ffc79a', '#ffe4b0', '#ffa860', '#9db4e8'], SKY = ['#7f8cc0', '#86a2de', '#465cb4', '#4a62ac'];
 /** the places that differ from BASE: a land's towns and its open ground apart, as the shipped looks are */
-const VALE = { key: [1, 1.9, 1.15, 1.8], cool: [0.45, 0.6, 0.55, 0.2], shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.8, 0.95, 1.36], [0.78, 0.99, 1.26]], sat: [1, 1, 1, 0.8] };
-const FENS = { shade: [[0.82, 1, 1.24], [0.84, 1, 1.22], [0.72, 1, 1.22], [0.78, 1, 1.25]], cool: [0.4, 0.5, 0.45, 0.2], key: [1, 1.5, 0.95, 1.8], warm: [0.3, 0.6, 0.6, 0], sat: [1, 0.92, 1, 0.9] };
+const VALE = { key: [1, 1.6, 1.15, 1.8], cool: [0.45, 0.6, 0.55, 0.2], shade: [[0.72, 0.97, 1.45], [0.8, 0.98, 1.38], [0.82, 0.98, 1.27], [0.78, 0.99, 1.26]], warm: [0.3, 0.5, 0.52, 0], sat: [1, 0.82, 1, 0.8] };
+const FENS = { shade: [[0.82, 1, 1.24], [0.84, 1, 1.22], [0.72, 1, 1.22], [0.78, 1, 1.25]], cool: [0.4, 0.5, 0.45, 0.2], key: [1, 1.5, 0.95, 1.8], warm: [0.3, 0.42, 0.6, 0], sat: [1, 0.84, 1, 0.9] };
 const REACH = { shade: [[0.84, 0.98, 1.25], [0.88, 0.99, 1.2], [0.8, 0.99, 1.2], [0.78, 0.98, 1.3]], cool: [0.4, 0.5, 0.5, 0.2], key: [1, 1.3, 1, 1.8], fill: [0.8, 0.85, 0.62, 0.85], warm: [0.3, 0.35, 0.6, 0], bounce: [0.1, 0.3, 0, 0], sat: [1, 0.86, 0.92, 0.85] };
 const TIDEMARK = { shade: [[0.78, 0.98, 1.36], [0.84, 0.99, 1.28], [0.76, 0.99, 1.26], [0.78, 0.99, 1.26]], cool: [0.4, 0.6, 0.4, 0.15], key: [1, 1.4, 1, 1.8], fill: [0.8, 0.85, 0.62, 0.85], warm: [0.3, 0.25, 0.6, 0], sat: [0.86, 0.66, 0.88, 0.84] };
-const GREENWOOD = { shade: [[0.82, 1, 1.25], [0.86, 1, 1.16], [0.74, 1, 1.25], [0.78, 1, 1.28]], cool: [0.4, 0.45, 0.45, 0.2], key: [1, 1.45, 0.95, 1.8], warm: [0.3, 0.4, 0.6, 0], bounce: [0.1, 0.45, 0, 0], sat: [1, 0.8, 0.95, 1] };
+const GREENWOOD = { shade: [[0.82, 1, 1.25], [0.86, 1, 1.16], [0.74, 1, 1.25], [0.78, 1, 1.28]], cool: [0.4, 0.45, 0.45, 0.2], key: [1, 1.45, 0.95, 1.8], warm: [0.3, 0.25, 0.6, 0], bounce: [0.1, 0.3, 0, 0], sat: [1, 0.72, 0.95, 1] };
 // (snow takes the shade's colour whole, and its sky is violet already at dusk: a grey blue, not a stage's)
-const HEIGHTS = { shade: [[0.88, 0.99, 1.13], [0.92, 1, 1.12], [0.8, 0.99, 1.2], [0.84, 0.99, 1.2]], cool: [0.1, 0.15, 0.45, 0.15], key: [1, 2, 0.85, 1.8], sat: [0.9, 0.95, 0.68, 0.95],
+const HEIGHTS = { shade: [[0.88, 0.99, 1.13], [0.92, 1, 1.12], [0.8, 0.99, 1.2], [0.84, 0.99, 1.2]], cool: [0.1, 0.15, 0.45, 0.15], key: [1, 2, 0.85, 1.8], fill: [0.8, 0.72, 0.62, 0.85], warm: [0.3, 0.6, 0.6, 0], sat: [0.9, 0.9, 0.68, 0.95],
   lift: [[0.004, 0.008, 0.024], [0.004, 0.007, 0.018], [0.004, 0.017, 0.062], [0.004, 0.012, 0.04]] };   // (its slate a blue mass against the lamps, as it was: at true black it read brown)
 export const PLACES = /** @type {Record<string, any>} */ ({
   'vale:town': { ct: [1.16, 1.03, 1.6, 1.38] }, 'vale:land': { ...VALE },
@@ -94,6 +94,9 @@ export const DEEP = { e: 1.2, key: 1.85, fill: 0.36, cool: 0.45, shade: [0.88, 0
 /** and where the room's own fill is firelight (a forge, the magma, a lamplit barn): an ember-grey key, weaker, so the
  *  flow and the fires still lead; more of the fill left; the shade and the dark brown, not blue */
 export const EMBER = { e: 1.24, key: 0.85, fill: 0.66, cool: 0.04, shade: [1.1, 0.96, 0.96], ct: 1.12, sat: 0.98, fig: 0.6, lift: [0.03, 0.019, 0.018] };
+/** the key's share a floor asks for by its own albedo: a pale one (the mint's tiles, a frozen hall) less, or it came up to the
+ *  people on it and the fight was a smear of near white; a dark one all of it. The fill is left: nothing falls under the shipped picture @param {number} a */
+export const paleK = (a) => Math.max(0.3, Math.min(1, Math.pow(0.1 / Math.max(0.01, a), 0.72)));
 /** how much a room is lit by fire, 0 to 1, by its fill's sky colour (convert.js ambientOf: the crypts 1.3 red over blue,
  *  the inn 1.46, a forge 1.57, the Cinderworks 1.8, the Magma Vault 2.5) @param {number[]} sky */
 export const emberOf = (sky) => { const u = Math.min(1, Math.max(0, (sky[0] / Math.max(1e-3, sky[2]) - 1.35) / 0.3)); return smooth(u); };
@@ -114,11 +117,11 @@ export const FIT = /** @type {Record<string, number[]>} */ ({
   'reach:town': [1.16, 1.13, 1.102, 1.287],
   'reach:land': [1.22, 1.04, 1.38, 1.365],
   'tidemark:town': [1.11, 0.972, 1, 1.172],
-  'tidemark:land': [1.3, 0.76, 1.22, 1.114],
+  'tidemark:land': [1.3, 0.78, 1.22, 1.114],
   'greenwood:town': [1.07, 0.948, 1.028, 1.252],
   'greenwood:land': [1.13, 0.983, 1.229, 0.942],
   'heights:town': [1.09, 0.924, 1.045, 1.131],
-  'heights:land': [1.25, 1.03, 1.382, 1.094],
+  'heights:land': [1.25, 1.055, 1.382, 1.094],
   solmere: [1.41, 1.3, 1.087, 1.208],
   pass: [1.2, 1.2, 1.2, 1.2],
   wood: [1.45, 1.45, 1.45, 1.45],
