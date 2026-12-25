@@ -211,12 +211,13 @@ export function createWorldMap({ sim, toast, inSquare, questTitle, minimap, ring
     } else if (inCity()) {
       landData('solmere').then((L) => {
         if (!open || tab !== 'land' || !L) return;
-        img.src = './assets/maps/land-solmere.jpg';
+        img.width = L.w * L.px; img.height = L.h * L.px; img.src = './assets/maps/land-solmere.jpg';   // (its shape said ahead: the map has its height before the picture comes)
         map.style.width = `${Math.round(view.clientWidth * CITY_ZOOM)}px`;   // (360 tiles across: at the sheet's width its doors were a pixel apart)
         pins = cityPins(); frame = { w: L.w, x0: L.x0, y0: L.y0 };
         place(map, pins, L.w, L.x0, L.y0);
-        // (scrolled once the picture has its height: before it, the view had nothing to scroll and opened at the Mere)
-        const go = () => { if (scrolled || !open || tab !== 'land') return; if (!img.complete || !map.clientWidth || map.clientHeight <= view.clientHeight) { requestAnimationFrame(go); return; } scrolled = true;
+        // (scrolled as soon as the map has its height, in this same turn: before it, the view had nothing to scroll and opened at the Mere;
+        // and waiting for the picture and a frame, on a slow phone it jumped to you after you'd put a finger on it: CI, 2026-12-25)
+        const go = () => { if (scrolled || !open || tab !== 'land') return; if (!map.clientWidth || map.clientHeight <= view.clientHeight) { requestAnimationFrame(go); return; } scrolled = true;
           const k = map.clientWidth / L.w, pl = S().player;
           view.scrollLeft = Math.max(0, (pl.x - L.x0) * k - view.clientWidth / 2); view.scrollTop = Math.max(0, (pl.y - L.y0) * k - view.clientHeight * 0.45); relay(); };
         go();
