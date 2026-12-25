@@ -155,4 +155,4 @@ Known and left as it is:
 - Portraits and the far crowd still wear the old look; elites have no costume of their own.
 - On High a few outdoor frames by day and dusk average 1 to 5 % under the shipped ones.
 - The Tidemark's far edge shows a stretched green curtain, in the shipped game too.
-- WebKit has only been run by CI, and the fights were filmed on Low only.
+- WebKit is only run by CI, and the fights were filmed on Low only.
