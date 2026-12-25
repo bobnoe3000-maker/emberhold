@@ -65,6 +65,8 @@ Fast and depth of field off: the main view 642 × 1318, antialiasing 2×, shadow
   drawing the same. Each piece alone: 0–2 ms (post passes off and no lamp lights 2, bloom, shadows off, the ground's
   edges, the trees round the map 1; depth of field, antialiasing, shadow 1024, 8 lamps, the grass, the land round the
   map, the people 0).
+  (Antialiasing's 0 is no measurement: until 2026-12-24 its row set a number Luminati reads only as it starts, so the
+  same picture was timed twice. Mended (render3d/frametest.js `msaa`); its cost waits on another run, set `all`.)
 - **So:** the GPU is the limit, not the JavaScript, and its cost is spread over every piece of the picture, none of which
   is the frame alone. The frame is a little over 16.7 ms of GPU work, so it misses every other vsync (25 ms, 40 fps);
   some 3–4 ms saved together should hold 60. The next run times combinations, with the mean frame time and the share of

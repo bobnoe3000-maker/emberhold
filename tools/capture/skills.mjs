@@ -3,7 +3,9 @@
 // Barrows, on Emberlit and on Luminati. The sim is deterministic, so the same skills fire at the same moments on
 // every checkout: a before and an after line up frame for frame.
 //
-//   node tools/capture/skills.mjs [--out dir] [--base url] [--secs 150] [--party 1|2|3] [--land]
+//   node tools/capture/skills.mjs [--out dir] [--base url] [--secs 150] [--party 1|2|3] [--land] [--query look=aaa] [--quality high|low] [--dpr 1|2]
+//
+// --query: more of the page's flags; --quality: the menu's Quality (low: what the owner's phone starts on)
 //
 // --land: each skill's first landing on the screen instead (its 'skill' event, at: 'land'), cropped round where it lands, at +0, 0.08,
 // 0.16, 0.25, 0.35, 0.5, 0.7 and 1.0 s (an explosion is over in a second; a cast's crop round the middle of the screen
@@ -17,13 +19,14 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, extname, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { modelsIn, quality, withQuery } from './page.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 // (Luminati only since 2026-11-09, docs/luminati-only-cleanup.md: --renderer is gone. The URL still says
 // &renderer=luminati, so a --base checkout from before draws on Luminati too, for a before and an after)
 const RENDERERS = ['luminati'];
-const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/skills'))), SECS = +opt('--secs', 150);
+const OUT = resolve(opt('--out', join(ROOT, 'tools/capture/out/skills'))), SECS = +opt('--secs', 150), DPR = +opt('--dpr', 1), QUERY = opt('--query', ''), QUALITY = opt('--quality', '');
 const LAND = args.includes('--land'), AT = LAND ? [0, 80, 160, 250, 350, 500, 700, 1000] : [0, 200, 400, 600, 800, 1100, 1600];
 // (the third: the mage first, where the foes come, for Frost Nova; the rogue's Backstab off, for Venom; the fighter
 // starting hurt, for Second Wind)
@@ -79,9 +82,9 @@ async function run(renderer) {
   await mkdir(join(OUT, renderer), { recursive: true });
   const rows = [];
   for (const classes of PARTIES) {
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: DPR }); await quality(p, QUALITY);
     const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
-    await p.goto(`${base}/index.html?dev&manual&notitle&scene=dungeon&site=barrows&renderer=luminati`);
+    await p.goto(withQuery(`${base}/index.html?dev&manual&notitle&scene=dungeon&site=barrows&renderer=luminati`, QUERY));
     await p.waitForFunction(() => typeof globalThis.__frame === 'function' && globalThis.__sim, null, { timeout: 120000 });
     for (let i = 0; i < 600; i++) { if (await p.evaluate(() => { for (let k = 0; k < 4; k++) globalThis.__frame(16); return !globalThis.__renderer.transiting && (!globalThis.__world3d || globalThis.__world3d.world?.stats.level >= 1); })) break; await p.waitForTimeout(100); }
     await p.evaluate(`globalThis.__take = ${take.toString()}; globalThis.__advance = ${advance.toString()};`);
@@ -89,7 +92,7 @@ async function run(renderer) {
     await p.evaluate(stagePage, classes);
     let done = 0;
     for (let t = 0; t < SECS * 1000; t += 250) {
-      await p.evaluate((ms) => globalThis.__advance(ms), 250);
+      await p.evaluate((ms) => globalThis.__advance(ms), 250); await modelsIn(p);
       const casts = await p.evaluate(() => globalThis.__casts);
       while (done < casts.length) {
         const c = casts[done++], frames = [];

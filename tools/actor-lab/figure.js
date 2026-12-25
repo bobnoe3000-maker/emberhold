@@ -188,7 +188,7 @@ function geoFor(o, toBone, withUv, colour) {
   // welded when merged, each corner shaded once; unwelded, the play head shaded four times its corners (11,400 v 2,800)
   const g = o.geometry.clone();
   if (!g.index) { const n = g.attributes.position.count, ix = n > 65535 ? new Uint32Array(n) : new Uint16Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
-  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'aFig'].includes(k)) g.deleteAttribute(k);   // (aFig: what each vertex is made of, tools/render3d/look/figures.js; the bake has none)
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!withUv && g.attributes.uv) g.deleteAttribute('uv');
   if (withUv && !g.attributes.uv) return null;
@@ -196,11 +196,11 @@ function geoFor(o, toBone, withUv, colour) {
   if (colour) { const n = g.attributes.position.count, c = new Float32Array(n * 3), col = o.material.color || new THREE.Color(1, 1, 1); for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
   return g;
 }
-/** @param {THREE.Object3D} root a built figure at rest @param {(geos: THREE.BufferGeometry[]) => THREE.BufferGeometry | null} merge BufferGeometryUtils.mergeGeometries @returns {{ before: number, after: number }} */
-export function compact(root, merge) {
+/** @param {THREE.Object3D} root a built figure at rest @param {(geos: THREE.BufferGeometry[]) => THREE.BufferGeometry | null} merge BufferGeometryUtils.mergeGeometries @param {RegExp | null} [apart] rigid parts left as they are, by name (world.js: a cape that bends) @returns {{ before: number, after: number }} */
+export function compact(root, merge, apart = null) {
   root.updateMatrixWorld(true);
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
-  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes|^Elite_/.test(o.name); };   // (Elite_: shown for an elite alone, world.js placeFigure)
+  const fixed = (o) => { for (let q = o; q && !q.isBone; q = q.parent) if (q.userData.hang || q.userData.glow) return false; return !/Eyes|^Elite_/.test(o.name) && !(apart && apart.test(o.name)); };   // (Elite_: shown for an elite alone, world.js placeFigure)
   const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
   const before = meshes.filter(shown).length;
   for (const o of meshes) if (!shown(o) && !/^Elite_/.test(o.name)) o.parent?.remove(o);   // (the loadout's hidden kit: never drawn; an elite's own parts kept, hidden till one is: world.js placeFigure)
@@ -210,7 +210,7 @@ export function compact(root, merge) {
   for (const o of meshes) if (o.isSkinnedMesh && shown(o) && o.parent) { const k = `${o.material.map ? o.material.map.uuid : o.material.uuid}|${o.material.type}|${o.skeleton.bones.map((b) => b.uuid).join(',')}`; (skins.get(k) || skins.set(k, []).get(k)).push(o); }
   for (const list of skins.values()) {
     if (list.length < 2 || list.some((o) => !o.bindMatrix.equals(list[0].bindMatrix) || !o.matrix.equals(list[0].matrix))) continue;
-    const geos = list.map((o) => { const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].includes(k)) g.deleteAttribute(k); return g; });
+    const geos = list.map((o) => { const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'skinIndex', 'skinWeight', 'aFig'].includes(k)) g.deleteAttribute(k); return g; });
     const g = merge(geos); if (!g) continue;
     const m = new THREE.SkinnedMesh(g, list[0].material); m.castShadow = list[0].castShadow; m.name = list.map((o) => o.name).join('+');
     (root.userData.ownGeos ||= []).push(g);                     // (its own: let go with the figure's template, world.js)

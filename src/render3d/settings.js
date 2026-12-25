@@ -28,17 +28,20 @@
 //   · the rules (a PROTOTYPE beside the motion, docs/arpg-motion-proposal.md §7 phases 3 and 4): 'classic' (the default) or
 //     'arpg', the sim's Action-RPG rules (sim/arpg.js: the stick cuts a wind-up, foes fight as a pack), set from the menu's
 //     Developer → Prototypes and read once as the page loads (rulesArpg), so the menu saves the slot and reloads.
+//   · the look (a PROTOTYPE, the owner, 2026-12-24: "propose and prototype major improvements for AAA quality"): 'classic'
+//     (the default) or 'aaa' (docs/aaa-look-proposal.md; tools/render3d/look/), set from the menu's Developer → Prototypes
+//     and read once as the page loads (lookAaa; Luminati's look/flags.js by the same rule), so the menu saves and reloads.
 // A stored `renderer` from before (the choice there was, 2026-10-31 to 11-09) is ignored, and dropped at the next write.
 // Presentation only, but for `rules`: nothing else here reaches the sim or a save. The rules reach the sim only as the
 // page's command ('arpg', main.js), as the slot loads; the sim never reads this device's storage or the URL.
 
 const KEY = 'emberfall.graphics';
 /** @typedef {{ dawn: number, day: number, dusk: number, night: number }} Bright percentages, 100 the shipped look */
-/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low', motion: 'classic' | 'arpg', rules: 'classic' | 'arpg' }} Graphics */
+/** @typedef {{ dof: 'soft' | 'off', bright: Bright, feel: 'full' | 'light' | 'off', fps: 'off' | 'on', zoom: number, res: 'sharp' | 'balanced' | 'fast', quality: 'high' | 'low', motion: 'classic' | 'arpg', rules: 'classic' | 'arpg', look: 'classic' | 'aaa' }} Graphics */
 /** a touch screen for a pointer (a phone or a tablet): its GPU the one to spare */
 const touch = () => { try { return !!globalThis.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } };
 /** @type {Graphics} */
-const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high', motion: 'classic', rules: 'classic' };
+const DEFAULTS = { dof: 'soft', bright: { dawn: 100, day: 100, dusk: 100, night: 100 }, feel: 'full', fps: 'off', zoom: 100, res: 'sharp', quality: 'high', motion: 'classic', rules: 'classic', look: 'classic' };
 /** the zoom's range, percent of the default (render/renderer.js ZOOM_MIN, ZOOM_MAX) */
 export const ZOOM_PCT_MIN = 67, ZOOM_PCT_MAX = 150;
 /** a stored zoom, a whole percent within the range (100 where missing or unreadable) @param {any} z */
@@ -51,7 +54,7 @@ function brightOf(b) {
   for (const k of Object.keys(out)) { const v = b && +b[k]; if (Number.isFinite(v)) out[k] = Math.min(BRIGHT_MAX, Math.max(BRIGHT_MIN, Math.round(v / BRIGHT_STEP) * BRIGHT_STEP)); }
   return out;
 }
-const DOFS = ['soft', 'off'], FEELS = ['full', 'light', 'off'], FPS = ['off', 'on'], RES = ['sharp', 'balanced', 'fast'], QUALITIES = ['high', 'low'], MOTIONS = ['classic', 'arpg'];
+const DOFS = ['soft', 'off'], FEELS = ['full', 'light', 'off'], FPS = ['off', 'on'], RES = ['sharp', 'balanced', 'fast'], QUALITIES = ['high', 'low'], MOTIONS = ['classic', 'arpg'], LOOKS = ['classic', 'aaa'];
 /** the hit feel's strength: hit-stop and camera jolt × this @param {string} f */
 export const feelK = (f) => (f === 'off' ? 0 : f === 'light' ? 0.5 : 1);
 
@@ -59,13 +62,13 @@ export const feelK = (f) => (f === 'off' ? 0 : f === 'light' ? 0.5 : 1);
 export function readGraphics() {
   let v;
   try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { v = {}; }
-  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality, motion: MOTIONS.includes(v.motion) ? v.motion : DEFAULTS.motion, rules: MOTIONS.includes(v.rules) ? v.rules : DEFAULTS.rules };
+  return { dof: DOFS.includes(v.dof) ? v.dof : DEFAULTS.dof, bright: brightOf(v.bright), feel: FEELS.includes(v.feel) ? v.feel : DEFAULTS.feel, fps: FPS.includes(v.fps) ? v.fps : DEFAULTS.fps, zoom: zoomOf(v.zoom), res: RES.includes(v.res) ? v.res : DEFAULTS.res, quality: QUALITIES.includes(v.quality) ? v.quality : touch() ? 'low' : DEFAULTS.quality, motion: MOTIONS.includes(v.motion) ? v.motion : DEFAULTS.motion, rules: MOTIONS.includes(v.rules) ? v.rules : DEFAULTS.rules, look: LOOKS.includes(v.look) ? v.look : DEFAULTS.look };
 }
 /** the ARPG motion prototype on for this page: ?motion=arpg on, ?motion=classic off, else the stored setting (Luminati's
  * world.js reads it by the same rule) @returns {boolean} */
 export function motionArpg() {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('motion') : null;
-  return q ? q === 'arpg' : readGraphics().motion === 'arpg';
+  return q ? q === 'arpg' : lookPart('life') || readGraphics().motion === 'arpg';   // (the AAA look's `life` is built over it)
 }
 /** the Action-RPG rules wanted for this page's game: ?rules=arpg on, ?rules=classic off, else the stored setting. The page
  *  hands it to the sim as the 'arpg' command (main.js) @returns {boolean} */
@@ -73,6 +76,17 @@ export function rulesArpg() {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('rules') : null;
   return q ? q === 'arpg' : readGraphics().rules === 'arpg';
 }
+/** the AAA look prototype on for this page: ?look=aaa (or a list of its parts, look/flags.js PARTS) on, ?look=classic off,
+ *  else the stored setting @returns {boolean} */
+export function lookAaa() {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null;
+  return q ? q !== 'classic' : readGraphics().look === 'aaa';
+}
+/** one part of the AAA look on for this page (look/flags.js PARTS, by its rule) @param {string} part @returns {boolean} */
+export const lookPart = (part) => {
+  const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('look') : null;
+  return q ? q === 'aaa' || (q !== 'classic' && q.split(',').includes(part)) : readGraphics().look === 'aaa';
+};
 /** store a change (merged over what's stored) @param {Partial<Graphics>} patch @returns {Graphics} */
 export function writeGraphics(patch) {
   const cur = readGraphics(), next = { ...cur, ...patch, bright: brightOf({ ...cur.bright, ...(patch.bright || {}) }), zoom: zoomOf(patch.zoom ?? cur.zoom) };
