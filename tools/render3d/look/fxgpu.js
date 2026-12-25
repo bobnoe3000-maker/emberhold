@@ -74,7 +74,7 @@ void main() {
     if (kind < 0.5) {
       float h = clamp(heat * (0.9 - u * 2.15) + (f - 0.5) * 2.3 + (0.4 - r) * 0.6, 0.0, 1.0), em = smoothstep(0.02, 0.36, h), d = dens * smoothstep(0.02, 0.26, u);
       vec3 smoke = mix(vec3(0.07, 0.06, 0.058), vec3(0.34, 0.29, 0.26), l) * uAmb + ramp(vC, 0.12) * 0.10 * max(0.0, 1.0 - u * 1.7) * uE;
-      o.rgb = (ramp(vC, h) * mix(0.3, 2.3, h * h) * em * uE + smoke * d * (1.0 - em)) * a;
+      o.rgb = (ramp(vC, 0.9 * h) * mix(0.3, 1.95, h * h) * em * uE + smoke * d * (1.0 - em)) * a;
       o.a = a * max(em * 0.86, d);
     } else {
       float d = dens * smoothstep(0.0, 0.07, u);

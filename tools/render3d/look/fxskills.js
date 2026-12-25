@@ -55,7 +55,7 @@ export const FXS = {
     const x = S.tx, z = S.tz, y = H(x, z), k = loud(S);
     if (at(rec, 'boom', L, 0)) {
       const s = seedNext(); alight(x, z, 1.1);
-      card({ kind: KIND.glow, x, y: y + 0.75, z, life: 0.12, s0: 1.15, s1: 1.8, heat: 2.1, dens: 0.2, col: COL.fire, bias: 1.5 });
+      card({ kind: KIND.glow, x, y: y + 0.75, z, life: 0.12, s0: 1.15, s1: 1.8, heat: 1.55, dens: 0.2, col: COL.fire, bias: 1.5 });
       fire({ x, y: y + 0.7, z, n: count(6, k), r: 0.3, speed: 3.6, up: 1.9, s0: 0.46, s1: 1.15, life: 1.2, heat: 1.25, seed: s });
       dust({ x, z, y: y + 0.75, n: count(3, k), r: 0.15, speed: 1.6, up: 1.9, s0: 0.3, s1: 0.85, life: 1.5, delay: 0.16, dens: 0.55, g: -0.6, col: COL.soot, bias: 0.8 });
       fire({ x, y: y + 0.35, z, n: count(4, k), r: 0.3, speed: 1.5, up: 2.8, s0: 0.24, s1: 0.75, life: 1.7, heat: 0.9, stagger: 0.14, dens: 0.72 });
@@ -66,7 +66,7 @@ export const FXS = {
     if (L < 0.3) ring({ x, z, r: 1.7, u: L / 0.3, col: COL.fire, amp: 0.95, seed: 0.2 });
     const g = smooth(L / 0.1) * (1 - smooth((L - 0.45) / 0.6));
     if (g > 0.02) burnt(x, z, 0.62, g, rec.seed % 7);
-    return lit(S, 3.1 * Math.exp(-L / 0.13) + 0.85 * Math.exp(-L / 0.42), WARM);
+    return lit(S, 2.8 * Math.exp(-L / 0.13) + 0.85 * Math.exp(-L / 0.42), WARM);
   },
   firebolt_fly: (S) => ({ x: S.x, z: S.z, k: 0.5, color: WARM }),
   /** her sigil under the foe filling as it charges; a column of fire up out of it, tapering, that ends in smoke */
@@ -109,8 +109,8 @@ export const FXS = {
     }
     if (L < 0.32) ring({ x, z, r: r * 1.12, u: L / 0.32, col: COL.frost, amp: 0.85, seed: 0.7 });
     if (at(rec, 'gone', L, 0.92)) for (const sp of rec.spikes || []) if (rnd(sp.x, 3) < (isLow() ? 0.4 : 0.8)) shards({ x: sp.x, y: H(sp.x, sp.z) + 0.35, z: sp.z, n: 3, speed: 1.4, up: 2, s: 0.07, col: COL.ice, heat: 0.25, life: 0.6 });
-    for (const sp of rec.spikes || []) { if (sp.h < 0) continue; const crack = smooth((L - 0.62) / 0.3), sink = smooth((L - 0.92) / 0.22); K.crystals.set(sp.h, { rise: riseAt((L - sp.start) / 0.13) * (1 - sink), crack, glint: smooth((L - 0.08 - sp.start) / 0.38), glow: 0.8 + 0.5 * Math.exp(-Math.max(0, L - sp.start) / 0.12) + 0.4 * crack }); }
-    return lit(S, 1.9 * Math.exp(-L / 0.16) + 0.5 * (1 - smooth((L - 0.5) / 0.7)), COLD);
+    for (const sp of rec.spikes || []) { if (sp.h < 0) continue; const crack = smooth((L - 0.62) / 0.3), sink = smooth((L - 0.92) / 0.22); K.crystals.set(sp.h, { rise: riseAt((L - sp.start) / 0.13) * (1 - sink), crack, glint: smooth((L - 0.08 - sp.start) / 0.38), glow: 0.7 + 0.35 * Math.exp(-Math.max(0, L - sp.start) / 0.12) + 0.3 * crack }); }
+    return lit(S, 1.5 * Math.exp(-L / 0.16) + 0.5 * (1 - smooth((L - 0.5) / 0.7)), COLD);
   },
   /** light drawn in round the ally and closed over them (the shell itself is held: fx.js carry) */
   arcane_ward(S, rec, L) {
@@ -176,8 +176,8 @@ export const FXS = {
   bless(S, rec, L) {
     if (L == null) return null;
     const g = smooth(L / 0.25) * (1 - smooth((L - 0.7) / 0.6)); mark({ hold: true, kind: MARK.glyph, x: S.x, z: S.z, r: 1.35, col: COL.holy, amp: 1.0 * g, prog: smooth(L / 0.3), age: L, life: 1, seed: 0 });
-    S.reached.slice(0, 4).forEach((o, i) => { const t = L - 0.15 - i * 0.05; if (t > 0 && t < 0.7) shaft(o.x, o.z, 0.72, 3.1, 0.95 * smooth(t / 0.08) * (1 - smooth((t - 0.15) / 0.5)), COL.holy, i * 0.3); if (at(rec, 'l' + i, L, 0.18 + i * 0.05)) lifts(o.x, o.z, count(5), 0.35, COL.holy, 2.2); });
-    return { x: S.x, z: S.z, k: 1.1 * Math.exp(-L / 0.35), color: GOLD };
+    S.reached.slice(0, 4).forEach((o, i) => { const t = L - 0.15 - i * 0.05; if (t > 0 && t < 0.7) shaft(o.x, o.z, 0.72, 3.1, 0.82 * smooth(t / 0.08) * (1 - smooth((t - 0.15) / 0.5)), COL.holy, i * 0.3); if (at(rec, 'l' + i, L, 0.18 + i * 0.05)) lifts(o.x, o.z, count(5), 0.35, COL.holy, 2.2); });
+    return { x: S.x, z: S.z, k: 0.9 * Math.exp(-L / 0.35), color: GOLD };
   },
   /** the dead turned: her glyph drawn as she casts, gold out over the floor to its reach, a shaft on each it takes */
   turn_undead(S, rec, L) {
