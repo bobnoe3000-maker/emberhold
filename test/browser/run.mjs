@@ -1236,18 +1236,27 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     };
     await p.goto(`${base}/index.html?slot=2&notitle&dev&world=on`); await booted(p);
     await p.evaluate(() => { const s = globalThis.__sim; if (!s.state.created) { s.commands.push({ type: 'createHero', cls: 'fighter', look: 'hero_knight', origin: 'thornwick_born', name: 'Mover' }); for (let i = 0; i < 3; i++) s.tick(); } });
+    if (process.env.LOOK === 'aaa') {
+      // (the AAA look is built over the motion: its row on, disabled, and tapping it stores nothing)
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const t = p.locator('#title [data-k="motion"]'), r = { on: await t.getAttribute('aria-checked'), off: await t.isDisabled(), row: await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent(), world: await p.evaluate(() => globalThis.__lumFigs.motion) };
+      await t.click({ force: true }).catch(() => {}); await p.waitForTimeout(400);
+      const stored = await p.evaluate(() => JSON.parse(localStorage.getItem('emberfall.graphics') || '{}').motion || '');
+      check('motion: with the AAA look on, its row says the look has it on, can\'t be tapped and stores nothing, no page errors', r.on === 'true' && r.off && r.world === true && /with the AAA look/.test(r.row || '') && stored !== 'classic' && errs.length === 0, JSON.stringify({ ...r, stored }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    } else {
     const on = await flip();
-    await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
-    await p.locator('#title button', { hasText: 'Developer' }).click();
-    const row = await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent();
-    const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
-    await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
-    const off = await flip();
-    // (with LOOK=aaa the motion is on whatever the row says, but for ?motion=classic: settings.js motionArpg)
-    if (process.env.LOOK) console.log('SKIP motion: the menu\'s toggle, the AAA look on'); else check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
-      on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
-        && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
-      JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+      await p.tap('#menuBtn'); await p.waitForSelector('#titleWrap.on', { timeout: 10000 * SLOW });
+      await p.locator('#title button', { hasText: 'Developer' }).click();
+      const row = await p.locator('#title .set', { hasText: 'Action-RPG motion' }).first().textContent();
+      const kept = await p.evaluate(() => globalThis.__sim.state.party[0]?.name || '');
+      await p.evaluate(() => globalThis.__ui.title.close()); await p.waitForTimeout(300);
+      const off = await flip();
+      check('motion: the menu\'s Developer → Prototypes turns the ARPG motion on (saved, reloaded, kept on this device, Luminati\'s too) and off again, no page errors',
+        on.was === 'false' && on.stored === 'arpg' && on.world === true && !/motion=/.test(on.url) && /on: figures turn/.test(row || '') && kept === 'Mover'
+          && off.was === 'true' && off.stored === 'classic' && off.world === false && errs.length === 0,
+        JSON.stringify({ on, off, row, kept }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+    }
     await b.close();
   }
 }

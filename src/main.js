@@ -42,7 +42,7 @@ import { screenDirToWorld } from './render/iso.js';
 import { createAudio } from './audio/engine.js';
 import { createListener } from './audio/listen.js';
 import { holdWeather } from './render/weatherfx.js';
-import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg, lookAaa } from './render3d/settings.js';
+import { readGraphics, writeGraphics, feelK, motionArpg, rulesArpg, lookAaa, lookPart } from './render3d/settings.js';
 import { createFpsMeter } from './ui/fps.js';
 import { createFrameTest } from './ui/frametest.js';
 import { createAccount, loadOnline } from './net/account.js';
@@ -277,7 +277,8 @@ const title = createTitle({ sim, slot: SLOT, audio, blackbox, setPaused: (on) =>
   // (the owner, 2026-12-20: "I want to access this via the dev menu") the ARPG motion prototype (docs/arpg-motion-proposal.md),
   // kept on this device (render3d/settings.js motion); it's read as the page loads, so a change saves the slot and reloads,
   // the URL's own ?motion= dropped so the setting holds
-  motion: { on: motionArpg(), set: async (/** @type {boolean} */ on) => {
+  // (byLook: the AAA look's `life` is built over it, so it's on whatever is stored: its row says so, and stores nothing)
+  motion: { on: motionArpg(), byLook: lookPart('life') && !new URLSearchParams(location.search).get('motion'), set: async (/** @type {boolean} */ on) => {
     if (!PREVIEW && sim.state.created) await writeSlot(SLOT, sim).catch(() => {});
     writeGraphics({ motion: on ? 'arpg' : 'classic' });
     const q = new URLSearchParams(location.search);

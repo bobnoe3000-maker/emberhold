@@ -5,7 +5,8 @@
 // On by ?look=aaa (all of it), ?look=ground,light (those parts alone, to judge or time one), ?look=classic (off), else as
 // the menu's Developer → Prototypes → AAA look left it on this device (render3d/settings.js lookAaa: the same rule).
 // Read once, as the module loads: a part patches materials and levels as they're built, so a change reloads the page.
-// With a part off its code must not run at all: the shipped look stays byte for byte what it was.
+// With a part off its code must not run at all. (Four faults of the shipped picture were mended with no flag as this was
+// built: the sun's shadow box at its 34 units, no bokeh discs, a fire's light on Quality low, Frost Nova where it lands.)
 
 // the parts, each a module (or a few) of this folder:
 //   light: tone, the key (outdoors and underground), its shadow · ground: the splat, steady texels, relief · water ·
