@@ -1514,6 +1514,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     for (const pass of [1, 2]) {
       await q.goto(`${base}/index.html?dev&slot=3&scene=city`); await q.waitForFunction(() => !!globalThis.__ui, null, { timeout: 60000 * SLOW });
       const id = await q.waitForFunction(() => globalThis.__ui.firstSteps.card, null, { timeout: 8000 * SLOW }).then((h) => h.jsonValue()).catch(() => null);
+      if (id) await q.waitForFunction(() => !!document.querySelector('#steps .ring:not(.none)'), null, { timeout: 5000 * SLOW, polling: 100 }).catch(() => null);
       await q.waitForTimeout(500);   // (the ring is laid once the card is up: firststeps.js place)
       const at = await q.evaluate(() => { const r = document.querySelector('#steps .ring:not(.none)')?.getBoundingClientRect(), bar = document.querySelector('#hubBar').getBoundingClientRect(); return { rung: !!r && r.top <= bar.top && r.bottom >= bar.bottom, text: document.querySelector('#steps .card p')?.textContent || '' }; });
       seen.push({ pass, id, ...at });
@@ -1622,12 +1623,13 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     // you: every service a lit pin, the gates, and a tap on the Mint Forge's pin offers the walk there
     await p.evaluate(() => { document.querySelector('#citySheet .close')?.click(); for (let i = 0; i < 10; i++) globalThis.__frame(33); });
     await p.waitForSelector('#mapBtn.on', { state: 'visible', timeout: 10000 * SLOW }).catch(() => null);
-    // (its picture held back: the map opens on you before it comes, and doesn't move under a finger when it does)
+    // (its picture held back: the map opens on you before it comes, and doesn't move under a finger when it does.
+    // Polled by the clock: CI's page, its GPU behind after the walk, gave no animation frame in a minute)
     let come = () => {}; const held = new Promise((r) => { come = () => r(0); }); await p.route('**/land-solmere.jpg', async (r) => { await held; await r.continue(); });
     await p.evaluate(() => document.querySelector('#mapBtn').click());
-    const early = await p.waitForFunction(() => { const v = document.querySelector('#worldmap .view'); return document.querySelector('#worldmap .pin[data-key="place:mint_forge"]') && v ? [v.scrollLeft, v.scrollTop] : null; }, null, { timeout: 20000 * SLOW }).then((h) => h.jsonValue()).catch(() => null);
+    const early = await p.waitForFunction(() => { const v = document.querySelector('#worldmap .view'); return document.querySelector('#worldmap .pin[data-key="place:mint_forge"]') && v ? [v.scrollLeft, v.scrollTop] : null; }, null, { timeout: 20000 * SLOW, polling: 100 }).then((h) => h.jsonValue()).catch(() => null);
     come();
-    await p.waitForFunction(() => { const i = document.querySelector('#worldmap .map img'); return i && i.complete && i.naturalWidth > 0 && document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'); }, null, { timeout: 20000 * SLOW }).catch(() => null);
+    await p.waitForFunction(() => { const i = document.querySelector('#worldmap .map img'); return i && i.complete && i.naturalWidth > 0 && document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'); }, null, { timeout: 20000 * SLOW, polling: 100 }).catch(() => null);
     await p.waitForTimeout(400);
     const cm = await p.evaluate(() => {
       const pin = document.querySelector('#worldmap .pin[data-key="place:mint_forge"]'), v = document.querySelector('#worldmap .view'), me = document.querySelector('#worldmap .here'), vb = v.getBoundingClientRect();
@@ -1641,7 +1643,7 @@ for (const [type, name] of [[chromium, 'chromium'], [webkit, 'webkit']]) {
     const cc = await p.evaluate(() => ({ h: document.querySelector('#worldmap .card.on h3')?.textContent || '', go: !!document.querySelector('#worldmap .card.on .go:not(:disabled)') }));
     check('Solmere\'s map: a tap on the minimap opens the city\'s own (its tab Solmere, land-solmere.jpg, "you are here" in view, the five services lit, the gates); a tap on the Mint Forge\'s pin offers Walk there; no page errors',
       cm.title === 'Solmere' && cm.tab === 'Solmere' && cm.img === 'land-solmere.jpg' && cm.lit === 5 && cm.gates >= 4 && cm.meInView && !!early && early[1] > 0 && early.every((v, i) => Math.abs(v - cm.at[i]) <= 1) && cc.h === 'The Mint Forge' && cc.go && errs.length === 0,
-      JSON.stringify({ ...cm, card: cc }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
+      JSON.stringify({ ...cm, early, card: cc }) + (errs.length ? ' · ' + errs.join(' | ') : ''));
     await ctx.close(); await b.close();
   }
 }
