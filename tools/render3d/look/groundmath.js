@@ -95,7 +95,7 @@ const TOPS = {
   moss_stone: { over: 1.8, rim: 0.1, flat: 0.85 }, sol_dust: { over: 1.5, rim: 0.05 },
   // (a cave's floor of broken rock: facets that all lie one way, kept so (turned, a heap of shards), and quiet: it was as light
   // as the hero and louder than the fight)
-  crag: { over: 1.4, rim: 0.05, turn: false, flat: 0.42, ns: 0.45, lift: 0.66, tint: [86, 82, 80, 0.55] },
+  crag: { over: 1.4, rim: 0.05, turn: false, flat: 0.42, ns: 0.45, lift: 0.76, tint: [86, 82, 80, 0.55] },
   // (a barrow's own turf, from under it: convert.js's wall tops, deepland.js quietTop)
   barrow_moss: { ...GRASS, over: 6.3, rim: 0.2, flat: 0.7 }, magma_floor: { over: 0.8, rim: 0 }, pool_bed: { shore: 'bed', over: 0.7, rim: 0 }, sea_shingle: { shore: 'bank', over: 2, rim: 0.1 }, sea_rock_top: { over: 1.6, rim: 0.05 },
   // (Thornwick's cobbles, 0.90 of their own mean at dusk against the hero's 0.62: people sank into them, as the foes did
@@ -108,6 +108,9 @@ export function topLook(name) {
   const own = TOPS[name], stone = STONEY.test(name), built = !own && BUILT.test(name);
   return /** @type {TopLook} */ ({ ...(stone || built ? STONE : SOFT), ...(built ? { kind: 'built', roll: 0, flat: 1, ns: 1 } : null), ...(own || null) });
 }
+/** earth among a cave's broken rock: brown slate, not ochre (2.4 times the quieted rock beside it, its patches were the
+ *  brightest marks round a dark boss) @param {string} name @returns {TopLook} */
+export const caveLook = (name) => (name === 'dirt' ? { ...topLook(name), flat: 0.6, ns: 0.7, lift: 0.74, tint: [92, 84, 76, 0.5] } : topLook(name));
 /** whether two tops at one height mix along a crooked edge (else each keeps its tile) @param {TopLook} a @param {TopLook} b */
 export const mixes = (a, b) => a === b || (a.kind !== 'built' && b.kind !== 'built' && !(a.kind === 'stone' && b.kind === 'stone'));
 

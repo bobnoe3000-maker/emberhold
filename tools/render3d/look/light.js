@@ -157,7 +157,7 @@ export function lightFrame(game, amb) {
       hemi.intensity *= K.fill; sh.intensity = K.shadow ?? 0.76;
       globalUniforms.uSunDirection.value.copy(L._lightDir); globalUniforms.uSunColor.value.copy(_col).multiplyScalar(sun.intensity / 3.5);
     } else {                                                  // (a yard's low sun raked every stone of it to brick: the warmth left to its braziers)
-      const l = lum(sun.color), w = 0.62 * Math.max(0, Math.min(1, (sun.color.r / Math.max(1e-3, sun.color.b) - 1.4) / 1.2)); if (w > 0) sun.color.lerp(_col.setRGB(1.12 * l, 0.98 * l, 0.84 * l), w);
+      const l = lum(sun.color), w = 0.9 * Math.max(0, Math.min(1, (sun.color.r / Math.max(1e-3, sun.color.b) - 1.3) / 0.6)); if (w > 0) sun.color.lerp(_col.setRGB(1.12 * l, 0.98 * l, 0.84 * l), w);
     }
     FLOOR.value[0] = lightFit.y + 0.5; FLOOR.value[1] = lightFit.y - 0.25; FLOOR.value[2] = 0.3; FLOOR.value[3] = 1; SUNNY.value[2] = 0;
     U.uVigCap.value = 0.5;

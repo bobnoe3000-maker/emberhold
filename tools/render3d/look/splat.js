@@ -18,6 +18,7 @@
 // quality.
 import * as THREE from 'three';
 import { windSheen } from './wind.js';
+import { looksOf } from './albedo.js';
 import { topLook, packTiles, packRing, warpPixels, reliefPixels, tileNoise, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
 
 /** a texture array's side, and the most tops a level's ground holds (the city's ten the most seen; the shader's own size) */
@@ -254,7 +255,7 @@ export function outerMaterial(tm, name) {
 }
 /** @param {any} tm @param {string[]} names the tops by layer @param {number} W @param {number} D the tile map's size @param {any} at groundmath.js packTiles' @param {number} past how far it starts before the level's corner */
 function material(tm, names, W, D, at, past) {
-  const looks = names.map(topLook), n = Math.max(1, names.length), alb = new Uint8Array(PX * PX * n * 4), nrm = new Uint8Array(PX * PX * n * 4);
+  const looks = names.map(looksOf(tm)), n = Math.max(1, names.length), alb = new Uint8Array(PX * PX * n * 4), nrm = new Uint8Array(PX * PX * n * 4);
   names.forEach((name, k) => paint(tm.textures, name, looks[k], alb, nrm, k * PX * PX));
   const ids = packTiles(W, D, at, looks);
   const A = arrayTex(alb, n, true), N = arrayTex(nrm, n, false), id = new THREE.DataTexture(ids, W, D, THREE.RGBAFormat, THREE.UnsignedByteType);

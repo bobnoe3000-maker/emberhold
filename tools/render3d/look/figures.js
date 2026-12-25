@@ -20,7 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { look } from './flags.js';
 import { lightExposure, lightShade, LIGHT } from './light.js';
 import { partAt } from './light-table.js';
-import { topAlb } from './albedo.js';
+import { looksOf, topAlb } from './albedo.js';
 import { swatchOf, kitOf, lumOf, bendOf, fineOf, ridge, crease, KIND, waistOf, taperAt, ROLES, lightFor, seen, unseen, stepOver, bulkOf, bulkStep, leastOf } from './figbake.js';
 
 export const FIGS = look('figures');
@@ -392,7 +392,7 @@ const faced = (c) => { c = c < -1 ? -1 : c > 1 ? 1 : c; const a = Math.acos(c); 
 /** a figure's own part in how light it stands: a dark or a strongly dyed costume a little under a plain one, so it stays what it is */
 const dress = (T) => Math.max(0.68, Math.min(1.04, Math.pow(T.alb / 0.26, 0.26))) * (1 - 0.24 * Math.max(0, T.dye - 0.3));
 /** the ground's mean albedo under a point */
-const groundAlb = (x, z) => { const t = tiles.tileAt(x, z), name = t && !t.water && t.type.top; return name ? topAlb(tiles.textures, name) : 0.12; };
+const groundAlb = (x, z) => { const t = tiles.tileAt(x, z), name = t && !t.water && t.type.top; return name ? topAlb(tiles.textures, name, looksOf(tiles)) : 0.12; };
 const reach = (l, x, y, z) => { _v.copy(l.position); const dx = _v.x - x, dy = _v.y - y, dz = _v.z - z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2) || 1; if (l.distance > 0 && d >= l.distance) return 0; const cut = l.distance > 0 ? 1 - Math.pow(d / l.distance, 4) : 1; return lum(l.color) * l.intensity * cut * cut / Math.max(Math.pow(d, l.decay), 0.01); };
 
 /**

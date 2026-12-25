@@ -130,3 +130,11 @@ test('Luminati still has the lines the tags stand on, and its water the parts we
   const js = readFileSync(SRC + 'engine/world/Water.js', 'utf8'), frag = js.slice(js.indexOf('const WATER_FRAG'), js.indexOf('export class Water')), u = {}, out = waterFragment(frag, u, { value: 0 });
   assert.ok(u.uWatLow && u.uWatSea && out.includes('uniform float uWatLow, uWatSea;') && !out.includes('4-point pixel stars'));
 });
+
+test("a cave's earth is held near its rock; a hall's dirt is its own", async () => {
+  const { looksOf } = await import('../tools/render3d/look/albedo.js');
+  const map = (tops) => ({ forEachTile: (f) => tops.forEach((top, i) => f(i, 0, { type: { top, walkable: true } })) });
+  const cave = looksOf(map(['crag', 'crag', 'crag', 'dirt'])), hall = looksOf(map(['dirt', 'dirt', 'flagstone', 'flagstone', 'crag']));
+  assert.ok(cave('dirt').lift < 0.8 && cave('dirt').tint); assert.equal(hall('dirt').lift, topLook('dirt').lift);
+  assert.deepEqual(cave('crag'), topLook('crag'));
+});

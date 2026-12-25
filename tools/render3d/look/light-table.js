@@ -83,7 +83,7 @@ export const PLACES = /** @type {Record<string, any>} */ ({
   'greenwood:town': { ...GREENWOOD }, 'greenwood:land': { ...GREENWOOD },
   'heights:town': { ...HEIGHTS }, 'heights:land': { ...HEIGHTS },
   // (Solmere's pale stone takes any tint whole: its shade a smoke grey-blue, the owner's dust and amber kept in the key)
-  solmere: { shade: [[0.9, 0.98, 1.15], [0.9, 0.99, 1.12], [0.82, 0.98, 1.24], [0.8, 0.98, 1.28]], cool: [0.2, 0.2, 0.3, 0.2], key: [1, 1.35, 0.95, 1.8], fill: [0.8, 0.85, 0.62, 0.85], warm: [0.3, 0.12, 0.6, 0], bounce: [0.1, 0.3, 0, 0], sat: [1, 0.82, 0.95, 0.85] },
+  solmere: { shade: [[0.9, 0.98, 1.15], [0.9, 0.99, 1.12], [0.82, 0.98, 1.24], [0.93, 0.99, 1.08]], cool: [0.2, 0.2, 0.3, 0], key: [1, 1.35, 0.95, 1], fill: [0.8, 0.85, 0.62, 2], warm: [0.3, 0.12, 0.6, 0], bounce: [0.1, 0.3, 0, 0], sat: [1, 0.82, 0.95, 0.72], ct: [1.16, 1.03, 1.46, 1.1] },
   // (the Lampdream: its own bruise in the shade and at black, its even light kept: world.js DREAM_GRADE)
   dream: { key: [1, 1, 1, 1], fill: [1, 1, 1, 1], shade: [[1.12, 0.93, 1.3], [1.12, 0.93, 1.3], [1.14, 0.92, 1.35], [1.14, 0.9, 1.5]], cool: [0, 0, 0, 0], warm: [0, 0, 0, 0], ct: [1, 1, 1, 1], lamps: [1, 1, 1, 1], bounce: [0, 0, 0, 0], sun: [0, 0, 0, 0],
     lift: [[0.034, 0.008, 0.045], [0.03, 0.006, 0.04], [0.036, 0.008, 0.048], [0.042, 0.01, 0.06]] },
@@ -93,10 +93,10 @@ export const PLACES = /** @type {Record<string, any>} */ ({
 export const DEEP = { e: 1.2, key: 1.85, fill: 0.36, cool: 0.45, shade: [0.88, 0.99, 1.26], ct: 1.1, sat: 0.88, fig: 0.6, lift: [0.016, 0.018, 0.034] };
 /** and where the room's own fill is firelight (a forge, the magma, a lamplit barn): an ember-grey key, weaker, so the
  *  flow and the fires still lead; more of the fill left; the shade and the dark brown, not blue */
-export const EMBER = { e: 1.24, key: 0.85, fill: 0.66, cool: 0.04, shade: [1.1, 0.96, 0.96], ct: 1.12, sat: 0.98, fig: 0.6, lift: [0.03, 0.019, 0.018] };
+export const EMBER = { e: 1.24, key: 1, fill: 0.66, cool: 0.04, shade: [1.1, 0.96, 0.96], ct: 1.12, sat: 0.98, fig: 0.6, lift: [0.03, 0.019, 0.018] };
 /** the key's share a floor asks for by its own albedo: a pale one (the mint's tiles, a frozen hall) less, or it came up to the
  *  people on it and the fight was a smear of near white; a dark one all of it. The fill is left: nothing falls under the shipped picture @param {number} a */
-export const paleK = (a) => Math.max(0.3, Math.min(1, Math.pow(0.1 / Math.max(0.01, a), 0.72)));
+export const paleK = (a) => Math.max(0.3, Math.min(1, Math.pow(0.1 / Math.max(0.01, a), 0.52)));
 /** how much a room is lit by fire, 0 to 1, by its fill's sky colour (convert.js ambientOf: the crypts 1.3 red over blue,
  *  the inn 1.46, a forge 1.57, the Cinderworks 1.8, the Magma Vault 2.5) @param {number[]} sky */
 export const emberOf = (sky) => { const u = Math.min(1, Math.max(0, (sky[0] / Math.max(1e-3, sky[2]) - 1.35) / 0.3)); return smooth(u); };
