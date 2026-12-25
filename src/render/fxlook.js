@@ -62,16 +62,18 @@ export function landOf(e) {
 // that matter most kept. A skill's name is said once in NAME_GAP s, and only the player's own at full size: the company's
 // are small, dim and under their feet. (The party cards still say who has what ready.)
 export const FLOATS_MAX = 4, FLOATS_R = 2.5, NAME_GAP = 3;
-/** what a word is worth: what the player takes, a fall or a raising, a crit, a heal, a plain number, a name
- * @param {{ kind: string | null, crit?: boolean, rank?: number }} f */
-export const rankOf = (f) => f.rank ?? (f.kind === 'hurt' ? 5 : f.kind === 'heal' ? 3 : f.kind === 'dealt' ? (f.crit ? 4 : 2) : 1);
-/** which of these floats to let go so no more than FLOATS_MAX stand together round (x, y), the least worth and oldest first
- * @param {{ x: number, y: number, t0: number, kind: string | null, crit?: boolean, rank?: number }[]} floats @param {number} x @param {number} y @returns {number} an index, or −1 */
+/** what a word is worth: what the player takes, a fall or a raising, a crit, a heal, a plain number, a name, a miss least
+ * @param {{ kind: string | null, crit?: boolean, rank?: number, text?: string }} f */
+export const rankOf = (f) => f.rank ?? (f.text === 'miss' && !f.kind ? 0 : null) ?? (f.kind === 'hurt' ? 5 : f.kind === 'heal' ? 3 : f.kind === 'dealt' ? (f.crit ? 4 : 2) : 1);
+/** which of these floats to let go so no more than FLOATS_MAX stand together round (x, y), the least worth and oldest first; and
+ * a miss printed over a number of the same moment, whatever their count
+ * @param {{ x: number, y: number, t0: number, kind: string | null, crit?: boolean, rank?: number, text?: string }[]} floats @param {number} x @param {number} y @returns {number} an index, or −1 */
 export function crowded(floats, x, y) {
   let n = 0, drop = -1, worth = Infinity, born = Infinity;
   for (let i = 0; i < floats.length; i++) {
     const f = floats[i]; if (Math.hypot(f.x - x, f.y - y) >= FLOATS_R) continue; n++;
     const w = rankOf(f); if (w < worth || (w === worth && f.t0 < born)) { worth = w; born = f.t0; drop = i; }
   }
-  return n > FLOATS_MAX ? drop : -1;
+  if (n > FLOATS_MAX) return drop;
+  return floats.findIndex((m) => rankOf(m) === 0 && Math.hypot(m.x - x, m.y - y) < FLOATS_R && floats.some((f) => rankOf(f) >= 2 && Math.abs(f.t0 - m.t0) < 400 && Math.hypot(f.x - m.x, f.y - m.y) < 2));
 }

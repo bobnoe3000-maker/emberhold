@@ -26,7 +26,7 @@ export const COL = {
   dust: [0.62, 0.54, 0.44], stone: [0.45, 0.4, 0.34], bone: [0.92, 0.84, 0.68], ice: [0.62, 0.84, 1], soot: [0.16, 0.14, 0.13], shadow: [0.13, 0.11, 0.2], snow: [0.86, 0.92, 1], web: [0.9, 0.88, 0.8], glass: [0.78, 0.7, 1], wood: [0.42, 0.3, 0.18],
 };
 
-let kit = /** @type {any} */ (null), game = /** @type {any} */ (null), T = 0, warned = false, screenU = 100, low = false, nth = 0, frame = 0;
+let kit = /** @type {any} */ (null), game = /** @type {any} */ (null), T = 0, warned = false, screenU = 100, ppu = 40, low = false, nth = 0, frame = 0;
 const cover = createCover(), figs = new Map(), trails = new Map(), carried = new Map(), burning = new Map(), bolts = new Map();
 const tune = { gain: 1, amb: 1, load: 0 }; let hero = /** @type {number[] | null} */ (null);
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Vector3(), _im = new THREE.Matrix4();
@@ -56,7 +56,7 @@ export function fxTune(o) { Object.assign(tune, o); }
 /** @param {any} g @param {{ dt: number, quality: string, ppu: number, warns: any[], tells: any[], hero: number[] | null }} f */
 export function fxBegin(g, f) {
   game = g; low = f.quality === 'low'; if (!ready()) return;
-  T += Math.max(0, Math.min(0.1, f.dt || 0)); if (T > 3000) { T = 0; fxClear(); }   // (a float's seconds stay fine-grained)
+  T += Math.max(0, Math.min(0.1, f.dt || 0)); if (T > 3000) { T = 0; fxClear(ices); }   // (a float's seconds stay fine-grained)
   const cam = g.engine.camera, R = g.engine.renderer, E = LIGHT ? lightExposure() : R.toneMappingExposure * (g.postfx?.settings?.grade?.exposure ?? 1), L = g.lighting;
   U.uT.value = T; U.uE.value = tune.gain / Math.max(0.05, E);
   const m = cam.matrixWorld.elements; U.uR.value.set(m[0], m[1], m[2]); U.uU.value.set(m[4], m[5], m[6]); U.uF.value.set(m[8], m[9], m[10]);
@@ -67,7 +67,7 @@ export function fxBegin(g, f) {
   if (L?.sun) { _c.copy(L.sun.color).multiplyScalar(L.sun.intensity * 0.15); q.x += _c.r; q.y += _c.g; q.z += _c.b; }
   { const l = (q.x + q.y + q.z) / 3; q.set(q.x + (l * 1.06 - q.x) * 0.6, q.y + (l - q.y) * 0.6, q.z + (l * 0.92 - q.z) * 0.6); }   // (most of the way to a lamplit grey: a crypt's blue fill alone made every breath of dust indigo)
   q.multiplyScalar(tune.amb);
-  screenU = (innerWidth * innerHeight) / (f.ppu * f.ppu);
+  screenU = (innerWidth * innerHeight) / (f.ppu * f.ppu); ppu = f.ppu;
   // a warning up near the hero: a heavy blow, a lane, a boss's tell (Lucan's song is no blow)
   const near = (o) => !f.hero || Math.hypot((o.tx ?? o.x) - f.hero[0], (o.tz ?? o.z) - f.hero[1]) < 6;
   warned = (f.warns || []).some((w) => w.heavy && !(w.hit > 0) && near(w)) || (f.tells || []).some((t) => t.kind !== 'canticle' && !(t.hit > 0) && near(t));
@@ -165,11 +165,11 @@ export function tail(key, x, y, z, w, col, life = 0.16, gain = 1) {
 export function crescent(o) { if (kit && arcs.length < 5) arcs.push(o); }
 /** a cord of light standing now from (ax, ay, az) to (bx, by, bz), wavering, a swell of it going along (at: 0..1) @param {any} o */
 export function cord(o) { if (kit && cords.length < 6) cords.push(o); }
-const arcs = [], cords = [];
+const arcs = [], cords = []; let ices = /** @type {any} */ (null);   // (ices: the ice batch fxEnd was last handed)
 function buildRibbons() {
   kit.ribbonStart(); let left = low ? 6 : 10; const F = U.uF.value, fl = Math.hypot(F.x, F.z) || 1, fx = -F.x / fl, fz = -F.z / fl;   // (the way off into the picture, on the floor)
   for (const o of arcs) {
-    left--; const N = Math.min(kit.SEG, Math.max(8, Math.ceil(o.half * 2 / (low ? 0.2 : 0.13)))), k = 0.001 + Math.min(3.9, o.over ?? 0.5) / 4, tip = o.tip || 0, y0 = o.y;
+    left--; const N = Math.min(kit.SEG, Math.max(8, Math.ceil(o.half * 2 * o.r1 * ppu / (low ? 11 : 8)))), k = 0.001 + Math.min(3.9, o.over ?? 0.5) / 4, tip = o.tip || 0, y0 = o.y;
     for (let i = 0; i < N; i++) { const f = (i / (N - 1)) * 2 - 1, a = o.a + f * o.half, c = Math.cos(a), s = Math.sin(a), w = o.trail ? (1 - (1 - f) / 2) * (f > 0.8 ? (1 - f) * 5 : 1) : 1 - f * f, r1 = o.r1, r0 = r1 - (o.r1 - o.r0) * w, up = (c * fx + s * fz) * tip;
       kit.section(i === 0, o.x + c * r0, y0 + up * r0, o.z + s * r0, o.x + c * r1, y0 + up * r1 + (o.up || 0) * w, o.z + s * r1, Math.min(0.98, (o.age || 0) + 0.06 + (o.trail ? (1 - f) * (o.trail === 1 ? 0.42 : o.trail) : Math.abs(f) * 0.4)), k, 0.31, o.col, o.gain); }
   }
@@ -183,10 +183,10 @@ function buildRibbons() {
   for (const [key, t] of trails) {
     if (!t.n || T - t.at[t.n - 1] > t.life) { trails.delete(key); continue; }
     if (t.n < 2 || left-- <= 0) continue;
-    // (newest first: the hot end is always drawn, the tail is what's let go when it runs out of room. A cut every 8° the
-    // blade turned, 12° on Low, or as near that as its room allows, so a heavy sweep is an arc however slow the phone)
-    const m = t.n - 1; let all = 0; for (let j = m; j > 0; j--) { if (T - t.at[j] > t.life) break; all += turned(t.p, j, j - 1); }
-    const step = Math.max(low ? 0.21 : 0.14, all / (kit.SEG - m - 1)); let n = 0, first = true;
+    // (newest first: the hot end is always drawn, the tail is what's let go when it runs out of room. A cut every few
+    // pixels its edge ran, so a wide sweep shows no corners and a small one spends little; never more than 12° apart)
+    const m = t.n - 1; let all = 0, far = 0; for (let j = m; j > 0; j--) { if (T - t.at[j] > t.life) break; all += turned(t.p, j, j - 1); const a = j * 6 + 3, b = a - 6; far += Math.hypot(t.p[a] - t.p[b], t.p[a + 1] - t.p[b + 1], t.p[a + 2] - t.p[b + 2]); }
+    const step = Math.max(Math.min(0.21, (low ? 11 : 8) / Math.max(1, far * ppu / Math.max(0.05, all))), all / (kit.SEG - m - 1)); let n = 0, first = true;
     for (let j = m; j > 0 && n < kit.SEG; j--) { const sub = Math.max(1, Math.ceil(turned(t.p, j, j - 1) / step)); for (let s = 0; s < sub + (j === 1 ? 1 : 0) && n < kit.SEG; s++) {
       const u = s / sub, at = t.at[j] + (t.at[j - 1] - t.at[j]) * u, age = (T - at) / t.life; if (age > 1.02) { j = 0; break; }
       between(t.p, j, j - 1, u, _o, Math.min(m, j + 1), Math.max(0, j - 2)); kit.section(first, _o[0], _o[1], _o[2], _o[3], _o[4], _o[5], Math.min(1, age), t.kind + 0.125, t.seed, t.col, t.gain); first = false; n++;
@@ -267,11 +267,11 @@ export function fxFrost(f, st, relit) {
   const ice = st?.ice || 0, sick = st?.sick || 0, key = ice || sick ? Math.round(ice * 20) * 100 + Math.round(sick * 20) : 0;
   if (!relit && (f.fxIce || 0) === key) return; if (!key && !f.fxIce) return; f.fxIce = key;
   for (const q of f.mats) {
-    const m = q.m; if (!m.color || m.userData.figAdd) continue; if (!q.fx0) q.fx0 = { c: m.color.clone(), r: m.roughness, e: new THREE.Color() };
-    m.color.copy(q.fx0.c); if (m.roughness !== undefined) m.roughness = q.fx0.r;
+    const m = q.m; if (!m.color || m.userData.figAdd) continue; if (!q.fx0) q.fx0 = { c: m.color.clone(), r: m.roughness };
+    m.color.copy(q.fx0.c); if (m.roughness !== undefined) m.roughness = q.fx0.r; if (!relit && m.emissive && !q.own && q.base) { m.emissive.copy(q.base); m.emissiveIntensity -= q.fx0.up || 0; } q.fx0.up = 0;   // (its glow as it was before the last frost was laid on it)
     if (ice) { const k = ice * 0.85; m.color.r *= 1 - 0.62 * k; m.color.g *= 1 - 0.12 * k; m.color.b *= 1 + 0.75 * k; if (m.roughness !== undefined) m.roughness += (0.22 - m.roughness) * k; }
     if (sick) { m.color.r *= 1 - 0.3 * sick; m.color.g *= 1 + 0.12 * sick; m.color.b *= 1 - 0.45 * sick; }
-    if (ice && m.emissive && !q.own) { m.emissive.lerp(_c.setRGB(0.2, 0.52, 0.95), 0.8 * ice); m.emissiveIntensity += 0.3 * ice; }
+    if (ice && m.emissive && !q.own) { m.emissive.lerp(_c.setRGB(0.2, 0.52, 0.95), 0.8 * ice); m.emissiveIntensity += q.fx0.up = 0.3 * ice; }
   }
 }
 
@@ -416,7 +416,7 @@ function rehearse(x, z) {
 /** the frame's end. Returns a light for the floor and the people when no spell holds one: { x, z, k, color } or null
  * @param {{ ev?: any[], bolts?: any[], holds?: any[] }} f @param {any} crystals Luminati's ice, the spells' own batch (or null before the first fight) */
 export function fxEnd(f, crystals) {
-  if (!kit) return null;
+  if (!kit) return null; ices = crystals;
   for (const e of f.ev || []) EVENT[e.k]?.(e);
   if ((f.bolts && f.bolts.length) || bolts.size) flyBolts(f.bolts || []);
   if ((f.holds && f.holds.length) || carried.size || burning.size) carry(f.holds || [], crystals);

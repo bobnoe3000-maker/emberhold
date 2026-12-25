@@ -25,6 +25,18 @@ test('what a foe is made of', () => {
   assert.ok(rakes('rat') && rakes('gob') && !rakes('warrior') && !rakes(''));
 });
 
+test('no shader of the look raises what may be under nothing: a phone gives no number for it', () => {
+  for (const f of ['fxgpu', 'fxplane', 'figures', 'water', 'splat', 'light', 'light-tone', 'massif', 'deep']) {
+    const src = read(`tools/render3d/look/${f}.js`).split('\n').filter((l) => !/Math\.pow/.test(l)).join('\n');
+    for (const m of src.matchAll(/\bpow\(\s*\(?([\w.]+) - /g)) assert.ok(/^1\.0$|^\(?1$/.test(m[1]), `${f}: ${src.slice(m.index, m.index + 50)}`);
+  }
+});
+
+test('a miss gives way to a number of the same moment', () => {
+  const n = { x: 0, y: 0, t0: 0, kind: 'dealt', text: '28' }, m = { x: 0.5, y: 0, t0: 100, kind: null, text: 'miss' };
+  assert.equal(crowded([n, m], 0, 0), 1); assert.equal(crowded([m], 0, 0), -1); assert.equal(crowded([n, { ...m, t0: 900 }], 0, 0), -1);
+});
+
 test('a warning is never made quieter, the company gives way to it', () => {
   assert.equal(loudness('tell', true), 1); assert.equal(loudness('boss', true), 1);
   assert.ok(loudness('hero', true) > loudness('ally', true)); assert.ok(loudness('ally', true) < loudness('ally', false));

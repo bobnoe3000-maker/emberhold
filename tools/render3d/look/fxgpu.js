@@ -93,7 +93,7 @@ void main() {
     float v = p.y * 0.5 + 0.5, s = uT * 0.9 + sd;
     float n = texture2D(uN, vec2(p.x * 0.16 + sd * 0.61, v * 0.26 - s * 0.62)).r, m = texture2D(uN, vec2(p.x * 0.3 + sd * 0.23, v * 0.5 - s * 1.05)).g;
     float body;
-    if (vS.z > 1.3) { float x = p.x + (n - 0.5) * 1.7 * v, w = (0.5 + 0.45 * smoothstep(0.0, 0.3, v)) * pow(max(0.0, 1.0 - v), 0.5); body = 1.0 - abs(x) / max(0.05, w) - (m - 0.24) * (1.4 + 1.5 * v) * v; }
+    if (vS.z > 1.3) { float x = p.x + (n - 0.5) * 1.7 * v, w = (0.5 + 0.45 * smoothstep(0.0, 0.3, v)) * sqrt(max(0.0, 1.0 - v)); body = 1.0 - abs(x) / max(0.05, w) - (m - 0.24) * (1.4 + 1.5 * v) * v; }
     else {                                                     // (a low wide one: a hedge of tongues, each its own height)
       float x = p.x + (n - 0.5) * 0.5 * v, top = texture2D(uN, vec2(x * 0.34 + sd, s * 0.16)).r * 0.75 + texture2D(uN, vec2(x * 0.62 - sd, 0.4 - s * 0.3)).g * 0.6;
       body = (top * (1.05 - x * x * 0.95) - v * (0.8 + 0.5 * m)) * 1.9;
@@ -120,14 +120,14 @@ void main() {
     o.rgb = ramp(vC, 0.3 + 0.7 * I) * I * uE; o.a = I * dens;
   } else {                                                     // a cut's flash (8), one long tapered stroke; a claw's (9), three
     float y = p.y, x = p.x * 1.0, wipe = smoothstep(-0.2, 0.2, u * 5.5 + 0.3 - (y * 0.5 + 0.5)), I = 0.0;
-    float taper = max(0.0, 1.0 - y * y);
+    float taper = max(1e-3, 1.0 - y * y);
     if (kind < 8.5) I = smoothstep(taper * 0.75, 0.0, abs(x + 0.35 * y * y - 0.17));
     else for (int i = -1; i <= 1; i++) I = max(I, smoothstep(taper * 0.22, 0.0, abs(x + 0.28 * y * y - 0.14 - float(i) * 0.5)) * (i == 0 ? 1.0 : 0.75));
     I *= wipe * smoothstep(1.0, 0.45, u) * taper;
     o.rgb = ramp(vC, I) * I * (0.7 + 1.6 * I) * heat * uE; o.a = I * dens;
   }
-  if (o.a + dot(o.rgb, vec3(1.0)) < 0.003) discard;
-  gl_FragColor = o;
+  if (!(o.a + dot(o.rgb, vec3(1.0)) >= 0.003)) discard;
+  gl_FragColor = clamp(o, 0.0, 60.0);
 }`;
 
 const MARK_VS = `
@@ -180,7 +180,7 @@ void main() {
     float d = clamp(ln * 0.62 + nr * 0.3 + max(0.0, slab), 0.0, 0.74) * fade * amp, glow = exp(-t / 0.34) * (ln * 1.25 * smoothstep(open * 1.05, 0.1, r) + nr * 0.3 + L.y * 0.25);
     o = vec4(vec3(0.62, 0.57, 0.5) * uAmb * (lip * 0.34 * (0.3 + n.r) + max(0.0, -slab) * 0.3) * fade * amp + ramp(vC, 0.45) * glow * uE, max(d, lip * 0.3 * fade * amp));
   } else if (kind < 3.5) {                                     // a gouge: one stroke cut in the floor, its lip lit
-    float n = texture2D(uN, vec2(p.x * 0.35 + sd, p.y * 0.1)).g, m = texture2D(uN, vec2(p.x * 0.9 - sd, 0.3)).r, y = p.y + 0.8 * p.x * p.x - 0.35 + (n - 0.5) * 0.4, w = 0.4 * (1.0 - p.x * p.x) * smoothstep(0.2, 0.62, m + 0.25 * (1.0 - abs(p.x)));
+    float n = texture2D(uN, vec2(p.x * 0.35 + sd, p.y * 0.1)).g, m = texture2D(uN, vec2(p.x * 0.9 - sd, 0.3)).r, y = p.y + 0.8 * p.x * p.x - 0.35 + (n - 0.5) * 0.4, w = max(1e-3, 0.4 * (1.0 - p.x * p.x) * smoothstep(0.2, 0.62, m + 0.25 * (1.0 - abs(p.x))));
     float ln = smoothstep(w, w * 0.2, abs(y)) * step(abs(p.x), 1.0), lip = smoothstep(w * 1.9, w, abs(y + w * 0.4)) * (1.0 - ln) * step(y, 0.0);
     o = vec4(vec3(0.55, 0.5, 0.45) * uAmb * lip * 0.4 * fade + ramp(vC, 0.35) * ln * exp(-t / 0.18) * uE, max(ln * 0.62, lip * 0.25) * fade * amp);
   } else if (kind < 4.5) {                                     // a ring running out: prog how far; amp > 0 light, < 0 dust
@@ -188,7 +188,7 @@ void main() {
     float x = (r - at) / w, I = smoothstep(1.0, 0.0, x) * smoothstep(-2.6, 0.0, x) * (0.5 + 0.9 * n) * smoothstep(1.0, 0.94, r) * step(0.02, prog);
     if (amp > 0.0) o = vec4(ramp(vC, 0.3 + 0.45 * I) * I * amp * uE, I * 0.35 * min(1.0, amp)); else o = vec4(vC * uAmb, 1.0) * min(0.75, I * 0.75) * -amp;
   } else if (kind < 5.5) {                                     // holy ground: two lines and what turns between them, a light running round
-    float f = a + t * 0.12, run = 0.55 + 0.45 * pow(0.5 + 0.5 * cos(a - t * 0.9), 6.0);
+    float f = a + t * 0.12, run = 0.55 + 0.45 * pow(max(0.0, 0.5 + 0.5 * cos(a - t * 0.9)), 6.0);
     float l = band(r, 0.95, 0.016) + band(r, 0.72, 0.009) * 0.8, tick = smoothstep(0.035, 0.012, abs(fract(f / TAU * 24.0) - 0.5) * r / 3.8) * step(0.86, r) * step(r, 0.925);
     float ang = abs(fract(f / TAU * 8.0) - 0.5) * 2.0, leaf = r / 0.68, pet = band(ang, 1.0 - pow(leaf, 1.6), 0.055) * step(0.2, leaf) * step(leaf, 1.0) * smoothstep(0.2, 0.4, leaf);
     float st = band(r, 0.2, 0.012), fl = smoothstep(1.0, 0.2, r) * (0.35 + 0.65 * texture2D(uN, q * 0.8 + t * 0.01).r);
@@ -202,7 +202,7 @@ void main() {
     o = vec4(ramp(vC, 0.3 + 0.45 * heat * on) * (I * (0.7 + 0.8 * heat) + fl * 0.8) * amp * uE, clamp(smoothstep(1.0, 0.85, r) * 0.42 + I * 0.2, 0.0, 0.7) * min(1.0, amp));
   } else if (kind < 7.5) {                                     // a whirl drawing in: arms of dust and light over a floor gone dark
     float s = log(max(r, 0.03)) * 2.6 + a + t * 6.5, n = texture2D(uN, vec2(s / TAU + sd, r * 0.55 + t * 0.55)).r, m = texture2D(uN, vec2(s / TAU * 3.0, r * 0.9 + t * 0.9)).g;
-    float arm = pow(0.5 + 0.5 * cos(s * 3.0 + (n - 0.5) * 4.0), 2.2) * smoothstep(1.0, 0.78, r) * (0.3 + m), core = smoothstep(0.3, 0.0, r);
+    float arm = pow(max(0.0, 0.5 + 0.5 * cos(s * 3.0 + (n - 0.5) * 4.0)), 2.2) * smoothstep(1.0, 0.78, r) * (0.3 + m), core = smoothstep(0.3, 0.0, r);
     float I = arm * (0.3 + 0.7 * smoothstep(1.0, 0.25, r));
     o = vec4(ramp(vC, 0.2 + 0.6 * I) * (I * 0.95 + core * 0.55) * amp * uE, clamp(smoothstep(1.0, 0.15, r) * 0.6 + arm * 0.2, 0.0, 0.8) * min(1.0, amp));
   } else if (kind < 8.5) {                                     // a pool of light, and a thin edge to it (prog: the edge's strength)
@@ -213,8 +213,8 @@ void main() {
     float c = smoothstep(0.8, 0.68, e), lip = smoothstep(0.52, 0.72, e) * c;
     o = vec4(vC * uAmb * (0.35 + 0.8 * lip) * c * 0.8 * fade * amp + ramp(vC, 0.4) * lip * 0.22 * fade * amp * uE, c * 0.8 * fade * amp);
   }
-  if (o.a + dot(abs(o.rgb), vec3(1.0)) < 0.003) discard;
-  gl_FragColor = o;
+  if (!(o.a + dot(abs(o.rgb), vec3(1.0)) >= 0.003)) discard;
+  gl_FragColor = clamp(o, 0.0, 60.0);
 }`;
 
 const RIB_VS = `
@@ -226,20 +226,20 @@ const RIB_FS = `
 uniform sampler2D uN; uniform float uE; varying vec4 vR, vC;
 ${RAMP}
 void main() {
-  float u = vR.x, v = vR.y; vec4 o;
+  float u = clamp(vR.x, 0.0, 1.0), v = clamp(vR.y, 0.0, 1.0); vec4 o;   // (an antialiased edge asks a hair past both ends: the root of less than nothing is no number, a line of black pixels)
   if (vR.z < 1.0) {                                            // light smeared along the blade's way, most at its edge; it narrows to the edge as it goes
     float inn = mix(0.04, 0.88, smoothstep(0.0, 0.95, u)), x = clamp((v - inn) / max(0.06, 0.965 - inn), 0.0, 1.0), k = 1.0 - u, w = 0.028 + 0.05 * k;
     float sm = texture2D(uN, vec2(v * 0.62 + vR.w, u * 0.16 + vR.w * 1.7)).g * 0.65 + texture2D(uN, vec2(v * 1.7 + vR.w, u * 0.3)).r * 0.5;
-    float body = pow(x, 2.4) * (0.25 + 1.0 * sm) * k * k, lip = exp(-pow((v - 0.945) / w, 2.0)) * k * sqrt(k), out1 = smoothstep(1.0, 0.95, v) * smoothstep(0.0, 0.05, u);
+    float body = pow(x, 2.4) * (0.25 + 1.0 * sm) * k * k, e = (v - 0.945) / w, lip = exp(-e * e) * k * sqrt(k), out1 = smoothstep(1.0, 0.95, v) * smoothstep(0.0, 0.05, u);
     float I = (body * 0.8 + lip) * out1, h = clamp(lip * 0.85 * k + body * 0.35, 0.0, 1.0);
     o = vec4(ramp(vC.rgb, 0.12 + 0.66 * h) * I * (0.55 + 1.15 * h) * vC.a * uE, I * 0.16 * min(1.0, vC.a));
   } else {
-    float x = abs(v - 0.5) * 2.0, n = texture2D(uN, vec2(u * 0.6 + vR.w, v * 0.35 + vR.w)).r, w = (1.0 - u * 0.85) * smoothstep(-0.02, 0.1, u), a = smoothstep(w, w * 0.1, x) * (1.0 - u) * smoothstep(u * 1.1 - 0.3, u * 1.1 + 0.1, n + 0.25);
+    float x = abs(v - 0.5) * 2.0, n = texture2D(uN, vec2(u * 0.6 + vR.w, v * 0.35 + vR.w)).r, w = max(1e-3, (1.0 - u * 0.85) * smoothstep(-0.02, 0.1, u)), a = smoothstep(w, w * 0.1, x) * (1.0 - u) * smoothstep(u * 1.1 - 0.3, u * 1.1 + 0.1, n + 0.25);
     float h = clamp((1.0 - x) * (1.0 - u * 1.6), 0.0, 1.0);
     o = vec4(ramp(vC.rgb, 0.1 + 0.8 * h) * (0.35 + 1.5 * h) * a * vC.a * uE, a * 0.3 * min(1.0, vC.a));
   }
-  if (o.a + dot(o.rgb, vec3(1.0)) < 0.003) discard;
-  gl_FragColor = o;
+  if (!(o.a + dot(o.rgb, vec3(1.0)) >= 0.003)) discard;
+  gl_FragColor = clamp(o, 0.0, 60.0);
 }`;
 
 const material = (vertexShader, fragmentShader, name) => {
