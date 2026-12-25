@@ -77,7 +77,7 @@ const GRASS = { ...SOFT, over: 6, rim: 0.36, blade: 1, roll: 0.55, flat: 0.86, s
 /** @type {Record<string, Partial<TopLook>>} */
 const TOPS = {
   // (the bright grass a step toward the dark: in fields, not single tiles, the two read as mown and unmown)
-  grass: { ...GRASS, over: 6.1, tint: [70, 104, 50, 0.4] }, grass_dark: { ...GRASS, over: 6.3 }, grass_flowers: { ...GRASS, over: 6, tint: [70, 104, 50, 0.4] }, dry_grass: { ...GRASS, over: 5.9 }, drowned_turf: { ...GRASS, over: 5.8 },
+  grass: { ...GRASS, over: 6.1, tint: [68, 96, 54, 0.55] }, grass_dark: { ...GRASS, over: 6.3 }, grass_flowers: { ...GRASS, over: 6, tint: [68, 96, 54, 0.55] }, dry_grass: { ...GRASS, over: 5.9 }, drowned_turf: { ...GRASS, over: 5.8 },
   dream_lawn: { ...GRASS, turn: false }, ash_scrub: { ...GRASS, over: 4.6, rim: 0.2, blade: 0.6, flat: 0.8 },
   wood_moss: { shore: 'turf', over: 5, rim: 0.26, blade: 0.35 }, wood_litter: { shore: 'turf', over: 4.4, rim: 0.24, flat: 0.8 }, wood_ground: { shore: 'turf', over: 4.2, rim: 0.2 },
   // (snow: one light value, its blotches and its blue wind lines quieted: the relief and the drifts make its form)
@@ -92,7 +92,12 @@ const TOPS = {
  
   ash_drift: { over: 4, rim: 0.16, roll: 0.9, flat: 0.85 }, scorched: { over: 3.2, rim: 0.12, flat: 0.8 }, cinder_earth: { over: 2, rim: 0.1, flat: 0.72, ns: 0.8 }, basalt: { over: 1.6, rim: 0.05, flat: 0.8 },
   rust_rock: { over: 2.6, rim: 0.1, flat: 0.8 }, rust_mud: { shore: 'bank', over: 2.3, rim: 0.1 }, barrow_earth: { over: 3, rim: 0.12 }, keep_mud: { shore: 'bank', over: 3, rim: 0.12 }, fen_mud: { shore: 'bank', over: 3, rim: 0.12 }, root_earth: { shore: 'bank', over: 3, rim: 0.14 },
-  moss_stone: { over: 1.8, rim: 0.1, flat: 0.85 }, sol_dust: { over: 1.5, rim: 0.05 }, crag: { over: 1.4, rim: 0.05 }, magma_floor: { over: 0.8, rim: 0 }, pool_bed: { shore: 'bed', over: 0.7, rim: 0 }, sea_shingle: { shore: 'bank', over: 2, rim: 0.1 }, sea_rock_top: { over: 1.6, rim: 0.05 },
+  moss_stone: { over: 1.8, rim: 0.1, flat: 0.85 }, sol_dust: { over: 1.5, rim: 0.05 },
+  // (a cave's floor of broken rock: facets that all lie one way, kept so (turned, a heap of shards), and quiet: it was as light
+  // as the hero and louder than the fight)
+  crag: { over: 1.4, rim: 0.05, turn: false, flat: 0.42, ns: 0.45, lift: 0.66, tint: [86, 82, 80, 0.55] },
+  // (a barrow's own turf, from under it: convert.js's wall tops, deepland.js quietTop)
+  barrow_moss: { ...GRASS, over: 6.3, rim: 0.2, flat: 0.7 }, magma_floor: { over: 0.8, rim: 0 }, pool_bed: { shore: 'bed', over: 0.7, rim: 0 }, sea_shingle: { shore: 'bank', over: 2, rim: 0.1 }, sea_rock_top: { over: 1.6, rim: 0.05 },
   // (Thornwick's cobbles, 0.90 of their own mean at dusk against the hero's 0.62: people sank into them, as the foes did
   // on the ramparts before those got a quieter copy, world.js rampart_cobble)
   cobblestone: { flat: 0.52, lift: 1.08, ns: 0.5 }, frost_cobble: { flat: 0.6, ns: 0.6 }, cinder_cobble: { flat: 0.75, ns: 0.7 }, farmland: { over: 1.2, rim: 0.05, flat: 0.9, ns: 1 },
@@ -166,12 +171,20 @@ export function packRing(W, D, px) {
   return out;
 }
 
+// ── past the level's edge (terrain.js lookOuter) ───────────────────────────────────────────────────────────────────
+/** how far under the edge Luminati lays the land round a level (Scenery.js makeOuterHeight) */
+export const PAST_LIFT = 0.04;
+/** how much of the level's own light a point d units past its edge takes: all of it at the edge, none 12 units on @param {number} d */
+export const outerEase = (d) => { const u = Math.max(0, Math.min(1, 1 - (d - 1) / 11)); return u * u * (3 - 2 * u); };
+
 // ── the bent ground: banks that slope into their water ──────────────────────────────────────────────────────────────
 /** a bank's height read as this (Luminati's units): its own 0.5 put the waterline (0.4) inside the walked bank tile */
 export const BANK_H = 0.84;
 /** the lowest a land tile's inside lies over the waterline: a hair, so no one stands wading where the sim has dry land
  *  (tools/capture/pathing.mjs `sunk`); the waterline may wander over its rim alone */
 export const DRY = 0.025;
+/** how far in from the level's edge a beach begins to go down to the sea past it, units */
+export const OUT = 2;
 /** lattice steps a tile (Luminati's TileMap SUB) */
 export const LAT = 4;
 /** the quadratic B-spline's three weights at f in -0.5..0.5 of the middle one @param {number} f */
@@ -185,14 +198,16 @@ export const spline = (f) => [0.5 * (0.5 - f) * (0.5 - f), 0.75 - f * f, 0.5 * (
  * @param {(i: number, j: number) => boolean} [cut] a hole's tile (a split's, the ground cut sheer down into it): the ground
  *   comes level again over the last unit before it, so the hole's wall and its cap still meet the ground
  * @param {number} [level] the water's
+ * @param {(i: number, j: number) => boolean} [sea] a beach's tile with the sea past the level's edge: over its last units (OUT) it goes down
+ *   under the water (cut off square, it stood in the bay as a slice of cake)
  * @returns {{ h: Float32Array, on: Uint8Array } | null} on: a flag a tile; null when no tile bends
  */
-export function bend(W, D, soft, cut, level = 0.4) {
+export function bend(W, D, soft, cut, level = 0.4, sea = undefined) {
   const S = new Float32Array(W * D), on = new Uint8Array(W * D); let any = false;
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) S[j * W + i] = soft(i, j);
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
     const s = S[j * W + i]; if (s !== s) continue;
-    let bent = false;
+    let bent = !!sea && Math.min(i, j, W - 1 - i, D - 1 - j) < OUT && sea(i, j);
     for (let y = Math.max(0, j - 2); y <= Math.min(D - 1, j + 2) && !bent; y++) for (let x = Math.max(0, i - 2); x <= Math.min(W - 1, i + 2); x++) { const n = S[y * W + x]; if (n === n && Math.abs(n - s) > 1e-3) { bent = true; break; } }
     if (bent) { on[j * W + i] = 1; any = true; }
   }
@@ -217,6 +232,7 @@ export function bend(W, D, soft, cut, level = 0.4) {
       // (at the level's edge the ground beyond stands on the tiles' own heights: the bend dies out over the last unit)
       let e = Math.min(x, z, W - x, D - z);
       if (cut) for (let q = Math.floor(z) - 1; q <= Math.floor(z) + 1; q++) for (let t = Math.floor(x) - 1; t <= Math.floor(x) + 1; t++) if (t >= 0 && q >= 0 && t < W && q < D && cut(t, q)) e = Math.min(e, Math.hypot(Math.max(t - x, 0, x - t - 1), Math.max(q - z, 0, z - q - 1)));
+      if (sea && sea(i, j) && Math.min(x, z, W - x, D - z) < OUT) { const d = Math.min(x, z, W - x, D - z), u = Math.max(0, Math.min(1, (d - 0.15 + 0.5 * (tileNoise(x / 1.3, z / 1.3, 83, 997) - 0.5)) / (OUT - 0.4))); h[p] = level - 0.45 + (h[p] - level + 0.45) * u * u * (3 - 2 * u); e = Math.max(e, 1); }
       if (e < 1) {
         let own = -1e9; for (const q of [x - 0.01, x + 0.01]) for (const t of [z - 0.01, z + 0.01]) { const v = q >= 0 && t >= 0 && q < W && t < D ? S[Math.floor(t) * W + Math.floor(q)] : NaN; if (v > own) own = v; }
         if (own > -1e8) h[p] = own + (h[p] - own) * e * e * (3 - 2 * e);

@@ -29,5 +29,5 @@ function emberBed(input, x, z) {
 }
 `],
   // the ground cover stood on it (the first tag's own call, vite.config.mjs: ours over it)
-  ['game/GroundDetail.js', 'globalThis.__emberGround.foliage(list)', 'globalThis.__emberGround.foliage(globalThis.__emberShore ? globalThis.__emberShore.stand(tileMap, list) : list)'],
+  ['game/GroundDetail.js', 'globalThis.__emberGround.foliage(list)', 'globalThis.__emberGround.foliage(((l) => (globalThis.__emberTops ? globalThis.__emberTops.cover(tileMap, l) : l))(globalThis.__emberShore ? globalThis.__emberShore.stand(tileMap, list) : list))'],
 ];

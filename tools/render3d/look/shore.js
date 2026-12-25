@@ -24,7 +24,7 @@ export function bentOf(tm) {
   // (a hole's tile: ground sunk below what lies round it that doesn't bend, a split's)
   const cut = new Uint8Array(W * D);
   tm.forEachTile((i, j, t) => { const k = j * W + i; if (flat[k] === flat[k] || t.stairs || t.water) return; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = flat[(j + c) * W + i + a]; if (i + a >= 0 && i + a < W && n > t.h + 0.05) { cut[k] = 1; break; } } });
-  const b = bend(W, D, (i, j) => flat[j * W + i], (i, j) => cut[j * W + i] === 1, tm.waterLevel); if (!b) return null;
+  const b = bend(W, D, (i, j) => flat[j * W + i], (i, j) => cut[j * W + i] === 1, tm.waterLevel, (i, j) => !!tm.tileAt(i, j)?.type.sea && flat[j * W + i] === flat[j * W + i]); if (!b) return null;
   // (wet: within two tiles of water, whose waterline darkens the sand)
   const wet = new Uint8Array(W * D);
   if (water) tm.forEachTile((i, j, t) => { if (t.water && b.on[j * W + i]) for (let y = Math.max(0, j - 2); y <= Math.min(D - 1, j + 2); y++) for (let x = Math.max(0, i - 2); x <= Math.min(W - 1, i + 2); x++) wet[y * W + x] = 1; });

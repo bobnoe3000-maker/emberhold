@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { topLook, mixes, packTiles, packRing, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT } from '../tools/render3d/look/groundmath.js';
+import { topLook, mixes, packTiles, packRing, bend, latticeAt, spline, warpAt, warpPixels, WARP_AMP, WARP_U, BANK_H, NO_LAYER, BENT, LAT, outerEase } from '../tools/render3d/look/groundmath.js';
 import { bentOf, bentSides, softSheet, heightAt } from '../tools/render3d/look/shore.js';
 import { settle, softBiome, softLegend, shutPools } from '../src/render3d/softland.js';
 import { waterFragment } from '../tools/render3d/look/water.js';
@@ -114,9 +114,19 @@ test('off (no page, no ?look): the converter hands on what it always did', () =>
 });
 
 const SRC = fileURLToPath(new URL('../tools/render3d/.work/luminati/src/', import.meta.url));
+test('a beach by an edge the sea lies past goes down into it; the ground beside it keeps its height', () => {
+  const W = 12, D = 12, S = (i, j) => (i < 5 ? 1 : BANK_H), b = bend(W, D, S, undefined, 0.4, (i, j) => i >= 5), at = (x, z) => { const y = latticeAt(b.h, W, D, x, z); return y === y ? y : BANK_H; };
+  assert.ok(at(8, 11.95) < 0.3, `${at(8, 11.95)}`); assert.ok(at(8, 6) > 0.8 && at(8, 9.4) > 0.6, 'three units in it stands as it did'); assert.ok(at(1, 11.9) >= BANK_H, 'turf keeps its edge');
+  const dry = bend(W, D, S, undefined, 0.4); assert.ok(latticeAt(dry.h, W, D, 8, 11.95) > 0.7 || Number.isNaN(latticeAt(dry.h, W, D, 8, 11.95)), 'with land past it, nothing changes');
+});
+
+test('past the edge: the level\'s light at its edge, the land\'s own twelve units on', () => {
+  assert.equal(outerEase(0), 1); assert.equal(outerEase(12), 0); assert.ok(outerEase(4) > outerEase(8));
+});
+
 test('Luminati still has the lines the tags stand on, and its water the parts we replace', { skip: !existsSync(SRC) && 'no Luminati checkout here (tools/render3d/build.mjs fetches it)' }, async () => {
   const { default: TAGS } = await import('../tools/render3d/look/ground.tags.mjs');
   for (const [file, from] of TAGS) if (!from.startsWith('globalThis.')) assert.equal(readFileSync(SRC + file, 'utf8').split(from).length, 2, `${file}: ${from.trim()}`);
   const js = readFileSync(SRC + 'engine/world/Water.js', 'utf8'), frag = js.slice(js.indexOf('const WATER_FRAG'), js.indexOf('export class Water')), u = {}, out = waterFragment(frag, u, { value: 0 });
-  assert.ok(u.uWatLow && out.includes('uniform float uWatLow;') && !out.includes('4-point pixel stars'));
+  assert.ok(u.uWatLow && u.uWatSea && out.includes('uniform float uWatLow, uWatSea;') && !out.includes('4-point pixel stars'));
 });

@@ -79,16 +79,17 @@ export const KINDS = {
   ledge: { mass: 'rock', flat: 0.8, gain: 1, top: SNOW_TEX, side: CRAG_TEX, rk: [0.86, 0.98, 1.2], topT: [0.95, 1.0, 1.1], amb: 0.36, key: 0.62, tint: [0.86, 0.96, 1.14], hue: [0.105, 0.145, 0.235], mist: [0.19, 0.24, 0.36], rise: 2.4, drop: 8, fall: 4.2, ledge: 0.7, amp: 1.7, near: 0.7, fog0: 0.2, fog1: -7.5, set: { boulder: 0.1, spire: 0.03 } },
   // a ship's timbers round her decks, and black water under them; a tower's foot in the sea
   ship: { mass: 'ship', gain: 1.1, near: 0.55, top: 'wood_planks_dark', side: 'wood_planks_dark', amb: 0.09, key: 0.22, tint: [1, 0.92, 0.82], hue: [0.0014, 0.0022, 0.0032], mist: [0.0048, 0.0068, 0.0092], water: -3, rise: 2, set: {} },
-// (the Seventh Tower over the drowned fleet's own sea: her outworks standing in it, broken)
-  sea: { mass: 'ruin', bare: true, water: -3, faint: [1.2, 1.35, 1.6], gain: 0.62, top: 'own', side: 'own', amb: 0.09, key: 0.18, tint: [0.84, 0.94, 1.1], hue: [0.0052, 0.0088, 0.019], mist: [0.010, 0.016, 0.030], fog0: -1, fog1: -9, rise: 1, set: {} },
+  // (the Seventh Tower over the drowned fleet's own sea, world.js 'fleetsea', six units down: her outworks stand in it, broken,
+  // few of them and none where a ship rides, DeepIn.clear)
+  sea: { mass: 'ruin', bare: true, floor: -6.3, thin: 0.5, gain: 0.8, top: 'own', side: 'own', amb: 0.09, key: 0.18, tint: [0.84, 0.94, 1.1], hue: [0.0052, 0.0088, 0.019], mist: [0.010, 0.016, 0.030], fog0: -1, fog1: -9, rise: 1, set: {} },
   // a town on its hill under the ramparts, by night: its lower streets' roofs going down into the haze
   town: { mass: 'roofs', gain: 1, below: [-3.6, 4.5], many: 0.3, front: true, roof: ['roof_slate', 'roof_slate', 'roof_red'], top: 'cobblestone', side: 'rampart_wall', amb: 0.12, key: 0.24, tint: [0.86, 0.94, 1.1], glow: 0.5, hue: [0.0095, 0.0135, 0.0225], mist: [0.018, 0.0245, 0.038], floor: -10, fog0: -2, fog1: -15, rise: 0, amp: 0.4, set: {} },
 };
 
 /**
  * @typedef {{ kind: string, W: number, D: number, y: Float32Array, span?: Uint8Array, own: Uint8Array, stones: { side: string, top: string }[], beds?: number[][],
- *   lamps: { x: number, y: number, z: number, c: number[], r: number }[], seed: number, back: string }} DeepIn
- *   the level's tiles: `y` each one's top (units; NaN: nothing there), `span` where that's a bridge's or a sill's, open under it; `own` its stone in `stones`; `beds` what else lies low in it, [x0, z0, x1, z1, its height]; `back` the backdrop's colour
+ *   lamps: { x: number, y: number, z: number, c: number[], r: number }[], seed: number, back: string, clear?: number[][] }} DeepIn
+ *   the level's tiles: `y` each one's top (units; NaN: nothing there), `span` where that's a bridge's or a sill's, open under it; `own` its stone in `stones`; `beds` what else lies low in it, [x0, z0, x1, z1, its height]; `back` the backdrop's colour; `clear` what of the level's own rides out there, [x, z, how far round it nothing stands]
  */
 
 /** @param {DeepIn} D @param {{ low?: boolean }} [o] */
@@ -289,14 +290,14 @@ function ruin(C) {
   }
   // the walls' lines, four to seven tiles apart; between two crossings a length of wall is an arcade, a broken wall, or gone
   const lines = (n, s) => { const o = []; for (let v = 1 + Math.floor(rnd(s, 1, seed) * 3); v < n; v += 4 + Math.floor(rnd(v, s, seed) * 3.6)) o.push(v); return o; }, lx = lines(GX, 11), lz = lines(GZ, 12), TH = 0.7;
-  const top = (xs) => { // the height a length of wall may stand to: low before a room, taller behind it, never over the level
+  const top = (xs) => { if (C.D.clear && C.D.clear.some((q) => xs.some(([x, z]) => Math.hypot(x - q[0], z - q[1]) < q[2]))) return null; // the height a length of wall may stand to: low before a room, taller behind it, never over the level
     let cap = 99, far = 99, bkS = 0, c0 = -1, hw = 1;
     for (const [x, z] of xs) { if (isLv(Math.floor(x), Math.floor(z))) return null; const [d, bk, c] = at(x, z); if (d < far) { far = d; c0 = c; hw = c >= 0 ? C.lvY[c] : 1; } bkS += bk / xs.length; cap = Math.min(cap, free(x, z) - 0.35); }
     if (far > M - 4) return null; return { cap, d: far, u: sm(-0.2, 0.4, bkS), c: c0, hw };
   };
   const span = (n, i0, j0, len, k) => {
     const x0 = i0 - M + 0.5, z0 = j0 - M + 0.5, pts = []; for (let q = 0; q <= len; q += 0.5) pts.push(n === 'z' ? [x0 + q, z0] : [x0, z0 - q]);
-    const q = top(pts); if (!q) return; const r = rnd(k, i0 * 7 + j0, seed + 21); if (r < mix(0.4, 0.24, q.u)) return;
+    const q = top(pts); if (!q || (K.thin && rnd(j0 * 5 + k, i0, seed + 25) < K.thin)) return; const r = rnd(k, i0 * 7 + j0, seed + 21); if (r < mix(0.4, 0.24, q.u)) return;
     const st = stone(q.c), h = rnd(j0, i0, seed + 6), y1 = Math.min(q.cap, mix(-0.55 - 1.1 * h, q.hw + 0.2 + K.rise * (0.25 + h) * sm(0.5, 4, q.d), q.u)); if (y1 < y0 + 0.8) return;
     const S1 = layer(st.side), T1 = layer(st.side), g = (0.88 + 0.2 * h) * mix(0.8, 1, q.u), t = [g, g, g], arch = r > mix(0.47, 0.42, q.u) && len >= 3, n1 = arch ? Math.max(1, Math.round(len / 3.6)) : 1, L = len / n1;
     for (let a = 0; a < n1; a++) { const o = arch ? [L / 2, L / 2 - 0.55, mix(y0, y1, 0.45), y1 - 0.4] : null; wall(C, n, n === 'z' ? x0 + a * L : x0 + TH / 2, n === 'z' ? z0 + TH / 2 : z0 - a * L, L, y0, y1, TH, S1, T1, { open: o, t, rag: arch ? 0.25 : 0.5 }); }
@@ -305,7 +306,7 @@ function ruin(C) {
   for (const i of lx) for (let k = 0; k + 1 < lz.length; k++) span('x', i, lz[k + 1], lz[k + 1] - lz[k], k + 99);
   landmarks(C, y0);
   // the crossings' piers, a little prouder than what they carried
-  for (const i of lx) for (const j of lz) { const x = i - M + 0.5, z = j - M + 0.5; if (rnd(i, j, seed + 23) < 0.25) continue; const q = top([[x, z], [x + 0.45, z + 0.45], [x - 0.45, z - 0.45], [x + 0.45, z - 0.45], [x - 0.45, z + 0.45]]); if (!q) continue;
+  for (const i of lx) for (const j of lz) { const x = i - M + 0.5, z = j - M + 0.5; if (rnd(i, j, seed + 23) < 0.25 + (K.thin || 0) * 0.6) continue; const q = top([[x, z], [x + 0.45, z + 0.45], [x - 0.45, z - 0.45], [x + 0.45, z - 0.45], [x - 0.45, z + 0.45]]); if (!q) continue;
     const h = rnd(i, j, seed + 24), y1 = Math.min(q.cap, mix(-0.4 - h, q.hw + 0.5 + K.rise * (0.4 + h) * sm(0.5, 4, q.d), q.u)), st = stone(q.c); if (y1 < y0 + 0.6) continue;
     const S1 = layer(st.side); box(x, z, y0, y1, 1.02, 1.02, S1, S1, { foot: 0.35 }); box(x, z, y0, y0 + 0.5, 1.4, 1.4, S1, S1, { foot: 0.5 }); }
 }

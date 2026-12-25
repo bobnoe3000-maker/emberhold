@@ -13,16 +13,20 @@
 //   · relief is light alone: a slow roll bent into the normal, no vertex moved, so feet and walls stay true;
 //   · trodden stone takes a shine off the lamps, so a dungeon's or a square's floor has them in it;
 //   · snow banks up against what stands in it, where the tile map's own shade (its vertex colour) gathers.
-// Quality low drops the relief's tap (its roll and its tint) and votes with four tiles in place of nine: no pass is added
-// at any quality.
+// Quality low drops the relief's tap (its roll and its tint) and the lamps' shine (a second loop over every light a pixel: a
+// fifth of a dungeon's frame) and votes with four tiles in place of nine; its own program (SPL_LOW). No pass is added at any
+// quality.
 import * as THREE from 'three';
 import { windSheen } from './wind.js';
-import { topLook, packTiles, packRing, warpPixels, reliefPixels, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
+import { topLook, packTiles, packRing, warpPixels, reliefPixels, tileNoise, WARP_N, WARP_U, WARP_AMP, RELIEF_N, RELIEF_U, NO_LAYER, MIXED, STONE_BIT, BUILT_BIT, BENT } from './groundmath.js';
 
 /** a texture array's side, and the most tops a level's ground holds (the city's ten the most seen; the shader's own size) */
 const PX = 64, MAX = 32;
-/** the menu's Quality for the ground's and the water's shaders: 1 on low (terrain.js lookQuality) */
+/** the menu's Quality for the water's and the massifs' shaders: 1 on low (terrain.js lookQuality) */
 export const lookLow = { value: 0 };
+const live = new Set();
+/** and for the ground's, which are compiled for it @param {boolean} low */
+export function splatLow(low) { lookLow.value = low ? 1 : 0; for (const m of live) { if (!!m.defines.SPL_LOW === low) continue; if (low) m.defines.SPL_LOW = 1; else delete m.defines.SPL_LOW; m.needsUpdate = true; } }
 
 let shared = null;
 const sharedTex = () => {
@@ -78,14 +82,19 @@ uniform highp sampler2D uSplW;
 uniform highp sampler2D uSplR;
 uniform vec4 uSplL[${MAX}];
 uniform vec4 uSplM[${MAX}];
-uniform float uSplLow;
+#ifdef SPL_LOW
+const float uSplLow = 1.0;
+#else
+const float uSplLow = 0.0;
+#endif
 uniform float uSplWl;
+uniform vec2 uSplO;
 varying highp vec3 vSplW;
 varying highp vec2 vSplT;
 // a layer at a point: soft ground turned and mirrored by unit cells with crooked borders (as Luminati's lmVariedUv), its
-// texels' edges held about half a pixel wide; n: its slope, in the world's x and z
-vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec2 n ) {
-  mat2 M = mat2( 1.0 ); vec2 c = vec2( 0.0 );
+// texels' edges held about half a pixel wide; at: where in the arrays, and its mip; M: how it's turned (splSlope)
+vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec4 at, out mat2 M ) {
+  M = mat2( 1.0 ); vec2 c = vec2( 0.0 );
   if ( uSplM[l].x > 0.5 ) {
     vec2 cell = floor( pw + o * 1.1 );
     float h = texelFetch( uSplW, ivec2( mod( cell * vec2( 7.0, 13.0 ), ${WARP_N}.0 ) ), 0 ).a;
@@ -98,9 +107,11 @@ vec4 splTex( int l, vec2 w, vec2 pw, vec2 o, vec2 dx, vec2 dy, out vec2 n ) {
   vec3 uv = vec3( ( s + clamp( ( p - s ) / fw, -0.5, 0.5 ) ) / ${PX}.0, float( l ) );
   // (its own mip, from the unbroken gradients: one plain fetch, where a gradient fetch costs a phone two or four)
   float lod = max( 0.0, 0.5 * log2( max( dot( gx, gx ), dot( gy, gy ) ) ) - 0.4 );
-  n = ( textureLod( uSplN, uv, lod ).xy * 2.0 - 1.0 ) * M;
+  at = vec4( uv, lod );
   return textureLod( uSplA, uv, lod );
 }
+// its slope there, in the world's x and z (asked of the one that's drawn alone)
+vec2 splSlope( vec4 at, mat2 M ) { return ( textureLod( uSplN, at.xyz, at.w ).xy * 2.0 - 1.0 ) * M; }
 `;
 const MAP = /* glsl */ `
   vec2 splS = vec2( 0.0 ); float splF = 0.0, splG = 0.0;
@@ -121,7 +132,7 @@ const MAP = /* glsl */ `
     if ( mixed ) {
       // the votes of the nine tiles round it (low: of four), by layer; its own tile's where the push leaves its ground
       bool four = uSplLow > 0.5;
-      vec2 g = pw - lay + o * ${WARP_AMP}, c = floor( g ), oc = floor( vSplT ); vec4 t = own;
+      vec2 g = pw - lay + o * ${WARP_AMP} + uSplO, c = floor( g ), oc = floor( vSplT ); vec4 t = own;
       if ( c != oc ) {
         t = floor( texelFetch( uSplId, clamp( ivec2( c ), ivec2( 0 ), textureSize( uSplId, 0 ) - 1 ), 0 ) * 255.0 + 0.5 );
         if ( t.g != own.g || t.r == ${NO_LAYER}.0 || ( int( t.b ) & ${BUILT_BIT} ) != 0 || ( t.r != own.r && ( fl & int( t.b ) & ${STONE_BIT} ) != 0 ) ) { t = own; c = oc; g = clamp( g, c + 0.001, c + 0.999 ); }
@@ -161,12 +172,12 @@ const MAP = /* glsl */ `
       float k = clamp( 0.5 + ( y - 0.74 - o3.b * 0.2 ) * 2.6, 0.0, 1.0 );
       if ( k < 0.8 ) { if ( B != bk ) { B = bk; wa = k; } else wa = min( wa, k ); wb = 1.0 - wa; if ( wb > wa ) { int q = A; A = B; B = q; float r = wa; wa = wb; wb = r; } if ( wa - wb > 0.62 ) B = -1; }
     }
-    vec2 n; vec4 col;
-    if ( B < 0 ) col = splTex( A, w, pw, o, dx, dy, n );
+    vec4 col, nAt; mat2 nM;
+    if ( B < 0 ) col = splTex( A, w, pw, o, dx, dy, nAt, nM );
     else {
       // U lies over D: grass over earth, snow over grass (groundmath.js over)
       bool up = uSplL[A].x >= uSplL[B].x; int U = up ? A : B, D = up ? B : A; float wu = up ? wa : wb;
-      vec2 nu, nd; vec4 cu = splTex( U, w, pw, o, dx, dy, nu ), cd = splTex( D, w, pw, o, dx, dy, nd );
+      vec4 dAt, cu = splTex( U, w, pw, o, dx, dy, nAt, nM ); mat2 dM; vec4 cd = splTex( D, w, pw, o, dx, dy, dAt, dM );
       // blades: a texel wide, upright on the screen (its up is the world's -x-z)
       float col1 = px.x - px.y, row = floor( ( px.x + px.y ) / 14.0 );
       float bl = texelFetch( uSplW, ivec2( mod( vec2( col1, row * 5.0 + 3.0 ), ${WARP_N}.0 ) ), 0 ).a; bl = max( 0.0, bl - 0.45 ) * uSplL[U].z;
@@ -178,9 +189,10 @@ const MAP = /* glsl */ `
       // and past the edge a few loose bits of each in the other: a stone out of the snow, a tuft out on the earth
       float bit = texelFetch( uSplW, ivec2( mod( floor( ( px + vec2( 0.0, mod( floor( px.x * 0.5 ), 2.0 ) ) ) * 0.5 ) + 91.0, ${WARP_N}.0 ) ), 0 ).a, far = abs( m );
       if ( ! lip && far > 0.14 && far < 0.8 && bit > 0.9 + 0.12 * far ) m = -0.3 * sign( m );
-      if ( m > 0.0 ) { col = cu; n = nu; if ( uSplL[U].z > 0.1 && m < 0.12 ) col.rgb *= bl > 0.1 ? 1.22 : 0.86; else if ( lip && m < 0.12 ) col.rgb *= 1.1; }
-      else { col = cd; n = nd; col.rgb *= 1.0 - ( lip ? 0.34 : uSplL[U].y ) * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ) - 0.16 * sn * smoothstep( -0.75, -0.1, m ); A = D; }
+      if ( m > 0.0 ) { col = cu; if ( uSplL[U].z > 0.1 && m < 0.12 ) col.rgb *= bl > 0.1 ? 1.22 : 0.86; else if ( lip && m < 0.12 ) col.rgb *= 1.1; }
+      else { col = cd; nAt = dAt; nM = dM; col.rgb *= 1.0 - ( lip ? 0.34 : uSplL[U].y ) * ( m > -0.13 ? 1.0 : m > -0.26 ? 0.5 : 0.0 ) - 0.16 * sn * smoothstep( -0.75, -0.1, m ); A = D; }
     }
+    vec2 n = splSlope( nAt, nM );
     // the roll of the ground (low: none; stone: its colour alone, in broad patches), its hollows a touch darker
     float worn = 0.4, stone = uSplM[A].z;
     if ( uSplLow < 0.5 ) {
@@ -207,7 +219,7 @@ const NORMAL = /* glsl */ `
 // the lamps' shine on trodden stone; and a bank's light off the water beside it: its slope turned from a low sun was a black band (the owner: nothing darker)
 const FILL = /* glsl */ `#include <lights_fragment_end>
   reflectedLight.indirectDiffuse *= 1.0 + 0.6 * splF;
-  #if NUM_POINT_LIGHTS > 0
+  #if NUM_POINT_LIGHTS > 0 && ! defined( SPL_LOW )
   if ( splG > 0.02 ) {
     vec3 eye = normalize( vViewPosition ), sum = vec3( 0.0 ); IncidentLight il;
     for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
@@ -225,24 +237,42 @@ const FILL = /* glsl */ `#include <lights_fragment_end>
  * @param {any} tm Luminati's TileMap @param {{ layers: Map<string, number>, ground: (t: any) => number, isBent: (t: any) => boolean }} st terrain.js's of it
  */
 export function splatMaterial(tm, st) {
-  const names = [...st.layers.keys()], looks = names.map(topLook), n = Math.max(1, names.length), alb = new Uint8Array(PX * PX * n * 4), nrm = new Uint8Array(PX * PX * n * 4);
+  return material(tm, [...st.layers.keys()], tm.width, tm.depth, (i, j) => { const t = tm.tileAt(i, j), l = t && !t.stairs ? st.layers.get(t.type.top) : undefined; return l === undefined ? null : { layer: l, ground: st.ground(t), bent: st.isBent(t) }; }, 0);
+}
+/** tiles past the level's edge the land round it knows of */
+const PAST = 8;
+/**
+ * The same for the land past the level's edges (Luminati's OuterGround, terrain.js lookOuter): one top, and into it a few
+ * tiles of whatever each edge tile wears run on and give out, so the level doesn't end in a ruled line. The one program.
+ * @param {any} tm @param {string} name its own top
+ */
+export function outerMaterial(tm, name) {
+  const W = tm.width, D = tm.depth, names = [name], near = (i, j) => { const t = tm.tileAt(Math.max(0, Math.min(W - 1, i)), Math.max(0, Math.min(D - 1, j))), n = t && !t.stairs && !t.water ? t.type.top : ''; if (!n || topLook(n).kind === 'built' || !takes(tm.textures, n)) return 0; let l = names.indexOf(n); if (l < 0 && names.length < MAX) l = names.push(n) - 1; return Math.max(0, l); };
+  const at = (i, j) => { i -= PAST; j -= PAST; const d = Math.max(-i, i - W + 1, -j, j - D + 1), run = 1 + (PAST - 3) * tileNoise(i / 3.3, j / 3.3, 61, 997); return { layer: d < -1 ? 0 : d <= run ? near(i, j) : 0, ground: 2 }; };
+  for (let j = 0; j < D + 2 * PAST; j++) for (let i = 0; i < W + 2 * PAST; i++) at(i, j);   // (its tops met, so the arrays are made whole)
+  return material(tm, names, W + 2 * PAST, D + 2 * PAST, at, PAST);
+}
+/** @param {any} tm @param {string[]} names the tops by layer @param {number} W @param {number} D the tile map's size @param {any} at groundmath.js packTiles' @param {number} past how far it starts before the level's corner */
+function material(tm, names, W, D, at, past) {
+  const looks = names.map(topLook), n = Math.max(1, names.length), alb = new Uint8Array(PX * PX * n * 4), nrm = new Uint8Array(PX * PX * n * 4);
   names.forEach((name, k) => paint(tm.textures, name, looks[k], alb, nrm, k * PX * PX));
-  const ids = packTiles(tm.width, tm.depth, (i, j) => { const t = tm.tileAt(i, j), l = t && !t.stairs ? st.layers.get(t.type.top) : undefined; return l === undefined ? null : { layer: l, ground: st.ground(t), bent: st.isBent(t) }; }, looks);
-  const A = arrayTex(alb, n, true), N = arrayTex(nrm, n, false), id = new THREE.DataTexture(ids, tm.width, tm.depth, THREE.RGBAFormat, THREE.UnsignedByteType);
-  const ring = new THREE.DataTexture(packRing(tm.width, tm.depth, ids), tm.width * 3, tm.depth, THREE.RGBAFormat, THREE.UnsignedByteType); ring.magFilter = ring.minFilter = THREE.NearestFilter; ring.generateMipmaps = false; ring.needsUpdate = true;
+  const ids = packTiles(W, D, at, looks);
+  const A = arrayTex(alb, n, true), N = arrayTex(nrm, n, false), id = new THREE.DataTexture(ids, W, D, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const ring = new THREE.DataTexture(packRing(W, D, ids), W * 3, D, THREE.RGBAFormat, THREE.UnsignedByteType); ring.magFilter = ring.minFilter = THREE.NearestFilter; ring.generateMipmaps = false; ring.needsUpdate = true;
   id.magFilter = id.minFilter = THREE.NearestFilter; id.generateMipmaps = false; id.needsUpdate = true;
   const L = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.over + k * 1e-3, q.rim, q.blade, q.roll) : new THREE.Vector4(); });
   const M = Array.from({ length: MAX }, (_, k) => { const q = looks[k]; return q ? new THREE.Vector4(q.turn ? 1 : 0, q.snow, q.kind === 'stone' ? 1 : 0, q.shore === 'turf' ? 1 : q.shore === 'bed' ? 2 : 0) : new THREE.Vector4(); });
   const { warp, relief } = sharedTex(), m = new THREE.MeshLambertMaterial({ vertexColors: true });
-  m.name = 'TileMap:~splat';
+  m.name = 'TileMap:~splat'; m.userData.past = past;
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSplA: { value: A }, uSplN: { value: N }, uSplId: { value: id }, uSplB: { value: ring }, uSplW: { value: warp }, uSplR: { value: relief }, uSplL: { value: L }, uSplM: { value: M }, uSplLow: lookLow, uSplWl: { value: tm.waterLevel } });
+    Object.assign(s.uniforms, { uSplA: { value: A }, uSplN: { value: N }, uSplId: { value: id }, uSplB: { value: ring }, uSplW: { value: warp }, uSplR: { value: relief }, uSplL: { value: L }, uSplM: { value: M }, uSplWl: { value: tm.waterLevel }, uSplO: { value: new THREE.Vector2(past, past) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying highp vec3 vSplW;\nvarying highp vec2 vSplT;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vSplT = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PARS}`).replace('#include <map_fragment>', MAP).replace('#include <normal_fragment_maps>', NORMAL).replace('#include <lights_fragment_end>', FILL);
     windSheen(s, WARP_N, WARP_U);   // (the `land` part's gust over the turf: wind.js; off, the shader as it is)
   };
   m.customProgramCacheKey = () => 'ember-splat';
-  m.addEventListener('dispose', () => { A.dispose(); N.dispose(); id.dispose(); ring.dispose(); });
+  m.defines = lookLow.value ? { SPL_LOW: 1 } : {}; live.add(m);
+  m.addEventListener('dispose', () => { live.delete(m); A.dispose(); N.dispose(); id.dispose(); ring.dispose(); });
   return m;
 }

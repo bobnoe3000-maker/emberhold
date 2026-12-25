@@ -16,6 +16,12 @@
 export const REACH = 4;
 const FROM = '    // depth bands: shallow teal rim', TO = '    alpha = max(alpha, max(foam, min(1.0, glint)));';
 const BODY = /* glsl */ `
+    // (where the sea runs on past the level's edge on a sheet of open water, its shallows and its foam give out before the
+    // edge: the shore's texture ends there as if at a wall, and the two met in a ruled line)
+    if (uWatSea > 0.5) {
+      vec2 at = pc - uShoreRect.xy, far = 1.0 / uShoreRect.zw - at; float in1 = smoothstep(0.0, 4.5, min(min(at.x, at.y), min(far.x, far.y)));
+      dist = mix(uMaxDist, dist, in1); depth = mix(uMaxDepth, depth, in1);
+    }
     // (a low red sun turned every water one maroon sheet: its light taken nearly white till full night, and its body
     // cooler the redder the light, which the haze and the grade over it still redden)
     float warm = smoothstep(1.15, 2.2, uSunColor.r / max(uSunColor.b, 1e-3)) * (1.0 - smoothstep(0.55, 1.0, night));
@@ -95,8 +101,8 @@ const BODY = /* glsl */ `
 export function waterFragment(frag, uniforms, low) {
   const a = frag.indexOf(FROM), b = frag.indexOf(TO);
   if (a < 0 || b < 0) throw new Error('look/water.js: Luminati\'s water shader has moved');
-  uniforms.uWatLow = low;
-  return frag.slice(0, a).replace('uniform float uNeutral;', 'uniform float uNeutral;\nuniform float uWatLow;') + BODY.trimStart() + frag.slice(b + TO.length);
+  uniforms.uWatLow = low; uniforms.uWatSea = { value: 0 };
+  return frag.slice(0, a).replace('uniform float uNeutral;', 'uniform float uNeutral;\nuniform float uWatLow, uWatSea;') + BODY.trimStart() + frag.slice(b + TO.length);
 }
 
 /** a region's water where Luminati's own vivid blue still ran (world.js has the Reach's and the harbours'):
@@ -107,6 +113,8 @@ const WATERS = {
   greenwood: ['#5a867e', '#3f6e6e', '#2b5861', '#1d434f', '#84a89e', '#becebe'],
   tidemark: ['#62909a', '#457a88', '#306578', '#225064', '#90b2b8', '#ccdad8'],
 };
+/** whether open sea runs on past this water's edges on a sheet of its own (world.js seaAir, a harbour's) @param {any} u its uniforms @param {any} [sheet] the sheet's, a copy of them: open water all of it */
+export function waterSea(u, sheet) { if (u?.uWatSea) u.uWatSea.value = 1; if (sheet?.uWatSea) sheet.uWatSea = { value: 0 }; }
 /** @param {any} u the water's uniforms @param {string} region */
 export function waterAir(u, region) {
   if (u?.uNeutral) u.uNeutral.value = 0.78;   // (it keeps more of its own hue: under a red dusk every water was one maroon sheet)

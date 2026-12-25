@@ -747,7 +747,7 @@ function outdoor(w, region) {
     // stood over it, 0 % in view (visibility.mjs heights). A wider open band south of the map there)
     environment: { timeOfDay: 17.9, border: 'forest', outerScenery: true, godRays: town, interior: false, ...B.env, ...(region === 'heights' && w.kind === 'overland' ? { scenery: { southGap: 14 } } : {}) } });
   if (rock.length) level.legend[HID] = { ...LEGEND[HILLS[B.mountain].foot], hid: true };
-  if (softW) softLegend(level);
+  if (softW) softLegend(level, false, region === 'tidemark' && w.kind === 'overland');
   return { level, sprites, figures, origin: { x: x0, y: y0 }, stats: { ...count, sprites: sprites.length, size: W * 1000 + D } };
 }
 
@@ -4172,7 +4172,7 @@ function dungeon(w, o = {}) {
     if (look.rune) dtrim.push(...poolLips(tiles, W, D, hash, (stairLights.arches || []).map((a) => ({ x: a.x, z: a.z, r: a.span / 2 + 0.6 }))));
     if (dtrim.length) sprites.push({ deeptrim: { pieces: dtrim } });
     const beds = look.pass || look.rim ? ledgeCloud(sprites, level.environment) : [];
-    const deep = deepOf({ W, D, tiles, heights, legend: LEGEND, objects, kit: look.rim ? 'glassrim' : gen?.kit || kit || w.theme, site: w.site, depth: w.depth || 0, seed: hash('deep', w.site, w.depth || 0), back: level.environment.backdrop, walk: [...cells.keys()].map((k) => { const [tx, ty] = k.split(',').map(Number); return [Math.floor(X(tx + 0.5)), Math.floor(Z(ty + 0.5))]; }), beds }); if (deep) sprites.push({ deep });
+    const deep = deepOf({ W, D, tiles, heights, legend: LEGEND, objects, kit: look.rim ? 'glassrim' : gen?.kit || kit || w.theme, site: w.site, depth: w.depth || 0, seed: hash('deep', w.site, w.depth || 0), back: level.environment.backdrop, walk: [...cells.keys()].map((k) => { const [tx, ty] = k.split(',').map(Number); return [Math.floor(X(tx + 0.5)), Math.floor(Z(ty + 0.5))]; }), beds, clear: sprites.find((q) => q.fleet)?.fleet.pieces.filter((q) => q.k === 'fleethull').map((q) => [q.x, q.z, 4.4 * q.s]) }); if (deep) sprites.push({ deep });
     quietTops(level);
   }
   const amb0 = ambientOf(look.rim ? 'glassrim' : kit || gen?.kit || (AMB_TINT[w.theme] ? w.theme : kit));

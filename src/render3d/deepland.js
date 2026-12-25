@@ -50,10 +50,10 @@ function lampsOf(objects) {
 }
 
 /**
- * @param {any} o the floor as converted: { W, D, tiles, heights, legend, objects, kit, site, depth, seed, back, walk (the sim's floor, by tile), beds }
+ * @param {any} o the floor as converted: { W, D, tiles, heights, legend, objects, kit, site, depth, seed, back, walk (the sim's floor, by tile), beds, clear (deepgeo.js DeepIn's) }
  * @returns {any} deepgeo.js's DeepIn, or null: nothing to fill
  */
-export function deepOf({ W, D, tiles, heights, legend, objects, kit, site, depth = 0, seed = 0, back, walk = [], beds = [] }) {
+export function deepOf({ W, D, tiles, heights, legend, objects, kit, site, depth = 0, seed = 0, back, walk = [], beds = [], clear = undefined }) {
   const kind = KIND_OF_SITE[`${site}:${depth}`] || KIND_OF_SITE[site] || KIND_OF_KIT[kit]; if (!kind) return null;
   const y = new Float32Array(W * D).fill(NaN), own = new Uint8Array(W * D), stones = /** @type {{ side: string, top: string }[]} */ ([]), at = new Map();
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
@@ -66,7 +66,7 @@ export function deepOf({ W, D, tiles, heights, legend, objects, kit, site, depth
   // (what's walked on with no tile under it, a bridge of ice over the drop, a door's sill at the level's edge: as much the
   // level as a floor is, but the Deep goes on under it)
   const span = new Uint8Array(W * D); for (const [i, j] of walk) { const k = j * W + i; if (i >= 0 && j >= 0 && i < W && j < D && y[k] !== y[k]) { y[k] = 1; span[k] = 1; } }
-  return { kind, W, D, y, span, own, stones, lamps: lampsOf(objects), seed: seed >>> 0, back, beds };
+  return { kind, W, D, y, span, own, stones, lamps: lampsOf(objects), seed: seed >>> 0, back, beds, ...(clear ? { clear } : {}) };
 }
 
 // ── the rooms' own architecture (environment-p3): what a ruin's plain walls and posts were missing ───────────────────────
@@ -74,7 +74,7 @@ export function deepOf({ W, D, tiles, heights, legend, objects, kit, site, depth
  *  (an arcade's, a frame's, a palace's, a barrow's shoring have their own) */
 const DRESSED = new Set(['abbey_wall', 'fen_wall', 'sandstone_brick', 'slag_brick', 'forge_stone', 'keep_ashlar', 'stone_brick', 'stone_wall']);
 /** walls' tops in a quieter stone: Luminati's crag, blue and white flecks a hand across, was the loudest thing in the room */
-const TOPS = /** @type {Record<string, string>} */ ({ crag: 'rampart_top' });
+const TOPS = /** @type {Record<string, string>} */ ({ crag: 'rampart_top', grass_dark: 'barrow_moss' });   // (and a barrow's turf, emerald under a lamp in a brown room: a moss gone olive in the dark)
 /** a letter's top and side for the part, or itself @param {any} L */
 export const quietTop = (L) => (L && !L.walkable && TOPS[L.top] ? { ...L, top: TOPS[L.top] } : L);
 /** the walls the light's legend names, quieter on top, in a level's own legend @param {any} level */

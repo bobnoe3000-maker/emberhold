@@ -56,12 +56,12 @@ import { setFaceStyle, forgetFace } from './faces.js';
 // (GDD v1.79: every face is the painted head, faces.js paintedFace; ?faces=mesh the 3D parts, as before, for a comparison)
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'mesh') setFaceStyle('mesh');
 import './ground.js';
-import { lookQuality, lookWater } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
-import { look as lookOn } from './look/flags.js';
+import { lookQuality, lookWater, lookOuter, outerFlat, waterSea } from './look/terrain.js';   // (the AAA look's ground and water, a PROTOTYPE)
+import { look as lookOn, LOOK_ANY } from './look/flags.js';
 import { softSheet } from './look/shore.js';
 import { createShelf } from './shelf.js';
 import { LIGHT, lightPlace, lightFrame, lightFit, lightQuality, lightGlow, lightTune, lightStats, LIGHT_BLOOM } from './look/light.js';   // (the AAA look's light, a PROTOTYPE: ?look=light)
-import { DEEP, buildDeep, deepQuality, deepTune, deepStats } from './look/deep.js';   // (the AAA look's `deep`, a PROTOTYPE: what lies round a dungeon's rooms)
+import { DEEP, buildDeep, deepQuality, deepTune, deepStats, seaOf } from './look/deep.js';   // (the AAA look's `deep`, a PROTOTYPE: what lies round a dungeon's rooms)
 import { buildTrim, trimHero } from './look/deeptrim.js';
 import { LIFE as ALIVE, KEEP_APART, lifeFrame, lifeMake, lifeDrop, lifeHeld, lifeBody, lifeAfter, lifeStats } from './look/life.js';
 import { FIGS, figDress, figArms, figHung, figBody, figPaint, figUniforms, figMake, figDrop, figFrame, figLight, figRing, figFlush, figQuality, figStudio, figTune, figSkip, figStats } from './look/figures.js';   // (the AAA look's people, a PROTOTYPE: ?look=figures; off, none of it runs)
@@ -89,7 +89,7 @@ let game = null, building = null, levelId = 0, dof = 'soft', res = 'sharp', resS
 // shader: 4 in all saved 2.7 ms of 16's, 8 only 0.8); the grade's sharpen, grain and colour fringe off (unseen at play's
 // size). High: all of it as it was.
 let quality = 'high', lampsSet = 0, gradeKeep = null, wispSlots = [];
-const LOW_LAMPS = LIGHT ? 5 : 3;                              // (the look's light: two more, for the bokeh's two draws it leaves out)
+const LOW_LAMPS = LIGHT ? 5 : 3;                              // (the look's light: two more, about a fiftieth of a dungeon's frame in software; the menu's Frame test times them, frametest.js lights3)
 const lampsFor = () => (quality === 'low' ? LOW_LAMPS : MAX_POINT_LIGHTS);
 // The levels set aside on leaving (Luminati's swapLevel `keep`), by their content (levelKey): going back re-attaches
 // one, its programs compiled and its buffers on the GPU, instead of building it again (the owner, 2026-11-11: "Load
@@ -324,6 +324,13 @@ function figureFor(key, name, T) {
   if (ALIVE) lifeMake(f, key);                                       // (look `life`: its cape's cloth, its bones to breathe with)
   game.engine.scene.add(root); figs.set(key, f);
   return f;
+}
+/** (the AAA look's light: its exposure ahead of the tone curve drew the old halo's faint skirt as a flat tan disc with a rim) a lamp's
+ *  halo with no edge to it: amber, a third of the size it was to the eye, gone by the cube of the way out */
+function lampHalo() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), im = g.createImageData(64, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const r = Math.min(1, Math.hypot(x - 31.5, y - 31.5) / 31), k = (1 - r) ** 3.4 * 0.34, o = (y * 64 + x) * 4; im.data[o] = 255; im.data[o + 1] = 168; im.data[o + 2] = 78; im.data[o + 3] = Math.round(255 * k); }
+  g.putImageData(im, 0, 0); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
 }
 /** a figure let go: out of the scene, with what its copy made for itself, its materials (figureFor clones them) and its
  *  skeletons' bone textures (cloneSkinned makes a skeleton a copy: each a float texture on the GPU, never freed when a
@@ -568,6 +575,7 @@ function placeFigure(a, key, dt, camAz) {
   const k = (a.cw && meta.cw ? a.cw / meta.cw : 1) * T.ppu / NATIVE_PER_UNIT;
   const L = T.look; if (L) f.root.scale.set(k * L.w, k * L.h, k * L.w); else f.root.scale.setScalar(k);   // (a build's girth, a height's stature)
   f.root.position.set(a.x, game.tileMap.getHeight(a.x, a.z) - T.minY * k * (L ? L.h : 1) + (a.air || 0), a.z);   // (air: a leap's height)
+  if (FIGS && mo && mo.fell > 0.8 && f.fig.bulk > 0.4 && a.role !== 'boss') { const u = Math.min(1, (mo.fell - 0.8) / 0.8); f.root.position.y -= u * u * (3 - 2 * u) * 2.2 * k; }   // (look `figures`: a golem's body goes into the floor at once: it lay four seconds over the fight and what was laid under it)
   if (mo) { f.root.position.x += mo.ox; f.root.position.y += mo.oy; f.root.position.z += mo.oz; }   // (a shove, a body thrown, a corpse sinking: presentation's own)
   if (ALIVE) lifeBody(f, mo, ck, dt, held);                     // (look `life`: breath, weight, its own way of standing)
   f.root.updateMatrixWorld(true);
@@ -1666,7 +1674,7 @@ function buildTavern(pieces, ice = false) {
       b.tinted([0.95, 0.95, 0.92], () => { b.box('wood_ashlar', [0.36, 1.9 - L, 0.36], { at: [p.x, y0 + (1.9 - L) / 2, p.z] }); b.box('wood_ashlar', [0.5, 0.16, 0.5], { at: [p.x, y + 1.95, p.z] }); b.box('wood_ashlar', [0.56, 0.22, 0.56], { at: [p.x, y0 + 0.11, p.z] }); });
       b.tinted([1, 1, 1], () => { b.box('wood_verdigris', [0.07, 0.07, 0.6], { at: [p.x, y + 1.82, p.z + 0.36] }); b.box('wood_verdigris', [0.26, 0.04, 0.26], { at: [p.x, y + 1.6, p.z + 0.6] }); b.box('wood_verdigris', [0.28, 0.05, 0.28], { at: [p.x, y + 1.24, p.z + 0.6] }); for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('wood_verdigris', [0.03, 0.36, 0.03], { at: [p.x + ex * 0.11, y + 1.42, p.z + 0.6 + ez * 0.11] }); b.box('wood_verdigris', [0.02, 0.2, 0.02], { at: [p.x, y + 1.72, p.z + 0.6] }); });
       b.box(tavernGlass, [0.18, 0.3, 0.18], { at: [p.x, y + 1.42, p.z + 0.6] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, y + 1.42, p.z + 0.6); hs.scale.setScalar(1.6); loose.push(hs); }
     } else if (p.k === 'bplate' || p.k === 'bwpost' || p.k === 'bslit' || p.k === 'haybay' || p.k === 'sheafstack' || p.k === 'toolrack') {
       // ── the tithe barn's back walls (v1.167, convert.js barnRun; docs/greenwood-plan.md §4a) ──────────────────────────
@@ -1769,7 +1777,7 @@ function buildTavern(pieces, ice = false) {
         for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; b.box('metal', [0.05, 0.9, 0.05], { at: [p.x + Math.cos(a) * 0.32, ly, p.z + Math.sin(a) * 0.32] }); }
       });
       b.box(tavernGlass, [0.44, 0.7, 0.44], { at: [p.x, ly, p.z] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(3.4); loose.push(hs); }
     } else if (p.k === 'barnlamp') {
       // a lantern on an oak post (the barn's lamps): the post on its stone, an iron arm, the lantern hung off it lit
@@ -1783,7 +1791,7 @@ function buildTavern(pieces, ice = false) {
         for (const [du, dv] of [[-0.1, -0.1], [0.1, -0.1], [-0.1, 0.1], [0.1, 0.1]]) b.box('metal', [0.025, 0.42, 0.025], { at: [p.x + du, ly, p.z + 0.52 + dv] });
       });
       b.box(tavernGlass, [0.17, 0.32, 0.17], { at: [p.x, ly, p.z + 0.52] });
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z + 0.52); hs.scale.setScalar(1.5); loose.push(hs); }
     } else if (p.k === 'tiltcart') {
       // one of the Cult's carts (Hollin Ford, the barn's cart bay): a plank bed on two big wheels, its shafts down on the
@@ -1908,7 +1916,7 @@ function buildTavern(pieces, ice = false) {
           b.tinted([0.1, 0.08, 0.06], () => b.lathe('metal', [{ y: 0, r: 1.3 }, { y: 0.01, r: 0 }], { segments: 12, at: [p.x, FL + 0.005, p.z], scale: [1, 1, 0.7] }));
         } else {
         b.lathe(greatGlass, [{ y: -0.85, r: 0.3 }, { y: -0.4, r: 0.55 }, { y: 0.4, r: 0.55 }, { y: 0.8, r: 0.25 }], { segments: 10, at: [p.x, ly, p.z] });
-        dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+        dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
         { const hs = new THREE.Sprite(dockHalo); hs.position.set(p.x, ly, p.z); hs.scale.setScalar(5.5); hs.name = 'ember:greatlamp:halo'; loose.push(hs); }
         }
       } else {
@@ -2107,7 +2115,7 @@ function buildTavern(pieces, ice = false) {
       b.box(dockPost, [0.34, 0.3, 0.34], { at: [p.x, FL + 0.15, p.z] });
       b.box(dockPost, [0.12, 0.12, 0.85], { at: [p.x, FL + 2.62, p.z + 0.38] });
       b.box(dockPost, [0.08, 0.5, 0.08], { at: [p.x, FL + 2.38, p.z + 0.2], rot: [0.75, 0, 0] });   // (its brace)
-      dockHalo ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+      dockHalo ||= LIGHT ? lampHalo() : (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,190,120,0.55)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.18)'); gr.addColorStop(1, 'rgba(255,160,80,0)'); g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
       { const h = new THREE.Sprite(dockHalo); h.position.set(p.x, FL + 2.17, p.z + 0.68); h.scale.setScalar(1.9); loose.push(h); }   // (a soft halo in the damp air round the lantern: round 4)
       b.tinted(TAV_IRON, () => { b.box('metal', [0.3, 0.04, 0.3], { at: [p.x, FL + 2.36, p.z + 0.68] }); b.box('metal', [0.32, 0.05, 0.32], { at: [p.x, FL + 1.98, p.z + 0.68] }); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box('metal', [0.03, 0.38, 0.03], { at: [p.x + dx * 0.14, FL + 2.17, p.z + 0.68 + dz * 0.14] }); b.lathe('metal', [{ y: 0, r: 0.18 }, { y: 0.12, r: 0.05 }, { y: 0.2, r: 0 }], { segments: 8, at: [p.x, FL + 2.37, p.z + 0.68] }); b.box('metal', [0.02, 0.14, 0.02], { at: [p.x, FL + 2.55, p.z + 0.68] }); });
       b.box(tavernGlass, [0.24, 0.34, 0.24], { at: [p.x, FL + 2.17, p.z + 0.68] });
@@ -2210,7 +2218,7 @@ function buildTavern(pieces, ice = false) {
       // the roof's parapet shows it), a breath of the walls' mist a little over it
       const PD = 60, W = p.W, D = p.D;
       fleetWater ||= new THREE.MeshStandardMaterial({ color: '#16222e', roughness: 0.32, metalness: 0.1 });
-      const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetWater); sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, p.y, D / 2); sea.receiveShadow = true; sea.castShadow = false; sea.updateMatrixWorld(true); loose.push(sea);   // (loose: whole, no shadow of its own)
+      const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetWater); sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, p.y, D / 2); sea.receiveShadow = true; sea.castShadow = false; if (DEEP) own.push(...seaOf(sea, W + 2 * PD, D + 2 * PD)); sea.updateMatrixWorld(true); loose.push(sea);   // (loose: whole, no shadow of its own)
       fleetHaze ||= new THREE.MeshBasicMaterial({ color: '#3c4a5a', transparent: true, opacity: 0.32, depthWrite: false });
       const haze = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * PD, D + 2 * PD), fleetHaze); haze.rotation.x = -Math.PI / 2; haze.position.set(W / 2, p.y + 1.6, D / 2); haze.castShadow = haze.receiveShadow = false; haze.updateMatrixWorld(true); loose.push(haze);
     } else if (p.k === 'fleethull') {
@@ -2240,7 +2248,7 @@ function buildTavern(pieces, ice = false) {
       // edges (round 3: a hard wedge)
       const PD = 40, W = p.W, D = p.D, GW = W + 2 * PD, GD = D + 2 * PD, c = document.createElement('canvas'); c.width = GW; c.height = GD;   // (round 4: the sheet runs far past the level, thick there: the level's edge showed as a wedge of bare plane)
       const g2 = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')), img = g2.createImageData(GW, GD);
-      for (let j = 0; j < GD; j++) for (let i = 0; i < GW; i++) { const li = i - PD, lj = j - PD, inl = li >= 0 && lj >= 0 && li < W && lj < D, d = inl ? +p.rows[lj][li] : 9, a = Math.max(0, Math.min(1, (d - 0.6) / 6)) * (p.coast ? (inl ? 0.36 : 0) : 0.62), o = (j * GW + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(255 * a); img.data[o + 3] = 255; }
+      for (let j = 0; j < GD; j++) for (let i = 0; i < GW; i++) { const li = i - PD, lj = j - PD, inl = li >= 0 && lj >= 0 && li < W && lj < D, d = inl ? +p.rows[lj][li] : 9, a = Math.max(0, Math.min(1, (d - 0.6) / 6)) * (p.coast ? (inl ? 0.36 : 0) : lookOn('water') ? 0.24 : 0.62), o = (j * GW + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = Math.round(255 * a); img.data[o + 3] = 255; }
       g2.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(c); tex.magFilter = tex.minFilter = THREE.LinearFilter;
       const mat = dockMist = new THREE.MeshBasicMaterial({ color: p.coast ? COAST_MIST : '#46566a', alphaMap: tex, transparent: true, depthWrite: false }); own.push(mat, tex);   // (the perf pass: a level's own, disposed with it)
       const mist = new THREE.Mesh(new THREE.PlaneGeometry(GW, GD), mat); mist.rotation.x = -Math.PI / 2; mist.position.set(W / 2, DOCK_WL + 0.08, D / 2); mist.updateMatrixWorld(true);
@@ -2249,11 +2257,11 @@ function buildTavern(pieces, ice = false) {
       // (the coast's: the level's own water past its edges, as the Tidemark overland's sea sheet is (seaAir: its material's
       // copy, every uniform the level's, its shore one texel of open deep water), a frame round the level so the water in it
       // isn't laid twice; the perf pass: the coast's sea in tiles to a wide margin cost a third of its triangles)
-      const wm = p.coast ? game?.world?.water?.material : null;
+      const wm = p.coast || lookOn('water') ? game?.world?.water?.material : null;   // (the AAA look's water: a wharf's and a mole's too, where the sea ended in a white line two tiles out and flat mist began)
       if (wm) {
         const fm = wm.clone(); for (const k of Object.keys(wm.uniforms)) fm.uniforms[k] = wm.uniforms[k];
         seaDeep ||= Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 128, 128]), 1, 1), { needsUpdate: true });
-        fm.uniforms.uShore = { value: seaDeep }; fm.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; own.push(fm);
+        fm.uniforms.uShore = { value: seaDeep }; fm.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; waterSea(wm.uniforms, fm.uniforms); own.push(fm);
         const pos = [], y = DOCK_WL, q4 = (x0, z0, x1, z1) => pos.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0);
         q4(-PD, -PD, W + PD, 0); q4(-PD, D, W + PD, D + PD); q4(-PD, 0, 0, D); q4(W, 0, W + PD, D);
         const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -4710,7 +4718,7 @@ async function placeEnv(list, region) {
     if (kit && (LANDMARKS === 'all' || (LANDMARKS === 'chosen' && !p.card) || (LANDMARKS === 'doors' && DOORS.has(p.id)))) {
       // (on the ground round it, not the tile under its middle: the chapel stands in water the converter laid under it)
       // (here: on the ground under its middle alone: a boat moored off a jetty, its deck within three units, sat on the sea floor)
-      const H = (dx, dz) => game.tileMap.getHeight(p.x + dx, p.z + dz), y = p.y ?? (p.here ? H(0, 0) : Math.max(H(0, 0), H(0, 3), H(0, -3), H(3, 0), H(-3, 0)));   // (y: set outright, a piece past the level's edge: the Grace on the sea)
+      const H = (dx, dz) => { const tm = game.tileMap, t = lookOn('water') ? tm.tileAt(Math.floor(p.x + dx), Math.floor(p.z + dz)) : null; return t && !t.stairs && t.type.soft ? t.h : tm.getHeight(p.x + dx, p.z + dz); }, y = p.y ?? (p.here ? H(0, 0) : Math.max(H(0, 0), H(0, 3), H(0, -3), H(3, 0), H(-3, 0)));   // (y: set outright, a piece past the level's edge: the Grace on the sea)
       const g = kitPiece(kit, p.x, y, p.z);
       if (p.ring) { g.userData.ring = p.ring; g.visible = false; ringPieces.push(g); }   // (a region boss's set piece: shown in its window, frame's ringOn)
       game.engine.scene.add(g); envSprites.push(g); continue;
@@ -4893,6 +4901,7 @@ function skyFor(lv, region) {
   if (env.harbour) harbourAir();
   if (env.wet) wetAir(env.wet);
   if (env.coast) coastAir();   // (after the wet's: a sea cave's floor is both, and the sea round it is the coast's)
+  lookOuter(game.world, game.tileMap);                         // (the AAA look's ground: the land round the level in it too)
   seaAir(lv, region);
   if (env.pass) { L.setKeyframes(PASS_KEYFRAMES); skyShown = 'pass'; return; }   // (the pass's cold high light, its sun's colour and the air: docs/pass-dungeon.md)
   dreamOn = !!env.dream;
@@ -5002,7 +5011,7 @@ function seaAir(lv, region, masked = false) {
         if (!outside(v.x, v.z) || !edgeWet(v.x, v.z)) continue;
         v.y = Math.min(v.y, wl - 0.9); v.applyMatrix4(inv); pa.setXYZ(i, v.x, v.y, v.z); n++; seaStat.flat++;
       }
-      if (n) { pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); }
+      if (n) { pa.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); outerFlat(o, tm); }
     });
   }
   // the outer trees over it, tree by tree: the pieces are merged across land and sea (a trunk was left standing in the
@@ -5046,7 +5055,7 @@ function seaAir(lv, region, masked = false) {
   const src = W.water.material, mat = seaMat ||= Object.assign(src.clone(), { userData: { of: src } });
   for (const k of Object.keys(src.uniforms)) mat.uniforms[k] = src.uniforms[k];
   seaDeep ||= Object.assign(new THREE.DataTexture(new Uint8Array([255, 255, 128, 128]), 1, 1), { needsUpdate: true });
-  mat.uniforms.uShore = { value: seaDeep }; mat.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) };
+  mat.uniforms.uShore = { value: seaDeep }; mat.uniforms.uShoreRect = { value: new THREE.Vector4(0, 0, 0, 0) }; waterSea(src.uniforms, mat.uniforms);
   seaSheet = new THREE.Mesh(g, mat); seaSheet.name = 'ember:sea'; seaSheet.receiveShadow = true; seaSheet.frustumCulled = false;
   W.root.add(seaSheet);
 }
@@ -5775,6 +5784,7 @@ registerTextureSet((K) => {
     barrow_cutturf: { px: [48, 16], normalScale: 0.8, gen: (s) => cutEarth(s, K, 1131, 4) },
     // its floors: packed earth, a warm umber trodden smooth; worn slabs set in it, earth in their joints
     barrow_earth: { px: [64, 64], normalScale: 0.5, gen: recolor('dirt', P(['#3e3226', '#4c3e30', '#5a4a3a', '#685645', '#766350', '#84705b', '#927d66'])) },
+    barrow_moss: { px: [64, 64], normalScale: 0.6, gen: recolor('grass_dark', P(['#2a2b1c', '#363722', '#43412a', '#524d34', '#625a3e', '#736949'])) },   // (the AAA look's `deep`: deepland.js quietTop)
     barrow_slab: { px: [64, 64], normalScale: 0.7, gen: (s) => barrowSlabs(s, K, P(['#5a554c', '#6a6359', '#787066', '#857d72', '#928a7e', '#9e968a']), P(['#3e3226', '#4c3e30', '#5a4a3a', '#685645', '#766350'])) },
     // the keep: its curtain walls' ashlar, honey-grey in a pale lime mortar; the yard's cobbles, warm and a step lighter
     // than the dungeons' (a yard under the sky); the great hall's limewash and its flags, rushes strewn on them
@@ -6491,7 +6501,10 @@ const blastOn = (l, b, lamps) => l.set(b.x, game.tileMap.getHeight(b.x, b.z) + 1
 // blast's flash and the spare go dark (each still taken and set: unseen)
 function showWisps() {
   const S = game?.vfxLights?._slots; if (!S) return;
-  for (const sl of S) sl.handle.light.visible = quality !== 'low' || wispSlots.includes(sl);
+  // (before they're taken, the two that will be, the first and the third: else a page on Low with the look on built every lit program for nine
+  // lights, then five, then seven)
+  const own = wispSlots.length || !LOOK_ANY ? wispSlots : [S[0], S[2]];
+  for (const sl of S) sl.handle.light.visible = quality !== 'low' || own.includes(sl);
 }
 const loaned = () => new Set((game?.vfxLights?._slots || []).filter((sl) => sl.loan));
 
@@ -6530,6 +6543,7 @@ async function boot(level) {
   let pool = null;
   Object.defineProperty(game, 'lightPool', { configurable: true, enumerable: true, get: () => pool,
     set: (v) => { pool = v || pool || (game.lighting ? new LightPool(game.lighting, [], { size: (lampsSet = lampsFor()), fixed: true }) : null); } });
+  if (LOOK_ANY) { let v = game.vfxLights; Object.defineProperty(game, 'vfxLights', { configurable: true, enumerable: true, get: () => v, set: (q) => { v = q; showWisps(); } }); }   // (their count settled before anything is compiled)
   await game.init(() => {});
   if (game.audio) game.audio.muted = true;                    // (the game has its own sound: src/audio/)
   game._updatePlayCamera = () => {};                          // (the camera is the game's: placeCamera)
@@ -7414,7 +7428,7 @@ const api = {
     if (dreamOn && dreamMovers.length) dreamMove(Math.max(0, Math.min(0.1, f.dt || 0)), f.hero || null, _frustum);   // (round 6: the Lampdream's pieces that move)
     if (DEEP) trimHero(inside ? f.hero || null : null, cam.y);
     if (ALIVE) lifeFrame({ dt: Math.max(0, Math.min(0.1, f.dt || 0)), hero: f.hero || null, inside, quality, tileMap: game.tileMap, particles: game.particles, dry: !/rain|storm/.test(f.weather || '') });
-    if (FIGS) figFrame({ game, dt: Math.max(0, Math.min(0.1, f.dt || 0)), deep: inside });
+    if (FIGS) figFrame({ game, dt: Math.max(0, Math.min(0.1, f.dt || 0)), deep: inside, wisp: wispSlots[0]?.handle });
     for (const a of f.actors) {
       const nth = order.get(a.name) || 0; order.set(a.name, nth + 1);
       // (far: Solmere's crowd past the nearest few, hybrid.js: its atlas's sprite, one draw, no shadow; option 9)

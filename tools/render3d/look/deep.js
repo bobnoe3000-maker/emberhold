@@ -8,7 +8,7 @@
 //   · Quality high: a slow bank of mist in its depths (its water and what a forge runs with drift on both). Low: no mist, and fewer small pieces.
 import * as THREE from 'three';
 import { globalUniforms } from '../../src/engine/render/GlobalUniforms.js';
-import { deepMesh, KINDS } from './deepgeo.js';
+import { deepMesh, KINDS, WATER_TEX } from './deepgeo.js';
 import { paint } from './deeptex.js';
 import { look } from './flags.js';
 
@@ -126,5 +126,13 @@ function split(G) {
   return [...parts.values()].map((p) => ({ idx: new Uint32Array(p.idx), sphere: p.box.getBoundingSphere(new THREE.Sphere()) }));
 }
 const _v = new THREE.Vector3();
+/** the drowned fleet's sea (world.js 'fleetsea', a plane laid flat, w × d units) in the Deep's own black water, over the plain
+ *  sheet it was: one draw as before @param {any} mesh @param {number} w @param {number} d */
+export function seaOf(mesh, w, d) {
+  const N = 192, t = new THREE.DataTexture(/** @type {any} */ (paint(WATER_TEX, N)), N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  t.repeat.set(w / 12, -d / 12); const m = mesh.material = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.24, 0.32, 0.42), map: t, roughness: 1, metalness: 0 });
+  mesh.onBeforeRender = () => { const s = globalUniforms.uTime.value; t.offset.set((s * 0.004) % 1, (-s * 0.0025) % 1); };
+  return [m, t];
+}
 /** (for checks) */
 export const deepStats = () => ({ ...stat });

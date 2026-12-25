@@ -79,9 +79,11 @@ export function shutPools(tiles, heights) {
   }
   return n;
 }
-/** a level's legend with its natural ground marked soft @param {any} level @param {boolean} [strand] a dungeon's strand alone */
-export function softLegend(level, strand = false) {
+/** sand, by an edge of the level that the sea lies past (the Tidemark's: world.js seaAir) */
+const BEACH = new Set([...'sΔΛΨ']);
+/** a level's legend with its natural ground marked soft @param {any} level @param {boolean} [strand] a dungeon's strand alone @param {boolean} [sea] the sea runs on past its edges: its beaches go down into it there */
+export function softLegend(level, strand = false, sea = false) {
   const SET = strand ? STRAND : SOFT;
-  level.legend = Object.fromEntries(Object.entries(level.legend).map(([ch, d]) => [ch, SET.has(ch) ? { .../** @type {any} */ (d), soft: true } : d]));
+  level.legend = Object.fromEntries(Object.entries(level.legend).map(([ch, d]) => [ch, SET.has(ch) ? { .../** @type {any} */ (d), soft: true, ...(sea && BEACH.has(ch) ? { sea: true } : {}) } : d]));
   return level;
 }
